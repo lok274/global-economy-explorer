@@ -603,6 +603,36 @@ const INDICATORS = {
     definition: '同一經濟體內部經濟產出最高與最低一級行政區（省／邦／州）之間的人均 GDP 倍數，用於衡量內部空間發展極化程度。',
     canExplain: '揭示「全國平均人均 GDP」掩蓋的內部鴻溝（例如印度、巴西或中國沿海與內陸差異 vs 日本／德國相對均衡）。',
     cannotExplain: '香港與新加坡屬單一城市經濟體，不設一級省邦農業腹地（保留 null）；部分高倍數亦受礦業／能源產區人口稀少推高人均統計影響。'
+  },
+  immigrant_share_pct: {
+    id: 'immigrant_share_pct',
+    name: '國際移民存量佔總人口比重（示範口徑）',
+    shortName: '國際移民佔比',
+    unit: '%',
+    priceBasis: 'UN DESA 國際移民存量（境外出生或非公民居留人口）佔總人口比率',
+    frequency: '五年期基準／年度推算',
+    seriesCode: 'SM.POP.TOTL.ZS',
+    sourceId: 'S6',
+    allowNegative: false,
+    decimals: 1,
+    definition: '居於該經濟體內的國際移民（依各國口徑為境外出生人口或非公民外籍居留人口，含永久居民、專才及合約移工）佔總人口百分比。',
+    canExplain: '呈現經濟體依賴外來勞動力與跨國人才補充人口及服務業人手的結構程度（如新加坡／沙地逾三至四成 vs 日本／中國低於 3%）。',
+    cannotExplain: '各國統計口徑不一（「境外出生」含已歸化公民，而「外籍居民」不含已入籍者；香港亦含中國內地出生來港定居居民），且 UN DESA 基準非每年更新（缺測年份保留 null）。'
+  },
+  remittances_gdp_pct: {
+    id: 'remittances_gdp_pct',
+    name: '個人僑匯流入佔 GDP 比重',
+    shortName: '僑匯佔 GDP',
+    unit: '%',
+    priceBasis: '國際收支平衡表個人匯入款項 (Personal Remittances Received) 佔 GDP 比率',
+    frequency: '年度',
+    seriesCode: 'BX.TRF.PWKR.DT.GD.ZS',
+    sourceId: 'S1',
+    allowNegative: false,
+    decimals: 2,
+    definition: '海外工作國民及僑民匯回本國家庭的個人轉帳與跨境僱員報酬總額佔本國名義 GDP 的百分比。',
+    canExplain: '揭示勞動力輸出經濟體（如墨西哥、印度、印尼）如何透過海外打工匯款支撐國內家庭消費、教育與經常帳穩定。',
+    cannotExplain: '非正式地下匯款渠道未計入官方統計；而高收入經濟體此比率極低並不代表沒有人才外流，僅反映其經濟總量大或僑匯淨方向為流出。'
   }
 };
 
@@ -3305,6 +3335,138 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+/* Cross-border Talent, Migration & Demographic Buffer Data Layer (S6 / S1) */
+const MIGRATION_TALENT_DATA = {
+  HKG: {
+    immigrant_share_pct: { 2019: null, 2020: 39.5, 2021: null, 2022: null, 2023: null, 2024: 40.6 },
+    immMissing: 'UN DESA 國際移民存量主要以五年基準估算（2020／2024 基準；香港數字含中國內地出生來港定居居民及外籍家庭傭工），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 0.12, 2020: 0.13, 2021: 0.12, 2022: 0.12, 2023: 0.11, 2024: 0.11 },
+    remMissing: '',
+    skilledPathway: '2022 年底推出「高才通計劃」（TTPS）及優才／專才配額放寬，截至 2024 年已批出逾二十萬宗簽證（多數來自中國內地），旨在迅速補充人口老化與移民潮帶來的專才缺口。',
+    migrantBoundary: '約 35 萬名外籍家庭傭工與輸入建造／院舍外勞受標準合約及「兩星期離境規定」約束，原則上不具申請永久居留權資格，形成明確制度分層。',
+    brainDrainTension: '2020–2023 年本地技術中產移居海外潮與新來港專才補充同時發生；新來港家庭的子女教育插班、粵語融入及住屋租金壓力成為社會討論焦點。'
+  },
+  SGP: {
+    immigrant_share_pct: { 2019: null, 2020: 43.1, 2021: null, 2022: null, 2023: null, 2024: 44.0 },
+    immMissing: 'UN DESA 基準（含永久居民 PR、就業準證 EP 及外籍勞工／幫傭，不含已入籍公民），非基準年份維持 null。',
+    remittances_gdp_pct: { 2019: 0.00, 2020: 0.00, 2021: 0.00, 2022: 0.00, 2023: 0.00, 2024: 0.00 },
+    remMissing: '',
+    skilledPathway: '實行嚴格分級準證制度：頂級人才設 ONE Pass，一般專才 EP 須通過 COMPASS 計分制（考量薪資、學歷及企業本地員工人數比例）。',
+    migrantBoundary: '建築、船廠與家庭幫傭依賴外籍工作準證 (WP)，須繳納外勞稅及遵守配額上限，且不得攜帶家屬或轉為永久居民；2020 年疫情曾暴露外勞宿舍傳染與生活條件議題。',
+    brainDrainTension: '低生育率迫使新加坡長期仰賴移民補充勞動與稅基，但本地選民對交通擁擠、BTO 競爭與職場「本地人優先」的敏感度極高。'
+  },
+  JPN: {
+    immigrant_share_pct: { 2019: null, 2020: 2.2, 2021: null, 2022: null, 2023: null, 2024: 2.8 },
+    immMissing: 'UN DESA 基準（日本在留外國人佔比雖處低位但正快速上升），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 0.09, 2020: 0.10, 2021: 0.11, 2022: 0.13, 2023: 0.13, 2024: 0.14 },
+    remMissing: '',
+    skilledPathway: '設立高度專門職積分制（最快 1 年可獲永住權）及 J-Skip／J-Find 制度吸引科研與創業者，但日語職場門檻與相對歐美偏低的薪酬加上日圓貶值削弱了搶才競爭力。',
+    migrantBoundary: '面對護理、便利店、農業與建築嚴重缺工，日本設立「特定技能」簽證並改革備受批評的「技能實習生」制度為「育成就勞」（容許有限度轉職與帶家屬進階）。',
+    brainDrainTension: '外籍人口仍不足 3%，遠低於歐美，難以單靠移民逆轉人口負增長；同時多語醫療、外籍子女日語教育及地方社區共融配套仍在起步。'
+  },
+  USA: {
+    immigrant_share_pct: { 2019: null, 2020: 15.3, 2021: null, 2022: null, 2023: null, 2024: 15.8 },
+    immMissing: 'UN DESA 國際移民存量基準（約 5,000 萬境外出生人口，全球總量最大），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 0.03, 2020: 0.03, 2021: 0.03, 2022: 0.03, 2023: 0.03, 2024: 0.03 },
+    remMissing: '',
+    skilledPathway: '憑藉頂尖研究型大學吸納全球 STEM 留學生（OPT 實習期＋H-1B 工作簽證抽籤），外來移民長期支撐美國矽谷創業與諾貝爾級科研優勢，惟綠卡排期積壓（特別是印度／中國出生者）長達十餘年。',
+    migrantBoundary: '正規高技術通道狹窄與南部邊境無證移民潮並存，大量無證勞工長期處於農業、餐飲與建築業非正規邊緣，缺乏穩定身分保障。',
+    brainDrainTension: '強大移民淨流入是美國適齡勞動力未如歐日般萎縮的關鍵緩衝，但邊境管制、城市庇護資源及藍領工資衝擊成為全國最尖銳政治議題。'
+  },
+  CHN: {
+    immigrant_share_pct: { 2019: null, 2020: 0.1, 2021: null, 2022: null, 2023: null, 2024: 0.1 },
+    immMissing: 'UN DESA 基準（外籍常住人口佔全國 14 億總人口約 0.1%，且境內人口流動主要屬跨省戶籍遷移而非國際移民），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 0.13, 2020: 0.13, 2021: 0.12, 2022: 0.10, 2023: 0.09, 2024: 0.09 },
+    remMissing: '',
+    skilledPathway: '推出「五星卡」（新版外國人永久居留證）及海外高層次人才引進計劃，重點吸納歸國留學生（「海歸」）及半導體、AI 與高校科研專家。',
+    migrantBoundary: '勞動力空間調劑主要依賴境內逾兩億名跨省「農民工」而非跨國移民；外籍普通基層勞工在境內極為有限。',
+    brainDrainTension: '過去數十年「工程師紅利」伴隨部分高端科研與高淨值家庭移居海外；近年國內產業升級與歐美科研簽證收緊促使不少留學生選擇回流。'
+  },
+  DEU: {
+    immigrant_share_pct: { 2019: null, 2020: 18.8, 2021: null, 2022: null, 2023: null, 2024: 20.1 },
+    immMissing: 'UN DESA 基準（含歐盟內部自由流動公民、非歐盟專才及近年烏克蘭／中東難民），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 0.46, 2020: 0.46, 2021: 0.47, 2022: 0.48, 2023: 0.49, 2024: 0.48 },
+    remMissing: '',
+    skilledPathway: '2024 年實施《技術移民法》改革及「機會卡 (Chancenkarte)」計分制，放寬歐盟藍卡門檻並允許雙重國籍，積極向印度、巴西與東南亞招募工程與護理專才。',
+    migrantBoundary: '歐盟公民享有自由工作與同等待遇；但非歐盟專才與人道難民在學歷認證繁瑣、德語能力要求及外事局行政積壓上面對現實阻礙。',
+    brainDrainTension: '受「德國人口老化」驅動必須每年淨吸納數十萬工作人口，但難民安置住房壓力與部分地區對多元文化整合的焦慮令極右翼政黨支持度上升。'
+  },
+  IND: {
+    immigrant_share_pct: { 2019: null, 2020: 0.4, 2021: null, 2022: null, 2023: null, 2024: 0.4 },
+    immMissing: 'UN DESA 基準（印度為全球最大海外僑民輸出國而非移民輸入國），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 2.94, 2020: 3.11, 2021: 2.83, 2022: 3.28, 2023: 3.42, 2024: 3.45 },
+    remMissing: '',
+    skilledPathway: '印度是全球高技術人才最大輸出國（北美科技高管、醫生及工程師）與海灣地區建築／服務勞工主要來源地，並設立「海外印度公民證 (OCI)」維繫僑民投資回流。',
+    migrantBoundary: '每年流入逾千億美元僑匯（全球第一，佔 GDP 逾 3%），成為支撐喀拉拉邦等輸出地家庭消費、教育及印度經常帳穩定的重要支柱。',
+    brainDrainTension: '頂尖理工院校（IIT）畢業生長期大量赴美歐發展形成顯著「人才外流」，近年班加羅爾與海得拉巴跨國研發中心 (GCC) 擴張正吸引部分人才回流。'
+  },
+  BRA: {
+    immigrant_share_pct: { 2019: null, 2020: 0.5, 2021: null, 2022: null, 2023: null, 2024: 0.7 },
+    immMissing: 'UN DESA 基準（南美區域移民如委內瑞拉人近年有所增加，但整體佔比仍低於 1%），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 0.17, 2020: 0.25, 2021: 0.25, 2022: 0.24, 2023: 0.22, 2024: 0.22 },
+    remMissing: '',
+    skilledPathway: '近年吸引部分鄰國及數碼遊牧專才，但因葡語門檻、複雜稅制與治安疑慮，並非全球搶才樞紐；反而有不少巴西中產與科技人才移居葡萄牙與美國。',
+    migrantBoundary: '《2017 年移民法》採人道與權利導向框架，賦予合法移民與委內瑞拉難民與本地居民相近的公立醫療 (SUS) 及工作權利。',
+    brainDrainTension: '高學歷青年因國內高實質利率與升遷有限而外流歐洲／北美，構成中長期創新人才流失隱憂。'
+  },
+  EUU: {
+    immigrant_share_pct: { 2019: null, 2020: 12.8, 2021: null, 2022: null, 2023: null, 2024: 13.8 },
+    immMissing: 'UN DESA / Eurostat 聚合基準（涵蓋歐盟外來移民及部分跨成員國出生居民），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 0.78, 2020: 0.79, 2021: 0.81, 2022: 0.83, 2023: 0.82, 2024: 0.80 },
+    remMissing: '',
+    skilledPathway: '設有「歐盟藍卡 (EU Blue Card)」統一高技術人才框架，但各成員國稅率、語言與工作機會差距大，專才仍高度集中於西歐與北歐。',
+    migrantBoundary: '歐盟內部單一市場保障成員國公民自由流動與社保可攜性，但亦導致東歐／南歐成員國醫護與工程師向德國／荷蘭單向流失。',
+    brainDrainTension: '外圍成員國承受「內部人才外流＋自身少子化」雙重夾擊，同時歐盟外部邊境庇護制度改革長期引發成員國分歧。'
+  },
+  IDN: {
+    immigrant_share_pct: { 2019: null, 2020: 0.1, 2021: null, 2022: null, 2023: null, 2024: 0.1 },
+    immMissing: 'UN DESA 基準（印尼為主要勞動力輸出國而非輸入國），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 1.04, 2020: 0.91, 2021: 0.80, 2022: 0.99, 2023: 1.06, 2024: 1.12 },
+    remMissing: '',
+    skilledPathway: '對外籍專業人士工作簽證 (KITAS) 設「本地副手知識轉移」與行業限制保護本地白領就業，近年僅有限度向數碼與資源基建專才開放黃金簽證。',
+    migrantBoundary: '數百萬名印尼籍外傭、護理員及建築農林移工於馬來西亞、香港、台灣與中東工作，官方透過 BP2MI 機構加強跨國合約與最低薪資保障。',
+    brainDrainTension: '海外移工匯款是爪哇與東努沙登加拉農村家庭重要現金來源，但「留守家庭」照顧與部分留學海外專才不願回流仍是挑戰。'
+  },
+  MEX: {
+    immigrant_share_pct: { 2019: null, 2020: 0.9, 2021: null, 2022: null, 2023: null, 2024: 1.1 },
+    immMissing: 'UN DESA 基準（近年中美洲過境移民與美國遠距辦公僑民增加，但佔比仍約 1%），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 3.07, 2020: 3.84, 2021: 4.11, 2022: 4.19, 2023: 3.74, 2024: 3.65 },
+    remMissing: '',
+    skilledPathway: '受 USMCA 北美自貿協定框架 (TN 簽證) 便利，大量墨西哥工程師與專才可赴美工作；同時美國科技遠距工作者湧入墨西哥城亦帶動本地消費與「仕紳化」租金爭議。',
+    migrantBoundary: '每年逾 600 億美元的在美墨裔僑匯（佔 GDP 近 4%）是墨西哥城鄉家庭消費與抗貧關鍵緩衝，甚至超越外國直接投資總額。',
+    brainDrainTension: '一方面承擔高技術與青壯勞動力持續北上流失，另一方面須管理中南美洲經墨西哥北上美國的過境移民收容與邊境壓力。'
+  },
+  SAU: {
+    immigrant_share_pct: { 2019: null, 2020: 38.6, 2021: null, 2022: null, 2023: null, 2024: 41.6 },
+    immMissing: 'UN DESA 基準（約四成常住人口為外籍移工與家屬，幾乎不開放歸化入籍），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 0.04, 2020: 0.04, 2021: 0.04, 2022: 0.04, 2023: 0.04, 2024: 0.04 },
+    remMissing: '',
+    skilledPathway: '「2030 願景」設立「高級居留權 (Premium Residency)」吸納高資產投資者、科研人員與跨國高管，配合地區總部遷入利雅得的稅務激勵。',
+    migrantBoundary: '建築、服務與家務高度依賴南亞及東南亞移工；2021 年起改革備受關注的 Kafala 擔保制，容許部分私營外勞合約期滿後較自由轉工或離境，但仍設「沙地化 (Nitaqat)」本國人配額。',
+    brainDrainTension: '在「減少依賴外勞、提升本國青年私營就業」與「大型基建急需數百萬外籍工程與建築人手」之間存在結構性拉鋸。'
+  },
+  ZAF: {
+    immigrant_share_pct: { 2019: null, 2020: 4.8, 2021: null, 2022: null, 2023: null, 2024: 4.9 },
+    immMissing: 'UN DESA 基準（吸納津巴布韋、莫桑比克等南部非洲鄰國經濟移民，未含未登記跨境流動），非基準年份保留 null。',
+    remittances_gdp_pct: { 2019: 0.23, 2020: 0.24, 2021: 0.22, 2022: 0.21, 2023: 0.22, 2024: 0.22 },
+    remMissing: '',
+    skilledPathway: '面臨嚴重的「高技術人才外流」：醫生、工程師、會計師與 IT 專才因治安、電力危機與就業前景移居英、澳、加；同時本國「緊缺技能簽證」審批長期積壓。',
+    migrantBoundary: '作為南部非洲最大經濟體，非正規零售與農礦業吸納大量鄰國無證移民，引發與本地高失業基層群體之間的競爭摩擦與排外事件。',
+    brainDrainTension: '關鍵專才外流削弱醫療與電網工程維護能力，而排外情緒與繁瑣簽證制度又阻礙急需的外部技術人才補充。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const mt = MIGRATION_TALENT_DATA[ec.id];
+  if (!mt) return;
+  ec.observations.immigrant_share_pct = mt.immigrant_share_pct;
+  ec.observations.remittances_gdp_pct = mt.remittances_gdp_pct;
+  YEARS.forEach(yr => {
+    if (mt.immigrant_share_pct[yr] === null && mt.immMissing) ec.missingReasons[`immigrant_share_pct:${yr}`] = mt.immMissing;
+    if (mt.remittances_gdp_pct[yr] === null && mt.remMissing) ec.missingReasons[`remittances_gdp_pct:${yr}`] = mt.remMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -5335,6 +5497,33 @@ const CAUSAL_GRAPHS = [
       { id: 'rd4', from: 'fiscal_equalization', to: 'service_asymmetry', type: 'supported_mechanism', label: '轉移支付托底基建醫療', lag: '年度至中期', desc: '制度化聯邦或中央財政轉移能確保邊陲地區仍保有相近的學校、公路與基礎醫療可及性。', reverse: '若地方行政腐敗或只重短期派錢而缺乏生產力投資，轉移支付可能形成長期依賴。', limit: '富裕省邦選民對「長期補貼外省」的反彈（如美國、德國或印度南北邦爭議）構成政治約束。' },
       { id: 'rd5', from: 'service_asymmetry', to: 'social_polarization', type: 'association', label: '起點機會分化積累不滿', lag: '長期（10–25 年）', desc: '出生於不同地區的兒童在教育品質、寬頻與首份工作機會上的巨大落差，容易固化社會階層並激化對核心菁英的政治不信任。', reverse: '高鐵與平價流動網絡普及有助縮小部分資訊與商品獲取鴻溝。', limit: '選舉與媒體制度不同，會影響區域不滿轉化為具體政策改革或民粹動員的方式。' },
       { id: 'rd6', from: 'metro_overcrowd', to: 'fiscal_equalization', type: 'hypothesis', label: '核心區承壓挑戰補貼意願', lag: '政治周期（4–10 年）', desc: '假設：當超級都會自身面臨高房租、舊基建老化與預算吃緊時，核心都會選民對中央大規模財政轉移至外省的政治支持度會下降。', reverse: '若能證明邊陲地區基建與綠能發展（如風電、糧食、水源）同樣支撐都會區安全，則有助重建跨區共識。', limit: '屬空間政治經濟學假設，高度受聯邦與單一制憲制結構影響。' }
+    ]
+  },
+  {
+    id: 'migration_talent',
+    shortTitle: '10 · 跨國移民、人口緩衝與社會張力',
+    angleBadge: 'B06 / X15 / X36 / F23',
+    title: '跨面向關聯分析 10：跨國人才與移工流動如何補充人口，又如何重塑權利與政治？',
+    subtitle: '串連人口缺口（D07）、居留簽證與權利分層（D05）、科研創新與僑匯（D06/D09）、住屋語言融合（D10/D08）與政治反彈（D04）。',
+    relatedM09Topic: 'healthcare',
+    relatedM09Label: '對照 M09 醫療人手與居民資格',
+    relatedScenarioId: 'aging',
+    relatedScenarioLabel: '對照 M07 人口老化圖譜',
+    nodes: [
+      { id: 'demo_gap', label: '少子老化與勞動力缺口', module: 'D07 人口與社會', targetModule: 'D07', angle: 'B06 / X17', x: 130, y: 120, color: '--chart-1', desc: '低生育率導致護理、建造、餐飲及 STEM 科研崗位長期缺人（如日本、德國、新加坡、香港）。', economies: ['JPN', 'DEU', 'SGP', 'HKG'] },
+      { id: 'visa_tiers', label: '簽證分級與居留權利邊界', module: 'D05 法律與權利', targetModule: 'D05', angle: 'X15 / X16', x: 350, y: 75, color: '--chart-2', desc: '高才／藍卡專才可攜家屬與轉永居，而基層外勞／外傭多受合約綁定僱主與禁止歸化規則約束（如港新外傭、沙地 Kafala）。', economies: ['SGP', 'HKG', 'SAU', 'DEU'] },
+      { id: 'innovation_remit', label: '創新溢價 vs 輸出國僑匯', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'C11 / G28', x: 580, y: 120, color: '--chart-3', desc: '輸入國憑留學生與移民維持創科活力（美國）；輸出國則面臨高技術外流（南非、印度）同時收穫龐大僑匯支撐消費（墨西哥、印度）。', economies: ['USA', 'IND', 'MEX', 'ZAF'] },
+      { id: 'integration_cost', label: '住屋・學校與語言融合壓力', module: 'D10 生活與城市', targetModule: 'D10', angle: 'H30 / X25', x: 580, y: 275, color: '--chart-4', desc: '人口快速淨流入考驗大都會租屋供應、雙語學校學額及跨文化社區互動（如德國德語門檻、香港高才子女插班）。', economies: ['DEU', 'HKG', 'SGP', 'USA'] },
+      { id: 'welfare_tax', label: '社保供款與公共財政淨效應', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / X38', x: 130, y: 275, color: '--chart-5', desc: '青壯年技術移民在職繳稅並支撐現收現付養老基金；同時公眾亦關注低收入移民或難民家庭對公共福利的短期財政負荷。', economies: ['DEU', 'USA', 'SGP', 'EUU'] },
+      { id: 'policy_backlash', label: '本地工資焦慮與政治週期', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F21 / X28', x: 350, y: 235, color: '--chart-6', desc: '當住屋昂貴或經濟放緩時，選民對工作競爭與文化認同變遷的焦慮容易觸發收緊移民配額的政治轉向。', economies: ['USA', 'DEU', 'SGP', 'ZAF'] }
+    ],
+    edges: [
+      { id: 'mt1', from: 'demo_gap', to: 'visa_tiers', type: 'supported_mechanism', label: '缺工倒逼簽證政策鬆綁', lag: '中期（2–8 年）', desc: '當本土退休人數持續大於新增青年勞動者時，即使傳統低移民國家（如日本、德國）亦被迫設立「特定技能」或「機會卡」引入外援。', reverse: '企業若優先大幅投資自動化與 AI，可減輕部分體力與初級行政崗位的對外勞依賴。', limit: '長者護理與家務照顧等高度面對面服務極難被機器完全替代。' },
+      { id: 'mt2', from: 'visa_tiers', to: 'innovation_remit', type: 'supported_mechanism', label: '人才磁吸與雙向流動', lag: '中長期（5–15 年）', desc: '具清晰永居預期與開放科研生態的經濟體能長期留住外國留學生創業；反之，母國治安或薪酬落差大則加劇「人才外流」並依賴僑匯回流。', reverse: '隨著母國設立跨國研發中心（如印度班加羅爾），過往單向「Brain Drain」正逐步轉為「Brain Circulation（人才環流）」。', limit: '地緣政治審查與簽證積壓會顯著改變跨國學者的去留選擇。' },
+      { id: 'mt3', from: 'demo_gap', to: 'welfare_tax', type: 'supported_mechanism', label: '在職移民支撐養老稅基', lag: '中期至長期', desc: '青壯年技術移民在納稅高峰期進入勞動市場，可短期改善撫養比與公共退休金現金流。', reverse: '若移民在職期間享受低薪或非正規就業，待其年老退休後同樣需要公共醫療與安老安全網。', limit: '淨財政效應高度取決於移民受教育程度、就業率及是否攜帶受養家屬。' },
+      { id: 'mt4', from: 'visa_tiers', to: 'integration_cost', type: 'association', label: '快速流入擠壓住屋學額', lag: '即時至 3 年', desc: '若短時間內大量專才或難民湧入單一都會核心區，而建屋與學校師資未能同步擴容，會推高私宅租金並引發社區資源競爭感。', reverse: '將簽證與區域城鎮綁定或同步擴建組屋／公共教育，有助分散大都會集中壓力。', limit: '房價與租金上升往往同時受利率與土地供應制約，不能全部歸咎於新移民。' },
+      { id: 'mt5', from: 'integration_cost', to: 'policy_backlash', type: 'supported_mechanism', label: '生活壓力轉化為限額訴求', lag: '選舉周期（2–5 年）', desc: '住屋負擔、語言隔閡及對「本地人就業機會被分薄」的體感，經常促使政府提高就業準證門檻或收緊外勞配額（如新加坡 COMPASS、歐美邊境辯論）。', reverse: '清晰的「本地培訓優先＋反歧視與語言融入投資」能較好維持社會對開放人才政策的共識。', limit: '媒體敘事與政黨動員往往放大少數治安或福利個案，與實際宏觀統計存在認知落差。' },
+      { id: 'mt6', from: 'policy_backlash', to: 'demo_gap', type: 'hypothesis', label: '嚴格關門加劇長期缺工', lag: '長期（5–20 年）', desc: '假設：若高齡化經濟體因政治反彈而大幅削減各類移民與移工通道，同時生育率未能回升，將面臨護理人手斷層與企業外移風險。', reverse: '亦可能倒逼企業提高本地基層工資並改善勞動條件，吸引本國非活躍人口重返職場。', limit: '屬人口政治經濟學的長期兩難假設，各國在開放度與社會凝聚力間不斷重新校準。' }
     ]
   }
 ];
@@ -8333,6 +8522,50 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">人口流動與中央財政轉移</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(rd.fiscalTransfer)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D07' || activeModMeta.id === 'D05') && MIGRATION_TALENT_DATA[ec.id] ? (() => {
+              const mt = MIGRATION_TALENT_DATA[ec.id];
+              const imm24 = mt.immigrant_share_pct[2024];
+              const rem24 = mt.remittances_gdp_pct[2024];
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">跨國人才與勞動力流動（人口緩衝・簽證・僑匯）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">國際移民佔比 ${imm24 !== null ? imm24.toFixed(1) + '%' : 'null'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">僑匯佔 GDP ${rem24 !== null ? rem24.toFixed(2) + '%' : 'null'}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'immigrant_share_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較移民佔比 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'migration_talent' })" class="text-[var(--link)] hover:underline cursor-pointer">看人才移民因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold text-[var(--foreground)]">高技術人才吸納路徑</span>
+                        ${renderClaimBadge('institutional_rule')}
+                      </div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(mt.skilledPathway)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold text-[var(--foreground)]">基層移工與居留邊界</span>
+                        ${renderClaimBadge('documented_fact')}
+                      </div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(mt.migrantBoundary)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold text-[var(--foreground)]">人才外流與融合張力</span>
+                        ${renderClaimBadge('supported_mechanism')}
+                      </div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(mt.brainDrainTension)}</p>
                     </div>
                   </div>
                 </div>
