@@ -1339,6 +1339,7 @@ const INSTITUTION_COMPARE = {
       },
       DEU: {
         economyId: 'DEU',
+        subJurisdictions: [{"id":"baseline","label":"16 聯邦州綜合比較（預設）"},{"id":"de_by","label":"巴伐利亞州（Bayern · 4 年制小學＋三軌分流）","jurisdictionId":"DEU-BY-STMUK","jurisdictionName":"德國巴伐利亞自由州（Kultusministerium Bayern）","authority":"巴伐利亞州教育與文化部（StMUK）","effectivePeriod":"《巴伐利亞教育與教學法》（BayEUG）；G9（9 年制文理中學）於 2025/26 全面恢復首屆畢業","pathwayVisual":{"compulsoryAges":[6,18],"compulsoryLabel":"巴伐利亞 9 年全日制（6–15 歲）＋ 職教至 18 歲","milestone":"10 歲（小四末）按成績單平均分分流至 Mittelschule / Realschule / Gymnasium（G9）","stages":[{"start":3,"end":6,"label":"幼兒園","kind":"pre"},{"start":6,"end":10,"label":"4 年制 Grundschule","kind":"pri"},{"start":10,"end":16,"label":"三軌早期分流","kind":"lowsec"},{"start":16,"end":19,"label":"G9 Abitur / 雙軌職教","kind":"vet"},{"start":19,"end":22,"label":"公立大學（免學費）","kind":"high"}]},"structure":"巴伐利亞是德國**早期嚴格三軌分流**的代表邦：所有學童只共同就讀 **4 年小學（6–10 歲）**，小四結束即依德語、數學及自然社會科（HSU）成績平均分分流至文理中學（Gymnasium，現恢復 9 年制 G9）、實科中學（Realschule）或普通中學（Mittelschule）。","compulsory":"強制全日制義務教育由 6 歲起為期 **9 年**；未升讀全日制高中者須進入職業學校接受雙軌培訓直至年滿 18 歲或完成學徒期。","tracks":"保留清晰「學術 Abitur（G9）」與「雙軌學徒（Ausbildung）」分界；未達標者仍可透過後續職業高中（FOS/BOS）跨軌補考升讀應用科技大學或綜合大學。","equity":"巴伐利亞在全國全州教育評比（IQB）長期名列前茅，青年失業率極低；但 10 歲即由成績決定分流被批評較易放大家庭語言與課外輔導資源差距。","reality":"【邦級實況】企業深度參與雙軌學徒令職專學歷社會認受極高，同時巴伐利亞州在 2018 年起分階段把文理中學由 8 年（G8）改回 9 年（G9）以減輕學業壓縮壓力。","citations":[{"org":"Bayerisches Staatsministerium für Unterricht und Kultus","doc":"Das bayerische Schulsystem — Grundschule (1–4) & G9 im Gymnasium","year":"現行邦法 / 2025 G9","url":"https://www.km.bayern.de/"}]},{"id":"de_be","label":"柏林邦（Berlin · 6 年制小學＋較晚分流）","jurisdictionId":"DEU-BE-SENBJF","jurisdictionName":"德國柏林邦（Senatsverwaltung für Bildung, Jugend und Familie）","authority":"柏林邦教育、青年與家庭事務參議院","effectivePeriod":"2010 年柏林中學結構改革（兩軌制 Integrierte Sekundarschule + Gymnasium）","pathwayVisual":{"compulsoryAges":[6,18],"compulsoryLabel":"柏林 10 年全日制義務教育（6–16 歲）＋ 職教至 18 歲","milestone":"12 歲（小六末）才進入兩軌中學（綜合中學 ISS 或 6 年制 Gymnasium）","stages":[{"start":3,"end":6,"label":"免費 Kita 托幼","kind":"pre"},{"start":6,"end":12,"label":"6 年制 Grundschule","kind":"pri"},{"start":12,"end":16,"label":"ISS 綜合 / 文理兩軌","kind":"lowsec"},{"start":16,"end":19,"label":"Abitur / 雙軌職教","kind":"vet"},{"start":19,"end":22,"label":"公立大學（免學費）","kind":"high"}]},"structure":"柏林打破德國多數邦 4 年小學慣例，實行 **6 年制統一小學（6–12 歲）**延後分流年齡，並於 2010 年把初中合併為「整合綜合中學（ISS）」與「文理中學（Gymnasium）」兩軌，且提供全德最廣泛的國家雙語歐洲學校（SESB）。","compulsory":"全日制義務教育為期 **10 年**（比巴伐利亞多一年），加上後續職業學校義務直至 18 歲；學前托兒所（Kita）除伙食費外全面免費。","tracks":"無論就讀綜合中學（ISS）還是文理中學（Gymnasium），均設通往大學入學資格（Abitur）的通道，僅年限（12 年或 13 年）與選修安排有別。","equity":"延後分流至 12 歲旨在給予新移民及非德語母語學童更多時間適應語言；但大都市貧窮率、校舍修繕積壓與教師人手短缺令柏林的全州基礎能力測驗表現較南部邦份落後。","reality":"【邦級實況】柏林展現了同一聯邦共和國境內「延後分流與全面免費托幼」的另一套政策選擇，證明德國教育不能僅用「10 歲三軌分流」單一模板概括。","citations":[{"org":"Senatsverwaltung für Bildung, Jugend und Familie Berlin","doc":"Berliner Schulgesetz — 6-jährige Grundschule & Integrierte Sekundarschule (ISS)","year":"現行邦法","url":"https://www.berlin.de/sen/bildung/"}]}],
         name: '德國（16 聯邦州分權）',
         jurisdictionId: 'DEU-LAENDER-KMK',
         jurisdictionName: '16 聯邦州教育主權（KMK 協調＋聯邦《職業教育法》）',
@@ -1372,6 +1373,7 @@ const INSTITUTION_COMPARE = {
       },
       USA: {
         economyId: 'USA',
+        subJurisdictions: [{"id":"baseline","label":"聯邦底線＋50 州分權概覽（預設）"},{"id":"us_ca","label":"加州（California · CDE / UC-CSU 公立體系）","jurisdictionId":"USA-CA-CDE","jurisdictionName":"美國加州（California Department of Education ＋ 地方學區）","authority":"加州教育部（CDE）、加州大學系統（UC）與加州州立大學（CSU）","effectivePeriod":"2013 地方控制資助公式（LCFF）；2025–26 全面普及 4 歲免費過渡性幼稚園（UTK）","pathwayVisual":{"compulsoryAges":[6,18],"compulsoryLabel":"加州強制就學 6–18 歲（UTK 4 歲普遍免費入學）","milestone":"18 歲高中畢業；雙語認證印章（Seal of Biliteracy）與「A–G」大學必修軌道","stages":[{"start":3,"end":4,"label":"州立幼兒","kind":"pre"},{"start":4,"end":11,"label":"UTK–小五（K–5）","kind":"pri"},{"start":11,"end":14,"label":"初中 6–8 年級","kind":"lowsec"},{"start":14,"end":18,"label":"高中 9–12 年級","kind":"upsec"},{"start":18,"end":22,"label":"社區學院 / UC・CSU","kind":"high"}]},"structure":"加州採 K–5 小學、6–8 初中、9–12 高中，並於 2025–26 學年全面落實 **4 歲普遍免費過渡性幼稚園（UTK）**，銜接全美規模最大的免費首兩年「加州社區學院承諾計劃（California Promise）」與 UC／CSU 公立大學系統。","compulsory":"加州《教育法》規定 **6 至 18 歲**強制接受全日制教育（除非提前通過高中同等學歷測驗 CHSPE）；公營 K–12 學校及 UTK 全免學費。","tracks":"高中按「A–G」選修要求決定能否直入 UC／CSU 四年制大學，亦設職業技術教育（CTE）與雙語沉浸課程；全州高二／高三實施 CAASPP 統一評核。","equity":"2013 年推行 **LCFF（地方控制資助公式）**，按低收入、英語學習者及寄養兒童比例向學區發放額外州級加權撥款，減輕單靠地方物業稅帶來的資源差距；惟房屋與課外支援成本高企仍加劇城區不均。","reality":"【州級實況】加州在亞裔與拉丁裔雙語教育、社區學院免學費轉學通道上具高度包容性，但學區之間師資空缺、房屋生活成本及高中「A–G」修課完成率存在顯著區域差異。","citations":[{"org":"California Department of Education (CDE)","doc":"Universal PreKindergarten / Transitional Kindergarten (UTK) & Local Control Funding Formula (LCFF)","year":"2025–26 全面實施","url":"https://www.cde.ca.gov/"}]},{"id":"us_tx","label":"德州（Texas · TEA / 零州所得稅學區模式）","jurisdictionId":"USA-TX-TEA","jurisdictionName":"美國德州（Texas Education Agency ＋ 獨立學區 ISD）","authority":"德克薩斯州教育局（TEA）、州教育委員會（SBOE）及逾千個獨立學區（ISD）","effectivePeriod":"2019 HB 3 學校財政重整；STAAR 標準化評核與《德州基本知識與技能》（TEKS）課程","pathwayVisual":{"compulsoryAges":[6,19],"compulsoryLabel":"德州強制就學 6–19 歲（滿 6 歲至年滿 19 歲）","milestone":"STAAR 高中畢業課程結束試（EOC）；前 10% 畢業生自動錄取州立大學規則（UT Austin 為前 6%）","stages":[{"start":3,"end":5,"label":"資格學前班","kind":"pre"},{"start":5,"end":11,"label":"小學 K–5","kind":"pri"},{"start":11,"end":14,"label":"初中 6–8 年級","kind":"lowsec"},{"start":14,"end":18,"label":"高中 9–12（Endorsements）","kind":"upsec"},{"start":18,"end":22,"label":"州立大學 / 職訓","kind":"high"}]},"structure":"德州不設個人州所得稅，公立中小學高度依賴地方物業稅與州級教育基金撥款，由超過一千個「獨立學區（ISD）」直接管理 K–12 學校運作。","compulsory":"德州《教育法》規定 **6 歲至未滿 19 歲**（若就讀高中）須強制入學；全州設 5 項高中畢業「專業方向認證（Endorsements）」，涵蓋 STEM、商業工業、公共服務、藝術人文及跨學科。","tracks":"高中須通過 5 科 STAAR 課程結束（EOC）評核方可畢業；全州公立高中排名**前 10% 畢業生可獲州立大學自動錄取資格**（UT Austin 旗艦校現設為前 6%）。","equity":"透過「財富均等化（Recapture / Robin Hood 機制）」把高物業稅富裕學區部分稅收調撥予基層學區；但無州所得稅下物業稅壓力沉重，且英語學習者與特教資源常引發撥款爭論。","reality":"【州級實況】高人口增長帶動大型郊區學區擴建新校與雙語／CTE 課程，但內城與鄉郊小規模學區面臨教師薪酬競爭力與撥款通脹追趕挑戰。","citations":[{"org":"Texas Education Agency (TEA)","doc":"Texas Compulsory Attendance Law, STAAR End-of-Course & House Bill 3 School Finance","year":"現行州法","url":"https://tea.texas.gov/"}]}],
         name: '美國（50 州與地方學區）',
         jurisdictionId: 'USA-STATE-LOCAL',
         jurisdictionName: '50 州憲法管轄＋逾 13,000 個地方學區（聯邦 ESSA 補充）',
@@ -1438,6 +1440,7 @@ const INSTITUTION_COMPARE = {
       },
       IND: {
         economyId: 'IND',
+        subJurisdictions: [{"id":"baseline","label":"聯邦《RTE》＋28 邦分權概覽（預設）"},{"id":"in_kl","label":"喀拉拉邦（Kerala · 高識字率與公營基層投入）","jurisdictionId":"IN-KL-GED","jurisdictionName":"印度喀拉拉邦（General Education Department, Kerala）","authority":"喀拉拉邦普通教育部與地方自治機構（Panchayats）","effectivePeriod":"數十年持續高公共教育與衛生投資；2016 起「公立教育保護運動（Pothuvidyabhyasa Samrakshana Yajnam）」","structure":"喀拉拉邦長期把教育置於地方公共預算核心，建立密集公營與政府資助（Aided）中小學網絡（以馬拉雅拉姆語及英語雙軌授課），幾乎每個村落均具可及校舍。","equity":"整體識字率逾九成（高居全印首位），女童入學與男女比例顯著優於全國平均；惟高等教育與本地高薪職位有限，大量畢業生仍須赴海灣國家或他邦就業。","reality":"【邦級實況】證明在人均 GDP 尚屬中低水平的地區，持續基層公營學校投資與營養午餐計劃仍能大幅提升基礎讀寫算與性別平權成果。","citations":[{"org":"Government of Kerala — General Education Department","doc":"Public Education Rejuvenation Mission & State School Statistics","year":"現行邦政策","url":"https://education.kerala.gov.in/"}]},{"id":"in_mh","label":"馬哈拉施特拉邦（Maharashtra · 孟買雙軌都會與多元語種）","jurisdictionId":"IN-MH-MED","jurisdictionName":"印度馬哈拉施特拉邦（School Education & Sports Dept.）","authority":"馬哈拉施特拉邦學校教育部（MSBSHSE）與孟買市立學校系統","effectivePeriod":"《2009 免費及義務教育權法》（RTE）邦級實施規則（含私校 25% 弱勢保留學額）","structure":"涵蓋印度金融中心孟買、科技樞紐浦那及廣大內陸農業縣市，並存馬拉地語、英語、印地語及烏爾都語等多種授課語種學校及聯邦 CBSE／ICSE 私立系統。","equity":"都市中產高度流向英語私校，導致市立公立校生源集中於低收入與外來務工家庭；邦政府依《RTE》推行私校 25% 弱勢保留名額補償，但跨階層學費外開支仍存阻力。","reality":"【邦級實況】折射印度工業與金融強邦內部「都會英語私立教育與農村／貧民窟公校」並存的深層教育雙軌現象。","citations":[{"org":"Government of Maharashtra — School Education Department","doc":"RTE 25% Admission Portal & Maharashtra State Board (MSBSHSE) Framework","year":"現行邦法規","url":"https://education.maharashtra.gov.in/"}]}],
         name: '印度（聯邦與各邦共管）',
         jurisdictionId: 'IND-CONCURRENT',
         jurisdictionName: '憲法中央與 28 邦共同管轄（RTE 法定底線＋NEP 2020 各邦過渡）',
@@ -1471,6 +1474,7 @@ const INSTITUTION_COMPARE = {
       },
       BRA: {
         economyId: 'BRA',
+        subJurisdictions: [{"id":"baseline","label":"聯邦《LDB》＋州／市三級概覽（預設）"},{"id":"br_sp","label":"聖保羅州（São Paulo · 全國中學基石與 USP 旗艦體系）","jurisdictionId":"BR-SP-SEDUC","jurisdictionName":"巴西聖保羅州（SEDUC-SP ＋ 州立大學 USP/UNICAMP/UNESP）","authority":"聖保羅州教育局（SEDUC-SP）與聖保羅州立大學系統","effectivePeriod":"1989 年起聖保羅州將 ICMS 州增值稅固定比例撥予三所州立公立大學自主運作","structure":"擁有拉美規模最龐大的州立中學網絡及全巴西頂尖免費公立研究型大學（USP、UNICAMP），財政獨立由州稅（ICMS）固定份額保障。","equity":"州立中學近年推動全日制（PEI）與職業技術整合軌道，但大聖保羅都會區公校師資負擔與高收入私立預科學校之間的升學競爭依然顯著。","reality":"【州級實況】顯示經濟核心州份具備穩定稅收供養頂尖免費大學，但基礎公校質素提升仍決定配額制下基層學生的長期保留率。","citations":[{"org":"Secretaria da Educação do Estado de São Paulo (SEDUC-SP)","doc":"Programa Ensino Integral (PEI) & State Higher Education Funding","year":"現行州政策","url":"https://www.educacao.sp.gov.br/"}]},{"id":"br_ce","label":"塞阿拉州（Ceará · 財政激勵與基礎識字改革範例）","jurisdictionId":"BR-CE-SEDUC","jurisdictionName":"巴西塞阿拉州（SEDUC-CE · 州與市級財政掛鈎協作）","authority":"塞阿拉州教育局與轄下 184 個市政府","effectivePeriod":"2007 年起將州稅（ICMS）分予市政府之份額與基礎識字率進步掛鈎（PAIC 計劃）","structure":"位於傳統較貧困的巴西東北部，透過制度設計把原本由「市政府」負責的幼兒及小學階段與州級財政撥款、統一教材和教師培訓緊密掛鈎。","equity":"索布拉爾（Sobral）等市鎮在聯邦基礎教育發展指數（IDEB）由中下游躍居全國最前列，成為發展中國家以財政問責改善公校基礎識字的經典研究案例。","reality":"【州級實況】證明即使在低收入聯邦州份，只要釐清「州支援＋市執行」的財政激勵與評核機制，公校學習成效仍可顯著躍升。","citations":[{"org":"Governo do Estado do Ceará / World Bank","doc":"PAIC — Programa Alfabetização na Idade Certa & ICMS Educacional","year":"2007–現行評估","url":"https://www.seduc.ce.gov.br/"}]}],
         name: '巴西聯邦共和國',
         jurisdictionId: 'BRA-FED-3TIER',
         jurisdictionName: '聯邦《教育方針與基礎法》LDB＋聯邦／州／市三級憲制分工',
@@ -1688,6 +1692,7 @@ const INSTITUTION_COMPARE = {
       },
       USA: {
         economyId: 'USA',
+        subJurisdictions: [{"id":"baseline","label":"聯邦底線＋50 州混合架構（預設）"},{"id":"us_ca_hc","label":"加州（California · 已擴展 Medi-Cal 與州級健保市集）","jurisdictionId":"USA-CA-DHCS","jurisdictionName":"美國加州（Covered California ＋ Medi-Cal 擴展計劃）","authority":"加州衛生保健服務部（DHCS）與 Covered California","effectivePeriod":"2014 ACA Medicaid 擴展；2024 年 1 月起全面擴展 Medi-Cal 至所有年齡合資格低收入無證居民","architectureVisual":{"archetype":"ACA 擴展州模式：聯邦 Medicare ＋ 廣覆蓋州級 Medi-Cal ＋ 州補貼市集","pillars":[{"name":"僱主私營保險","level":"high","role":"約半數在職及眷屬主力，受加州保險法與基本福利規範"},{"name":"Medicare（65歲+）","level":"high","role":"聯邦長者與殘障住院及門診保險"},{"name":"Medi-Cal（擴展至 138% FPL）","level":"high","role":"覆蓋低收入成年人、兒童及 2024 年起全齡低收入無證移民"},{"name":"Covered California 市集","level":"mid","role":"州級額外保費補貼與無保險罰款替代安排，無保率壓低至約 6%–7%"}],"gatekeeping":"多數 Medi-Cal 採管理式醫療（Managed Care），需指定基層家庭醫生轉介專科","protection":"聯邦 ACA 封頂＋州級擴展大幅壓低無保險人口，但高昂醫藥定價與私保自付額仍在"},"eligibility":"加州全面採納 ACA Medicaid 擴展（聯邦貧窮線 **138%** 以下低收入成年人自動合資格），並於 **2024 年起成為全美首個向所有年齡合資格低收入居民（不論移民身分）開放 Medi-Cal** 的州份。","reality":"【州級實況】加州無保險人口比率已降至遠低於全國平均，但 Medi-Cal 診所醫生報銷費率偏低仍常導致專科預約輪候較長與部分診所拒收新症。","citations":[{"org":"California Department of Health Care Services (DHCS)","doc":"Medi-Cal Expansion & Covered California Enrollment Statistics","year":"2024 全面擴展生效","url":"https://www.dhcs.ca.gov/"}]},{"id":"us_tx_hc","label":"德州（Texas · 未擴展 ACA Medicaid 州份對照）","jurisdictionId":"USA-TX-HHSC","jurisdictionName":"美國德州（Texas HHSC · 未採納 ACA Medicaid 擴展）","authority":"德州衛生與公眾服務委員會（HHSC）及聯邦 HealthCare.gov","effectivePeriod":"現行州法維持未採納 ACA 低收入成年人 Medicaid 擴展","architectureVisual":{"archetype":"非擴展州模式：高度依賴僱主私保 ＋ 嚴格限縮州級 Medicaid","pillars":[{"name":"僱主私營保險","level":"high","role":"在職中產與大型企業僱員核心保障來源"},{"name":"Medicare（65歲+）","level":"high","role":"聯邦長者醫保（全美一致）"},{"name":"德州 Medicaid（極嚴格資格）","level":"low","role":"僅涵蓋極低收入兒童、孕婦與殘障人士；一般無子女低收入成年人被排除"},{"name":"無保險覆蓋缺口（全美最高）","level":"warn","role":"形成「Medicaid 覆蓋缺口」，德州無保險人口比率長期居全美最高之列"}],"gatekeeping":"無保險基層居民常因缺乏預防門診而被迫依賴公立醫院急症室或慈善診所","protection":"無保險者面對高昂急性住院帳單與醫療破產風險極高"},"eligibility":"德州屬於少數**尚未採納 ACA Medicaid 擴展**的州份：一般無未成年子女的低收入成年人幾乎無法申請州 Medicaid，同時收入低於聯邦貧窮線 100% 者又不符合聯邦健保市集保費補貼，形成結構性「覆蓋缺口」。","reality":"【州級實況】德州無保險居民比率長期高居全美各州首位，顯示在美國同一國旗與聯邦《ACA》下，州議會的政治選擇直接決定數百萬低收入工作者的醫療安全網有無。","citations":[{"org":"KFF / Texas Health and Human Services Commission","doc":"Status of State Medicaid Expansion Decisions & Texas Uninsured Rate","year":"現行州政策對照","url":"https://www.kff.org/medicaid/issue-brief/status-of-state-medicaid-expansion-decisions-interactive-map/"}]}],
         name: '美國（多元付費拼合體系）',
         jurisdictionId: 'USA-MULTI-PAYER',
         jurisdictionName: '無單一全民醫保（聯邦 Medicare / ACA＋聯邦與 50 州合辦 Medicaid＋商業私保）',
@@ -1752,6 +1757,7 @@ const INSTITUTION_COMPARE = {
       },
       IND: {
         economyId: 'IND',
+        subJurisdictions: [{"id":"baseline","label":"聯邦 AB-PMJAY＋28 邦公營體系（預設）"},{"id":"in_tn_hc","label":"泰米爾納德邦（Tamil Nadu · 邦級基層衛生與免費藥網）","jurisdictionId":"IN-TN-HFW","jurisdictionName":"印度泰米爾納德邦（TNMSC 集中採購＋基層衛生中心）","authority":"泰米爾納德邦衛生部與醫療服務公司（TNMSC）","effectivePeriod":"1994 年成立 TNMSC 透明集中採購系統；全邦基層衛生中心網絡","design":"在聯邦 AB-PMJAY 住院保險之外，該邦長期投資由邦政府直接營運的初級衛生中心（PHC）及藥品集中採購機構（TNMSC），確保公營診所免費供應基本藥物。","reality":"【邦級實況】嬰兒死亡率與孕產婦健康指標顯著優於全國平均，公營門診使用率較高，被世衛研究列為發展中地區高性價比公營醫療管理範例。","citations":[{"org":"Tamil Nadu Medical Services Corporation (TNMSC)","doc":"Public Drug Procurement Model & Primary Health Care Network","year":"1994–現行","url":"https://www.tnmsc.tn.gov.in/"}]},{"id":"in_up_hc","label":"北方邦（Uttar Pradesh · 人口大邦公營床位與私營依賴）","jurisdictionId":"IN-UP-MHFW","jurisdictionName":"印度北方邦（逾兩億人口大邦邦級公共衛生系統）","authority":"北方邦衛生與家庭福利部","effectivePeriod":"2018 年起並行推動聯邦 AB-PMJAY 定點私院與邦級地區醫院擴建","design":"雖全面納入聯邦 AB-PMJAY 大病住院券，但龐大農村人口密度下，公營基層診所醫護人員空缺與醫療設備集中於大城市的情況較突出。","reality":"【邦級實況】居民日常門診高度依賴非正規或私營執業醫生，自付門診及購藥開支佔家庭醫療支出比重極高，突顯聯邦大病保險無法單獨替代邦級基層醫療能力。","citations":[{"org":"National Health Authority (India)","doc":"Ayushman Bharat PM-JAY State Implementation & Health Infrastructure Reports","year":"現行評估","url":"https://pmjay.gov.in/"}]}],
         name: '印度（各邦公衛＋聯邦住院險）',
         jurisdictionId: 'IND-STATE-PMJAY',
         jurisdictionName: '28 邦公共衛生管轄＋聯邦 Ayushman Bharat PM-JAY 弱勢及 70+ 長者住院保障',
@@ -1784,6 +1790,7 @@ const INSTITUTION_COMPARE = {
       },
       BRA: {
         economyId: 'BRA',
+        subJurisdictions: [{"id":"baseline","label":"聯邦 SUS 全民憲法體系＋州／市執行（預設）"},{"id":"br_sp_hc","label":"聖保羅州（São Paulo · 高密度三級醫院與私保雙軌）","jurisdictionId":"BR-SP-SES","jurisdictionName":"巴西聖保羅州（SES-SP 州立 SUS 網絡＋高比例私營醫保）","authority":"聖保羅州衛生廳與聖保羅市政府","effectivePeriod":"1988 年憲法 SUS 框架；聖保羅都會區約逾四成人口另購私營醫保","design":"彙集全拉美最密集的高階心臟、腫瘤專科醫院與大學附屬醫院，既為全國 SUS 轉診重症患者，亦擁有全巴西最高滲透率的僱主與個人私營醫保市場。","reality":"【州級實況】急症與高端專科資源豐富，但公營 SUS 門診與非緊急檢查輪候壓力亦高，「有私保走私院、無私保依賴 SUS」的階級分流在都會區特別明顯。","citations":[{"org":"Secretaria da Saúde do Estado de São Paulo","doc":"SUS Regional Network & ANS Private Health Plan Coverage Data","year":"現行統計","url":"https://www.saude.sp.gov.br/"}]},{"id":"br_ba_hc","label":"巴伊亞州（Bahia · 高度依賴公營 SUS 家庭健康團隊）","jurisdictionId":"BR-BA-SESAB","jurisdictionName":"巴西巴伊亞州（SESAB-BA · 東北部以公營 SUS 為主體）","authority":"巴伊亞州衛生廳與市政家庭健康隊（ESF）","effectivePeriod":"聯邦家庭健康戰略（ESF）上門社區醫生＋基本免費藥房計劃","design":"僅約一成多居民購買私營醫療保險，絕大多數城鄉居民的疫苗、產檢、慢性病管理與住院治療完全依靠公營 SUS 及市政「家庭健康團隊（ESF）」上門服務。","reality":"【州級實況】凸顯 SUS 對東北部低收入人口無可替代的基層安全網價值，但內陸偏遠市鎮常面對專科醫生招聘困難與跨市轉診交通負擔。","citations":[{"org":"Secretaria da Saúde do Estado da Bahia (SESAB)","doc":"Atenção Básica e Estratégia Saúde da Família (SUS Bahia)","year":"現行系統","url":"https://www.saude.ba.gov.br/"}]}],
         name: '巴西聯邦共和國',
         jurisdictionId: 'BRA-SUS-ANS',
         jurisdictionName: '聯邦憲法全民公營「統一醫療系統（SUS）」＋約四分之一私營補充醫保',
@@ -1923,6 +1930,7 @@ const INSTITUTION_COMPARE = {
       },
       DEU: {
         economyId: 'DEU',
+        subJurisdictions: [{"id":"baseline","label":"聯邦《民法典》＋各邦／城市差異（預設）"},{"id":"de_be_hs","label":"柏林邦（Berlin · 嚴格租金煞車與公有住宅回購辯論）","jurisdictionId":"DEU-BE-SENSTADT","jurisdictionName":"德國柏林邦（聯邦租金煞車 Mietpreisbremse ＋ 邦屬公營房企）","authority":"柏林邦城市發展與建設參議院及六大邦屬住宅公司","effectivePeriod":"2015 起實施聯邦租金煞車；2021 聯邦憲法法院推翻柏林單方「租金凍漲法 Mietendeckel」","jurisdiction":"柏林自置居所率不足兩成，絕大多數市民長期租屋；六家邦屬公營住宅公司持有數十萬套可負擔單位，並曾於 2021 年公投通過呼籲回購大型私營房企物業。","rental":"柏林全境列為「住房緊缺市場」，適用聯邦租金煞車（新簽租約租金原則不得高於當地標準參考租金 Mietspiegel 10%）；惟新建築豁免該上限。","reality":"【邦級實況】2021 年聯邦憲法法院裁定柏林無權繞過聯邦立法單方凍漲租金，突顯聯邦與邦在租務立法權限的界線；現有長租戶受高度保護，但新遷入青年面對一屋難求與「黑市轉租」壓力。","citations":[{"org":"Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin","doc":"Berliner Mietspiegel & Federal Constitutional Court Ruling on Mietendeckel","year":"2021 裁決 / 現行","url":"https://www.berlin.de/sen/stadtentwicklung/"}]},{"id":"de_by_hs","label":"巴伐利亞／慕尼黑（Bayern · 高薪流入與高地價壓力）","jurisdictionId":"DEU-BY-STMB","jurisdictionName":"德國巴伐利亞州／慕尼黑（全德最高樓價與租金都會區）","authority":"巴伐利亞州住屋建設部及慕尼黑市政府（SoBoN 開發貢獻規則）","effectivePeriod":"慕尼黑「社會公正土地利用（SoBoN）」強制新盤撥出可負擔住房比例","jurisdiction":"受汽車、保險與跨國科技歐洲總部聚集帶動，慕尼黑長期是全德國樓價與新簽租約租金最高的城市。","rental":"雖同樣適用聯邦長租保障與租金煞車，但當地基準租金（Mietspiegel）本身已處全德最高水平，且新興建成本壓抑私營開發供應。","reality":"【邦級實況】慕尼黑透過 SoBoN 規定私人發展商取得改劃批准時須承擔一定比例社會住房與基建成本，但高收入科技人才與普通公僕／護理員之間的居住距離仍在拉大。","citations":[{"org":"Landeshauptstadt München / Bayerisches StMB","doc":"Sozialgerechte Bodennutzung (SoBoN) & Wohnungsmarktbericht München","year":"現行市政政策","url":"https://stadt.muenchen.de/"}]}],
         name: '德國聯邦共和國',
         jurisdictionId: 'DEU-BGB-STATES',
         jurisdictionName: '聯邦《民法典》統一租務保障＋16 聯邦州社會房屋資助與市政規劃',
@@ -1940,6 +1948,7 @@ const INSTITUTION_COMPARE = {
       },
       USA: {
         economyId: 'USA',
+        subJurisdictions: [{"id":"baseline","label":"聯邦稅惠＋地方分區與租務差異（預設）"},{"id":"us_ca_hs","label":"加州（California · 全州 AB 1482 租管＋嚴格分區法例）","jurisdictionId":"USA-CA-HCD","jurisdictionName":"美國加州（全州租務保護法 AB 1482 ＋ 州級住房配額 RHNA）","authority":"加州住房與社區發展部（HCD）及各市政府規劃局","effectivePeriod":"2020 年起《租戶保護法》（AB 1482）生效至 2030 年；SB 9 容許單戶地塊拆建","jurisdiction":"加州受地方「鄰避主義（NIMBY）」及《加州環境質量法》（CEQA）長期制約高密度建屋審批，近年州議會立法強制各市達成建屋配額（RHNA）。","rental":"2020 年生效的 **AB 1482** 為樓齡逾 15 年的大多數出租住宅設定全州年度加租上限（**5%＋當地 CPI，封頂 10%**）並要求「正當理由驅逐」；三藩市與洛杉磯更設更嚴格市級租管。","reality":"【州級實況】雖然設有租客保護與附屬住宅（ADU）鬆綁，極高的土地及建築合規成本令加州成為全美住房負擔最沉重及無家者比例最高的州份之一。","citations":[{"org":"California Dept. of Housing and Community Development (HCD)","doc":"Tenant Protection Act (AB 1482) & Regional Housing Needs Allocation (RHNA)","year":"2020–2030 現行法規","url":"https://www.hcd.ca.gov/"}]},{"id":"us_tx_hs","label":"德州侯斯頓（Houston, TX · 無傳統用途分區＋高彈性供應）","jurisdictionId":"USA-TX-HOU","jurisdictionName":"美國德州侯斯頓市（無傳統用途分區法例＋私人契約制約）","authority":"侯斯頓市政府規劃部門與德州《財產法典》","effectivePeriod":"全美唯一長期不設傳統土地用途分區（Zoning）的百萬人口級都會；1998 縮減最小地塊面積門檻","jurisdiction":"侯斯頓市政府不設傳統歐美式「單一用途土地分區」，開發商只要符合道路與排水規範即可靈活於市區加密興建連排屋（Townhomes）與公寓（部分富裕社區另靠私法契據限制）。","rental":"德州法律**明文禁止地方市政府實施住宅租金管制**，業主與租客合約高度市場化，驅逐程序較加州及紐約迅速。","reality":"【城市實況】極高建屋彈性令侯斯頓與達拉斯在大量跨州人口湧入期間仍維持較加州顯著為低的房價收入比；代價則是城市攤大餅式擴張、對私家車通勤高度依賴及洪泛區排水風險。","citations":[{"org":"City of Houston Planning & Development / Texas Property Code","doc":"Chapter 42 Subdivision Regulations & Texas Preemption of Local Rent Control","year":"現行市州法規","url":"https://www.houstontx.gov/planning/"}]}],
         name: '美國（聯邦金融支持＋州／市分區）',
         jurisdictionId: 'USA-HUD-LOCAL',
         jurisdictionName: '聯邦按揭金融與 Section 8 租金券＋各州租務法與地方市政分區（Zoning）',
@@ -1974,6 +1983,7 @@ const INSTITUTION_COMPARE = {
       },
       IND: {
         economyId: 'IND',
+        subJurisdictions: [{"id":"baseline","label":"聯邦 PMAY＋各邦 RERA 與租務法（預設）"},{"id":"in_mh_hs","label":"馬哈拉施特拉邦／孟買（MahaRERA 與老舊 Pagdi 租管重建）","jurisdictionId":"IN-MH-HOUSING","jurisdictionName":"印度馬哈拉施特拉邦（MahaRERA ＋ MHADA ＋ 貧民窟重建局 SRA）","authority":"馬哈拉施特拉邦房屋監管局（MahaRERA）及孟買貧民窟重建局（SRA）","effectivePeriod":"2017 MahaRERA 生效；1999 馬哈拉施特拉邦租務管制法","jurisdiction":"孟買受三面環海狹長半島地形與低容積率歷史限制，樓價居全印首位，逾四成都市人口居於各類非正規或半正規聚落。","rental":"並存兩套極端市場：1940–90 年代保留的 **《Pagdi》低租金凍結保障系統**令舊樓業主無力維修而陳舊；新簽私人租約則流行 11 個月「許可使用協議（Leave and License）」及高額押金。","reality":"【邦級實況】SRA 嘗試以容積率獎勵換取發展商原區興建免費高層單位安置貧民窟住戶，但實際進度常受產權核實與通風採光設計爭議影響。","citations":[{"org":"Maharashtra Real Estate Regulatory Authority (MahaRERA)","doc":"MahaRERA Project Registration & Mumbai Slum Rehabilitation Authority (SRA)","year":"2017–現行","url":"https://maharera.maharashtra.gov.in/"}]},{"id":"in_ka_hs","label":"卡納塔克邦／班加羅爾（科技外包園區擴張與租務市場化）","jurisdictionId":"IN-KA-RERA","jurisdictionName":"印度卡納塔克邦（Karnataka RERA · 班加羅爾科技走廊住屋）","authority":"卡納塔克邦房屋監管局（K-RERA）及班加羅爾發展局（BDA）","effectivePeriod":"2017 K-RERA 實施；2021 年後參考聯邦《示範租賃法》討論租押金標準化","jurisdiction":"隨全球資訊科技與研發中心進駐，班加羅爾過去二十年迅速向東南部外圍擴張，形成大量封閉式大型私人屋苑（Gated Communities）與自備供水／發電設施。","rental":"班加羅爾私人住宅租金在跨邦青年工程師流入下近年快速上漲，市場慣例要求高達 **6 至 10 個月租金作為無息押金**，加重初入職場青年現金流壓力。","reality":"【邦級實況】私人社區內部基建現代化程度高，但城市外圍公共排水、地鐵接駁與地下水超採問題常成為暴雨積水與乾季缺水的瓶頸。","citations":[{"org":"Karnataka Real Estate Regulatory Authority (K-RERA)","doc":"Karnataka RERA Portal & Bengaluru Urban Housing Trends","year":"現行邦法規","url":"https://rera.karnataka.gov.in/"}]}],
         name: '印度（聯邦資助＋各邦土地市政）',
         jurisdictionId: 'IND-MOHUA-STATES',
         jurisdictionName: '各邦土地與城市管轄＋聯邦 PMAY 城鄉安居補助與 RERA 預售監管',
@@ -1991,6 +2001,7 @@ const INSTITUTION_COMPARE = {
       },
       BRA: {
         economyId: 'BRA',
+        subJurisdictions: [{"id":"baseline","label":"聯邦 MCMV＋城市《都市規約》（預設）"},{"id":"br_sp_hs","label":"聖保羅市（São Paulo · 社會住房與 ZEIS 土地劃區）","jurisdictionId":"BR-SP-SEHAB","jurisdictionName":"巴西聖保羅市（《戰略總體規劃》ZEIS 特別社會利益區）","authority":"聖保羅市住房局（SEHAB）與聯邦儲蓄銀行（Caixa）","effectivePeriod":"2014 年（2023 修訂）《聖保羅戰略總體規劃》（PDE）確立市中心 ZEIS 配額","jurisdiction":"聖保羅市利用聯邦《都市規約》在軌道交通沿線劃設「特別社會利益區（ZEIS）」，強制開發商把高比例新建面積撥作低收入社會住房（HIS），並推動貧民窟原地水電道路正規化。","reality":"【城市實況】核心地段公共交通沿線成功建成部分可負擔新盤，但近年亦有審計報告指出部分標榜 HIS 的小單位在監管漏洞下被高收入投資者購入出租。","citations":[{"org":"Prefeitura de São Paulo — Plano Diretor Estratégico","doc":"ZEIS — Zonas Especiais de Interesse Social & Habitação de Interesse Social","year":"2014 / 2023 修訂","url":"https://gestaourbana.prefeitura.sp.gov.br/"}]},{"id":"br_rj_hs","label":"里約熱內盧（Rio de Janeiro · 山坡聚落與產權正規化）","jurisdictionId":"BR-RJ-SMH","jurisdictionName":"巴西里約熱內盧（Favela-Bairro 原地升級＋山坡安全治理）","authority":"里約熱內盧市政府及里約州政府住房部門","effectivePeriod":"1990s Favela-Bairro 社區升級模式延續至聯邦城市產權正規化法（Reurb）","jurisdiction":"里約受陡峭花崗岩山體與海岸地形切割，大量低收入居民自 20 世紀初於鄰近就業中心的山坡興建非正規聚落（Favelas），以換取更短通勤距離。","reality":"【城市實況】不同於郊區新建廉租屋（常因遠離市區工作與治安問題導致空置或轉售），山坡社區的長期治理重心在於地質防災加固、給排水與產權登記（Reurb），以及平衡社區治安與公共服務進入。","citations":[{"org":"Prefeitura do Rio de Janeiro / UN-Habitat","doc":"Urban Upgrading, Land Tenure Regularization (Reurb) & Favela Infrastructure","year":"現行政策與評估","url":"https://www.rio.rj.gov.br/"}]}],
         name: '巴西聯邦共和國',
         jurisdictionId: 'BRA-MCID-MUNICIPAL',
         jurisdictionName: '聯邦《城市章程》與「我的家我的生活」計劃＋市政府城市總體規劃',
@@ -2868,6 +2879,7 @@ const state = {
   institutionTopic: 'education', // 'education' | 'healthcare' | 'housing'
   institutionIds: ['HKG', 'SGP', 'DEU', 'JPN'], // 2–4 selectable jurisdictions in M09
   institutionDimFilter: 'all', // 'all' | 'design' | 'eligibility' | 'operation' | 'outcomes'
+  institutionSubSelections: {}, // { 'topicId:entityKey': 'subId' }
   institutionLayout: 'table', // 'table' | 'cards'
   showPlannedInstTopics: false,
   // M04 / M07 / M11-A / M05 Research & Lab
@@ -3057,6 +3069,38 @@ function renderComparabilityBadge(statusKey) {
   return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-[var(--background)] ${toneClass}" title="${escapeHtml(meta.desc)}">${escapeHtml(meta.shortLabel)}</span>`;
 }
 
+function resolveInstitutionEntity(topicId, entityKey) {
+  const topic = INSTITUTION_COMPARE[topicId];
+  if (!topic || !topic.entities[entityKey]) return null;
+  const base = topic.entities[entityKey];
+  const subs = base.subJurisdictions || [];
+  const activeSubId = state.institutionSubSelections[`${topicId}:${entityKey}`] || 'baseline';
+  const activeSub = subs.find(s => s.id === activeSubId) || subs[0] || null;
+  if (!activeSub || activeSub.id === 'baseline') {
+    return { ...base, activeSubId: 'baseline', activeSubLabel: activeSub ? activeSub.label : null };
+  }
+  return {
+    ...base,
+    ...activeSub,
+    economyId: base.economyId,
+    name: base.name,
+    comparabilityStatus: base.comparabilityStatus,
+    subJurisdictions: base.subJurisdictions,
+    activeSubId: activeSub.id,
+    activeSubLabel: activeSub.label
+  };
+}
+
+function selectInstitutionSubJurisdiction(topicId, entityKey, subId) {
+  const key = `${topicId}:${entityKey}`;
+  state.institutionSubSelections[key] = subId;
+  const resolved = resolveInstitutionEntity(topicId, entityKey);
+  if (resolved && resolved.activeSubLabel) {
+    showToast(`已切換「${resolved.name}」至：${resolved.activeSubLabel}`);
+  }
+  render();
+}
+
 function toggleInstitutionEntity(id) {
   const topic = INSTITUTION_COMPARE[state.institutionTopic] || INSTITUTION_COMPARE.education;
   const rec = topic.entities[id];
@@ -3155,7 +3199,7 @@ function inspectConcept(conceptId) {
 function inspectInstitutionRecord(topicId, entityKey) {
   const topic = INSTITUTION_COMPARE[topicId];
   if (!topic || !topic.entities[entityKey]) return;
-  const rec = topic.entities[entityKey];
+  const rec = resolveInstitutionEntity(topicId, entityKey);
   const statusMeta = COMPARABILITY_STATUS_META[rec.comparabilityStatus] || COMPARABILITY_STATUS_META.comparable;
   const hasResidentRole = Boolean(RESIDENT_MATRIX[rec.economyId]);
   const defaultRole = topicId === 'education' ? 'student' : 'retiree';
@@ -3593,7 +3637,7 @@ function renderEducationPathwayVisual(selectedKeys, topic) {
 
           <!-- Rows per selected jurisdiction -->
           ${selectedKeys.map(k => {
-            const rec = topic.entities[k];
+            const rec = resolveInstitutionEntity(topic.id, k);
             if (!rec || !rec.pathwayVisual) return '';
             const pv = rec.pathwayVisual;
             const compLeft = pv.compulsoryAges ? ((pv.compulsoryAges[0] - minAge) / span) * 100 : 0;
@@ -3666,7 +3710,7 @@ function renderHealthcareArchitectureVisual(selectedKeys, topic) {
 
       <div class="grid grid-cols-1 ${colsClass} gap-3">
         ${selectedKeys.map(k => {
-          const rec = topic.entities[k];
+          const rec = resolveInstitutionEntity(topic.id, k);
           if (!rec || !rec.architectureVisual) return '';
           const av = rec.architectureVisual;
           return `
@@ -4913,9 +4957,10 @@ function renderCompareView() {
                       <span class="font-normal">（分開條文規定與實際體驗）</span>
                     </th>
                     ${activeInstKeys.map(k => {
-                      const rec = instTopic.entities[k];
+                      const rec = resolveInstitutionEntity(instTopic.id, k);
+                      const subs = rec.subJurisdictions || [];
                       return `
-                        <th class="py-3.5 px-3 align-top min-w-[210px]">
+                        <th class="py-3.5 px-3 align-top min-w-[225px]">
                           <div class="space-y-1.5">
                             <div class="flex items-start justify-between gap-1">
                               <button type="button" onclick="openEconomyProfile('${rec.economyId}', '${instTopic.profileModule}')" class="font-editorial text-sm font-bold text-[var(--link)] hover:underline text-left cursor-pointer">
@@ -4923,6 +4968,14 @@ function renderCompareView() {
                               </button>
                             </div>
                             <div>${renderComparabilityBadge(rec.comparabilityStatus)}</div>
+                            ${subs.length > 1 ? `
+                              <div class="pt-1">
+                                <label for="sub-jur-${instTopic.id}-${k}" class="block text-[11px] font-semibold text-[var(--primary)] mb-0.5">州／邦子管轄區切換：</label>
+                                <select id="sub-jur-${instTopic.id}-${k}" onchange="selectInstitutionSubJurisdiction('${instTopic.id}', '${k}', this.value)" class="w-full px-2 py-1 rounded border border-[var(--primary)]/50 bg-[var(--background)] text-xs font-medium text-[var(--foreground)] cursor-pointer">
+                                  ${subs.map(sb => `<option value="${escapeHtml(sb.id)}" ${sb.id === rec.activeSubId ? 'selected' : ''}>${escapeHtml(sb.label)}</option>`).join('')}
+                                </select>
+                              </div>
+                            ` : ''}
                             <div class="text-xs font-normal text-[var(--muted-foreground)] leading-snug">
                               ${escapeHtml(rec.jurisdictionName)}
                             </div>
@@ -4951,7 +5004,7 @@ function renderCompareView() {
                           ${f.hint ? `<div class="font-normal text-[var(--muted-foreground)] leading-snug">${escapeHtml(f.hint)}</div>` : ''}
                         </th>
                         ${activeInstKeys.map(k => {
-                          const rec = instTopic.entities[k];
+                          const rec = resolveInstitutionEntity(instTopic.id, k);
                           return `
                             <td class="py-4 px-3 text-[var(--foreground)] leading-relaxed align-top">
                               ${formatRichInstitutionalText(rec[f.key] || '—')}
@@ -4978,13 +5031,19 @@ function renderCompareView() {
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     ${activeInstKeys.map(k => {
-                      const rec = instTopic.entities[k];
+                      const rec = resolveInstitutionEntity(instTopic.id, k);
+                      const subs = rec.subJurisdictions || [];
                       return `
                         <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2 text-xs">
                           <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="font-editorial font-bold text-sm text-[var(--foreground)]">${escapeHtml(rec.name)}</span>
                             ${renderComparabilityBadge(rec.comparabilityStatus)}
                           </div>
+                          ${subs.length > 1 ? `
+                            <select aria-label="${escapeHtml(rec.name)} 州／邦子管轄區切換" onchange="selectInstitutionSubJurisdiction('${instTopic.id}', '${k}', this.value)" class="w-full px-2 py-1 rounded border border-[var(--primary)]/40 bg-[var(--background)] text-xs font-medium text-[var(--foreground)] cursor-pointer">
+                              ${subs.map(sb => `<option value="${escapeHtml(sb.id)}" ${sb.id === rec.activeSubId ? 'selected' : ''}>${escapeHtml(sb.label)}</option>`).join('')}
+                            </select>
+                          ` : ''}
                           <p class="text-[var(--foreground)] leading-relaxed">${formatRichInstitutionalText(rec[f.key] || '—')}</p>
                           <div class="pt-1.5 border-t border-[var(--border)] flex items-center justify-between text-[var(--muted-foreground)]">
                             <span class="truncate max-w-[65%]">${escapeHtml(rec.jurisdictionId)}</span>
