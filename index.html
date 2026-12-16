@@ -468,6 +468,36 @@ const INDICATORS = {
     definition: '成年女性平均每日投入無酬家務、育兒與長者照顧的時數（不計入 GDP 邊界，但支撐整體勞動力再生產與家庭抗風險）。',
     canExplain: '量化「GDP 看不見的照顧經濟」與性別時間貧窮落差，反映托育與長照公共支援對女性勞動參與的影響。',
     cannotExplain: '住戶時間使用調查多每 5–10 年進行一次（非調查年份保留 null），且各國對「同步兼顧照顧」的計算口徑有所差異。'
+  },
+  sme_employment_pct: {
+    id: 'sme_employment_pct',
+    name: '中小企佔私營／總就業比重（示範口徑）',
+    shortName: '中小企就業佔比',
+    unit: '%',
+    priceBasis: 'OECD / IFC 中小微企 (MSME) 僱傭口徑',
+    frequency: '年度／不定期企業普查',
+    seriesCode: 'OECD_SDBS_SME_EMP',
+    sourceId: 'S1',
+    allowNegative: false,
+    decimals: 1,
+    definition: '僱員人數低於當地中小企法定門檻（常見為 250 人或 50/100 人以下）之企業所吸納的就業人數佔總商業／總就業比重。',
+    canExplain: '反映經濟體是由中小企「隱形冠軍」與社區商戶吸納就業，抑或高度集中於大型財團、國企與跨國企業。',
+    cannotExplain: '各國對「中小企」人數上限定義不一（如美國常採 500 人以下、歐盟採 250 人以下、香港採製造業 100／服務業 50 人以下），且部分國家未每年更新非農業全面企業普查（缺測年份保留 null）。'
+  },
+  rd_gdp_pct: {
+    id: 'rd_gdp_pct',
+    name: '研發開支佔 GDP 比重 (R&D %)',
+    shortName: 'R&D 佔 GDP',
+    unit: '%',
+    priceBasis: '企業、大學及政府總研發開支 (GERD) 佔 GDP 比率',
+    frequency: '年度',
+    seriesCode: 'GB.XPD.RSDV.GD.ZS',
+    sourceId: 'S1',
+    allowNegative: false,
+    decimals: 2,
+    definition: '境內所有機構（私營企業、高等教育及政府科研院所）在基礎研究、應用研究與試驗開發的總支出佔 GDP 百分比。',
+    canExplain: '反映經濟體在技術密集產業、專利積累與長期生產力升級上的資本投入強度。',
+    cannotExplain: '高 R&D 佔比不自動等同中小企普及受惠或居民工資上升；部分經濟體的 R&D 高度集中於少數跨國龍頭或國防科研，且統計普遍滯後一至兩年（2024 年保留 null）。'
   }
 };
 
@@ -2554,6 +2584,142 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+/* Firm Ecology, Market Concentration & Capital Structure Data Layer */
+const FIRM_ECOLOGY_DATA = {
+  HKG: {
+    sme_employment_pct: { 2019: 45.2, 2020: 44.8, 2021: 44.5, 2022: 44.6, 2023: 44.8, 2024: null },
+    smeMissing: '2024 年度中小企統計彙編（工貿署：製造業 <100 人、非製造業 <50 人）通常滯後一年發布。',
+    rd_gdp_pct: { 2019: 0.92, 2020: 0.99, 2021: 0.97, 2022: 1.07, 2023: 1.11, 2024: null },
+    rdMissing: '香港統計處《香港創新活動統計》研發佔 GDP 比率一般滯後一年公布。',
+    firmType: '地產、公用事業、銀行與零售由大型綜合財團主導，同時存在大量貿易、專業服務及餐飲中小企（佔私營就業約 45%）。',
+    financing: '高度依賴上市集資（港交所）與商業銀行物業抵押貸款；本地創科早期風險投資近年由政府創科基金（ITF）與港投公司帶動補位。',
+    competitionRule: '2015 年全面實施《競爭條例》打擊圍標與合謀定價；公司註冊極為便捷（一日成立），但個人破產期（一般 4 年）與高舖租門檻對失敗重啟較為嚴格。'
+  },
+  SGP: {
+    sme_employment_pct: { 2019: 72.0, 2020: 71.0, 2021: 71.0, 2022: 71.0, 2023: 70.0, 2024: null },
+    smeMissing: '新加坡統計局 (SingStat) 中小企（年營業額 ≤1 億新元或僱員 ≤200 人）年度報告滯後發布。',
+    rd_gdp_pct: { 2019: 1.89, 2020: 2.16, 2021: 2.09, 2022: 2.15, 2023: 2.19, 2024: null },
+    rdMissing: 'A*STAR 年度全國研發調查報告滯後一年發布。',
+    firmType: '「淡馬錫關聯企業（GLCs）＋跨國亞太總部＋本地中小企」三層結構：跨國企業貢獻高產值，中小企則吸納約七成總就業。',
+    financing: '銀行貸款與政府企業發展局（EnterpriseSG）配對風險分擔貸款並行，並結合區域創投基金與主權資本共同投資深科技。',
+    competitionRule: '《競爭法》由 CCCS 執行；企業清盤與個人債務重組程序透明高效，同時對外資併購關鍵實體設《重要投資審查法》把關。'
+  },
+  JPN: {
+    sme_employment_pct: { 2019: 68.8, 2020: 68.6, 2021: 68.5, 2022: 68.3, 2023: null, 2024: null },
+    smeMissing: '日本中小企業廳《經濟普查》及白皮書全行業口徑並非每年同步更新。',
+    rd_gdp_pct: { 2019: 3.22, 2020: 3.27, 2021: 3.28, 2022: 3.41, 2023: 3.44, 2024: null },
+    rdMissing: '總務省《科學技術研究調查》2024 年數值尚待彙編。',
+    firmType: '大型製造系列集團（Keiretsu，如汽車／精密機械）與大量百年家族中小企（中小企業佔總就業近七成）並存，近年面臨嚴重接班人短缺。',
+    financing: '傳統以主銀行長期關係貸款為主，創投（VC）與獨角獸規模長期偏小；近年東京證交所改革與政府「初創五年計劃」正推動股權融資。',
+    competitionRule: '公正取引委員會嚴查大企業對下包中小企的「優越地位濫用」與單方壓價；個人與企業破產在傳統商業文化下社會污名較重。'
+  },
+  USA: {
+    sme_employment_pct: { 2019: 46.8, 2020: 46.4, 2021: 45.9, 2022: 45.9, 2023: null, 2024: null },
+    smeMissing: '美國小企業管理局 (SBA) 採 500 人以下口徑（與歐盟 250 人不同），且最新年度全面普查滯後。',
+    rd_gdp_pct: { 2019: 3.17, 2020: 3.47, 2021: 3.49, 2022: 3.59, 2023: 3.61, 2024: null },
+    rdMissing: 'NSF 聯邦研發開支統計一般滯後一年。',
+    firmType: '「超級科技巨頭／跨國上市巨企」與全球最活躍「創投初創生態」並存，大型企業（≥500 人）吸納逾半私營就業且利潤集中度持續上升。',
+    financing: '全球最深厚的資本市場（股權、風險投資 VC、私募債權與高收益債），減低創新企業對傳統銀行抵押品的依賴。',
+    competitionRule: '聯邦《破產法》第 11 章（Chapter 11）重組機制高度寬容，「失敗重來」文化濃厚；FTC 與司法部近年重啟對大型科技與醫療併購的反壟斷訴訟。'
+  },
+  CHN: {
+    sme_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    smeMissing: '中國內地工信部對「中小微企業」按行業設定不同營業額與人數標準，且官方常引用「貢獻八成以上城鎮就業」概數而非 OECD 250 人以下統一年度序列，故保留 null。',
+    rd_gdp_pct: { 2019: 2.24, 2020: 2.41, 2021: 2.43, 2022: 2.55, 2023: 2.65, 2024: 2.68 },
+    rdMissing: '',
+    firmType: '「國有企業（能源、電訊、基建、銀行龍頭）＋大型民營數碼／製造平台＋龐大中小微民企」混合生態，國企掌握上游資源而民企主導出口與就業。',
+    financing: '以國有大型商業銀行間接信貸為主，民企與小微企融資利率與可得性歷史上顯著弱於國企；近年透過科創板、北交所與政府產業引導基金強化硬科技直融。',
+    competitionRule: '2021 年起強化《反壟斷法》對互聯網平台「二選一」與資本無序擴張執法；企業破產重整制度持續完善，惟個人破產制度僅在深圳等少數試點推行。'
+  },
+  DEU: {
+    sme_employment_pct: { 2019: 58.1, 2020: 57.9, 2021: 58.0, 2022: 58.2, 2023: 58.4, 2024: null },
+    smeMissing: 'Eurostat / Destatis 結構商業統計 (SBS) 最新年度滯後一年發布。',
+    rd_gdp_pct: { 2019: 3.17, 2020: 3.13, 2021: 3.13, 2022: 3.13, 2023: 3.11, 2024: null },
+    rdMissing: '聯邦研究部 R&D 佔 GDP 正式彙編滯後一年。',
+    firmType: '以「Mittelstand（中型家族隱形冠軍企業）」聞名：大量專精工業機械、光學、化工細分市場的中小企（佔就業近六成）支撐全球出口競爭力。',
+    financing: '依賴地方儲蓄銀行（Sparkassen）、合作銀行（Volksbanken）與復興信貸銀行（KfW）長期低息實業貸款，創投規模相較美國保守。',
+    competitionRule: '聯邦卡特爾局（Bundeskartellamt）為歐洲最嚴格反壟斷機構之一；近年逐步放寬企業重組（StaRUG）與縮短個人破產免責期至 3 年。'
+  },
+  IND: {
+    sme_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    smeMissing: '印度中小微企部 (MSME) 涵蓋大量未註冊非正規微企，缺乏與 OECD 可比的年度正規企業就業比率序列，故保留 null。',
+    rd_gdp_pct: { 2019: 0.66, 2020: 0.65, 2021: 0.64, 2022: null, 2023: null, 2024: null },
+    rdMissing: 'UNESCO / DST 印度全口徑 R&D 佔 GDP 統計更新周期較長，2022 年起保留 null。',
+    firmType: '高度兩極化：頂端由多元化家族財團（如 Tata、Reliance、Adani）主導資本密集基建與數碼電訊，底層則是數千萬低生產力家庭微企（缺中間層規模化製造）。',
+    financing: '大型財團受惠於本土股市與私募／主權投資，而中小微企面臨高利率與抵押品審查，近年依賴數位身分與 UPI 流水數據擴大普惠信貸。',
+    competitionRule: '《破產與清盤法典》(IBC, 2016) 大幅改善不良資產處置與企業退場效率，但跨邦商事合規與許可證制度仍考驗中小創業者。'
+  },
+  BRA: {
+    sme_employment_pct: { 2019: 54.5, 2020: 53.8, 2021: 54.0, 2022: 54.2, 2023: null, 2024: null },
+    smeMissing: 'SEBRAE / IBGE 中小微企正式統計滯後且未含部分無證攤販。',
+    rd_gdp_pct: { 2019: 1.21, 2020: 1.15, 2021: 1.14, 2022: null, 2023: null, 2024: null },
+    rdMissing: '巴西科技部 (MCTI) 全國研發統計滯後較多，2022 年後保留 null。',
+    firmType: '農業大宗出口商、資源國企（如巴西石油）、大型銀行與數百萬微型服務業商戶並存；稅制與合規成本高企令中小企極難跨過成長門檻。',
+    financing: '長期高實質利率令民間企業融資成本極高，企業高度依賴國家開發銀行（BNDES）政策性信貸與本地大型金融科技公司。',
+    competitionRule: 'CADE 反壟斷審查嚴謹；近年透過統一稅制（Simples Nacional）簡化小微企報稅，但勞動與稅務訴訟風險仍是中小企主要負擔。'
+  },
+  EUU: {
+    sme_employment_pct: { 2019: 64.5, 2020: 64.2, 2021: 64.4, 2022: 64.5, 2023: 64.6, 2024: null },
+    smeMissing: 'Eurostat 27 國商業結構聚合數據滯後一年發布。',
+    rd_gdp_pct: { 2019: 2.22, 2020: 2.31, 2021: 2.27, 2022: 2.24, 2023: 2.22, 2024: null },
+    rdMissing: 'Eurostat 2024 年 GERD 正式彙編尚待發布。',
+    firmType: '中小企（<250 人）吸納歐盟約三分之二私營就業；但成員國間差異顯著，北歐／西歐具深厚科研企業而南歐偏重微型旅遊服務商戶。',
+    financing: '仍以銀行體系為主（佔企業融資約七成），資本市場深度遜於美國，「資本市場聯盟」推進緩慢限制大型歐洲科技巨頭誕生。',
+    competitionRule: '歐盟執委會擁有全球最具影響力的超國家反壟斷與國家補貼審查權，並透過《數碼市場法》(DMA) 預先規管守門人平台。'
+  },
+  IDN: {
+    sme_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    smeMissing: '印尼中小微企部 (Kemenkop UKM) 統計多以總體就業口徑估計（約 97%，含大量非正式攤販與農戶），與 OECD 正規中小企口徑不可直接並排，故保留 null。',
+    rd_gdp_pct: { 2019: 0.24, 2020: 0.28, 2021: 0.28, 2022: null, 2023: null, 2024: null },
+    rdMissing: '印尼研發支出佔 GDP 比率非每年發布完整統計，近期保留 null。',
+    firmType: '大型資源／基建國企與華裔／本地大型商業集團掌握上游與金融，同時數千萬家庭式微型攤販 (UMKM) 吸納絕大多數勞動人口。',
+    financing: '微企融資過往極度依賴人民商業信貸 (KUR) 政府貼息貸款與數碼錢包生態，大型科技新創則高度依賴外資創投。',
+    competitionRule: '透過《創造就業綜合法》(Omnibus Law) 簡化營商執照與單人微企設立門檻，但跨島物流成本與法規執行一致性仍具挑戰。'
+  },
+  MEX: {
+    sme_employment_pct: { 2019: 68.4, 2020: null, 2021: null, 2022: null, 2023: 67.9, 2024: null },
+    smeMissing: '墨西哥 INEGI《經濟普查》每五年進行一次（2019 與 2024/2023 基準），中間年份保留 null。',
+    rd_gdp_pct: { 2019: 0.28, 2020: 0.30, 2021: 0.27, 2022: 0.27, 2023: null, 2024: null },
+    rdMissing: '墨西哥 R&D 佔 GDP 統計滯後且近年處低位。',
+    firmType: '跨國北美自由貿易區製造組裝廠（汽車、電子）與電訊／水泥寡頭企業並存，同時底層充斥低生產力微型零售與餐飲店（缺乏「中堅企業」）。',
+    financing: '私營部門銀行信貸佔 GDP 比重在主要經濟體中偏低，高利率與非正規經營令絕大多數小企業難以取得銀行融資。',
+    competitionRule: '聯邦經濟競爭委員會 (COFECE) 過往積極審查電訊與零售寡頭，近年憲政機構重組引發監管獨立性討論。'
+  },
+  SAU: {
+    sme_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    smeMissing: '沙地中小企局 (Monshaat) 僅公布私營部門分項與註冊家數成長，未發布與 OECD 可比的年度全就業比例序列，故保留 null。',
+    rd_gdp_pct: { 2019: 0.45, 2020: 0.52, 2021: 0.46, 2022: 0.51, 2023: null, 2024: null },
+    rdMissing: '沙地研發與創新局 (RDIA) 正建立年度口徑，2023 年起保留 null。',
+    firmType: '由全球巨型能源國企（Saudi Aramco）與主權財富基金（PIF）主導戰略產業投資，「2030 願景」積極培育本地中小企與創科生態以減少對油氣依賴。',
+    financing: '主權基金、國家發展基金與中小企銀行 (SME Bank) 提供大量政策性創投資本與擔保，彌補民間風險資本不足。',
+    competitionRule: '2018 年實施新版《破產法》首次引入類似第 11 章的債務重組程序，大幅降低創業與外資進入的退出風險。'
+  },
+  ZAF: {
+    sme_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    smeMissing: '南非缺乏每年統一發布的正規＋非正規中小企就業佔比年度序列，故保留 null。',
+    rd_gdp_pct: { 2019: 0.62, 2020: 0.60, 2021: 0.61, 2022: null, 2023: null, 2024: null },
+    rdMissing: '南非國家研發調查 (HSRC) 正式彙編滯後約兩年。',
+    firmType: '礦業、銀行、零售超市與電訊高度集中於少數大型上市公司，加上關鍵電力／鐵路國企，中小企在黑人經濟賦權與基建瓶頸下成長受限。',
+    financing: '約翰內斯堡證券交易所與商業銀行體系相當成熟，但資本高度流向成熟藍籌，鄉鎮小型創業者面臨高息與抵押門檻。',
+    competitionRule: '《競爭法》設獨立競爭法庭嚴審價格合謀與併購對公共利益及中小企供應商的影響。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const f = FIRM_ECOLOGY_DATA[ec.id];
+  if (!f) return;
+  ec.observations.sme_employment_pct = f.sme_employment_pct;
+  ec.observations.rd_gdp_pct = f.rd_gdp_pct;
+  YEARS.forEach(yr => {
+    if (f.sme_employment_pct[yr] === null && f.smeMissing) {
+      ec.missingReasons[`sme_employment_pct:${yr}`] = f.smeMissing;
+    }
+    if (f.rd_gdp_pct[yr] === null && f.rdMissing) {
+      ec.missingReasons[`rd_gdp_pct:${yr}`] = f.rdMissing;
+    }
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -4477,6 +4643,33 @@ const CAUSAL_GRAPHS = [
       { id: 'ie5', from: 'informal_work', to: 'resilience', type: 'association', label: '危機緩衝 vs 保障脆弱', lag: '經濟周期同步', desc: '在景氣衰退或疫情衝擊時，非正規街頭零工常作為失業人士的臨時「吸收海綿」，但同時缺乏失業救濟與儲蓄緩衝。', reverse: '當正規製造或服務業復甦時，部分非正規從業員會重新回流至有合約崗位。', limit: '單看低顯性失業率容易低估發展中經濟體就業不穩定的真實規模。' },
       { id: 'ie6', from: 'fiscal_base', to: 'care_infra', type: 'hypothesis', label: '財政約束公共托老投資', lag: '中長期（5–15 年）', desc: '假設：納稅與社保基數狹窄的經濟體較難建立普惠公共長照與托育體系，進而令家庭無酬照顧維持高位，形成自我強化循環。', reverse: '透過專款專用稅收或社區合作社試點，仍可優先改善最脆弱群體的日間喘息支援。', limit: '屬發展經濟學與福利制度交界的核心假設，具體成效取決於行政執行力。' }
     ]
+  },
+  {
+    id: 'firm_ecology',
+    shortTitle: '06 · 企業生態、融資與競爭創新',
+    angleBadge: 'C09 / C11 / X14 / X34',
+    title: '跨面向關聯分析 06：企業規模結構、融資渠道與反壟斷法如何塑造經濟活力？',
+    subtitle: '串連資本市場與企業生態（D06）、反壟斷與破產保護（D05）、技職科研培育（D09）及工資財富分配（D07）。',
+    relatedM09Topic: 'education',
+    relatedM09Label: '對照 M09 教育與職教體系',
+    relatedScenarioId: 'rate_hike',
+    relatedScenarioLabel: '前往 M05 加息情境實驗室',
+    nodes: [
+      { id: 'capital_mix', label: '銀行信貸 vs 創投股權融資', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'E17 / C11', x: 130, y: 120, color: '--chart-1', desc: '經濟體是以商業銀行物業抵押信貸為主（如香港、德國地方銀行），抑或深厚的創投（VC）與股權資本市場為主（如美國）。', economies: ['USA', 'DEU', 'HKG', 'CHN'] },
+      { id: 'firm_structure', label: '國企・財團・隱形冠軍結構', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'C09 / C12', x: 350, y: 75, color: '--chart-2', desc: '誰主導生產與定價：大型國企、跨國科技巨頭、多元化家族財團，還是深耕工業細分市場的中小企（Mittelstand）。', economies: ['DEU', 'SGP', 'IND', 'SAU'] },
+      { id: 'antitrust_bankruptcy', label: '反壟斷執法與破產重整法', module: 'D05 法律與權利', targetModule: 'D05', angle: 'X13 / X14', x: 580, y: 120, color: '--chart-3', desc: '競爭法對平台二選一／圍標的制約，以及《破產法》對失敗創業者容許重組再出發的寬容度（如美國 Chapter 11）。', economies: ['USA', 'EUU', 'HKG', 'DEU'] },
+      { id: 'talent_rd', label: '雙軌技職與研發投入 (R&D)', module: 'D09 教育與科技', targetModule: 'D09', angle: 'X34 / X45', x: 580, y: 275, color: '--chart-4', desc: '大學科研轉化、企業內部長期培訓與雙軌學徒制，決定中小企能否建立難以複製的專精技術壁壘。', economies: ['DEU', 'JPN', 'USA', 'CHN'] },
+      { id: 'rent_barrier', label: '商業租金與合規進入門檻', module: 'D10 生活與城市', targetModule: 'D10', angle: 'H30 / X42', x: 130, y: 275, color: '--chart-5', desc: '高昂地舖租金、電力物流基建瓶頸或繁複跨州牌照審批，往往令利潤微薄的新創小商戶在起步期即遭淘汰。', economies: ['HKG', 'BRA', 'MEX', 'ZAF'] },
+      { id: 'wage_distribution', label: '市場集中度與工資議價', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H29 / X21', x: 350, y: 235, color: '--chart-6', desc: '當少數巨企掌握極高市場與僱主買方壟斷力（Monopsony）時，利潤較易集中於資本股東而非流向一般僱員薪資。', economies: ['USA', 'IND', 'MEX', 'HKG'] }
+    ],
+    edges: [
+      { id: 'fe1', from: 'capital_mix', to: 'firm_structure', type: 'supported_mechanism', label: '融資偏好塑造企業形態', lag: '中長期（5–20 年）', desc: '依賴物業或機器抵押的銀行體系天然有利於重資產財團或成熟實業；而深厚的 VC 股權市場則能承擔高失敗率，孵化輕資產科技獨角獸。', reverse: '缺乏股權直融渠道時，極具創意的無形資產初創在成長期往往被迫提早賣盤給外資巨頭。', limit: '政府產業基金若缺乏市場化退場機制，亦可能出現資本錯配。' },
+      { id: 'fe2', from: 'antitrust_bankruptcy', to: 'firm_structure', type: 'supported_mechanism', label: '進入與退出門檻調節', lag: '中期（2–10 年）', desc: '寬容的破產重組程序降低創業者的個人毀滅性風險；有力度的反壟斷執法防止在位巨頭透過掠奪定價或「殺手併購」扼殺新創。', reverse: '過度嚴苛的合規與審批審查若缺乏配套豁免，反而可能只有大企業有法務資源負擔合規成本。', limit: '條文寫在法典上不等於日常執法效率，須視法院與監管機構資源。' },
+      { id: 'fe3', from: 'talent_rd', to: 'firm_structure', type: 'supported_mechanism', label: '技術護城河支撐中小企', lag: '長期（10–30 年）', desc: '德國雙軌制學徒與日本精密工藝傳承，讓數百人規模的中小企得以在全球供應鏈佔據不可替代的利基環節。', reverse: '當高齡社長面臨接班斷層且青年傾向湧向金融或大平台時，傳統製造中小企生態可能萎縮。', limit: '高 R&D 佔比在部分國家主要集中在少數大型跨國企業內部，未必平均擴散至中小企。' },
+      { id: 'fe4', from: 'rent_barrier', to: 'firm_structure', type: 'association', label: '固定成本擠出街坊小店', lag: '短期至中期', desc: '商業地租高企的城市（如高密度金融樞紐）常見大型連鎖品牌取代獨立小店，降低街區業態多樣性。', reverse: '公營街市熟食中心或政府科技園補貼租金可為初創與小商戶提供部分緩衝空間。', limit: '電子商務興起亦同時改變了實體舖租與線上平台抽成之間的成本結構。' },
+      { id: 'fe5', from: 'firm_structure', to: 'wage_distribution', type: 'supported_mechanism', label: '市場集中度影響勞動份額', lag: '中期（3–15 年）', desc: '寡頭企業雖然有時能支付高於微型作坊的工資（大企業薪資溢價），但過度市場集中會削弱跨廠跳槽議價能力並推高消費者物價。', reverse: '具強大工會或集體談判協議的大企業往往能提供更穩定的職業培訓與福利。', limit: '生產力差距與市場壟斷力對工資的影響在學術實證上須分開拆解。' },
+      { id: 'fe6', from: 'capital_mix', to: 'rent_barrier', type: 'hypothesis', label: '地產信貸循環鎖定資本', lag: '長期（10–25 年）', desc: '假設：當銀行系統長期將高比例信貸配置予物業抵押而非實體研發或中小企現金流貸款時，地價租金推升會進一步擠壓創新創業利潤空間。', reverse: '金融科技數據授信與知識產權質押貸款有助逐步降低對磚頭抵押的依賴。', limit: '屬宏觀金融結構假設，實際傳導受利率周期與監管資本適足率影響。' }
+    ]
   }
 ];
 const CAUSAL_GRAPH = CAUSAL_GRAPHS[0];
@@ -4831,7 +5024,8 @@ const RESIDENT_ROLES = [
   { id: 'family', name: '有子女家庭', icon: '家', focus: '住屋負擔、育兒照顧、教育開支與工作生活平衡' },
   { id: 'retiree', name: '退休人士', icon: '退', focus: '退休保障、醫療長照、無障礙出行與社區參與' },
   { id: 'gig_worker', name: '平台外賣員／零工', icon: '送', focus: '合約定性、演算法派單、工傷保險與社保覆蓋' },
-  { id: 'caregiver', name: '全職家庭照顧者', icon: '護', focus: '無酬照顧工時、暫託喘息支援、津貼與重返職場' }
+  { id: 'caregiver', name: '全職家庭照顧者', icon: '護', focus: '無酬照顧工時、暫託喘息支援、津貼與重返職場' },
+  { id: 'founder', name: '中小企主／創業者', icon: '創', focus: '公司設立、銀行／創投融資、商業租金與破產重啟成本' }
 ];
 
 const RESIDENT_MATRIX = {
@@ -4842,7 +5036,8 @@ const RESIDENT_MATRIX = {
     family: { rule: '符合入息及資產上限的家庭可申請公屋或居屋；公營母嬰健康院與學券／免費幼稚園計劃提供基礎支援。', context: '雙職家庭常面對托兒名額緊張，不少中產家庭聘用外籍家庭傭工協助育兒與家務，同時承擔高居住成本。', caveat: '是否擁有自置居所或公屋單位，對家庭可支配收入的影響遠大於單看名義薪金。' },
     retiree: { rule: '退休保障由強積金、個人儲蓄及針對長者的長者生活津貼／高齡津貼組成；2 元乘車優惠與公營醫療安全網支援日常出行與就醫。', context: '公營專科及資助安老院舍輪候時間長，令「居家安老」與社區支援成為重要實際需求。', caveat: '已供滿物業或居於公屋的長者，與居於私人租住單位的基層長者處境截然不同。' },
     gig_worker: { rule: '大多與外賣或網約平台簽署「自僱承攬人」協議，原則上不受《僱傭條例》有薪假、最低工資或僱主 MPF 供款保障；僅部分平台自願購買團體意外險。', context: '電單車手、單車手及「步兵」按單計酬，收入受演算法評分與繁忙時段獎金影響；日曬雨淋與交通事故風險高，近年工傷賠償與「假自僱」爭議備受關注。', caveat: '全職依賴平台維生者與兼職賺取外快者，對工傷與斷單風險的承受力截然不同。' },
-    caregiver: { rule: '合資格低收入照顧者可申請關愛基金「護老者／殘疾人士照顧者津貼」（恆常化後設入息審查）及社區暫託服務。', context: '資助安老院舍與日間護理輪候期長，許多中年照顧者被迫離職全職照顧，同時面對「以老護老」壓力，且無酬照顧年份不計入強積金累積。', caveat: '有能力聘用外籍家庭傭工的中產家庭，與須獨力全天候照顧的基層單身照顧者處境差距甚大。' }
+    caregiver: { rule: '合資格低收入照顧者可申請關愛基金「護老者／殘疾人士照顧者津貼」（恆常化後設入息審查）及社區暫託服務。', context: '資助安老院舍與日間護理輪候期長，許多中年照顧者被迫離職全職照顧，同時面對「以老護老」壓力，且無酬照顧年份不計入強積金累積。', caveat: '有能力聘用外籍家庭傭工的中產家庭，與須獨力全天候照顧的基層單身照顧者處境差距甚大。' },
+    founder: { rule: '電子註冊有限公司流程極快且利得稅首 200 萬港元稅率僅 8.25%；銀行融資設政府「中小企融資擔保計劃」，並受《競爭條例》保障免遭圍標排擠。', context: '開辦貿易或網店門檻低，但實體商戶面對極高地舖租金、人手短缺及銀行開戶 KYC 審查；失敗後個人破產期一般為四年，東山再起成本較高。', caveat: '輕資產跨境貿易／數碼服務創業者與重租金的餐飲零售小店，承受的現金流風險截然不同。' }
   },
   SGP: {
     student: { rule: '公民享有高度津貼的公立中小學教育；2024 年起中學全面採行科目編班，並銜接初院、理工學院或工藝教育學院。', context: '雙語政策與多元升學階梯清晰，但小六會考與補習文化仍構成顯著學業競爭感。', caveat: '公民、永久居民與外籍學生在學費津貼與入學分配上適用不同規則。' },
@@ -4851,7 +5046,8 @@ const RESIDENT_MATRIX = {
     family: { rule: '合資格公民夫妻可申請津貼預購組屋（BTO）並運用 CPF 供款；政府提供嬰兒花紅、有薪育兒假與學前教育津貼。', context: '雙職家庭普遍仰賴託兒中心、祖輩支援或外籍幫傭，兼顧高效都市通勤與子女教育規劃。', caveat: '申請熱門地段 BTO 組屋的抽籤輪候時間會影響結婚與置業節奏。' },
     retiree: { rule: '透過 CPF LIFE 終身入息計劃提供基本月領退休金，並輔以 MediShield Life 全民大病醫保及建國／立國一代醫療補助。', context: '樂齡友好社區設施與無障礙組屋規劃完善，部分長者選擇繼續兼職工作以維持社交與收入。', caveat: 'CPF 帳戶累積金額受過往工作連續性與早年用於購屋的提取比例影響。' },
     gig_worker: { rule: '依據 2024 年《平台工人法案》（2025 年起實施），外賣員與網約車司機被列為獨立法定類別，享有與僱員看齊的強制工傷賠償保險、CPF 供款（30 歲以下強制，年長者可選）及法定代表工會談判權。', context: '高密度組屋區與炎熱氣候下的外賣配送依賴彈性接單；新法逐步補齊過往無強制退休與買樓 CPF 供款的斷層，但平台與工人均須分擔供款成本。', caveat: '非公民或永久居民之外籍人士一般不具申請成為本地網約或平台送遞員的資格。' },
-    caregiver: { rule: '政府透過「護老者津貼」（Caregivers Training Grant）、居家護理補貼（HCG）與外籍家庭幫傭稅務減免支援照顧者；配偶或子女亦可自願向照顧者的 CPF 帳戶填補儲蓄。', context: '多數中產家庭透過聘用住家幫傭及鄰里樂齡中心協作分擔照顧，但獨居無幫傭之長者配偶仍面對顯著體力與情緒負荷。', caveat: '部分津貼與外傭徵費減免與家庭人均月入審查掛鈎。' }
+    caregiver: { rule: '政府透過「護老者津貼」（Caregivers Training Grant）、居家護理補貼（HCG）與外籍家庭幫傭稅務減免支援照顧者；配偶或子女亦可自願向照顧者的 CPF 帳戶填補儲蓄。', context: '多數中產家庭透過聘用住家幫傭及鄰里樂齡中心協作分擔照顧，但獨居無幫傭之長者配偶仍面對顯著體力與情緒負荷。', caveat: '部分津貼與外傭徵費減免與家庭人均月入審查掛鈎。' },
+    founder: { rule: '初創公司首三年享有大幅度利得稅豁免，並可申請 EnterpriseSG 數碼化津貼（PSG）與政府風險分擔貸款；同時須嚴格遵守本地與外籍員工配額（Dependency Ratio Ceiling）。', context: '數碼政務與知識產權執法極具效率，吸引區域科技初創落戶；但本地市場規模小，中小企須早早出海並面對高租金及本地人手招聘成本。', caveat: '深科技研發初創（獲主權及創投基金支持）與傳統服務業小商戶在融資待遇上差距明顯。' }
   },
   DEU: {
     student: { rule: '公立中小學及大多數公立大學免收學費；可選擇升讀大學或進入帶薪「雙軌制職業教育（Ausbildung）」。', context: '制度視學徒訓練為受尊重的專業起點，減輕青年學債壓力；但各聯邦州小學後較早分流影響升學軌道。', caveat: '德國 16 個聯邦州學制細節不一，移民家庭子女在語言過渡階段面對額外挑戰。' },
@@ -4860,7 +5056,8 @@ const RESIDENT_MATRIX = {
     family: { rule: '享有每月兒童津貼（Kindergeld）、長達 14 個月的父母育兒津貼（Elterngeld）及法定幼兒園名額權利。', context: '法律保障父母育兒假與彈性工時，但實務上多地仍面對幼兒園（Kita）師資短缺導致的輪候或縮短開放時間。', caveat: '東西部地區在全日制托兒覆蓋歷史習慣上仍有明顯差異。' },
     retiree: { rule: '以法定現收現付退休金為主體，並強制納入法定醫療及長期護理保險（Pflegeversicherung）。', context: '法定退休年齡正逐步延至 67 歲；高齡化令退休金替代率承壓，愈來愈多退休者需配合企業或私人退休儲蓄。', caveat: '長期租客若退休後收入下降且需更換住處，可能面對大城市新租金壓力。' },
     gig_worker: { rule: '德國勞動法嚴格限制「偽自僱」（Scheinselbständigkeit）：多數大型餐飲外送平台在德國直接以定期或兼職僱傭合約聘用騎手，納入最低工資、法定醫保、失業與工傷保險。', context: '依賴單車與電動單車在城市配送；受僱員身分保護同時，部分外包車隊仍存在短期合約續簽與演算法績效壓力，並受歐盟《平台工作指令》進一步規範。', caveat: '跨語言新移民學生與持臨時工作簽證者較集中於外包車隊，維權資訊門檻較高。' },
-    caregiver: { rule: '在德國法定長照保險（Pflegeversicherung）下，家庭照顧者可選擇領取「現金護理津貼」（Pflegegeld）或實物上門服務，並由長照保險代為繳納部分法定退休金供款及提供每年最多數週的喘息暫託補助。', context: '制度承認無酬照顧對退休權益的貢獻，但若完全退出職場多年，重返高薪全職職位仍具挑戰。', caveat: '津貼金額取決於聯邦醫療鑑定機構核定的失能等級（Pflegegrad 1–5）。' }
+    caregiver: { rule: '在德國法定長照保險（Pflegeversicherung）下，家庭照顧者可選擇領取「現金護理津貼」（Pflegegeld）或實物上門服務，並由長照保險代為繳納部分法定退休金供款及提供每年最多數週的喘息暫託補助。', context: '制度承認無酬照顧對退休權益的貢獻，但若完全退出職場多年，重返高薪全職職位仍具挑戰。', caveat: '津貼金額取決於聯邦醫療鑑定機構核定的失能等級（Pflegegrad 1–5）。' },
+    founder: { rule: '可透過地方儲蓄銀行（Sparkassen）與復興信貸銀行（KfW）取得長期低息實業貸款，並受嚴格反壟斷法保護免遭大企業掠奪定價；個人破產免責期已縮短至 3 年。', context: '德國 Mittelstand 家族中小企受雙軌制學徒技工支援，能在精密製造領域深耕數十年；但紙本行政審批、高能源成本與較保守的早期創投文化是主要掣肘。', caveat: '柏林科技創投圈的快節奏融資模式，與巴登-符騰堡州傳統工業家族企業生態截然不同。' }
   },
   JPN: {
     student: { rule: '9 年免費公立義務教育，基礎學校資源配置在地區間相對均衡，並重視校內清掃、午餐與社團協作。', context: '入學考試與私塾補習文化仍普遍，少子化令部分大學招生競爭放緩但頂尖校依然激烈。', caveat: '大都會與人口稀少地方縣市在課外學習選擇及高等教育可及性上差距顯著。' },
@@ -4869,7 +5066,8 @@ const RESIDENT_MATRIX = {
     family: { rule: '享有兒童津貼、部分地方政府提供的兒童醫療免費補助及擴展中的育兒假制度。', context: '東京等大城市租住空間雖偏緊湊但相較收入負擔仍算溫和；雙職家庭仍面對托兒與男性請育兒假文化磨合。', caveat: '不同都道府縣與市町村提供的育兒財政補助差異很大。' },
     retiree: { rule: '覆蓋國民年金／厚生年金、全民醫保及法定介護保險，按失能評估獲得上門或日間照護補助。', context: '許多 65–74 歲長者仍健康活躍並選擇繼續兼職工作；同時獨居長者與「老老介護」成為社區核心議題。', caveat: '大城市公共交通便利度與地方鄉鎮需依賴私家車的出行限制形成強烈對比。' },
     gig_worker: { rule: '外賣員與自由接案者原則上屬「個人事業主」（自僱），不納入企業厚生年金或僱傭失業保險，須自行參加國民健康保險與國民年金；2021 年起開放特定外送員自費加入勞災保險「特別加入」制度，2024 年並實施《自由職業者保護法》規範合約透明度與付款期限。', context: '彈性接單吸引不少副業上班族、學生與部分正職轉職者，但極端天氣與單價演算法波動令全職從業者收入不穩。', caveat: '近年部分城市工會正爭取將平台騎士納入集體談判對象。' },
-    caregiver: { rule: '法定「介護休業」提供最長合計 93 天的有薪／僱傭保險給付假期（67% 薪資替代），並搭配「介護保險」日間照護與短期住宿分擔日常照顧。', context: '雖然有介護保險支援，但高齡「老老介護」與「商務照顧離職」（每年數萬人因照顧父母離職）仍是日本社會重大結構挑戰。', caveat: '非正規僱傭員工申請長期介護休業與重返原職的保障遠弱於大企業正社員。' }
+    caregiver: { rule: '法定「介護休業」提供最長合計 93 天的有薪／僱傭保險給付假期（67% 薪資替代），並搭配「介護保險」日間照護與短期住宿分擔日常照顧。', context: '雖然有介護保險支援，但高齡「老老介護」與「商務照顧離職」（每年數萬人因照顧父母離職）仍是日本社會重大結構挑戰。', caveat: '非正規僱傭員工申請長期介護休業與重返原職的保障遠弱於大企業正社員。' },
+    founder: { rule: '日本政策金融公庫提供無抵押低息創業貸款，並設《下請法》防止大型母廠拖欠或壓榨中小零件供應商；政府近年推行「初創五年計劃」鼓勵風險投資。', context: '技術底蘊深厚的地方中小企業正面臨高齡社長無子嗣接班的「事業承繼」危機；同時大企業終身僱傭觀念減弱，開始吸引更多年輕人投入科技創業。', caveat: '商業失敗連帶個人保證（個人擔保）的傳統銀行慣例雖在改革中，仍對創業者構成心理門檻。' }
   }
 };
 
@@ -7286,6 +7484,47 @@ function renderProfileView() {
                         ${renderClaimBadge('survey_experience')}
                       </div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(inv.careNote)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D05') && FIRM_ECOLOGY_DATA[ec.id] ? (() => {
+              const fe = FIRM_ECOLOGY_DATA[ec.id];
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">企業生態、市場集中度與資本結構</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">誰在主導生產與融資？</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('research', { labSubTab: 'resident', residentRoleId: 'founder' })" class="text-[var(--link)] hover:underline cursor-pointer">切換創業者／中小企主視角 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'firm_ecology' })" class="text-[var(--link)] hover:underline cursor-pointer">看因果關聯圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold text-[var(--foreground)]">主導企業形態</span>
+                        ${renderClaimBadge('documented_fact')}
+                      </div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(fe.firmType)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold text-[var(--foreground)]">融資與資本渠道</span>
+                        ${renderClaimBadge('supported_mechanism')}
+                      </div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(fe.financing)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold text-[var(--foreground)]">反壟斷與破產保護</span>
+                        ${renderClaimBadge('institutional_rule')}
+                      </div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(fe.competitionRule)}</p>
                     </div>
                   </div>
                 </div>
