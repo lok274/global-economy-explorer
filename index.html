@@ -843,6 +843,36 @@ const INDICATORS = {
     definition: '已達法定退休年齡或 65 歲以上長者中，實際正領取定期公共、職業或社會養老金（含最低生活保障／長者生活津貼）的人口百分比。',
     canExplain: '揭示「名義替代率高但覆蓋面窄」或「覆蓋近 100% 但金額微薄」的真實養老網（如印度約 42–46%／印尼約 18–22% vs 巴西非繳費農村養老金拉升至 87%+）。',
     cannotExplain: '不區分每月領取金額是否足以應付基本醫療與租金開支，且部分經濟體非調查年份保留 null 並標註缺值原因。'
+  },
+  policy_rate_pct: {
+    id: 'policy_rate_pct',
+    name: '央行基準政策利率（年末，%，示範口徑）',
+    shortName: '央行政策利率',
+    unit: '%',
+    priceBasis: '各經濟體貨幣當局年末目標政策利率（如聯邦基金利率上限、ECB 存款便利、HKMA 基本利率、日本無擔保隔夜拆借）',
+    frequency: '年度（年末基準）',
+    seriesCode: 'BIS_POLICY_RATE_EOP',
+    sourceId: 'S5',
+    allowNegative: true,
+    decimals: 2,
+    definition: '貨幣當局用於調控短期流動性與錨定市場息口的基準政策利率；聯繫匯率地區（如香港、沙地）隨美元基準利率同步調整。',
+    canExplain: '直觀呈現「貨幣自主權 vs 匯率錨定」的代價（如香港在 2022–2024 年跟隨美息維持高位 vs 日本超低息 vs 巴西／墨西哥雙位數抗貶值息口）。',
+    cannotExplain: '部分經濟體（如德國）使用歐元區統一 ECB 利率而非獨立國別利率；中國亦同時使用 LPR、MLF 與存款準備金率等多重工具。'
+  },
+  fx_reserves_gdp_pct: {
+    id: 'fx_reserves_gdp_pct',
+    name: '外匯及黃金儲備佔 GDP 比重（%，示範口徑）',
+    shortName: '外匯儲備／GDP',
+    unit: '%',
+    priceBasis: 'IMF / World Bank 年末官方總儲備（含黃金與特別提款權 SDR）佔名義 GDP 百分比',
+    frequency: '年度',
+    seriesCode: 'WB_FI_RES_TOTL_GDP',
+    sourceId: 'S5',
+    allowNegative: false,
+    decimals: 1,
+    definition: '貨幣當局持有的外幣資產、黃金儲備及 IMF 頭寸總和佔當年名義 GDP 的百分比，反映捍衛匯率與應對資本外流的緩衝厚度。',
+    canExplain: '揭示聯繫匯率／小國金融中心（香港約 105%、新加坡約 70%）為何必須儲備極厚彈藥，以及儲備貨幣發行國（美國僅約 0.8–3%）為何幾乎無需囤積他國貨幣。',
+    cannotExplain: '德國作為歐元區成員國其外匯儲備主要由歐洲央行體系協調（德國自身儲備多為歷史黃金），歐元區整體以 EUU 口徑或 ECB 資產負債表觀察更為準確。'
   }
 };
 
@@ -4677,6 +4707,150 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+const MONETARY_FX_DATA = {
+  HKG: {
+    policy_rate_pct: { 2019: 2.00, 2020: 0.50, 2021: 0.50, 2022: 4.75, 2023: 5.75, 2024: 4.75 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 121.0, 2020: 142.0, 2021: 134.5, 2022: 118.0, 2023: 111.5, 2024: 105.0 },
+    resMissing: null,
+    regimeBadge: '聯繫匯率 (7.75–7.85) · 資本自由 · 放棄貨幣獨立',
+    trilemmaChoice: '在「蒙代爾不可能三角」中堅定選擇「固定匯率＋資本完全自由流動」，主動放棄獨立利率政策；金管局 (HKMA) 基本利率緊貼聯儲局貼現窗。',
+    dollarCycleImpact: '2022–2024 年聯儲局暴力加息時，香港即使本地經濟復甦偏慢亦須同步承受高息，壓抑樓市估值與中小企融資；同時港元隨美元走強削弱訪港旅客及出口價格競爭力。',
+    reserveAndBuffer: '外匯儲備高達 GDP 逾 105%（約 4,200 億美元級別），為基礎貨幣提供逾 1.7 倍美元支持，亦透過 mBridge 與離岸人民幣樞紐拓寬多幣種結算。'
+  },
+  SGP: {
+    policy_rate_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    rateMissing: '新加坡金管局 (MAS) 不以基準政策利率作為主要工具，而是透過調整「新元名義有效匯率 (S$NEER)」政策區間斜率與寬度管理通脹，故政策利率保留 null。',
+    fx_reserves_gdp_pct: { 2019: 74.0, 2020: 104.0, 2021: 98.5, 2022: 61.5, 2023: 70.0, 2024: 72.5 },
+    resMissing: null,
+    regimeBadge: 'BBC 匯率區間錨定 (S$NEER) · 資本自由 · 進口物價導向',
+    trilemmaChoice: '全球罕見以「匯率一籃子區間斜率」而非基準利率作貨幣工具：極度開放的轉口城市經濟體放棄利率自主權，把匯率升貶直接用來緩衝進口通脹。',
+    dollarCycleImpact: '2022–2023 年全球通脹飆升時，MAS 連續五次收緊 S$NEER 升值斜率，令新元兌亞洲鄰幣大幅走強，成功壓低進口食品與能源價格，代價是本地市場利率跟隨美息走高。',
+    reserveAndBuffer: '官方外匯儲備逾 GDP 七成（加上將超額外儲轉撥淡馬錫／GIC 管理主權財富），完全覆蓋短期外債並鞏固 AAA 避險港地位。'
+  },
+  JPN: {
+    policy_rate_pct: { 2019: -0.10, 2020: -0.10, 2021: -0.10, 2022: -0.10, 2023: -0.10, 2024: 0.25 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 25.8, 2020: 27.6, 2021: 28.1, 2022: 29.0, 2023: 30.8, 2024: 30.2 },
+    resMissing: null,
+    regimeBadge: '自由浮動 · 資本自由 · 貨幣獨立（日圓套息中心）',
+    trilemmaChoice: '選擇「資本自由＋貨幣政策獨立」，為消化龐大政府債務並走出通縮，日本央行維持負利率至 2024 年 3 月才結束，任由匯率承擔美日息差的全部調整壓力。',
+    dollarCycleImpact: '美日利差擴闊至逾 5 厘令日圓兌美元跌至 150–160 關口，雖造就豐田等出口跨國巨頭創紀錄日圓利潤與入境旅遊爆發，卻推高進口能源糧食價格、壓縮本土實質工資。',
+    reserveAndBuffer: '持有全球第二大外匯儲備（約 1.2 萬億美元，佔 GDP 三成），財務省多次在 152–160 區間進場干預阻貶；同時日圓仍是全球最大套息交易融資貨幣，一旦急升即引發全球股市去槓桿震盪。'
+  },
+  USA: {
+    policy_rate_pct: { 2019: 1.75, 2020: 0.25, 2021: 0.25, 2022: 4.50, 2023: 5.50, 2024: 4.50 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 2.4, 2020: 2.9, 2021: 2.9, 2022: 2.7, 2023: 2.8, 2024: 2.9 },
+    resMissing: null,
+    regimeBadge: '全球核心儲備貨幣 · 自由浮動 · 貨幣完全獨立',
+    trilemmaChoice: '作為全球定價與結算中心，聯儲局完全依據美國本土就業與核心通脹設定利率，向全球輸出「美元潮汐」而無須擔心自身外匯儲備耗盡。',
+    dollarCycleImpact: '2022–2024 年聯儲局將利率急升至 5.50% 上限，吸引全球資本回流美債並推高美元指數，變相把美國國內通脹壓力向新興市場與聯繫匯率地區「輸出」；強美元亦抑制美國製造業出口競爭力。',
+    reserveAndBuffer: '外匯儲備僅佔 GDP 約 2.9%（以黃金及 SDR 為主），因為聯儲局本身就是美元最終貸款人，並透過中央銀行美元互換額度 (Swap Lines) 控制全球離岸美元流動性。'
+  },
+  CHN: {
+    policy_rate_pct: { 2019: 4.15, 2020: 3.85, 2021: 3.80, 2022: 3.65, 2023: 3.45, 2024: 3.10 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 22.6, 2020: 22.8, 2021: 19.3, 2022: 18.5, 2023: 19.4, 2024: 18.6 },
+    resMissing: null,
+    regimeBadge: '有管理浮動 · 資本帳嚴格管理 · 獨立減息空間',
+    trilemmaChoice: '在不可能三角中保留「貨幣政策獨立＋相對穩定匯率」，代價是維持較嚴格的個人與企業跨境資本帳管制（如每年個人換匯 5 萬美元額度）。',
+    dollarCycleImpact: '當美息升破 5% 時，人行仍能逆向多次下調 1 年期 LPR 至 3.10% 以托底地產與內需；不過中美利差倒掛仍令人民幣承受貶值與離岸流動性收緊壓力，需要中間價逆周期因子穩盤。',
+    reserveAndBuffer: '持有逾 3.2 萬億美元全球最大外匯儲備（佔 GDP 近兩成），並積極推動人民幣跨境支付系統 (CIPS)、大宗商品人民幣計價及增持黃金儲備，降低單一美元結算風險。'
+  },
+  DEU: {
+    policy_rate_pct: { 2019: -0.50, 2020: -0.50, 2021: -0.50, 2022: 2.00, 2023: 4.00, 2024: 3.00 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 5.7, 2020: 6.9, 2021: 7.0, 2022: 7.2, 2023: 7.4, 2024: 7.6 },
+    resMissing: null,
+    regimeBadge: '歐元區共用貨幣 · 放棄國別貨幣主權 · 歷史黃金儲備',
+    trilemmaChoice: '德國加入歐元區等同永久放棄馬克匯率貶值／升值調節與獨立央行的權力，必須把全歐盟 20 國統一的 ECB 存款便利利率套用於自身經濟周期。',
+    dollarCycleImpact: '過去德國長期受惠「比馬克更弱的歐元」助長出口順差；但在 2023–2024 年德國陷入製造業衰退時，ECB 為壓抑歐元區整體通脹維持 3–4% 高息，令德國建築與設備投資承受過緊利率約束。',
+    reserveAndBuffer: '德國央行持有僅次於美國的全球第二大官方黃金儲備（逾 3,350 噸，拉高總儲備佔 GDP 至約 7.6%），對外匯危機防禦則由整個歐元體系共同承擔。'
+  },
+  IND: {
+    policy_rate_pct: { 2019: 5.15, 2020: 4.00, 2021: 4.00, 2022: 6.25, 2023: 6.50, 2024: 6.50 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 16.3, 2020: 21.9, 2021: 20.1, 2022: 16.8, 2023: 17.5, 2024: 16.5 },
+    resMissing: null,
+    regimeBadge: '有管理浮動 · 漸進資本開放 · 外儲高築護城河',
+    trilemmaChoice: '吸取 2013 年「削減恐慌 (Taper Tantrum)」教訓，印度儲備銀行 (RBI) 採取「可控盧比緩貶＋積極買賣美元平滑波動＋有限度資本帳管理」的務實平衡。',
+    dollarCycleImpact: '即使在聯儲局高息期間，盧比波動率維持在主要新興市場最低之一（約 83–85 兌一美元）；不過政策利率維持 6.50% 以保衛實質息差並對抗季風糧價通脹。',
+    reserveAndBuffer: '外匯儲備衝破 6,500–7,000 億美元（佔 GDP 約 16.5%，覆蓋近一年進口），加上 2024 年納入摩根大通新興債券指數吸引被動外資，大幅降低外部融資斷鏈風險。'
+  },
+  BRA: {
+    policy_rate_pct: { 2019: 4.50, 2020: 2.00, 2021: 9.25, 2022: 13.75, 2023: 11.75, 2024: 12.25 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 19.0, 2020: 24.4, 2021: 21.8, 2022: 16.8, 2023: 16.3, 2024: 15.2 },
+    resMissing: null,
+    regimeBadge: '自由浮動 · 獨立強硬央行 · 超高實質利率防線',
+    trilemmaChoice: '選擇「自由浮動＋資本流動＋高度獨立的巴西央行 (BCB)」，但受歷史惡性通脹記憶與財政赤字影響，必須靠極高實質利率才能穩住里奧匯率。',
+    dollarCycleImpact: '巴西於 2021 年領先聯儲局一年啟動激進加息至 13.75%，2024 年因財政赤字憂慮再度重啟加息至 12.25%；超高息雖成功維持貿易順差與套息回報，卻大幅推高政府內債利息負擔並擠壓企業借貸。',
+    reserveAndBuffer: '擁有約 3,300–3,500 億美元外匯儲備（佔 GDP 逾 15%），且政府與企業債務絕大部分以本幣雷亞爾計價，令巴西即便在匯率急貶時亦不易重演 1990 年代外債違約危機。'
+  },
+  EUU: {
+    policy_rate_pct: { 2019: -0.50, 2020: -0.50, 2021: -0.50, 2022: 2.00, 2023: 4.00, 2024: 3.00 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 5.4, 2020: 6.2, 2021: 6.4, 2022: 6.6, 2023: 6.7, 2024: 6.8 },
+    resMissing: null,
+    regimeBadge: '全球第二大儲備貨幣 · 歐元區＋非歐元成員國並存',
+    trilemmaChoice: '歐元區 20 國享有對聯儲局相當程度的貨幣自主與自由浮動匯率，但波蘭、匈牙利、瑞典等 7 個非歐元成員國仍保留各自央行與匯率波動空間。',
+    dollarCycleImpact: '2022 年俄烏能源衝擊疊加美歐息差一度令歐元跌破 1 算平價，推高以美元計價的液化天然氣進口帳單；ECB 隨後果斷加息至 4.00% 才穩住歐元，代價是歐元區內南北成員國債息分化。',
+    reserveAndBuffer: '歐元佔全球外匯儲備約兩成，ECB 與聯儲局擁有常設無限額貨幣互換線，因此無須囤積龐大美元儲備（歐盟加權儲備佔 GDP 僅約 6.8%，主要為各國黃金頭寸）。'
+  },
+  IDN: {
+    policy_rate_pct: { 2019: 5.00, 2020: 3.75, 2021: 3.50, 2022: 5.50, 2023: 6.00, 2024: 6.00 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 11.5, 2020: 12.8, 2021: 12.2, 2022: 10.4, 2023: 10.7, 2024: 11.1 },
+    resMissing: null,
+    regimeBadge: '有管理浮動 · DHE 外匯留存新規 · 重視「三重干預」',
+    trilemmaChoice: '維持開放資本帳以吸引外資債券與鎳業投資，同時透過印尼央行 (BI)「三重干預」（即期、國內無本金交割遠期 DNDF、國債市場）抑制印尼盾急貶。',
+    dollarCycleImpact: '即使印尼本地 CPI 通脹僅 2–3%，BI 仍於 2024 年被迫維持 6.00% 高息以防止美印息差收窄觸發外資拋售國債並推升進口燃油與糧食補貼成本。',
+    reserveAndBuffer: '外匯儲備約 1,500 億美元（佔 GDP 11%），並立法強制要求天然資源出口商把至少三成外匯收益留在國內銀行至少三個月，強迫補充在岸美元流動性。'
+  },
+  MEX: {
+    policy_rate_pct: { 2019: 7.25, 2020: 4.25, 2021: 5.50, 2022: 10.50, 2023: 11.25, 2024: 10.00 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 14.3, 2020: 17.8, 2021: 16.0, 2022: 14.0, 2023: 12.1, 2024: 12.6 },
+    resMissing: null,
+    regimeBadge: '完全自由浮動 · 高息「超級披索」 · 北美貿易整合',
+    trilemmaChoice: '拉美少數實行高度自由浮動＋完全開放資本帳＋獨立央行 (Banxico) 的經濟體，墨西哥披索成為全球交易最活躍的新興市場流動性代表貨幣。',
+    dollarCycleImpact: '2022–2023 年 Banxico 把利率維持在比美國高約 600 基點的 11.25%，加上僑匯與近岸設廠美元流入，一度催生逆勢升值的「超級披索」；然而高息亦壓抑本土中小企擴張。',
+    reserveAndBuffer: '外匯儲備逾 2,200 億美元（佔 GDP 約 12.6%），並持有 IMF 靈活信貸額度 (FCL) 作額外防線；但 2024 年司法改革與關稅威脅曾迅速觸發披索急跌逾 15%。'
+  },
+  SAU: {
+    policy_rate_pct: { 2019: 2.25, 2020: 1.00, 2021: 1.00, 2022: 5.00, 2023: 6.00, 2024: 5.00 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 62.5, 2020: 64.2, 2021: 54.0, 2022: 41.5, 2023: 40.9, 2024: 40.5 },
+    resMissing: null,
+    regimeBadge: '固定美元聯繫匯率 (3.75 里亞爾) · 石油美元錨',
+    trilemmaChoice: '自 1986 年起將里亞爾固定掛鈎 3.75 兌 1 美元，以換取原油出口收入穩定與金融可信度，沙地央行 (SAMA) 回購利率原則上隨聯儲局同步上落。',
+    dollarCycleImpact: '聯儲局加息令沙地非石油私營企業與房貸承受較高融資成本，同時推動主權財富基金 (PIF) 擴大海外發債與本土流動性管理；不過油價高企時經常帳順差可直接支撐經濟。',
+    reserveAndBuffer: '外匯儲備逾 4,300 億美元（佔 GDP 約四成），加上 PIF 龐大主權資產，使聯繫匯率具備極強抗衝擊能力；近年亦探討部分非西方原油貿易試水多幣種結算，但短期仍以美元為主。'
+  },
+  ZAF: {
+    policy_rate_pct: { 2019: 6.50, 2020: 3.50, 2021: 3.75, 2022: 7.00, 2023: 8.25, 2024: 7.75 },
+    rateMissing: null,
+    fx_reserves_gdp_pct: { 2019: 14.1, 2020: 16.2, 2021: 13.8, 2022: 14.9, 2023: 16.4, 2024: 16.2 },
+    resMissing: null,
+    regimeBadge: '自由浮動 · 獨立儲備銀行 (SARB) · 經常帳避險風向標',
+    trilemmaChoice: '實行自由浮動匯率＋高度獨立的南非儲備銀行 (SARB) 通脹目標制，輔以對本國機構投資者的海外資產比例上限管理資本外流速度。',
+    dollarCycleImpact: '蘭特作為全球高貝塔 (High-Beta) 商品貨幣，每逢美息高企或國內停電惡化即出現劇烈貶值，迫使 SARB 維持 7.75–8.25% 高息以壓抑輸入性燃料與糧食通脹，壓抑本已疲弱的經濟增長。',
+    reserveAndBuffer: '官方儲備約 630 億美元（佔 GDP 約 16%），且多數國債以本土蘭特計價並由本地退休基金承接，減輕外幣主權違約風險，卻令政府借貸成本長期高企。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const mf = MONETARY_FX_DATA[ec.id];
+  if (!mf) return;
+  ec.observations.policy_rate_pct = mf.policy_rate_pct;
+  ec.observations.fx_reserves_gdp_pct = mf.fx_reserves_gdp_pct;
+  YEARS.forEach(yr => {
+    if (mf.policy_rate_pct[yr] === null && mf.rateMissing) ec.missingReasons[`policy_rate_pct:${yr}`] = mf.rateMissing;
+    if (mf.fx_reserves_gdp_pct[yr] === null && mf.resMissing) ec.missingReasons[`fx_reserves_gdp_pct:${yr}`] = mf.resMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -6923,6 +7097,33 @@ const CAUSAL_GRAPHS = [
       { id: 'iw4', from: 'pension_design', to: 'retire_age_contract', type: 'supported_mechanism', label: '替代率不足或赤字逼出延遲退休', lag: '政策周期（3–10 年）', desc: '當強制退休金難以單獨應付 25–30 年退休生活（香港、日本）或公共基金池瀕臨赤字（法國、中國、巴西），政府與長者雙雙被迫把工作年限延後至 65–70 歲。', reverse: '自動化與身體負荷較低的知識型職位讓部分高技能長者能更體面地延後退休；體力勞動者則在延遲退休中承受更大健康損耗。', limit: '若企業年齡歧視嚴重或缺乏高齡再培訓，延遲法定領取年齡只會製造更多「退而不休卻找不到體面工作」的銀髮零工。' },
       { id: 'iw5', from: 'retire_age_contract', to: 'youth_mobility_gap', type: 'association', label: '高齡留任與供款壓力重塑世代張力', lag: '中期（3–15 年）', desc: '在職年輕人既要承擔更高的養老金／社保供款與財政稅負，又在部分傳統論資排輩職場中面臨高齡前輩延遲晉升騰位，加劇世代剝奪感。', reverse: '透過彈性兼職退休與師徒制經驗傳承，可在不阻塞青年晉升通道下善用銀髮人力資本。', limit: '在勞動力極度短缺的經濟體（日本、德國），高齡留任反而填補了青年人手不足的缺口。' },
       { id: 'iw6', from: 'youth_mobility_gap', to: 'aging_dependency', type: 'hypothesis', label: '奮鬥回報感下降反過來壓低生育意願', lag: '長期世代反饋（10–25 年）', desc: '假設：當年輕一代感到「個人努力遠不如家庭繼承」且須同時背負高房租與父母養老壓力時，晚婚、不婚與低生育率將進一步自我強化，令下一輪撫養比更加惡化。', reverse: '普惠托育、可負擔青年住宅與擴大非繳費型基礎養老金，有助減輕「三明治世代」對組建家庭的恐懼。', limit: '屬人口社會學長期反饋假設，受文化價值觀與女性職場平權進程共同調節。' }
+    ]
+  },
+  {
+    id: 'monetary_sovereignty',
+    shortTitle: '18 · 貨幣主權、匯率制度與美元周期',
+    angleBadge: 'G27 / J38 / E20 / X50',
+    title: '跨面向關聯分析 18：聯儲局息口潮汐與不可能三角如何傳導至各國利率、匯率與民生？',
+    subtitle: '串連美元全球定價周期（D11）、匯率與資本帳制度選擇（D06）、輸入性高息或本幣貶值衝擊（D06）、外匯儲備與外債防線（D06/D11）、家庭按揭與進口物價（D10）及多邊結算探索（D11）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M07 息口與住屋負擔',
+    relatedScenarioId: 'rate_hike',
+    relatedScenarioLabel: '前往 M05 全球加息實驗室',
+    nodes: [
+      { id: 'dollar_tide', label: '聯儲局利率與全球美元潮汐', module: 'D11 國際關係與安全', targetModule: 'D11', angle: 'J38 / G27', x: 130, y: 120, color: '--chart-1', desc: '美國作為核心儲備貨幣國依本土通脹設定息口，2022–2024 年升至 5.5% 吸引全球資本回流美債。', economies: ['USA', 'EUU', 'JPN', 'ZAF'] },
+      { id: 'trilemma_choice', label: '不可能三角與匯率制度取捨', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'E20 / G27', x: 350, y: 75, color: '--chart-2', desc: '聯繫匯率（港、沙）放棄利率獨立；日、巴、墨自由浮動；中、印以資本帳與外儲干預換取有限自主。', economies: ['HKG', 'SAU', 'CHN', 'SGP'] },
+      { id: 'rate_or_fx_shock', label: '被迫同步高息 vs 本幣貶值通脹', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'D14 / E20', x: 580, y: 120, color: '--chart-3', desc: '固定匯率國輸入美息（港 5.75%）；低息浮動國承受劇貶（日圓 150–160）；新興市場被迫維持 6–12% 高息保匯率。', economies: ['HKG', 'JPN', 'BRA', 'MEX'] },
+      { id: 'reserve_mismatch', label: '外匯儲備厚度與貨幣錯配防線', module: 'D11 國際關係與安全', targetModule: 'D11', angle: 'G28 / X53', x: 580, y: 275, color: '--chart-4', desc: '香港外儲佔 GDP 逾 105%、新加坡逾七成、印度七千億美元 vs 本幣發債國（美歐巴西）低外幣外債錯配。', economies: ['HKG', 'SGP', 'IND', 'BRA'] },
+      { id: 'household_squeeze', label: '按揭供款、能源糧價與實質工資', module: 'D10 生活與城市', targetModule: 'D10', angle: 'D14 / X37', x: 130, y: 275, color: '--chart-5', desc: '聯繫匯率區業主承受 P 按／H 按供款急升；貶值區居民面對進口能源、iPhone 與留學費用暴漲。', economies: ['HKG', 'JPN', 'ZAF', 'IDN'] },
+      { id: 'settlement_multipolar', label: '本幣互換與多極結算基建探索', module: 'D11 國際關係與安全', targetModule: 'D11', angle: 'J39 / X52', x: 350, y: 235, color: '--chart-6', desc: 'CIPS、mBridge 央行數碼貨幣橋、黃金增持與大宗商品本幣結算，試圖減輕對單一美元通道的脆弱性。', economies: ['CHN', 'SAU', 'IND', 'HKG'] }
+    ],
+    edges: [
+      { id: 'ms1', from: 'dollar_tide', to: 'rate_or_fx_shock', type: 'supported_mechanism', label: '美息急升迫使各國在息口或匯率埋單', lag: '即時至 1 年', desc: '只要資本可在國際流動，聯儲局收緊流動性便會透過利差套利傳導至全球：不願讓本幣貶值的經濟體必須跟著加息，不願加息者（如日本）則由匯率劇貶吸收衝擊。', reverse: '實施嚴格資本帳管理（如中國）或具備超大內需與本幣債市的經濟體可保留較高逆周期減息空間。', limit: '資本管制往往伴隨跨境融資與企業對外投資效率的摩擦成本。' },
+      { id: 'ms2', from: 'trilemma_choice', to: 'rate_or_fx_shock', type: 'supported_mechanism', label: '制度設計決定衝擊由利率抑或匯率承受', lag: '結構性傳導', desc: '香港、沙地選擇固定匯率，等於把調控權交給聯儲局；新加坡以 S$NEER 升值對沖進口通脹；歐元區德國則須接受統一 ECB 利率。', reverse: '不同制度並無絕對優劣，取決於經濟體是否高度依賴轉口貿易、大宗商品定價或本土內需。', limit: '當聯繫匯率經濟體與美國經濟周期長期錯位時，固定匯率會放大本地資產價格周期波動。' },
+      { id: 'ms3', from: 'rate_or_fx_shock', to: 'household_squeeze', type: 'supported_mechanism', label: '金融息匯波動直接滲透家庭帳單', lag: '即時至 6 個月', desc: '香港浮息按揭業主與中小企直接承受高息抽血；日本與南非居民則在超市能源、電子產品與海外旅遊中感受本幣購買力縮水。', reverse: '高外儲與政府電價／糧食補貼（如印尼、沙地）可在短期內替家庭擋住部分進口通脹。', limit: '長期財政補貼往往消耗政府預算，最終仍須透過稅收或債務償還。' },
+      { id: 'ms4', from: 'reserve_mismatch', to: 'trilemma_choice', type: 'supported_mechanism', label: '外儲彈藥與本幣發債決定匯率可信度', lag: '危機時即時顯現', desc: '聯繫匯率與有管理浮動必須依賴龐大外匯儲備（港、星、印、中）震懾投機空頭；而巴西等新興市場因國債多為本幣計價，抗貶值能力已遠勝 1990 年代。', reverse: '美國與歐元區發行全球儲備貨幣且擁有央行互換線，外儲佔 GDP 僅 3–7% 亦無外幣擠兌風險。', limit: '即使外儲充足，若持續財政赤字或經常帳逆差，高儲備亦可能迅速消耗。' },
+      { id: 'ms5', from: 'household_squeeze', to: 'settlement_multipolar', type: 'association', label: '強美元痛感推動區域本幣結算合作', lag: '中期（3–10 年）', desc: '能源與糧食進口國在強美元周期承受雙重匯率加價壓力，促使中東、東南亞及金磚成員國更積極探討雙邊本幣結算與央行數碼貨幣橋。', reverse: '美元在深厚美債市場、法制確定性與貿易計價慣性上的網絡效應極強，短期內難以被單一貨幣取代。', limit: '許多雙邊本幣貿易結算仍面臨順差方累積非自由兌換貨幣後難以再投資的瓶頸。' },
+      { id: 'ms6', from: 'settlement_multipolar', to: 'dollar_tide', type: 'hypothesis', label: '多極儲備能否削弱單一美元潮汐外溢？', lag: '長期（10–25 年）', desc: '假設：隨着黃金儲備佔比回升、歐元與人民幣跨境結算基建擴展，全球各國對單一美元流動性周期的敏感度可能逐步分散，邁向多極貨幣錨時代。', reverse: '只要美國財政赤字與美元美債仍是全球最深厚的無風險抵押品池，每次全球避險危機反而會再度強化美元霸權。', limit: '屬國際金融體系長期演化假設，取決於各主要經濟體資本帳開放度與地緣信任。' }
     ]
   }
 ];
@@ -10253,6 +10454,42 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">長壽風險、延遲退休與代際張力</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(iw.longevityTension)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D11') && MONETARY_FX_DATA[ec.id] ? (() => {
+              const mf = MONETARY_FX_DATA[ec.id];
+              const rate24 = mf.policy_rate_pct[2024];
+              const res24 = mf.fx_reserves_gdp_pct[2024];
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">貨幣主權、匯率制度與美元化／輸入性衝擊（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">政策利率 ${rate24 !== null && rate24 !== undefined ? rate24.toFixed(2) + '%' : 'S$NEER 匯率區間制（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--warning)]">外儲／GDP ${res24 !== null && res24 !== undefined ? res24.toFixed(1) + '%' : '缺值'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(mf.regimeBadge)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'policy_rate_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較政策利率 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'monetary_sovereignty' })" class="text-[var(--link)] hover:underline cursor-pointer">看貨幣主權因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">匯率制度與不可能三角取捨</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(mf.trilemmaChoice)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">美元息口周期與輸入性衝擊</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(mf.dollarCycleImpact)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">外匯儲備緩衝與結算多元化</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(mf.reserveAndBuffer)}</p>
                     </div>
                   </div>
                 </div>
