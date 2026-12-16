@@ -783,6 +783,36 @@ const INDICATORS = {
     definition: '僅由一名成員組成的住戶（含單身青年、離婚人士與獨居長者）佔所有一般住戶的百分比。',
     canExplain: '反映個人主義、晚婚不婚、少子高齡化與「一人食／小戶型／寵物陪伴經濟」的結構演變（如德國／日本約四成 vs 印度／沙地約 4–8%）。',
     cannotExplain: '部分經濟體每五年或十年才進行全面住戶普查（非普查年份保留 null），且學生合租或外傭同住的統計歸類各異。'
+  },
+  cpi_score: {
+    id: 'cpi_score',
+    name: '清廉感知指數（CPI，0–100 分，示範口徑）',
+    shortName: '清廉感知指數 (CPI)',
+    unit: '分 (0–100)',
+    priceBasis: 'Transparency International 專家與商界對公部門廉潔度綜合評分',
+    frequency: '年度',
+    seriesCode: 'TI_CPI_SCORE',
+    sourceId: 'S25',
+    allowNegative: false,
+    decimals: 0,
+    definition: '彙總多項國際機構與商界調查，衡量公部門貪腐感知程度（0 分代表高度貪腐，100 分代表極度廉潔）。',
+    canExplain: '反映公部門採購、審批、司法與執法機構在日常運作中的顯性索賄與制度廉潔度差異（如新加坡 84 分 vs 墨／巴／南非約 26–41 分）。',
+    cannotExplain: '主要捕捉公部門受賄感知，難以完全反映先進經濟體的「合法政治獻金、遊說旋轉門」或離岸避稅／洗錢資金流；EUU 為歐盟 27 國 GDP／人口加權參考均值。'
+  },
+  wjp_rule_of_law: {
+    id: 'wjp_rule_of_law',
+    name: '世界正義工程法治指數（WJP Rule of Law，0–1 分，示範口徑）',
+    shortName: 'WJP 法治指數',
+    unit: '指數 (0–1)',
+    priceBasis: 'World Justice Project 綜合權力制約、廉潔、秩序與民事司法執行評分',
+    frequency: '年度（部分經濟體間斷）',
+    seriesCode: 'WJP_ROL_INDEX',
+    sourceId: 'S25',
+    allowNegative: false,
+    decimals: 2,
+    definition: '透過一般民眾與法律從業者問卷，衡量政府權力受限、無貪腐、基本權利、秩序安全、監管執行及民事／刑事司法效率（0 至 1 分）。',
+    canExplain: '區分「有法可依」與「實際執行落差」，能同時反映司法積壓、程序拖延與權力制約（如德國 0.83 vs 巴西 0.49／印度 0.50／墨西哥 0.41）。',
+    cannotExplain: '部分經濟體未每年納入抽樣或未單獨編製超國家總分（如沙地阿拉伯及歐盟整體保留 null 並標註缺值口徑）。'
   }
 };
 
@@ -4329,6 +4359,150 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+const INSTITUTIONAL_TRUST_DATA = {
+  HKG: {
+    cpi_score: { 2019: 76, 2020: 77, 2021: 76, 2022: 76, 2023: 75, 2024: 74 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.77, 2020: 0.76, 2021: 0.75, 2022: 0.73, 2023: 0.73, 2024: 0.72 },
+    wjpMissing: null,
+    legalLabel: '普通法系 · ICAC 反貪 · HKIAC 國際仲裁',
+    antiCorruption: '廉政公署 (ICAC) 獨立向最高行政長官負責並保持「零容忍」日常防貪文化，公私營日常索賄極罕見；但公私合營審批與土地規劃透明度仍是公眾關注焦點。',
+    contractEnforcement: '普通法商業合約執行極高效率，香港國際仲裁中心 (HKIAC) 與高院商業法庭是亞太跨境金融及航運爭議首選；但中小企及一般市民面對高昂律師費與訴訟門檻。',
+    propertyAndPredictability: '《基本法》保障私有產權與資金自由進出，金融監管與聯繫匯率規則高度可預期；近年國安條例與地緣制裁合規要求令部分跨國機構增加內部法務審查成本。'
+  },
+  SGP: {
+    cpi_score: { 2019: 85, 2020: 85, 2021: 85, 2022: 83, 2023: 83, 2024: 84 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.80, 2020: 0.79, 2021: 0.78, 2022: 0.78, 2023: 0.78, 2024: 0.78 },
+    wjpMissing: null,
+    legalLabel: '普通法系 · CPIB · SIAC 仲裁樞紐',
+    antiCorruption: '貪污調查局 (CPIB) 配備高薪養廉機制與極嚴厲刑罰，長期穩居全球前五名，跨國企業幾乎無需擔憂基層打點成本；不過國企／淡馬錫體系與執政黨高度整合帶來另類集中度討論。',
+    contractEnforcement: '新加坡國際仲裁中心 (SIAC) 與新加坡國際商業法庭 (SICC) 處理東南亞及印太合約糾紛極為迅速，電子訴訟及牌照「一站式」審批摩擦極低。',
+    propertyAndPredictability: '商業產權與知識產權保護屬亞洲標竿，監管政策延續性極強；但在政治言論、集會與媒體空間上的嚴格執法（如 POFMA）亦是法治指數中的結構性張力。'
+  },
+  JPN: {
+    cpi_score: { 2019: 73, 2020: 74, 2021: 73, 2022: 73, 2023: 73, 2024: 71 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.78, 2020: 0.78, 2021: 0.79, 2022: 0.79, 2023: 0.79, 2024: 0.79 },
+    wjpMissing: null,
+    legalLabel: '大陸法系 · 官僚慣例 · 高合規門檻',
+    antiCorruption: '街頭警政與日常商業完全沒有索賄文化，但政商之間長期存在派閥政治資金回扣與退任高官「下凡 (Amakudari)」到行業協會／大企業的隱性利益紐帶。',
+    contractEnforcement: '民事司法獨立且可信，但商業文化極度重視「事先根回し（幕後共識）」與書面蓋章合規，外資新創在取得特定行業牌照及進行敵意併購時常遇非正式行規阻力。',
+    propertyAndPredictability: '工業設計與專利產權保護嚴密，政策轉向以慢速漸進為主，極少突然沒收或推翻既有合約；近年公司治理改革亦正逐步拆解交叉持股壁壘。'
+  },
+  USA: {
+    cpi_score: { 2019: 69, 2020: 67, 2021: 67, 2022: 69, 2023: 69, 2024: 65 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.71, 2020: 0.72, 2021: 0.69, 2022: 0.71, 2023: 0.71, 2024: 0.70 },
+    wjpMissing: null,
+    legalLabel: '普通法系 · 合法遊說 · 高訴訟壁壘',
+    antiCorruption: '聯邦及州層級對直接行賄（含《反海外腐敗法》FCPA）執法極嚴，但最高法院裁決使政治行動委員會 (Super PACs) 合法政治獻金與華府遊說產業高度膨脹，形成「制度化合法遊說」。',
+    contractEnforcement: '知識產權與商業合約在聯邦／特拉華州衡平法院極受保障，但「證據開示 (Discovery)」程序與天價律師費令中小企一旦捲入集體訴訟或專利戰便承受沉重成本。',
+    propertyAndPredictability: '美元資產與私有產權受憲法強力保障，但近年隨政黨輪替在關稅、產業補貼與環保／反壟斷執法上出現較大幅度搖擺，且州級法規高度碎片化。'
+  },
+  CHN: {
+    cpi_score: { 2019: 41, 2020: 42, 2021: 45, 2022: 45, 2023: 42, 2024: 43 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.48, 2020: 0.48, 2021: 0.47, 2022: 0.47, 2023: 0.47, 2024: 0.47 },
+    wjpMissing: null,
+    legalLabel: '社會主義成文法 · 紀委反腐 · 行政主導',
+    antiCorruption: '十餘年高壓「打虎拍蠅」大幅壓低基層窗口索賄與公款吃喝，但工程招投標、金融授信與地方土地審批仍存在「政商關係網」與執行層級選擇性問責現象。',
+    contractEnforcement: '一般商事糾紛透過智慧法院與電子立案已大幅提速，跨區知識產權專庭亦改善專利維權；惟當涉及地方國企、債務重組或政府拖欠工程款時，民企勝訴後的「執行難」仍存。',
+    propertyAndPredictability: '近年反壟斷、平台監管、教培「雙減」及數據出境新規顯示行政政策調整節奏極快，令外資與民企在評估長期法規可預測性時提高風險溢價。'
+  },
+  DEU: {
+    cpi_score: { 2019: 80, 2020: 80, 2021: 80, 2022: 79, 2023: 78, 2024: 75 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.84, 2020: 0.84, 2021: 0.84, 2022: 0.83, 2023: 0.83, 2024: 0.83 },
+    wjpMissing: null,
+    legalLabel: '大陸法系 · 權力制衡 · 審批合規拖延',
+    antiCorruption: '聯邦與州法院高度獨立，公務員體系廉潔度高、沒有基層索賄；但近年部分國會議員口罩採購佣金醜聞及汽車／能源巨頭遊說亦暴露政治遊說透明度的補漏空間。',
+    contractEnforcement: '民事與行政司法極度可信，但並非「零摩擦」——環評、建築許可、紙本公文及歐盟／聯邦雙重合規審查動輒耗時數年（如風電與工廠擴建），拖慢資本落地速度。',
+    propertyAndPredictability: '產權、勞工共決制與合約穩定性全球頂尖，企業極少擔心政策朝令夕改；最大痛點在於過度官僚審批與數碼政務落後所帶來的時間成本。'
+  },
+  IND: {
+    cpi_score: { 2019: 41, 2020: 40, 2021: 40, 2022: 40, 2023: 39, 2024: 38 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.51, 2020: 0.51, 2021: 0.50, 2022: 0.50, 2023: 0.49, 2024: 0.50 },
+    wjpMissing: null,
+    legalLabel: '普通法系 · 數碼減摩擦 · 司法積壓',
+    antiCorruption: '透過數碼身分 (Aadhaar) 與直接轉帳大幅削減底層福利及牌照經手人「抽水」空間，但在地方市政規劃、海關清關與警政基層仍存在非正式打點摩擦。',
+    contractEnforcement: '最高法院具憲政獨立性，但全國各級法院積壓案件逾 5,000 萬宗，商業合約訴訟動輒拖延 4–7 年，迫使跨國企業盡量將爭議導向新加坡或倫敦仲裁。',
+    propertyAndPredictability: '大型製造業外資可透過邦級單一窗口與生產掛鈎補貼 (PLI) 獲得高層協調保障，但追溯性稅務爭議、土地徵收與跨邦貨物流動法規差異仍考驗企業耐性。'
+  },
+  BRA: {
+    cpi_score: { 2019: 35, 2020: 38, 2021: 38, 2022: 38, 2023: 36, 2024: 34 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.52, 2020: 0.52, 2021: 0.50, 2022: 0.49, 2023: 0.49, 2024: 0.49 },
+    wjpMissing: null,
+    legalLabel: '大陸法系 · 高訴訟負荷 · Custo Brasil',
+    antiCorruption: '獨立檢察體系與聯邦警察（如過去洗車行動）具強大偵查權，但地方採購、國企合約與國會預算撥款仍受結構性尋租與政治極化爭議困擾。',
+    contractEnforcement: '勞工法庭與稅務法庭極度繁複且偏向繁瑣舉證，形成著名的「巴西成本 (Custo Brasil)」，企業往往須供養龐大內部法務與稅務會計團隊應對連年訴訟。',
+    propertyAndPredictability: '私人產權在城市商業區受保護，但亞馬遜土地產權界定模糊，加上歷屆政府在稅改、利率與國營事業分紅政策上的擺盪，提高長期基建投資風險貼水。'
+  },
+  EUU: {
+    cpi_score: { 2019: 64, 2020: 64, 2021: 64, 2022: 64, 2023: 64, 2024: 62 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    wjpMissing: 'WJP 法治指數按 27 個成員國分別抽樣（如丹麥 0.90、德國 0.83、匈牙利 0.50），不編製單一歐盟超國家總分。',
+    legalLabel: '超國家條約 ＋ 27 國法系分化',
+    antiCorruption: '歐盟內部呈顯著「北高南低／西高東低」分化：北歐與荷蘭 CPI 穩居 78–90 分，而匈牙利、保加利亞等國僅 41–45 分，歐盟透過歐洲檢察官辦公室 (EPPO) 及資金凍結機制施壓成員國。',
+    contractEnforcement: '歐盟法院 (CJEU) 確保單一市場商品與資本自由流動，但跨國企業面對的是 27 套不同民事訴訟節奏（德國嚴謹緩慢 vs 意大利民事積壓），以及全球最嚴格的 GDPR／AI 法案合規成本。',
+    propertyAndPredictability: '單一市場產權與投資保障極高，碳邊境調整機制 (CBAM) 等法規路線圖提前多年立法公布；不過成員國一票否決與布魯塞爾繁複授權程序亦拖慢產業決策。'
+  },
+  IDN: {
+    cpi_score: { 2019: 40, 2020: 37, 2021: 38, 2022: 34, 2023: 34, 2024: 37 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.52, 2020: 0.53, 2021: 0.52, 2022: 0.53, 2023: 0.53, 2024: 0.52 },
+    wjpMissing: null,
+    legalLabel: '大陸法系 · 地方分權尋租 · 礦業國族化',
+    antiCorruption: '肅貪委員會 (KPK) 曾屢破大案，但近年職權受修法削弱；地方分權後，省縣層級的採礦許可、土地批文與海關通關仍常見「關係網路」與非正式規費。',
+    contractEnforcement: '本地商業法庭判例一致性較弱且執行緩慢，外資礦業與基建合約通常強制加入新加坡 SIAC 國際仲裁條款以對沖在地司法風險。',
+    propertyAndPredictability: '雅加達透過原鎳出口禁令與本地化加工要求展現強勢資源國族主義——雖成功吸引中韓電池資本落地，卻亦讓外資必須適應隨時調整的貿易與股權比例規則。'
+  },
+  MEX: {
+    cpi_score: { 2019: 29, 2020: 31, 2021: 31, 2022: 31, 2023: 31, 2024: 26 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.45, 2020: 0.44, 2021: 0.43, 2022: 0.42, 2023: 0.42, 2024: 0.41 },
+    wjpMissing: null,
+    legalLabel: '大陸法系 · 司法改革震盪 · 治安摩擦',
+    antiCorruption: 'CPI 跌至 26 分反映基層警政、地方市政審批及部分貨物運輸線面對的「雙重勒索」——既要應付官僚打點，部分地區亦須承受跨國販毒集團的保護費與安全成本。',
+    contractEnforcement: '雖有美墨加協定 (USMCA) 的投資者—國家爭端解決機制為北美製造業保底，但本土商業訴訟與勞動糾紛耗時且執行力不均。',
+    propertyAndPredictability: '2024 年憲法司法改革改為民選法官並取消部分獨立監管機構，引發外資對行政權力制衡弱化的高度觀望，令近岸外包熱潮同時伴隨法制折價。'
+  },
+  SAU: {
+    cpi_score: { 2019: 53, 2020: 53, 2021: 53, 2022: 51, 2023: 52, 2024: 59 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    wjpMissing: 'World Justice Project 指數於 2019–2024 年間未將沙地阿拉伯納入常規公開評分樣本，故保留 null。',
+    legalLabel: '伊斯蘭法 ＋ 成文商事法典化 · 集權反腐',
+    antiCorruption: '監督與反腐委員會 (Nazaha) 近年高調整肅公部門採購回扣並將政府招標全面電子化，使 CPI 躍升至 59 分；但在高度集權體制下，決策透明度仍取決於王室與主權基金意志。',
+    contractEnforcement: '近年大幅推行《民事交易法》成文化並設立商業專庭及利雅德國際仲裁中心，降低以往因法條未明文而產生的裁量不確定性；外資須注意「區域總部規定 (RHQ)」等強制合規要求。',
+    propertyAndPredictability: '《2030 願景》專案對重點外資給予極高行政綠色通道，但政策指令、稅費或外勞配額（沙化率）調整迅速，對非核心中小企而言法規轉向適應成本較高。'
+  },
+  ZAF: {
+    cpi_score: { 2019: 44, 2020: 44, 2021: 44, 2022: 43, 2023: 41, 2024: 41 },
+    cpiMissing: null,
+    wjp_rule_of_law: { 2019: 0.58, 2020: 0.59, 2021: 0.58, 2022: 0.58, 2023: 0.57, 2024: 0.57 },
+    wjpMissing: null,
+    legalLabel: '羅馬—荷蘭法 ＋ 普通法 · 憲法法院獨立 · 國家俘獲後遺',
+    antiCorruption: '獨立司法與新聞自由曾揭露嚴重的「國家俘獲 (State Capture)」與國企採購貪腐（如 Eskom 電力與 Transnet 鐵路），目前雖啟動司法追訴，但地方市政貪腐與有組織犯罪仍高企。',
+    contractEnforcement: '約翰內斯堡商業高院與仲裁體系承襲成熟普通法傳統，金融與礦業合約在法庭層面獲得專業審理；惟治安警力不足與地方政府行政癱瘓削弱了裁決落地效率。',
+    propertyAndPredictability: '憲法法院對私人產權與憲政制衡的獨立性仍遠高於多數同級新興市場（WJP 0.57 高於墨、巴、印），是支撐南非債市與礦業長期資本的關鍵制度錨。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const it = INSTITUTIONAL_TRUST_DATA[ec.id];
+  if (!it) return;
+  ec.observations.cpi_score = it.cpi_score;
+  ec.observations.wjp_rule_of_law = it.wjp_rule_of_law;
+  YEARS.forEach(yr => {
+    if (it.cpi_score[yr] === null && it.cpiMissing) ec.missingReasons[`cpi_score:${yr}`] = it.cpiMissing;
+    if (it.wjp_rule_of_law[yr] === null && it.wjpMissing) ec.missingReasons[`wjp_rule_of_law:${yr}`] = it.wjpMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -6521,6 +6695,33 @@ const CAUSAL_GRAPHS = [
       { id: 'wl4', from: 'solo_households', to: 'solo_consumption', type: 'supported_mechanism', label: '家庭單位縮小重塑消費與住宅', lag: '中期（2–8 年）', desc: '獨居住戶擴張推動零售業全面轉向小包裝、即食餐飲、一人卡拉 OK／烤肉、微型家電與寵物及情感陪伴產業。', reverse: '一人份消費的單位包裝垃圾、人均水電與碳排放往往顯著高於多人口家庭。', limit: '孤獨經濟產值上升在 GDP 上表現為消費增長，卻未必等於主觀幸福感提升。' },
       { id: 'wl5', from: 'time_poverty', to: 'fertility_health', type: 'supported_mechanism', label: '慢性過勞拖累生育與心理健康', lag: '中長期（5–15 年）', desc: '長期睡眠不足與高壓節奏令家庭育兒時間成本極高，並增加抑鬱、心血管疾病與老後「無依獨居」風險。', reverse: '配套充足的公共托育、帶薪育兒假與彈性工時能顯著緩解育兒對女性職涯與時間的擠壓。', limit: '文化性別分工不均（女性仍承擔多數無償家務）往往會放大長工時對生育率的負面衝擊。' },
       { id: 'wl6', from: 'solo_consumption', to: 'fertility_health', type: 'hypothesis', label: '商業陪伴能否替代真實社會連結？', lag: '長期（10–20 年）', desc: '假設：當演算法娛樂、外賣與 AI 陪伴高度滿足獨居者的日常便利與即時情緒需求時，社會對跨代際社區互助與組建家庭的內在動力可能進一步弱化。', reverse: '社區食堂、共居公寓（Co-living）與長者互助社團等新社會設計正嘗試在獨居時代重建低門檻連結。', limit: '屬數位社會學長期假設，取決於各國公共空間規劃與數位平台治理。' }
+    ]
+  },
+  {
+    id: 'rule_of_law_trust',
+    shortTitle: '16 · 制度信任、產權保護與經濟效率',
+    angleBadge: 'X13 / X14 / F24 / E19',
+    title: '跨面向關聯分析 16：法治信任、反貪機制與合約執行摩擦如何決定長期投資與中小企成本？',
+    subtitle: '串連權力制約與反貪機構（D04）、民事司法與合約執行（D05）、關係尋租與合規拖延（D06）、長期研發與外資信心（D06/D09）、中小企生存成本（D06）及社會信任與資本外流（D07/D11）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M07 制度與市場規範',
+    relatedScenarioId: 'fiscal',
+    relatedScenarioLabel: '前往 M05 財政與制度衝擊',
+    nodes: [
+      { id: 'checks_anticorrupt', label: '權力制約與獨立反貪機構', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F21 / F24', x: 130, y: 120, color: '--chart-1', desc: '新加坡 CPIB、香港 ICAC 與北歐／德國獨立司法把顯性索賄壓至極低；而美國合法遊說與部分新興市場地方尋租則呈現不同制度摩擦。', economies: ['SGP', 'HKG', 'DEU', 'USA'] },
+      { id: 'contract_courts', label: '商業法庭效率與國際仲裁', module: 'D05 法律與權利', targetModule: 'D05', angle: 'X13 / X14', x: 350, y: 75, color: '--chart-2', desc: 'HKIAC／SIAC 等高效仲裁與電子商業專庭 vs 印度 5,000 萬宗積壓案件及巴西「巴西成本」勞工稅務訴訟。', economies: ['HKG', 'SGP', 'IND', 'BRA'] },
+      { id: 'rent_vs_redtape', label: '關係打點成本 vs 合法合規拖延', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'E19 / X14', x: 580, y: 120, color: '--chart-3', desc: '低廉潔區須承擔非正式打點與海關抽水（墨、印、印尼），高法治區亦可能面對德國式環評／紙本審批拖延或美國天價律師費。', economies: ['MEX', 'IDN', 'DEU', 'USA'] },
+      { id: 'longterm_capex', label: '外資承諾與長期研發／產權信心', module: 'D09 教育與科技', targetModule: 'D09', angle: 'I33 / G27', x: 580, y: 275, color: '--chart-4', desc: '知識產權保護與監管可預測性（不任意追溯稅務或急轉彎）決定企業是否敢投放十年回收期的晶圓廠與研發中心。', economies: ['USA', 'DEU', 'SGP', 'CHN'] },
+      { id: 'sme_survival', label: '中小企融資與營運合規門檻', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'E18 / E19', x: 130, y: 275, color: '--chart-5', desc: '大企業可聘請華府遊說團、大型律所或設離岸仲裁條款對沖風險，中小企卻最受訴訟門檻與基層執法任意性擠壓。', economies: ['USA', 'BRA', 'IND', 'HKG'] },
+      { id: 'trust_capital_flow', label: '社會制度信任與資本／人才留存', module: 'D07 人口與社會', targetModule: 'D07', angle: 'X15 / X52', x: 350, y: 235, color: '--chart-6', desc: '當合約可預期且稅款轉換為透明公共服務，居民納稅意願與本土資本留存高；反之則觸發離岸避險與高技能人才外流。', economies: ['SGP', 'DEU', 'ZAF', 'MEX'] }
+    ],
+    edges: [
+      { id: 'rl1', from: 'checks_anticorrupt', to: 'rent_vs_redtape', type: 'supported_mechanism', label: '反貪執法壓低基層顯性尋租', lag: '中期（2–5 年）', desc: '獨立調查機構配合電子政務招標（如沙地 Nazaha 招標電子化、印度 Aadhaar、星港防貪網），能顯著減少基層窗口索賄。', reverse: '單靠高壓反腐而缺乏透明預審與新聞監督，有時會令基層官員「不作為避責（怠政）」，反而拖慢審批。', limit: 'CPI 等指標難以量度「合法政治獻金與旋轉門」對產業政策的隱性傾斜。' },
+      { id: 'rl2', from: 'contract_courts', to: 'longterm_capex', type: 'supported_mechanism', label: '合約可執行性決定風險溢價', lag: '中期（3–10 年）', desc: '司法獨立、判決執行迅速且外資匯出受保障時，長期基建與研發投資的折現率明顯較低，無需依賴短期高回報補貼。', reverse: '部分行政主導或資源國族主義經濟體雖司法獨立度較弱，仍可透過主權基金補貼或特區綠色通道吸引特定大項目。', limit: '特區式綠色通道往往只惠及頂尖外資巨頭，未能改善整體經濟的普通合約環境。' },
+      { id: 'rl3', from: 'rent_vs_redtape', to: 'sme_survival', type: 'supported_mechanism', label: '摩擦成本對中小企呈累退效應', lag: '即時顯現', desc: '無論是墨西哥的治安與打點保護費、巴西繁瑣稅務訴訟，還是美國高額法律發現程序與德國漫長環評，固定合規成本都令小企業比巨頭更脆弱。', reverse: '標準化簡易商業登記、小額錢債審裁處與「一站式」電子牌照可大幅釋放中小微企活力。', limit: '在非正規經濟佔比高的國家，過高正規合規門檻反而會把小商戶推向地下經營。' },
+      { id: 'rl4', from: 'longterm_capex', to: 'trust_capital_flow', type: 'association', label: '制度錨定吸引全球資金與總部', lag: '中長期（5–15 年）', desc: '清晰的普通法／大陸法產權紀錄加上低腐敗感知，令香港、新加坡與法蘭克福／紐約長期成為區域財資中心與家族辦公室聚集地。', reverse: '若地緣政治制裁、突發監管轉向或憲制司法獨立爭議升溫，資產管理與區域總部會迅速分散至備份司法管轄區。', limit: '金融樞紐的成功同時依賴稅率、語言及時區優勢，不能單獨歸因於法治。' },
+      { id: 'rl5', from: 'sme_survival', to: 'trust_capital_flow', type: 'supported_mechanism', label: '公平競爭感塑造納稅與留存意願', lag: '世代與制度周期', desc: '當創業者相信「靠產品創新而非靠關係批文」能獲得公平回報時，社會整體對法治與稅制的服從度與創新活力顯著提升。', reverse: '若市場長期由政商裙帶壟斷（如南非「國家俘獲」後遺），高技能青年與儲蓄便會傾向移民或轉往美元資產避險。', limit: '主觀公平感亦受貧富差距與住房可負擔程度交互影響。' },
+      { id: 'rl6', from: 'rent_vs_redtape', to: 'checks_anticorrupt', type: 'hypothesis', label: '過度程序繁瑣會否反過來催生尋租？', lag: '長期制度演化', desc: '假設：當審批條文過於繁複且互相矛盾（即使初衷是防弊與環保），經辦人員的自由裁量空間反而擴大，在低薪行政體系更容易滋生「花錢買快證」的非正式仲介經濟。', reverse: '透過公開審批時限承諾（Service Pledge）與自動化合規審查，可在不放鬆安全與環保標準下消滅尋租縫隙。', limit: '屬制度經濟學假設，須視具體部門的人力編制與透明監督程度而定。' }
     ]
   }
 ];
@@ -9777,6 +9978,43 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">單身獨居化與孤獨／陪伴經濟</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(wl.soloEconomy)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D05' || activeModMeta.id === 'D04') && INSTITUTIONAL_TRUST_DATA[ec.id] ? (() => {
+              const it = INSTITUTIONAL_TRUST_DATA[ec.id];
+              const cpi24 = it.cpi_score[2024];
+              const wjp24 = it.wjp_rule_of_law[2024];
+              const cpiColor = cpi24 !== null && cpi24 >= 70 ? 'text-[var(--success)]' : cpi24 !== null && cpi24 >= 50 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">法治信任、產權保護與貪腐／關係成本（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${cpiColor}">CPI 清廉指數 ${cpi24 !== null && cpi24 !== undefined ? cpi24 + ' / 100' : '缺值（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">WJP 法治指數 ${wjp24 !== null && wjp24 !== undefined ? wjp24.toFixed(2) : '缺值（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(it.legalLabel)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'cpi_score' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較清廉指數 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'rule_of_law_trust' })" class="text-[var(--link)] hover:underline cursor-pointer">看法治與制度信任因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">反貪防線與顯性／隱性利益輸送</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(it.antiCorruption)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">合約執行、民事司法積壓與合規成本</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(it.contractEnforcement)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">產權保護、監管可預測性與投資信心</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(it.propertyAndPredictability)}</p>
                     </div>
                   </div>
                 </div>
