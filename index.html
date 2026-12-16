@@ -528,6 +528,51 @@ const INDICATORS = {
     definition: '在該經濟體主要代表性都會區租住一個普通一房私人住宅單位的月租，佔當地全職受僱人士中位數月薪的百分比。',
     canExplain: '把抽象的 GDP (PPP) 轉化為一般單身或年輕打工仔在主要就業城市的實質居住壓力指標。',
     cannotExplain: '僅反映主要代表性都會區私人租務市場，不代表全國二三線城鎮租金，亦未計入公營租屋（如香港公屋、新加坡組屋）的實際減壓效果。'
+  },
+  gov_debt_gdp_pct: {
+    id: 'gov_debt_gdp_pct',
+    name: '政府總債務佔 GDP 比重（示範口徑）',
+    shortName: '政府公債佔 GDP',
+    unit: '%',
+    priceBasis: '一般政府總債務 (General Government Gross Debt) 佔 GDP 比率',
+    frequency: '年度',
+    seriesCode: 'GGXWDG_NGDP',
+    sourceId: 'S3',
+    allowNegative: false,
+    decimals: 1,
+    definition: '中央、地方及社會保障基金等一般政府部門未償還總債務佔名義 GDP 的百分比。',
+    canExplain: '反映公共財政歷史累積槓桿規模與財政政策可用空間的大致邊界。',
+    cannotExplain: '不可單憑百分比推斷主權違約風險：必須同時檢視「本幣 vs 外幣債」、「國內儲蓄吸納能力」及「政府持有主權資產／外匯儲備」。'
+  },
+  household_debt_gdp_pct: {
+    id: 'household_debt_gdp_pct',
+    name: '家庭部門債務佔 GDP 比重（示範口徑）',
+    shortName: '家庭債務佔 GDP',
+    unit: '%',
+    priceBasis: '住戶及非營利機構未償還貸款（主要為住宅按揭與消費信貸）佔 GDP 比率',
+    frequency: '年度',
+    seriesCode: 'BIS_HH_DEBT_GDP',
+    sourceId: 'S3',
+    allowNegative: false,
+    decimals: 1,
+    definition: '所有住戶未償還的按揭房貸、信用卡、車貸及學生貸款總額佔名義 GDP 的百分比。',
+    canExplain: '衡量居民部門槓桿程度，以及央行加息或樓價調整時家庭消費受擠壓的潛在敏感度。',
+    cannotExplain: '同樣家庭債務率下，30 年固定利率按揭（如美國）與浮動利率按揭（如香港 H 按）在加息周期的現金流衝擊截然不同。'
+  },
+  corporate_debt_gdp_pct: {
+    id: 'corporate_debt_gdp_pct',
+    name: '非金融企業債務佔 GDP 比重（示範口徑）',
+    shortName: '企業債佔 GDP',
+    unit: '%',
+    priceBasis: '非金融企業貸款及債券餘額佔 GDP 比率',
+    frequency: '年度',
+    seriesCode: 'BIS_NFC_DEBT_GDP',
+    sourceId: 'S3',
+    allowNegative: false,
+    decimals: 1,
+    definition: '境內非金融企業部門透過銀行貸款與公司債券籌集的未償還債務總額佔 GDP 百分比。',
+    canExplain: '揭示實體經濟（製造、地產、基建）對債權融資的依賴度及企業再融資利率風險。',
+    cannotExplain: '在國際金融樞紐（如香港、新加坡），跨國企業於當地舉債用於海外業務亦會推高統計數字，不一定反映本地實體產能槓桿。'
   }
 };
 
@@ -2938,6 +2983,166 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+/* 3-Sector Debt Structure & Financial Resilience Data Layer (S3 / BIS / IMF) */
+const DEBT_ANATOMY_DATA = {
+  HKG: {
+    gov_debt_gdp_pct: { 2019: 0.3, 2020: 1.0, 2021: 2.1, 2022: 4.3, 2023: 6.5, 2024: 9.2 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 80.5, 2020: 90.2, 2021: 92.8, 2022: 95.8, 2023: 93.1, 2024: 90.4 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 229.0, 2020: 251.0, 2021: 263.0, 2022: 268.0, 2023: 255.0, 2024: 248.0 },
+    corpMissing: '',
+    currencyMix: '政府債極低且主要以港元／離岸人民幣發行；跨國企業在港集資發債多為美元及港元。',
+    rateExposure: '住宅按揭逾九成採浮動利率（H 按為主，設鎖息上限），直接受美國聯儲局及香港銀行同業拆息周期牽動。',
+    bufferNote: '外匯基金及銀行體系資本充足率極高；企業債率偏高部分反映跨國公司在港借貸用於境外業務。'
+  },
+  SGP: {
+    gov_debt_gdp_pct: { 2019: 128.2, 2020: 151.0, 2021: 158.0, 2022: 168.0, 2023: 171.0, 2024: 173.0 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 52.8, 2020: 57.1, 2021: 54.0, 2022: 49.5, 2023: 48.2, 2024: 47.5 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 118.0, 2020: 129.0, 2021: 124.0, 2022: 119.0, 2023: 116.0, 2024: 114.0 },
+    corpMissing: '',
+    currencyMix: '政府總債務（含非市場特別國債 SSGS）全數為新元本幣發行，用於配對中央公積金 (CPF) 儲蓄投資而非彌補經常赤字。',
+    rateExposure: '私人住宅按揭多掛鈎 SORA 浮動利率（通常設 2–3 年定息優惠期後轉浮息）；組屋 (HDB) 貸款利率長期穩定於 2.6%。',
+    bufferNote: '憲法禁止淨動用過去儲備，政府淨資產遠高於總債務；AAA 主權評級與龐大外匯儲備提供極強緩衝。'
+  },
+  JPN: {
+    gov_debt_gdp_pct: { 2019: 236.4, 2020: 258.4, 2021: 255.4, 2022: 261.3, 2023: 252.4, 2024: 249.7 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 62.1, 2020: 66.8, 2021: 67.5, 2022: 68.1, 2023: 66.9, 2024: 65.8 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 103.5, 2020: 115.8, 2021: 117.4, 2022: 118.2, 2023: 115.6, 2024: 113.4 },
+    corpMissing: '',
+    currencyMix: '全球最高政府總債務率，但幾乎 100% 為日圓本幣債，且主要由日本央行與國內銀行／保險／家庭儲蓄持有，外債違約風險極低。',
+    rateExposure: '約七成新造住宅按揭為超低息浮動利率（受日本央行多年負利率／超低息支撐）；日銀逐步加息正常化令未來按揭月供與國債付息成本受高度關注。',
+    bufferNote: '日本連續多年維持全球最大對外淨債權國地位及龐大外匯儲備，內部儲蓄形成強力緩衝。'
+  },
+  USA: {
+    gov_debt_gdp_pct: { 2019: 108.8, 2020: 132.0, 2021: 125.0, 2022: 120.0, 2023: 122.3, 2024: 123.1 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 75.2, 2020: 78.6, 2021: 77.9, 2022: 74.8, 2023: 72.9, 2024: 71.5 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 76.4, 2020: 84.5, 2021: 81.2, 2022: 79.1, 2023: 77.5, 2024: 76.2 },
+    corpMissing: '',
+    currencyMix: '全數以世界主要儲備貨幣「美元」發行，享有全球央行及機構投資者對美債的深度需求；惟高財赤與國債利息開支佔比攀升引發中長期財政紀律爭論。',
+    rateExposure: '絕大多數家庭持有「30 年期固定利率按揭」（低息期鎖定約 3–4%），令 2022–2024 年聯儲局大幅加息對既有業主衝擊遠小於浮息國家（反而鎖住二手盤流動）。',
+    bufferNote: '家庭部門自 2008 年金融海嘯後大幅去槓桿，目前債務率顯著低於 2007 年峰值；信用卡與商業地產再融資則為局部壓力點。'
+  },
+  CHN: {
+    gov_debt_gdp_pct: { 2019: 60.4, 2020: 70.1, 2021: 71.8, 2022: 77.4, 2023: 84.4, 2024: 90.1 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 55.8, 2020: 61.6, 2021: 61.9, 2022: 61.5, 2023: 63.5, 2024: 61.8 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 151.2, 2020: 162.8, 2021: 154.5, 2022: 158.9, 2023: 166.4, 2024: 168.0 },
+    corpMissing: '',
+    currencyMix: '絕大部分債務為人民幣本幣內部債務，外債佔比偏低且資本帳具管制緩衝；惟地方政府融資平台 (LGFV) 隱性債務在官方口徑外備受關注。',
+    rateExposure: '個人房貸利率掛鈎 LPR（貸款市場報價利率）並按年重定價，近年隨人行減息及存量房貸利率下調減輕月供壓力。',
+    bufferNote: '高國民儲蓄率（逾 40%）與國有銀行體系支撐內部再融資，但企業債務高度集中於地產與基建國企，去槓桿與通縮預期形成政策取捨。'
+  },
+  DEU: {
+    gov_debt_gdp_pct: { 2019: 59.6, 2020: 68.7, 2021: 69.0, 2022: 66.1, 2023: 63.6, 2024: 62.7 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 54.3, 2020: 57.6, 2021: 57.1, 2022: 55.2, 2023: 52.4, 2024: 50.8 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 68.5, 2020: 74.2, 2021: 73.1, 2022: 71.8, 2023: 69.4, 2024: 68.1 },
+    corpMissing: '',
+    currencyMix: '以歐元計價為主，為歐元區公債市場無風險基準（Bund）；憲法「債務煞車」(Schuldenbremse) 嚴格限制聯邦結構性赤字。',
+    rateExposure: '家庭購屋多採 10–15 年固定利率按揭，且自置居所率較低，加息對家庭消費的直接衝擊相對溫和；但高息迅速凍結了新屋動工與基建投資。',
+    bufferNote: '三部門總槓桿在 G7 中處較低水平，龐大經常帳盈餘提供厚實外部緩衝；過度嚴苛的債務煞車則被批評限制綠色基建與國防投資。'
+  },
+  IND: {
+    gov_debt_gdp_pct: { 2019: 75.0, 2020: 88.5, 2021: 83.5, 2022: 81.8, 2023: 82.7, 2024: 83.1 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 32.5, 2020: 37.8, 2021: 35.6, 2022: 36.4, 2023: 39.2, 2024: 40.5 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 53.2, 2020: 55.6, 2021: 52.1, 2022: 50.8, 2023: 51.5, 2024: 52.2 },
+    corpMissing: '',
+    currencyMix: '聯邦及各邦政府公債絕大多數以印度盧比本幣發行並由國內銀行／保險承接，大幅減低「原罪」外幣主權危機風險。',
+    rateExposure: '家庭債務率基數低但近年無抵押個人消費貸增長迅速；住宅按揭多掛鈎央行回購利率 (Repo Rate) 浮動調整。',
+    bufferNote: '逾 6,000 億美元外匯儲備與高速名義 GDP 增長率有助稀釋政府債務率，惟各邦財政赤字與農業電力補貼仍是結構考驗。'
+  },
+  BRA: {
+    gov_debt_gdp_pct: { 2019: 87.1, 2020: 96.0, 2021: 88.9, 2022: 83.9, 2023: 84.7, 2024: 87.6 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 30.2, 2020: 34.1, 2021: 35.2, 2022: 34.8, 2023: 34.5, 2024: 35.1 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 46.8, 2020: 52.4, 2021: 51.0, 2022: 49.5, 2023: 50.2, 2024: 51.0 },
+    corpMissing: '',
+    currencyMix: '政府債幾乎全數為巴西雷亞爾本幣債，但高比例與基準利率 (Selic) 或通脹掛鈎（浮息債佔比高），令央行加息立即推高政府利息支出。',
+    rateExposure: '高實質利率令信用卡與無抵押消費貸年息極高，雖然家庭債務佔 GDP 僅約 35%，還本付息佔家庭可支配收入比重卻相當沉重。',
+    bufferNote: '龐大外匯儲備與貿易順差穩住外匯債信，但國內財政規則信譽與長期高利率形成持續博弈。'
+  },
+  EUU: {
+    gov_debt_gdp_pct: { 2019: 77.5, 2020: 89.8, 2021: 87.9, 2022: 83.8, 2023: 81.7, 2024: 81.5 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 57.8, 2020: 61.2, 2021: 59.5, 2022: 56.4, 2023: 53.9, 2024: 52.8 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 104.2, 2020: 111.5, 2021: 108.4, 2022: 103.6, 2023: 99.8, 2024: 98.5 },
+    corpMissing: '',
+    currencyMix: '歐元區成員共用歐元，但無單一聯邦財政部兜底（各國國債利差反映本國財政風險，如德國 vs 意大利）；歐盟「下一代歐盟」首度發行共同債券。',
+    rateExposure: '成員國按揭結構分歧極大：德國、法國以長期定息為主，而波羅的海、西班牙及北歐部分成員對歐洲央行浮動利率極為敏感。',
+    bufferNote: '2024 年新版歐盟財政規則恢復對赤字超標成員的漸進減債要求，考驗高負債成員國在國防與綠色轉型下的財政空間。'
+  },
+  IDN: {
+    gov_debt_gdp_pct: { 2019: 30.6, 2020: 39.7, 2021: 41.1, 2022: 40.1, 2023: 39.6, 2024: 40.4 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 17.2, 2020: 17.8, 2021: 17.4, 2022: 16.4, 2023: 16.2, 2024: 16.5 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 23.4, 2020: 25.1, 2021: 24.5, 2022: 23.8, 2023: 24.1, 2024: 24.6 },
+    corpMissing: '',
+    currencyMix: '法例嚴守政府赤字佔 GDP 上限 3% 與債務率上限 60%，近年印尼國內銀行與散戶購買本幣國債比例大幅上升，降低了對外資熱錢的依賴。',
+    rateExposure: '三部門槓桿率均處全球主要經濟體最低區間，金融系統體量尚小（信貸深化空間大），對高息衝擊的系統性耐受度較高。',
+    bufferNote: '部分國營基建企業（BUMN）累積的外幣及工程債務是主要局部風險點，印尼央行仍須在美元走強時動用利率工具穩住印尼盾。'
+  },
+  MEX: {
+    gov_debt_gdp_pct: { 2019: 44.5, 2020: 51.5, 2021: 49.7, 2022: 49.4, 2023: 49.7, 2024: 51.4 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 16.1, 2020: 16.8, 2021: 16.2, 2022: 16.0, 2023: 16.4, 2024: 16.8 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 26.5, 2020: 28.4, 2021: 25.1, 2022: 23.8, 2023: 22.9, 2024: 23.4 },
+    corpMissing: '',
+    currencyMix: '中央政府嚴控外幣債務比重並維持穩健外部儲備，但國營石油公司（Pemex）高達千億美元級別的債務長期依賴政府財政注資。',
+    rateExposure: '家庭債務佔 GDP 僅約 17%（受高息與低銀行覆蓋率限制），正規按揭多採固定利率，反而限制了一般家庭透過低息購屋累積資產的機會。',
+    bufferNote: '龐大海外僑匯（Remittances）與近岸製造外資流入支撐經常帳穩定，惟稅基偏窄限制長期財政擴張。'
+  },
+  SAU: {
+    gov_debt_gdp_pct: { 2019: 21.6, 2020: 31.0, 2021: 28.6, 2022: 23.8, 2023: 26.2, 2024: 28.5 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 11.8, 2020: 15.6, 2021: 16.2, 2022: 14.5, 2023: 15.2, 2024: 16.1 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 47.5, 2020: 56.2, 2021: 52.4, 2022: 48.1, 2023: 51.8, 2024: 54.5 },
+    corpMissing: '',
+    currencyMix: '政府公債率低於三成（兼具里亞爾本幣債與國際美元債），但「2030 願景」龐大基建主要由主權基金（PIF）與國企在政府預算外發債融資。',
+    rateExposure: '沙地里亞爾與美元維持固定掛鈎，利率政策緊隨聯儲局；政府擔保按揭補貼與銀行流動性支持快速提升公民置業率。',
+    bufferNote: '龐大石油儲備與外匯資產提供極高信用緩衝，但當國際油價低於財政平衡油價時，赤字與國企發債需求會迅速擴大。'
+  },
+  ZAF: {
+    gov_debt_gdp_pct: { 2019: 56.2, 2020: 69.0, 2021: 68.8, 2022: 71.1, 2023: 73.9, 2024: 75.5 },
+    govMissing: '',
+    household_debt_gdp_pct: { 2019: 34.8, 2020: 36.2, 2021: 34.1, 2022: 33.6, 2023: 33.8, 2024: 34.0 },
+    hhMissing: '',
+    corporate_debt_gdp_pct: { 2019: 38.5, 2020: 41.2, 2021: 38.4, 2022: 37.9, 2023: 38.2, 2024: 38.6 },
+    corpMissing: '',
+    currencyMix: '政府債務近九成為南非蘭特本幣長債，由本地龐大退休基金與金融機構吸收，減輕了短期外債擠兌風險，但推高國內長期債息成本。',
+    rateExposure: '住宅與汽車貸款高度採掛鈎基本利率 (Prime Rate) 的浮動利率；為抑壓通脹與穩住蘭特，高基準利率對中產按揭與政府利息支出構成雙重擠壓。',
+    bufferNote: '國營電力 (Eskom) 與運輸 (Transnet) 債務擔保不斷侵蝕中央財政空間，低增長導致債務率持續爬升。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const d = DEBT_ANATOMY_DATA[ec.id];
+  if (!d) return;
+  ec.observations.gov_debt_gdp_pct = d.gov_debt_gdp_pct;
+  ec.observations.household_debt_gdp_pct = d.household_debt_gdp_pct;
+  ec.observations.corporate_debt_gdp_pct = d.corporate_debt_gdp_pct;
+  YEARS.forEach(yr => {
+    if (d.gov_debt_gdp_pct[yr] === null && d.govMissing) ec.missingReasons[`gov_debt_gdp_pct:${yr}`] = d.govMissing;
+    if (d.household_debt_gdp_pct[yr] === null && d.hhMissing) ec.missingReasons[`household_debt_gdp_pct:${yr}`] = d.hhMissing;
+    if (d.corporate_debt_gdp_pct[yr] === null && d.corpMissing) ec.missingReasons[`corporate_debt_gdp_pct:${yr}`] = d.corpMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -4914,6 +5119,33 @@ const CAUSAL_GRAPHS = [
       { id: 'mp4', from: 'transit_housing', to: 'worktime_ppp', type: 'supported_mechanism', label: '租薪比吞噬可支配工時', lag: '中長期（2–10 年）', desc: '當都會區一房私宅月租高達中位數月薪六成以上（每月逾 110 小時工時）時，青年即使名義時薪高，實質儲蓄空間仍嚴重受擠壓。', reverse: '日本寬鬆分區或德國租務保障搭配高密度軌道，可把一房租薪比壓低至三至四成左右。', limit: '未計入合資格家庭入住公屋或組屋後的實質減壓效應。' },
       { id: 'mp5', from: 'grid_reliability', to: 'worktime_ppp', type: 'association', label: '隱藏私營替代開支', lag: '持續累積', desc: '表面電價或油價不高，但若停電迫使自裝太陽能儲能（南非）或缺乏地鐵迫使養私家車（美國多數城市），家庭隱性基建支出其實極為龐大。', reverse: '投資可靠公共電網與集體軌道能同時節省整個社會的重複設備開支。', limit: '地理面積與人口密度差異令低密度國家難以全境複製密集軌道。' },
       { id: 'mp6', from: 'utility_subsidy', to: 'grid_reliability', type: 'hypothesis', label: '低電價壓抑電網投資', lag: '中長期（5–15 年）', desc: '假設：若政府長期將終端電價凍結在低於發電及維護成本的水平，且財政無法及時填補虧損，國營電力公司將缺乏資金維護電網並誘發限電危機。', reverse: '改採「針對低收入住戶精準電費現金券」，同時讓電價反映成本，有助兼顧電網投資與基層保障。', limit: '屬公用事業改革中的經典權衡假設，實際結果取決於國企管治與監管透明度。' }
+    ]
+  },
+  {
+    id: 'debt_resilience',
+    shortTitle: '08 · 債務結構、加息與金融韌性',
+    angleBadge: 'E17 / E18 / F23 / H30',
+    title: '跨面向關聯分析 08：三部門債務結構如何決定經濟體面對「加息與匯率衝擊」的韌性？',
+    subtitle: '串連貨幣與利率周期（D06）、主權貨幣與財政空間（D04）、按揭浮息 vs 定息（D10）及家庭消費擠壓（D07）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M09 住屋制度',
+    relatedScenarioId: 'rate_hike',
+    relatedScenarioLabel: '前往 M05 加息情境實驗室',
+    nodes: [
+      { id: 'policy_rate', label: '全球利率與匯率周期', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'E17 / E18', x: 130, y: 120, color: '--chart-1', desc: '聯儲局加息或強美元周期透過聯繫匯率（如香港、沙地）或資本外流壓力直接傳導至各地借貸利率。', economies: ['USA', 'HKG', 'SAU', 'ZAF'] },
+      { id: 'currency_debt', label: '本幣債 vs 外幣債結構', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / E19', x: 350, y: 75, color: '--chart-2', desc: '能否以本國貨幣向國內儲蓄者舉債（如日本、美國、印度），抑或須承擔美元外債的匯率錯配風險。', economies: ['JPN', 'USA', 'IND', 'BRA'] },
+      { id: 'mortgage_terms', label: '家庭按揭浮息 vs 定息', module: 'D10 生活與城市', targetModule: 'D10', angle: 'H30 / X42', x: 580, y: 120, color: '--chart-3', desc: '美國 30 年期固定利率按揭鎖定舊業主供款，而香港 H 按、新加坡 SORA 與南非浮息按揭令家庭立即承受加息。', economies: ['HKG', 'USA', 'SGP', 'JPN'] },
+      { id: 'corp_leverage', label: '企業債與國企再融資', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'C11 / E17', x: 580, y: 275, color: '--chart-4', desc: '地產開發商、商業地產與國營基建企業（如中國 LGFV、墨西哥 Pemex、南非 Eskom）在高息環境下的展期與付息壓力。', economies: ['CHN', 'MEX', 'ZAF', 'HKG'] },
+      { id: 'savings_buffer', label: '國民儲蓄與外匯儲備緩衝', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'F23 / G27', x: 130, y: 275, color: '--chart-5', desc: '龐大外匯儲備、經常帳順差與高內部儲蓄率（如新加坡、日本、中國、德國），能吸納高債務而不致觸發外部擠兌。', economies: ['SGP', 'JPN', 'DEU', 'CHN'] },
+      { id: 'consumption_drag', label: '利息擠壓與內需消費轉弱', module: 'D07 人口與社會', targetModule: 'D07', angle: 'D14 / H29', x: 350, y: 235, color: '--chart-6', desc: '當家庭可支配收入與政府預算被高額利息支出吞噬時，日常消費、公共投資與社會福利擴張均會受阻。', economies: ['BRA', 'HKG', 'ZAF', 'USA'] }
+    ],
+    edges: [
+      { id: 'dr1', from: 'policy_rate', to: 'mortgage_terms', type: 'supported_mechanism', label: '利率傳導速度分化', lag: '即時至 1 年', desc: '在浮動利率按揭主導的市場，加息於數月內直接推高月供；而在長期定息市場，既有業主受保護，反而是新買家與換樓流動性凍結。', reverse: '當央行減息時，浮息按揭家庭亦能較快受惠於月供回落。', limit: '實際衝擊視乎家庭儲蓄厚薄與按揭成數上限（LTV）監管。' },
+      { id: 'dr2', from: 'mortgage_terms', to: 'consumption_drag', type: 'supported_mechanism', label: '月供擠壓家庭消費', lag: '短期至中期（1–3 年）', desc: '浮息按揭加上高家庭債務率（>80% GDP）會迫使中產家庭削減餐飲、旅遊及非必要消費以優先供樓。', reverse: '低家庭債務率經濟體（如印尼、墨西哥 <20% GDP）加息對消費的按揭傳導極微，但高息仍抑制消費信貸。', limit: '租客群體雖無按揭壓力，但可能間接面對業主轉嫁利息而推高的租金。' },
+      { id: 'dr3', from: 'currency_debt', to: 'savings_buffer', type: 'supported_mechanism', label: '本幣發行免除匯率擠兌', lag: '持續結構保護', desc: '只要債務以本幣發行並由國內機構持有（如日本 250% 政府債），政府不會因外匯枯竭而被迫技術性違約，但仍受本幣貶值與通脹約束。', reverse: '高度依賴外資持有本幣債或美元債的新興市場，在強美元周期須大幅加息保匯率。', limit: '國內儲蓄吸納能力並非無限，高財赤長期仍會推高國內無風險利率。' },
+      { id: 'dr4', from: 'corp_leverage', to: 'consumption_drag', type: 'supported_mechanism', label: '企業減債與投資收縮', lag: '中期（2–6 年）', desc: '高槓桿企業為應對到期再融資成本上升，會率先凍結招聘、削減資本開支並延後加薪，進而拖累整體就業與家庭收入。', reverse: '在國際金融樞紐，企業債率偏高若對應跨國集團海外資產，未必直接衝擊本地就業。', limit: '國營企業債務往往最終轉化為政府或有財政負擔，模糊了企業債與政府債邊界。' },
+      { id: 'dr5', from: 'savings_buffer', to: 'policy_rate', type: 'association', label: '厚實儲備穩定匯率預期', lag: '危機時期顯著', desc: '具充裕外匯儲備與經常帳盈餘的經濟體在聯儲局加息期間貨幣貶值幅度較可控，無須為保匯率而過度損害內需。', reverse: '雙赤字（財政＋經常帳赤字）經濟體往往被迫輸入更嚴厲的緊縮政策。', limit: '聯繫匯率制經濟體即使儲備極豐厚，仍須依制度同步跟隨錨定貨幣利率。' },
+      { id: 'dr6', from: 'consumption_drag', to: 'currency_debt', type: 'hypothesis', label: '低增長推高債務滾雪球', lag: '長期（5–15 年）', desc: '假設：當名義 GDP 增長率長期低於政府債務平均利率（r > g）且消費投資疲弱時，即使維持基本財政平衡，債務佔 GDP 比率仍會自動攀升。', reverse: '透過結構改革提升生產力或溫和名義增長（g > r），能自然稀釋存量債務比率。', limit: '屬宏觀債務動態學核心條件，利率與增長預期隨時隨外部衝擊逆轉。' }
     ]
   }
 ];
@@ -7825,6 +8057,58 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">基建成本與微觀體感說明</div>
                       <p class="text-[var(--muted-foreground)]">${escapeHtml(mp.infraNote)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D04') && DEBT_ANATOMY_DATA[ec.id] ? (() => {
+              const da = DEBT_ANATOMY_DATA[ec.id];
+              const g24 = da.gov_debt_gdp_pct[2024];
+              const h24 = da.household_debt_gdp_pct[2024];
+              const c24 = da.corporate_debt_gdp_pct[2024];
+              const bars = [
+                { label: '政府公債佔 GDP', val: g24, color: 'var(--chart-1)', ind: 'gov_debt_gdp_pct' },
+                { label: '家庭債務佔 GDP', val: h24, color: 'var(--chart-3)', ind: 'household_debt_gdp_pct' },
+                { label: '非金融企業債佔 GDP', val: c24, color: 'var(--chart-5)', ind: 'corporate_debt_gdp_pct' }
+              ];
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">三部門債務解剖與金融韌性（2024 示範快照）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">不可單純相加判斷破產風險</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'gov_debt_gdp_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較債務率 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'debt_resilience' })" class="text-[var(--link)] hover:underline cursor-pointer">看債務因果圖 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'scenario', scenarioId: 'rate_hike' })" class="text-[var(--link)] hover:underline cursor-pointer">測試加息情境 →</button>
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    ${bars.map(b => `
+                      <div class="grid grid-cols-12 items-center gap-2 text-xs">
+                        <div class="col-span-5 sm:col-span-4 text-[var(--muted-foreground)] truncate">${b.label}</div>
+                        <div class="col-span-5 sm:col-span-6 h-4 bg-[var(--secondary)] rounded overflow-hidden">
+                          <div class="h-full rounded" style="width:${Math.min(100, (b.val || 0) / 2.8)}%; background:${b.color};"></div>
+                        </div>
+                        <div class="col-span-2 text-right font-semibold tabular-nums text-[var(--foreground)]">${b.val !== null ? b.val.toFixed(1) + '%' : 'null'}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">貨幣結構（本幣 vs 外幣）</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(da.currencyMix)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">利率傳導（浮息 vs 定息）</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(da.rateExposure)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">外部與儲蓄緩衝</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(da.bufferNote)}</p>
                     </div>
                   </div>
                 </div>
