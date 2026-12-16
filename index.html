@@ -573,6 +573,36 @@ const INDICATORS = {
     definition: '境內非金融企業部門透過銀行貸款與公司債券籌集的未償還債務總額佔 GDP 百分比。',
     canExplain: '揭示實體經濟（製造、地產、基建）對債權融資的依賴度及企業再融資利率風險。',
     cannotExplain: '在國際金融樞紐（如香港、新加坡），跨國企業於當地舉債用於海外業務亦會推高統計數字，不一定反映本地實體產能槓桿。'
+  },
+  urbanization_pct: {
+    id: 'urbanization_pct',
+    name: '城鎮化率（佔總人口比重）',
+    shortName: '城鎮化率',
+    unit: '%',
+    priceBasis: '聯合國／世界銀行國家城鎮定義人口比率',
+    frequency: '年度',
+    seriesCode: 'SP.URB.TOTL.IN.ZS',
+    sourceId: 'S1',
+    allowNegative: false,
+    decimals: 1,
+    definition: '居住於各經濟體官方界定之城鎮或都會區的人口佔總人口百分比。',
+    canExplain: '反映經濟體由農業鄉村轉向工業／服務業都市集聚的結構階段（如香港、新加坡為 100% 城市經濟體 vs 印度約 36%）。',
+    cannotExplain: '各國對「城鎮」的門檻定義（人口密度或行政建制）不同，且「名義城鎮人口」不等於已享有同等城市戶籍福利或公共服務。'
+  },
+  regional_gap_ratio: {
+    id: 'regional_gap_ratio',
+    name: '區域人均產出落差倍數（最富／最貧省邦，示範口徑）',
+    shortName: '區域落差倍數',
+    unit: '倍 (x)',
+    priceBasis: '一級行政區／省邦最高人均 GDP ÷ 最低人均 GDP（剔除微型飛地／首都特區異常值或註明口徑）',
+    frequency: '年度／基準彙編',
+    seriesCode: 'OECD_TL2_DISPERSION',
+    sourceId: 'S1',
+    allowNegative: false,
+    decimals: 1,
+    definition: '同一經濟體內部經濟產出最高與最低一級行政區（省／邦／州）之間的人均 GDP 倍數，用於衡量內部空間發展極化程度。',
+    canExplain: '揭示「全國平均人均 GDP」掩蓋的內部鴻溝（例如印度、巴西或中國沿海與內陸差異 vs 日本／德國相對均衡）。',
+    cannotExplain: '香港與新加坡屬單一城市經濟體，不設一級省邦農業腹地（保留 null）；部分高倍數亦受礦業／能源產區人口稀少推高人均統計影響。'
   }
 };
 
@@ -3143,6 +3173,138 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+/* Sub-national & Rural-Urban Divide Data Layer (S1 / OECD Regional) */
+const REGIONAL_DIVIDE_DATA = {
+  HKG: {
+    urbanization_pct: { 2019: 100.0, 2020: 100.0, 2021: 100.0, 2022: 100.0, 2023: 100.0, 2024: 100.0 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    gapMissing: '香港屬單一高密度城市經濟體，不設省／邦級行政區或農業農村腹地，故省邦落差倍數保留 null（區內改以都會分區通勤與住屋對照）。',
+    coreVsPeriphery: '金融與高薪專業服務高度集中於港島中西區及九龍尖沙咀／西九，而多數人口居於新界新市鎮，形成每日跨區長途通勤與「職住分離」。',
+    serviceGap: '全港實行統一公營醫療及 12 年免費教育網，惟新界北、天水圍及離島的專科門診、長者院舍及高增值職位密度低於港九核心區。',
+    fiscalTransfer: '政府透過統一財政預算興建鐵路延伸線、公屋新市鎮（如北部都會區）及社區設施，無須跨省談判但受土地規劃審批速度制約。'
+  },
+  SGP: {
+    urbanization_pct: { 2019: 100.0, 2020: 100.0, 2021: 100.0, 2022: 100.0, 2023: 100.0, 2024: 100.0 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    gapMissing: '新加坡為 100% 城市化島國，沒有省邦級城鄉二元結構，故省邦產出倍數保留 null。',
+    coreVsPeriphery: '中央商業區與緯壹科技城聚集跨國總部與高薪研發，外圍組屋新鎮（如榜鵝、裕廊）承載多數居住人口，政府積極推動「區域商業中心」分散就業。',
+    serviceGap: '每個新鎮按規劃標準同步配建綜合診療所、學校、小販中心與地鐵站，城內基本公共服務均等化程度極高。',
+    fiscalTransfer: '單一中央政府統一徵稅與配置組屋及基建預算，並透過組屋族群比例配額避免出現單一低收入或單一族裔聚居區。'
+  },
+  JPN: {
+    urbanization_pct: { 2019: 91.7, 2020: 91.8, 2021: 91.9, 2022: 92.0, 2023: 92.0, 2024: 92.1 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: 2.4, 2020: 2.3, 2021: 2.3, 2022: 2.4, 2023: 2.4, 2024: null },
+    gapMissing: '2024 年都道府縣縣民經濟計算彙編滯後發布。',
+    coreVsPeriphery: '「東京一極集中」現象顯著：東京圈佔全國近三成人口及更高比例總部產出，而東北、四國及山區縣市面臨青年單向流出與高齡化「地方消滅」壓力。',
+    serviceGap: '基礎義務教育與全民醫保覆蓋均等，但偏遠鄉鎮面臨婦產科／急救醫院縮減、私鐵巴士停駛及零售商店關門問題。',
+    fiscalTransfer: '透過「地方交付稅」及「故鄉納稅 (Furusato Nozei)」將大都會稅收再分配予人口稀少縣市，維持基本道路與醫療運作。'
+  },
+  USA: {
+    urbanization_pct: { 2019: 82.5, 2020: 82.7, 2021: 82.9, 2022: 83.1, 2023: 83.3, 2024: 83.5 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: 2.1, 2020: 2.1, 2021: 2.2, 2022: 2.2, 2023: 2.2, 2024: null },
+    gapMissing: 'BEA 各州 GDP 正式修訂版滯後發布（紐約／麻省 vs 密西西比／西維珍尼亞約 2.1–2.2 倍；若計入哥倫比亞特區則更高）。',
+    coreVsPeriphery: '東西岸科技與金融大都會（三藩市、紐約、西雅圖）生產力及房價飆升，與中西部鐵鏽帶製造業城鎮及阿巴拉契亞農村形成強烈經濟與政治極化。',
+    serviceGap: '由於公立學校經費高度依賴地方物業稅，富裕郊區學區與內城貧困區／偏遠農村在師資、寬頻及醫院關閉潮上差距極大。',
+    fiscalTransfer: '聯邦透過 Medicaid、食品券及基建法案向低收入州份轉移資金，但缺乏如德國般的憲法級「聯邦均等化」強制撥款公式。'
+  },
+  CHN: {
+    urbanization_pct: { 2019: 62.7, 2020: 63.9, 2021: 64.7, 2022: 65.2, 2023: 66.2, 2024: 67.0 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: 3.5, 2020: 3.4, 2021: 3.3, 2022: 3.3, 2023: 3.2, 2024: 3.2 },
+    gapMissing: '',
+    coreVsPeriphery: '東部沿海（京津冀、長三角、珠三角）集中高附加值製造、科創與外貿，而中西部與東北人口持續外流；城鄉居民人均可支配收入仍有逾兩倍差距。',
+    serviceGap: '受「戶籍制度」與地方財政分擔影響，農村戶籍外來務工人員在超大城市落戶、子女高考升學及三甲醫院報銷比例上仍面對門檻。',
+    fiscalTransfer: '中央政府透過大規模一般性財政轉移支付、高鐵電網「村村通」及脫貧攻堅基建投資縮小硬體差距，並推動「農業轉移人口市民化」。'
+  },
+  DEU: {
+    urbanization_pct: { 2019: 77.4, 2020: 77.5, 2021: 77.5, 2022: 77.6, 2023: 77.7, 2024: 77.8 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: 1.9, 2020: 1.9, 2021: 1.9, 2022: 1.9, 2023: 1.9, 2024: null },
+    gapMissing: '聯邦與各州統計局 2024 年各邦人均 GDP 彙編滯後發布（不計城市邦漢堡時，南北／東西差距約 1.8–1.9 倍）。',
+    coreVsPeriphery: '呈多中心格局（慕尼黑、法蘭克福、斯圖加特、漢堡、柏林分散各自專精產業），沒有單一過度膨脹首都；惟原東德地區（柏林以外）人均產出與薪資仍落後西部。',
+    serviceGap: '整體鐵路、雙軌職校與法定醫保覆蓋相當均衡，但東部鄉鎮面臨青壯年西移、專科醫生缺口及部分極端政治極化。',
+    fiscalTransfer: '《基本法》明訂「生活條件均等」原則，透過「聯邦財政平衡機制 (Länderfinanzausgleich)」把富裕州稅收自動轉移予財政較弱州份。'
+  },
+  IND: {
+    urbanization_pct: { 2019: 34.5, 2020: 34.9, 2021: 35.4, 2022: 35.9, 2023: 36.4, 2024: 36.9 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: 5.8, 2020: 5.9, 2021: 6.1, 2022: 6.2, 2023: null, 2024: null },
+    gapMissing: '各邦產出 (GSDP) 統一可比彙編一般滯後兩年（西部／南部富裕邦如古吉拉特、卡納塔克、馬哈拉施特拉 vs 北部比哈爾邦差距逾 5–6 倍）。',
+    coreVsPeriphery: '南部及西部沿海邦憑藉 IT 服務、港口與製造業快速工業化並面臨人口轉型，而北方恆河平原人口密集農業邦（比哈爾、北方邦）仍高度依賴農業與勞動力輸出。',
+    serviceGap: '一線科技走廊與農村村莊在雙語私校、三級醫院、衛生設施及穩定電力上落差巨大。',
+    fiscalTransfer: '聯邦「財政委員會」按人口、面積與發展落後程度把 GST 消費稅及所得稅撥款重新分配予較貧窮邦份，近年亦受富裕南部邦爭論「人口控制反而少獲撥款」。'
+  },
+  BRA: {
+    urbanization_pct: { 2019: 86.8, 2020: 87.1, 2021: 87.3, 2022: 87.6, 2023: 87.8, 2024: 88.0 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: 4.3, 2020: 4.2, 2021: 4.3, 2022: 4.4, 2023: null, 2024: null },
+    gapMissing: 'IBGE 2023–2024 年各州區域帳正式彙編滯後發布（東南部聖保羅 vs 東北部馬拉尼昂等州）。',
+    coreVsPeriphery: '工業、金融與高效農業高度集中於東南部（聖保羅、里約）與南部，而東北部半乾旱區及亞馬遜北部貧窮率顯著偏高；大城市內部亦存在豪宅區與貧民窟 (Favelas) 空間並存。',
+    serviceGap: '東南部公立大學、私營醫療與高速公路網發達，而北部與東北部高度依賴聯邦 SUS 公立醫療與現金津貼 (Bolsa Família)。',
+    fiscalTransfer: '透過聯邦參與基金 (FPE / FPM) 向北部與東北部州份轉移稅收，並設馬瑙斯自由貿易區補貼亞馬遜工業就業。'
+  },
+  EUU: {
+    urbanization_pct: { 2019: 74.7, 2020: 75.0, 2021: 75.2, 2022: 75.5, 2023: 75.7, 2024: 75.9 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: 4.1, 2020: 4.0, 2021: 4.1, 2022: 4.1, 2023: 4.0, 2024: null },
+    gapMissing: 'Eurostat NUTS-2 區域人均 GDP (PPS) 2024 年彙編滯後一年（西／北歐大都會核心區 vs 東南歐偏遠農業區）。',
+    coreVsPeriphery: '「藍香蕉」工業科技走廊（荷比盧、德國南部、北意）與西歐首都吸納高增值投資，而東歐及南歐部分偏遠地區面臨青年人口西移。',
+    serviceGap: '中東歐成員國加入歐盟後受惠基建升級，但跨國高鐵互通、農村寬頻與醫護人員被西歐高薪挖角仍是痛點。',
+    fiscalTransfer: '歐盟預算約三分之一投入「凝聚基金 (Cohesion Policy)」，專門資助人均 GDP 低於歐盟平均 75% 的落後區域修路、減碳與數碼基建。'
+  },
+  IDN: {
+    urbanization_pct: { 2019: 56.0, 2020: 56.6, 2021: 57.3, 2022: 57.9, 2023: 58.6, 2024: 59.2 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: 6.4, 2020: 6.3, 2021: 6.5, 2022: 6.6, 2023: 6.5, 2024: null },
+    gapMissing: 'BPS 各省區域 GDP 最新年度滯後發布（雅加達／東加里曼丹礦區 vs 東努沙登加拉等東部島嶼省）。',
+    coreVsPeriphery: '全國逾半人口與經濟產出高度集中於爪哇島（特別是大雅加達圈），而東部諸島（馬魯古、巴布亞、努沙登加拉）面臨航運物流昂貴與工業薄弱。',
+    serviceGap: '爪哇島擁有全國最集中的大學、三級醫院與收費高速公路，東部離島則面對醫護師資短缺與電力燃料運輸加價。',
+    fiscalTransfer: '中央透過地方一般撥款 (DAU) 及遷都新努山塔拉（東加里曼丹）與「海上高速公路」補貼貨運，試圖平衡「爪哇中心主義」。'
+  },
+  MEX: {
+    urbanization_pct: { 2019: 80.4, 2020: 80.7, 2021: 81.0, 2022: 81.3, 2023: 81.6, 2024: 81.8 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: 4.8, 2020: 4.7, 2021: 4.9, 2022: 5.0, 2023: 5.1, 2024: null },
+    gapMissing: 'INEGI 各州 GDP 彙編滯後一年（新萊昂州／墨西哥城等北部工業都會 vs 南部恰帕斯、格雷羅、瓦哈卡州）。',
+    coreVsPeriphery: '清晰的「南北撕裂」：北部邊境與中部走廊（蒙特雷、瓜達拉哈拉）深度融入北美汽車電子供應鏈，而南部多山原住民州份仍以傳統農牧與非正規旅遊維生。',
+    serviceGap: '北部工業城市擁有較高正規社保 (IMSS) 覆蓋與工科大學，南部農村在雙語教育、治安及自來水醫療設施上嚴重落後。',
+    fiscalTransfer: '近年聯邦政府透過「瑪雅列車」及南部基礎設施撥款試圖拉動南方增長，但私人近岸製造外資仍壓倒性流向電力與鄰近美國優勢更強的北方。'
+  },
+  SAU: {
+    urbanization_pct: { 2019: 84.1, 2020: 84.3, 2021: 84.5, 2022: 84.7, 2023: 85.0, 2024: 85.2 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    gapMissing: '沙地未定期公布涵蓋全部 13 個行政區的標準化區域人均 GDP 比較數列（且東部油田產區與首都利雅得產出集中度極高），故保留 null。',
+    coreVsPeriphery: '全國經濟與人口高度集中於三大都會軸線：中部首都利雅得（政商總部）、西部吉達／麥加（商貿與朝覲旅遊）及東部省（油氣石化重鎮）。',
+    serviceGap: '三大核心都會區享有頂級現代醫院與大學，而北部與南部邊境沙漠小鎮的私營就業機會高度有限。',
+    fiscalTransfer: '中央集中油氣財政收入並於「2030 願景」下將巨額超大型基建（如紅海旅遊、NEOM）佈局於西北部邊陲以分散區域發展。'
+  },
+  ZAF: {
+    urbanization_pct: { 2019: 66.9, 2020: 67.4, 2021: 67.9, 2022: 68.3, 2023: 68.8, 2024: 69.3 },
+    urbMissing: '',
+    regional_gap_ratio: { 2019: 2.6, 2020: 2.6, 2021: 2.7, 2022: 2.7, 2023: null, 2024: null },
+    gapMissing: 'Stats SA 省級 GDP 正式修訂滯後約兩年（豪登省／西開普省 vs 東開普省／林波波省）。',
+    coreVsPeriphery: '經濟產出高度集中於豪登省（約翰內斯堡／比勒陀利亞）與西開普省（開普敦）；且同一城市內部仍殘留歷史空間隔離，基層黑人鄉鎮 (Townships) 遠離核心商業區。',
+    serviceGap: '開普敦與約堡富裕郊區擁有私人醫院與穩定社區微電網，而農村及前家園地區面對嚴重失業、水電中斷與地方市政破產。',
+    fiscalTransfer: '中央透過「公平份額撥款 (Equitable Share)」將全國稅收轉移予貧窮省份與市政當局，惟地方治理貪腐與基建維護失效經常削弱撥款效益。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const r = REGIONAL_DIVIDE_DATA[ec.id];
+  if (!r) return;
+  ec.observations.urbanization_pct = r.urbanization_pct;
+  ec.observations.regional_gap_ratio = r.regional_gap_ratio;
+  YEARS.forEach(yr => {
+    if (r.urbanization_pct[yr] === null && r.urbMissing) ec.missingReasons[`urbanization_pct:${yr}`] = r.urbMissing;
+    if (r.regional_gap_ratio[yr] === null && r.gapMissing) ec.missingReasons[`regional_gap_ratio:${yr}`] = r.gapMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -5146,6 +5308,33 @@ const CAUSAL_GRAPHS = [
       { id: 'dr4', from: 'corp_leverage', to: 'consumption_drag', type: 'supported_mechanism', label: '企業減債與投資收縮', lag: '中期（2–6 年）', desc: '高槓桿企業為應對到期再融資成本上升，會率先凍結招聘、削減資本開支並延後加薪，進而拖累整體就業與家庭收入。', reverse: '在國際金融樞紐，企業債率偏高若對應跨國集團海外資產，未必直接衝擊本地就業。', limit: '國營企業債務往往最終轉化為政府或有財政負擔，模糊了企業債與政府債邊界。' },
       { id: 'dr5', from: 'savings_buffer', to: 'policy_rate', type: 'association', label: '厚實儲備穩定匯率預期', lag: '危機時期顯著', desc: '具充裕外匯儲備與經常帳盈餘的經濟體在聯儲局加息期間貨幣貶值幅度較可控，無須為保匯率而過度損害內需。', reverse: '雙赤字（財政＋經常帳赤字）經濟體往往被迫輸入更嚴厲的緊縮政策。', limit: '聯繫匯率制經濟體即使儲備極豐厚，仍須依制度同步跟隨錨定貨幣利率。' },
       { id: 'dr6', from: 'consumption_drag', to: 'currency_debt', type: 'hypothesis', label: '低增長推高債務滾雪球', lag: '長期（5–15 年）', desc: '假設：當名義 GDP 增長率長期低於政府債務平均利率（r > g）且消費投資疲弱時，即使維持基本財政平衡，債務佔 GDP 比率仍會自動攀升。', reverse: '透過結構改革提升生產力或溫和名義增長（g > r），能自然稀釋存量債務比率。', limit: '屬宏觀債務動態學核心條件，利率與增長預期隨時隨外部衝擊逆轉。' }
+    ]
+  },
+  {
+    id: 'regional_divide',
+    shortTitle: '09 · 空間極化、城鄉落差與財政轉移',
+    angleBadge: 'B05 / F22 / H29 / X42',
+    title: '跨面向關聯分析 09：都會集聚效應如何拉大區域落差，又如何靠財政轉移平衡？',
+    subtitle: '串連地理與集聚經濟（D02）、核心都會住屋擠壓（D10）、青年流出與地方老化（D07）及中央地方財政轉移（D04）。',
+    relatedM09Topic: 'education',
+    relatedM09Label: '對照 M09 州／邦教育與財政分權',
+    relatedScenarioId: 'housing_mobility',
+    relatedScenarioLabel: '返回 M07 住屋流動圖譜',
+    nodes: [
+      { id: 'agglomeration', label: '都會圈集聚與高薪服務業', module: 'D02 地理與環境', targetModule: 'D02', angle: 'B05 / C09', x: 130, y: 120, color: '--chart-1', desc: '港口、大學科研與高增值服務業天然向沿海或首都圈集聚（如東京圈、上海、紐約、雅加達），形成強大生產力溢價。', economies: ['JPN', 'CHN', 'USA', 'IDN'] },
+      { id: 'youth_outflow', label: '青年流出與地方人口空洞化', module: 'D07 人口與社會', targetModule: 'D07', angle: 'B06 / X17', x: 350, y: 75, color: '--chart-2', desc: '邊陲省邦與農村青壯年單向遷往一線都會區求學及就業，留守鄉鎮高齡化急劇惡化並面臨醫院與學校縮減。', economies: ['JPN', 'CHN', 'DEU', 'BRA'] },
+      { id: 'service_asymmetry', label: '醫療・學區・基建落差', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X33 / X37', x: 580, y: 120, color: '--chart-3', desc: '地方財政稅基萎縮或物業稅分區差異（如美國學區制、印度農村、印尼離島），令偏遠地區在專科醫療與寬頻基建落後。', economies: ['USA', 'IND', 'IDN', 'MEX'] },
+      { id: 'metro_overcrowd', label: '超級都會住屋與通勤擠壓', module: 'D10 生活與城市', targetModule: 'D10', angle: 'H30 / X42', x: 130, y: 275, color: '--chart-4', desc: '人口過度湧入單一都會核心區推高地價租金、拉長跨區通勤時間（如新界往港九），並可能反過來壓抑青年生育率。', economies: ['HKG', 'JPN', 'USA', 'MEX'] },
+      { id: 'fiscal_equalization', label: '中央轉移支付與聯邦平衡', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F22 / X10', x: 580, y: 275, color: '--chart-5', desc: '德國聯邦財政平衡、歐盟凝聚基金、日本地方交付稅與中國轉移支付，試圖把核心區稅收回流補貼邊陲公共服務。', economies: ['DEU', 'EUU', 'JPN', 'CHN'] },
+      { id: 'social_polarization', label: '區域機會不均與政治極化', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H29 / X21', x: 350, y: 235, color: '--chart-6', desc: '「被遺忘的內陸城鎮」與「國際化沿海大都會」之間在工資、資產增值與文化認同上的斷層，經常演變為重大政治張力。', economies: ['USA', 'DEU', 'BRA', 'ZAF'] }
+    ],
+    edges: [
+      { id: 'rd1', from: 'agglomeration', to: 'youth_outflow', type: 'supported_mechanism', label: '高薪崗位虹吸效應', lag: '持續跨代累積', desc: '大都會提供更多專業職位與文化選擇，持續吸引外省大學畢業生與農村青壯年流入。', reverse: '遠距辦公普及與二線城市高鐵直達，近年略為緩和部分白領對超級都會的單向依賴。', limit: '製造業與實體服務業仍高度依賴線下集聚，無法完全靠遠距解決。' },
+      { id: 'rd2', from: 'youth_outflow', to: 'service_asymmetry', type: 'supported_mechanism', label: '稅基萎縮與服務撤退', lag: '中期（5–15 年）', desc: '人口與納稅人減少令地方診所、巴士線及中小學難以維持規模經濟，進一步迫使剩餘家庭遷離。', reverse: '強制義務教育統一中央撥款或流動醫療車有助守住基層服務底線。', limit: '在人口總量萎縮的經濟體（如日本），部分極偏遠聚落仍難避免合併重組。' },
+      { id: 'rd3', from: 'agglomeration', to: 'metro_overcrowd', type: 'supported_mechanism', label: '居住成本與空間擠迫', lag: '短期至中期', desc: '就業高度集中而周邊住宅與軌道擴建滯後時，打工仔須以高租金或漫長跨區通勤換取都會工作機會。', reverse: '多中心城市群規劃（如德國多核心城市、新加坡區域商業中心）可分散核心區土地壓力。', limit: '單一城市經濟體（如香港）受境內土地規劃限制，空間分散主要依賴新界新市鎮或區域融合。' },
+      { id: 'rd4', from: 'fiscal_equalization', to: 'service_asymmetry', type: 'supported_mechanism', label: '轉移支付托底基建醫療', lag: '年度至中期', desc: '制度化聯邦或中央財政轉移能確保邊陲地區仍保有相近的學校、公路與基礎醫療可及性。', reverse: '若地方行政腐敗或只重短期派錢而缺乏生產力投資，轉移支付可能形成長期依賴。', limit: '富裕省邦選民對「長期補貼外省」的反彈（如美國、德國或印度南北邦爭議）構成政治約束。' },
+      { id: 'rd5', from: 'service_asymmetry', to: 'social_polarization', type: 'association', label: '起點機會分化積累不滿', lag: '長期（10–25 年）', desc: '出生於不同地區的兒童在教育品質、寬頻與首份工作機會上的巨大落差，容易固化社會階層並激化對核心菁英的政治不信任。', reverse: '高鐵與平價流動網絡普及有助縮小部分資訊與商品獲取鴻溝。', limit: '選舉與媒體制度不同，會影響區域不滿轉化為具體政策改革或民粹動員的方式。' },
+      { id: 'rd6', from: 'metro_overcrowd', to: 'fiscal_equalization', type: 'hypothesis', label: '核心區承壓挑戰補貼意願', lag: '政治周期（4–10 年）', desc: '假設：當超級都會自身面臨高房租、舊基建老化與預算吃緊時，核心都會選民對中央大規模財政轉移至外省的政治支持度會下降。', reverse: '若能證明邊陲地區基建與綠能發展（如風電、糧食、水源）同樣支撐都會區安全，則有助重建跨區共識。', limit: '屬空間政治經濟學假設，高度受聯邦與單一制憲制結構影響。' }
     ]
   }
 ];
@@ -8109,6 +8298,41 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">外部與儲蓄緩衝</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(da.bufferNote)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D02' || activeModMeta.id === 'D07') && REGIONAL_DIVIDE_DATA[ec.id] ? (() => {
+              const rd = REGIONAL_DIVIDE_DATA[ec.id];
+              const urb24 = rd.urbanization_pct[2024];
+              const gapLatest = rd.regional_gap_ratio[2024] ?? rd.regional_gap_ratio[2023] ?? rd.regional_gap_ratio[2022];
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">空間極化與城鄉／區域內部差異</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">城鎮化率 ${urb24 !== null ? urb24.toFixed(1) + '%' : 'null'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">${gapLatest !== null ? '最富／最貧省邦人均產出約 ' + gapLatest.toFixed(1) + ' 倍' : '單一都會區／非省邦口徑'}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'urbanization_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較城鎮化率 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'regional_divide' })" class="text-[var(--link)] hover:underline cursor-pointer">看區域落差因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">核心都會 vs 邊陲／內陸</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(rd.coreVsPeriphery)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">醫療・教育・基建可及性</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(rd.serviceGap)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">人口流動與中央財政轉移</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(rd.fiscalTransfer)}</p>
                     </div>
                   </div>
                 </div>
