@@ -723,6 +723,36 @@ const INDICATORS = {
     definition: '聯合國經濟和社會事務部每兩年評估一次的公共部門數碼化能力綜合指數（0 至 1，愈接近 1 代表線上政務、數碼身分與寬頻可及性愈高）。',
     canExplain: '揭示政府以數碼基建直接交付福利、無紙報稅與減低行政摩擦的「國家執行力」。',
     cannotExplain: '雙年度發布（奇數年保留 null）；香港作為特別行政區未單獨列入聯合國會員國主表（保留 null 並於文字說明）。'
+  },
+  food_self_sufficiency_pct: {
+    id: 'food_self_sufficiency_pct',
+    name: '糧食熱量自給率（示範基準）',
+    shortName: '糧食自給率',
+    unit: '%',
+    priceBasis: '本地農產熱量產出 ÷ 境內總糧食熱量消費（>100% 為淨糧食出口國）',
+    frequency: '年度基準',
+    seriesCode: 'FAO_CALORIE_SSR',
+    sourceId: 'S24',
+    allowNegative: false,
+    decimals: 0,
+    definition: '一個經濟體境內生產的食物總熱量佔本地居民總食物熱量需求的百分比；超過 100% 表示具淨出口盈餘，低於 30% 表示高度依賴進口糧食。',
+    canExplain: '揭示面對極端氣候、化肥漲價或航道封鎖時的基礎生存物資韌性（如巴西／美國／印度 >100% vs 香港／新加坡 <15%）。',
+    cannotExplain: '糧食自給率高不等於一般家庭不會面對食品通脹，亦須同時檢視冷鏈、化肥／飼料進口依賴與多產地採購能力。'
+  },
+  energy_import_dep_pct: {
+    id: 'energy_import_dep_pct',
+    name: '能源淨進口依賴度（負值為淨出口）',
+    shortName: '能源淨進口率',
+    unit: '%',
+    priceBasis: '(總能源進口 − 出口) ÷ 總一次能源供應 (TPES)；負值代表淨出口國',
+    frequency: '年度',
+    seriesCode: 'EG.IMP.CONS.ZS',
+    sourceId: 'S1',
+    allowNegative: true,
+    decimals: 1,
+    definition: '淨進口一次能源（原油、天然氣、煤炭及電力）佔境內總能源消費的百分比；正值越高代表越依賴海外能源輸入，負值代表淨能源出口國。',
+    canExplain: '解釋為何同一場國際油氣危機下，日本／德國／新加坡承受龐大輸入性逆差，而美國／沙地／巴西／印尼反而錄得能源貿易順差。',
+    cannotExplain: '在大型轉口與煉油樞紐（如新加坡），船舶加油（Bunker Fuel）與原油加工再出口會影響總體進出口統計口徑；且淨出口國仍可能進口特定精煉油品。'
   }
 };
 
@@ -3992,6 +4022,138 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+/* Strategic Supply Chain Chokepoints & Resource Self-Sufficiency Data Layer (S24 / S1) */
+const STRATEGIC_CHOKEPOINTS_DATA = {
+  HKG: {
+    food_self_sufficiency_pct: { 2019: 2, 2020: 2, 2021: 2, 2022: 2, 2023: 2, 2024: 2 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: 99.0, 2020: 99.0, 2021: 99.0, 2022: 99.0, 2023: 98.8, 2024: 98.8 },
+    energyMissing: '',
+    leverageNode: '全球頂級國際金融清算、跨境空運貨運（香港國際機場）與自由港轉口節點；零關稅與普通法仲裁吸引跨國貿易商。',
+    importVulnerability: '逾 90% 食物、近 100% 化石燃料及核電、逾七成半食水依賴外部輸入（內地供港鮮活食品／東江水＋全球冷鏈）。',
+    corridorShift: '高度依賴南海及台灣海峽航運安全與粵港澳大灣區陸路通關暢順；極端颱風或地區地緣摩擦對港口空運時效敏感。'
+  },
+  SGP: {
+    food_self_sufficiency_pct: { 2019: 10, 2020: 10, 2021: 10, 2022: 10, 2023: 9, 2024: 9 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: 98.0, 2020: 98.0, 2021: 98.0, 2022: 97.8, 2023: 97.5, 2024: 97.5 },
+    energyMissing: '',
+    leverageNode: '全球關鍵半導體封測與晶圓廠節點（約佔全球成熟製程與設備組裝重要份額）、亞洲原油定價及貨櫃轉運中心。',
+    importVulnerability: '食物與天然氣高度依賴進口（「30·30」2030 年三成糧食自給目標進度具挑戰），且受鄰國電力／活禽出口禁令影響大。',
+    corridorShift: '坐落全球最繁忙海運咽喉「麻六甲海峽」出口，既是其轉口經濟命脈，亦使紅海危機或南海緊張引發港口擁堵與運費飆升。'
+  },
+  JPN: {
+    food_self_sufficiency_pct: { 2019: 38, 2020: 37, 2021: 38, 2022: 38, 2023: 38, 2024: 38 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: 88.0, 2020: 88.5, 2021: 87.2, 2022: 87.0, 2023: 86.5, 2024: 85.8 },
+    energyMissing: '',
+    leverageNode: '掌握全球極高市佔率的半導體光阻劑、超高純度氟化氫、CMOS 影像感測器、碳纖維與精密工業機械人核心減速機。',
+    importVulnerability: '熱量糧食自給率僅約 38%（且高度依賴進口飼料與化肥），逾八成半一次能源依賴中東原油與澳洲／卡塔爾 LNG。',
+    corridorShift: '積極配合美歐「去風險」把台積電熊本廠引入九州並補貼 Rapidus 先進製程，同時高度依賴荷姆茲海峽與麻六甲海峽油氣運輸。'
+  },
+  USA: {
+    food_self_sufficiency_pct: { 2019: 132, 2020: 130, 2021: 131, 2022: 129, 2023: 130, 2024: 131 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: -6.5, 2020: -11.2, 2021: -12.0, 2022: -14.5, 2023: -16.8, 2024: -17.5 },
+    energyMissing: '',
+    leverageNode: '全球唯一同時在「糧食熱量淨出口＋油氣淨出口＋頂尖晶片架構／EDA 軟件＋美元金融結算」四大維度俱備壓倒性自給與籌碼的大國。',
+    importVulnerability: '雖具整體資源自給，但在「稀土精煉、電池正負極材料、成熟製程晶片封裝與部分原料藥」仍高度依賴東亞及中國供應鏈。',
+    corridorShift: '透過《晶片與科學法》及《IRA》強制把電池與半導體產能拉回北美及「友岸」墨西哥／盟國，同時受巴拿馬運河乾旱影響東西岸海運。'
+  },
+  CHN: {
+    food_self_sufficiency_pct: { 2019: 85, 2020: 83, 2021: 82, 2022: 83, 2023: 84, 2024: 84 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: 21.5, 2020: 22.0, 2021: 21.0, 2022: 20.5, 2023: 21.8, 2024: 21.2 },
+    energyMissing: '',
+    leverageNode: '主導全球逾七至九成的「稀土冶煉分離、鋰／鈷／石墨電池材料加工、太陽能多晶矽與無人機／造船」關鍵中游產能。',
+    importVulnerability: '口糧小麥稻米自給率逾九成半，但大豆（飼料蛋白）與逾七成原油消費高度依賴海運進口，且高階 EUV 光刻機與航空發動機仍受外部出口管制。',
+    corridorShift: '面對歐美關稅與晶片封鎖，一方面加速半導體國產替代與中俄陸路油氣管道，另一方面透過「出海」在墨西哥、東南亞與匈牙利設廠繞過關稅。'
+  },
+  DEU: {
+    food_self_sufficiency_pct: { 2019: 94, 2020: 93, 2021: 92, 2022: 91, 2023: 92, 2024: 92 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: 67.5, 2020: 64.0, 2021: 63.5, 2022: 68.0, 2023: 65.5, 2024: 64.0 },
+    energyMissing: '',
+    leverageNode: '蔡司光學鏡片（全球極紫外光刻機唯一光學系統供應商）、精密數控機床、特種化工與豪華汽車精密傳動部件。',
+    importVulnerability: '2022 年俄烏戰爭瞬間切斷廉價俄國管道天然氣，暴露工業能源高度外依的結構脆弱性；同時電動車電池與稀土原料高度依賴中國市場與供應。',
+    corridorShift: '急建北海 LNG 接收站替代俄氣，並在歐盟《關鍵原材料法》下推動對華「去風險 (De-risking)」，惟德國車企深耕中國市場令政商取捨艱難。'
+  },
+  IND: {
+    food_self_sufficiency_pct: { 2019: 108, 2020: 109, 2021: 110, 2022: 108, 2023: 107, 2024: 108 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: 37.5, 2020: 36.2, 2021: 38.0, 2022: 39.4, 2023: 40.5, 2024: 41.0 },
+    energyMissing: '',
+    leverageNode: '全球最大仿製藥／疫苗生產基地（「世界藥房」）及跨國企業軟件與研發外包核心；本土小麥稻米具備淨出口盈餘。',
+    importVulnerability: '逾 85% 原油、大量食用油、化肥原料及電子／太陽能／原料藥關鍵中間品 (API) 依賴進口，地緣油價上漲直接衝擊外匯與貿易逆差。',
+    corridorShift: '受惠全球製造「China+1」分散趨勢（手機組裝與半導體封測投資加速落地），同時在俄烏戰爭期間靈活大量採購折價俄油平衡能源賬單。'
+  },
+  BRA: {
+    food_self_sufficiency_pct: { 2019: 185, 2020: 192, 2021: 195, 2022: 202, 2023: 208, 2024: 210 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: -4.2, 2020: -11.5, 2021: -12.8, 2022: -15.4, 2023: -18.2, 2024: -19.5 },
+    energyMissing: '',
+    leverageNode: '全球最大「糧食熱量淨出口國」（大豆、牛肉、禽肉、咖啡與蔗糖出口霸主），且深海鹽下層石油開採令其成為主要淨原油出口國。',
+    importVulnerability: '雖是超級農業大國，卻有逾八成鉀肥與大量氮肥依賴進口（曾受俄烏戰爭化肥斷鏈衝擊），且高階半導體與精密工業設備全靠進口。',
+    corridorShift: '憑藉豐富水力與農業資源在中美歐地緣競爭間保持高度外交自主，同時成為全球糧食與關鍵礦產（鈮、鐵礦、鋰）的多元供應基石。'
+  },
+  EUU: {
+    food_self_sufficiency_pct: { 2019: 112, 2020: 111, 2021: 112, 2022: 110, 2023: 111, 2024: 111 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: 60.5, 2020: 57.5, 2021: 55.5, 2022: 62.5, 2023: 58.3, 2024: 57.0 },
+    energyMissing: '',
+    leverageNode: '荷蘭 ASML 極紫外光刻機 (EUV) 全球獨家壟斷、空中巴士民航機、頂尖製藥與最大單一綠色消費標準制定權（「布魯塞爾效應」）。',
+    importVulnerability: '農業糧食整體自給且具出口，但近六成能源與絕大多數電池鋰鎳／稀土／太陽能板組件依賴進口。',
+    corridorShift: '紅海航運受阻直接拉長歐亞貨櫃船繞道好望角的時間與成本；歐盟透過《歐洲晶片法》與對中國電動車反補貼稅重塑工業保護網。'
+  },
+  IDN: {
+    food_self_sufficiency_pct: { 2019: 94, 2020: 95, 2021: 94, 2022: 93, 2023: 92, 2024: 93 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: -78.0, 2020: -85.0, 2021: -82.0, 2022: -88.0, 2023: -91.0, 2024: -92.0 },
+    energyMissing: '',
+    leverageNode: '控制全球逾半數「精煉鎳」供應（電動車三元電池核心金屬）、全球最大動力煤出口國與最大棕櫚油出口國。',
+    importVulnerability: '雖大量出口煤炭與原礦，但本身是「精煉成品油淨進口國」且聖嬰現象乾旱年份仍須進口大米與小麥平抑糧價。',
+    corridorShift: '透過禁止原鎳出口的「下游化 (Downstreaming)」政策強迫中韓歐美電池廠赴印尼設廠；因大量使用中資與煤電冶煉，正與美國洽談 IRA 補貼豁免資格。'
+  },
+  MEX: {
+    food_self_sufficiency_pct: { 2019: 78, 2020: 77, 2021: 76, 2022: 75, 2023: 75, 2024: 74 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: 15.2, 2020: 14.8, 2021: 18.5, 2022: 19.2, 2023: 20.5, 2024: 21.0 },
+    energyMissing: '',
+    leverageNode: '全球最重要的北美汽車、航空零件、醫療器械與家電「近岸製造 (Nearshoring)」基地，已超越中國成為美國最大單一貨物進口來源國。',
+    importVulnerability: '雖產原油但國內煉油廠老化導致大量進口美國汽油，且發電高度依賴美國德州管道天然氣，並進口大量美國玉米飼料。',
+    corridorShift: '成為美中貿易戰最大「友岸外包」受惠者，但美墨加協定 (USMCA) 2026 年檢討對中資組裝與原產地規則的審查正急劇收緊。'
+  },
+  SAU: {
+    food_self_sufficiency_pct: { 2019: 21, 2020: 22, 2021: 22, 2022: 21, 2023: 22, 2024: 22 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: -215.0, 2020: -195.0, 2021: -205.0, 2022: -225.0, 2023: -210.0, 2024: -205.0 },
+    energyMissing: '',
+    leverageNode: '全球最大原油出口國與關鍵剩餘產能調節者 (Swing Producer)，直接左右全球能源通脹與石化上游原料定價。',
+    importVulnerability: '沙漠氣候令近八成糧食熱量（特別是穀物與飼料）及製造業機械設備全賴進口；工業與民生水電高度依賴沿岸海水淡化廠。',
+    corridorShift: '同時面對波斯灣「荷姆茲海峽」與西部「紅海曼德海峽」兩大咽喉安全風險，積極建設東西跨國輸油管繞開海上封鎖並投資海外農地。'
+  },
+  ZAF: {
+    food_self_sufficiency_pct: { 2019: 112, 2020: 115, 2021: 116, 2022: 114, 2023: 113, 2024: 114 },
+    foodMissing: '',
+    energy_import_dep_pct: { 2019: -14.5, 2020: -16.0, 2021: -15.2, 2022: -14.8, 2023: -13.5, 2024: -13.0 },
+    energyMissing: '',
+    leverageNode: '全球約七至八成「鉑族金屬 (PGMs，用於汽車催化劑與綠氫電解槽)」、鉻與錳礦核心產地，並掌握南大西洋—印度洋交匯的好望角航道。',
+    importVulnerability: '農業與煤炭具出口盈餘，但原油精煉能力退化令成品汽油高度依賴進口，且電力與貨運鐵路 (Transnet) 癱瘓嚴重拖累礦產實際出口量。',
+    corridorShift: '紅海危機迫使亞歐貨輪大量繞道南非好望角，短期提升開普敦／德班補給需求，但港口吊機與堆場效率瓶頸限制了其轉化為長期樞紐紅利。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const sc = STRATEGIC_CHOKEPOINTS_DATA[ec.id];
+  if (!sc) return;
+  ec.observations.food_self_sufficiency_pct = sc.food_self_sufficiency_pct;
+  ec.observations.energy_import_dep_pct = sc.energy_import_dep_pct;
+  YEARS.forEach(yr => {
+    if (sc.food_self_sufficiency_pct[yr] === null && sc.foodMissing) ec.missingReasons[`food_self_sufficiency_pct:${yr}`] = sc.foodMissing;
+    if (sc.energy_import_dep_pct[yr] === null && sc.energyMissing) ec.missingReasons[`energy_import_dep_pct:${yr}`] = sc.energyMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -6130,6 +6292,33 @@ const CAUSAL_GRAPHS = [
       { id: 'dp4', from: 'dpi_stack', to: 'elderly_divide', type: 'supported_mechanism', label: '全數碼化擠壓無網群體', lag: '即時顯現', desc: '停電限電（南非）、昂貴流動數據或全手機驗證流程，會令偏遠農村居民與高齡長者在就醫、購物及領薪時遭遇新障礙。', reverse: '立法禁止商戶拒收現金、保留社區數碼大使與實體櫃位能有效緩和排斥。', limit: '維持「線上＋實體雙軌」本身亦需要額外財政與人力成本。' },
       { id: 'dp5', from: 'dpi_stack', to: 'privacy_cyber', type: 'supported_mechanism', label: '單點集中放大網安與監控風險', lag: '持續風險治理', desc: '把醫療、稅務、銀行與身分證高度打通後，一旦發生數據外洩或電訊中斷，影響範圍將遠大於分散式紙本系統。', reverse: '採用聯邦式授權設計（如 MyInfo 每次徵求同意）與「Money Lock」防詐鎖款可大幅提高安全性。', limit: '效率與私隱邊界在不同政治文化中有截然不同的社會容忍度。' },
       { id: 'dp6', from: 'privacy_cyber', to: 'direct_welfare', type: 'hypothesis', label: '信任度決定數碼參與深度', lag: '中長期（5–15 年）', desc: '假設：若公眾對政府數據安全與反詐騙保障建立高度信任，數碼政務與電子稅務合規率將自我強化；反之若頻發外洩或強制監控爭議，將觸發民眾退回現金交易。', reverse: '強而有力的獨立資料專員公署與公開透明演算法審計有助重建數位信任。', limit: '屬數位治理政治學假設，視各國法治問責與媒體監督環境而定。' }
+    ]
+  },
+  {
+    id: 'strategic_chokepoints',
+    shortTitle: '14 · 戰略供應鏈瓶頸與資源安全',
+    angleBadge: 'G26 / I36 / J38 / X53',
+    title: '跨面向關聯分析 14：糧食能源自給率與科技礦產咽喉如何重塑全球供應鏈？',
+    subtitle: '串連資源自給稟賦（D02）、關鍵科技與礦產節點（D06）、海運咽喉與出口管制（D11）、友岸近岸投資（D06）及民生糧價物價（D10）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M07 能源與生活成本',
+    relatedScenarioId: 'energy_shock',
+    relatedScenarioLabel: '前往 M05 能源衝擊實驗室',
+    nodes: [
+      { id: 'food_energy', label: '糧食與能源自給稟賦', module: 'D02 地理與環境', targetModule: 'D02', angle: 'I34 / I36', x: 130, y: 120, color: '--chart-1', desc: '熱量淨出口＋能源淨出口大國（美國、巴西）vs 高度依賴進口糧食能源的經濟體（香港、新加坡、日本、沙地糧食）。', economies: ['USA', 'BRA', 'HKG', 'JPN'] },
+      { id: 'tech_mineral_node', label: '不可替代科技與礦產節點', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'G26 / X53', x: 350, y: 75, color: '--chart-2', desc: '荷蘭 ASML、美國 EDA、日本光阻劑、中國稀土電池加工與印尼精煉鎳等高度集中的中上游環節。', economies: ['EUU', 'JPN', 'CHN', 'IDN'] },
+      { id: 'maritime_sanction', label: '海運咽喉與出口管制武器化', module: 'D11 國際關係與安全', targetModule: 'D11', angle: 'J38 / X52', x: 580, y: 120, color: '--chart-3', desc: '麻六甲、紅海曼德海峽、荷姆茲海峽與巴拿馬運河風險，疊加晶片設備或關鍵原礦的雙邊出口管制。', economies: ['SGP', 'SAU', 'ZAF', 'USA'] },
+      { id: 'nearshoring_shift', label: '友岸外包與「China+1」重組', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'G26 / G28', x: 580, y: 275, color: '--chart-4', desc: '跨國企業把部分組裝與電池供應鏈分散至墨西哥（北美近岸）、印度及東南亞，兼顧關稅規避與備份韌性。', economies: ['MEX', 'IND', 'IDN', 'CHN'] },
+      { id: 'subsidy_race', label: '產業補貼與國產替代競賽', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / X57', x: 130, y: 275, color: '--chart-5', desc: '美國《晶片法》與 IRA、歐盟《關鍵原材料法》及各國本土化補貼，以龐大財政資金換取供應鏈安全冗餘。', economies: ['USA', 'EUU', 'JPN', 'CHN'] },
+      { id: 'price_buffer', label: '輸入通脹與戰略儲備緩衝', module: 'D10 生活與城市', targetModule: 'D10', angle: 'D14 / X54', x: 350, y: 235, color: '--chart-6', desc: '海運繞道好望角推高運費、化肥中斷推高糧價時，政府須動用原油儲備、冷鏈多產地採購或財政補貼穩住民生。', economies: ['HKG', 'SGP', 'IND', 'DEU'] }
+    ],
+    edges: [
+      { id: 'sc1', from: 'tech_mineral_node', to: 'maritime_sanction', type: 'supported_mechanism', label: '咽喉節點成為地緣籌碼', lag: '即時至中期', desc: '當單一經濟體掌握全球七成以上關鍵材料或獨家光刻設備時，技術與貿易節點容易被轉化為外交與國安管制工具。', reverse: '雙邊高度互相依賴（你卡我晶片、我卡你稀土或市場）有時亦形成「相互確保威懾」的制衡。', limit: '單邊出口管制往往同時損害本國設備商的營收與研發現金流。' },
+      { id: 'sc2', from: 'maritime_sanction', to: 'nearshoring_shift', type: 'supported_mechanism', label: '地緣摩擦驅動供應鏈分散', lag: '中期（2–8 年）', desc: '高關稅、制裁清單與紅海航道風險迫使製造商放棄純粹「最低成本單一產地 (Just-in-Time)」，轉向「Just-in-Case」多節點備份。', reverse: '多節點分散與近岸設廠往往伴隨重複資本開支，推高全球商品長期基礎成本。', limit: '不少「China+1」新廠的中游零件與設備仍高度來自原供應地，形成「間接延長而非完全脫鈎」。' },
+      { id: 'sc3', from: 'maritime_sanction', to: 'subsidy_race', type: 'supported_mechanism', label: '斷鏈焦慮催生產業政策回歸', lag: '政策周期（2–10 年）', desc: '各國政府不再完全信任自由市場自動配置戰略物資，紛紛以巨額稅務補貼與關稅壁壘扶植本土半導體與電池產能。', reverse: '財政能力較弱的新興經濟體難以負擔同等規模補貼，面臨被大國產業政策邊緣化的風險。', limit: '過度補貼可能引致全球特定行業產能過剩與貿易報復。' },
+      { id: 'sc4', from: 'food_energy', to: 'price_buffer', type: 'supported_mechanism', label: '自給稟賦決定輸入衝擊斜率', lag: '即時至 1 年', desc: '糧食與能源均淨出口的大國（美國、巴西）在外部斷鏈時主要面對價格波動而非實物斷供；高進口依賴城市（港、新、日）則高度考驗多產地儲備。', reverse: '零關稅自由港（香港、新加坡）雖無本地農業，卻能迅速從全球價格最低產地靈活切換採購來源。', limit: '即使糧食自給率高（如印度、巴西），若化肥或成品油依賴進口，農產品生產成本仍受外部衝擊。' },
+      { id: 'sc5', from: 'nearshoring_shift', to: 'food_energy', type: 'association', label: '近岸工業推高當地水電負荷', lag: '中期（3–10 年）', desc: '外資製造集群快速湧入新節點（如墨西哥北部、印度及印尼鎳加工區），會急劇拉升當地工業綠電、管道天然氣與工業用水需求。', reverse: '外資訂單亦帶來投資電網與港口現代化的稅收與融資動力。', limit: '若新東道主電力或治安基建無法跟上，近岸外包紅利將受限。' },
+      { id: 'sc6', from: 'subsidy_race', to: 'price_buffer', type: 'hypothesis', label: '安全冗餘推高全球綠色通脹', lag: '長期（5–15 年）', desc: '假設：當全球同時築起高關稅、本土化比例限制與多重冗餘供應鏈時，太陽能、電動車與消費電子的全球平均價格跌幅可能放緩，由消費者與納稅人共同承擔安全溢價。', reverse: '若各國競爭催生出更高能效與替代材料技術（如無稀土馬達、鈉離子電池），長遠反而可能打破舊有瓶頸。', limit: '屬地緣經濟學核心長期假設，取決於大國競爭與技術突破的相對速度。' }
     ]
   }
 ];
@@ -9314,6 +9503,42 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">數碼排斥與私隱風險</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(di.inclusionRisk)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D11' || activeModMeta.id === 'D02') && STRATEGIC_CHOKEPOINTS_DATA[ec.id] ? (() => {
+              const sc = STRATEGIC_CHOKEPOINTS_DATA[ec.id];
+              const food24 = sc.food_self_sufficiency_pct[2024];
+              const eng24 = sc.energy_import_dep_pct[2024];
+              const engLabel = eng24 === null ? 'null' : eng24 < 0 ? `能源淨出口 ${Math.abs(eng24).toFixed(1)}%` : `能源淨進口 ${eng24.toFixed(1)}%`;
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">戰略供應鏈瓶頸與關鍵資源依賴（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">糧食熱量自給率 ${food24 !== null ? food24 + '%' : 'null'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${eng24 !== null && eng24 < 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${engLabel}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'energy_import_dep_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較能源依賴 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'strategic_chokepoints' })" class="text-[var(--link)] hover:underline cursor-pointer">看供應鏈咽喉因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">不可替代供應鏈籌碼</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.leverageNode)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">進口集中與斷鏈脆弱點</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.importVulnerability)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">海運咽喉與友岸重塑</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.corridorShift)}</p>
                     </div>
                   </div>
                 </div>
