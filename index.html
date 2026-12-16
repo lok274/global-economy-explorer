@@ -1053,6 +1053,36 @@ const INDICATORS = {
     definition: '當年新售出或首次登記的乘用車中，可外接充電的新能源車（純電車及插電混能車，不含傳統油電混能 HEV）所佔百分比。',
     canExplain: '反映交通脫碳政策、充電網絡與本土汽車供應鏈轉型速度（如香港逾六成、中國近五成、新加坡逾三成 vs 日本約 3.5% 重視傳統混能 HEV）。',
     cannotExplain: '新車銷量佔比不等於「在途車隊總佔比」（存量更替需 10–15 年），且高 EV 佔比若搭配高煤電電網，全生命週期減碳效果會打折。'
+  },
+  household_cons_gdp_pct: {
+    id: 'household_cons_gdp_pct',
+    name: '居民最終消費支出佔 GDP 比重（%，示範口徑）',
+    shortName: '居民消費／GDP',
+    unit: '%',
+    priceBasis: 'World Bank / IMF 國民經濟核算居民及非營利服務機構最終消費支出佔名義 GDP 百分比',
+    frequency: '年度',
+    seriesCode: 'WB_NE_CON_PRVT_ZS',
+    sourceId: 'S1',
+    allowNegative: false,
+    decimals: 1,
+    definition: '衡量一個經濟體的 GDP 中有多少比例來自本地家庭的日常商品與服務消費（含估算自有住房租金）。',
+    canExplain: '直觀對照「內需消費驅動型」（美國 ~68%、香港 ~66%、南非／墨西哥逾 66%）與「投資／出口驅動型」（中國 ~39%、新加坡 ~31%、沙地 ~39%）。',
+    cannotExplain: '居民消費佔比低不一定等於生活水準差（如新加坡高儲蓄與巨額轉口貿易順差壓低消費分母佔比），亦須對照政府公共醫療教育實物提供比例。'
+  },
+  gross_savings_gdp_pct: {
+    id: 'gross_savings_gdp_pct',
+    name: '國民總儲蓄率佔 GDP 比重（%，示範口徑）',
+    shortName: '國民總儲蓄／GDP',
+    unit: '%',
+    priceBasis: 'World Bank 國民總收入減去總消費加淨轉移後的總儲蓄（含家庭、企業留存利潤與政府）佔 GDP 百分比',
+    frequency: '年度',
+    seriesCode: 'WB_NY_GNS_ICTR_ZS',
+    sourceId: 'S1',
+    allowNegative: false,
+    decimals: 1,
+    definition: '全經濟體未用於當期消費而留存作資本形成或對外淨貸出的資源總和佔 GDP 比例，與投資率之差即為經常帳順逆差（S − I = CA）。',
+    canExplain: '揭示全球貿易失衡根源：新加坡（~46%）、中國（~44%）、沙地（~40%）與德國（~29%）長期儲蓄過剩，而美國（~17%）、巴西（~16%）與南非（~14%）須依賴外部資本流入或承擔高息。',
+    cannotExplain: '混合了家庭儲蓄、企業未分配利潤（如新加坡跨國企業／中國國企留存）與政府財政盈餘／赤字，不能直接等同於普通家庭銀行存款率。'
   }
 };
 
@@ -5895,6 +5925,150 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+const SAVINGS_CONSUMPTION_DATA = {
+  HKG: {
+    household_cons_gdp_pct: { 2019: 68.5, 2020: 66.8, 2021: 65.4, 2022: 66.2, 2023: 68.1, 2024: 66.5 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 24.5, 2020: 25.0, 2021: 28.4, 2022: 27.6, 2023: 26.8, 2024: 27.2 },
+    savMissing: null,
+    savingsBadge: '高服務消費佔比 · 樓價財富效應與「北上消費」外流',
+    precautionaryMotive: '香港缺乏全民退休保障與高昂私營醫療費用，加上買樓首期門檻極高，令中產與長者維持厚實的銀行定期存款作為自我保險，2023–2024 年高息定存更吸引資金留駐銀行體系。',
+    imbalanceRole: '居民消費佔 GDP 約三分之二，同時維持逾 27% 總儲蓄與龐大經常帳順差（源自金融與離岸貿易服務淨收入），屬於既能自給投資又持續對外輸出金融資本的開放樞紐。',
+    wealthAndDowngrade: '住宅樓價自高位回調逾兩成產生明顯「負財富效應」，疊加強港元令港人周末大規模「北上深圳／外遊日本」消費，導致本地餐飲零售出現結構性「服務貿易逆差」與性價比轉向。'
+  },
+  SGP: {
+    household_cons_gdp_pct: { 2019: 35.8, 2020: 32.5, 2021: 31.2, 2022: 30.8, 2023: 31.4, 2024: 31.6 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 43.2, 2020: 44.5, 2021: 45.8, 2022: 46.5, 2023: 45.8, 2024: 46.0 },
+    savMissing: null,
+    savingsBadge: '全球最高總儲蓄率之一 (~46%) · 強制 CPF 儲蓄引擎',
+    precautionaryMotive: '中央公積金 (CPF) 把僱主僱員薪資高達 37% 強制轉化為養老、醫療與購屋儲蓄，加上政府長期錄得財政盈餘，使新加坡建立起極高制度性強制儲蓄底座。',
+    imbalanceRole: '居民消費僅佔 GDP 約 31.6%（13 經濟體最低），並非居民貧窮，而是跨國企業利潤留存與龐大淨出口順差撐大了 GDP 分母，並由 GIC／淡馬錫把過剩儲蓄投向全球資產。',
+    wealthAndDowngrade: '面對 2023–2024 年 9% 消費稅 (GST) 上調與生活通脹，政府透過定期派發「社理會鄰里購物券 (CDC Vouchers)」精準托底基層本地消費，減輕通脹對低收入家庭的衝擊。'
+  },
+  JPN: {
+    household_cons_gdp_pct: { 2019: 54.4, 2020: 53.6, 2021: 53.5, 2022: 55.2, 2023: 54.8, 2024: 54.5 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 28.6, 2020: 27.8, 2021: 29.2, 2022: 28.4, 2023: 29.5, 2024: 29.8 },
+    savMissing: null,
+    savingsBadge: '三十年通縮儲蓄慣性 · 企業囤現金與 NISA 活水',
+    precautionaryMotive: '經歷泡沫經濟破裂與老齡化，日本家庭長期把逾千兆日圓金融資產停泊在幾乎零息的現金與銀行存款中，對「老後 2,000 萬日圓缺口」與消費稅上調保持高度防禦心態。',
+    imbalanceRole: '總儲蓄率近三成背後最大推手其實是「無債企業」囤積創紀錄留存利潤並大舉海外併購，令日本雖出現商品貿易逆差卻憑海外投資收益維持穩健經常帳順差。',
+    wealthAndDowngrade: '弱日圓推高輸入性食品能源價格、令實質工資一度連跌兩年，迫使普通家庭轉向平價超市與「百圓店」消費降級；政府遂於 2024 年擴容「新 NISA」免稅投資額度，引導家庭存款轉入股市分享紅利。'
+  },
+  USA: {
+    household_cons_gdp_pct: { 2019: 67.5, 2020: 66.8, 2021: 68.1, 2022: 68.0, 2023: 67.9, 2024: 68.2 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 19.3, 2020: 18.8, 2021: 18.2, 2022: 18.5, 2023: 17.4, 2024: 17.2 },
+    savMissing: null,
+    savingsBadge: '全球終極消費引擎 (~68% GDP) · 低儲蓄與信用消費',
+    precautionaryMotive: '深厚的信用卡、汽車貸款與「先買後付 (BNPL)」信用文化，加上疫情期間政府直接派錢與固定低息 30 年房貸鎖定，令美國家庭儲蓄率長期處於發達國家低位（國民總儲蓄僅 17.2%）。',
+    imbalanceRole: '美國長期「儲蓄不足、消費超前 (S < I)」，成為吸收中國、德國、日本與新加坡儲蓄過剩的全球最終買家，結構性龐大貿易逆差亦成為跨黨派加徵關稅的根源。',
+    wealthAndDowngrade: '美股 (401k) 與房產持續創高產生強大「正財富效應」，支撐中高收入階層旅遊與服務消費；但低收入家庭在耗盡疫情超額儲蓄後，信用卡拖欠率正逐步攀升。'
+  },
+  CHN: {
+    household_cons_gdp_pct: { 2019: 38.8, 2020: 37.8, 2021: 38.2, 2022: 37.2, 2023: 39.1, 2024: 39.6 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 43.8, 2020: 44.6, 2021: 45.2, 2022: 45.8, 2023: 44.5, 2024: 44.0 },
+    savMissing: null,
+    savingsBadge: '極高儲蓄 (~44%) vs 低居民消費 (~39.6%) · 內需再平衡考題',
+    precautionaryMotive: '城鄉戶籍與社保醫保保障不均、高昂教育培訓與買樓剛需，令中國居民具有全球最強的「預防性儲蓄」傾向；2022 年後收入預期轉弱更引發數十萬億人民幣「超額定存」與提前還房貸潮。',
+    imbalanceRole: '龐大國民儲蓄過去轉化為全球最快的基建、房地產與製造業投資；當房地產投資收縮而居民消費佔比仍停在約 39.6% 時，過剩產能便外溢為創紀錄的商品貿易順差並引發歐美關稅摩擦。',
+    wealthAndDowngrade: '中國家庭約六七成財富集中在房產，樓價調整產生顯著負財富效應，催生「平替／拼多多／性價比」消費降級；政策正透過「以舊換新」家電汽車補貼與完善農村社保嘗試撬動內需。'
+  },
+  DEU: {
+    household_cons_gdp_pct: { 2019: 52.1, 2020: 50.8, 2021: 50.2, 2022: 51.8, 2023: 51.5, 2024: 51.2 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 29.8, 2020: 29.2, 2021: 30.6, 2022: 29.1, 2023: 28.8, 2024: 28.5 },
+    savMissing: null,
+    savingsBadge: '「施瓦本主婦」節儉文化 · 經常帳順差與債務煞車',
+    precautionaryMotive: '即使擁有完善社會保障，德國文化仍極度排斥負債（「債務 Schuld」與「罪過」同字源），家庭偏愛現金與穩健儲蓄，2023–2024 年能源通脹與工業裁員新聞更把家庭儲蓄率推回逾一成。',
+    imbalanceRole: '高企業儲蓄＋聯邦《債務煞車》財政紀律令德國長期錄得佔 GDP 6–8% 的巨額經常帳順差，多年來被歐盟夥伴與美國批評「過度依賴出口、未能以國內消費與投資拉動歐洲」。',
+    wealthAndDowngrade: '超市極度由 Aldi／Lidl 等硬折扣連鎖主導，反映全社會對食品日用品的極致價格敏感度；高通脹後中產家庭率先削減外食與耐用品開支，拖累德國本土零售復甦。'
+  },
+  IND: {
+    household_cons_gdp_pct: { 2019: 60.5, 2020: 61.2, 2021: 60.8, 2022: 60.4, 2023: 60.1, 2024: 60.2 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 29.6, 2020: 28.8, 2021: 31.2, 2022: 30.4, 2023: 30.8, 2024: 31.0 },
+    savMissing: null,
+    savingsBadge: '六成內需消費 ＋ 三成高儲蓄 · 黃金與樓房儲蓄轉向股市',
+    precautionaryMotive: '在缺乏普惠養老金與醫療自付比例高企的背景下，印度家庭傳統上把儲蓄大量配置於實物黃金首飾（全國家庭藏金量全球第一）與土地房產以對抗通脹與婚嫁風險。',
+    imbalanceRole: '與東亞出口導向不同，印度居民消費高達 GDP 六成，內需是經濟核心壓艙石；同時逾三成的總儲蓄率支撐了龐大國內公路、鐵路與數碼基建投資，令經常帳赤字維持在溫和可控範圍。',
+    wealthAndDowngrade: '近年數千萬城市年輕中產透過手機 App 定投本土共同基金 (SIP) 湧入印度股市，呈現「高端豪宅／SUV 熱銷 vs 基層農村受糧價通脹擠壓」的 K 型消費分化。'
+  },
+  BRA: {
+    household_cons_gdp_pct: { 2019: 65.1, 2020: 63.0, 2021: 61.8, 2022: 62.6, 2023: 63.2, 2024: 63.6 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 14.2, 2020: 15.8, 2021: 18.2, 2022: 17.5, 2023: 16.5, 2024: 16.2 },
+    savMissing: null,
+    savingsBadge: '低儲蓄高消費 (~63.6%) · 免息分期文化與高息陷阱',
+    precautionaryMotive: '歷史惡性通脹記憶養成了「拿到薪水立刻花掉或分期付款 (Parcelamento)」的消費慣性，加上政府財政長期赤字，令國民總儲蓄率僅約 16.2%，嚴重制約本土固定資產投資率。',
+    imbalanceRole: '內需消費龐大但儲蓄不足，意味巴西要為基建與國債融資就必須長期維持極高實質利率吸引外資，間接抬高企業融資門檻與長期潛在增長天花板。',
+    wealthAndDowngrade: '逾七成巴西家庭背負消費分期或信用卡債務（信用卡循環年息曾高逾 400%，2024 年才立法封頂翻倍），政府推出 Desenrola 債務重組計劃以防底層家庭陷入信用破產。'
+  },
+  EUU: {
+    household_cons_gdp_pct: { 2019: 52.8, 2020: 51.2, 2021: 51.0, 2022: 52.4, 2023: 52.6, 2024: 52.4 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 25.4, 2020: 25.1, 2021: 26.8, 2022: 25.9, 2023: 25.6, 2024: 25.8 },
+    savMissing: null,
+    savingsBadge: '高社會福利實物消費 · 儲蓄過剩卻欠統一資本市場',
+    precautionaryMotive: '歐盟居民名義消費佔 GDP 約 52.4%（低於美國 68%），部分原因是醫療、高教與托育大量計入「政府集體消費」而非家庭自付帳單；同時疫情後歐洲家庭儲蓄率仍顯著高於疫前均值。',
+    imbalanceRole: '歐盟整體總儲蓄率達 25.8%，每年產生數千億歐元超額儲蓄，但正如「德拉吉報告」指出，由於歐洲缺乏統一深厚的風險資本市場，大批歐洲儲蓄反被存入低息銀行或流向美國股市。',
+    wealthAndDowngrade: '俄烏能源衝擊後的累計物價上漲令歐洲工薪族購買力受損，旅遊與餐飲體驗消費仍有韌性，但汽車與居家裝修等大宗商品需求明顯降溫。'
+  },
+  IDN: {
+    household_cons_gdp_pct: { 2019: 56.6, 2020: 57.6, 2021: 54.4, 2022: 51.9, 2023: 53.2, 2024: 54.0 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 31.1, 2020: 29.8, 2021: 31.8, 2022: 33.4, 2023: 32.1, 2024: 31.8 },
+    savMissing: null,
+    savingsBadge: '內需消費壓艙石 (~54%) · 疫後「中產縮水」警訊',
+    precautionaryMotive: '由於老年養老金覆蓋率僅約兩成，印尼家庭與宗教社區互助維持逾三成的總儲蓄率，同時極度依賴大宗商品（煤、棕櫚油、鎳）出口順差補充企業留存儲蓄。',
+    imbalanceRole: '超過一半 GDP 來自 2.8 億龐大年輕人口的日常消費（電信、餐飲、電單車與開齋節返鄉經濟），令印尼在過去數年全球貿易放緩下仍能穩守 5% 左右增長。',
+    wealthAndDowngrade: '官方統計顯示 2019–2024 年間部分「新興中產」因正規職位減少與食品通脹回落至「準中產 (Aspiring Middle Class)」，引發當局對內需消費後勁與網貸 (Pinjol) 過度借貸的警覺。'
+  },
+  MEX: {
+    household_cons_gdp_pct: { 2019: 65.8, 2020: 64.5, 2021: 66.2, 2022: 67.4, 2023: 68.1, 2024: 68.4 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 21.8, 2020: 21.2, 2021: 22.0, 2022: 22.4, 2023: 22.8, 2024: 22.5 },
+    savMissing: null,
+    savingsBadge: '僑匯＋最低工資翻倍托舉高消費 (~68.4%) · 低金融儲蓄',
+    precautionaryMotive: '銀行滲透率偏低加上逾半數非正規就業，令基層家庭較少把錢存入銀行體系，而是透過現金、參與鄰里輪會 (Tandas) 或分批買磚瓦自建房屋來儲蓄。',
+    imbalanceRole: '墨西哥居民消費佔 GDP 高達 68.4%（幾乎看齊美國），近年受惠逾 630 億美元旅美僑匯、普惠老年津貼與最低工資連年大幅調升，消費引擎遠強於傳統低迷的本土固定投資。',
+    wealthAndDowngrade: '強勢披索一度令海外僑匯換回的本地購買力縮水，而 2024 年後披索貶值與 10% 高息環境則同時考驗中產分期買車與零售百貨的增長動能。'
+  },
+  SAU: {
+    household_cons_gdp_pct: { 2019: 40.5, 2020: 44.2, 2021: 40.8, 2022: 36.2, 2023: 38.8, 2024: 39.4 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 31.2, 2020: 24.5, 2021: 35.8, 2022: 45.2, 2023: 40.8, 2024: 39.5 },
+    savMissing: null,
+    savingsBadge: '石油盈餘主導國家儲蓄 (~40%) · 公民高消費與娛樂解禁',
+    precautionaryMotive: '在免費醫療教育、免個人入息稅與傳統公務員保障下，沙地本土家庭個人儲蓄率一向極低（曾不足 2%），《2030 願景》遂把提高公民家庭儲蓄率至 10% 列為金融改革目標。',
+    imbalanceRole: '高達約四成的國民總儲蓄率絕大部分來自國營沙地阿美 (Aramco) 原油盈餘與政府財政，並隨國際油價劇烈波動；近年隨巨型基建 (NEOM 等) 投資大增，儲蓄投資盈餘正逐步收窄。',
+    wealthAndDowngrade: '過去沙地富裕家庭每年把數百億美元花在海外旅遊購物；近年開放電影院、音樂節與利雅德季等本土娛樂後，成功把大批消費力留在國內並推動非石油零售強勁增長。'
+  },
+  ZAF: {
+    household_cons_gdp_pct: { 2019: 64.2, 2020: 62.4, 2021: 61.8, 2022: 63.5, 2023: 65.2, 2024: 66.0 },
+    consMissing: null,
+    gross_savings_gdp_pct: { 2019: 15.0, 2020: 14.8, 2021: 16.4, 2022: 15.2, 2023: 14.5, 2024: 14.2 },
+    savMissing: null,
+    savingsBadge: '14.2% 極低國民儲蓄 · 社會補助支撐消費與兩罐提取',
+    precautionaryMotive: '逾三成失業率與高電費糧價令普通家庭幾乎沒有餘錢儲蓄（國民總儲蓄僅 14.2%，13 經濟體最低），唯一亮點是正規部門龐大的職業退休基金池與民間社區儲蓄會 (Stokvels)。',
+    imbalanceRole: '極低國內儲蓄率意味南非投資率長年受限於 15% 左右（遠低於新興市場均值），任何基建擴張皆高度依賴外資買入高息南非國債，令經濟長期陷入低增長循環。',
+    wealthAndDowngrade: '2024 年 9 月啟動「兩罐制 (Two-Pot)」允許在職者提取部分退休金應急，短期內釋放數百億蘭特還債與消費活水，但亦反映底層家庭日常現金流已緊繃至極限。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const sc = SAVINGS_CONSUMPTION_DATA[ec.id];
+  if (!sc) return;
+  ec.observations.household_cons_gdp_pct = sc.household_cons_gdp_pct;
+  ec.observations.gross_savings_gdp_pct = sc.gross_savings_gdp_pct;
+  YEARS.forEach(yr => {
+    if (sc.household_cons_gdp_pct[yr] === null && sc.consMissing) ec.missingReasons[`household_cons_gdp_pct:${yr}`] = sc.consMissing;
+    if (sc.gross_savings_gdp_pct[yr] === null && sc.savMissing) ec.missingReasons[`gross_savings_gdp_pct:${yr}`] = sc.savMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -8330,6 +8504,33 @@ const CAUSAL_GRAPHS = [
       { id: 'um4', from: 'car_curb_wallet', to: 'ev_charging_grid', type: 'supported_mechanism', label: '稅費豁免與油電價差驅動新車電動化', lag: '政策周期（2–6 年）', desc: '香港「一換一」免首次登記稅、中國綠牌免限購與歐洲碳排罰款迅速推高 EV 銷量；一旦德國突然撤銷購車補貼或如沙地般汽油極便宜，EV 滲透便明顯放緩。', reverse: '電池成本持續下跌正令平價電動車在新興市場（巴西、印尼、泰國）逐步擺脫單純補貼依賴。', limit: '高密度大廈城市（香港、東京）無私人車庫，舊樓業主法團與配電變壓器升級成為比車價更硬的瓶頸。' },
       { id: 'um5', from: 'ev_charging_grid', to: 'auto_carbon_shift', type: 'supported_mechanism', label: '車隊電動化重塑路邊空氣、電網與車企競爭', lag: '中長期（5–15 年）', desc: '電動巴士、電動三輪車（印度）與私家車消除都市街道尾氣並壓低石油進口依賴，同時把汽車核心附加值從引擎變速箱轉向電池與智能座艙，衝擊德日傳統汽車供應鏈。', reverse: '若發電端仍高度依賴燃煤或限電（南非、印尼、印度部分邦），純電車的實際全週期減碳幅度會受電網碳強度制約。', limit: '燃油車退場亦會侵蝕政府龐大的燃油稅收入，迫使各國研議改按行駛里程收稅。' },
       { id: 'um6', from: 'ev_charging_grid', to: 'zoning_density', type: 'hypothesis', label: '自動駕駛與電動車會否反而誘發新一輪郊區蔓延？', lag: '長期（10–25 年）', desc: '假設：若只把燃油私家車換成「更安靜、每公里電費極低且具備自動駕駛輔助的電動私家車」而不限制車道空間，零邊際出行成本反而可能鼓勵居民搬往更遠郊區並加劇城市塞車（「電動車塞車仍是塞車」）。', reverse: '唯有將「電動化」與「公共交通優先／共享微出行／15 分鐘緊湊社區」同步推進，才能真正釋放城市公共空間。', limit: '屬城市交通經濟學長期假設（傑文斯悖論在出行領域的延伸），取決於道路定價與土地規劃法規。' }
+    ]
+  },
+  {
+    id: 'savings_consumption_imbalance',
+    shortTitle: '25 · 居民消費、預防性儲蓄與全球貿易失衡',
+    angleBadge: 'C11 / D14 / G27 / X22',
+    title: '跨面向關聯分析 25：為何部分經濟體「拼命存錢」而另一端「超前消費」？儲蓄失衡如何引爆關稅摩擦？',
+    subtitle: '串連社保與預防性儲蓄動機（D07）、國民總儲蓄與企業留存（D06）、消費信貸與高息約束（D06）、樓市股市財富效應（D06/D10）、內需不足與跨境消費外流（D06/D10）及全球經常帳失衡與貿易保護（D11）。',
+    relatedM09Topic: 'healthcare',
+    relatedM09Label: '對照 M09 醫療與養老安全網',
+    relatedScenarioId: 'rate_hike',
+    relatedScenarioLabel: '前往 M05 息口與內需衝擊',
+    nodes: [
+      { id: 'precautionary_net', label: '社保覆蓋、買樓首期與預防性儲蓄', module: 'D07 人口與社會', targetModule: 'D07', angle: 'X22 / X39', x: 130, y: 120, color: '--chart-1', desc: '城鄉醫保養老落差（中、印、印尼）、香港無全民退保與新加坡強制 CPF，共同塑造高儲蓄動機。', economies: ['CHN', 'SGP', 'IND', 'HKG'] },
+      { id: 'national_savings_pool', label: '國民總儲蓄率與企業未分配利潤', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'C11 / E18', x: 350, y: 75, color: '--chart-2', desc: '新加坡 46%、中國 44%、沙地 40%、德國／日本近三成 vs 美國 17%、巴西 16%、南非僅 14%。', economies: ['SGP', 'CHN', 'DEU', 'USA'] },
+      { id: 'credit_consumption', label: '信用卡、分期文化與消費傾向', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'E20 / D14', x: 580, y: 120, color: '--chart-3', desc: '美國 BNPL／信用卡支撐 68% 消費佔比、巴西免息分期與墨西哥僑匯 vs 德國厭惡負債文化。', economies: ['USA', 'BRA', 'MEX', 'DEU'] },
+      { id: 'wealth_effect_shift', label: '樓價股市財富效應與消費降級', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X37 / D14', x: 580, y: 275, color: '--chart-4', desc: '美股 401k 創高托舉中產消費 vs 中港樓價回調引發「性價比消費」與港人北上／赴日消費外流。', economies: ['USA', 'HKG', 'CHN', 'JPN'] },
+      { id: 'domestic_demand_drag', label: '內需不足、通縮預期與投資率受限', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'C11 / C12', x: 130, y: 275, color: '--chart-5', desc: '高儲蓄國易出現「內需偏弱、產能過剩、物價低迷」（中、日、德）；低儲蓄國則因儲蓄不足而被高息鎖死投資（巴、南非）。', economies: ['CHN', 'JPN', 'ZAF', 'BRA'] },
+      { id: 'global_ca_tariffs', label: '全球經常帳順逆差與關稅貿易戰', module: 'D11 國際關係與安全', targetModule: 'D11', angle: 'G27 / J38', x: 350, y: 235, color: '--chart-6', desc: '依 S − I = CA 恆等式，儲蓄過剩國輸出商品與資本給美國，長期結構性貿易失衡終轉化為關稅壁壘與匯率博弈。', economies: ['USA', 'CHN', 'DEU', 'EUU'] }
+    ],
+    edges: [
+      { id: 'sc1', from: 'precautionary_net', to: 'national_savings_pool', type: 'supported_mechanism', label: '安全網缺口或強制供款推高儲蓄底座', lag: '世代與制度結構', desc: '當居民擔心看病、養老或失業無底線保障（中、印、印尼），或政府以強制公積金鎖定工資（新加坡 CPF），家庭自然壓抑當期消費以積累防禦資產。', reverse: '歐盟透過完善公共醫保與高教把部分家庭開支轉由「政府集體消費」承擔，但歐盟家庭疫後仍保有偏高現金儲蓄。', limit: '儲蓄率亦受文化記憶深刻影響（如德國厭惡債務、巴西因歷史惡性通脹而寧願即時花掉）。' },
+      { id: 'sc2', from: 'credit_consumption', to: 'wealth_effect_shift', type: 'supported_mechanism', label: '信用槓桿與資產價格互相放大消費波動', lag: '即時至中期', desc: '在房市股市上升期，美國與中產家庭透過淨值增加與低息信用擴大旅遊與耐用品開支；一旦加息或樓價下跌，負財富效應與還債壓力迅速觸發消費降級。', reverse: '固定利率 30 年房貸（美國）讓既有業主免受加息衝擊，反而保護了這批家庭的消費現金流。', limit: '低收入家庭多無股票與自置房產，資產價格上漲往往拉大 K 型消費分化而非普惠底層。' },
+      { id: 'sc3', from: 'national_savings_pool', to: 'domestic_demand_drag', type: 'supported_mechanism', label: '儲蓄過高與過低各自製造結構困境', lag: '中長期（3–15 年）', desc: '高儲蓄國（中、德、日）在基建飽和後容易面對國內消費不足與通縮壓力；相反低儲蓄國（南非 14%、巴西 16%）缺乏本土資本形成，被迫靠雙位數高息吸引外資。', reverse: '印度成功把逾三成儲蓄率與六成居民消費結合，透過手機定投基金與基建投資維持較均衡的內需驅動。', limit: '單純靠「發消費券」或「以舊換新」能短期拉動耐用品，但若未改善長期收入預期與社保，效果容易提前透支。' },
+      { id: 'sc4', from: 'wealth_effect_shift', to: 'domestic_demand_drag', type: 'association', label: '匯率與性價比落差引發跨境消費外流', lag: '即時顯現', desc: '當本地租金與人工推高餐飲服務定價，強匯率地區居民（如強港元下的港人北上深圳與外遊日本）會用腳投票把消費力轉移至境外，令本地零售業雪上加霜。', reverse: '沙地透過解禁本地娛樂與大型盛事，成功把過往外流歐美杜拜的百億美元消費力拉回國內。', limit: '跨境消費外流對本地商戶是打擊，對普通居民而言卻等同獲得實質生活成本減壓。' },
+      { id: 'sc5', from: 'national_savings_pool', to: 'global_ca_tariffs', type: 'supported_mechanism', label: 'S − I = CA：儲蓄過剩必然外溢為貿易順差', lag: '宏觀會計恆等', desc: '當中國、德國、日本與新加坡生產的總價值遠高於本國消費與投資總和，多餘儲蓄必然透過商品順差與購買美債／海外股權輸出至儲蓄不足的美國。', reverse: '美國憑全球儲備貨幣地位長期以低成本吸收全球過剩儲蓄，享受了數十年廉價進口商品與金融繁榮。', limit: '單靠雙邊關稅無法消滅美國整體貿易逆差——只要美國總儲蓄（含聯邦財政赤字）不升，逆差只會轉移至墨西哥、越南等第三方。' },
+      { id: 'sc6', from: 'global_ca_tariffs', to: 'precautionary_net', type: 'hypothesis', label: '全球貿易保護會否倒逼順差國轉向「福利型內需」？', lag: '長期（10–20 年）', desc: '假設：當歐美築起高關稅壁壘限制過剩產能出口，高儲蓄順差國（如中國、德國）將被迫進行深度財政再分配——大幅提高農村養老金、縮小醫保缺口並減輕工薪稅負，以真正釋放居民預防性儲蓄。', reverse: '若經濟轉型陣痛期引發失業擔憂，家庭反而可能因為不確定性上升而進一步提高儲蓄率（儲蓄悖論）。', limit: '屬宏觀經濟再平衡核心長期假設，取決於各國財政體制改革的政治決心。' }
     ]
   }
 ];
@@ -11919,6 +12120,43 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">電動化轉型與充電／電網瓶頸</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(um.evAndGridBottle)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D07') && SAVINGS_CONSUMPTION_DATA[ec.id] ? (() => {
+              const sc = SAVINGS_CONSUMPTION_DATA[ec.id];
+              const cons24 = sc.household_cons_gdp_pct[2024];
+              const sav24 = sc.gross_savings_gdp_pct[2024];
+              const savColor = sav24 !== null && sav24 >= 30 ? 'text-[var(--success)]' : sav24 !== null && sav24 >= 20 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">家庭儲蓄傾向、居民消費佔 GDP 與「預防性儲蓄」（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">居民消費／GDP ${cons24 !== null && cons24 !== undefined ? cons24.toFixed(1) + '%' : '缺值'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${savColor}">國民總儲蓄 ${sav24 !== null && sav24 !== undefined ? sav24.toFixed(1) + '%' : '缺值'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(sc.savingsBadge)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'household_cons_gdp_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較居民消費佔比 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'savings_consumption_imbalance' })" class="text-[var(--link)] hover:underline cursor-pointer">看消費與儲蓄失衡因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">為何存錢：安全網與預防性儲蓄</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.precautionaryMotive)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">消費引擎 vs 全球儲蓄順逆差</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.imbalanceRole)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">資產財富效應與消費降級／外流</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.wealthAndDowngrade)}</p>
                     </div>
                   </div>
                 </div>
