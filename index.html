@@ -993,6 +993,36 @@ const INDICATORS = {
     definition: '比傳統「青年失業率」更全面捕捉青年勞動力脫節（含放棄求職者與非正規待業者）的核心指標。',
     canExplain: '揭示「教育與職場銜接效率」（如日本／德國／新加坡約 4–8% vs 南非逾 33%、印度／印尼／巴西逾 20–24%）。',
     cannotExplain: '中國國家統計局目前僅發布城鎮青年失業率而未發布標準化全國 15–24 歲 NEET 序列，依規保留 null；印度非調查年份亦保留 null。'
+  },
+  female_lfp_pct: {
+    id: 'female_lfp_pct',
+    name: '女性勞動參與率（15 歲以上，%，示範口徑）',
+    shortName: '女性勞動參與率',
+    unit: '%',
+    priceBasis: 'ILOSTAT / World Bank 15 歲以上女性人口中正從事或積極尋找有酬工作的比例',
+    frequency: '年度',
+    seriesCode: 'ILO_FLFP_15PLUS',
+    sourceId: 'S28',
+    allowNegative: false,
+    decimals: 1,
+    definition: '衡量女性進入有酬勞動市場的廣度（含受僱、自僱及非正規有酬勞動，但不計無酬家務與照顧）。',
+    canExplain: '揭示托育、交通與文化規範對勞動供給的釋放（如新加坡／中國／德國約 56–62% vs 印度約 28–33%、沙地急升至 35.5%）。',
+    cannotExplain: '高參與率不代表全職優質就業（如德國／日本女性兼職比例甚高，印度部分農村女性勞動易被統計遺漏）。'
+  },
+  female_management_pct: {
+    id: 'female_management_pct',
+    name: '女性擔任管理／高級領導職位佔比（%，示範口徑）',
+    shortName: '女性管理層佔比',
+    unit: '%',
+    priceBasis: 'ILOSTAT ISCO-08 第一類（高階行政、企業總監及中層經理）職位中女性所佔百分比',
+    frequency: '年度（部分經濟體未拆細保留 null）',
+    seriesCode: 'ILO_FEM_MGMT_PCT',
+    sourceId: 'S28',
+    allowNegative: false,
+    decimals: 1,
+    definition: '衡量女性突破職場「玻璃天花板」與育兒職涯懲罰、晉升至企業與機構決策管理層的比例。',
+    canExplain: '拆解「就業率高但晉升難」的結構落差（如日本女性就業逾五成半但管理層僅 14.6% vs 美國／巴西／南非約 34–41%）。',
+    cannotExplain: '中國國家統計局未按 ISCO-08 國際標準逐年公開全國管理層性別拆細，依規保留 null；印度非基準調查年份亦保留 null。'
   }
 };
 
@@ -5547,6 +5577,150 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+const GENDER_ECONOMY_DATA = {
+  HKG: {
+    female_lfp_pct: { 2019: 54.8, 2020: 54.2, 2021: 53.8, 2022: 52.9, 2023: 52.5, 2024: 52.3 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 35.8, 2020: 36.2, 2021: 36.5, 2022: 36.8, 2023: 37.1, 2024: 37.5 },
+    mgmtMissing: null,
+    genderBadge: '外傭托育緩衝 · 港交所強制董事會多元化',
+    childcareAndParticipation: '逾 35 萬名外籍家庭傭工以相對可負擔的薪金承接大量育兒與煮食家務，使香港雙職母親能在公共託兒所極度稀缺下維持中高勞動參與。',
+    motherhoodPenalty: '超長工時與「隨時待命」職場文化仍懲罰無外傭支援的低收入母親；港交所自 2024 年底起全面禁止「全男班」上市公司董事會，推動高管性別代表度升至 37.5%。',
+    sheEconomyShift: '香港女性在專業會計、法律與醫療佔比甚高，配合遲婚與單身獨居比例上升，帶動中產女性置業、美妝醫美與獨立退休理財（「她經濟」）快速擴張。'
+  },
+  SGP: {
+    female_lfp_pct: { 2019: 60.2, 2020: 61.2, 2021: 61.7, 2022: 61.5, 2023: 61.4, 2024: 61.6 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 36.5, 2020: 37.0, 2021: 37.6, 2022: 38.0, 2023: 38.3, 2024: 38.6 },
+    mgmtMissing: null,
+    genderBadge: '61.6% 高女性就業 · 彈性工作安排指引',
+    childcareAndParticipation: '結合政府補貼社區託兒中心、外籍女傭與跨代同住組屋優惠，新加坡女性勞動參與率逾 61%，幾乎拉平婚育前後的離職斷層。',
+    motherhoodPenalty: '2024 年底正式實施《勞資政彈性工作安排原則要求》，賦予員工申請遠距或錯峰工時的法定程序，配合帶薪陪產假倍增至四週以減輕「母親單方育兒罰則」。',
+    sheEconomyShift: '高學歷與高就業率令新加坡女性擁有龐大個人 CPF 與金融投資決策權，但亦伴隨總和生育率跌破 1.0 的深層時間張力。'
+  },
+  JPN: {
+    female_lfp_pct: { 2019: 53.3, 2020: 53.2, 2021: 53.5, 2022: 53.8, 2023: 54.4, 2024: 54.8 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 14.8, 2020: 13.3, 2021: 13.2, 2022: 12.9, 2023: 14.2, 2024: 14.6 },
+    mgmtMissing: null,
+    genderBadge: '「M 型曲線」改善 vs 管理層僅 14.6% 天花板',
+    childcareAndParticipation: '過去十餘年大幅擴建保育所消滅「待機兒童」，令女性總勞動參與率升至近 55%；但已婚女性稅收配偶扣除門檻（「103 萬／130 萬日圓之壁」）仍誘使主婦刻意限制兼職工時。',
+    motherhoodPenalty: '典型「高就業、低晉升」：女性一旦因育兒離開「綜合職」軌道，復職後往往只能進入低薪非正規兼職，導致管理層佔比僅 14.6%（發達大國最低）。',
+    sheEconomyShift: '單身職業女性「おひとりさま（一人食／一人旅／一人置業）」文化極為成熟，同時成為抵銷男性傳統酒桌消費萎縮的核心零售動力。'
+  },
+  USA: {
+    female_lfp_pct: { 2019: 57.4, 2020: 56.2, 2021: 56.1, 2022: 56.8, 2023: 57.3, 2024: 57.5 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 40.9, 2020: 41.2, 2021: 41.4, 2022: 41.5, 2023: 41.2, 2024: 41.0 },
+    mgmtMissing: null,
+    genderBadge: '管理層逾四成 · 高昂私營托兒費與無聯邦帶薪產假',
+    childcareAndParticipation: '美國是 OECD 中唯一未立法強制聯邦帶薪產假的國家，且大城市私營幼兒園年費動輒兩萬美元以上，令大量低中薪母親在育兒期間被迫退出職場。',
+    motherhoodPenalty: '「疫情後遠距／混合辦公」意外成為美國母親福音，把 25–54 歲核心壯年女性就業率推至歷史新高；女性管理層佔比約 41%，但企業高管最高層仍有顯著薪酬差距。',
+    sheEconomyShift: '美國女性碩博比例已反超男性，在醫療、教育、科技消費與家庭財務決策中佔主導地位，「泰勒絲經濟 (Taylor Swift Effect)」更展現強大女性體驗消費號召力。'
+  },
+  CHN: {
+    female_lfp_pct: { 2019: 61.5, 2020: 61.0, 2021: 60.8, 2022: 60.5, 2023: 60.2, 2024: 59.9 },
+    lfpMissing: null,
+    female_management_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    mgmtMissing: '中國國家統計局並未按 ILO ISCO-08 國際標準逐年公開全國企業與機構管理職位女性佔比，故保留 null。',
+    genderBadge: '近六成高女性就業 · 隔代帶娃與「隱性生育歧視」',
+    childcareAndParticipation: '承襲「婦女能頂半邊天」歷史基礎，女性勞動參與率長期近六成；惟單位託兒所解體後，都市雙職家庭高度依賴雙方退休父母「隔代帶娃」。',
+    motherhoodPenalty: '近年延長法定產假至 158 天＋卻未由財政全額承擔，反而加劇私企在招聘中對未婚未育女性的隱性歧視（「二孩／三孩履歷審查」）。',
+    sheEconomyShift: '一二線城市高學歷女性掌握消費主導權，推動醫美、寵物、戶外運動與「悅己型消費」逆勢增長，成為內需疲弱下的結構亮點。'
+  },
+  DEU: {
+    female_lfp_pct: { 2019: 56.1, 2020: 55.6, 2021: 55.8, 2022: 56.3, 2023: 56.7, 2024: 56.9 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 29.4, 2020: 29.0, 2021: 28.6, 2022: 28.9, 2023: 29.1, 2024: 29.3 },
+    mgmtMissing: null,
+    genderBadge: '法定親職假 ＋ 「夫妻合併計稅」高兼職率',
+    childcareAndParticipation: '法定 14 個月父母津貼 (Elterngeld) 與 1 歲以上幼兒園法律入托權保障就業連續性，但前西德地區託兒所午後早放學與「夫妻三五級稅階」強烈誘使母親轉為兼職 (Teilzeit)。',
+    motherhoodPenalty: '德國女性在職比例高但近半數為兼職，令女性總終身收入與養老金積分明顯低於男性，管理層佔比亦停留在約 29.3%（低於美英北歐）。',
+    sheEconomyShift: '近年德國透過「上市巨企監事會 30% 女性配額」與改革稅階討論，試圖把數百萬「非自願兼職」熟練女性工時釋放回缺工嚴重的勞動市場。'
+  },
+  IND: {
+    female_lfp_pct: { 2019: 26.8, 2020: 27.5, 2021: 28.2, 2022: 29.8, 2023: 31.8, 2024: 32.8 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 14.5, 2020: null, 2021: 15.8, 2022: null, 2023: 17.2, 2024: 17.8 },
+    mgmtMissing: '印度全國管理職位女性比例依賴定期勞動力調查 (PLFS) 基準年彙編，2020 及 2022 年保留 null。',
+    genderBadge: '32.8% 極低參與率 · 安全通勤與無酬家務束縛',
+    childcareAndParticipation: '女性受教育率大幅追平男性，但勞動參與率長期僅約三成（近期靠農村自僱回升至 32.8%）；城市缺乏安全公共交通與衛生設施，加上繁重無酬家務，把大量中產女性留在家庭內。',
+    motherhoodPenalty: '印度將帶薪產假延長至 26 週且全額由僱主負擔，短期內反令中小企對聘用年輕女性猶豫；高管層女性僅約 17.8%（多集中於銀行與 IT 外包高層）。',
+    sheEconomyShift: '數億農村女性通過「自助小組 (SHGs)」與 UPI 數碼微貸直接掌控家庭儲蓄，若印度能把女性就業率提升至全球均值，將釋放數萬億美元潛在 GDP。'
+  },
+  BRA: {
+    female_lfp_pct: { 2019: 54.4, 2020: 49.8, 2021: 51.6, 2022: 53.0, 2023: 53.2, 2024: 53.5 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 37.8, 2020: 38.2, 2021: 38.5, 2022: 38.8, 2023: 39.0, 2024: 39.2 },
+    mgmtMissing: null,
+    genderBadge: '近四成女性管理層 · 疫情家務衝擊與同工同酬法',
+    childcareAndParticipation: '女性受教育程度高於男性且管理層佔比達 39.2%，但在疫情停課期間大量低收入母親因須照料子女而失業，至今復原仍慢於男性。',
+    motherhoodPenalty: '2023 年巴西頒布聯邦《同工同酬透明度法案》，強制百人以上企業公布男女薪資差異報告；非正規家政女工仍佔貧困女性就業極大比重。',
+    sheEconomyShift: '單親媽媽領銜的低收入家庭普遍依賴 Bolsa Família 現金轉移（優先匯入母親帳戶），同時城市中產女性是美容、電商與健康服務主要消費群。'
+  },
+  EUU: {
+    female_lfp_pct: { 2019: 51.8, 2020: 51.3, 2021: 51.8, 2022: 52.4, 2023: 52.8, 2024: 53.1 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 34.0, 2020: 34.4, 2021: 34.8, 2022: 35.1, 2023: 35.4, 2024: 35.7 },
+    mgmtMissing: null,
+    genderBadge: '「董事會女性 40% 指令」 · 北歐託育 vs 南歐低就業',
+    childcareAndParticipation: '歐盟內部呈鮮明對比：瑞典／荷蘭女性就業極高（託育完善），而意大利／希臘女性勞動參與率僅約四成出頭，拉低歐盟整體均值至 53.1%。',
+    motherhoodPenalty: '歐盟於 2026 年全面落實《歐盟董事會性別平衡指令》（非執行董事至少 40% 女性）及《薪酬透明度指令》，強行以超國家法規打破玻璃天花板。',
+    sheEconomyShift: '高齡化歐洲加上女性壽命較長，令「高齡獨居女性」成為歐盟長照與退休理財市場最關鍵的客戶群。'
+  },
+  IDN: {
+    female_lfp_pct: { 2019: 53.2, 2020: 53.1, 2021: 53.3, 2022: 53.4, 2023: 53.8, 2024: 54.2 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 29.8, 2020: 30.5, 2021: 31.2, 2022: 31.8, 2023: 32.1, 2024: 32.5 },
+    mgmtMissing: null,
+    genderBadge: '微型商戶主力 · 2024 產假延長至 6 個月',
+    childcareAndParticipation: '女性勞動參與率約 54.2%（遠高於印度），其中極大比例是經營街頭食檔 (Warung)、網店與家庭作坊的微型創業者，靠大家庭互助兼顧育兒。',
+    motherhoodPenalty: '2024 年新通過《母嬰福利法》允許將帶薪產假由 3 個月延長至最多 6 個月，旨在提升城市白領母親留職率，但也引發中小微企對人工成本的討論。',
+    sheEconomyShift: '印尼清真美妝、時尚電商 (TikTok Shop / Shopee) 與數碼微商主要由年輕女性撐起，構成東南亞最活躍的女性數位創業生態之一。'
+  },
+  MEX: {
+    female_lfp_pct: { 2019: 45.2, 2020: 41.8, 2021: 43.9, 2022: 45.6, 2023: 46.2, 2024: 46.5 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 36.2, 2020: 36.8, 2021: 37.5, 2022: 38.0, 2023: 38.4, 2024: 38.8 },
+    mgmtMissing: null,
+    genderBadge: '46.5% 參與率 · 公共託兒縮減與無酬照顧鴻溝',
+    childcareAndParticipation: '女性勞動參與率僅約 46.5%（OECD 最低之一），主要受限於公共幼兒園補貼縮減及傳統家庭性別分工——女性每日無酬家務工時逾男性的兩倍半。',
+    motherhoodPenalty: '即使 2024 年選出首位女總統且高層管理職女性達 38.8%，基層母親一旦生育便常被迫轉入低薪無社保的非正規街頭零售。',
+    sheEconomyShift: '隨北美近岸製造業擴張與女性受教育年數上升，如何透過恢復國家照顧系統 (Sistema Nacional de Cuidados) 釋放千萬女性勞動力成為核心政策焦點。'
+  },
+  SAU: {
+    female_lfp_pct: { 2019: 22.8, 2020: 27.2, 2021: 30.8, 2022: 33.6, 2023: 34.8, 2024: 35.5 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 21.5, 2020: 23.0, 2021: 24.8, 2022: 26.5, 2023: 27.8, 2024: 29.0 },
+    mgmtMissing: null,
+    genderBadge: '五年暴升逾 12 個百分點 · 解禁駕車與《2030 願景》',
+    childcareAndParticipation: '自 2018 年解除女性駕車禁令、廢除職場性別隔離與監護人工作許可後，沙地女性勞動參與率從約 22% 狂飆至 35.5%，提前五年突破《2030 願景》原定三成目標。',
+    motherhoodPenalty: '政府推出 Qurrah 託兒補貼與 Wusool 女性通勤交通補貼，專門替中低薪沙地母親掃清外出工作的物理與金錢障礙。',
+    sheEconomyShift: '沙地女性正快速進軍銀行、旅遊、零售與科技業，成為沙地減少依賴外籍勞工並創造本土家庭雙薪消費力（「她經濟」）的最大增量引擎。'
+  },
+  ZAF: {
+    female_lfp_pct: { 2019: 49.5, 2020: 46.8, 2021: 47.2, 2022: 49.0, 2023: 50.2, 2024: 50.8 },
+    lfpMissing: null,
+    female_management_pct: { 2019: 32.0, 2020: 32.5, 2021: 33.2, 2022: 33.8, 2023: 34.2, 2024: 34.6 },
+    mgmtMissing: null,
+    genderBadge: '黑人經濟賦權 (BEE) 晉升 · 治安與單親家庭重擔',
+    childcareAndParticipation: '大量家庭由女性單親支撐（兒童補助 Child Support Grant 多由母親領取），女性參與率約五成，但青年女性失業率仍高達四成以上。',
+    motherhoodPenalty: '受惠《就業公平法》與性別配額監督，正規企業管理層女性佔 34.6%；但基層女性通勤面對高暴力治安風險，限制了夜間與遠郊輪班機會。',
+    sheEconomyShift: '非正式社區互助儲蓄會 (Stokvels) 逾半數由女性主導，是底層家庭應對停電、失業與子女開學費用的關鍵民間金融安全網。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const ge = GENDER_ECONOMY_DATA[ec.id];
+  if (!ge) return;
+  ec.observations.female_lfp_pct = ge.female_lfp_pct;
+  ec.observations.female_management_pct = ge.female_management_pct;
+  YEARS.forEach(yr => {
+    if (ge.female_lfp_pct[yr] === null && ge.lfpMissing) ec.missingReasons[`female_lfp_pct:${yr}`] = ge.lfpMissing;
+    if (ge.female_management_pct[yr] === null && ge.mgmtMissing) ec.missingReasons[`female_management_pct:${yr}`] = ge.mgmtMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -7928,6 +8102,33 @@ const CAUSAL_GRAPHS = [
       { id: 'sm4', from: 'blue_collar_shortage', to: 'wage_industrial_repricing', type: 'supported_mechanism', label: '技術工人稀缺推高實體基建與建廠成本', lag: '即時至中期', desc: '《晶片法》建廠延期、德國熱泵安裝排期半年與香港建造業高日薪，均顯示「實體世界動手能力」已成為比寫 PPT 更稀缺的瓶頸資源。', reverse: '高時薪與工會學徒制正吸引部分背負學貸的美國青年轉投電工與精密製造。', limit: '體力勞動的高工傷風險與中年體能衰退，仍是青年對藍領職涯猶豫的現實障礙。' },
       { id: 'sm5', from: 'wage_industrial_repricing', to: 'credential_expansion', type: 'association', label: '藍領加薪倒逼教育投資回報重估', lag: '中期（5–15 年）', desc: '當資深電工／冷氣技師／護士收入穩定高於普通文科碩士且免背學貸，家庭對「四年制非頂尖大學」的投資意願開始動搖。', reverse: '在沒有最低工資保障與職業尊嚴的地區（靠低薪外勞壓價），藍領薪資難以自然重估。', limit: '社會階層文化慣性往往落後於市場薪資變化十年以上。' },
       { id: 'sm6', from: 'ai_entry_squeeze', to: 'vocational_track', type: 'hypothesis', label: 'AI 時代「抗自動化」實體技能會否翻身？', lag: '長期（10–20 年）', desc: '假設：未來十年「在螢幕前處理標準化資訊」的白領比「在非結構化物理現場施工、護理長者、維修精密設備」的技工更容易被 AI 替代，促使各國把教育投資從純學術大學重新轉向人機協作技職學院。', reverse: '若人形機器人與具身智能 (Embodied AI) 在物理靈巧度取得突破，藍領護城河亦可能在更遠未來面臨衝擊。', limit: '屬未來勞動經濟學核心假設，取決於具身機器人成本曲線與老齡護理剛性需求。' }
+    ]
+  },
+  {
+    id: 'gender_she_economy',
+    shortTitle: '23 · 性別勞動參與、育兒罰則與她經濟',
+    angleBadge: 'H32 / X24 / X27 / B06',
+    title: '跨面向關聯分析 23：托育制度、稅制與長工時如何塑造女性職涯天花板並重塑「她經濟」？',
+    subtitle: '串連性別教育與文化規範（D08）、托育／外傭與稅制激勵（D04/D10）、育兒職涯懲罰與 M 型離職（D07）、女性管理層與董事會配額（D06/D07）、「她經濟」獨立消費（D06/D08）及生育率與潛在 GDP（D12）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M07 家庭與生活結構',
+    relatedScenarioId: 'aging',
+    relatedScenarioLabel: '前往 M05 高齡少子實驗室',
+    nodes: [
+      { id: 'gender_norms_edu', label: '女性高教普及與職場文化規範', module: 'D08 文化、宗教與媒體', targetModule: 'D08', angle: 'X27 / B07', x: 130, y: 120, color: '--chart-1', desc: '中美歐港女性大學率反超男性、沙地解禁駕車與工作許可推動參與率暴升 vs 印度交通與文化束縛。', economies: ['SAU', 'USA', 'IND', 'CHN'] },
+      { id: 'childcare_tax_infra', label: '公共託兒、外傭緩衝與夫妻稅制', module: 'D04 政治與治理', targetModule: 'D04', angle: 'H32 / F23', x: 350, y: 75, color: '--chart-2', desc: '港星外傭、北歐平價公托、中國隔代帶娃 vs 美國高昂私營幼園與德日「夫妻扣稅門檻」誘發兼職。', economies: ['HKG', 'SGP', 'DEU', 'USA'] },
+      { id: 'motherhood_penalty', label: '育兒職涯懲罰與「M 型」中斷', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H30 / H32', x: 580, y: 120, color: '--chart-3', desc: '當長工時與無彈性加班遇上「全職母親期待」，女性往往在 30–40 歲晉升黃金期轉入低薪兼職或非正規。', economies: ['JPN', 'DEU', 'MEX', 'CHN'] },
+      { id: 'glass_ceiling_quota', label: '女性管理層佔比與董事會配額', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'E19 / X24', x: 580, y: 275, color: '--chart-4', desc: '日本管理層僅 14.6%、印度 17.8% vs 歐盟 40% 董事會指令、港交所禁全男班與美巴 39–41%。', economies: ['JPN', 'EUU', 'HKG', 'USA'] },
+      { id: 'she_economy_rise', label: '獨立財務決策與「她經濟」消費崛起', module: 'D08 文化、宗教與媒體', targetModule: 'D08', angle: 'D14 / E17', x: 130, y: 275, color: '--chart-5', desc: '擁有獨立薪資與資產的高學歷女性主導單身置業、寵物、健康醫美、理財及印尼清真電商微創業。', economies: ['HKG', 'JPN', 'CHN', 'IDN'] },
+      { id: 'gdp_fertility_tradeoff', label: '潛在 GDP 釋放 vs 婚育時間擠壓', module: 'D12 未來發展', targetModule: 'D12', angle: 'B06 / X57', x: 350, y: 235, color: '--chart-6', desc: '釋放印度／沙地／日德女性全職工時可大幅拉動 GDP，但若男性未分擔無酬家務，女性更傾向不婚少子。', economies: ['IND', 'SAU', 'SGP', 'DEU'] }
+    ],
+    edges: [
+      { id: 'ge1', from: 'gender_norms_edu', to: 'motherhood_penalty', type: 'association', label: '教育平權快於家庭無酬分工改變', lag: '世代轉型期', desc: '女性大學入學率與職場抱負早已追平甚至超越男性，但多數社會的家務與育兒責任仍主要由女性承擔，製造「職場＋家庭雙重班次」張力。', reverse: '北歐與新加坡把強制／不可轉讓陪產假延長至數週以上，直接培養父親共同育兒習慣。', limit: '在缺乏安全夜歸交通與基層託兒的地區，僅提升學歷難以自動轉化為高就業率（如印度）。' },
+      { id: 'ge2', from: 'childcare_tax_infra', to: 'motherhood_penalty', type: 'supported_mechanism', label: '託兒成本與稅階邊界決定母親留職率', lag: '即時至 3 年', desc: '當託兒費用接近母親淨工資（美國部分城市）或夫妻合併稅階懲罰第二份收入（德國、日本 130 萬日圓之壁），理性家庭往往選擇由母親減工時或離職。', reverse: '香港／新加坡透過引入外籍家庭傭工以低市場成本外包家務，讓高薪女性得以維持全職高管職涯。', limit: '過長帶薪產假若全由私企僱主買單（而非社會保險共擔），反而會加劇企業隱性招聘歧視（中國、印度）。' },
+      { id: 'ge3', from: 'motherhood_penalty', to: 'glass_ceiling_quota', type: 'supported_mechanism', label: '職涯中斷直接拉低高管晉升梯隊', lag: '中期（5–15 年）', desc: '企業高管往往要求 30–40 歲階段無間斷出差與超長工時；育兒中斷或轉兼職令大批優秀女性被篩出核心晉升名單。', reverse: '歐盟 40% 董事會指令與港交所禁止「全男班」等監管強制，搭配疫情後遠距彈性工時，正加速打開高管通道。', limit: '董事會配額有時僅惠及少數頂層精英女性，未必能同步改善基層女工的時薪與合約保障。' },
+      { id: 'ge4', from: 'glass_ceiling_quota', to: 'she_economy_rise', type: 'supported_mechanism', label: '女性自主收入重塑住宅與消費市場', lag: '中期（3–10 年）', desc: '隨女性管理層與專業人士比例上升，女性從傳統「家庭採購員」轉為獨立資產持有人，推動小戶型住宅、女性保險與個人體驗消費擴張。', reverse: '部分地區女性仍面臨離婚或單身後的養老金累積較男性少（因曾兼職或斷供）的晚年財務風險。', limit: '「她經濟」在行銷上有時被消費主義包裝，掩蓋了底層單親母親與非正規家政女工的經濟壓力。' },
+      { id: 'ge5', from: 'gender_norms_edu', to: 'gdp_fertility_tradeoff', type: 'supported_mechanism', label: '女性入場直接擴充勞動力與內需', lag: '短期至中期（1–8 年）', desc: '沙地五年內把女性參與率從 22% 推至 35.5%，為經濟注入龐大本土白領與雙薪家庭消費力；印度與墨西哥則仍握有巨大的性別紅利未釋放。', reverse: '若經濟增長停滯缺乏新職位，女性湧入勞動市場短期內可能表現為失業率統計上升（如南非）。', limit: '非正規女性家務與農村勞動若僅被統計口徑重新登記，並非真正的生產力跳躍。' },
+      { id: 'ge6', from: 'motherhood_penalty', to: 'gdp_fertility_tradeoff', type: 'hypothesis', label: '高育兒罰則會否把女性推向「罷生」均衡？', lag: '長期世代均衡（10–25 年）', desc: '假設：當高學歷女性深刻意識到「生育一次即意味著大幅降薪、喪失晉升與獨扛家務」時，社會便會出現理性延遲或放棄生育，令港、星、日、中陷入超低生育率均衡。', reverse: '唯有同時降低企業單方產假成本、提供平價託兒並推動職場去「超長工時化」，才能兼得高女性就業與較穩定的生育率。', limit: '屬家庭經濟學與人口學核心假設，受住屋成本與教育軍備競賽共同放大。' }
     ]
   }
 ];
@@ -11443,6 +11644,43 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">AI 時代與產業轉型技能重塑</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sm.aiAndTransition)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D07' || activeModMeta.id === 'D08') && GENDER_ECONOMY_DATA[ec.id] ? (() => {
+              const ge = GENDER_ECONOMY_DATA[ec.id];
+              const lfp24 = ge.female_lfp_pct[2024];
+              const mgmt24 = ge.female_management_pct[2024];
+              const lfpColor = lfp24 !== null && lfp24 >= 55 ? 'text-[var(--success)]' : lfp24 !== null && lfp24 >= 45 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">性別勞動參與落差、育兒職涯懲罰與「她經濟」（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${lfpColor}">女性就業參與 ${lfp24 !== null && lfp24 !== undefined ? lfp24.toFixed(1) + '%' : '缺值'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">女性管理層 ${mgmt24 !== null && mgmt24 !== undefined ? mgmt24.toFixed(1) + '%' : '未按 ISCO 拆細（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(ge.genderBadge)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'female_management_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較女性管理層 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'gender_she_economy' })" class="text-[var(--link)] hover:underline cursor-pointer">看性別與她經濟因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">女性勞動參與與外傭／祖輩托育緩衝</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(ge.childcareAndParticipation)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">育兒職涯懲罰與玻璃天花板</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(ge.motherhoodPenalty)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">女性獨立消費與「她經濟」崛起</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(ge.sheEconomyShift)}</p>
                     </div>
                   </div>
                 </div>
