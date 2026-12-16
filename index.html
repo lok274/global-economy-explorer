@@ -1023,6 +1023,36 @@ const INDICATORS = {
     definition: '衡量女性突破職場「玻璃天花板」與育兒職涯懲罰、晉升至企業與機構決策管理層的比例。',
     canExplain: '拆解「就業率高但晉升難」的結構落差（如日本女性就業逾五成半但管理層僅 14.6% vs 美國／巴西／南非約 34–41%）。',
     cannotExplain: '中國國家統計局未按 ISCO-08 國際標準逐年公開全國管理層性別拆細，依規保留 null；印度非基準調查年份亦保留 null。'
+  },
+  vehicles_per_1000: {
+    id: 'vehicles_per_1000',
+    name: '每千人四輪機動車保有量（輛／千人，示範口徑）',
+    shortName: '每千人機動車量',
+    unit: '輛／千人',
+    priceBasis: 'OICA / IRF / 各地運輸部門登記在途四輪乘用及商用機動車除以常住人口（不含兩輪電單車）',
+    frequency: '年度',
+    seriesCode: 'OICA_VEH_PER_1000',
+    sourceId: 'S22',
+    allowNegative: false,
+    decimals: 0,
+    definition: '每 1,000 名居民平均擁有的四輪汽車（私家車、貨車及巴士）數量，衡量城市空間對私家車的結構性依賴程度。',
+    canExplain: '區分「軌道公車高密度城市」（香港約 108、新加坡約 146）與「無車難出門的汽車社會」（美國逾 840、德國／日本逾 620）。',
+    cannotExplain: '不計入兩輪電單車——印度與印尼四輪車僅約 55–90 輛／千人，但擁有龐大電單車隊，實際道路擁堵依然極為嚴重。'
+  },
+  ev_sales_share_pct: {
+    id: 'ev_sales_share_pct',
+    name: '電動車（BEV＋PHEV）佔新乘用車銷量比重（%，示範口徑）',
+    shortName: '新車 EV 銷量佔比',
+    unit: '%',
+    priceBasis: 'IEA Global EV Outlook / 各地汽車工業協會純電動 (BEV) 與插電混能 (PHEV) 佔新登記私家車百分比',
+    frequency: '年度（部分早年未單列保留 null）',
+    seriesCode: 'IEA_EV_SALES_SHARE',
+    sourceId: 'S27',
+    allowNegative: false,
+    decimals: 1,
+    definition: '當年新售出或首次登記的乘用車中，可外接充電的新能源車（純電車及插電混能車，不含傳統油電混能 HEV）所佔百分比。',
+    canExplain: '反映交通脫碳政策、充電網絡與本土汽車供應鏈轉型速度（如香港逾六成、中國近五成、新加坡逾三成 vs 日本約 3.5% 重視傳統混能 HEV）。',
+    cannotExplain: '新車銷量佔比不等於「在途車隊總佔比」（存量更替需 10–15 年），且高 EV 佔比若搭配高煤電電網，全生命週期減碳效果會打折。'
   }
 };
 
@@ -5721,6 +5751,150 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+const URBAN_MOBILITY_DATA = {
+  HKG: {
+    vehicles_per_1000: { 2019: 109, 2020: 111, 2021: 112, 2022: 110, 2023: 109, 2024: 108 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 6.3, 2020: 12.4, 2021: 24.4, 2022: 52.8, 2023: 64.5, 2024: 66.2 },
+    evMissing: null,
+    mobilityBadge: '九成公共交通分擔率 · 「鐵路加物業 (R+P)」典範',
+    transitVsCarMode: '全球極少數無須政府經常性營運補貼仍能盈利的地鐵系統：港鐵以「鐵路加物業 (Rail + Property)」擷取沿線地價增值反哺基建，配合雙層巴士與小巴實現近九成公交出行率與極致的「垂直 15 分鐘生活圈」。',
+    congestionAndWallet: '高額首次登記稅、全亞洲最貴車位月租及 2023 年底實施的過海隧道「分時段收費」，把四輪車保有量死鎖在每千人約 108 輛；普通市民搭車開支佔收入比重極低，並獲公共交通費用補貼計劃封頂。',
+    evAndGridBottle: '受「一換一」寬減首次登記稅與高油價推動，新登記私家車 EV 佔比飆破六成半（全球最高城市之一）；最大痛點在於舊式私人屋苑業主立案法團審批慢與變壓器容量限制，令家用充電樁安裝滯後。'
+  },
+  SGP: {
+    vehicles_per_1000: { 2019: 148, 2020: 147, 2021: 147, 2022: 146, 2023: 146, 2024: 146 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 1.2, 2020: 1.8, 2021: 3.8, 2022: 11.8, 2023: 18.2, 2024: 33.6 },
+    evMissing: null,
+    mobilityBadge: '擁車證 (COE) 零增長配額 · ERP 2.0 衛星收費',
+    transitVsCarMode: '政府以「45 分鐘城市、20 分鐘市鎮」為規劃硬指標，持續擴建 MRT 地鐵網與有蓋連廊，力爭把高峰期公交分擔率推升至 75% 以上，確保絕大多數組屋居民步行數分鐘即達車站與熟食中心。',
+    congestionAndWallet: '全球最嚴厲的總量管制：私家車零增長配額令一張十年期「擁車證 (COE)」拍賣價動輒突破 10 萬新元（比車價本身更貴），配合 ERP 電子道路收費徹底杜絕曼谷／雅加達式死塞，把私家車變成高收入階層奢侈品。',
+    evAndGridBottle: '隨著電動車早期採用獎勵 (EEAI) 與全島 HDB 停車場快充樁鋪開，2024 年新車 EV 佔比跳升至逾三成（比亞迪等品牌急升），並定下 2030 年停售純燃油新車目標。'
+  },
+  JPN: {
+    vehicles_per_1000: { 2019: 622, 2020: 624, 2021: 625, 2022: 627, 2023: 629, 2024: 631 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 0.9, 2020: 1.0, 2021: 1.2, 2022: 2.6, 2023: 3.6, 2024: 3.5 },
+    evMissing: null,
+    mobilityBadge: '三大都市圈極致鐵道 vs 地方 K-Car 汽車剛需 · 混能主導',
+    transitVsCarMode: '呈現強烈「城鄉雙軌」：東京、大阪、名古屋靠私鐵與 JR 高密度準點軌道支撐無車生活（企業普遍報銷員工通勤月票）；但地方縣市鐵路巴士因少子化虧損停駛，每千人逾 630 輛車中大量是維持高齡長者買菜就醫的輕型車 (K-Car)。',
+    congestionAndWallet: '日本實施嚴格「車庫證明法」（買車前必須證明擁有固定泊車位），成功消滅街頭違泊並抑制大都市買車衝動；然而地方高齡駕駛誤踩油門事故頻發與「買物難民」成為高齡化交通難題。',
+    evAndGridBottle: '新車 EV（BEV+PHEV）佔比僅約 3.5%，遠低於中美歐——主因是豐田等本土車企押注無須充電樁的傳統油電混能 (HEV，佔新車逾五成) 與氫能，加上公寓大廈安裝充電樁共識門檻極高。'
+  },
+  USA: {
+    vehicles_per_1000: { 2019: 838, 2020: 835, 2021: 839, 2022: 842, 2023: 845, 2024: 848 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 2.1, 2020: 2.3, 2021: 4.6, 2022: 7.5, 2023: 9.5, 2024: 10.2 },
+    evMissing: null,
+    mobilityBadge: '848 輛／千人汽車霸權 · 無車即難就業的郊區規劃',
+    transitVsCarMode: '除紐約、芝加哥、波士頓等少數老城外，戰後單一用途分區規劃 (Single-use Zoning) 與州際公路網把全美塑造成極端汽車依賴社會，行人與單車空間斷裂，「15 分鐘生活圈」在多數郊區幾乎不存在。',
+    congestionAndWallet: '對底層家庭而言「買車不是選擇而是生存稅」——無私家車幾乎無法跨區上班；近年新舊車價、車貸高息與汽車保費暴漲，使交通成為美國中低收入家庭僅次於住房的第二大沉重開支（紐約曼哈頓擁堵費亦引發激烈政治拉鋸）。',
+    evAndGridBottle: '新車 EV 佔比緩步升至約 10.2%（加州逾兩成半 vs 中西部不足 5%）；雖然《通脹削減法案》提供 7,500 美元稅收抵免，但長途高速公路公用快充樁故障率與兩黨能源政策搖擺限制了普及速度。'
+  },
+  CHN: {
+    vehicles_per_1000: { 2019: 185, 2020: 198, 2021: 212, 2022: 226, 2023: 238, 2024: 251 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 5.1, 2020: 5.8, 2021: 15.5, 2022: 29.0, 2023: 37.5, 2024: 47.8 },
+    evMissing: null,
+    mobilityBadge: '全球最大高鐵地鐵網 ＋ 新車新能源滲透率近半',
+    transitVsCarMode: '短短十餘年建成逾 4.5 萬公里高鐵與數十座城市地鐵網，加上數億輛兩輪電動單車（「小電驢」）解決最後一公里，在一二線城市形成高效率「地鐵＋外賣／共享單車」15 分鐘社區生活圈。',
+    congestionAndWallet: '北京、上海、深圳等超大城市長期對燃油車實施搖號或高價拍牌限購，卻對新能源綠牌大開綠燈；同時網約車與公交地鐵票價受政府低價管制（如北京／深圳幾元坐全程），但亦帶來地方公交集團龐大財政補貼壓力。',
+    evAndGridBottle: '依托電池全產業鏈成本優勢與激烈價格戰，2024 年新乘用車新能源（BEV＋PHEV／增程）佔比逼近五成；隨保有量激增，春運高速公路服務區排隊充電與老舊小區電網增容正成為新基建焦點。'
+  },
+  DEU: {
+    vehicles_per_1000: { 2019: 628, 2020: 632, 2021: 635, 2022: 637, 2023: 639, 2024: 641 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 3.0, 2020: 13.5, 2021: 26.0, 2022: 31.4, 2023: 24.6, 2024: 18.8 },
+    evMissing: null,
+    mobilityBadge: 'Autobahn 汽車工業心臟 vs 49/58 歐元全國公交月票',
+    transitVsCarMode: '柏林、慕尼黑等大城市擁有密集 S-Bahn／U-Bahn 與單車網，但德國中小城鎮分散且為汽車工業大國，每千人仍擁車逾 640 輛，無限速高速公路 (Autobahn) 更是國民文化象徵。',
+    congestionAndWallet: '為應對能源通脹與減碳，聯邦推出革命性「德國月票 (Deutschlandticket，49 歐元、2025 調至 58 歐元)」可無限次搭乘全國所有城市地鐵巴士與區域慢車；惟德國鐵路 (DB) 長年投資不足導致晚點率屢創新高。',
+    evAndGridBottle: '2023 年底聯邦憲法法院預算裁決迫使政府突然取消電動車購車補貼，導致德國新車 EV 銷量佔比由 2022 年 31.4% 倒退至 2024 年約 18.8%，亦令大眾等本土車企陷入電動化轉型陣痛。'
+  },
+  IND: {
+    vehicles_per_1000: { 2019: 46, 2020: 48, 2021: 51, 2022: 55, 2023: 59, 2024: 63 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 0.1, 2020: 0.2, 2021: 0.5, 2022: 1.5, 2023: 2.1, 2024: 2.4 },
+    evMissing: null,
+    mobilityBadge: '低四輪車但兩輪／三輪車海擁堵 · 地鐵急起直追',
+    transitVsCarMode: '四輪車每千人僅約 63 輛，但全國在途兩輪電單車逾 2.2 億輛加上三輪嘟嘟車 (Auto-rickshaw) 與牛車／貨車混行，令班加羅爾、孟買與德里常年位列全球最塞車城市；近年德里、孟買等正高速擴建現代化冷氣地鐵。',
+    congestionAndWallet: '缺乏安全有蓋行人路與可靠接駁巴士，直接限制了城市女性單獨通勤就業意願（部分邦因此推出女性免費搭巴士政策）；中產階層一旦收入達標便傾向買私家車逃離酷熱與霧霾街頭。',
+    evAndGridBottle: '四輪乘用車 EV 佔比僅約 2.4%（受限於車價與充電樁），但印度走出了獨特的「兩輪與三輪電動化先行」路徑——電動三輪人力車 (E-rickshaw) 已佔新銷量逾五成，成為基層零碳出行主力。'
+  },
+  BRA: {
+    vehicles_per_1000: { 2019: 355, 2020: 358, 2021: 362, 2022: 366, 2023: 371, 2024: 376 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 0.2, 2020: 0.4, 2021: 0.9, 2022: 1.2, 2023: 2.5, 2024: 5.6 },
+    evMissing: null,
+    mobilityBadge: 'BRT 快速公交發源地 · 甘蔗乙醇彈性燃料 vs 電動車起飛',
+    transitVsCarMode: '庫里奇巴首創全球 BRT 快速公交系統，但聖保羅與里約地鐵網絡遠追不上都市擴張，遠郊貧困勞工每日須花 2–3 小時擠巴士通勤，而富裕階層甚至使用全球最密集的城市商務直升機隊避開塞車與劫車風險。',
+    congestionAndWallet: '公交票價在巴西具高度政治爆炸性（2013 年全國大示威即由巴士加價兩毫雷亞爾引爆），正規僱主依法須提供員工「交通津貼券 (Vale-Transporte)」，近年逾百個市鎮更試行零票價免費巴士。',
+    evAndGridBottle: '巴西逾八成汽車採用「甘蔗乙醇／汽油雙燃料 (Flex-fuel)」達成低碳，過去對純電車興趣不大；但 2023–2024 年中國平價電動車大舉進入並宣布在巴伊亞州建廠，推動新車 EV 佔比迅速翻倍至 5.6%。'
+  },
+  EUU: {
+    vehicles_per_1000: { 2019: 612, 2020: 618, 2021: 624, 2022: 629, 2023: 634, 2024: 638 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 3.5, 2020: 11.4, 2021: 19.2, 2022: 22.8, 2023: 23.6, 2024: 21.2 },
+    evMissing: null,
+    mobilityBadge: '巴黎「15 分鐘城市」典範 · 2035 禁售燃油車拉鋸',
+    transitVsCarMode: '巴黎、阿姆斯特丹與哥本哈根引領全球「15 分鐘城市」改造——大規模削減市中心車道改建單車高速道與步行街，並配合跨國高鐵替代短途內陸航班；惟東歐與農村地區仍高度依賴二手柴油私家車。',
+    congestionAndWallet: '歐洲普遍徵收極高燃油稅並設立市中心「低排放區 (LEZ / ULEZ)」，限制高污染舊車進城，這雖有效改善空氣質素，卻亦曾在法國引發郊區工薪開車族的「黃背心運動」反彈。',
+    evAndGridBottle: '歐盟立法 2035 年新車零碳排，但北歐／荷比盧（EV 佔比 35–60%+）與南歐／東歐（不足 8%）嚴重分化；2024 年受德國退補貼及對華電動車加徵反補貼關稅影響，全歐 EV 銷量佔比微回至約 21.2%。'
+  },
+  IDN: {
+    vehicles_per_1000: { 2019: 78, 2020: 80, 2021: 82, 2022: 85, 2023: 88, 2024: 91 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 0.1, 2020: 0.1, 2021: 0.4, 2022: 1.3, 2023: 2.2, 2024: 5.2 },
+    evMissing: null,
+    mobilityBadge: '1.3 億輛電單車王國 ＋ Gojek/Grab 網約騎手毛細血管',
+    transitVsCarMode: '四輪車每千人僅 91 輛，但全國擁有逾 1.3 億輛電單車；大雅加達地區過去缺乏軌道交通導致毀滅性塞車，近年陸續開通 MRT 地鐵、LRT 輕軌與雅萬高鐵 (Whoosh)，並靠 Gojek/Grab 電單車網約接駁最後一公里。',
+    congestionAndWallet: '長年實施的「國家燃油價格補貼」消耗巨額財政預算且變相鼓勵私人機動車出行，每逢削減油價補貼即觸發通脹與工會抗議，是印尼歷屆政府最敏感的民生帳單。',
+    evAndGridBottle: '憑藉本土鎳礦與電池產業鏈政策，五菱、比亞迪與現代在印尼本地組裝享受增值稅減免，令 2024 年四輪 EV 新車佔比躍升至 5.2%，政府亦同時補貼傳統油車改裝電動電單車。'
+  },
+  MEX: {
+    vehicles_per_1000: { 2019: 372, 2020: 376, 2021: 382, 2022: 390, 2023: 398, 2024: 406 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 0.3, 2020: 0.5, 2021: 0.9, 2022: 1.4, 2023: 2.1, 2024: 3.4 },
+    evMissing: null,
+    mobilityBadge: '墨城高空纜車 (Cablebús) ＋ 製造出口電車卻本土慢充',
+    transitVsCarMode: '墨西哥城擁有拉美最繁忙廉價的地鐵（票價僅 5 披索）與 Metrobús，近年更創新興建「高空公共交通纜車 (Cablebús)」越過山坡貧民區直達地鐵站，把邊緣勞工單程通勤由兩小時縮至 40 分鐘。',
+    congestionAndWallet: '北部近岸工業城市（蒙特雷、蒂華納）完全仿照美國德州汽車導向擴張，公交殘缺且塞車嚴重；墨城雖實行車牌尾號限行 (Hoy No Circula)，富裕家庭卻透過買第二輛車規避。',
+    evAndGridBottle: '作為北美汽車組裝重鎮，墨西哥大量生產電動車出口美國，但本土新車 EV 佔比僅 3.4%，主因是國民購買力限制、高速充電走廊不足及國營電力公司 (CFE) 配電網投資緊張。'
+  },
+  SAU: {
+    vehicles_per_1000: { 2019: 385, 2020: 392, 2021: 405, 2022: 418, 2023: 432, 2024: 445 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: null, 2020: null, 2021: 0.2, 2022: 0.5, 2023: 1.1, 2024: 1.8 },
+    evMissing: '沙地阿拉伯於 2019–2020 年電動乘用車新登記量極微且未單獨列於 IEA 標準公開百分比序列，故保留 null。',
+    mobilityBadge: '低油價汽車都市 ＋ 女性解禁駕車 · 利雅德地鐵啟用',
+    transitVsCarMode: '沙漠 50°C 酷熱加上歷史低油價與寬闊公路規劃，令利雅德與吉達過去近乎 100% 依賴私家車與冷氣商場；2024 年底斥資逾 220 億美元的無人駕駛「利雅德地鐵」六線網絡正式開通，標誌首都公交歷史轉折。',
+    congestionAndWallet: '2018 年解除女性駕車禁令後，數百萬沙地女性考牌買車或乘搭網約車，直接推動每千人機動車量升至 445 輛並釋放女性就業半徑，但亦加劇首都早晚高峰擠塞。',
+    evAndGridBottle: '國內汽油價格低廉削弱居民換購電車的省錢誘因（2024 年 EV 新車佔比僅約 1.8%），但主權基金 PIF 重金控股 Lucid Motors 並創立本土電車品牌 Ceer，力爭從石油出口國轉型電車製造樞紐。'
+  },
+  ZAF: {
+    vehicles_per_1000: { 2019: 192, 2020: 190, 2021: 191, 2022: 193, 2023: 195, 2024: 196 },
+    vehMissing: null,
+    ev_sales_share_pct: { 2019: 0.1, 2020: 0.1, 2021: 0.1, 2022: 0.2, 2023: 0.3, 2024: 0.5 },
+    evMissing: null,
+    mobilityBadge: '種族隔離空間遺留 · 16 座私人小巴 (Minibus Taxi) 命脈',
+    transitVsCarMode: '種族隔離時代故意把黑人聚落 (Townships) 規劃在遠離市中心數十公里外，而國營通勤鐵路 (PRASA) 因電纜被盜與失修大面積停擺，令全國逾七成基層通勤完全依賴非正規私營 16 座小巴 (Minibus Taxis)。',
+    congestionAndWallet: '形成極度累退的「空間貧窮稅」：低收入工人往往須把月薪 25–35% 花在私人小巴車資上，而中上階層則居住在封閉社區並完全自駕出行以避開治安風險（僅約翰內斯堡—比勒陀利亞擁有高速安全鐵路 Gautrain）。',
+    evAndGridBottle: '新車 EV 佔比僅約 0.5%（13 經濟體最低）：長年的 Eskom 停電限電記憶、對進口電動車徵收高達 25% 關稅及高車價抑制本地需求，反逼使南非汽車出口業急推轉型以免失去歐盟零碳市場。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const um = URBAN_MOBILITY_DATA[ec.id];
+  if (!um) return;
+  ec.observations.vehicles_per_1000 = um.vehicles_per_1000;
+  ec.observations.ev_sales_share_pct = um.ev_sales_share_pct;
+  YEARS.forEach(yr => {
+    if (um.vehicles_per_1000[yr] === null && um.vehMissing) ec.missingReasons[`vehicles_per_1000:${yr}`] = um.vehMissing;
+    if (um.ev_sales_share_pct[yr] === null && um.evMissing) ec.missingReasons[`ev_sales_share_pct:${yr}`] = um.evMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -8129,6 +8303,33 @@ const CAUSAL_GRAPHS = [
       { id: 'ge4', from: 'glass_ceiling_quota', to: 'she_economy_rise', type: 'supported_mechanism', label: '女性自主收入重塑住宅與消費市場', lag: '中期（3–10 年）', desc: '隨女性管理層與專業人士比例上升，女性從傳統「家庭採購員」轉為獨立資產持有人，推動小戶型住宅、女性保險與個人體驗消費擴張。', reverse: '部分地區女性仍面臨離婚或單身後的養老金累積較男性少（因曾兼職或斷供）的晚年財務風險。', limit: '「她經濟」在行銷上有時被消費主義包裝，掩蓋了底層單親母親與非正規家政女工的經濟壓力。' },
       { id: 'ge5', from: 'gender_norms_edu', to: 'gdp_fertility_tradeoff', type: 'supported_mechanism', label: '女性入場直接擴充勞動力與內需', lag: '短期至中期（1–8 年）', desc: '沙地五年內把女性參與率從 22% 推至 35.5%，為經濟注入龐大本土白領與雙薪家庭消費力；印度與墨西哥則仍握有巨大的性別紅利未釋放。', reverse: '若經濟增長停滯缺乏新職位，女性湧入勞動市場短期內可能表現為失業率統計上升（如南非）。', limit: '非正規女性家務與農村勞動若僅被統計口徑重新登記，並非真正的生產力跳躍。' },
       { id: 'ge6', from: 'motherhood_penalty', to: 'gdp_fertility_tradeoff', type: 'hypothesis', label: '高育兒罰則會否把女性推向「罷生」均衡？', lag: '長期世代均衡（10–25 年）', desc: '假設：當高學歷女性深刻意識到「生育一次即意味著大幅降薪、喪失晉升與獨扛家務」時，社會便會出現理性延遲或放棄生育，令港、星、日、中陷入超低生育率均衡。', reverse: '唯有同時降低企業單方產假成本、提供平價託兒並推動職場去「超長工時化」，才能兼得高女性就業與較穩定的生育率。', limit: '屬家庭經濟學與人口學核心假設，受住屋成本與教育軍備競賽共同放大。' }
+    ]
+  },
+  {
+    id: 'urban_mobility_ev',
+    shortTitle: '24 · 城市交通模式、私家車依賴與電動化轉型',
+    angleBadge: 'B08 / X41 / I35 / X58',
+    title: '跨面向關聯分析 24：城市空間規劃與擁車門檻如何決定家庭出行帳單、塞車時間稅與電動化瓶頸？',
+    subtitle: '串連土地分區與空間密度（D02/D10）、軌道 TOD 融資與公交網絡（D10/D04）、擁堵定價與養車剛性開支（D10/D06）、通勤時間稅與就業半徑（D07/D10）、電動車滲透與配電網負荷（D02/D06）及交通減碳與製造業洗牌（D06/D12）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M09 住屋與城市規劃',
+    relatedScenarioId: 'energy_shock',
+    relatedScenarioLabel: '前往 M05 能源與油價衝擊',
+    nodes: [
+      { id: 'zoning_density', label: '都市分區密度與「15 分鐘生活圈」', module: 'D02 地理與環境', targetModule: 'D02', angle: 'B05 / B08', x: 130, y: 120, color: '--chart-1', desc: '港星東京混合用途高密度與巴黎單車步行改造 vs 美國郊區單一用途分區（848 輛／千人）及南非種族隔離遠郊遺留。', economies: ['HKG', 'USA', 'EUU', 'ZAF'] },
+      { id: 'tod_transit_net', label: '軌道 TOD 融資與公交／兩輪毛細血管', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X41 / F23', x: 350, y: 75, color: '--chart-2', desc: '港鐵「鐵路加物業」自負盈虧、中國高鐵地鐵網與墨城高空纜車 vs 印尼／印度兩億電單車海及南非私人 16 座小巴。', economies: ['HKG', 'CHN', 'IDN', 'MEX'] },
+      { id: 'car_curb_wallet', label: '擁車證／燃油稅門檻 vs 養車生存稅', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / D14', x: 580, y: 120, color: '--chart-3', desc: '新加坡十萬新元 COE＋ERP、日本車庫證明、德國 49/58 歐全國月票 vs 美國無車難上班的車貸保費重擔與印尼油價補貼。', economies: ['SGP', 'JPN', 'DEU', 'USA'] },
+      { id: 'commute_radius_tax', label: '塞車時間稅、安全通勤與就業半徑', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H30 / X24', x: 580, y: 275, color: '--chart-4', desc: '雅加達／班加羅爾／聖保羅每日 2–3 小時塞車耗損生產力；缺乏安全公交直接壓抑印度女性就業，而沙地解禁女駕則釋放勞動力。', economies: ['IND', 'BRA', 'SAU', 'IDN'] },
+      { id: 'ev_charging_grid', label: '電動車滲透、充電屋苑與配電網瓶頸', module: 'D02 地理與環境', targetModule: 'D02', angle: 'I35 / X58', x: 130, y: 275, color: '--chart-5', desc: '香港新車 EV 逾 66%、中國近 48% 考驗舊屋苑變壓器與高速快充 vs 日本押注混能 HEV（EV 僅 3.5%）及南非停電阻礙。', economies: ['HKG', 'CHN', 'JPN', 'ZAF'] },
+      { id: 'auto_carbon_shift', label: '空氣污染減緩與全球車企版圖洗牌', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'C10 / G26', x: 350, y: 235, color: '--chart-6', desc: '電動化改善高密度都市路邊空氣並帶動電池供應鏈（中、印尼），同時衝擊德日美傳統內燃機就業與燃油稅基。', economies: ['CHN', 'DEU', 'IDN', 'EUU'] }
+    ],
+    edges: [
+      { id: 'um1', from: 'zoning_density', to: 'tod_transit_net', type: 'supported_mechanism', label: '居住密度決定軌道交通能否養活自己', lag: '長期基建周期（10–30 年）', desc: '高容積率混合開發讓地鐵站半徑 500 米匯聚足夠全天候客流與物業租金（如香港、東京、新加坡）；低密度蔓延郊區則令巴士地鐵班次稀疏、長期虧損。', reverse: '新建高鐵地鐵與高空纜車（中國、墨城、利雅德地鐵）亦能反過來引導人口向站點聚集。', limit: '在人口萎縮的日本地方縣市，昔日鐵道網因客流跌破門檻正陸續停駛轉回輕型汽車。' },
+      { id: 'um2', from: 'tod_transit_net', to: 'car_curb_wallet', type: 'supported_mechanism', label: '可靠公交讓私家車從「生存剛需」變「可選品」', lag: '結構性民生差異', desc: '當居民無車亦能準時上班就醫（港、星、歐），政府才有政治空間徵收高昂擁車證與燃油稅；反之在無公交替代的郊區（美、法外圍），加燃油稅或擁堵費極易引爆民怨。', reverse: '德國推出平價全國月票 (Deutschlandticket) 直接減輕跨區通勤族帳單，嘗試把車主拉回鐵路。', limit: '若鐵路準點率惡化（如德鐵 DB 維修欠賬）或治安不佳（南非 PRASA），中產仍會逃回私家車。' },
+      { id: 'um3', from: 'tod_transit_net', to: 'commute_radius_tax', type: 'supported_mechanism', label: '通勤速度與安全性直接劃定有效勞動市場', lag: '即時至中期', desc: '快速安全的大眾運輸把城市變成「一小時統一就業池」；反之缺乏安全行人道與夜班車會把女性與遠郊貧民鎖死在低薪非正規社區內（印度、南非、巴西）。', reverse: '兩輪電單車與網約騎手（Gojek/Grab）在東南亞與南亞充當了填補公交空白的民間彈性基建。', limit: '兩輪車海混行同時伴隨極高的道路交通事故傷亡與醫療社會成本。' },
+      { id: 'um4', from: 'car_curb_wallet', to: 'ev_charging_grid', type: 'supported_mechanism', label: '稅費豁免與油電價差驅動新車電動化', lag: '政策周期（2–6 年）', desc: '香港「一換一」免首次登記稅、中國綠牌免限購與歐洲碳排罰款迅速推高 EV 銷量；一旦德國突然撤銷購車補貼或如沙地般汽油極便宜，EV 滲透便明顯放緩。', reverse: '電池成本持續下跌正令平價電動車在新興市場（巴西、印尼、泰國）逐步擺脫單純補貼依賴。', limit: '高密度大廈城市（香港、東京）無私人車庫，舊樓業主法團與配電變壓器升級成為比車價更硬的瓶頸。' },
+      { id: 'um5', from: 'ev_charging_grid', to: 'auto_carbon_shift', type: 'supported_mechanism', label: '車隊電動化重塑路邊空氣、電網與車企競爭', lag: '中長期（5–15 年）', desc: '電動巴士、電動三輪車（印度）與私家車消除都市街道尾氣並壓低石油進口依賴，同時把汽車核心附加值從引擎變速箱轉向電池與智能座艙，衝擊德日傳統汽車供應鏈。', reverse: '若發電端仍高度依賴燃煤或限電（南非、印尼、印度部分邦），純電車的實際全週期減碳幅度會受電網碳強度制約。', limit: '燃油車退場亦會侵蝕政府龐大的燃油稅收入，迫使各國研議改按行駛里程收稅。' },
+      { id: 'um6', from: 'ev_charging_grid', to: 'zoning_density', type: 'hypothesis', label: '自動駕駛與電動車會否反而誘發新一輪郊區蔓延？', lag: '長期（10–25 年）', desc: '假設：若只把燃油私家車換成「更安靜、每公里電費極低且具備自動駕駛輔助的電動私家車」而不限制車道空間，零邊際出行成本反而可能鼓勵居民搬往更遠郊區並加劇城市塞車（「電動車塞車仍是塞車」）。', reverse: '唯有將「電動化」與「公共交通優先／共享微出行／15 分鐘緊湊社區」同步推進，才能真正釋放城市公共空間。', limit: '屬城市交通經濟學長期假設（傑文斯悖論在出行領域的延伸），取決於道路定價與土地規劃法規。' }
     ]
   }
 ];
@@ -11681,6 +11882,43 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">女性獨立消費與「她經濟」崛起</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(ge.sheEconomyShift)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D10' || activeModMeta.id === 'D02') && URBAN_MOBILITY_DATA[ec.id] ? (() => {
+              const um = URBAN_MOBILITY_DATA[ec.id];
+              const veh24 = um.vehicles_per_1000[2024];
+              const ev24 = um.ev_sales_share_pct[2024];
+              const evColor = ev24 !== null && ev24 >= 25 ? 'text-[var(--success)]' : ev24 !== null && ev24 >= 8 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">城市公共交通、私家車依賴與「15 分鐘生活圈」（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">四輪機動車 ${veh24 !== null && veh24 !== undefined ? veh24.toLocaleString('en-US') + ' 輛／千人' : '缺值'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${evColor}">新車 EV 佔比 ${ev24 !== null && ev24 !== undefined ? ev24.toFixed(1) + '%' : '缺值（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(um.mobilityBadge)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'ev_sales_share_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較新車 EV 佔比 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'urban_mobility_ev' })" class="text-[var(--link)] hover:underline cursor-pointer">看城市交通與電動化因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">軌道 TOD 模式 vs 私家車／電單車依賴</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(um.transitVsCarMode)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">擁堵定價、牌照門檻與家庭出行帳單</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(um.congestionAndWallet)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">電動化轉型與充電／電網瓶頸</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(um.evAndGridBottle)}</p>
                     </div>
                   </div>
                 </div>
