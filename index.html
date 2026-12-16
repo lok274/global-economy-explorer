@@ -633,6 +633,36 @@ const INDICATORS = {
     definition: '海外工作國民及僑民匯回本國家庭的個人轉帳與跨境僱員報酬總額佔本國名義 GDP 的百分比。',
     canExplain: '揭示勞動力輸出經濟體（如墨西哥、印度、印尼）如何透過海外打工匯款支撐國內家庭消費、教育與經常帳穩定。',
     cannotExplain: '非正式地下匯款渠道未計入官方統計；而高收入經濟體此比率極低並不代表沒有人才外流，僅反映其經濟總量大或僑匯淨方向為流出。'
+  },
+  tax_revenue_gdp_pct: {
+    id: 'tax_revenue_gdp_pct',
+    name: '一般政府稅收（含強制社保）佔 GDP 比重（示範口徑）',
+    shortName: '稅收佔 GDP',
+    unit: '%',
+    priceBasis: 'OECD Revenue Statistics / IMF GFS 總稅收及社會保障供款佔 GDP 比率',
+    frequency: '年度',
+    seriesCode: 'OECD_REV_TAX_GDP',
+    sourceId: 'S3',
+    allowNegative: false,
+    decimals: 1,
+    definition: '中央及地方政府徵收的所得稅、企業稅、消費稅、財產稅及強制性社會保險供款總和佔名義 GDP 的百分比。',
+    canExplain: '呈現「高稅高福利（如德國、歐盟約四成）」與「低稅精簡政府（如香港、新加坡約 13–14%）」或「非稅石油／賣地依賴（如沙地）」的根本財政體制差異。',
+    cannotExplain: '不應直接把低稅收佔比等同低生活成本或低公共服務：例如新加坡透過強制公積金 (CPF，屬個人帳戶不計入一般稅收) 與香港透過賣地非稅收入同樣承擔龐大住屋／醫療支出。'
+  },
+  indirect_tax_share_pct: {
+    id: 'indirect_tax_share_pct',
+    name: '貨物及服務間接稅佔總稅收比重（示範口徑）',
+    shortName: '間接消費稅佔比',
+    unit: '%',
+    priceBasis: 'VAT / GST / 關稅及消費稅佔一般政府總稅收（含社保）比率',
+    frequency: '年度',
+    seriesCode: 'OECD_REV_5000_SHARE',
+    sourceId: 'S3',
+    allowNegative: false,
+    decimals: 1,
+    definition: '增值稅 (VAT)、商品及服務稅 (GST)、營業稅、關稅及煙酒燃油消費稅佔總稅收的百分比。',
+    canExplain: '反映稅制對消費環節（相對較具累退性，對低收入家庭消費支出比例較高）與直接所得／利得稅的依賴平衡。',
+    cannotExplain: '部分國家對基本食品、醫療及書籍實施 VAT 零稅率或減免，會顯著緩和消費稅的實際累退程度；香港不設一般 VAT/GST，間接稅僅限印花稅、差餉及煙酒燃油稅。'
   }
 };
 
@@ -3467,6 +3497,151 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+/* Tax Mix & Redistribution Efficiency Data Layer (S3 / OECD Revenue Statistics) */
+const TAX_MIX_DATA = {
+  HKG: {
+    tax_revenue_gdp_pct: { 2019: 13.8, 2020: 14.1, 2021: 14.6, 2022: 14.0, 2023: 13.4, 2024: 13.2 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 21.5, 2020: 23.0, 2021: 24.5, 2022: 20.5, 2023: 19.0, 2024: 18.5 },
+    indMissing: '',
+    pillars: { direct: 64, indirect: 15, social: 0, nontax: 21 },
+    pillarNote: '不設一般銷售稅 (VAT/GST) 與強制社保稅（MPF 屬私人帳戶），政府收入高度依賴利得稅、薪俸稅、印花稅與賣地非稅收入。',
+    redistributionMech: '現金福利轉移佔 GDP 偏低，但透過「公屋租住＋高度補貼公營醫療＋免稅額窄稅基（僅少數高收入者繳高薪俸稅）」達致實物再分配。',
+    complianceNote: '簡單地域來源稅制令徵管成本極低；惟賣地及樓股印花稅高度順周期波動，令疫後連續出現財政赤字與擴闊稅基辯論。'
+  },
+  SGP: {
+    tax_revenue_gdp_pct: { 2019: 13.1, 2020: 12.6, 2021: 12.7, 2022: 12.6, 2023: 12.8, 2024: 13.1 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 29.0, 2020: 27.5, 2021: 28.0, 2022: 28.5, 2023: 30.2, 2024: 32.0 },
+    indMissing: '',
+    pillars: { direct: 50, indirect: 24, social: 0, nontax: 26 },
+    pillarNote: '低個人及企業所得稅（吸引跨國總部），同時將 GST 消費稅分階段調升至 9%，並以主權投資淨回報貢獻 (NIRC) 作為最大單一收入支柱。',
+    redistributionMech: '不採取歐式高現金普遍福利，而透過高收入者較高邊際稅率與物業稅，補貼「組屋津貼、GST 現金補助券及就業入息補助 (Workfare)」。',
+    complianceNote: '數碼化報稅 (IRAS) 徵管效率全球前列；以個人強制公積金 (CPF) 承擔退休醫療儲蓄，避免政府經常帳稅收壓力。'
+  },
+  JPN: {
+    tax_revenue_gdp_pct: { 2019: 31.5, 2020: 33.2, 2021: 34.1, 2022: 34.4, 2023: 34.1, 2024: null },
+    taxMissing: 'OECD 含社會保障供款之完整一般政府稅收統計通常滯後一年發布。',
+    indirect_tax_share_pct: { 2019: 19.5, 2020: 20.8, 2021: 20.5, 2022: 20.2, 2023: 20.4, 2024: null },
+    indMissing: '2024 年消費稅佔總稅收（含社保）正式比例滯後發布。',
+    pillars: { direct: 36, indirect: 20, social: 40, nontax: 4 },
+    pillarNote: '強制社會保險供款（厚生年金、健保與介護保險）佔總財政收入約四成；2019 年消費稅調升至 10%（食品維持 8% 輕減稅率）。',
+    redistributionMech: '日本「市場稅前基尼系數」因高齡無薪退休人口眾多而偏高，但透過養老金與全民醫保再分配後，稅後基尼系數大幅下降至溫和水平。',
+    complianceNote: '受高齡人口醫療長照開支剛性上升推動，稅收仍不足以覆蓋全部支出，長期依賴發行國債填補缺口。'
+  },
+  USA: {
+    tax_revenue_gdp_pct: { 2019: 25.0, 2020: 25.8, 2021: 26.7, 2022: 27.6, 2023: 25.2, 2024: 25.6 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 17.5, 2020: 17.0, 2021: 16.8, 2022: 16.5, 2023: 17.2, 2024: 17.0 },
+    indMissing: '',
+    pillars: { direct: 56, indirect: 16, social: 24, nontax: 4 },
+    pillarNote: '在發達經濟體中少數不設聯邦增值稅 (VAT) 的國家，聯邦高度依賴累進個人所得稅與薪資社保稅，州及地方則依賴零售銷售稅與物業稅。',
+    redistributionMech: '個人所得稅累進度其實高於多數歐洲國家（含低收入勞動退稅 EITC），但因缺乏全國普及醫療與免費托育，整體稅後基尼降幅遠小於歐盟。',
+    complianceNote: '複雜的稅務減免條款（Tax Expenditures）與跨州稅制競爭，以及 IRS 徵管資源長期爭論影響富豪資本利得實際稅率。'
+  },
+  CHN: {
+    tax_revenue_gdp_pct: { 2019: 22.1, 2020: 20.1, 2021: 21.0, 2022: 20.3, 2023: 20.8, 2024: 20.4 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 43.2, 2020: 42.1, 2021: 41.8, 2022: 39.5, 2023: 41.0, 2024: 40.5 },
+    indMissing: '',
+    pillars: { direct: 28, indirect: 35, social: 25, nontax: 12 },
+    pillarNote: '以增值稅 (VAT) 與企業所得稅為財政雙支柱，個人所得稅佔總稅收比重不到一成；地方政府長期高度依賴國有土地出讓金非稅收入。',
+    redistributionMech: '由於直接個稅佔比低且間接增值稅佔比高，傳統稅收本身再分配力度有限，主要依賴「中央轉移支付＋基建＋城鄉醫保補貼」進行區域再分配。',
+    complianceNote: '「金稅四期」電子發票系統大幅提升企業增值稅與社保徵管透明度；疫後減稅降費與土地出讓收入下滑令地方財政承壓。'
+  },
+  DEU: {
+    tax_revenue_gdp_pct: { 2019: 38.6, 2020: 38.3, 2021: 39.3, 2022: 39.5, 2023: 38.1, 2024: 38.4 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 26.2, 2020: 25.4, 2021: 25.8, 2022: 26.1, 2023: 25.8, 2024: 25.6 },
+    indMissing: '',
+    pillars: { direct: 33, indirect: 24, social: 39, nontax: 4 },
+    pillarNote: '典型歐陸「高稅收＋高社保供款」體制：社保供款佔總財政收入近四成，輔以 19% 標準增值稅（食品書籍 7%）及累進所得稅。',
+    redistributionMech: '透過兒童津貼、失業保險、法定醫療與養老金把稅前約 0.49 的市場基尼系數大幅壓低至稅後約 0.29，再分配效率居全球前列。',
+    complianceNote: '高邊際所得稅＋社保「稅楔 (Tax Wedge)」對單身全職打工仔相當沉重，同時引發中產階層對「多勞少得」邊際激勵的討論。'
+  },
+  IND: {
+    tax_revenue_gdp_pct: { 2019: 17.1, 2020: 17.5, 2021: 18.2, 2022: 18.4, 2023: 18.6, 2024: 18.9 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 51.0, 2020: 52.5, 2021: 49.5, 2022: 47.8, 2023: 46.5, 2024: 45.8 },
+    indMissing: '',
+    pillars: { direct: 45, indirect: 42, social: 4, nontax: 9 },
+    pillarNote: '聯邦與各邦合計稅收佔 GDP 不足兩成；2017 年推行全國統一商品及服務稅 (GST) 取代各邦割據關卡，目前直接稅與 GST 幾乎平分秋色。',
+    redistributionMech: '由於龐大非正規部門與農業免稅政策，全國僅極少數人口實際繳納個人所得稅；再分配主要依靠數碼直達的免費糧食配給與現金補貼。',
+    complianceNote: 'GST 電子運單與 UPI 數碼交易普及顯著擴大了企業開票合規率，但地方財源仍受農村免稅與補貼制約。'
+  },
+  BRA: {
+    tax_revenue_gdp_pct: { 2019: 32.5, 2020: 31.1, 2021: 33.5, 2022: 33.4, 2023: 32.4, 2024: 32.8 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 43.8, 2020: 44.1, 2021: 43.2, 2022: 42.5, 2023: 42.1, 2024: 41.8 },
+    indMissing: '',
+    pillars: { direct: 25, indirect: 39, social: 26, nontax: 10 },
+    pillarNote: '在拉美經濟體中稅收佔 GDP 偏高（逾三成，接近 OECD 平均），但近半數來自多層疊加的商品與服務間接稅，全球企業報稅繁複度名列前茅。',
+    redistributionMech: '高比例間接稅令低收入家庭承受較高實質稅負，抵銷了部分現金扶貧計劃 (Bolsa Família) 與公立大學免費的再分配效果。',
+    complianceNote: '2023 年國會通過歷史性間接稅改革法案，將五種聯邦與州消費稅合併為雙軌增值稅 (CBS/IBS) 並過渡實施。'
+  },
+  EUU: {
+    tax_revenue_gdp_pct: { 2019: 40.1, 2020: 40.8, 2021: 41.2, 2022: 40.6, 2023: 40.0, 2024: 40.2 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 27.5, 2020: 26.8, 2021: 27.2, 2022: 27.4, 2023: 26.9, 2024: 26.8 },
+    indMissing: '',
+    pillars: { direct: 33, indirect: 25, social: 35, nontax: 7 },
+    pillarNote: '全球整體稅負與社會保障覆蓋率最高區域（約佔 GDP 四成），由所得稅、標準增值稅（歐盟規定最低 15%）及社保供款三足鼎立。',
+    redistributionMech: '龐大公共醫療、免費高等教育及養老現金轉移使歐盟成為全球稅後不平等最低的經濟區之一。',
+    complianceNote: '成員國之間仍存在企業所得稅稅率競爭（如愛爾蘭 vs 法德），促使歐盟推動 15% 全球最低企業稅落地。'
+  },
+  IDN: {
+    tax_revenue_gdp_pct: { 2019: 11.6, 2020: 10.1, 2021: 10.9, 2022: 12.1, 2023: 11.8, 2024: 11.7 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 41.5, 2020: 42.8, 2021: 42.0, 2022: 39.8, 2023: 40.5, 2024: 41.0 },
+    indMissing: '',
+    pillars: { direct: 38, indirect: 35, social: 5, nontax: 22 },
+    pillarNote: '稅收佔 GDP 僅約 11–12%，在大型經濟體中偏低；財政同時依賴煤炭、棕櫚油與鎳礦等自然資源非稅特許權收入。',
+    redistributionMech: '狹窄稅基限制了普及福利擴張，政府主要透過燃料／電力補貼與針對性貧戶現金補助緩和不平等。',
+    complianceNote: '近六成非正規就業加上稅務豁免門檻較高，令政府正積極推動 Coretax 數碼稅務系統並分階段調升增值稅。'
+  },
+  MEX: {
+    tax_revenue_gdp_pct: { 2019: 16.3, 2020: 17.7, 2021: 17.3, 2022: 16.9, 2023: 17.7, 2024: 17.9 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 37.5, 2020: 36.8, 2021: 37.2, 2022: 35.8, 2023: 36.2, 2024: 36.5 },
+    indMissing: '',
+    pillars: { direct: 42, indirect: 33, social: 14, nontax: 11 },
+    pillarNote: '在 OECD 成員國中稅收佔 GDP 比重最低（約 17–18%，不及 OECD 平均一半），歷史上長期依賴國營石油 Pemex 收入補貼預算。',
+    redistributionMech: '低稅收令公共醫療與基建投資長期不足，近年透過擴大非繳費型全民長者退休金覆蓋基層，但仍難大幅修正高市場基尼系數。',
+    complianceNote: '全面推行電子發票 (CFDI) 有效減少大型企業逃稅，但超過半數非正規就業人口仍處於直接稅與社保徵管之外。'
+  },
+  SAU: {
+    tax_revenue_gdp_pct: { 2019: 7.2, 2020: 8.8, 2021: 9.6, 2022: 8.2, 2023: 8.9, 2024: 9.2 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 58.0, 2020: 66.0, 2021: 68.5, 2022: 64.0, 2023: 63.5, 2024: 63.0 },
+    indMissing: '',
+    pillars: { direct: 18, indirect: 21, social: 6, nontax: 55 },
+    pillarNote: '典型資源型財政：至今不徵收個人薪俸稅，逾半數國家財政來自石油國企股息與特許權非稅收入；2020 年將 VAT 增值稅大幅調升至 15% 以拓寬非油稅基。',
+    redistributionMech: '透過免個人所得稅、公營醫療教育免費、電水補貼及「公民帳戶」現金補助，把資源租金轉化為本國公民福利。',
+    complianceNote: 'ZATCA 電子發票系統迅速落地以確保 15% VAT 徵收，但財政平衡仍高度受國際油價周期牽動。'
+  },
+  ZAF: {
+    tax_revenue_gdp_pct: { 2019: 26.2, 2020: 25.1, 2021: 27.1, 2022: 27.3, 2023: 27.0, 2024: 27.2 },
+    taxMissing: '',
+    indirect_tax_share_pct: { 2019: 34.5, 2020: 33.8, 2021: 33.2, 2022: 33.0, 2023: 33.4, 2024: 33.6 },
+    indMissing: '',
+    pillars: { direct: 58, indirect: 32, social: 3, nontax: 7 },
+    pillarNote: '稅收佔 GDP 約 27%（在非洲與新興市場中極高），且直接個人所得稅與企業稅佔比逾半，15% VAT 為第二大支柱。',
+    redistributionMech: '高度集中的少數正式高薪納稅人與礦業金融企業支撐龐大的社會補助（逾千萬人領取各類兒童／長者／失業補助金），但仍不足以抹平極端歷史不平等。',
+    complianceNote: '南非稅務局 (SARS) 徵管能力曾經受損後正逐步修復，惟高稅負遇上停電與貪腐問題正推高高收入專才外流。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const tx = TAX_MIX_DATA[ec.id];
+  if (!tx) return;
+  ec.observations.tax_revenue_gdp_pct = tx.tax_revenue_gdp_pct;
+  ec.observations.indirect_tax_share_pct = tx.indirect_tax_share_pct;
+  YEARS.forEach(yr => {
+    if (tx.tax_revenue_gdp_pct[yr] === null && tx.taxMissing) ec.missingReasons[`tax_revenue_gdp_pct:${yr}`] = tx.taxMissing;
+    if (tx.indirect_tax_share_pct[yr] === null && tx.indMissing) ec.missingReasons[`indirect_tax_share_pct:${yr}`] = tx.indMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -5524,6 +5699,33 @@ const CAUSAL_GRAPHS = [
       { id: 'mt4', from: 'visa_tiers', to: 'integration_cost', type: 'association', label: '快速流入擠壓住屋學額', lag: '即時至 3 年', desc: '若短時間內大量專才或難民湧入單一都會核心區，而建屋與學校師資未能同步擴容，會推高私宅租金並引發社區資源競爭感。', reverse: '將簽證與區域城鎮綁定或同步擴建組屋／公共教育，有助分散大都會集中壓力。', limit: '房價與租金上升往往同時受利率與土地供應制約，不能全部歸咎於新移民。' },
       { id: 'mt5', from: 'integration_cost', to: 'policy_backlash', type: 'supported_mechanism', label: '生活壓力轉化為限額訴求', lag: '選舉周期（2–5 年）', desc: '住屋負擔、語言隔閡及對「本地人就業機會被分薄」的體感，經常促使政府提高就業準證門檻或收緊外勞配額（如新加坡 COMPASS、歐美邊境辯論）。', reverse: '清晰的「本地培訓優先＋反歧視與語言融入投資」能較好維持社會對開放人才政策的共識。', limit: '媒體敘事與政黨動員往往放大少數治安或福利個案，與實際宏觀統計存在認知落差。' },
       { id: 'mt6', from: 'policy_backlash', to: 'demo_gap', type: 'hypothesis', label: '嚴格關門加劇長期缺工', lag: '長期（5–20 年）', desc: '假設：若高齡化經濟體因政治反彈而大幅削減各類移民與移工通道，同時生育率未能回升，將面臨護理人手斷層與企業外移風險。', reverse: '亦可能倒逼企業提高本地基層工資並改善勞動條件，吸引本國非活躍人口重返職場。', limit: '屬人口政治經濟學的長期兩難假設，各國在開放度與社會凝聚力間不斷重新校準。' }
+    ]
+  },
+  {
+    id: 'tax_redistribution',
+    shortTitle: '11 · 稅制結構、再分配與公共服務',
+    angleBadge: 'F23 / F24 / H29 / X10',
+    title: '跨面向關聯分析 11：稅收支柱、非正規稅基與「現金 vs 實物」再分配如何運作？',
+    subtitle: '串連稅收結構（D04）、非正規經濟侵蝕稅基（D06）、實物公屋醫療 vs 現金福利（D10）及貧富差距修正（D07）。',
+    relatedM09Topic: 'healthcare',
+    relatedM09Label: '對照 M09 醫療融資模式',
+    relatedScenarioId: 'rate_hike',
+    relatedScenarioLabel: '前往 M05 情境實驗室',
+    nodes: [
+      { id: 'tax_pillars', label: '直接稅 vs 間接稅 vs 非稅支柱', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / X10', x: 130, y: 120, color: '--chart-1', desc: '所得／利得稅、增值稅 (VAT/GST)、強制社保供款與賣地／資源非稅收入的組合比例。', economies: ['DEU', 'HKG', 'SAU', 'BRA'] },
+      { id: 'informal_erosion', label: '非正規部門與電子徵管', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'D15 / F24', x: 350, y: 75, color: '--chart-2', desc: '高比例無合約散工令直接個稅覆蓋極窄（如印度、墨西哥、印尼）；電子發票 (CFDI/金稅/ZATCA) 則正擴大徵管能力。', economies: ['IND', 'MEX', 'CHN', 'IDN'] },
+      { id: 'in_kind_vs_cash', label: '現金福利 vs 實物公屋醫療', module: 'D10 生活與城市', targetModule: 'D10', angle: 'H30 / X37', x: 580, y: 120, color: '--chart-3', desc: '歐洲透過高稅高現金轉移（失業金、育兒津貼），港新則以低直接稅搭配公營房屋、組屋與公營醫療實物補貼。', economies: ['DEU', 'EUU', 'HKG', 'SGP'] },
+      { id: 'asset_cycle', label: '土地與大宗商品財政周期', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F22 / X42', x: 130, y: 275, color: '--chart-4', desc: '依賴賣地、印花稅（香港、中國地方）或油氣股息（沙地、墨西哥）的財政在資產下跌或油價回落時易出現結構赤字。', economies: ['HKG', 'CHN', 'SAU', 'MEX'] },
+      { id: 'tax_competition', label: '低稅搶才與企業稅務競爭', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'G27 / C11', x: 580, y: 275, color: '--chart-5', desc: '小型開放樞紐以低企業利得稅與免資本利得稅吸引跨國總部及資金（如新加坡、香港），同時面臨 OECD 15% 全球最低稅調整。', economies: ['SGP', 'HKG', 'USA', 'EUU'] },
+      { id: 'post_tax_gini', label: '稅後可支配基尼系數修正', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H29 / X21', x: 350, y: 235, color: '--chart-6', desc: '「市場稅前收入差距」經過所得稅累進徵收與現金／醫療教育轉移後，居民實質可支配生活水平的改善幅度。', economies: ['DEU', 'JPN', 'USA', 'BRA'] }
+    ],
+    edges: [
+      { id: 'tr1', from: 'informal_erosion', to: 'tax_pillars', type: 'supported_mechanism', label: '窄稅基迫使依賴間接稅', lag: '長期結構限制', desc: '當逾半數就業在非正規部門時，政府難以徵收個人所得稅，被迫依賴 VAT/GST 或關稅等間接消費稅籌集財政。', reverse: '數碼支付與電子發票普及有助把微型商戶納入正規稅網，逐步降低對單一間接稅的依賴。', limit: '過度提高直接稅與社保費率若缺乏相應公共服務回報，反而會刺激逃稅與非正規化。' },
+      { id: 'tr2', from: 'tax_pillars', to: 'post_tax_gini', type: 'supported_mechanism', label: '累進直接稅 vs 累退消費稅', lag: '年度預算同步', desc: '高比例累進所得稅配現金福利（德國）能大幅壓低稅後基尼系數；反之高比例無豁免間接消費稅（巴西）可能加重低收入家庭實質稅負。', reverse: '對基本食品減免 VAT 或向低收入發放 GST 補助券（如新加坡）可有效抵銷消費稅累退性。', limit: '單看「基尼系數」本身常遺漏免稅或低稅實物公共服務（公屋、免費公立醫療）的平等化價值。' },
+      { id: 'tr3', from: 'in_kind_vs_cash', to: 'post_tax_gini', type: 'supported_mechanism', label: '實物安全網隱性縮小落差', lag: '持續跨代累積', desc: '即使現金福利佔 GDP 不高，廣泛的津貼組屋／公屋、公立學校與低收費公營醫院能大幅保障基層家庭免於因病致貧或高租流離。', reverse: '若實物公營房屋或專科醫療輪候期過長，夾心與新進基層家庭仍須自費轉往昂貴私營市場。', limit: '實物補貼難以直接換算進國際通用的「稅後現金可支配收入基尼」統計中。' },
+      { id: 'tr4', from: 'asset_cycle', to: 'in_kind_vs_cash', type: 'supported_mechanism', label: '順周期收入衝擊福利空間', lag: '經濟周期（2–5 年）', desc: '在樓市交投萎縮或油價下跌年份，依賴賣地／印花稅或能源非稅收入的政府會面臨財赤壓力，迫使檢討基建進度或補貼力度。', reverse: '建立主權儲備基金（如新加坡 NIRC 制度或挪威模式）可平滑資源或資產周期波動。', limit: '主權基金需長年累積盈餘，高負債發展中經濟體短期難以複製。' },
+      { id: 'tr5', from: 'tax_competition', to: 'tax_pillars', type: 'association', label: '資本流動約束企業稅率上限', lag: '中長期制度演化', desc: '高流動性跨國企業與高淨值人才促使開放經濟體壓低名義企業稅率，轉而依靠不動產稅、本地消費稅或個人薪資稅填補財政。', reverse: '全球最低企業稅 (Pillar Two, 15%) 實施後，單純靠極低稅率搶跨國總部的空間收窄，轉向比拼基建與科研生態。', limit: '大型內需經濟體（如美國、歐盟）對企業稅的議價能力高於小型城市樞紐。' },
+      { id: 'tr6', from: 'tax_pillars', to: 'tax_competition', type: 'hypothesis', label: '高稅楔推高人才外流誘因', lag: '中長期（5–15 年）', desc: '假設：若高稅負（所得稅＋社保稅楔）持續上升而公共服務效能（如基建、治安、醫療輪候）未見相應改善，高技術專才與企業遷往低稅樞紐的誘因會顯著上升。', reverse: '若高稅收能穩定換取頂級免費教育、育兒與安全感（如北歐／德國部分城市），多數中產仍願意留居納稅。', limit: '屬財政政治學假設，人口遷移同時受語言、家庭與簽證壁壘影響。' }
     ]
   }
 ];
@@ -8566,6 +8768,56 @@ function renderProfileView() {
                         ${renderClaimBadge('supported_mechanism')}
                       </div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(mt.brainDrainTension)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D04' || activeModMeta.id === 'D06') && TAX_MIX_DATA[ec.id] ? (() => {
+              const tx = TAX_MIX_DATA[ec.id];
+              const taxLatest = tx.tax_revenue_gdp_pct[2024] ?? tx.tax_revenue_gdp_pct[2023];
+              const indLatest = tx.indirect_tax_share_pct[2024] ?? tx.indirect_tax_share_pct[2023];
+              const p = tx.pillars;
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">稅制結構與再分配效率（示範結構比例 · illustrative）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">稅收佔 GDP ${taxLatest !== null ? taxLatest.toFixed(1) + '%' : 'null'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">間接消費稅佔總稅收 ${indLatest !== null ? indLatest.toFixed(1) + '%' : 'null'}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'tax_revenue_gdp_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較稅收佔比 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'tax_redistribution' })" class="text-[var(--link)] hover:underline cursor-pointer">看稅制因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="w-full h-5 rounded-md overflow-hidden flex border border-[var(--border)]" role="img" aria-label="直接稅 ${p.direct}%、間接消費稅 ${p.indirect}%、社保供款 ${p.social}%、非稅收入 ${p.nontax}%">
+                      <div style="width:${p.direct}%; background:var(--chart-1);" title="直接所得／利得／財產稅 ${p.direct}%"></div>
+                      <div style="width:${p.indirect}%; background:var(--chart-3);" title="消費間接稅 ${p.indirect}%"></div>
+                      <div style="width:${p.social}%; background:var(--chart-2);" title="強制社保供款 ${p.social}%"></div>
+                      <div style="width:${p.nontax}%; background:var(--chart-5);" title="非稅資源／賣地／投資收益 ${p.nontax}%"></div>
+                    </div>
+                    <div class="flex flex-wrap gap-4 text-xs text-[var(--muted-foreground)] tabular-nums">
+                      <span><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1" style="background:var(--chart-1)"></span>直接所得／財產稅 ${p.direct}%</span>
+                      <span><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1" style="background:var(--chart-3)"></span>消費間接稅 ${p.indirect}%</span>
+                      <span><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1" style="background:var(--chart-2)"></span>強制社保供款 ${p.social}%</span>
+                      <span><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1" style="background:var(--chart-5)"></span>非稅資源／賣地 ${p.nontax}%</span>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">稅收支柱與周期敏感度</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(tx.pillarNote)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">現金 vs 實物再分配實效</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(tx.redistributionMech)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">稅基狹窄與數碼徵管挑戰</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(tx.complianceNote)}</p>
                     </div>
                   </div>
                 </div>
