@@ -933,6 +933,36 @@ const INDICATORS = {
     definition: '平均每個居民一生中預期需要帶著慢性病、行動不便、認知障礙或精神困擾度過的年數。',
     canExplain: '直接量度長照病床、家庭無酬照顧與晚年醫療財政的真實負荷（如先進長壽經濟體普遍達 9.5–11.8 年）。',
     cannotExplain: '差值較小可能源於「預防醫學極成功」，亦可能源於「過早死亡」（如南非差值約 8.5 年乃因總壽命僅 65 歲）。'
+  },
+  basic_research_share_pct: {
+    id: 'basic_research_share_pct',
+    name: '基礎研究佔全國 R&D 經費比重（%，示範口徑）',
+    shortName: '基礎研究佔 R&D',
+    unit: '%',
+    priceBasis: 'UNESCO UIS / OECD Frascati 基礎研究（純科學探索與未預設商業應用）佔總研發支出 GERD 百分比',
+    frequency: '年度／雙年度基準（部分經濟體間斷）',
+    seriesCode: 'OECD_GERD_BASIC_PCT',
+    sourceId: 'S23',
+    allowNegative: false,
+    decimals: 1,
+    definition: '全社會研發總開支中，用於探索自然科學、數學與基礎原理（不直接以特定商業產品為目標）的經費佔比。',
+    canExplain: '區分「原創科學策源地」（如歐盟／德國／新加坡／美國約 17–23%）與「偏重應用開發與工程落地」（如中國從 6.0% 追趕至 6.9%）。',
+    cannotExplain: '部分經濟體（如印度、印尼或非調查年份的巴西／墨西哥／沙地）未按 Frascati 手冊逐年拆細基礎 vs 應用研發，依規保留 null 並標註缺值原因。'
+  },
+  ip_net_receipts_gdp_pct: {
+    id: 'ip_net_receipts_gdp_pct',
+    name: '知識產權使用費淨收支佔 GDP 比重（%，示範口徑）',
+    shortName: 'IP 淨收支／GDP',
+    unit: '%',
+    priceBasis: 'World Bank / IMF 國際收支「知識產權使用費收入減支出」淨額佔名義 GDP 百分比',
+    frequency: '年度',
+    seriesCode: 'WB_BM_GSR_ROYL_NET_GDP',
+    sourceId: 'S23',
+    allowNegative: true,
+    decimals: 2,
+    definition: '跨國專利、晶片架構、軟件授權、商標與版權的淨跨境收費；正值代表技術與品牌淨輸出收租國，負值代表技術淨授權進口國。',
+    canExplain: '揭示全球價值鏈頂端的無形資產收租權（如美國、日本、德國、新加坡為正值 vs 中國、印度、印尼、巴西為負值）。',
+    cannotExplain: '部分歐盟成員國（如愛爾蘭／荷蘭）及新加坡受跨國企業「知識產權稅務駐留 (Patent Box)」影響，會拉高區域或城市樞紐的賬面 IP 淨收支。'
   }
 };
 
@@ -5199,6 +5229,150 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+const SCIENCE_CAPITAL_DATA = {
+  HKG: {
+    basic_research_share_pct: { 2019: 19.5, 2020: 19.8, 2021: 20.1, 2022: 20.4, 2023: 20.6, 2024: 20.8 },
+    basicMissing: null,
+    ip_net_receipts_gdp_pct: { 2019: -0.22, 2020: -0.24, 2021: -0.21, 2022: -0.20, 2023: -0.19, 2024: -0.18 },
+    ipMissing: null,
+    capitalBadge: '高教基礎論文極強 · 產學轉化與專利盒',
+    basicScienceBase: '擁有五所全球百強研究型大學，大學研究支出佔全港 R&D 比重極高（約兩成屬基礎科學），在生物醫藥、AI 視覺與納米材料論文引用率名列前茅。',
+    patientCapitalBridge: '缺乏國防工業與本地大型製造基地，過往私人創投偏愛地產金融；近年透過港投公司 (HKIC) 與「產學研 1+ 計劃」補上中試與長期耐性資本。',
+    translationAndLeakage: '典型「論文強、本土量產弱」——初創常在過了種子輪後北上大灣區（深圳／東莞）或轉赴美歐落地生產及上市，香港正推「專利盒」稅務優惠留住 IP 註冊。'
+  },
+  SGP: {
+    basic_research_share_pct: { 2019: 21.5, 2020: 21.8, 2021: 22.0, 2022: 22.3, 2023: 22.5, 2024: 22.8 },
+    basicMissing: null,
+    ip_net_receipts_gdp_pct: { 2019: 0.25, 2020: 0.30, 2021: 0.34, 2022: 0.38, 2023: 0.42, 2024: 0.45 },
+    ipMissing: null,
+    capitalBadge: 'A*STAR ＋ RIE2025 · 淡馬錫耐心資本樞紐',
+    basicScienceBase: '透過五年期「研究、創新與企業計劃 (RIE2025)」穩定撥款 250 億新元，由 A*STAR 研究院統籌半導體、量子計算與合成生物學基礎研究。',
+    patientCapitalBridge: '淡馬錫 (Temasek) 與新加坡國立研究基金會 (NRF) 扮演關鍵「耐心資本」角色，既投早期深科技，亦承接跨國藥企與晶圓廠在星設廠的長期基建配對。',
+    translationAndLeakage: 'IP 淨收支轉正並持續擴大（佔 GDP +0.45%），反映跨國企業把亞太專利中心設於新加坡，同時嚴格知識產權法制亦吸引區域生物醫藥研發總部駐留。'
+  },
+  JPN: {
+    basic_research_share_pct: { 2019: 12.6, 2020: 12.8, 2021: 12.5, 2022: 12.4, 2023: 12.3, 2024: 12.2 },
+    basicMissing: null,
+    ip_net_receipts_gdp_pct: { 2019: 0.45, 2020: 0.42, 2021: 0.48, 2022: 0.56, 2023: 0.62, 2024: 0.65 },
+    ipMissing: null,
+    capitalBadge: '材料／精密設備專利順差 · 大學經費緊縮隱憂',
+    basicScienceBase: '曾誕生大批諾貝爾科學獎得主，但近二十年國立大學營運費交付金削減令青年學者「任期制短期合約」增加，基礎研究佔比滑落至約 12%（低於美歐）。',
+    patientCapitalBridge: '研發極度集中於大企業內部中央研究所（豐田、索尼、信越化學）而非獨立創投，近年政府以「10 兆日圓大學基金」與 Rapidus 半導體補貼重建國家耐心資本。',
+    translationAndLeakage: '憑半導體光阻劑、精密軸承與工業機器人核心材料，日本 IP 淨收支高達 GDP +0.65%（全球前列），但在軟件平台與生成式 AI 商業化明顯落後。'
+  },
+  USA: {
+    basic_research_share_pct: { 2019: 16.8, 2020: 16.4, 2021: 16.0, 2022: 16.2, 2023: 16.5, 2024: 16.7 },
+    basicMissing: null,
+    ip_net_receipts_gdp_pct: { 2019: 0.36, 2020: 0.35, 2021: 0.34, 2022: 0.33, 2023: 0.32, 2024: 0.33 },
+    ipMissing: null,
+    capitalBadge: 'DARPA 國防採購 ＋ 矽谷 VC · 全球專利收租核心',
+    basicScienceBase: '聯邦政府透過 NIH（生醫）與 NSF（數理）資助全美大學前沿探索，奠定互聯網、mRNA 疫苗與 Transformer 架構等「0 到 1」技術底座。',
+    patientCapitalBridge: '「國防／太空採購 (DARPA / NASA) ＋ 矽谷高風險創投 (VC)」構成全球最強雙引擎：政府在技術極不確定時買單，私營資本在驗證後迅速接棒倍增。',
+    translationAndLeakage: '美國在晶片設計 (EDA)、雲端作業系統與創新藥的全球授權費長期淨流入；不過部分跨國科技巨頭將歐洲與亞太 IP 註冊於愛爾蘭等低稅區，令統計賬面低估實際控制權。'
+  },
+  CHN: {
+    basic_research_share_pct: { 2019: 6.0, 2020: 6.0, 2021: 6.5, 2022: 6.6, 2023: 6.8, 2024: 6.9 },
+    basicMissing: null,
+    ip_net_receipts_gdp_pct: { 2019: -0.19, 2020: -0.20, 2021: -0.20, 2022: -0.18, 2023: -0.17, 2024: -0.16 },
+    ipMissing: null,
+    capitalBadge: '舉國「新型體制」攻關 · 政府引導基金重塑中',
+    basicScienceBase: '研發總額龐大但 93% 集中於試驗開發與工程落地，基礎研究僅約 6.9%；面對關鍵設備與先進製程外部封鎖，近年正強制提高中央財政對基礎科學的撥款。',
+    patientCapitalBridge: '透過國家大基金（半導體）、地方國資「政府引導基金」及政策性銀行提供超大規模耐心資本，成功推動電動車、電池與太陽能實現「1→100」全球規模領先。',
+    translationAndLeakage: 'IP 淨收支仍為負值（須向美歐日韓支付大量晶片與工業軟件授權費），但 5G／新能源專利輸出正逐年收窄逆差；地方引導基金亦面臨「過度同質化重複投資」考驗。'
+  },
+  DEU: {
+    basic_research_share_pct: { 2019: 18.2, 2020: 18.4, 2021: 18.5, 2022: 18.3, 2023: 18.4, 2024: 18.5 },
+    basicMissing: null,
+    ip_net_receipts_gdp_pct: { 2019: 0.44, 2020: 0.45, 2021: 0.52, 2022: 0.50, 2023: 0.46, 2024: 0.45 },
+    ipMissing: null,
+    capitalBadge: '馬克斯普朗克＋弗勞恩霍夫雙軌 · 深科技 VC 偏弱',
+    basicScienceBase: '擁有全球典範的雙軌科研架構：馬克斯普朗克學會 (MPG) 主攻純基礎科學，弗勞恩霍夫協會 (Fraunhofer) 專責把大學理論轉化為製造業原型。',
+    patientCapitalBridge: '工業「隱形冠軍 (Mittelstand)」與西門子／博世長期自資研發，但私人風險投資 (VC) 市場規模遠遜美國，令軟體與 AI 獨角獸常被迫赴美融資。',
+    translationAndLeakage: '機械、化工與醫藥專利維持穩健淨順差（佔 GDP +0.45%），但 2024 年後面對電動車與數位化轉型，德國正反思如何加快科研成果商業化速度。'
+  },
+  IND: {
+    basic_research_share_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    basicMissing: '印度科技部 (DST) 未按 OECD Frascati 標準每年公開拆分全國基礎研究佔 GERD 百分比，故保留 null。',
+    ip_net_receipts_gdp_pct: { 2019: -0.25, 2020: -0.26, 2021: -0.26, 2022: -0.28, 2023: -0.29, 2024: -0.28 },
+    ipMissing: null,
+    capitalBadge: '低成本太空 (ISRO) · 跨國研發外包中心 vs 低本土專利',
+    basicScienceBase: '全社會 R&D 佔 GDP 僅約 0.65%（遠低於中美德），且近六成來自中央政府與國防太空部門 (ISRO / DRDO)，私營製造業研發投入偏低。',
+    patientCapitalBridge: '班加羅爾與海得拉巴吸引逾千家跨國企業設立「全球能力中心 (GCC)」，為外資研發關鍵晶片與軟件，但本土風險資本主要流向消費電商而非高風險基礎硬科技。',
+    translationAndLeakage: '受跨國研發中心註冊歸屬影響，印度在國際收支上仍屬知識產權淨進口國（-0.28% GDP）；近年新設「國家研究基金會 (ANRF)」試圖撬動民企配對科研資本。'
+  },
+  BRA: {
+    basic_research_share_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    basicMissing: '巴西科技部 (MCTI) 公開統計主要按公共／企業支出來源劃分，未逐年發布符合 Frascati 口徑的基礎研究佔比，故保留 null。',
+    ip_net_receipts_gdp_pct: { 2019: -0.26, 2020: -0.31, 2021: -0.30, 2022: -0.29, 2023: -0.27, 2024: -0.26 },
+    ipMissing: null,
+    capitalBadge: 'Embrapa 農科＋深海油氣 · 高息擠壓私人創投',
+    basicScienceBase: '公立大學（如聖保羅大學 USP）與巴西農業研究公司 (Embrapa) 支撐熱帶農業、生質燃料與深海採油等極具特色的應用基礎科學。',
+    patientCapitalBridge: '受長期超過 10–12% 的高基準利率影響，私人創投極難承擔十年回收期的硬科技投資，深科技融資高度依賴巴西國家開發銀行 (BNDES) 與 FINEP 低息信貸。',
+    translationAndLeakage: '除支線航空 (Embraer) 與農業育種外，製造業與資訊科技高度依賴外資專利授權，導致 IP 淨收支長期處於約 -0.26% GDP 逆差。'
+  },
+  EUU: {
+    basic_research_share_pct: { 2019: 21.8, 2020: 22.0, 2021: 22.1, 2022: 22.0, 2023: 22.2, 2024: 22.4 },
+    basicMissing: null,
+    ip_net_receipts_gdp_pct: { 2019: 0.14, 2020: 0.12, 2021: 0.16, 2022: 0.18, 2023: 0.19, 2024: 0.20 },
+    ipMissing: null,
+    capitalBadge: 'Horizon Europe ＋ CERN · 「歐洲創新悖論」',
+    basicScienceBase: '歐盟透過「地平線歐洲 (Horizon Europe)」與歐洲研究理事會 (ERC) 維持逾 22% 基礎研究佔比，在粒子物理、量子理論與氣候科學論文產出全球領先。',
+    patientCapitalBridge: '面對「歐洲創新悖論」（基礎研究世界頂級、卻難孕育萬億美元級科技巨頭），歐盟成立歐洲創新理事會 (EIC) 並推動「資本市場聯盟」打通 27 國碎片化創投池。',
+    translationAndLeakage: '歐盟整體為 IP 淨順差區（荷蘭 ASML、德國工業、北歐通訊與藥企），但不少歐洲優秀 AI 與生科初創在 B/C 輪後仍選擇赴美國納斯達克融資或被收購。'
+  },
+  IDN: {
+    basic_research_share_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    basicMissing: '印尼國家研究與創新署 (BRIN) 整合各部門預算後未發布連續 Frascati 基礎研究佔比年度序列，故保留 null。',
+    ip_net_receipts_gdp_pct: { 2019: -0.15, 2020: -0.14, 2021: -0.14, 2022: -0.15, 2023: -0.16, 2024: -0.15 },
+    ipMissing: null,
+    capitalBadge: '資源下游加工導向 · R&D 佔 GDP 不足 0.3%',
+    basicScienceBase: '研發投入佔 GDP 僅約 0.25–0.3%（主要依賴國家研究與創新署 BRIN 及公立大學），基礎科學論文與核心專利儲備極為薄弱。',
+    patientCapitalBridge: '為突破「無技術卻有礦產」限制，雅加達選擇以原礦出口禁令倒逼中韓電池巨頭在當地建廠，以市場與資源換取外資技術與工程培訓。',
+    translationAndLeakage: '消費互聯網（如 GoTo）曾吸引大量東南亞創投，但深科技與電池正極材料核心專利仍掌握於外資合作方手中，IP 淨收支維持負值。'
+  },
+  MEX: {
+    basic_research_share_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    basicMissing: '墨西哥國家人文科學與技術委員會 (CONAHCYT) 未每年編製基礎研究佔總 GERD 比重，故保留 null。',
+    ip_net_receipts_gdp_pct: { 2019: -0.12, 2020: -0.11, 2021: -0.12, 2022: -0.13, 2023: -0.13, 2024: -0.12 },
+    ipMissing: null,
+    capitalBadge: '北美組裝近岸樞紐 · 本土研發與專利斷層',
+    basicScienceBase: '全社會 R&D 佔 GDP 僅約 0.3% 且近年公共科研經費受財政緊縮影響，大學科研主要集中於國立自治大學 (UNAM) 等少數公立院校。',
+    patientCapitalBridge: '外資在蒙特雷與北部工業走廊投資汽車、醫療器械與航太組裝廠，但幾乎把所有高價值研發設計留在美國密歇根、德州或歐洲總部。',
+    translationAndLeakage: '高度依賴美歐授權圖紙與生產設備，令墨西哥在「全球供應鏈升級」中仍處於低技術授權逆差狀態，面臨從組裝躍升至原創設計的瓶頸。'
+  },
+  SAU: {
+    basic_research_share_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    basicMissing: '沙地研發與創新發展管理局 (RDIA) 正建立統一科技統計口徑，2019–2024 年未有連續 Frascati 基礎研究比例序列，故保留 null。',
+    ip_net_receipts_gdp_pct: { 2019: -0.18, 2020: -0.17, 2021: -0.19, 2022: -0.20, 2023: -0.22, 2024: -0.21 },
+    ipMissing: null,
+    capitalBadge: 'PIF 主權耐心資本 ＋ KAUST · 以銀彈買時間',
+    basicScienceBase: '透過阿卜杜拉國王科技大學 (KAUST) 與沙地阿美 (Aramco) 巨額捐贈基金，以全球頂薪直接從歐美亞挖角頂尖科學家建立海水淡化、AI 與能源實驗室。',
+    patientCapitalBridge: '坐擁近萬億美元級公共投資基金 (PIF)，是當今全球最龐大的主權「耐心資本」之一，直接向電動車、主權 AI 算力與氫能項目注資並要求本地設研發中心。',
+    translationAndLeakage: '短期內仍須向西方與亞洲企業採購大量晶片、軟件與工程專利（IP 淨收支約 -0.21% GDP），長遠成敗取決於能否把外籍教授的論文轉化為本土私營企業生態。'
+  },
+  ZAF: {
+    basic_research_share_pct: { 2019: 24.5, 2020: 24.0, 2021: 23.8, 2022: 23.5, 2023: 23.2, 2024: 23.0 },
+    basicMissing: null,
+    ip_net_receipts_gdp_pct: { 2019: -0.45, 2020: -0.44, 2021: -0.42, 2022: -0.44, 2023: -0.46, 2024: -0.45 },
+    ipMissing: null,
+    capitalBadge: 'SKA 射電天文與醫學強項 · 停電與人才外流',
+    basicScienceBase: '開普敦大學與金山大學擁有非洲頂尖的傳染病學、基因組學與射電天文（平方公里陣列 SKA 宿主）基礎研究實力，基礎研究佔 R&D 比重高達 23%。',
+    patientCapitalBridge: '全社會 R&D 僅佔 GDP 約 0.6%，停電限電與財政緊縮壓縮了工業開發投資，使高校科研較難在本地找到具備承接能力的製造業夥伴。',
+    translationAndLeakage: '知識產權淨逆差高達 GDP -0.45%（13 經濟體最深），反映消費軟件與工業技術高度依賴進口，且優秀工程師與科研博士持續外流至英美澳。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const sc = SCIENCE_CAPITAL_DATA[ec.id];
+  if (!sc) return;
+  ec.observations.basic_research_share_pct = sc.basic_research_share_pct;
+  ec.observations.ip_net_receipts_gdp_pct = sc.ip_net_receipts_gdp_pct;
+  YEARS.forEach(yr => {
+    if (sc.basic_research_share_pct[yr] === null && sc.basicMissing) ec.missingReasons[`basic_research_share_pct:${yr}`] = sc.basicMissing;
+    if (sc.ip_net_receipts_gdp_pct[yr] === null && sc.ipMissing) ec.missingReasons[`ip_net_receipts_gdp_pct:${yr}`] = sc.ipMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -7526,6 +7700,33 @@ const CAUSAL_GRAPHS = [
       { id: 'hs4', from: 'mental_burnout', to: 'fiscal_productivity_drag', type: 'supported_mechanism', label: '精神健康損耗轉化為缺勤與早期退場', lag: '即時至 5 年', desc: '職業倦怠、重度抑鬱與焦慮不僅導致企業「在職缺勤 (Presenteeism)」及長期病假（德國），更令大批勞動者在 50 歲前退出勞動市場。', reverse: '把心理治療納入基層醫保、縮減超長工時與建立數碼心理熱線（印度 Tele-MANAS）有助及早介入。', limit: '在社會病恥感高的地區，精神健康問題常被隱瞞或轉化為軀體疼痛就診，統計上容易被低估。' },
       { id: 'hs5', from: 'unhealthy_gap_care', to: 'fiscal_productivity_drag', type: 'association', label: '長照與洗腎開支擠壓青年與科研預算', lag: '長期財政壓力', desc: '帶病失能期每延長一年，公共醫保、長期照顧基金與子女家庭「為照顧父母而辭職」的雙重機會成本便急劇上升。', reverse: '居家無障礙改造、預防肌少症與社區日間照顧中心可延後長者入住高成本安老院的時間。', limit: '單身獨居長者比例攀升（見圖 15）正逐步削弱「靠子女無酬照顧」的傳統緩衝。' },
       { id: 'hs6', from: 'curative_vs_preventive', to: 'mental_burnout', type: 'hypothesis', label: '延遲退休若缺健康壽命支撐會否反增過勞？', lag: '長期（10–20 年）', desc: '假設：各國為應對養老金赤字紛紛把退休年齡推高至 65–70 歲，但若 HALE 未能同步延長（如僅 60–65 歲），強制高齡在職將使帶病藍領與基層服務人員承受更嚴重的身心耗竭。', reverse: '唯有配合「健康壽命延長＋職場減負荷設計」，延遲退休才能真正轉化為經濟紅利。', limit: '屬人口與衛生經濟學長期假設，取決於未來醫療科技（如減肥與慢病新藥）的普惠價格。' }
+    ]
+  },
+  {
+    id: 'science_patient_capital',
+    shortTitle: '21 · 基礎科研、國防外溢與主權耐心資本',
+    angleBadge: 'I33 / G25 / J38 / X48',
+    title: '跨面向關聯分析 21：為何基礎論文強未必等於深科技商業霸權？誰在為「0→1→100」提供耐心資本？',
+    subtitle: '串連大學與基礎科學撥款（D09）、國防太空採購外溢（D11）、主權基金與政府引導基金（D06）、產學轉化「死亡之谷」（D09/D06）、全球專利收租權（D06/D11）及高端人才磁吸（D07/D12）。',
+    relatedM09Topic: 'education',
+    relatedM09Label: '對照 M09 高教與研發制度',
+    relatedScenarioId: 'ai_shock',
+    relatedScenarioLabel: '前往 M05 AI 轉型實驗室',
+    nodes: [
+      { id: 'basic_science_pool', label: '大學與國家實驗室基礎科學（0→1）', module: 'D09 教育與科技', targetModule: 'D09', angle: 'I33 / X35', x: 130, y: 120, color: '--chart-1', desc: '美國 NIH/NSF、歐盟 ERC、德國馬克斯普朗克與香港高教研究佔比高 vs 中國正從 ~6.9% 追趕及印墨低 R&D。', economies: ['USA', 'EUU', 'HKG', 'ZAF'] },
+      { id: 'defense_procurement', label: '國防／太空採購與長期技術訂單', module: 'D11 國際關係與安全', targetModule: 'D11', angle: 'J38 / X52', x: 350, y: 75, color: '--chart-2', desc: 'DARPA／NASA（美國）、ISRO（印度）與軍民融合訂單替未成熟硬科技提供首個穩定買家。', economies: ['USA', 'CHN', 'IND', 'EUU'] },
+      { id: 'patient_capital', label: '主權基金、大基金與高風險創投（1→100）', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'E18 / G27', x: 580, y: 120, color: '--chart-3', desc: '矽谷 VC＋納斯達克、新加坡淡馬錫、沙地 PIF 及中國政府引導基金承受十年不盈利周期。', economies: ['USA', 'SGP', 'SAU', 'CHN'] },
+      { id: 'valley_of_death', label: '產學中試與商業化「死亡之谷」', module: 'D09 教育與科技', targetModule: 'D09', angle: 'I33 / E19', x: 580, y: 275, color: '--chart-4', desc: '「歐洲創新悖論」與香港困境：論文極強卻缺本地製造中試與後期 VC，初創常赴美或北上大灣區量產。', economies: ['EUU', 'HKG', 'DEU', 'ZAF'] },
+      { id: 'ip_monopoly_rent', label: '全球知識產權收租與標準霸權', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'G25 / G26', x: 130, y: 275, color: '--chart-5', desc: '美國晶片／AI、日本精密材料與德國工業設備長期錄得 IP 淨順差，新興市場則付高額授權費。', economies: ['JPN', 'DEU', 'USA', 'SGP'] },
+      { id: 'talent_flywheel', label: '頂尖科學家磁吸與財政回饋飛輪', module: 'D12 未來發展', targetModule: 'D12', angle: 'X23 / X57', x: 350, y: 235, color: '--chart-6', desc: '專利稅收與高薪職位反哺大學實驗室並吸引全球博士留任，反之則發生如南非／歐洲後期人才外流。', economies: ['USA', 'SGP', 'SAU', 'ZAF'] }
+    ],
+    edges: [
+      { id: 'sp1', from: 'basic_science_pool', to: 'valley_of_death', type: 'supported_mechanism', label: '基礎論文不等於自動商業產品', lag: '中期（3–10 年）', desc: '大學教授以論文引用與終身教職為考核，與市場量產良率之間存在巨大鴻溝；缺乏弗勞恩霍夫式中試機構便會卡在實驗室。', reverse: '新加坡 A*STAR 與德國 Fraunhofer 專責把大學原型打磨至工廠可接手的工業級標準。', limit: '過度要求大學教授短線創收亦可能削弱無人區純基礎科學探索。' },
+      { id: 'sp2', from: 'defense_procurement', to: 'patient_capital', type: 'supported_mechanism', label: '國家戰略採購替私營資本分攤首輪風險', lag: '長周期（5–15 年）', desc: '早期積體電路、GPS 與商用火箭均靠國防部或太空署天價首單養活初創，待成本降至民用門檻後再由矽谷 VC 接棒規模化。', reverse: '缺乏大型國防與製造生態的小型城市（香港、新加坡）須改以主權基金直投及跨境中試園區替代。', limit: '高度依賴行政補貼與採購若缺乏淘汰機制，易產生尋租與產能過剩。' },
+      { id: 'sp3', from: 'patient_capital', to: 'ip_monopoly_rent', type: 'supported_mechanism', label: '耐心資本把原型推向全球標準壟斷', lag: '長期（8–20 年）', desc: '半導體光刻機、作業系統與創新藥往往須連續燒錢十年以上才能築起專利護城河，一旦成功即在國際收支形成持續 IP 淨流入。', reverse: '高利率環境（如巴西 12%）或碎片化資本市場（歐盟 27 國）會令私人創投過早撤退。', limit: '部分跨國巨頭透過愛爾蘭／新加坡「專利盒」進行稅務籌劃，會令統計上的 IP 淨收支偏離實際研發地。' },
+      { id: 'sp4', from: 'valley_of_death', to: 'talent_flywheel', type: 'association', label: '轉化斷層觸發初創與博士後期外流', lag: '中期（2–8 年）', desc: '當歐盟、香港或南非初創在 B/C 輪找不到足夠深科技資本與本地產業鏈時，創辦人往往把總部與核心專利遷往美國納斯達克或深圳／新加坡。', reverse: '設立香港 HKIC、歐洲 EIC 與中國科創板等專項上市／投資通道正試圖把後期估值留在本地。', limit: '資本流動同時受地緣政治審查與雙邊投資限制影響。' },
+      { id: 'sp5', from: 'ip_monopoly_rent', to: 'basic_science_pool', type: 'supported_mechanism', label: '科技巨頭捐贈與稅基反哺下一代科學', lag: '世代循環', desc: '掌握全球專利與平台利潤的經濟體擁有充沛稅收與校友捐贈基金（如史丹福／MIT），持續資助下一輪基礎科學突破。', reverse: '若科技巨頭過度壟斷並以高薪吸乾大學 AI 教授（如部分矽谷現象），反而可能短期掏空高校公共研究梯隊。', limit: '在資源型經濟體（如沙地 PIF），資金來源是石油盈餘而非既有專利收租，屬「以資源換未來科技」。' },
+      { id: 'sp6', from: 'defense_procurement', to: 'ip_monopoly_rent', type: 'hypothesis', label: '地緣科技脫鈎會否割裂全球專利池？', lag: '長期（10–25 年）', desc: '假設：當出口管制與軍民兩用審查收緊，中美歐各自的晶片架構、AI 基礎模型與工業標準可能走向「平行專利生態」，令原本單一全球市場的研發攤薄效應減半，推高全人類創新成本。', reverse: '開源架構（如 RISC-V 與開源權重模型）正成為繞過單一專利封鎖與降低重複研發的新力量。', limit: '屬地緣科技經濟學長期假設，取決於大國管制邊界與開源社群韌性。' }
     ]
   }
 ];
@@ -10966,6 +11167,44 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">職場過勞與心理健康隱性成本</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(hs.mentalAndWork)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D09' || activeModMeta.id === 'D11') && SCIENCE_CAPITAL_DATA[ec.id] ? (() => {
+              const sc = SCIENCE_CAPITAL_DATA[ec.id];
+              const basic24 = sc.basic_research_share_pct[2024];
+              const ip24 = sc.ip_net_receipts_gdp_pct[2024];
+              const ipLabel = ip24 === null || ip24 === undefined ? '缺值' : (ip24 >= 0 ? '+' : '') + ip24.toFixed(2) + '% GDP';
+              const ipColor = ip24 !== null && ip24 >= 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]';
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">基礎科研、國防外溢與主權「耐心資本」（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">基礎研究佔 R&D ${basic24 !== null && basic24 !== undefined ? basic24.toFixed(1) + '%' : '未按 Frascati 拆細（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${ipColor}">IP 淨收支 ${ipLabel}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(sc.capitalBadge)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'ip_net_receipts_gdp_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較知識產權淨收支 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'science_patient_capital' })" class="text-[var(--link)] hover:underline cursor-pointer">看基礎科研與耐心資本因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">大學與國家實驗室基礎科研（0→1）</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.basicScienceBase)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">國防／太空／主權基金耐心資本（1→100）</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.patientCapitalBridge)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">技術轉化瓶頸、專利盒與人才外流</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.translationAndLeakage)}</p>
                     </div>
                   </div>
                 </div>
