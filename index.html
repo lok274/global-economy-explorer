@@ -873,6 +873,36 @@ const INDICATORS = {
     definition: '貨幣當局持有的外幣資產、黃金儲備及 IMF 頭寸總和佔當年名義 GDP 的百分比，反映捍衛匯率與應對資本外流的緩衝厚度。',
     canExplain: '揭示聯繫匯率／小國金融中心（香港約 105%、新加坡約 70%）為何必須儲備極厚彈藥，以及儲備貨幣發行國（美國僅約 0.8–3%）為何幾乎無需囤積他國貨幣。',
     cannotExplain: '德國作為歐元區成員國其外匯儲備主要由歐洲央行體系協調（德國自身儲備多為歷史黃金），歐元區整體以 EUU 口徑或 ECB 資產負債表觀察更為準確。'
+  },
+  nonlife_insurance_gdp_pct: {
+    id: 'nonlife_insurance_gdp_pct',
+    name: '非壽險（產險）保費佔 GDP 比重（%，示範口徑）',
+    shortName: '非壽險保費／GDP',
+    unit: '%',
+    priceBasis: 'Swiss Re Sigma 財產、意外、商業及農業非壽險直接保費總額佔名義 GDP 百分比',
+    frequency: '年度',
+    seriesCode: 'SWISSRE_NONLIFE_PEN',
+    sourceId: 'S25',
+    allowNegative: false,
+    decimals: 2,
+    definition: '衡量一個經濟體透過商業與合作社產險市場分散財產、汽車、健康（部分地區）與自然災害風險的深度。',
+    canExplain: '反映風險金融化與防災緩衝成熟度（如美國逾 5%、德國／歐盟約 3–3.5% vs 印度／印尼／墨西哥約 0.6–1.4%）。',
+    cannotExplain: '美國非壽險滲透率偏高部分源於私營醫療險及高昂訴訟責任險；低滲透率地區亦可能透過政府直接救災財政撥款承擔損失。'
+  },
+  natcat_protection_gap_pct: {
+    id: 'natcat_protection_gap_pct',
+    name: '天災經濟損失未投保「保護缺口」（%，示範口徑）',
+    shortName: '天災未投保缺口',
+    unit: '%',
+    priceBasis: 'Swiss Re / UNDRR 重大自然災害直接經濟損失中未獲商業或公共保險賠付的比例',
+    frequency: '年度（無巨災／欠樣本年份保留 null）',
+    seriesCode: 'SWISSRE_NATCAT_GAP',
+    sourceId: 'S25',
+    allowNegative: false,
+    decimals: 1,
+    definition: '當年自然災害（颱風、洪水、地震、山火、乾旱）直接經濟損失總額中，由政府財政、家庭或企業自行承擔而未獲保險理賠的百分比。',
+    canExplain: '直觀呈現「誰為極端天氣埋單」（美國約 35–42% 未保 vs 中國約 85–90%／印度印尼逾 90% 由政府與家庭硬扛）。',
+    cannotExplain: '部分極小城市經濟體（如新加坡）或少重大單年氣象巨災統計年份（如沙地阿拉伯）缺乏統計上穩定的年度天災損失比率，依規保留 null 並標註缺值原因。'
   }
 };
 
@@ -4851,6 +4881,150 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+const CLIMATE_RESILIENCE_DATA = {
+  HKG: {
+    nonlife_insurance_gdp_pct: { 2019: 1.95, 2020: 2.08, 2021: 2.05, 2022: 2.12, 2023: 2.18, 2024: 2.24 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 52.0, 2020: 50.0, 2021: 49.0, 2022: 48.0, 2023: 54.0, 2024: 51.0 },
+    gapMissing: null,
+    hazardBadge: '超強颱風＋百年暴雨 · 斜坡／地下蓄洪基建',
+    physicalInfra: '山多平地少且面臨超強颱風與極端暴雨（如 2023 年世紀黑雨）；政府數十年投入斜坡加固、跑馬地地下蓄洪池與海堤標準提升，大幅壓低人命傷亡。',
+    insurancePool: '商業商廈與按揭住宅普遍投保火險及第三者責任，但舊樓水浸地下停車場、村屋及中小企停業損失往往未投保，「保護缺口」約一半仍靠業主與政府緊急基金承擔。',
+    distributionalImpact: '酷熱天氣警告日數破紀錄下，戶外地盤、清潔與外賣騎手承擔中暑與停工無薪風險，而高地勢豪宅與低窪舊區／海旁物業的維修及保險費率正逐步分化。'
+  },
+  SGP: {
+    nonlife_insurance_gdp_pct: { 2019: 1.75, 2020: 1.88, 2021: 1.85, 2022: 1.92, 2023: 1.98, 2024: 2.04 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    gapMissing: '新加坡無地震與颱風直接登陸且面積極小，單年缺乏穩定公開的「重大天災未投保損失比例」統計序列，故保留 null。',
+    hazardBadge: '海平面上升＋濕球高溫 · 海岸保護基金',
+    physicalInfra: '面對低窪島國海平面上升威脅，已設立千億新元級「海岸與洪水防護基金」，推進填海高程標準提升、濱海堤壩與「海綿城市」水道降溫工程。',
+    insurancePool: '商業產險與區域再保中心（新加坡為亞太巨災債券／再保樞紐）運作極成熟；國內公共基礎設施損失主要透過國家財政與長遠基建基金預先撥備。',
+    distributionalImpact: '赤道常年高濕熱加上城市熱島效應令製冷用電剛性攀升，政府透過「清涼新加坡」立體綠化與強制戶外工作降溫指引保護建築及外勞群體。'
+  },
+  JPN: {
+    nonlife_insurance_gdp_pct: { 2019: 2.25, 2020: 2.32, 2021: 2.30, 2022: 2.34, 2023: 2.38, 2024: 2.42 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 42.0, 2020: 44.0, 2021: 43.0, 2022: 41.0, 2023: 43.0, 2024: 45.0 },
+    gapMissing: null,
+    hazardBadge: '地震海嘯＋線狀降水帶 · 官民共保地震險',
+    physicalInfra: '全球最嚴格建築抗震法規與「首都圈外郭放水路（地下神殿）」展現頂尖硬體防災；但近年「線狀降水帶」豪雨與 2024 能登半島地震顯示偏鄉老舊木屋與道路仍脆弱。',
+    insurancePool: '設有「日本地震再保險」官民共保體系（政府承擔特大巨災尾端賠付），把地震＋颱風水災保險覆蓋率拉至約 55–59%，惟人口減少區老屋退保率上升。',
+    distributionalImpact: '極端高溫中暑急救人數與夏季電費雙雙上升，偏鄉獨居長者因節省冷氣費或老屋無抗震加固而成為氣候災害中最脆弱群體。'
+  },
+  USA: {
+    nonlife_insurance_gdp_pct: { 2019: 4.55, 2020: 4.78, 2021: 4.82, 2022: 5.02, 2023: 5.20, 2024: 5.35 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 38.0, 2020: 36.0, 2021: 39.0, 2022: 37.0, 2023: 40.0, 2024: 38.0 },
+    gapMissing: null,
+    hazardBadge: '颶風＋山火＋龍捲風 · 商業保險退保潮',
+    physicalInfra: '物理疆域遼闊但老舊電網（德州寒潮、加州山火輸電線）與沿海防洪基建長年欠賬，僅靠聯邦《基建法》逐步補課。',
+    insurancePool: '全球最大產險市場，保護缺口約 36–40% 為主要大國最低；然而佛州颶風與加州山火令 State Farm 等商業巨頭大幅加價甚至停售新保單，逼使州政府「最後承保人 (FAIR Plan / Citizens)」負債膨脹。',
+    distributionalImpact: '沿海與山火區房屋保費暴漲甚至超越月供，正壓低當地物業估值並引發「無保險屋主 (Going Bare)」現象，而聯邦洪災保險 (NFIP) 亦背負數百億美元累積赤字。'
+  },
+  CHN: {
+    nonlife_insurance_gdp_pct: { 2019: 1.32, 2020: 1.34, 2021: 1.20, 2022: 1.24, 2023: 1.26, 2024: 1.30 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 91.0, 2020: 90.0, 2021: 88.0, 2022: 89.0, 2023: 87.0, 2024: 86.0 },
+    gapMissing: null,
+    hazardBadge: '極端暴雨洪水＋熱浪乾旱 · 財政救災兜底',
+    physicalInfra: '南水北調、長江三峽調蓄與「海綿城市」試點具備龐大工程動員力，但 2021 鄭州與 2023 京津冀特大暴雨暴露都市地下管網與蓄滯洪區補償衝突。',
+    insurancePool: '雖大力推廣財政補貼農業保險與省級巨災險試點（河北、四川等），整體天災保險保護缺口仍高達約 86–90%，絕大多數住宅與基建損失由中央／地方政府特別國債救災承擔。',
+    distributionalImpact: '長江流域夏季高溫乾旱曾引發水電銳減與限電（如四川），同時高溫津貼在平台外賣騎手與建築臨時工之間落實度參差。'
+  },
+  DEU: {
+    nonlife_insurance_gdp_pct: { 2019: 3.35, 2020: 3.45, 2021: 3.42, 2022: 3.38, 2023: 3.44, 2024: 3.48 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 48.0, 2020: 47.0, 2021: 71.0, 2022: 52.0, 2023: 50.0, 2024: 49.0 },
+    gapMissing: null,
+    hazardBadge: '內陸河谷暴洪＋萊茵河低水位 · 強制洪災險爭議',
+    physicalInfra: '2021 年阿爾河谷 (Ahrtal) 洪災造成逾 300 億歐元損失，敲響內陸山區預警與老舊排水基建警鐘；夏季乾旱亦多次令萊茵河水位過低阻礙工業駁船運輸。',
+    insurancePool: '一般火險覆蓋率極高，但「自然災害附加險 (Elementarschadenversicherung)」僅覆蓋約半數住宅（2021 年大水後缺口高達 71% 須由聯邦 300 億歐元重建基金兜底），現正辯論應否立法強制投保。',
+    distributionalImpact: '傳統北歐式無冷氣住宅與安老院面對夏季 38°C+ 熱浪衝擊時缺乏主動降溫設備，加劇高齡長者熱浪超額死亡風險。'
+  },
+  IND: {
+    nonlife_insurance_gdp_pct: { 2019: 0.94, 2020: 0.97, 2021: 0.95, 2022: 0.99, 2023: 1.00, 2024: 1.02 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 94.0, 2020: 93.0, 2021: 93.0, 2022: 92.0, 2023: 92.0, 2024: 91.0 },
+    gapMissing: null,
+    hazardBadge: '致命熱浪＋季風洪水 · 逾九成損失無保險',
+    physicalInfra: '沿海氣旋預警撤離系統大幅減少死亡率，但德里、孟買與班加羅爾等特大城市同時面臨夏季嚴重缺水與季風期排水癱瘓。',
+    insurancePool: '非壽險保費僅佔 GDP 約 1%，天災保護缺口逾九成；雖設有全國農作物保險計劃 (PMFBY) 與試驗性「極端高溫參數型微保險」，城市貧民窟與小商戶幾乎毫無保險保障。',
+    distributionalImpact: '印度逾八成勞動力在戶外或無冷氣環境工作，45–50°C 熱浪直接摧毀日薪農民、街頭小販與建築工人的工時及健康，並推高夏季蔬菜糧價。'
+  },
+  BRA: {
+    nonlife_insurance_gdp_pct: { 2019: 1.55, 2020: 1.52, 2021: 1.58, 2022: 1.68, 2023: 1.72, 2024: 1.78 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 86.0, 2020: 85.0, 2021: 86.0, 2022: 85.0, 2023: 84.0, 2024: 83.0 },
+    gapMissing: null,
+    hazardBadge: '南大河州世紀洪災＋亞馬遜乾旱 · 水電風險',
+    physicalInfra: '高度依賴水力發電（佔電力逾六成）令聖保羅與中西部在極端乾旱年份面臨電價暴漲；2024 年南大河州毀滅性洪災亦暴露老舊堤壩與山坡貧民社區選址脆弱。',
+    insurancePool: '農牧業巨頭普遍投保作物保險，但 2024 年南大河州洪災絕大多數民宅與中小企工廠未買水災險，整體保護缺口逾 83%，由聯邦緊急信貸與預算豁免兜底。',
+    distributionalImpact: '山坡貧民窟 (Favelas) 在暴雨山泥傾瀉中首當其衝，而乾旱推高咖啡、糖與大豆產量波動，同時衝擊小農生計與全球糧價。'
+  },
+  EUU: {
+    nonlife_insurance_gdp_pct: { 2019: 2.95, 2020: 3.05, 2021: 3.02, 2022: 3.04, 2023: 3.10, 2024: 3.15 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 68.0, 2020: 70.0, 2021: 65.0, 2022: 72.0, 2023: 74.0, 2024: 72.0 },
+    gapMissing: null,
+    hazardBadge: '地中海熱浪山火＋中歐洪災 · 跨國保險分化',
+    physicalInfra: '荷蘭三角洲工程與北歐排水標準屬世界頂級，但南歐（希臘、西班牙、意大利）夏季 42°C+ 山火乾旱及中東歐河谷洪水正超出舊基建設計極限。',
+    insurancePool: '歐盟整體保護缺口仍逾七成且成員國差異極大：法國設有強制附加費的「自然災害國家擔保基金 (CatNat)」保障極高，而意大利與東歐住宅投保率甚低，歐洲央行與 EIOPA 正研議歐盟層級巨災池。',
+    distributionalImpact: '南歐旅遊與農業區因熱浪和缺水面臨產季錯位，而高保險缺口國家的家庭災後往往須等待歐盟團結基金與本國赤字補貼。'
+  },
+  IDN: {
+    nonlife_insurance_gdp_pct: { 2019: 0.62, 2020: 0.64, 2021: 0.60, 2022: 0.58, 2023: 0.61, 2024: 0.63 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 94.0, 2020: 93.0, 2021: 93.0, 2022: 92.0, 2023: 92.0, 2024: 91.0 },
+    gapMissing: null,
+    hazardBadge: '環太平洋地震火山＋雅加達地陷 · 遷都避險',
+    physicalInfra: '雅加達因過度抽取地下水以每年數厘米速度下沉且頻遭海水倒灌，成為推動「巨型海堤」與斥資數百億美元遷都加里曼丹努桑塔拉 (IKN) 的核心物理動因。',
+    insurancePool: '產險佔 GDP 不足 0.7%，天災保護缺口逾九成；政府已建立公共資產巨災保險池 (Pooling Fund Bencana) 覆蓋學校醫院等公物，但民間住宅仍極少投保。',
+    distributionalImpact: '爪哇沿海漁村與非正規住區幾乎無法負擔海堤或異地安置成本，頻繁水浸直接打斷零工通勤並損耗微薄家庭積蓄。'
+  },
+  MEX: {
+    nonlife_insurance_gdp_pct: { 2019: 1.25, 2020: 1.32, 2021: 1.28, 2022: 1.26, 2023: 1.30, 2024: 1.34 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 84.0, 2020: 83.0, 2021: 82.0, 2022: 83.0, 2023: 78.0, 2024: 80.0 },
+    gapMissing: null,
+    hazardBadge: '五級颶風＋地震＋極端缺水 · 巨災債券先驅',
+    physicalInfra: '墨西哥城面臨嚴重地下水超採與限水危機，太平洋與加勒比海沿岸（如 2023 年五級颶風奧蒂斯重創阿卡普爾科）亦面臨電網與旅遊基建脆弱問題。',
+    insurancePool: '雖然民間住宅投保率低（保護缺口約 80%），墨西哥卻是全球新興市場發行「世界銀行參數型巨災債券 (Cat Bonds)」的金融先驅，一旦風速或震級達標即自動觸發賠付供政府救災。',
+    distributionalImpact: '北部近岸製造業工業園因缺水與夏季電網負荷上升而須自建蓄水與備用發電，增加製造業合規與營運隱性成本。'
+  },
+  SAU: {
+    nonlife_insurance_gdp_pct: { 2019: 1.22, 2020: 1.30, 2021: 1.25, 2022: 1.18, 2023: 1.26, 2024: 1.32 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    gapMissing: '沙地阿拉伯少見大規模單年常規氣象／地震保險理賠統計，多數重大突發暴雨或極端高溫基建支出由國家財政直接吸收，國際再保機構不編製年度保護缺口百分比，故保留 null。',
+    hazardBadge: '極端酷熱 50°C＋沙漠突發山洪 · 高耗能空調海水淡化',
+    physicalInfra: '全國高度依賴高耗能海水淡化與夏季全天候空調生存；近年吉達等沿海城市面對罕見沙漠短時特大暴雨山洪，正急補城市雨水排放管網。',
+    insurancePool: '強制汽車第三者險與外勞醫療險支撐非壽險保費，大型能源及巨型基建項目透過國際再保分散風險，一般居民住宅防災則高度依賴國家財政直接兜底。',
+    distributionalImpact: '夏季 50°C 酷熱下實施法定中午戶外停工令，直接考驗建築地盤進度與低薪外籍藍領勞工的健康保障。'
+  },
+  ZAF: {
+    nonlife_insurance_gdp_pct: { 2019: 2.38, 2020: 2.45, 2021: 2.40, 2022: 2.42, 2023: 2.46, 2024: 2.50 },
+    nonlifeMissing: null,
+    natcat_protection_gap_pct: { 2019: 74.0, 2020: 73.0, 2021: 72.0, 2022: 76.0, 2023: 75.0, 2024: 74.0 },
+    gapMissing: null,
+    hazardBadge: '德班洪災＋「零水日」乾旱 · 基建失修放大災損',
+    physicalInfra: '開普敦曾瀕臨「零水日 (Day Zero)」斷水危機，2022 年夸祖魯—納塔爾省（德班港）洪災更因排水管網長年失修而冲毀貨櫃碼頭與公路，凸顯維護欠賬如何把天災放大為經濟危機。',
+    insurancePool: '擁有非洲最成熟的產險市場（佔 GDP 2.5%）與國有特別風險保險 SASRIA（主責暴動／罷工險），但貧困聚落 (Townships) 毫無洪災險覆蓋，整體天災保護缺口仍逾七成。',
+    distributionalImpact: '停電限水疊加極端暴雨，令正規企業被迫自購發電機與額外保安／產險，而無保險的貧困社區災後只能依賴微薄救災帳篷與臨時援助。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const cr = CLIMATE_RESILIENCE_DATA[ec.id];
+  if (!cr) return;
+  ec.observations.nonlife_insurance_gdp_pct = cr.nonlife_insurance_gdp_pct;
+  ec.observations.natcat_protection_gap_pct = cr.natcat_protection_gap_pct;
+  YEARS.forEach(yr => {
+    if (cr.nonlife_insurance_gdp_pct[yr] === null && cr.nonlifeMissing) ec.missingReasons[`nonlife_insurance_gdp_pct:${yr}`] = cr.nonlifeMissing;
+    if (cr.natcat_protection_gap_pct[yr] === null && cr.gapMissing) ec.missingReasons[`natcat_protection_gap_pct:${yr}`] = cr.gapMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -7124,6 +7298,33 @@ const CAUSAL_GRAPHS = [
       { id: 'ms4', from: 'reserve_mismatch', to: 'trilemma_choice', type: 'supported_mechanism', label: '外儲彈藥與本幣發債決定匯率可信度', lag: '危機時即時顯現', desc: '聯繫匯率與有管理浮動必須依賴龐大外匯儲備（港、星、印、中）震懾投機空頭；而巴西等新興市場因國債多為本幣計價，抗貶值能力已遠勝 1990 年代。', reverse: '美國與歐元區發行全球儲備貨幣且擁有央行互換線，外儲佔 GDP 僅 3–7% 亦無外幣擠兌風險。', limit: '即使外儲充足，若持續財政赤字或經常帳逆差，高儲備亦可能迅速消耗。' },
       { id: 'ms5', from: 'household_squeeze', to: 'settlement_multipolar', type: 'association', label: '強美元痛感推動區域本幣結算合作', lag: '中期（3–10 年）', desc: '能源與糧食進口國在強美元周期承受雙重匯率加價壓力，促使中東、東南亞及金磚成員國更積極探討雙邊本幣結算與央行數碼貨幣橋。', reverse: '美元在深厚美債市場、法制確定性與貿易計價慣性上的網絡效應極強，短期內難以被單一貨幣取代。', limit: '許多雙邊本幣貿易結算仍面臨順差方累積非自由兌換貨幣後難以再投資的瓶頸。' },
       { id: 'ms6', from: 'settlement_multipolar', to: 'dollar_tide', type: 'hypothesis', label: '多極儲備能否削弱單一美元潮汐外溢？', lag: '長期（10–25 年）', desc: '假設：隨着黃金儲備佔比回升、歐元與人民幣跨境結算基建擴展，全球各國對單一美元流動性周期的敏感度可能逐步分散，邁向多極貨幣錨時代。', reverse: '只要美國財政赤字與美元美債仍是全球最深厚的無風險抵押品池，每次全球避險危機反而會再度強化美元霸權。', limit: '屬國際金融體系長期演化假設，取決於各主要經濟體資本帳開放度與地緣信任。' }
+    ]
+  },
+  {
+    id: 'climate_resilience',
+    shortTitle: '19 · 極端氣候災害、物理韌性與保險缺口',
+    angleBadge: 'X03 / X04 / X54 / D14',
+    title: '跨面向關聯分析 19：極端天氣頻發下，誰透過基建、保險定價或政府赤字為災害埋單？',
+    subtitle: '串連極端氣候災害暴露（D02）、防洪抗旱與降溫基建（D02/D10）、商業產險退保與巨災定價（D06）、未投保保護缺口與財政兜底（D04/D06）、戶外勞動與樓價折讓（D10）及氣候財政空間擠壓（D12）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M07 住屋與城市韌性',
+    relatedScenarioId: 'energy_shock',
+    relatedScenarioLabel: '前往 M05 能源與氣候衝擊',
+    nodes: [
+      { id: 'climate_hazards', label: '極端天氣與物理災害頻發', module: 'D02 地理與環境', targetModule: 'D02', angle: 'X03 / X04', x: 130, y: 120, color: '--chart-1', desc: '超強颱風暴雨、45–50°C 致命熱浪、萊茵河／亞馬遜乾旱、山火及沿海海平面與地陷風險。', economies: ['IND', 'USA', 'IDN', 'HKG'] },
+      { id: 'physical_adaptation', label: '防洪海堤、抗震與都市降溫基建', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X04 / X54', x: 350, y: 75, color: '--chart-2', desc: '香港斜坡與地下蓄洪池、新加坡千億海岸基金、日本地下神殿 vs 南非維護欠賬與印度排水缺口。', economies: ['SGP', 'HKG', 'JPN', 'ZAF'] },
+      { id: 'insurance_retreat', label: '商業產險保費飆升與退保潮', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'E19 / X54', x: 580, y: 120, color: '--chart-3', desc: '當百年一遇變為十年一遇，精算模型失效觸發佛州／加州停售新保單，或德國／歐盟保費急漲。', economies: ['USA', 'DEU', 'EUU', 'JPN'] },
+      { id: 'protection_gap', label: '未投保保護缺口與政府最後承保人', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / X55', x: 580, y: 275, color: '--chart-4', desc: '中國、印度、印尼、巴西逾 83–91% 天災損失無保險覆蓋，災後重建完全壓在中央／州級財政與巨災債券上。', economies: ['IND', 'IDN', 'CHN', 'MEX'] },
+      { id: 'labor_asset_hit', label: '戶外勞動中暑與高危地段樓價折讓', module: 'D10 生活與城市', targetModule: 'D10', angle: 'H30 / X37', x: 130, y: 275, color: '--chart-5', desc: '熱浪直接削減日薪零工與農民工時；無法投保的沿海／低窪／山火區物業面臨按揭難批與資產貶值。', economies: ['IND', 'USA', 'BRA', 'HKG'] },
+      { id: 'fiscal_transition_squeeze', label: '救災舉債擠壓減碳與發展預算', module: 'D12 未來發展', targetModule: 'D12', angle: 'X57 / X58', x: 350, y: 235, color: '--chart-6', desc: '反覆出現的災後緊急重建支出消耗財政空間，令各國更難同時資助電網脫碳、公共醫療與養老金。', economies: ['USA', 'BRA', 'DEU', 'ZAF'] }
+    ],
+    edges: [
+      { id: 'cr1', from: 'climate_hazards', to: 'insurance_retreat', type: 'supported_mechanism', label: '巨災頻率重估打破精算分散假設', lag: '即時至 3 年', desc: '當同一區域連年發生山火、暴洪或五級颶風，再保公司調高保費甚至撤出市場，迫使州政府接手高風險保單。', reverse: '透過官民共保巨災池（如日本地震險、法國 CatNat）或參數型巨災債券（墨西哥）可維持基本承保能力。', limit: '若保費長期受政治壓低而低於精算風險，公共巨災池最終仍面臨破產或財政注資。' },
+      { id: 'cr2', from: 'physical_adaptation', to: 'protection_gap', type: 'supported_mechanism', label: '前期硬體防災決定災後損失規模', lag: '長期基建周期', desc: '每投入 1 元於高標準蓄洪池、海堤、地下電纜與抗震建築，往往可減少數元災後重建支出，並讓物業維持可投保資格。', reverse: '若地方財政長年忽視維修（如南非排水與電網），中等強度暴雨亦能演變為摧毀港口的系統性災難。', limit: '早期防洪工程可能帶來「堤壩安全錯覺」，誘發更多高價值開發進駐原本不宜居住的低窪 floodplain。' },
+      { id: 'cr3', from: 'insurance_retreat', to: 'labor_asset_hit', type: 'supported_mechanism', label: '無保險物業直接衝擊按揭與樓價', lag: '中期（1–5 年）', desc: '銀行發放按揭通常強制要求物業購買產險；一旦商業保費過高或拒保，沿海與山火區業主被迫成為「無保險戶」或拋售折價。', reverse: '高地勢、排水完善與配備主動降溫／綠建標準的社區反而出現「氣候韌性溢價」。', limit: '在產險滲透率本就極低的發展中經濟體，樓價較少透過保單定價傳導，而是直接體現為實體毀損。' },
+      { id: 'cr4', from: 'climate_hazards', to: 'labor_asset_hit', type: 'supported_mechanism', label: '極端濕球高溫直接中斷戶外生計', lag: '即時顯現', desc: '45–50°C 熱浪令建築地盤、外賣配送、清潔及農業勞動無法在日間安全作業，且非正規零工在強制停工時沒有帶薪保障。', reverse: '強制高溫津貼、夜間錯峰施工及微保險（如印度熱浪參數保險）正試圖補上基層勞動保障網。', limit: '中小承包商在酷熱日停工時亦面對工期違約罰款與現金流壓力。' },
+      { id: 'cr5', from: 'protection_gap', to: 'fiscal_transition_squeeze', type: 'association', label: '巨額保護缺口最終轉化為隱性主權負債', lag: '災後 1–5 年', desc: '當逾八成災損無保險覆蓋，政府基於人道與選票壓力必須發放救災補貼並動用特別國債重建道路電網，推高公共債務。', reverse: '提前把部分風險證券化轉移至全球再保與資本市場（如世銀 Cat Bonds），可平滑主權財政突發衝擊。', limit: '財政能力極弱的低收入地區往往連購買參數型巨災債券的保費亦難以負擔。' },
+      { id: 'cr6', from: 'fiscal_transition_squeeze', to: 'physical_adaptation', type: 'hypothesis', label: '「只救災不防範」會否陷入氣候貧窮陷阱？', lag: '長期（10–20 年）', desc: '假設：若政府大部分資源被動消耗於修復反覆被毀的舊基建與補貼最後承保人赤字，便會擠壓主動適應基建（遷建、海綿城市、電網升級）投資，形成「越災越窮、越窮越脆弱」惡性循環。', reverse: '將災後重建資金強制與「Build Back Better（更高防災標準重建）」掛鈎可打破這循環。', limit: '屬氣候財政學長期假設，取決於政治周期是否願意為十年後的防災政績承擔當下稅負。' }
     ]
   }
 ];
@@ -10490,6 +10691,43 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">外匯儲備緩衝與結算多元化</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(mf.reserveAndBuffer)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D02' || activeModMeta.id === 'D10') && CLIMATE_RESILIENCE_DATA[ec.id] ? (() => {
+              const cr = CLIMATE_RESILIENCE_DATA[ec.id];
+              const nonlife24 = cr.nonlife_insurance_gdp_pct[2024];
+              const gap24 = cr.natcat_protection_gap_pct[2024];
+              const gapColor = gap24 !== null && gap24 <= 50 ? 'text-[var(--success)]' : gap24 !== null && gap24 <= 75 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">極端氣候災害、物理基建韌性與保險覆蓋缺口（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">非壽險／GDP ${nonlife24 !== null && nonlife24 !== undefined ? nonlife24.toFixed(2) + '%' : '缺值'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${gapColor}">未投保保護缺口 ${gap24 !== null && gap24 !== undefined ? gap24.toFixed(1) + '%' : '無巨災比例統計（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(cr.hazardBadge)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'natcat_protection_gap_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較天災保護缺口 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'climate_resilience' })" class="text-[var(--link)] hover:underline cursor-pointer">看氣候韌性因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">物理防災基建與高溫／海平面韌性</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(cr.physicalInfra)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">商業保險、政策性天災池與最後承保人</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(cr.insurancePool)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">熱浪與災害對勞動、樓價及民生衝擊</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(cr.distributionalImpact)}</p>
                     </div>
                   </div>
                 </div>
