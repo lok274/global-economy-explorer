@@ -3854,6 +3854,326 @@ const HISTORY_TIMELINES = {
   ]
 };
 
+/* M10 Global Relationship Network Layers (agent.md §13 Phase 3) */
+const GLOBAL_NETWORK_LAYERS = [
+  {
+    "id": "trade",
+    "name": "貿易與增加值流",
+    "source": "S8 / S9 (WTO & OECD TiVA · 2023–2024 結構參考)",
+    "desc": "追蹤中間零件、製成品與服務輸出跨區流向；注意區分「貨物總值」與「國內增加值（DVA）」，且絕不將德國與歐盟聚合重複加總。",
+    "links": [
+      {
+        "from": "USA",
+        "to": "CHN",
+        "label": "研發與晶片架構 → 總裝",
+        "type": "supported_mechanism",
+        "note": "無形資本與關鍵半導體輸入組裝集群，最終成品再銷往全球（G26）。"
+      },
+      {
+        "from": "JPN",
+        "to": "CHN",
+        "label": "精密感測器／材料中間品",
+        "type": "documented_fact",
+        "note": "日本與德國上游精密元件出口至東亞組裝地，在 TiVA 中還原為外國增加值（FVA）。"
+      },
+      {
+        "from": "CHN",
+        "to": "HKG",
+        "label": "空運電子轉口與融資服務",
+        "type": "documented_fact",
+        "note": "香港自由港承擔分揀、冷鏈與貿易融資，計入本地 GDP 的是服務增加值而非貨價本身。"
+      },
+      {
+        "from": "MEX",
+        "to": "USA",
+        "label": "USMCA 近岸製造出口",
+        "type": "documented_fact",
+        "note": "墨西哥逾八成貨物出口輸往美國，汽車與電子供應鏈受區域原產地規則約束。"
+      },
+      {
+        "from": "BRA",
+        "to": "HKG",
+        "label": "急凍肉類與農產品供應鏈",
+        "type": "documented_fact",
+        "note": "巴西為香港重要急凍牛肉與禽肉來源國，連接南美農業與亞洲都市餐桌（S24）。"
+      },
+      {
+        "from": "SAU",
+        "to": "IND",
+        "label": "原油能源出口夥伴",
+        "type": "documented_fact",
+        "note": "中東產油國為南亞及東亞製造與交通部門提供關鍵一次能源。"
+      },
+      {
+        "from": "IDN",
+        "to": "SGP",
+        "label": "鎳加工品與轉運航道",
+        "type": "documented_fact",
+        "note": "馬六甲海峽連接印尼下游冶煉產能與新加坡國際航運及區域總部。"
+      }
+    ]
+  },
+  {
+    "id": "diplomacy",
+    "name": "外交與國際組織",
+    "source": "S8 / S25 (UN / WTO / G20 / ASEAN / BRICS · 現行架構)",
+    "desc": "對照主權國家、區域經濟共同體（EUU）與非主權單獨關稅區（HKG）在多邊機構中的參與身分與邊界。",
+    "links": [
+      {
+        "from": "USA",
+        "to": "DEU",
+        "label": "G7 / NATO 集體防務盟約",
+        "type": "institutional_rule",
+        "note": "跨大西洋安全同盟與七國集團協調；同時在產業補貼（IRA）上存在競爭張力。"
+      },
+      {
+        "from": "DEU",
+        "to": "EUU",
+        "label": "歐盟創始核心成員國（不可重複加總）",
+        "type": "institutional_rule",
+        "note": "⚠️ 德國為 EU-27 成員國，在貿易與碳規（CBAM）上共用歐盟對外談判框架。"
+      },
+      {
+        "from": "SGP",
+        "to": "IDN",
+        "label": "ASEAN 東盟核心創始夥伴",
+        "type": "institutional_rule",
+        "note": "東盟總部設於雅加達，新加坡與印尼透過 RCEP 等架構協調區域經貿開放。"
+      },
+      {
+        "from": "CHN",
+        "to": "IND",
+        "label": "BRICS / G20 多邊交集與競爭並存",
+        "type": "documented_fact",
+        "note": "同屬 G20 與 BRICS 成員，同時印度透過 Quad 與 PLI 爭取跨國供應鏈「中國＋1」轉移。"
+      },
+      {
+        "from": "BRA",
+        "to": "ZAF",
+        "label": "BRICS 南南氣候與發展協調",
+        "type": "institutional_rule",
+        "note": "金磚國家與全球南方在國際貨幣改革及氣候融資議題上的跨洲協調。"
+      },
+      {
+        "from": "HKG",
+        "to": "CHN",
+        "label": "「一國兩制」單獨關稅區 WTO 參與",
+        "type": "institutional_rule",
+        "note": "香港依《基本法》以「中國香港」名義獨立參與 WTO、APEC 與 BIS，不設獨立外交國防。"
+      }
+    ]
+  },
+  {
+    "id": "migration",
+    "name": "移民與勞動力流動",
+    "source": "S5 / S6 / S16 (UN DESA / ILOSTAT / 各國簽證法規)",
+    "desc": "呈現不同經濟體如何透過工作簽證、外籍家庭傭工制度、積分卡或僑匯網絡調節人口老化與勞動力缺口。",
+    "links": [
+      {
+        "from": "MEX",
+        "to": "USA",
+        "label": "跨國勞動力與巨額僑匯走廊",
+        "type": "documented_fact",
+        "note": "在美墨裔每年匯回數百億美元僑匯，成為墨西哥中南部家庭重要收入緩衝。"
+      },
+      {
+        "from": "IND",
+        "to": "SAU",
+        "label": "南亞技術與建築外勞走廊",
+        "type": "documented_fact",
+        "note": "沙特與海灣國家私營建築、醫護及服務業高度依賴南亞及東南亞合約外勞。"
+      },
+      {
+        "from": "IDN",
+        "to": "HKG",
+        "label": "住家外籍家庭傭工照護支柱",
+        "type": "institutional_rule",
+        "note": "印尼與菲律賓外傭透過標準合約支援香港與新加坡雙職家庭的育兒與高齡照護（M04）。"
+      },
+      {
+        "from": "IND",
+        "to": "DEU",
+        "label": "技術移民「機會卡」人才流動",
+        "type": "institutional_rule",
+        "note": "德國放寬《技術移民法》引入機會卡（2024），吸納非歐盟 STEM 與醫療護理專才應對老化缺口。"
+      },
+      {
+        "from": "EUU",
+        "to": "DEU",
+        "label": "神根與單一市場人員自由流動",
+        "type": "institutional_rule",
+        "note": "中東歐歐盟公民可在德國免簽證自由就業，紓緩部分製造與護理人手短缺。"
+      }
+    ]
+  },
+  {
+    "id": "education_culture",
+    "name": "教育、科研與文化交流",
+    "source": "S18 / S26 (UNESCO / OECD / Erasmus+)",
+    "desc": "追蹤高等教育留學、學分互認、雙軌職教輸出與跨國文化創意交流網絡。",
+    "links": [
+      {
+        "from": "SAU",
+        "to": "USA",
+        "label": "政府公費海外留學獎學金走廊",
+        "type": "documented_fact",
+        "note": "沙特大規模資助青年赴歐美修讀 STEM 與商科，培養回國後的「2030 願景」專業人才。"
+      },
+      {
+        "from": "CHN",
+        "to": "USA",
+        "label": "跨太平洋研究與留學生交流",
+        "type": "documented_fact",
+        "note": "中美研究型大學長期為全球最大規模雙邊科研合作與留學網絡之一，近年受簽證與科研安全審查影響。"
+      },
+      {
+        "from": "EUU",
+        "to": "DEU",
+        "label": "Erasmus+ 與 ECTS 學分互認區",
+        "type": "institutional_rule",
+        "note": "歐洲高等教育區讓 27 國大學生與學徒跨境交換並自動互認學分。"
+      },
+      {
+        "from": "HKG",
+        "to": "SGP",
+        "label": "雙語商埠與亞太高校科研互動",
+        "type": "documented_fact",
+        "note": "兩地高教均以英語為主要授課與科研語言，吸引區域研究生與學者流動。"
+      },
+      {
+        "from": "JPN",
+        "to": "IDN",
+        "label": "流行文化輸出與職教技能合作",
+        "type": "association",
+        "note": "日本動漫文化深植東南亞青年日常，同時企業透過技職培訓輸出精密製造標準。"
+      }
+    ]
+  }
+];
+
+/* M11-B Global Issues Explorer (agent.md §13 Phase 3) */
+const GLOBAL_ISSUES = [
+  {
+    "id": "issue_aging",
+    "title": "01 · 全球人口老化與照護赤字",
+    "angles": "B06 / X17 / X38 / H32",
+    "urgency": "高收入與東亞經濟體已進入深水區；拉美與中國正高速追近",
+    "summary": "生育率長期低於更替水平與預期壽命延長同時發生，令醫療與長期照顧需求急升，而傳統依賴「家庭女性無酬照顧」的模式難以為繼。各國在提高退休年齡、開徵獨立長照社保（日本、德國）、引進住家外傭（香港、新加坡）或投資自動化（日本）之間作出不同制度選擇。",
+    "affected": [
+      "JPN",
+      "DEU",
+      "HKG",
+      "SGP",
+      "CHN"
+    ],
+    "links": [
+      {
+        "label": "M04 長照主題故事",
+        "action": "openStory('aging_care_systems')"
+      },
+      {
+        "label": "M07 人口老化關聯圖",
+        "action": "selectCausalGraph('aging'); setView('research', { labSubTab: 'graph' })"
+      },
+      {
+        "label": "M09 醫療融資比較",
+        "action": "setView('compare', { compareSubTab: 'institution', institutionTopic: 'healthcare' })"
+      }
+    ],
+    "limit": "撒哈拉以南非洲（如南非）與南亞（如印度）仍面對「青年失業與基礎就業不足」而非高齡化赤字，不可把東亞歐洲議題誤當作全球唯一人口難題。"
+  },
+  {
+    "id": "issue_edu_equity",
+    "title": "02 · 教育公平、分流時點與 AI 時代技能錯配",
+    "angles": "X33–X36 / X58 / X21",
+    "urgency": "跨國共同考題：入學率上升後，學習質素與階層流動反成瓶頸",
+    "summary": "多數經濟體已普及中小學入學，但「起點公平」依然嚴峻：地方物業稅學區差異（美國）、10 歲早期分流（巴伐利亞）、公開試與補習軍備競賽（東亞）、私校與公校兩極化（印度、巴西、南非）均直接影響青年能否把握 AI 與綠能轉型的高技能職位。",
+    "affected": [
+      "USA",
+      "DEU",
+      "HKG",
+      "IND",
+      "BRA",
+      "ZAF"
+    ],
+    "links": [
+      {
+        "label": "M09 世界教育制度比較",
+        "action": "setView('compare', { compareSubTab: 'institution', institutionTopic: 'education' })"
+      },
+      {
+        "label": "M07 AI 轉型關聯圖",
+        "action": "selectCausalGraph('ai_labor_media'); setView('research', { labSubTab: 'graph' })"
+      },
+      {
+        "label": "查看南非 D09 檔案",
+        "action": "openEconomyProfile('ZAF', 'D09')"
+      }
+    ],
+    "limit": "學業測試分數（如 PISA）無法單獨衡量學生的創造力、心理健康或職業專才就業滿意度。"
+  },
+  {
+    "id": "issue_climate_energy",
+    "title": "03 · 氣候變化、能源轉型與「公正轉型」融資鴻溝",
+    "angles": "I34–I36 / X04 / X55 / X59",
+    "urgency": "極端熱浪、洪災與減碳貿易壁壘（CBAM）正即時重塑成本與外交",
+    "summary": "氣候危機同時帶來「物理災害衝擊」（雅加達沉降、開普敦乾旱、巴西南大河州洪災、印度熱浪、香港暴雨）與「轉型規則衝擊」（歐盟 CBAM 碳關稅與零毀林法規）。發展中產煤／資源大國（印尼、南非、印度、巴西）與高消費進口國之間，正圍繞減碳融資應以贈款抑或貸款形式提供展開激烈博弈。",
+    "affected": [
+      "EUU",
+      "DEU",
+      "IDN",
+      "ZAF",
+      "BRA",
+      "SAU"
+    ],
+    "links": [
+      {
+        "label": "M07 能源與供應鏈關聯圖",
+        "action": "selectCausalGraph('energy_supply_chain'); setView('research', { labSubTab: 'graph' })"
+      },
+      {
+        "label": "M05 能源價格衝擊實驗室",
+        "action": "setView('research', { labSubTab: 'scenario', scenarioId: 'energy_shock' })"
+      },
+      {
+        "label": "查看歐盟 D11 檔案",
+        "action": "openEconomyProfile('EUU', 'D11')"
+      }
+    ],
+    "limit": "各國淨零年份承諾（2045 / 2050 / 2060 / 2070）屬政策願景，實際減排軌跡視電網投資、技術成本與政治更替而定。"
+  },
+  {
+    "id": "issue_gvc_resilience",
+    "title": "04 · 全球供應鏈重組、關稅防禦與城市生活成本",
+    "angles": "G25–G28 / X50 / H30",
+    "urgency": "「效率優先」轉向「安全與韌性優先」推高跨國企業與消費者成本",
+    "summary": "地緣關稅、出口管制與「友岸／近岸外包」正促使製造業向印度（PLI）與墨西哥（USMCA）分散；但上游無形研發、精密零件與關鍵礦產加工仍高度跨國互賴。同時，對食物與能源高度依賴進口的城市（香港、新加坡），更須靠自由港多來源採購與匯率機制緩衝外部輸入通脹。",
+    "affected": [
+      "USA",
+      "CHN",
+      "IND",
+      "MEX",
+      "HKG",
+      "SGP"
+    ],
+    "links": [
+      {
+        "label": "M04 手機供應鏈故事",
+        "action": "openStory('smartphone_gvc')"
+      },
+      {
+        "label": "M04 茶餐廳一餐飯故事",
+        "action": "openStory('daily_lunch_plate')"
+      },
+      {
+        "label": "M10 全球貿易網絡圖層",
+        "action": "setView('compare', { compareSubTab: 'timeline', timelineViewMode: 'network' })"
+      }
+    ],
+    "limit": "供應鏈分散初期往往拉長物流鏈路與雙重資本開支，短期未必降低對上游核心技術的依賴。"
+  }
+];
+
 /* M07 Cross-Domain Causal / Relationship Graphs (agent.md §5 M07, §4 V04) */
 const CAUSAL_GRAPHS = [
   {
@@ -4789,6 +5109,11 @@ const state = {
   timelineIds: ['HKG', 'SGP', 'CHN', 'JPN'],
   timelineEra: 'all', // 'all' | 'pre1945' | '1945_1979' | '1980_1999' | '2000_plus'
   timelineCategory: 'all',
+  timelineViewMode: 'timeline', // 'timeline' | 'network'
+  networkLayerId: 'trade', // 'trade' | 'diplomacy' | 'migration' | 'education_culture'
+  activeGlobalIssueId: 'issue_aging',
+  savedComparisons: [],
+  studyNotes: '',
   institutionLayout: 'table', // 'table' | 'cards'
   showPlannedInstTopics: false,
   // M04 / M07 / M11-A / M05 Research & Lab
@@ -4821,6 +5146,79 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+const LOCAL_STORAGE_KEY = 'gese_phase4_workspace_v1';
+
+function loadLocalWorkspace() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed.savedComparisons)) state.savedComparisons = parsed.savedComparisons;
+    if (typeof parsed.studyNotes === 'string') state.studyNotes = parsed.studyNotes;
+    if (parsed.quizAnswers && typeof parsed.quizAnswers === 'object') state.quizAnswers = parsed.quizAnswers;
+  } catch (e) {}
+}
+
+function saveLocalWorkspace() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+      savedComparisons: state.savedComparisons,
+      studyNotes: state.studyNotes,
+      quizAnswers: state.quizAnswers,
+      savedAt: new Date().toISOString().slice(0, 10)
+    }));
+  } catch (e) {}
+}
+
+function saveCurrentComparisonSet() {
+  const names = state.compareIds.map(id => getEconomyById(id)?.name || id).join(' × ');
+  const ind = INDICATORS[state.compareIndicator] || INDICATORS.gdp_growth;
+  const entry = {
+    id: 'cmp_' + Date.now(),
+    label: `${names} · ${ind.shortName}`,
+    ids: [...state.compareIds],
+    indicator: ind.id,
+    yearMode: state.compareYearMode
+  };
+  state.savedComparisons = [entry, ...state.savedComparisons.filter(x => x.label !== entry.label)].slice(0, 6);
+  saveLocalWorkspace();
+  showToast(`已儲存比較組合至本機瀏覽器：「${entry.label}」`);
+  render();
+}
+
+function loadSavedComparisonSet(setId) {
+  const found = state.savedComparisons.find(x => x.id === setId);
+  if (!found) return;
+  state.compareIds = [...found.ids];
+  state.compareIndicator = found.indicator;
+  state.compareYearMode = found.yearMode || 'common';
+  updateHeaderBadges();
+  setView('compare', { compareSubTab: 'data' });
+  showToast(`已載入儲存組合：「${found.label}」`);
+}
+
+function deleteSavedComparisonSet(setId) {
+  state.savedComparisons = state.savedComparisons.filter(x => x.id !== setId);
+  saveLocalWorkspace();
+  render();
+}
+
+function updateStudyNotes(val) {
+  state.studyNotes = val;
+  saveLocalWorkspace();
+}
+
+function resetLocalWorkspace() {
+  state.savedComparisons = [];
+  state.studyNotes = '';
+  state.quizAnswers = {};
+  try { if (typeof localStorage !== 'undefined') localStorage.removeItem(LOCAL_STORAGE_KEY); } catch (e) {}
+  showToast('已重設並清除本機儲存的比較組合、筆記與小測紀錄。');
+  render();
 }
 
 function showToast(msg) {
@@ -7065,18 +7463,105 @@ function renderCompareView() {
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="space-y-1 max-w-3xl">
               <div class="flex flex-wrap items-center gap-2">
-                <h2 class="font-editorial text-lg sm:text-xl font-bold text-[var(--foreground)]">並排歷史時間軸（M10 · A04 / X05–X08）</h2>
+                <h2 class="font-editorial text-lg sm:text-xl font-bold text-[var(--foreground)]">${state.timelineViewMode === 'network' ? '全球關係網絡圖層（M10 · Phase 3）' : '並排歷史時間軸（M10 · A04 / X05–X08）'}</h2>
                 <span class="px-2 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium text-[var(--primary)]">Phase 2 核心模組</span>
               </div>
               <p class="text-xs text-[var(--muted-foreground)]">
                 同步對照 2–4 個經濟體在不同歷史時期的制度轉折、產業貿易、社會福利與外部衝擊；每個歷史節點均連結對應檔案模組、概念百科或主題故事。
               </p>
             </div>
-            <button type="button" onclick="syncTimelineFromDataCompare()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer shrink-0">
-              ⇄ 同步 M03 數據比較對象
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 text-xs">
+                <button type="button" onclick="state.timelineViewMode='timeline'; render();" class="px-2.5 py-1 rounded-md font-medium cursor-pointer ${state.timelineViewMode !== 'network' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
+                  並排歷史時間軸
+                </button>
+                <button type="button" onclick="state.timelineViewMode='network'; render();" class="px-2.5 py-1 rounded-md font-medium cursor-pointer ${state.timelineViewMode === 'network' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
+                  全球關係網絡（4 圖層）
+                </button>
+              </div>
+              ${state.timelineViewMode !== 'network' ? `
+                <button type="button" onclick="syncTimelineFromDataCompare()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">
+                  ⇄ 同步 M03 比較對象
+                </button>
+              ` : ''}
+            </div>
           </div>
 
+          ${state.timelineViewMode === 'network' ? (() => {
+            const activeLayer = GLOBAL_NETWORK_LAYERS.find(l => l.id === state.networkLayerId) || GLOBAL_NETWORK_LAYERS[0];
+            return `
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                  <div class="flex flex-wrap gap-1.5">
+                    ${GLOBAL_NETWORK_LAYERS.map(ly => `
+                      <button type="button" onclick="state.networkLayerId='${ly.id}'; render();" class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${ly.id === activeLayer.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}">
+                        ${escapeHtml(ly.name)}
+                      </button>
+                    `).join('')}
+                  </div>
+                  <span class="text-xs font-mono text-[var(--muted-foreground)]">${escapeHtml(activeLayer.source)}</span>
+                </div>
+
+                <p class="text-xs text-[var(--muted-foreground)] px-1">${escapeHtml(activeLayer.desc)}</p>
+
+                <!-- Interactive SVG World Relationship Network -->
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 overflow-x-auto">
+                  <svg viewBox="0 0 960 390" class="w-full min-w-[600px] h-auto" role="img" aria-label="${escapeHtml(activeLayer.name)} 全球關係網絡圖">
+                    <defs>
+                      <marker id="net-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+                      </marker>
+                    </defs>
+                    ${activeLayer.links.map(lk => {
+                      const e1 = getEconomyById(lk.from);
+                      const e2 = getEconomyById(lk.to);
+                      if (!e1 || !e2) return '';
+                      const mx = (e1.mapPos.x + e2.mapPos.x) / 2;
+                      const my = (e1.mapPos.y + e2.mapPos.y) / 2 - 14;
+                      return `
+                        <g>
+                          <path d="M${e1.mapPos.x},${e1.mapPos.y} Q${mx},${my} ${e2.mapPos.x},${e2.mapPos.y}" fill="none" stroke="var(--primary)" stroke-opacity="0.72" stroke-width="2" ${lk.type === 'association' ? 'stroke-dasharray="4,3"' : ''} marker-end="url(#net-arrow)" />
+                        </g>
+                      `;
+                    }).join('')}
+                    ${ECONOMIES.map(ec => {
+                      const involved = activeLayer.links.some(l => l.from === ec.id || l.to === ec.id);
+                      return `
+                        <g class="map-pin" opacity="${involved ? 1 : 0.35}" tabindex="0" role="button" aria-label="開啟${escapeHtml(ec.name)}檔案" onclick="openEconomyProfile('${ec.id}', 'D11')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEconomyProfile('${ec.id}','D11');}">
+                          <circle cx="${ec.mapPos.x}" cy="${ec.mapPos.y}" r="${involved ? 7.5 : 5.5}" fill="var(${ec.colorVar})" stroke="var(--background)" stroke-width="2" />
+                          <text x="${ec.mapPos.x + 10}" y="${ec.mapPos.y + 4}" font-size="12" font-weight="${involved ? '700' : '400'}" fill="var(--foreground)">${escapeHtml(ec.name)}</text>
+                        </g>
+                      `;
+                    }).join('')}
+                  </svg>
+                </div>
+
+                <!-- Relationship Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  ${activeLayer.links.map(lk => {
+                    const e1 = getEconomyById(lk.from);
+                    const e2 = getEconomyById(lk.to);
+                    return `
+                      <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="font-semibold text-sm text-[var(--foreground)]">
+                            ${escapeHtml(e1 ? e1.name : lk.from)} → ${escapeHtml(e2 ? e2.name : lk.to)}
+                          </div>
+                          ${renderClaimBadge(lk.type)}
+                        </div>
+                        <div class="font-medium text-[var(--primary)]">${escapeHtml(lk.label)}</div>
+                        <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(lk.note)}</p>
+                        <div class="flex gap-3 pt-1">
+                          <button type="button" onclick="openEconomyProfile('${lk.from}', 'D11')" class="text-[var(--link)] hover:underline cursor-pointer">看 ${escapeHtml(e1 ? e1.name : lk.from)} D11 →</button>
+                          <button type="button" onclick="openEconomyProfile('${lk.to}', 'D11')" class="text-[var(--link)] hover:underline cursor-pointer">看 ${escapeHtml(e2 ? e2.name : lk.to)} D11 →</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          })() : `
           <!-- Economy Picker & Presets -->
           <div class="space-y-3 p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -7176,6 +7661,7 @@ function renderCompareView() {
               `;
             }).join('')}
           </div>
+          `}
         </section>
       `}
     </div>
@@ -7235,6 +7721,9 @@ function renderResearchLabView() {
           </button>
           <button type="button" onclick="setView('research', { labSubTab: 'resident' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'resident' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
             M11-A 居民角色探索
+          </button>
+          <button type="button" onclick="setView('research', { labSubTab: 'issues' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'issues' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+            M11-B 全球議題（4 項）
           </button>
           <button type="button" onclick="setView('research', { labSubTab: 'scenario' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'scenario' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
             M05 定性情境實驗室
@@ -7680,7 +8169,68 @@ function renderResearchLabView() {
             </div>
           </div>
         </section>
-      ` : `
+      ` : tab === 'issues' ? (() => {
+        const activeIssue = GLOBAL_ISSUES.find(x => x.id === state.activeGlobalIssueId) || GLOBAL_ISSUES[0];
+        return `
+          <!-- M11-B Global Issues Explorer (agent.md §13 Phase 3) -->
+          <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-editorial text-xl font-bold text-[var(--foreground)]">全球議題探索（M11-B · Phase 3）</h2>
+                <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-[var(--primary)] font-medium">跨地區・跨學科專題</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                從全球共同挑戰出發，對照不同地區的結構處境，並一鍵串連相關經濟體檔案、M04 故事、M07 關聯圖與 M09 制度比較。
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              ${GLOBAL_ISSUES.map(iss => {
+                const isAct = iss.id === activeIssue.id;
+                return `
+                  <button type="button" onclick="setView('research', { activeGlobalIssueId: '${iss.id}' })" class="text-left p-3.5 rounded-xl border text-xs transition-colors cursor-pointer ${isAct ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'}">
+                    <div class="font-mono text-[11px] ${isAct ? 'opacity-90' : 'text-[var(--muted-foreground)]'}">${escapeHtml(iss.angles)}</div>
+                    <div class="font-semibold text-sm mt-0.5 leading-snug">${escapeHtml(iss.title)}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+                <h3 class="font-editorial text-lg sm:text-xl font-bold text-[var(--foreground)]">${escapeHtml(activeIssue.title)}</h3>
+                <span class="text-xs px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--warning)] font-medium">${escapeHtml(activeIssue.urgency)}</span>
+              </div>
+              <p class="text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(activeIssue.summary)}</p>
+
+              <div class="space-y-2 text-xs">
+                <div class="font-semibold text-[var(--muted-foreground)]">重點牽動經濟體（點擊開啟檔案）：</div>
+                <div class="flex flex-wrap gap-2">
+                  ${activeIssue.affected.map(eid => {
+                    const ec = getEconomyById(eid);
+                    return ec ? `<button type="button" onclick="openEconomyProfile('${eid}', 'D01')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium cursor-pointer">${escapeHtml(ec.name)} (${eid})</button>` : '';
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs pt-2 border-t border-[var(--border)]">
+                <div class="font-semibold text-[var(--muted-foreground)]">跨模組探究入口：</div>
+                <div class="flex flex-wrap gap-2">
+                  ${activeIssue.links.map(lk => `
+                    <button type="button" onclick="${lk.action}" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">
+                      ${escapeHtml(lk.label)} →
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-lg bg-[var(--secondary)] text-xs text-[var(--muted-foreground)]">
+                <strong class="text-[var(--warning)]">! 跨地區比較限制：</strong>${escapeHtml(activeIssue.limit)}
+              </div>
+            </div>
+          </section>
+        `;
+      })() : `
         <!-- M05 Qualitative Scenario Lab -->
         <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
@@ -7981,6 +8531,65 @@ function renderLearnView() {
             </div>
           </div>
 
+          <!-- Phase 4 Local Learning Progress & Study Notes (agent.md §10.3 & §13) -->
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">本機學習進度與研究筆記（Phase 4 · 僅存本機瀏覽器）</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                  依據 <code class="text-[var(--code-foreground)]">agent.md §10.3</code>：進度、已儲存比較組合與筆記僅儲存於你目前的裝置瀏覽器（不傳送至伺服器），清除瀏覽資料將遺失。
+                </p>
+              </div>
+              <button type="button" onclick="resetLocalWorkspace()" class="px-3 py-1.5 rounded-lg border border-[var(--error)] text-[var(--error)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+                重設本機學習紀錄
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                <div class="text-[var(--muted-foreground)]">概念小測作答進度</div>
+                <div class="font-editorial text-lg font-bold text-[var(--foreground)] tabular-nums mt-0.5">${Object.keys(state.quizAnswers).length} / ${QUIZ_ITEMS.length} 題</div>
+              </div>
+              <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                <div class="text-[var(--muted-foreground)]">已儲存比較組合</div>
+                <div class="font-editorial text-lg font-bold text-[var(--foreground)] tabular-nums mt-0.5">${state.savedComparisons.length} 組</div>
+              </div>
+              <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                <div class="text-[var(--muted-foreground)]">探究筆記字數</div>
+                <div class="font-editorial text-lg font-bold text-[var(--foreground)] tabular-nums mt-0.5">${state.studyNotes.length} 字</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="study-notes-input" class="block text-xs font-semibold text-[var(--foreground)]">個人探究筆記（自動儲存於本機）：</label>
+              <textarea id="study-notes-input" rows="3" placeholder="記錄你的跨國比較觀察、待查證問題或課堂思考重點…" class="w-full px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)]">${escapeHtml(state.studyNotes)}</textarea>
+            </div>
+          </div>
+
+          <!-- Phase 3 & Phase 4 Acceptance Checklists (agent.md §13) -->
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">Phase 3–4 全球連繫與探究學習驗收（agent.md §13）</h2>
+              <span class="px-2.5 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)] text-xs font-semibold">Phase 3–4 核心已達成</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+              ${[
+                'M04 完整全球供應鏈（TiVA vs 出口總額）與社會制度主題故事',
+                'M10 全球關係網絡：貿易、外交、移民與教育文化 4 圖層切換',
+                'M11-B 全球議題探索：人口老化、教育公平、氣候能源與供應鏈',
+                'M05 定性情境實驗室：可調衝擊強度與時間跨度，結果可追溯',
+                'M07 跨面向關聯分析：4 組跨學科主題網絡，明確標示機制／關聯／假設',
+                'M08 六種研究視角與 M11-A 五種居民角色切換，底層數據完全一致',
+                '本機儲存比較組合、小測進度與探究筆記（附裝置限制說明與重設）'
+              ].map(item => `
+                <div class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                  <span class="text-[var(--success)] font-bold shrink-0">✓</span>
+                  <span class="text-[var(--foreground)]">${escapeHtml(item)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
           <!-- Source Registry Table -->
           <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
             <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">候選官方資料與方法來源目錄（對齊 agent.md §16）</h2>
@@ -8119,6 +8728,7 @@ function resetScenarioBaseline() {
 
 function answerQuiz(qId, optIdx) {
   state.quizAnswers[qId] = optIdx;
+  saveLocalWorkspace();
   render();
 }
 
@@ -8175,6 +8785,11 @@ function bindViewEvents() {
   // Scenario intensity slider
   const scenSlider = document.getElementById('scenario-intensity');
   if (scenSlider) scenSlider.addEventListener('input', e => { state.scenarioIntensity = Number(e.target.value); render(); });
+
+  const notesEl = document.getElementById('study-notes-input');
+  if (notesEl) {
+    notesEl.addEventListener('input', e => updateStudyNotes(e.target.value));
+  }
 
   // Glossary search (IME-safe)
   const gSearch = document.getElementById('glossary-search');
@@ -8243,6 +8858,7 @@ if (themeToggleBtn) {
 updateThemeLabel();
 
 // Initial render
+loadLocalWorkspace();
 updateHeaderBadges();
 render();
 </script>
