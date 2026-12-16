@@ -693,6 +693,36 @@ const INDICATORS = {
     definition: '經多區域投入產出表 (MRIO) 調整貿易隱含碳後，由本地最終居民與政府消費實際引致的全球 CO₂ 排放量（除以總人口）。',
     canExplain: '揭開「碳轉嫁」現象：高度依賴進口的服務業樞紐（如香港、新加坡、歐美）消費端碳排遠高於境內生產端，而製造出口國（如中國、印度）則相反。',
     cannotExplain: '跨國貿易隱含碳核算高度依賴全球投入產出表更新，通常滯後一至兩年（2023–2024 缺測年份保留 null）。'
+  },
+  financial_account_pct: {
+    id: 'financial_account_pct',
+    name: '成年人金融帳戶／移動支付持有率（示範口徑）',
+    shortName: '金融帳戶普及率',
+    unit: '%',
+    priceBasis: '世界銀行 Global Findex (15歲+ 擁有銀行或移動貨幣帳戶比率)',
+    frequency: '每三年基準調查',
+    seriesCode: 'FX.OWN.TOTL.ZS',
+    sourceId: 'S1',
+    allowNegative: false,
+    decimals: 1,
+    definition: '15 歲及以上人口中，於正規金融機構（銀行／信用社）或受監管移動貨幣服務擁有個人或聯名帳戶的百分比。',
+    canExplain: '衡量金融普惠基建覆蓋度，反映數碼支付（如印度 UPI、巴西 Pix）是否成功把大量無銀行帳戶人口納入正規金融網。',
+    cannotExplain: 'Global Findex 通常每三年調查一次（2021／2024 基準），非調查年份保留 null；擁有帳戶亦不等於活躍使用或具備合理利率信貸。'
+  },
+  egov_index: {
+    id: 'egov_index',
+    name: '聯合國電子政務發展指數 (EGDI，示範口徑)',
+    shortName: '電子政務指數',
+    unit: '0–1 尺度',
+    priceBasis: 'UN DESA 線上服務 (OSI)＋電訊基建 (TII)＋人力資本 (HCI) 綜合尺度',
+    frequency: '雙年度 (偶數年)',
+    seriesCode: 'UN_EGOV_EGDI',
+    sourceId: 'S6',
+    allowNegative: false,
+    decimals: 2,
+    definition: '聯合國經濟和社會事務部每兩年評估一次的公共部門數碼化能力綜合指數（0 至 1，愈接近 1 代表線上政務、數碼身分與寬頻可及性愈高）。',
+    canExplain: '揭示政府以數碼基建直接交付福利、無紙報稅與減低行政摩擦的「國家執行力」。',
+    cannotExplain: '雙年度發布（奇數年保留 null）；香港作為特別行政區未單獨列入聯合國會員國主表（保留 null 並於文字說明）。'
   }
 };
 
@@ -3804,6 +3834,164 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+/* Digital Public Infrastructure, Instant Payments & State Capacity Data Layer (S1 / S6) */
+const DIGITAL_INFRA_DATA = {
+  HKG: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 97.8, 2022: null, 2023: null, 2024: 98.2 },
+    finMissing: '世界銀行 Global Findex 約每三年進行基準調查（保留 2021 與 2024 基準），非調查年份維持 null。',
+    egov_index: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    egovMissing: '聯合國 EGDI 主表僅對主權會員國評分，香港特別行政區未單獨列入排名（保留 null，實際數碼政務以「智方便」及電子報稅等本地指標衡量）。',
+    payRail: '轉數快 (FPS)＋八達通',
+    idSystem: '智方便 (iAM Smart)',
+    paymentNote: '2018 年推出「轉數快 FPS」打通銀行與電子錢包 7×24 即時免費轉帳，搭配滲透率極高的八達通及跨境支付二維碼，惟部分傳統街市小店與的士仍偏好現金。',
+    egovExecution: '電子報稅、差餉繳費及消費券數碼發放（經八達通及四家電子錢包）展現高執行力，「智方便」亦已串接逾三百項政府與公用服務。',
+    inclusionRisk: '高齡長者對智能手機與繁瑣電子驗證的抗拒，以及數碼詐騙／釣魚短訊升溫，成為推動全數碼政務時須保留實體櫃位備援的關鍵考量。'
+  },
+  SGP: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 97.5, 2022: null, 2023: null, 2024: 98.5 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.92, 2021: null, 2022: 0.91, 2023: null, 2024: 0.94 },
+    egovMissing: '聯合國電子政務調查每兩年（偶數年）發布一次，奇數年保留 null。',
+    payRail: 'PayNow (即時跨行／跨境二維碼)',
+    idSystem: 'Singpass＋MyInfo',
+    paymentNote: 'PayNow 以手機號或身分證號即時轉帳並與泰國 PromptPay、馬來西亞 DuitNow 及印度 UPI 跨境互通，小販中心攤檔廣泛採用 SGQR 統一收款碼。',
+    egovExecution: 'Singpass 與 MyInfo 實現「一次授權自動填表」，銀行開戶、報稅、組屋申請及 CDC 鄰里購物券數分鐘內全數無紙完成，EGDI 位居全球前三。',
+    inclusionRisk: '對數碼身分高度單一依賴意味著網絡安全與防詐騙攔截（如銀行鎖款「Money Lock」）成為國家級優先事項，政府亦在民眾俱樂部設實體數碼大使協助長者。'
+  },
+  JPN: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 98.5, 2022: null, 2023: null, 2024: 98.8 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.90, 2021: null, 2022: 0.90, 2023: null, 2024: 0.92 },
+    egovMissing: '聯合國 EGDI 僅偶數年發布，奇數年保留 null。',
+    payRail: 'Zengin 銀行網＋PayPay／Suica',
+    idSystem: 'My Number 卡 (個人番號)',
+    paymentNote: '金融帳戶持有率近 99%，但民間現金使用習慣根深蒂固，近年才在點數回饋補貼與 PayPay／交通卡推動下把無現金支付比例推升至約四成。',
+    egovExecution: '2021 年成立「數碼廳」廢除上千項「蓋章 (Hanko)」與傳真行政要求，並將健康保險證整合入 My Number 卡，但疫情期間曾暴露中央地方系統割裂與發放補助緩慢。',
+    inclusionRisk: '地方市町村資料庫格式不統一及公眾對個人資料外洩的疑慮，令 My Number 卡推廣與醫院聯網進度屢受政治爭議。'
+  },
+  USA: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 95.0, 2022: null, 2023: null, 2024: 95.5 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.93, 2021: null, 2022: 0.92, 2023: null, 2024: 0.92 },
+    egovMissing: '聯合國 EGDI 僅偶數年發布，奇數年保留 null。',
+    payRail: 'FedNow (2023)＋Zelle／信用卡',
+    idSystem: '無統一聯邦數碼身分（Login.gov 局部試點）',
+    paymentNote: '擁有全球最強金融科技創新，但日常零售仍高度依賴高抽成 (1.5–3%) 的信用卡網絡與緩慢的 ACH 支票系統；聯儲局遲至 2023 年才推出 FedNow 即時支付。',
+    egovExecution: '出於聯邦分權與對中央集權私隱的忌憚，美國缺乏統一國民數碼身分證（以各州駕照與社安號替代），報稅多仰賴商業報稅軟件。',
+    inclusionRisk: '約 4–5% 低收入及非裔／拉丁裔家庭仍「無銀行帳戶 (Unbanked)」，被迫依賴高收費支票兌現店，同時缺乏全國統一數碼身分增加社福欺詐防範難度。'
+  },
+  CHN: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 88.7, 2022: null, 2023: null, 2024: 90.2 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.79, 2021: null, 2022: 0.81, 2023: null, 2024: 0.87 },
+    egovMissing: '聯合國 EGDI 僅偶數年發布，奇數年保留 null。',
+    payRail: '網聯／銀聯＋支付寶・微信支付・數字人民幣',
+    idSystem: '居民身分證電子憑證＋政務一網通辦',
+    paymentNote: '行動掃碼支付普及度全球領先，幾乎消滅日常現金與信用卡手續費門檻；近年針對外籍訪客綁定國際信用卡與保留現金拒收罰則作出補強。',
+    egovExecution: '省級「一網通辦」（如浙里辦、粵省事）與「金稅四期」實現極高行政與稅務數碼化，EGDI 近年躍升顯著。',
+    inclusionRisk: '高度集成的超級應用與人臉識別引發數據私隱與演算法安全討論；不熟習智能手機的農村高齡長者在掛號與出行上需「適老化」專線協助。'
+  },
+  DEU: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 99.1, 2022: null, 2023: null, 2024: 99.3 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.85, 2021: null, 2022: 0.88, 2023: null, 2024: 0.90 },
+    egovMissing: '聯合國 EGDI 僅偶數年發布，奇數年保留 null。',
+    payRail: 'SEPA 即時轉帳 (2025 強制)＋Girocard',
+    idSystem: 'eID 數碼身分證 (BundID)',
+    paymentNote: '銀行帳戶普及率逾 99%，但歷史上德國消費者高度偏好現金與本土借記卡 (Girocard) 並重視交易私隱；歐盟法規正強制所有銀行提供免費即時轉帳。',
+    egovExecution: '聯邦制分權加上嚴格資料保護文化 (GDPR) 令地方市政廳與外事局長期依賴紙本信件與預約櫃位，近年正透過「線上存取法」追趕無紙化。',
+    inclusionRisk: '嚴格私隱保護保障公民免受過度數據追蹤，但繁複的紙本官僚程序亦成為技術移民與中小企創業者最常抱怨的行政瓶頸。'
+  },
+  IND: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 77.5, 2022: null, 2023: null, 2024: 83.0 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.60, 2021: null, 2022: 0.59, 2023: null, 2024: 0.67 },
+    egovMissing: '聯合國 EGDI 僅偶數年發布，奇數年保留 null。',
+    payRail: 'UPI 統一支付介面 (零手續費即時)',
+    idSystem: 'Aadhaar 生物特徵數碼身分 (India Stack)',
+    paymentNote: '公共數碼基建「彎道超車」典範：由央行支持的 UPI 每月處理逾百億筆零手續費即時轉帳，讓街頭菜販與小店直接脫離現金與信用卡費率。',
+    egovExecution: '結合 Aadhaar 身分＋Jan Dhan 銀行帳戶＋手機 (JAM 鐵三角)，政府得以把糧食與現金補貼直接打入貧戶帳戶，大幅削減傳統中間層貪腐漏損。',
+    inclusionRisk: 'EGDI 整體得分仍受農村寬頻與識字率制約；生物特徵驗證失敗導致少數長者無法領糧，以及缺乏獨立數碼監管監督仍是重要爭議。'
+  },
+  BRA: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 84.0, 2022: null, 2023: null, 2024: 89.5 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.77, 2021: null, 2022: 0.79, 2023: null, 2024: 0.84 },
+    egovMissing: '聯合國 EGDI 僅偶數年發布，奇數年保留 null。',
+    payRail: 'Pix 央行即時支付系統 (免費 7×24)',
+    idSystem: 'Gov.br 統一數碼政務帳＋CPF 稅號',
+    paymentNote: '巴西央行 2020 年底推出免費即時系統 Pix，短短三年內覆蓋逾 1.5 億成年人（遠超傳統信用卡），大幅壓低傳統銀行高昂轉帳費與非正規現金交易。',
+    egovExecution: 'Gov.br 整合逾四千項聯邦公共服務，實現電子簽章、數碼駕照及扶貧津貼申請，數位政務在拉美居於領先位置。',
+    inclusionRisk: '銀行帳戶雖快速普及但家庭消費信貸利率仍極高，且數碼手機劫案伴隨即時轉帳詐騙成為城市治安與監管新課題。'
+  },
+  EUU: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 96.4, 2022: null, 2023: null, 2024: 97.1 },
+    finMissing: 'Global Findex 歐盟加權基準，非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.86, 2021: null, 2022: 0.88, 2023: null, 2024: 0.90 },
+    egovMissing: '聯合國 EGDI 歐盟成員國平均值僅偶數年彙編，奇數年保留 null。',
+    payRail: 'SEPA Instant＋Wero (歐洲自主支付)',
+    idSystem: 'eIDAS 2.0 歐盟數碼身分錢包',
+    paymentNote: '歐盟立法強制銀行提供與普通轉帳同價的 SEPA 即時歐元轉帳，並推進「數字歐元」研究以減少對美資信用卡組織的戰略依賴。',
+    egovExecution: '愛沙尼亞與北歐電子政務全球頂尖，而南歐與部分中東歐成員行政數碼化仍較滯後，eIDAS 2.0 旨在讓歐盟居民跨國通用數碼證件。',
+    inclusionRisk: '強調嚴格《通用數據保障條例》(GDPR) 與用戶數據自主權，在便利性與抑制大型平台／國家監控之間設下高門檻。'
+  },
+  IDN: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 51.8, 2022: null, 2023: null, 2024: 61.5 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.66, 2021: null, 2022: 0.72, 2023: null, 2024: 0.76 },
+    egovMissing: '聯合國 EGDI 僅偶數年發布，奇數年保留 null。',
+    payRail: 'QRIS 國家統一二維碼＋BI-FAST',
+    idSystem: 'e-KTP 國民電子證＋IKD 數碼身分',
+    paymentNote: '金融帳戶持有率曾僅約五成，近年靠央行統一二維碼 QRIS（打通 GoPay、OVO 與銀行）及 BI-FAST 即時轉帳迅速把數千萬小攤販納入數碼支付。',
+    egovExecution: '推動「單一數據 (Satu Data)」與數碼稅務 Coretax 改革，逐步整合上千個互不相通的中央與地方政府網站。',
+    inclusionRisk: '群島地理導致東部離島寬頻覆蓋與成本遠遜爪哇島，且數碼網貸平台 (Pinjol) 過度放貸引發年輕人債務與詐騙風險。'
+  },
+  MEX: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 49.0, 2022: null, 2023: null, 2024: 55.2 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.73, 2021: null, 2022: 0.75, 2023: null, 2024: 0.78 },
+    egovMissing: '聯合國 EGDI 僅偶數年發布，奇數年保留 null。',
+    payRail: 'SPEI＋CoDi／DiMo 即時轉帳',
+    idSystem: 'CURP 人口登記碼＋電子稅務簽章 e.firma',
+    paymentNote: '儘管墨西哥央行早於 2004 年建成 SPEI 即時轉帳並推出 CoDi 二維碼，受龐大非正規經濟與對稅務稽查的戒心影響，民間至今仍高度依賴現金。',
+    egovExecution: '電子發票 (CFDI) 與 e.firma 在企業稅務徵管非常成熟，但一般市民向地方市政辦理牌照與司法文書仍面對較多線下紙本關卡。',
+    inclusionRisk: '約四成半成年人仍無正規銀行帳戶，便利店現金代繳 (OXXO) 與金融科技錢包正成為填補傳統銀行網點不足的重要橋樑。'
+  },
+  SAU: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 74.3, 2022: null, 2023: null, 2024: 82.0 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.80, 2021: null, 2022: 0.85, 2023: null, 2024: 0.96 },
+    egovMissing: '聯合國 EGDI 僅偶數年發布（2024 年大幅躍升至全球前十），奇數年保留 null。',
+    payRail: 'mada＋Sarie 即時轉帳／Apple Pay',
+    idSystem: 'Absher＋Nafath 國家統一認證',
+    paymentNote: '無現金電子支付比例迅速突破七成，街頭小店普遍配備 POS 終端與 Sarie 即時轉帳，外勞薪資亦受強制電子發薪系統 (WPS) 監管以防拖欠。',
+    egovExecution: '透過 Absher 與 Nafath 統一國家認證，公民與合法外籍居民可於手機完成簽證續期、交通罰單、開立公司及電子公證，EGDI 躍居全球領先陣營。',
+    inclusionRisk: '高度集中化的數碼政務平台極大提升行政效率，同時對個人數碼足跡與簽證狀態連動形成極高國家治理穿透力。'
+  },
+  ZAF: {
+    financial_account_pct: { 2019: null, 2020: null, 2021: 85.4, 2022: null, 2023: null, 2024: 86.8 },
+    finMissing: 'Global Findex 非調查年份保留 null。',
+    egov_index: { 2019: null, 2020: 0.69, 2021: null, 2022: 0.74, 2023: null, 2024: 0.78 },
+    egovMissing: '聯合國 EGDI 僅偶數年發布，奇數年保留 null。',
+    payRail: 'PayShap (2023 即時支付)＋EFT',
+    idSystem: 'Smart ID Card（逐步取代舊綠皮身分證）',
+    paymentNote: '受益於社會補助金銀行卡發放，逾八成半成年人擁有帳戶，但基層往往在領薪日立即全數提現；2023 年推出低成本即時支付 PayShap 以替代現金。',
+    egovExecution: '南非稅務局 (SARS eFiling) 與私營銀行基建相當現代化，惟部分政府部門（如內政部簽證、市政賬單）仍受系統故障、停電與積壓困擾。',
+    inclusionRisk: '高昂流動數據資費與頻繁限電 (Load-shedding) 癱瘓基站備用電池，直接削弱偏遠鄉鎮居民穩定使用數碼政務與線上學習的能力。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const di = DIGITAL_INFRA_DATA[ec.id];
+  if (!di) return;
+  ec.observations.financial_account_pct = di.financial_account_pct;
+  ec.observations.egov_index = di.egov_index;
+  YEARS.forEach(yr => {
+    if (di.financial_account_pct[yr] === null && di.finMissing) ec.missingReasons[`financial_account_pct:${yr}`] = di.finMissing;
+    if (di.egov_index[yr] === null && di.egovMissing) ec.missingReasons[`egov_index:${yr}`] = di.egovMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -5915,6 +6103,33 @@ const CAUSAL_GRAPHS = [
       { id: 'ct4', from: 'water_climate', to: 'green_capex', type: 'association', label: '極端旱澇考驗能源與食水基建', lag: '即時至長期', desc: '嚴重乾旱同時削弱水力發電（巴西、中國西南）及內河航運（德國），迫使加速建設跨流域調水、海水淡化與多元化儲能電網。', reverse: '海水淡化與空調降溫本身又會推高電力需求，形成「水—能耦合 (Water-Energy Nexus)」正反饋。', limit: '不同流域水文變異極大，難以用單一氣候模型精確預測年度發電缺口。' },
       { id: 'ct5', from: 'just_transition', to: 'climate_politics', type: 'supported_mechanism', label: '分配公平左右減碳政治支持', lag: '選舉／政策周期', desc: '若轉型政策缺乏煤區再培訓與基層電費補貼，選民反彈會迅速削弱政府推進退煤與碳稅的政治資本。', reverse: '具透明度且優先照顧受衝擊社區的「公正轉型基金」有助維持跨黨派氣候共識。', limit: '既得化石燃料利益集團遊說與公眾生活成本焦慮常同時發酵。' },
       { id: 'ct6', from: 'climate_politics', to: 'carbon_transfer', type: 'hypothesis', label: '南北融資缺口延緩全球減碳', lag: '長期（10–30 年）', desc: '假設：若已開發消費國未能兌現對發展中製造國的優惠綠能融資與技術轉讓，全球供應鏈隱含碳只會在區域間轉移而難快速總量下降。', reverse: '若中國與歐美持續壓低太陽能、電池及綠氫設備全球成本，技術擴散速度可能快於傳統外交談判。', limit: '屬全球氣候治理核心假設，高度受大國地緣經貿合作或脫鈎走向影響。' }
+    ]
+  },
+  {
+    id: 'digital_dpi',
+    shortTitle: '13 · 數碼公共基建、金融普惠與國家能力',
+    angleBadge: 'I33 / X46 / X48 / F24',
+    title: '跨面向關聯分析 13：即時支付與數碼身分（DPI）如何重塑國家執行力與金融普惠？',
+    subtitle: '串連數碼公共基建（D09）、微企融資與交易成本（D06）、福利直達與稅務徵管（D04）、長者數碼鴻溝（D07）及私隱法規（D05）。',
+    relatedM09Topic: 'education',
+    relatedM09Label: '對照 M09 教育與數碼素養',
+    relatedScenarioId: 'ai_work_media',
+    relatedScenarioLabel: '對照 M07 AI 與數碼轉型圖譜',
+    nodes: [
+      { id: 'dpi_stack', label: '公共即時支付與數碼身分', module: 'D09 教育與科技', targetModule: 'D09', angle: 'X45 / X46', x: 130, y: 120, color: '--chart-1', desc: '央行或政府主導的開放即時轉帳網絡（UPI、Pix、FPS、PayNow）與統一數碼身分（Singpass、Aadhaar、智方便）。', economies: ['IND', 'BRA', 'SGP', 'HKG'] },
+      { id: 'merchant_credit', label: '微企降本與交易數據授信', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'C11 / D15', x: 350, y: 75, color: '--chart-2', desc: '零／低手續費掃碼收款把街頭攤販納入正規帳務軌跡，銀行與金融科技得以根據真實流水批出小額經營貸款。', economies: ['IND', 'BRA', 'IDN', 'CHN'] },
+      { id: 'direct_welfare', label: '福利直達防漏與電子徵稅', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F24 / X12', x: 580, y: 120, color: '--chart-3', desc: '數碼身分綁定銀行帳戶令現金補助直接發放予受助人（減少中間層貪腐），並以電子發票擴大增值稅徵管。', economies: ['IND', 'SGP', 'SAU', 'MEX'] },
+      { id: 'legacy_friction', label: '紙本印章與信用卡費率摩擦', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F21 / X10', x: 130, y: 275, color: '--chart-4', desc: '聯邦系統割裂或紙本傳真遺留（如美國缺統一數碼身分且信用卡抽成高、德國／日本行政數碼化轉型陣痛）增加交易摩擦。', economies: ['USA', 'DEU', 'JPN', 'MEX'] },
+      { id: 'elderly_divide', label: '高齡數碼排斥與離線備援', module: 'D07 人口與社會', targetModule: 'D07', angle: 'X46 / B06', x: 580, y: 275, color: '--chart-5', desc: '當醫院掛號、出行與銀行全面數碼化時，缺乏智能手機或受網絡詐騙威脅的長者與偏遠地區居民容易被邊緣化。', economies: ['HKG', 'JPN', 'CHN', 'ZAF'] },
+      { id: 'privacy_cyber', label: '私隱監控邊界與網安韌性', module: 'D05 法律與權利', targetModule: 'D05', angle: 'X48 / X14', x: 350, y: 235, color: '--chart-6', desc: '高度集中化數碼政務雖提升效率，亦考驗個人資料保護（如歐盟 GDPR）、斷網停電備援及防範即時轉帳詐騙的能力。', economies: ['EUU', 'DEU', 'SAU', 'SGP'] }
+    ],
+    edges: [
+      { id: 'dp1', from: 'dpi_stack', to: 'merchant_credit', type: 'supported_mechanism', label: '壓低支付摩擦納入微企', lag: '短期至中期（1–5 年）', desc: '免費公共即時支付（如印度 UPI、巴西 Pix）取代高抽成卡組織，讓原本只收現金的非正規小店迅速開戶並累積信用紀錄。', reverse: '在信用卡回饋極豐厚或高度重視匿名現金的市場（如美國、德國），居民轉用央行即時支付的誘因相對較低。', limit: '銀行帳戶普及不等於所有商戶願意完全申報現金流水。' },
+      { id: 'dp2', from: 'dpi_stack', to: 'direct_welfare', type: 'supported_mechanism', label: '縮短行政鏈路減少漏損', lag: '即時至 3 年', desc: '統一數碼身分搭配銀行帳戶讓政府在疫情或通脹期間能幾天內把現金券／補助精準送達合資格居民手中。', reverse: '若底層戶籍或身分資料庫本身不準確，數碼自動化反而會系統性把邊緣群體排除在福利名單之外。', limit: '高效數碼行政執行力須配合透明申訴與線下人工覆核機制。' },
+      { id: 'dp3', from: 'legacy_friction', to: 'dpi_stack', type: 'association', label: '舊制度包袱與彎道超車', lag: '制度演化路徑', desc: '缺乏成熟信用卡網的發展中經濟體反而沒有既得利益包袱，更容易直接建成零費率公共即時支付；發達國家則受舊系統與聯邦分權牽制。', reverse: '部分先進城市經濟體（如新加坡、香港）憑高度集中的城市治理亦能迅速完成跨銀行標準統一。', limit: '技術標準成功還須視商戶與市民對政府及銀行體系的信任度（如墨西哥雖有 SPEI 仍偏愛現金）。' },
+      { id: 'dp4', from: 'dpi_stack', to: 'elderly_divide', type: 'supported_mechanism', label: '全數碼化擠壓無網群體', lag: '即時顯現', desc: '停電限電（南非）、昂貴流動數據或全手機驗證流程，會令偏遠農村居民與高齡長者在就醫、購物及領薪時遭遇新障礙。', reverse: '立法禁止商戶拒收現金、保留社區數碼大使與實體櫃位能有效緩和排斥。', limit: '維持「線上＋實體雙軌」本身亦需要額外財政與人力成本。' },
+      { id: 'dp5', from: 'dpi_stack', to: 'privacy_cyber', type: 'supported_mechanism', label: '單點集中放大網安與監控風險', lag: '持續風險治理', desc: '把醫療、稅務、銀行與身分證高度打通後，一旦發生數據外洩或電訊中斷，影響範圍將遠大於分散式紙本系統。', reverse: '採用聯邦式授權設計（如 MyInfo 每次徵求同意）與「Money Lock」防詐鎖款可大幅提高安全性。', limit: '效率與私隱邊界在不同政治文化中有截然不同的社會容忍度。' },
+      { id: 'dp6', from: 'privacy_cyber', to: 'direct_welfare', type: 'hypothesis', label: '信任度決定數碼參與深度', lag: '中長期（5–15 年）', desc: '假設：若公眾對政府數據安全與反詐騙保障建立高度信任，數碼政務與電子稅務合規率將自我強化；反之若頻發外洩或強制監控爭議，將觸發民眾退回現金交易。', reverse: '強而有力的獨立資料專員公署與公開透明演算法審計有助重建數位信任。', limit: '屬數位治理政治學假設，視各國法治問責與媒體監督環境而定。' }
     ]
   }
 ];
@@ -9060,6 +9275,45 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">淡水安全與公正轉型代價</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(cr.waterAndTransition)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D09' || activeModMeta.id === 'D04') && DIGITAL_INFRA_DATA[ec.id] ? (() => {
+              const di = DIGITAL_INFRA_DATA[ec.id];
+              const fin24 = di.financial_account_pct[2024];
+              const egov24 = di.egov_index[2024];
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">數碼國家能力與金融普惠基建（DPI）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">金融帳戶 ${fin24 !== null ? fin24.toFixed(1) + '%' : 'null'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">UN EGDI ${egov24 !== null ? egov24.toFixed(2) : '特別行政區不單獨列入'}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'financial_account_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較金融普惠 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'digital_dpi' })" class="text-[var(--link)] hover:underline cursor-pointer">看數碼基建因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]"><strong>即時支付網：</strong>${escapeHtml(di.payRail)}</span>
+                    <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]"><strong>數碼身分：</strong>${escapeHtml(di.idSystem)}</span>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">即時支付與商戶成本</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(di.paymentNote)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">數碼身分與政務執行力</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(di.egovExecution)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">數碼排斥與私隱風險</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(di.inclusionRisk)}</p>
                     </div>
                   </div>
                 </div>
