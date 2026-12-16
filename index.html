@@ -753,6 +753,36 @@ const INDICATORS = {
     definition: '淨進口一次能源（原油、天然氣、煤炭及電力）佔境內總能源消費的百分比；正值越高代表越依賴海外能源輸入，負值代表淨能源出口國。',
     canExplain: '解釋為何同一場國際油氣危機下，日本／德國／新加坡承受龐大輸入性逆差，而美國／沙地／巴西／印尼反而錄得能源貿易順差。',
     cannotExplain: '在大型轉口與煉油樞紐（如新加坡），船舶加油（Bunker Fuel）與原油加工再出口會影響總體進出口統計口徑；且淨出口國仍可能進口特定精煉油品。'
+  },
+  annual_work_hours: {
+    id: 'annual_work_hours',
+    name: '每名就業者年平均實際工時（示範口徑）',
+    shortName: '年平均工時',
+    unit: '小時／年',
+    priceBasis: '全體就業者（含全職與兼職）年度實際工作總時數 ÷ 就業人數',
+    frequency: '年度',
+    seriesCode: 'OECD_AV_AN_HRS',
+    sourceId: 'S5',
+    allowNegative: false,
+    decimals: 0,
+    definition: '一名就業者於全年實際投入工作的總時數（已扣除法定公眾假期、有薪年假、病假並計入加班工時）。',
+    canExplain: '把名義 GDP 與真正付出的生命時間掛鈎，顯示同樣產出背後是靠「極高時薪效率＋長假」（如德國約 1,340 小時），抑或「長工時投入」（如香港／新加坡／墨西哥逾 2,100 小時）。',
+    cannotExplain: '包含兼職比例的影響（德國高兼職率會拉低全體平均工時），亦未計入無酬加班漏報與單程通勤時間。'
+  },
+  solo_household_pct: {
+    id: 'solo_household_pct',
+    name: '單人獨居住戶佔總住戶比重（示範口徑）',
+    shortName: '單人獨居戶佔比',
+    unit: '%',
+    priceBasis: '人口普查／住戶調查一人住戶佔全體家庭住戶百分比',
+    frequency: '普查／年度基準',
+    seriesCode: 'UN_SOLO_HH_PCT',
+    sourceId: 'S6',
+    allowNegative: false,
+    decimals: 1,
+    definition: '僅由一名成員組成的住戶（含單身青年、離婚人士與獨居長者）佔所有一般住戶的百分比。',
+    canExplain: '反映個人主義、晚婚不婚、少子高齡化與「一人食／小戶型／寵物陪伴經濟」的結構演變（如德國／日本約四成 vs 印度／沙地約 4–8%）。',
+    cannotExplain: '部分經濟體每五年或十年才進行全面住戶普查（非普查年份保留 null），且學生合租或外傭同住的統計歸類各異。'
   }
 };
 
@@ -4154,6 +4184,151 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+/* Work-Life Rhythm, Time Quality & Solo-Living Economy Data Layer (S5 / S6) */
+const WORK_LIFE_SOLO_DATA = {
+  HKG: {
+    annual_work_hours: { 2019: 2140, 2020: 2080, 2021: 2110, 2022: 2090, 2023: 2120, 2024: 2115 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: null, 2020: null, 2021: 19.6, 2022: null, 2023: null, 2024: null },
+    soloMissing: '香港單人住戶佔比隨五年期人口普查／中期普查發布（2021 年為基準），非普查年份保留 null。',
+    statutoryLeave: '法定年假 7–14 日起（另加公眾／勞工假期逐步增至 17 日）',
+    leaveAndCulture: '雖有 17 天公眾假期且不少白領企業提供 14–20 天年假，但零售飲食與專業服務工時居高不下，暫無「標準工時」或「下班離線權」立法。',
+    commuteAndTimePoverty: '地鐵巴士網絡高效但新界跨區單程常達 45–60 分鐘，疊加高密度狹小居住空間，令「一人放空休息」多轉向咖啡店、健身室或周末北上／短途外遊。',
+    soloEconomy: '一人燒肉／火鍋、納米樓、迷你倉、24 小時自助健身房及「銀髮獨居雙老」社區支援需求迅速膨脹。'
+  },
+  SGP: {
+    annual_work_hours: { 2019: 2210, 2020: 2170, 2021: 2195, 2022: 2180, 2023: 2165, 2024: 2150 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: 15.8, 2020: 16.0, 2021: 16.5, 2022: 16.8, 2023: 17.2, 2024: 17.5 },
+    soloMissing: '',
+    statutoryLeave: '《僱傭法》法定年假 7–14 日起（另加 11 日公假）',
+    leaveAndCulture: '在發達經濟體中年平均工時名列前茅，競爭激烈的跨國與本地職場令「加班」普遍；政府 2024 年底推行《勞資政彈性工作安排指引》鼓勵員工申請遙距或彈性工時。',
+    commuteAndTimePoverty: '全島通勤便捷，但雙職家庭在接送子女、補習與高效工作節奏下普遍依賴外傭或小販中心外賣節省煮食時間。',
+    soloEconomy: '35 歲以上單身公民可申請購買組屋 (BTO) 的資格近年放寬至全島地段，帶動單身一人置業與樂齡單身共居社區增長。'
+  },
+  JPN: {
+    annual_work_hours: { 2019: 1644, 2020: 1598, 2021: 1607, 2022: 1607, 2023: 1611, 2024: 1605 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: null, 2020: 38.0, 2021: null, 2022: null, 2023: null, 2024: null },
+    soloMissing: '日本國勢調查每五年進行一次（2020 年單人住戶已達 38%，東京更高逾五成），非調查年份維持 null。',
+    statutoryLeave: '法定年假 10–20 日（2019 年起強制僱主確保員工每年最少放足 5 日）',
+    leaveAndCulture: '平均數被高比例兼職拉低，正社員加班過勞曾極嚴重；2019 年《働き方改革》設定月加班上限及強制放年假 5 日後，有薪假消化率已升至逾六成。',
+    commuteAndTimePoverty: '東京圈單程電車通勤常超 50 分鐘；但全國寬鬆土地建屋令年輕打工仔普遍負擔得起獨立單人公寓（1K / 1DK）。',
+    soloEconomy: '全球最成熟的「おひとりさま（一人樣）經濟」：單人拉麵隔間、一人唱 K、便利店單人份熟食、寵物經濟及「孤獨死」防範社區系統。'
+  },
+  USA: {
+    annual_work_hours: { 2019: 1779, 2020: 1767, 2021: 1791, 2022: 1811, 2023: 1799, 2024: 1795 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: 28.4, 2020: 28.5, 2021: 28.3, 2022: 28.9, 2023: 29.0, 2024: 29.1 },
+    soloMissing: '',
+    statutoryLeave: '聯邦層面唯一「法定零天有薪年假」之發達國家（全憑僱主福利）',
+    leaveAndCulture: '沒有聯邦法定有薪年假、有薪病假或產假，高薪科技與金融業享有豐厚假期與遠距彈性，低薪服務業則往往不敢請假或身兼多職。',
+    commuteAndTimePoverty: '高度依賴私家車長途通勤（不少都會區來回逾 1 小時），疫情後混合辦公 (WFH) 明顯改善了部分白領的睡眠與家庭時間。',
+    soloEconomy: '近三成住戶為單人獨居；美國衛生局曾發出「孤獨流行病」公共衛生警示，同時寵物醫療消費與外送／串流娛樂需求極高。'
+  },
+  CHN: {
+    annual_work_hours: { 2019: 2380, 2020: 2320, 2021: 2410, 2022: 2430, 2023: 2450, 2024: 2440 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: null, 2020: 25.4, 2021: null, 2022: null, 2023: null, 2024: null },
+    soloMissing: '第七次全國人口普查（2020 年）一人戶佔比約 25.4%，非普查年份維持 null。',
+    statutoryLeave: '《職工帶薪年休假條例》5–15 日（依累計工齡計算，另加 11 日法定節假日）',
+    leaveAndCulture: '「996」雖被最高法院明確定性違法，但製造業、互聯網與靈活就業實際周工時仍常達 48 小時以上；2025 年起法定節假日再增 2 天（含除夕與五一）。',
+    commuteAndTimePoverty: '超大城市「睡城」往返核心區地鐵通勤動輒 1 小時以上，下班後即時外賣與拼團網購成為省時日常。',
+    soloEconomy: '「單身經濟」與「悅己消費」蓬勃：迷你電飯煲、一人食自熱鍋、盲盒潮玩、寵物擬人化消費及養老社區迅速成長。'
+  },
+  DEU: {
+    annual_work_hours: { 2019: 1386, 2020: 1332, 2021: 1349, 2022: 1341, 2023: 1343, 2024: 1340 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: 42.3, 2020: 42.3, 2021: 41.9, 2022: 41.1, 2023: 41.2, 2024: 41.3 },
+    soloMissing: '',
+    statutoryLeave: '聯邦《休假法》法定最少 20 日（五天制），集體協議普遍達 28–30 日有薪年假',
+    leaveAndCulture: '全球年平均工時最低的工業大國：幾乎所有全職員工享有約 6 週有薪年假，加上高兼職率及嚴格週日商店休市傳統 (Sonntagsruhe)，強烈保障「下班不回覆郵件」文化。',
+    commuteAndTimePoverty: '短工時換取大量家庭、運動社團 (Verein) 與戶外休閒時間；惟近年勞動缺口令政府與商界開始辯論「德國人是否工作時數過少」。',
+    soloEconomy: '逾四成住戶為單人獨居（柏林／慕尼黑更高達五成以上），帶動長期單人租屋權益保護與社區俱樂部文化。'
+  },
+  IND: {
+    annual_work_hours: { 2019: 2190, 2020: 2050, 2021: 2150, 2022: 2180, 2023: 2210, 2024: 2200 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: null, 2020: null, 2021: 4.5, 2022: null, 2023: null, 2024: null },
+    soloMissing: '印度以多代大家庭同住為主（NFHS / 普查基準單人戶僅約 4–5%），非基準年份保留 null。',
+    statutoryLeave: '《工廠法》及各邦商店法約 12–18 日起（僅覆蓋正規部門，非正規散工無保障）',
+    leaveAndCulture: '正規 IT 白領與非正規零售散工工時皆長，近年科技企業領袖倡議「每週 70 小時」與年輕世代重視心理健康之間的文化衝突成為全國熱議。',
+    commuteAndTimePoverty: '孟買市郊鐵路與班加羅爾嚴重塞車吞噬每日 2–3 小時通勤時間，擠壓睡眠與女性安全外出空間。',
+    soloEconomy: '傳統三代同堂仍佔絕對主流，但一線科技城市青年外漂租屋 (PG 寄宿公寓) 與「10 分鐘極速雜貨配送」正急速普及。'
+  },
+  BRA: {
+    annual_work_hours: { 2019: 1710, 2020: 1620, 2021: 1680, 2022: 1705, 2023: 1715, 2024: 1710 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: 14.8, 2020: 15.2, 2021: 15.8, 2022: 16.5, 2023: 17.1, 2024: 17.6 },
+    soloMissing: '',
+    statutoryLeave: '《合併勞動法》(CLT) 法定 30 天連續有薪年假＋三分之一額外休假獎金（正規部門）',
+    leaveAndCulture: '正規合約工享有優厚 30 天帶薪年假與「週工時 44 小時上限」改革討論（國會近年辯論廢除「6×1 做六休一」制）；但四成非正規散工完全無此保障。',
+    commuteAndTimePoverty: '聖保羅與里約邊陲社區基層工人單程巴士通勤常達 90 分鐘，嚴重壓縮睡眠與親子時間。',
+    soloEconomy: '單人住戶比例在過去十年倍增至約 17%（都會區更高），同時巴西擁有全球名列前茅的寵物數量與寵物護理產業。'
+  },
+  EUU: {
+    annual_work_hours: { 2019: 1570, 2020: 1510, 2021: 1545, 2022: 1565, 2023: 1571, 2024: 1568 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: 34.5, 2020: 35.1, 2021: 35.6, 2022: 36.1, 2023: 36.6, 2024: 37.0 },
+    soloMissing: '',
+    statutoryLeave: '歐盟《工作時間指令》強制所有成員國最少 4 週（20 日）有薪年假',
+    leaveAndCulture: '整體週工時受法律嚴格封頂（含加班每週平均不超 48 小時），法國、西班牙、比利時等國進一步立法保障員工「下班離線權」，拒絕無償覆訊。',
+    commuteAndTimePoverty: '城市軌道與「15 分鐘生活圈」設計降低部分日常通勤消耗，重視夏季長假與咖啡館社交生活節奏。',
+    soloEconomy: '超過三分之一住戶為單人戶（北歐及德國逾四成），各國正推動「跨代共居」與社區圖書館／咖啡角應對高齡獨居孤獨感。'
+  },
+  IDN: {
+    annual_work_hours: { 2019: 2040, 2020: 1960, 2021: 1990, 2022: 2020, 2023: 2035, 2024: 2030 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: null, 2020: 8.2, 2021: null, 2022: null, 2023: null, 2024: null },
+    soloMissing: '印尼人口普查（2020 年）單人住戶約 8%，多數家庭仍維持多代或核心家庭同住，非普查年份維持 null。',
+    statutoryLeave: '《人力法》規定連續工作滿 12 個月享有 12 日有薪年假（限正規合約）',
+    leaveAndCulture: '正規企業遵守週 40 小時制與宗教節日雙倍花紅 (THR)，但近六成非正規攤販與網約騎士為維持日收常每日工作 10–12 小時。',
+    commuteAndTimePoverty: '大雅加達區惡名昭彰的路面塞車迫使大量上班族騎電單車或凌晨出門，通勤消耗大量體力。',
+    soloEconomy: '整體仍高度依賴緊密的家族與鄰里社群互助 (Gotong Royong)，僅雅加達白領區開始出現單身公寓 (Kos) 與便利外賣生活圈。'
+  },
+  MEX: {
+    annual_work_hours: { 2019: 2137, 2020: 2124, 2021: 2128, 2022: 2226, 2023: 2207, 2024: 2190 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: null, 2020: 12.1, 2021: null, 2022: null, 2023: null, 2024: null },
+    soloMissing: 'INEGI 十年期人口普查（2020 年為基準，單人戶約 12%），非普查年份保留 null。',
+    statutoryLeave: '2023 年「體面假期改革」把首年法定年假由全球最低的 6 天倍增至 12 天',
+    leaveAndCulture: '長年高居 OECD 年平均工時榜首（逾 2,200 小時），近年雖將法定年假倍增至 12 天並立法規定「椅凳法」(保障零售店員有權坐下)，週 48 小時工時下調至 40 小時法案仍在拉鋸。',
+    commuteAndTimePoverty: '墨西哥城周邊長途小巴通勤加上低薪迫使許多勞動者兼職，家庭休閒時間被嚴重壓縮。',
+    soloEconomy: '以大家庭聚居為主，但墨西哥城核心區隨年輕專業人士晚婚及遠距外僑湧入，單人公寓需求快速上升。'
+  },
+  SAU: {
+    annual_work_hours: { 2019: 2050, 2020: 1980, 2021: 2020, 2022: 2040, 2023: 2060, 2024: 2055 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: null, 2020: null, 2021: null, 2022: 7.5, 2023: null, 2024: null },
+    soloMissing: '沙地人口普查（2022 年）區分公民大家庭與單身外勞集體宿舍，一般私人單人戶比例低，非普查年份維持 null。',
+    statutoryLeave: '《勞動法》規定服務滿 1 年最少 21 天有薪年假（滿 5 年增至 30 天）',
+    leaveAndCulture: '公營部門與私營外勞工時差異極大：政府機構週 35–40 小時且節慶假期長，私營零售建築與外勞工時則普遍較長，近年正擴大推廣週五六雙休一致性。',
+    commuteAndTimePoverty: '極端沙漠高溫令日間戶外活動受限，購物商場、深夜咖啡廳與家庭聚會常延續至午夜後，形成獨特「夜間生活節奏」。',
+    soloEconomy: '本地公民仍高度維繫家族同住與頻繁家族聚會，單身獨居消費主要集中在利雅得年輕專業人士與外籍專才群體。'
+  },
+  ZAF: {
+    annual_work_hours: { 2019: 2150, 2020: 2040, 2021: 2110, 2022: 2140, 2023: 2155, 2024: 2145 },
+    hoursMissing: '',
+    solo_household_pct: { 2019: null, 2020: null, 2021: null, 2022: 24.5, 2023: null, 2024: null },
+    soloMissing: '南非人口普查（2022 年）單人住戶約 24.5%（反映外地進城單身打工者），非普查年份維持 null。',
+    statutoryLeave: '《基本僱傭條件法》(BCEA) 規定每年最少 21 天連續曆日（約 15 個工作天）有薪年假',
+    leaveAndCulture: '正規在職者面對高失業環境下對保住職位的焦慮，加班普遍；而龐大失業青年則處於「強制閒暇與缺乏收入」的時間另一端。',
+    commuteAndTimePoverty: '歷史空間隔離導致許多黑人勞工每日往返市郊鄉鎮與城區耗時逾 2 小時，加上傍晚停電打亂煮食與家庭作息。',
+    soloEconomy: '約四分之一住戶為單人戶，其中大量是離鄉赴約翰內斯堡／開普敦礦業或服務業打工的單身勞動者，靠匯款維繫鄉間親屬。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const wl = WORK_LIFE_SOLO_DATA[ec.id];
+  if (!wl) return;
+  ec.observations.annual_work_hours = wl.annual_work_hours;
+  ec.observations.solo_household_pct = wl.solo_household_pct;
+  YEARS.forEach(yr => {
+    if (wl.annual_work_hours[yr] === null && wl.hoursMissing) ec.missingReasons[`annual_work_hours:${yr}`] = wl.hoursMissing;
+    if (wl.solo_household_pct[yr] === null && wl.soloMissing) ec.missingReasons[`solo_household_pct:${yr}`] = wl.soloMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -6319,6 +6494,33 @@ const CAUSAL_GRAPHS = [
       { id: 'sc4', from: 'food_energy', to: 'price_buffer', type: 'supported_mechanism', label: '自給稟賦決定輸入衝擊斜率', lag: '即時至 1 年', desc: '糧食與能源均淨出口的大國（美國、巴西）在外部斷鏈時主要面對價格波動而非實物斷供；高進口依賴城市（港、新、日）則高度考驗多產地儲備。', reverse: '零關稅自由港（香港、新加坡）雖無本地農業，卻能迅速從全球價格最低產地靈活切換採購來源。', limit: '即使糧食自給率高（如印度、巴西），若化肥或成品油依賴進口，農產品生產成本仍受外部衝擊。' },
       { id: 'sc5', from: 'nearshoring_shift', to: 'food_energy', type: 'association', label: '近岸工業推高當地水電負荷', lag: '中期（3–10 年）', desc: '外資製造集群快速湧入新節點（如墨西哥北部、印度及印尼鎳加工區），會急劇拉升當地工業綠電、管道天然氣與工業用水需求。', reverse: '外資訂單亦帶來投資電網與港口現代化的稅收與融資動力。', limit: '若新東道主電力或治安基建無法跟上，近岸外包紅利將受限。' },
       { id: 'sc6', from: 'subsidy_race', to: 'price_buffer', type: 'hypothesis', label: '安全冗餘推高全球綠色通脹', lag: '長期（5–15 年）', desc: '假設：當全球同時築起高關稅、本土化比例限制與多重冗餘供應鏈時，太陽能、電動車與消費電子的全球平均價格跌幅可能放緩，由消費者與納稅人共同承擔安全溢價。', reverse: '若各國競爭催生出更高能效與替代材料技術（如無稀土馬達、鈉離子電池），長遠反而可能打破舊有瓶頸。', limit: '屬地緣經濟學核心長期假設，取決於大國競爭與技術突破的相對速度。' }
+    ]
+  },
+  {
+    id: 'work_life_solo',
+    shortTitle: '15 · 長工時、單身獨居化與孤獨經濟',
+    angleBadge: 'H30 / H32 / B06 / X40',
+    title: '跨面向關聯分析 15：超長工時與高通勤成本如何擠壓生育、睡眠並催生孤獨經濟？',
+    subtitle: '串連工時制度與離線權（D07）、居住距離與通勤時間（D10）、睡眠與休閒時間貧窮（D10）、單身獨居住戶化（D08/D10）、孤獨與陪伴消費（D08）及長期勞動力再生產（D03）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M07 住屋與生活成本',
+    relatedScenarioId: 'aging',
+    relatedScenarioLabel: '前往 M05 高齡少子實驗室',
+    nodes: [
+      { id: 'work_culture', label: '工時制度與離線權邊界', module: 'D07 勞動與人力資本', targetModule: 'D07', angle: 'H30 / H31', x: 130, y: 120, color: '--chart-1', desc: '德國／歐盟 1,330–1,570 小時年工時與法定離線權 vs 東亞／新興市場 1,950–2,250+ 小時與「隨時在線」文化。', economies: ['DEU', 'EUU', 'HKG', 'MEX'] },
+      { id: 'commute_squeeze', label: '都市通勤與居住半徑拉長', module: 'D10 生活與城市', targetModule: 'D10', angle: 'D14 / B06', x: 350, y: 75, color: '--chart-2', desc: '高房價迫使打工族外移至遠郊或跨區通勤（雅加達、聖保羅、東京、香港），每日再耗去 1.5–3 小時。', economies: ['IDN', 'BRA', 'JPN', 'HKG'] },
+      { id: 'time_poverty', label: '睡眠剝奪與休閒時間貧窮', module: 'D10 生活與城市', targetModule: 'D10', angle: 'H32 / X40', x: 580, y: 120, color: '--chart-3', desc: '工時＋通勤＋無償家務擠壓睡眠與社交時間，令高薪城市白領「有錢買外賣、沒時間煮飯或談戀愛」。', economies: ['HKG', 'SGP', 'CHN', 'IND'] },
+      { id: 'solo_households', label: '單人獨居住戶比例攀升', module: 'D03 人口與社會結構', targetModule: 'D03', angle: 'B06 / B07', x: 580, y: 275, color: '--chart-4', desc: '德國（41%）、歐盟（36%）、日本（38%）與美國（29%）高企，香港／新加坡亦隨遲婚與高齡化持續上升。', economies: ['DEU', 'JPN', 'EUU', 'USA'] },
+      { id: 'solo_consumption', label: '一人經濟與陪伴型消費興起', module: 'D08 文化、宗教與媒體', targetModule: 'D08', angle: 'H32 / E17', x: 130, y: 275, color: '--chart-5', desc: '一人份便利店／外賣、微型住宅、寵物經濟、AI 伴侶與付費社群取代傳統家庭互助與免費鄰里社交。', economies: ['JPN', 'CHN', 'USA', 'SGP'] },
+      { id: 'fertility_health', label: '婚姻推遲、少子化與心理負荷', module: 'D03 人口與社會結構', targetModule: 'D03', angle: 'B07 / X40', x: 350, y: 235, color: '--chart-6', desc: '極端時間貧窮加上托育與居住成本，壓低生育意願並推高孤獨感、慢性焦慮與老後獨居照護壓力。', economies: ['HKG', 'SGP', 'JPN', 'DEU'] }
+    ],
+    edges: [
+      { id: 'wl1', from: 'work_culture', to: 'time_poverty', type: 'supported_mechanism', label: '超長工時直接擠壓休息時間', lag: '即時顯現', desc: '當實際年工時突破 2,000 小時並伴隨下班後即時通訊待命，勞動者即使名義薪資不低，仍陷入嚴重的「時間貧窮」。', reverse: '德國、荷蘭與部分歐盟國家透過四天／彈性工時與高薪資效率，證明短工時亦可維持高勞動生產率。', limit: '部分低時薪或非正規勞動者縮短工時後面臨收入不足，不得不兼職多份零工。' },
+      { id: 'wl2', from: 'commute_squeeze', to: 'time_poverty', type: 'supported_mechanism', label: '空間錯配放大每日時間損耗', lag: '即時至中期', desc: '核心區高租金將工薪族推向衛星城鎮，塞車或長途軌道通勤每天吞噬 2 小時以上，進一步壓縮睡眠與親子互動。', reverse: '高速地鐵網絡（香港、新加坡、東京）與遠距／混合辦公（美國、歐盟）可部分抵銷通勤損耗。', limit: '前線服務業、餐飲、護理與製造業工人無法享受遠距辦公紅利。' },
+      { id: 'wl3', from: 'time_poverty', to: 'solo_households', type: 'association', label: '時間貧窮推遲婚育與組建家庭', lag: '中期（3–10 年）', desc: '缺乏下班後社交與休息時間，加上居住空間狹小，促使年輕一代延後甚至放棄傳統同居／婚姻模式。', reverse: '在高房租壓力下（如香港、倫敦、紐約），部分年輕人亦被迫與室友或原生家庭同住，暫時壓低統計上的「獨居」比例。', limit: '高獨居率在歐洲亦反映高齡長者壽命延長與獨立養老能力較強，並非單一負面指標。' },
+      { id: 'wl4', from: 'solo_households', to: 'solo_consumption', type: 'supported_mechanism', label: '家庭單位縮小重塑消費與住宅', lag: '中期（2–8 年）', desc: '獨居住戶擴張推動零售業全面轉向小包裝、即食餐飲、一人卡拉 OK／烤肉、微型家電與寵物及情感陪伴產業。', reverse: '一人份消費的單位包裝垃圾、人均水電與碳排放往往顯著高於多人口家庭。', limit: '孤獨經濟產值上升在 GDP 上表現為消費增長，卻未必等於主觀幸福感提升。' },
+      { id: 'wl5', from: 'time_poverty', to: 'fertility_health', type: 'supported_mechanism', label: '慢性過勞拖累生育與心理健康', lag: '中長期（5–15 年）', desc: '長期睡眠不足與高壓節奏令家庭育兒時間成本極高，並增加抑鬱、心血管疾病與老後「無依獨居」風險。', reverse: '配套充足的公共托育、帶薪育兒假與彈性工時能顯著緩解育兒對女性職涯與時間的擠壓。', limit: '文化性別分工不均（女性仍承擔多數無償家務）往往會放大長工時對生育率的負面衝擊。' },
+      { id: 'wl6', from: 'solo_consumption', to: 'fertility_health', type: 'hypothesis', label: '商業陪伴能否替代真實社會連結？', lag: '長期（10–20 年）', desc: '假設：當演算法娛樂、外賣與 AI 陪伴高度滿足獨居者的日常便利與即時情緒需求時，社會對跨代際社區互助與組建家庭的內在動力可能進一步弱化。', reverse: '社區食堂、共居公寓（Co-living）與長者互助社團等新社會設計正嘗試在獨居時代重建低門檻連結。', limit: '屬數位社會學長期假設，取決於各國公共空間規劃與數位平台治理。' }
     ]
   }
 ];
@@ -9539,6 +9741,42 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">海運咽喉與友岸重塑</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.corridorShift)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D10' || activeModMeta.id === 'D08') && WORK_LIFE_SOLO_DATA[ec.id] ? (() => {
+              const wl = WORK_LIFE_SOLO_DATA[ec.id];
+              const hrs24 = wl.annual_work_hours[2024];
+              const solo24 = wl.solo_household_pct[2024];
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">工作生活節奏與孤獨經濟（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">年實際工時 ${hrs24 !== null && hrs24 !== undefined ? hrs24.toLocaleString('en-US') + ' 小時' : '無直接統計（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--warning)]">獨居住戶 ${solo24 !== null && solo24 !== undefined ? solo24.toFixed(1) + '%' : '缺值（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(wl.statutoryLeave)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'annual_work_hours' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較年工時 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'work_life_solo' })" class="text-[var(--link)] hover:underline cursor-pointer">看工時與孤獨經濟因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">法定年假、加班文化與離線權</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(wl.leaveAndCulture)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">通勤與睡眠／休閒時間貧窮</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(wl.commuteAndTimePoverty)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">單身獨居化與孤獨／陪伴經濟</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(wl.soloEconomy)}</p>
                     </div>
                   </div>
                 </div>
