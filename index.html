@@ -903,6 +903,36 @@ const INDICATORS = {
     definition: '當年自然災害（颱風、洪水、地震、山火、乾旱）直接經濟損失總額中，由政府財政、家庭或企業自行承擔而未獲保險理賠的百分比。',
     canExplain: '直觀呈現「誰為極端天氣埋單」（美國約 35–42% 未保 vs 中國約 85–90%／印度印尼逾 90% 由政府與家庭硬扛）。',
     cannotExplain: '部分極小城市經濟體（如新加坡）或少重大單年氣象巨災統計年份（如沙地阿拉伯）缺乏統計上穩定的年度天災損失比率，依規保留 null 並標註缺值原因。'
+  },
+  hale_years: {
+    id: 'hale_years',
+    name: '健康預期壽命 HALE（歲，示範口徑）',
+    shortName: '健康預期壽命 (HALE)',
+    unit: '歲',
+    priceBasis: 'WHO Global Health Observatory 出生時預期能維持完全健康、無嚴重失能及慢性病痛的年數',
+    frequency: '基準更新／年度推算（部分年份缺值）',
+    seriesCode: 'WHO_HALE_BIRTH',
+    sourceId: 'S21',
+    allowNegative: false,
+    decimals: 1,
+    definition: '扣除各年齡層患病、失能與精神健康損耗權重後，一名新生兒預期可享有的「完全健康壽命」總年數。',
+    canExplain: '揭示醫療效率與生活環境（如新加坡／日本約 73–74 歲 vs 美國僅約 64–66 歲、南非約 56 歲），拆破「醫療開支越多＝越健康」迷思。',
+    cannotExplain: 'WHO 全球衛生觀察站一般僅為聯合國會員國編製官方 HALE（香港無獨立 WHO 會員國表，採本地推算或部分年份保留 null 說明）。'
+  },
+  unhealthy_years_gap: {
+    id: 'unhealthy_years_gap',
+    name: '帶病／失能生存年數（預期壽命 − HALE，年，示範口徑）',
+    shortName: '帶病失能年數',
+    unit: '年',
+    priceBasis: 'WHO 出生時總預期壽命 (LE) 減去健康預期壽命 (HALE) 之差值',
+    frequency: '基準更新／年度推算（部分年份缺值）',
+    seriesCode: 'WHO_LE_HALE_GAP',
+    sourceId: 'S21',
+    allowNegative: false,
+    decimals: 1,
+    definition: '平均每個居民一生中預期需要帶著慢性病、行動不便、認知障礙或精神困擾度過的年數。',
+    canExplain: '直接量度長照病床、家庭無酬照顧與晚年醫療財政的真實負荷（如先進長壽經濟體普遍達 9.5–11.8 年）。',
+    cannotExplain: '差值較小可能源於「預防醫學極成功」，亦可能源於「過早死亡」（如南非差值約 8.5 年乃因總壽命僅 65 歲）。'
   }
 };
 
@@ -5025,6 +5055,150 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+const HEALTH_SPAN_DATA = {
+  HKG: {
+    hale_years: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    haleMissing: 'WHO 全球衛生觀察站 (GHO) 僅為聯合國會員國編製標準化 HALE 序列，香港未單獨列於 WHO 獨立會員國表，故保留 null；本地衛生署及學界推算香港長壽（逾 85 歲）背後仍有約 10–11 年帶病失能期。',
+    unhealthy_years_gap: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    gapMissing: '因香港缺乏 WHO 獨立會員國標準化 HALE 分母，帶病失能年數差值依規保留 null。',
+    healthBadge: '全球最長壽城市 · 公院輪候與高壓精神負荷',
+    healthVsLongevity: '男女預期壽命冠絕全球，但極高長壽同時意味晚年認知障礙、肌少症與多重慢病管理需求龐大，公營普通科與專科門診長年超負荷。',
+    metabolicAndUrban: '高密度步行交通與港式清淡湯水／少紅肉習慣維持較低心血管病發率，但工時極長、外食高鈉及缺乏運動正推高年輕白領代謝異常。',
+    mentalAndWork: '公立醫院精神科專科門診新症輪候動輒逾年，學生學業焦慮與職場過勞往往迫使中產轉向昂貴私營心理輔導或自行硬撐。'
+  },
+  SGP: {
+    hale_years: { 2019: 73.6, 2020: 73.8, 2021: 73.7, 2022: 73.9, 2023: 74.1, 2024: 74.2 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 9.3, 2020: 9.4, 2021: 9.5, 2022: 9.6, 2023: 9.6, 2024: 9.7 },
+    gapMissing: null,
+    healthBadge: '全球最高 HALE 之一 · 「健康 SG」預防轉型',
+    healthVsLongevity: '醫療開支僅佔 GDP 約 4.5–5% 卻取得全球頂尖 74.2 歲健康壽命；近年推動「健康 SG (Healthier SG)」把資源從醫院手術前移至家庭醫生慢性病篩查。',
+    metabolicAndUrban: '針對小販中心含糖飲料與高鈉醬料推行強制 Nutri-Grade 營養標籤與減糖令，並結合全島無障礙有蓋行人道對抗「銀髮糖尿病」。',
+    mentalAndWork: '高競爭教育與職場壓力下青年精神健康求助率上升，政府正擴大社區心理健康中心 (CREST) 與基層診所心理支援以減少病恥感。'
+  },
+  JPN: {
+    hale_years: { 2019: 74.1, 2020: 74.2, 2021: 74.0, 2022: 73.8, 2023: 74.0, 2024: 74.1 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 10.2, 2020: 10.4, 2021: 10.5, 2022: 10.3, 2023: 10.4, 2024: 10.5 },
+    gapMissing: null,
+    healthBadge: '全民定期體檢 · 逾十年高齡失能照護期',
+    healthVsLongevity: '健康壽命穩居世界前二，歸功於《特定健診（代謝症候群體檢）》強制篩查與極高可及性的全民醫保；但平均仍有約 10.5 年需依賴護理保險或家人照護。',
+    metabolicAndUrban: '成人肥胖率僅約 4–5%（OECD 最低），鐵道步行與傳統和食文化居功至偉，不過高鈉飲食令胃癌與高血壓仍屬主要慢性風險。',
+    mentalAndWork: '「過勞死 (Karoshi)」預防法例與企業壓力測試 (Stress Check) 已納入法規，但青年「蟄居族 (Hikikomori)」與老年孤獨抑鬱仍是深層社會痛點。'
+  },
+  USA: {
+    hale_years: { 2019: 66.1, 2020: 64.9, 2021: 64.4, 2022: 64.8, 2023: 65.1, 2024: 65.3 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 12.4, 2020: 12.1, 2021: 11.9, 2022: 12.4, 2023: 12.5, 2024: 12.6 },
+    gapMissing: null,
+    healthBadge: '醫療開支 17% GDP vs HALE 倒退 · 絕望死危機',
+    healthVsLongevity: '全球醫療人均開支最高卻出現發達國中罕見的 HALE 下滑（僅約 65.3 歲，帶病生存長達 12.6 年），反映「重昂貴末期治療、輕基層預防與貧富醫療斷層」。',
+    metabolicAndUrban: '汽車導向郊區設計與超加工食品補貼推高成人肥胖率逾四成，造成糖尿病與心血管早發；新興減肥藥 (GLP-1) 進一步推升醫保保費。',
+    mentalAndWork: '類鴉片／芬太尼藥物過量與「絕望死 (Deaths of Despair)」衝擊非大學學歷中年藍領，而精神科網絡內 (In-network) 醫生極度短缺令門診自付費高昂。'
+  },
+  CHN: {
+    hale_years: { 2019: 68.5, 2020: 68.7, 2021: 68.9, 2022: 69.0, 2023: 69.2, 2024: 69.4 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 8.9, 2020: 9.0, 2021: 9.2, 2022: 9.1, 2023: 9.2, 2024: 9.3 },
+    gapMissing: null,
+    healthBadge: '中風與慢病年輕化 · 城鄉健康壽命分化',
+    healthVsLongevity: '過去數十年因婦幼衛生與傳染病控制令壽命躍升，但高鹽飲食、高吸煙率及霧霾遺留令腦卒中（中風）與慢阻肺成為首要失能負擔。',
+    metabolicAndUrban: '都市外賣與含糖茶飲普及正快速推高兒童與青年超重率，同時基層社區慢病長期管理能力仍遠弱於三甲大醫院。',
+    mentalAndWork: '學業內捲與「35 歲職場門檻」焦慮帶動心理諮詢需求急增，但全國註冊精神科醫生密度偏低，多數輕中度抑鬱患者未獲規範就醫。'
+  },
+  DEU: {
+    hale_years: { 2019: 70.9, 2020: 70.7, 2021: 70.4, 2022: 70.3, 2023: 70.6, 2024: 70.8 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 10.8, 2020: 10.6, 2021: 10.5, 2022: 10.4, 2023: 10.5, 2024: 10.6 },
+    gapMissing: null,
+    healthBadge: '法定病假保障強 · 醫院資源充裕但預防偏弱',
+    healthVsLongevity: '德國人均病床與醫療開支在歐洲名列前茅，但因吸煙、飲酒與較弱的基層預防醫學，預期壽命與 HALE（約 70.8 歲）反落後於西班牙、意大利與北歐。',
+    metabolicAndUrban: '完善單車徑與法定年假支撐一定體能活動，但高肉類與啤酒飲食習慣令心血管與骨關節慢性病成為老齡主要開支。',
+    mentalAndWork: '德國擁有全球最慷慨的帶薪病假與心理治療納入法定醫保 (GKV) 制度，因「職業倦怠 (Burnout)」與抑鬱獲批帶薪休養天數連年創新高，直接推高企業缺勤成本。'
+  },
+  IND: {
+    hale_years: { 2019: 60.3, 2020: 59.8, 2021: 58.9, 2022: 59.9, 2023: 60.4, 2024: 60.8 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 10.5, 2020: 10.0, 2021: 9.8, 2022: 10.2, 2023: 10.3, 2024: 10.4 },
+    gapMissing: null,
+    healthBadge: '「世界糖尿病之都」 · 營養不良與慢病並存',
+    healthVsLongevity: '出現典型「未富先病」雙重負荷：農村仍存在兒童營養不良與空氣污染（PM2.5 減壽數年），城市中產則提前在 40 歲面臨早發性糖尿病與心臟病。',
+    metabolicAndUrban: '南亞人群遺傳易感性加上高碳水精製白米／油炸飲食，令印度成為全球糖尿病人口最多國家之一，長期胰島素與洗腎自付開支把大量家庭拖入貧窮。',
+    mentalAndWork: '心理健康資源極度稀缺（每十萬人精神科醫生不足 1 名），青年失業與考公／升學壓力引發社會高度關注，遠距心理熱線 (Tele-MANAS) 正試圖填補空白。'
+  },
+  BRA: {
+    hale_years: { 2019: 65.4, 2020: 64.1, 2021: 63.5, 2022: 64.5, 2023: 65.0, 2024: 65.4 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 10.5, 2020: 10.1, 2021: 9.8, 2022: 10.2, 2023: 10.4, 2024: 10.5 },
+    gapMissing: null,
+    healthBadge: '暴力創傷折損青年壽命 · SUS 免費慢病藥房',
+    healthVsLongevity: 'HALE 僅約 65.4 歲，部分原因是年輕男性承受極高兇殺與交通事故早逝權重，拉低整體健康壽命平均數。',
+    metabolicAndUrban: '超加工含糖食品普及推高城市肥胖與高血壓，而公共衛生系統 (SUS) 透過「人民藥房 (Farmácia Popular)」向居民免費派發高血壓及糖尿病藥，大幅減緩貧困者併發症。',
+    mentalAndWork: '經歷長期經濟停滯與城市治安焦慮，巴西抗焦慮與抗抑鬱藥物處方量在拉美居首，職場倦怠已正式被納入職業工傷類別。'
+  },
+  EUU: {
+    hale_years: { 2019: 71.0, 2020: 70.6, 2021: 70.4, 2022: 70.7, 2023: 71.0, 2024: 71.2 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 10.1, 2020: 9.9, 2021: 9.8, 2022: 10.0, 2023: 10.1, 2024: 10.2 },
+    gapMissing: null,
+    healthBadge: '地中海飲食高 HALE vs 東歐心血管落差',
+    healthVsLongevity: '歐盟整體 HALE 達 71.2 歲，但內部呈顯著東西落差：西班牙、意大利與瑞典均逾 72–73 歲，而保加利亞、羅馬尼亞等國僅約 65–66 歲。',
+    metabolicAndUrban: '食品添加劑監管極嚴（禁部分反式脂肪與高果糖漿）加上緊湊步行歷史城區，令歐盟整體肥胖率顯著低於北美。',
+    mentalAndWork: '歐盟將職場心理健康與「離線權」列為職業安全議程，但高齡失智症照護人力荒正成為西歐各國公共財政最頭痛的長照缺口。'
+  },
+  IDN: {
+    hale_years: { 2019: 62.8, 2020: 62.0, 2021: 61.2, 2022: 62.1, 2023: 62.5, 2024: 62.9 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 8.5, 2020: 8.3, 2021: 8.1, 2022: 8.4, 2023: 8.5, 2024: 8.6 },
+    gapMissing: null,
+    healthBadge: '極高吸煙率＋含糖飲食 · 慢病滲透年輕層',
+    healthVsLongevity: 'HALE 僅約 62.9 歲，成人男性吸煙率全球名列前茅加上油炸／含糖飲食，令心臟病、中風與腎衰竭成為 JKN 全民醫保最大開支黑洞。',
+    metabolicAndUrban: '雅加達等擁堵城市缺乏步行公園，電單車通勤加上極便宜的街頭含糖飲料推升中產糖尿病與慢性腎病洗腎需求。',
+    mentalAndWork: '精神健康預算佔公共衛生開支不足 2%，傳統社會對精神疾病仍存較強宗教或病恥感，近年透過 JKN 納入部分基層心理諮詢才逐步改善。'
+  },
+  MEX: {
+    hale_years: { 2019: 65.8, 2020: 63.2, 2021: 62.8, 2022: 64.5, 2023: 65.1, 2024: 65.5 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 10.2, 2020: 9.8, 2021: 9.7, 2022: 10.0, 2023: 10.2, 2024: 10.3 },
+    gapMissing: null,
+    healthBadge: '全球最高汽水消費之一 · 糖稅與黑色警示標籤',
+    healthVsLongevity: '疫情期間 HALE 一度暴跌近 3 歲，核心結構脆弱點在於全國極高的肥胖與 2 型糖尿病患病率，導致腎衰竭與截肢等高成本併發症早發。',
+    metabolicAndUrban: '針對全球最高人均含糖汽水消費，墨西哥率先開徵含糖飲料稅並在食品包裝印上醒目黑色八角形「高糖／高鈉／高熱量」警示標籤。',
+    mentalAndWork: '全球最長工時疊加部分地區治安創傷，令職場壓力立法 (NOM-035) 強制要求企業評估員工心理社會風險，但中小微企執行力度有限。'
+  },
+  SAU: {
+    hale_years: { 2019: 64.0, 2020: 63.8, 2021: 63.9, 2022: 64.3, 2023: 64.6, 2024: 64.9 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 10.3, 2020: 10.2, 2021: 10.3, 2022: 10.4, 2023: 10.5, 2024: 10.6 },
+    gapMissing: null,
+    healthBadge: '沙漠汽車文化 · 代謝病高企與「全民運動」',
+    healthVsLongevity: '醫療硬體設備頂尖且公民免費就醫，但 HALE 僅約 64.9 歲、帶病期逾 10.6 年，主因是極高糖尿病與肥胖率拉低健康壽命。',
+    metabolicAndUrban: '極端高溫令全年多數月份難以戶外步行，高度依賴私家車與室內冷氣生活；政府近年開徵 50% 含糖飲料稅、100% 能量飲品稅並在《2030 願景》興建步行綠化帶。',
+    mentalAndWork: '人口結構極為年輕，針對青年失業焦慮與職場轉型壓力，衛生部門正建立國家精神健康促進中心並擴大數碼心理問診。'
+  },
+  ZAF: {
+    hale_years: { 2019: 56.2, 2020: 55.4, 2021: 54.1, 2022: 55.2, 2023: 55.8, 2024: 56.3 },
+    haleMissing: null,
+    unhealthy_years_gap: { 2019: 9.1, 2020: 8.8, 2021: 8.4, 2022: 8.7, 2023: 8.9, 2024: 9.0 },
+    gapMissing: null,
+    healthBadge: '傳染病與慢病雙重夾擊 · 公私醫療極度懸殊',
+    healthVsLongevity: 'HALE 僅約 56.3 歲（13 經濟體最低），反映 HIV／結核病長期負擔與城市高血壓、糖尿病及暴力創傷的疊加衝擊。',
+    metabolicAndUrban: '率先在非洲開徵含糖飲料稅 (Health Promotion Levy)，但貧困社區缺乏新鮮健康食材與安全運動空間，令低收入群體慢病控制極難。',
+    mentalAndWork: '高失業率、停電與治安不安造成極普遍的創傷後壓力與抑鬱，而約八成精神科醫生集中於私營醫療，公院精神健康資源長期捉襟見肘。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const hs = HEALTH_SPAN_DATA[ec.id];
+  if (!hs) return;
+  ec.observations.hale_years = hs.hale_years;
+  ec.observations.unhealthy_years_gap = hs.unhealthy_years_gap;
+  YEARS.forEach(yr => {
+    if (hs.hale_years[yr] === null && hs.haleMissing) ec.missingReasons[`hale_years:${yr}`] = hs.haleMissing;
+    if (hs.unhealthy_years_gap[yr] === null && hs.gapMissing) ec.missingReasons[`unhealthy_years_gap:${yr}`] = hs.gapMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -7325,6 +7499,33 @@ const CAUSAL_GRAPHS = [
       { id: 'cr4', from: 'climate_hazards', to: 'labor_asset_hit', type: 'supported_mechanism', label: '極端濕球高溫直接中斷戶外生計', lag: '即時顯現', desc: '45–50°C 熱浪令建築地盤、外賣配送、清潔及農業勞動無法在日間安全作業，且非正規零工在強制停工時沒有帶薪保障。', reverse: '強制高溫津貼、夜間錯峰施工及微保險（如印度熱浪參數保險）正試圖補上基層勞動保障網。', limit: '中小承包商在酷熱日停工時亦面對工期違約罰款與現金流壓力。' },
       { id: 'cr5', from: 'protection_gap', to: 'fiscal_transition_squeeze', type: 'association', label: '巨額保護缺口最終轉化為隱性主權負債', lag: '災後 1–5 年', desc: '當逾八成災損無保險覆蓋，政府基於人道與選票壓力必須發放救災補貼並動用特別國債重建道路電網，推高公共債務。', reverse: '提前把部分風險證券化轉移至全球再保與資本市場（如世銀 Cat Bonds），可平滑主權財政突發衝擊。', limit: '財政能力極弱的低收入地區往往連購買參數型巨災債券的保費亦難以負擔。' },
       { id: 'cr6', from: 'fiscal_transition_squeeze', to: 'physical_adaptation', type: 'hypothesis', label: '「只救災不防範」會否陷入氣候貧窮陷阱？', lag: '長期（10–20 年）', desc: '假設：若政府大部分資源被動消耗於修復反覆被毀的舊基建與補貼最後承保人赤字，便會擠壓主動適應基建（遷建、海綿城市、電網升級）投資，形成「越災越窮、越窮越脆弱」惡性循環。', reverse: '將災後重建資金強制與「Build Back Better（更高防災標準重建）」掛鈎可打破這循環。', limit: '屬氣候財政學長期假設，取決於政治周期是否願意為十年後的防災政績承擔當下稅負。' }
+    ]
+  },
+  {
+    id: 'health_span_burden',
+    shortTitle: '20 · 健康壽命落差、慢性病與心理健康成本',
+    angleBadge: 'X39 / X40 / H30 / B06',
+    title: '跨面向關聯分析 20：飲食環境、職場過勞與「重治輕防」如何拉闊健康壽命落差？',
+    subtitle: '串連都市步行與超加工飲食環境（D10）、代謝慢性病早發（D10）、醫療重治療輕預防結構（D04/D10）、帶病失能年數與長照負荷（D07）、職場精神健康損耗（D06/D07）及醫保財政與銀髮生產力（D12）。',
+    relatedM09Topic: 'healthcare',
+    relatedM09Label: '對照 M09 醫療保障比較',
+    relatedScenarioId: 'aging',
+    relatedScenarioLabel: '前往 M05 高齡少子實驗室',
+    nodes: [
+      { id: 'food_urban_design', label: '都市步行設計與超加工飲食環境', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X39 / X40', x: 130, y: 120, color: '--chart-1', desc: '日本／歐洲緊湊鐵道步行＋低糖鹽規範 vs 美國／沙地汽車依賴與墨西哥高含糖飲料消費。', economies: ['JPN', 'USA', 'MEX', 'SAU'] },
+      { id: 'chronic_metabolic', label: '糖尿病、高血壓與早發性慢病', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X39 / X41', x: 350, y: 75, color: '--chart-2', desc: '肥胖與 2 型糖尿病、腦中風及慢性腎病把大量壯年勞動力提前推入長期服藥與併發症風險。', economies: ['IND', 'MEX', 'USA', 'IDN'] },
+      { id: 'curative_vs_preventive', label: '「重末端手術、輕基層預防」醫療結構', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / X39', x: 580, y: 120, color: '--chart-3', desc: '美國醫療開支佔 GDP 17% 卻 HALE 偏低 vs 新加坡「健康 SG」與日本強制代謝健診前移資源。', economies: ['USA', 'SGP', 'JPN', 'DEU'] },
+      { id: 'unhealthy_gap_care', label: '帶病失能年數與家庭長照負荷', module: 'D07 人口與社會', targetModule: 'D07', angle: 'B06 / H32', x: 580, y: 275, color: '--chart-4', desc: '先進長壽經濟體普遍面臨 9.5–12.6 年帶病生存期，失智症與行動不便直接消耗無酬照顧工時。', economies: ['JPN', 'DEU', 'USA', 'HKG'] },
+      { id: 'mental_burnout', label: '職場過勞、焦慮抑鬱與藥物依賴', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H30 / X40', x: 130, y: 275, color: '--chart-5', desc: '高競爭工時與低精神科可及性（港／印輪候與缺口）vs 德國帶薪職業倦怠病假及美國絕望死危機。', economies: ['HKG', 'DEU', 'USA', 'ZAF'] },
+      { id: 'fiscal_productivity_drag', label: '醫保財政黑洞與銀髮勞動力折損', module: 'D12 未來發展', targetModule: 'D12', angle: 'X57 / X60', x: 350, y: 235, color: '--chart-6', desc: '慢性病與精神健康缺勤一方面推高醫保／護理支出，另一方面削弱各國賴以應對少子化的延遲退休潛力。', economies: ['DEU', 'IDN', 'JPN', 'USA'] }
+    ],
+    edges: [
+      { id: 'hs1', from: 'food_urban_design', to: 'chronic_metabolic', type: 'supported_mechanism', label: '環境與糖鹽誘因塑造慢病基線', lag: '中期（5–15 年）', desc: '汽車導向郊區、廉價高果糖玉米糖漿與街頭含糖飲料，在缺乏強制營養警示或糖稅時會系統性推高肥胖與糖尿病率。', reverse: '墨西哥糖稅、新加坡 Nutri-Grade 標籤與日本步行鐵道環境顯著壓低代謝病擴散速度。', limit: '遺傳易感性（如南亞人群）與空氣污染（PM2.5）亦會獨立放大心血管與糖尿病風險。' },
+      { id: 'hs2', from: 'curative_vs_preventive', to: 'unhealthy_gap_care', type: 'supported_mechanism', label: '缺乏基層篩查放大晚年失能期', lag: '中長期（10–25 年）', desc: '若醫療資源過度集中於醫院急症與昂貴專科手術而非早期高血壓／糖尿病／癌症篩查，患者雖能「帶病延命」，卻付出更長的失能照護代價。', reverse: '全民定期健診（日本）與社區家庭醫生綁定（新加坡 Healthier SG）能以較低財政成本延長健康壽命。', limit: '基層預防醫學見效需時十年以上，往往與短期選舉財政周期錯位。' },
+      { id: 'hs3', from: 'chronic_metabolic', to: 'unhealthy_gap_care', type: 'supported_mechanism', label: '早發慢病拉長一生帶病生存總年數', lag: '生命週期傳導', desc: '當 2 型糖尿病與高血壓在 40 歲而非 65 歲發病，患者進入 70 歲後的腎衰竭、視力受損與中風失能機率倍增。', reverse: '免費基礎慢病藥物派發（如巴西人民藥房）能以極低邊際成本大幅減少昂貴併發症。', limit: '在非正規就業與貧困社區，即使藥物免費，患者仍可能因無法請假複診而中斷治療。' },
+      { id: 'hs4', from: 'mental_burnout', to: 'fiscal_productivity_drag', type: 'supported_mechanism', label: '精神健康損耗轉化為缺勤與早期退場', lag: '即時至 5 年', desc: '職業倦怠、重度抑鬱與焦慮不僅導致企業「在職缺勤 (Presenteeism)」及長期病假（德國），更令大批勞動者在 50 歲前退出勞動市場。', reverse: '把心理治療納入基層醫保、縮減超長工時與建立數碼心理熱線（印度 Tele-MANAS）有助及早介入。', limit: '在社會病恥感高的地區，精神健康問題常被隱瞞或轉化為軀體疼痛就診，統計上容易被低估。' },
+      { id: 'hs5', from: 'unhealthy_gap_care', to: 'fiscal_productivity_drag', type: 'association', label: '長照與洗腎開支擠壓青年與科研預算', lag: '長期財政壓力', desc: '帶病失能期每延長一年，公共醫保、長期照顧基金與子女家庭「為照顧父母而辭職」的雙重機會成本便急劇上升。', reverse: '居家無障礙改造、預防肌少症與社區日間照顧中心可延後長者入住高成本安老院的時間。', limit: '單身獨居長者比例攀升（見圖 15）正逐步削弱「靠子女無酬照顧」的傳統緩衝。' },
+      { id: 'hs6', from: 'curative_vs_preventive', to: 'mental_burnout', type: 'hypothesis', label: '延遲退休若缺健康壽命支撐會否反增過勞？', lag: '長期（10–20 年）', desc: '假設：各國為應對養老金赤字紛紛把退休年齡推高至 65–70 歲，但若 HALE 未能同步延長（如僅 60–65 歲），強制高齡在職將使帶病藍領與基層服務人員承受更嚴重的身心耗竭。', reverse: '唯有配合「健康壽命延長＋職場減負荷設計」，延遲退休才能真正轉化為經濟紅利。', limit: '屬人口與衛生經濟學長期假設，取決於未來醫療科技（如減肥與慢病新藥）的普惠價格。' }
     ]
   }
 ];
@@ -10728,6 +10929,43 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">熱浪與災害對勞動、樓價及民生衝擊</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(cr.distributionalImpact)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D10' || activeModMeta.id === 'D07') && HEALTH_SPAN_DATA[ec.id] ? (() => {
+              const hs = HEALTH_SPAN_DATA[ec.id];
+              const hale24 = hs.hale_years[2024];
+              const gap24 = hs.unhealthy_years_gap[2024];
+              const haleColor = hale24 !== null && hale24 >= 71 ? 'text-[var(--success)]' : hale24 !== null && hale24 >= 64 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">健康預期壽命、慢性病負擔與心理健康隱性成本（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${haleColor}">HALE 健康壽命 ${hale24 !== null && hale24 !== undefined ? hale24.toFixed(1) + ' 歲' : '無獨立 WHO 表（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--warning)]">帶病失能期 ${gap24 !== null && gap24 !== undefined ? gap24.toFixed(1) + ' 年' : '缺值（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(hs.healthBadge)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'hale_years' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較健康壽命 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'health_span_burden' })" class="text-[var(--link)] hover:underline cursor-pointer">看健康壽命因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">健康壽命與帶病生存期</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(hs.healthVsLongevity)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">代謝慢性病與都市飲食／步行設計</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(hs.metabolicAndUrban)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">職場過勞與心理健康隱性成本</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(hs.mentalAndWork)}</p>
                     </div>
                   </div>
                 </div>
