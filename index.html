@@ -8420,7 +8420,7 @@ function renderResearchLabView() {
         const reportMd = buildM12MarkdownReport();
         return `
           <!-- M12 Grounded Research Assistant, Report Builder & Teacher Task Designer (agent.md §13 Phase 5) -->
-          <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
+          <section class="w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
@@ -8521,33 +8521,33 @@ function renderResearchLabView() {
               </div>
             ` : `
               <!-- Teacher Activity & Student Route Designer -->
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div class="lg:col-span-6 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 text-xs">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
+                <div class="w-full min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 text-xs">
                   <div class="font-semibold text-sm text-[var(--foreground)]">設計課堂探究任務（本機教學活動草稿）</div>
-                  <div>
+                  <div class="w-full min-w-0">
                     <label for="teacher-title-input" class="block font-semibold text-[var(--foreground)] mb-1">任務標題</label>
-                    <input id="teacher-title-input" type="text" value="${escapeHtml(state.teacherTaskTitle)}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+                    <input id="teacher-title-input" type="text" value="${escapeHtml(state.teacherTaskTitle)}" class="w-full min-w-0 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
                   </div>
-                  <div>
+                  <div class="w-full min-w-0">
                     <label for="teacher-prompt-input" class="block font-semibold text-[var(--foreground)] mb-1">探究題目與要求</label>
-                    <textarea id="teacher-prompt-input" rows="3" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">${escapeHtml(state.teacherTaskPrompt)}</textarea>
+                    <textarea id="teacher-prompt-input" rows="3" class="w-full min-w-0 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">${escapeHtml(state.teacherTaskPrompt)}</textarea>
                   </div>
-                  <div>
+                  <div class="w-full min-w-0">
                     <label for="teacher-persp-select" class="block font-semibold text-[var(--foreground)] mb-1">指定 M08 研究視角</label>
-                    <select id="teacher-persp-select" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                    <select id="teacher-persp-select" class="w-full min-w-0 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
                       ${PERSPECTIVES.map(p => `<option value="${p.id}" ${p.id === state.teacherTaskPerspective ? 'selected' : ''}>${escapeHtml(p.name)} — ${escapeHtml(p.question)}</option>`).join('')}
                     </select>
                   </div>
                 </div>
 
-                <div class="lg:col-span-6 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 flex flex-col justify-between gap-4 text-xs">
-                  <div class="space-y-3">
-                    <div class="flex items-center justify-between">
+                <div class="w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 flex flex-col justify-between gap-4 text-xs">
+                  <div class="space-y-3 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] font-semibold text-[var(--primary)]">學生任務卡預覽</span>
                       <span class="font-mono text-[var(--muted-foreground)]">視角：${escapeHtml(PERSPECTIVES.find(p => p.id === state.teacherTaskPerspective)?.name || '預設')}</span>
                     </div>
-                    <h3 class="font-editorial text-lg font-bold text-[var(--foreground)]">${escapeHtml(state.teacherTaskTitle)}</h3>
-                    <p class="text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(state.teacherTaskPrompt)}</p>
+                    <h3 class="font-editorial text-lg font-bold text-[var(--foreground)] break-words">${escapeHtml(state.teacherTaskTitle)}</h3>
+                    <p class="text-sm text-[var(--foreground)] leading-relaxed break-words">${escapeHtml(state.teacherTaskPrompt)}</p>
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">
                       <strong class="text-[var(--warning)]">權限與部署說明（§13 Phase 5）：</strong>
                       目前為本機端任務設計預覽；正式多班級分派、跨裝置作業繳交與教師權限隔離須待接入驗證伺服器及資料庫後方啟用。
