@@ -813,6 +813,36 @@ const INDICATORS = {
     definition: '透過一般民眾與法律從業者問卷，衡量政府權力受限、無貪腐、基本權利、秩序安全、監管執行及民事／刑事司法效率（0 至 1 分）。',
     canExplain: '區分「有法可依」與「實際執行落差」，能同時反映司法積壓、程序拖延與權力制約（如德國 0.83 vs 巴西 0.49／印度 0.50／墨西哥 0.41）。',
     cannotExplain: '部分經濟體未每年納入抽樣或未單獨編製超國家總分（如沙地阿拉伯及歐盟整體保留 null 並標註缺值口徑）。'
+  },
+  pension_replacement_pct: {
+    id: 'pension_replacement_pct',
+    name: '強制性退休金淨替代率（%，示範口徑）',
+    shortName: '退休金淨替代率',
+    unit: '%',
+    priceBasis: 'OECD Pensions at a Glance / World Bank 稅後強制性養老金佔退休前淨收入比例（中等收入全職基準）',
+    frequency: '雙年度／年度基準',
+    seriesCode: 'OECD_PENSION_NRR',
+    sourceId: 'S21',
+    allowNegative: false,
+    decimals: 1,
+    definition: '一名領取平均工資、完整職業生涯均參加強制性公共或職業退休金計劃的勞動者，退休後每月可得稅後養老金佔退休前淨工資的百分比。',
+    canExplain: '反映強制性退休制度本身能否維持退休前生活水準（如德國／歐盟現收現付約 55–61% vs 香港強積金約 33–36%）；低替代率地區往往依賴個人自願儲蓄或物業養老。',
+    cannotExplain: '此為「完整正規供款」理論替代率，無法反映非正規就業、長期斷供或職業年金未普及群體的實際領取金額；香港及新加坡受自願／房屋提取安排影響尤甚。'
+  },
+  elderly_pension_coverage_pct: {
+    id: 'elderly_pension_coverage_pct',
+    name: '65 歲以上人口領取養老金覆蓋率（%，示範口徑）',
+    shortName: '65+ 養老金覆蓋率',
+    unit: '%',
+    priceBasis: 'ILO World Social Protection 領取至少一項定期養老金（含繳費型與非繳費型津貼）的達齡長者比例',
+    frequency: '雙年度／基準調查（部分年份缺值）',
+    seriesCode: 'ILO_PENSION_COV_65',
+    sourceId: 'S21',
+    allowNegative: false,
+    decimals: 1,
+    definition: '已達法定退休年齡或 65 歲以上長者中，實際正領取定期公共、職業或社會養老金（含最低生活保障／長者生活津貼）的人口百分比。',
+    canExplain: '揭示「名義替代率高但覆蓋面窄」或「覆蓋近 100% 但金額微薄」的真實養老網（如印度約 42–46%／印尼約 18–22% vs 巴西非繳費農村養老金拉升至 87%+）。',
+    cannotExplain: '不區分每月領取金額是否足以應付基本醫療與租金開支，且部分經濟體非調查年份保留 null 並標註缺值原因。'
   }
 };
 
@@ -4503,6 +4533,150 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+const INTERGEN_WEALTH_DATA = {
+  HKG: {
+    pension_replacement_pct: { 2019: 34.0, 2020: 34.2, 2021: 34.5, 2022: 33.8, 2023: 34.6, 2024: 35.1 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 78.5, 2020: 79.8, 2021: 81.2, 2022: 82.0, 2023: 83.1, 2024: 84.0 },
+    covMissing: null,
+    regimeBadge: 'MPF 累積制＋長生津 · 零遺產稅（2006 取消）',
+    pensionModel: '強積金 (MPF) 屬個人帳戶確定供款制，僱主僱員各供 5%（設上限），對中等收入者淨替代率僅約 35%，多數基層長者須靠設入息資產審查的「長者生活津貼」及生果金補底。',
+    inheritanceAndHousing: '2006 年取消遺產稅後，早期上車的戰後嬰兒潮一代把高估值私樓與物業股免稅傳承給下一代，「有無父母幫手俾首期」成為同代青年向上流動的最大分水嶺。',
+    longevityTension: '香港男女預期壽命全球最長（逾 85 歲），MPF 一筆過提取正面對「人還在、錢已花光」的長壽風險，政府年金與逆按揭滲透率仍待擴大。'
+  },
+  SGP: {
+    pension_replacement_pct: { 2019: 52.0, 2020: 52.4, 2021: 53.0, 2022: 53.2, 2023: 53.6, 2024: 54.0 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 84.0, 2020: 85.2, 2021: 86.1, 2022: 87.0, 2023: 88.0, 2024: 88.5 },
+    covMissing: null,
+    regimeBadge: 'CPF 強制公積金＋CPF LIFE 年金 · 零遺產稅（2008 取消）',
+    pensionModel: '中央公積金 (CPF) 總供款率高達薪資 37%（隨年齡遞減），並透過 CPF LIFE 強制把退休戶口轉為終身年金；惟大量資金在青壯年先用於償還組屋 (HDB) 房貸，造成「有樓但現金退休金偏緊 (Asset-rich, Cash-poor)」。',
+    inheritanceAndHousing: '2008 年取消遺產稅以鞏固財富管理中心地位；父母協助子女購置 BTO 或轉售組屋很常見，但 HDB 設有 99 年屋契折舊與嚴格轉讓限制，抑制了無止境的世代炒樓。',
+    longevityTension: '政府持續把強迫延遲退休／重僱年齡推高至 63／68 歲並調高 55 歲以上 CPF 供款率，以對沖高速老齡化與單身／少子長者的醫療通脹。'
+  },
+  JPN: {
+    pension_replacement_pct: { 2019: 38.7, 2020: 38.5, 2021: 38.2, 2022: 37.8, 2023: 37.5, 2024: 37.2 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 98.2, 2020: 98.4, 2021: 98.5, 2022: 98.6, 2023: 98.7, 2024: 98.8 },
+    covMissing: null,
+    regimeBadge: '國民年金＋厚生年金 (PAYG) · 最高 55% 遺產稅',
+    pensionModel: '全民覆蓋率近 99%，但「宏觀經濟滑動機制」下實際淨替代率逐步下調至約 37%；正職「厚生年金」與非正式／兼職「國民年金」之間的退休收入差距極大，催生「老後 2,000 萬日圓缺口」焦慮。',
+    inheritanceAndHousing: '日本擁有發達國家中最嚴厲的累進遺產稅（最高 55%），迫使富裕長者透過生前教育／置業免稅贈與或資產重組轉移財富；同時大量遠郊「負動產（空屋）」反成子女繼承負擔。',
+    longevityTension: '在職高齡人口比例冠絕發達大國，逾半數 65–69 歲長者仍在工作；年輕世代普遍擔心在「人口倒金字塔」下自己領取時的替代率將進一步縮水。'
+  },
+  USA: {
+    pension_replacement_pct: { 2019: 50.2, 2020: 50.5, 2021: 50.5, 2022: 50.8, 2023: 50.8, 2024: 50.5 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 92.4, 2020: 92.6, 2021: 92.8, 2022: 93.0, 2023: 93.1, 2024: 93.2 },
+    covMissing: null,
+    regimeBadge: 'Social Security ＋ 401(k) · 聯邦遺產免稅額極高',
+    pensionModel: '公共社會保障 (Social Security) 具累進再分配設計，中低薪者替代率較高；中高產則高度依賴僱主配對的 401(k) 股市帳戶，令退休保障與金融市場牛熊及勞動穩定度高度綁定。',
+    inheritanceAndHousing: '聯邦遺產稅免稅額高達逾 1,300 萬美元（且享有「稅基重估 Step-up in basis」），意味絕大多數富裕家庭的股市與房產增值幾乎免稅傳承，嬰兒潮一代約 80 萬億美元「大財富轉移」正拉大種族與階級鴻溝。',
+    longevityTension: 'Social Security 信託基金預計於 2030 年代中期面臨儲備耗盡（除非加稅或延後領取年齡至 69 歲），但任何削減福利或加稅提案在兩黨政治中均屬高度敏感禁區。'
+  },
+  CHN: {
+    pension_replacement_pct: { 2019: 45.0, 2020: 44.5, 2021: 44.0, 2022: 43.2, 2023: 42.8, 2024: 42.5 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 86.0, 2020: 87.5, 2021: 89.0, 2022: 90.2, 2023: 91.0, 2024: 91.5 },
+    covMissing: null,
+    regimeBadge: '城鎮職工 vs 城鄉居民雙軌制 · 暫無遺產稅',
+    pensionModel: '城鎮職工養老金對正規國企／機關退休者替代率可觀，但廣大農民工與農村長者所領的「城鄉居民基礎養老金」每月僅百餘至數百元人民幣，體制內外退休金落差極為懸殊。',
+    inheritanceAndHousing: '目前未開徵遺產稅，改革開放後一二線城市早年購置多套房產的家庭透過「四個老人＋一對父母」合力托舉獨生子女買樓；但近年樓價回調令部分家庭「靠磚頭養老」預期受挫。',
+    longevityTension: '面對 1960 年代嬰兒潮集中退休與部分東北／中西部省份養老基金池赤字，2024 年正式啟動漸進式延遲法定退休年齡（男 63、女 55／58），並推動個人養老金稅優第三支柱。'
+  },
+  DEU: {
+    pension_replacement_pct: { 2019: 52.8, 2020: 53.0, 2021: 53.5, 2022: 54.0, 2023: 55.3, 2024: 55.3 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 97.5, 2020: 97.6, 2021: 97.8, 2022: 97.9, 2023: 98.0, 2024: 98.1 },
+    covMissing: null,
+    regimeBadge: '法定積分制現收現付 (PAYG) · 遺產稅設親屬免稅額',
+    pensionModel: '以強制性積分制現收現付 (GRV) 為絕對核心，覆蓋近全體長者並設「最低 48% 替代率」政治紅線；然而聯邦預算每年須撥出逾千億歐元一般稅收補貼養老金赤字。',
+    inheritanceAndHousing: '德國自有住房率僅約 47%（發達國家最低之一），普通中產較少靠房產繼承致富；不過家族中小企業 (Mittelstand) 與巨頭股權繼承享有大額稅務減免，令德國財富基尼係數在歐元區名列前茅。',
+    longevityTension: '戰後嬰兒潮 (Boomer) 在未來十年集中退休，政府一方面推進「世代資本」主權股票基金對沖 PAYG 壓力，一方面又因選票結構難以大幅延後 67 歲退休年齡或削減既有福利。'
+  },
+  IND: {
+    pension_replacement_pct: { 2019: 54.0, 2020: 54.0, 2021: 53.5, 2022: 53.2, 2023: 53.0, 2024: 52.8 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 40.5, 2020: null, 2021: 42.5, 2022: null, 2023: 44.8, 2024: 46.0 },
+    covMissing: '印度全國 65+ 養老金覆蓋率依賴定期社會保障與國家樣本調查匯總，2020 及 2022 非基準年保留 null。',
+    regimeBadge: '正規 EPFO/NPS 高替代率 vs 非正規極低覆蓋 · 無遺產稅',
+    pensionModel: '理論替代率逾 52% 僅適用於佔勞動力約 12–15% 的公務員與大型正規企業僱員 (EPFO / NPS)；其餘逾八成非正規勞動者與農村長者多半缺乏足夠養老金，主要靠子女奉養與繼續勞動。',
+    inheritanceAndHousing: '1985 年廢除遺產稅，城市地產、黃金珠寶與家族企業股權直接免稅傳承；在信貸市場未完全下沉的地區，宗族土地與家族生意網絡決定青年創業的初始資本。',
+    longevityTension: '目前仍享有人口紅利（撫養比低），但南方邦（喀拉拉、泰米爾納德）已率先出現老齡化，如何在高非正規就業下擴大「阿塔爾養老金 (APY)」覆蓋率是未來十年財政核心考題。'
+  },
+  BRA: {
+    pension_replacement_pct: { 2019: 76.0, 2020: 71.0, 2021: 69.5, 2022: 68.5, 2023: 68.0, 2024: 67.5 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 86.2, 2020: 86.5, 2021: 87.0, 2022: 87.4, 2023: 87.8, 2024: 88.0 },
+    covMissing: null,
+    regimeBadge: '高替代率 PAYG ＋ 農村非繳費養老金 · 州級遺產稅 4–8%',
+    pensionModel: '巴西把大量聯邦財政用於養老金（佔 GDP 逾 12%，甚至接近部分老齡化歐洲國家），加上普惠的農村非繳費養老金，成功大幅壓低老年貧窮並讓 65+ 覆蓋率達 88%。',
+    inheritanceAndHousing: '各州遺產及贈與稅 (ITCMD) 上限僅 8%（多數州僅 4%），遠低於 OECD 均值，高淨值家庭亦常以離岸或家族控股公司轉移金融與農牧資產。',
+    longevityTension: '2019 年養老金改革將法定最低退休年齡提高至男 65／女 62 歲並微調替代率，但隨人口結構快速老化，高額養老金支出正持續擠壓青年教育、基建與研發預算。'
+  },
+  EUU: {
+    pension_replacement_pct: { 2019: 59.5, 2020: 59.8, 2021: 60.2, 2022: 60.5, 2023: 61.0, 2024: 61.2 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 95.8, 2020: 96.0, 2021: 96.2, 2022: 96.4, 2023: 96.6, 2024: 96.8 },
+    covMissing: null,
+    regimeBadge: '27 國多元混合（PAYG 為主＋北歐荷蘭職業基金）',
+    pensionModel: '歐盟加權平均強制淨替代率逾 61%，是全球老年收入保障最慷慨區域之一；但內部結構分化劇烈——荷蘭／丹麥擁有龐大職業年金基金，而法國、意大利、西班牙高度依賴政府現收現付。',
+    inheritanceAndHousing: '遺產稅由 27 個成員國各自立法（法國最高達 45%、比利時／德國採階梯稅率，瑞典與奧地利則已廢除），跨國繼承偶爾引發稅務居民套利。',
+    longevityTension: '法國調高退休年齡至 64 歲曾引發全國大罷工，反映歐洲「工作與退休契約」的極高政治敏感度；如何在高福利與勞動力萎縮間維持財政可持續性是歐盟長期核心矛盾。'
+  },
+  IDN: {
+    pension_replacement_pct: { 2019: 57.0, 2020: 56.5, 2021: 56.2, 2022: 56.0, 2023: 55.8, 2024: 55.5 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 16.5, 2020: null, 2021: 18.4, 2022: null, 2023: 20.5, 2024: 21.8 },
+    covMissing: '印尼 BPJS 覆蓋率與老年社會保護統計按隔年勞動力／社會經濟調查 (Susenas) 更新，2020 及 2022 年保留 null。',
+    regimeBadge: '正規 BPJS 高名義替代 vs 整體覆蓋僅約兩成 · 無遺產稅',
+    pensionModel: '典型「制度與現實嚴重背離」案例：正規大企業僱員參與 BPJS Ketenagakerjaan 養老金的理論替代率逾 55%，但全國逾六成非正規勞動者未納入，實際領取養老金的長者僅約兩成。',
+    inheritanceAndHousing: '印尼沒有聯邦／全國性遺產稅（僅轉讓土地房屋時繳納交易稅），城市精英與華商家族資產可完整代際傳承，普通家庭則仰賴「三代同堂」家庭內部照護。',
+    longevityTension: '社會保障網薄弱令中年打工族普遍承受「三明治世代」壓力——同時供養年邁父母與子女教育，難以累積個人金融資產。'
+  },
+  MEX: {
+    pension_replacement_pct: { 2019: 29.0, 2020: 31.5, 2021: 48.0, 2022: 52.5, 2023: 56.0, 2024: 58.0 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 68.0, 2020: 74.5, 2021: 81.0, 2022: 85.0, 2023: 88.2, 2024: 90.0 },
+    covMissing: null,
+    regimeBadge: 'Afore 個人帳戶改革 ＋ 普惠老年現金津貼 · 無遺產稅',
+    pensionModel: '1997 年私有化為 Afore 個人帳戶後替代率一度跌破三成；2020 年後透過提高僱主供款比例及 2024 年新增「福利養老金補貼基金」，加上向所有 65+ 居民發放普惠現金津貼，把覆蓋率推升至九成。',
+    inheritanceAndHousing: '墨西哥沒有遺產稅，且非正規就業比例逾五成，大量基層家庭的財富累積形式為自建房產／宅基地而非銀行金融帳戶。',
+    longevityTension: '大幅擴張非繳費型普惠老年津貼雖迅速改善銀髮貧窮，卻令聯邦政府經常性開支剛性上升，壓縮未來應對財政赤字的空間。'
+  },
+  SAU: {
+    pension_replacement_pct: { 2019: 65.0, 2020: 65.0, 2021: 64.5, 2022: 64.0, 2023: 62.0, 2024: 60.0 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    covMissing: '沙地 GOSI 養老金涵蓋本國公民，但佔總人口逾四成的外籍勞工多於合約結束離境（僅領遣散費），國際組織不編製統一全人口 65+ 覆蓋率，故保留 null。',
+    regimeBadge: '本國公民 GOSI 高保障（公民／外勞二元）· 無遺產稅',
+    pensionModel: '沙地公民透過 GOSI（私營／公營合併後）享有高達約六成的退休替代率與慷慨醫療福利，但龐大外籍勞工群體並不享有本地長期養老金，退休前多數須返國。',
+    inheritanceAndHousing: '沒有現代遺產稅（財富依伊斯蘭教法規定比例分配給法定繼承人），王室、部族與商界家族的土地與股權在本地世代延續，青年亦享有政府購屋補貼。',
+    longevityTension: '為配合《2030 願景》減輕財政對石油依賴，2024 年沙地正式把新進及年輕公民的法定退休年齡由 60 歲逐步上調至 65 歲並提高供款年限。'
+  },
+  ZAF: {
+    pension_replacement_pct: { 2019: 46.0, 2020: 46.0, 2021: 45.8, 2022: 45.5, 2023: 45.2, 2024: 45.0 },
+    repMissing: null,
+    elderly_pension_coverage_pct: { 2019: 79.0, 2020: 80.2, 2021: 81.5, 2022: 82.0, 2023: 82.6, 2024: 83.0 },
+    covMissing: null,
+    regimeBadge: '職業基金 (GEPF/私營) ＋ 普惠老年津貼 · 20–25% 遺產稅',
+    pensionModel: '正式部門職業退休基金（如公務員 GEPF）資產規模佔 GDP 比重極高，同時政府向低收入 60+ 長者發放經資產審查的「老年津貼 (Older Persons Grant)」，覆蓋率逾八成且往往成為整個失業大家庭的現金支柱。',
+    inheritanceAndHousing: '南非徵收 20–25% 遺產稅（設 350 萬蘭特免稅額），但種族隔離時代遺留的土地與金融資產極端不均依然根深蒂固——頂層 10% 人口掌握全國約八成半財富。',
+    longevityTension: '2024 年推行「兩罐制 (Two-Pot)」退休金改革，允許危機中提取部分儲蓄同時鎖死三分之二至退休，試圖在眼前的極高失業困境與長期老年貧窮之間取得平衡。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const iw = INTERGEN_WEALTH_DATA[ec.id];
+  if (!iw) return;
+  ec.observations.pension_replacement_pct = iw.pension_replacement_pct;
+  ec.observations.elderly_pension_coverage_pct = iw.elderly_pension_coverage_pct;
+  YEARS.forEach(yr => {
+    if (iw.pension_replacement_pct[yr] === null && iw.repMissing) ec.missingReasons[`pension_replacement_pct:${yr}`] = iw.repMissing;
+    if (iw.elderly_pension_coverage_pct[yr] === null && iw.covMissing) ec.missingReasons[`elderly_pension_coverage_pct:${yr}`] = iw.covMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -6722,6 +6896,33 @@ const CAUSAL_GRAPHS = [
       { id: 'rl4', from: 'longterm_capex', to: 'trust_capital_flow', type: 'association', label: '制度錨定吸引全球資金與總部', lag: '中長期（5–15 年）', desc: '清晰的普通法／大陸法產權紀錄加上低腐敗感知，令香港、新加坡與法蘭克福／紐約長期成為區域財資中心與家族辦公室聚集地。', reverse: '若地緣政治制裁、突發監管轉向或憲制司法獨立爭議升溫，資產管理與區域總部會迅速分散至備份司法管轄區。', limit: '金融樞紐的成功同時依賴稅率、語言及時區優勢，不能單獨歸因於法治。' },
       { id: 'rl5', from: 'sme_survival', to: 'trust_capital_flow', type: 'supported_mechanism', label: '公平競爭感塑造納稅與留存意願', lag: '世代與制度周期', desc: '當創業者相信「靠產品創新而非靠關係批文」能獲得公平回報時，社會整體對法治與稅制的服從度與創新活力顯著提升。', reverse: '若市場長期由政商裙帶壟斷（如南非「國家俘獲」後遺），高技能青年與儲蓄便會傾向移民或轉往美元資產避險。', limit: '主觀公平感亦受貧富差距與住房可負擔程度交互影響。' },
       { id: 'rl6', from: 'rent_vs_redtape', to: 'checks_anticorrupt', type: 'hypothesis', label: '過度程序繁瑣會否反過來催生尋租？', lag: '長期制度演化', desc: '假設：當審批條文過於繁複且互相矛盾（即使初衷是防弊與環保），經辦人員的自由裁量空間反而擴大，在低薪行政體系更容易滋生「花錢買快證」的非正式仲介經濟。', reverse: '透過公開審批時限承諾（Service Pledge）與自動化合規審查，可在不放鬆安全與環保標準下消滅尋租縫隙。', limit: '屬制度經濟學假設，須視具體部門的人力編制與透明監督程度而定。' }
+    ]
+  },
+  {
+    id: 'intergen_wealth',
+    shortTitle: '17 · 世代財富轉移、退休金與繼承鴻溝',
+    angleBadge: 'B06 / X22 / X57 / F23',
+    title: '跨面向關聯分析 17：退休金體制、零遺產稅與高房價如何放大「靠父幹」代際不平等？',
+    subtitle: '串連少子高齡撫養比（D07）、退休金累積制 vs 現收現付（D04/D07）、房產增值與父母資助（D10）、遺產稅制差異（D04/D06）、青年置業與努力回報感（D07/D10）及延遲退休政治張力（D12）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M07 住屋與社會保障',
+    relatedScenarioId: 'aging',
+    relatedScenarioLabel: '前往 M05 高齡少子實驗室',
+    nodes: [
+      { id: 'aging_dependency', label: '少子高齡化與老年撫養比攀升', module: 'D07 人口與社會', targetModule: 'D07', angle: 'B06 / B07', x: 130, y: 120, color: '--chart-1', desc: '戰後嬰兒潮集中退休疊加超長預期壽命（港、日逾 84 歲），在職繳費人口對退休領取人口比例急劇下降。', economies: ['JPN', 'DEU', 'HKG', 'EUU'] },
+      { id: 'pension_design', label: '公積金累積制 vs 現收現付財政', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / X22', x: 350, y: 75, color: '--chart-2', desc: '港星個人帳戶（風險自負、易被房貸／低收益稀釋）vs 德歐巴西高替代率 PAYG（財政赤字擠壓青年預算）vs 印印尼低覆蓋缺口。', economies: ['HKG', 'SGP', 'DEU', 'IDN'] },
+      { id: 'housing_parental_bank', label: '房價長期增值與「父母銀行」資助', module: 'D10 生活與城市', targetModule: 'D10', angle: 'D14 / X37', x: 580, y: 120, color: '--chart-3', desc: '早年上車世代累積巨額物業淨值並免稅資助子女首期，將上一代的房產紅利直接複製到下一代起跑線。', economies: ['HKG', 'CHN', 'USA', 'SGP'] },
+      { id: 'inheritance_tax_gap', label: '遺產稅有無與家族財富集中', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'F23 / X21', x: 580, y: 275, color: '--chart-4', desc: '港、星、中、印、墨無遺產稅（美國免稅額極高）vs 日本最高 55% 累進遺產稅；無遺產稅雖利財富管理中心，卻強化跨代財富鎖定。', economies: ['HKG', 'USA', 'JPN', 'ZAF'] },
+      { id: 'youth_mobility_gap', label: '同代階級固化與「無父幹」焦慮', module: 'D07 人口與社會', targetModule: 'D07', angle: 'X18 / X22', x: 130, y: 275, color: '--chart-5', desc: '當資本利得與繼承資產遠超工資儲蓄速度，純靠薪資打拼的青年即使高學歷亦難追近有物業繼承的同輩。', economies: ['HKG', 'USA', 'BRA', 'ZAF'] },
+      { id: 'retire_age_contract', label: '延遲退休、銀髮再就業與世代契約', module: 'D12 未來發展', targetModule: 'D12', angle: 'X57 / X60', x: 350, y: 235, color: '--chart-6', desc: '德國、法國、中國、沙地與新加坡相繼調高退休／重僱年齡，平衡財政與長壽風險，同時考驗跨世代選票與勞動力承接。', economies: ['EUU', 'CHN', 'SAU', 'SGP'] }
+    ],
+    edges: [
+      { id: 'iw1', from: 'aging_dependency', to: 'pension_design', type: 'supported_mechanism', label: '人口倒金字塔壓縮 PAYG 替代率', lag: '中期至長期（5–20 年）', desc: '勞動人口萎縮直接動搖現收現付養老金池的收支平衡，迫使政府在「提高在職者供款稅率」、「動用一般稅收補貼」或「降低未來替代率」之間三選一。', reverse: '個人累積制（MPF／401k）表面不產生政府赤字，卻把市場波動與長壽耗盡風險完全轉嫁給個人。', limit: '部分新興市場（印度、印尼）雖仍年輕，但非正規就業佔比過高令多數勞動者根本未進入正規養老體系。' },
+      { id: 'iw2', from: 'housing_parental_bank', to: 'youth_mobility_gap', type: 'supported_mechanism', label: '首期門檻把上代房產轉化為同代分化', lag: '即時至世代傳導', desc: '當房價遠超工資中位數十倍以上，「能否獲得父母資助首期」決定青年在 30 歲能否鎖定居住成本並參與資產增值，未獲資助者則長期承受高租金抽血。', reverse: '高比例公營租屋／折價組屋（新加坡 BTO、維也納社宅）或德國低自有率穩定租約可有效緩衝「無父幹」差距。', limit: '若一線城市樓價進入長期下行調整（如部分日本遠郊「負動產」或中國部分二三線），繼承物業反而可能帶來維修與稅負包袱。' },
+      { id: 'iw3', from: 'inheritance_tax_gap', to: 'youth_mobility_gap', type: 'association', label: '零遺產稅加速跨代資產雪球效應', lag: '世代周期（15–30 年）', desc: '在零遺產稅或超高免稅額制度下，嬰兒潮世代的股市、家族企業與收租物業幾乎無損耗地傳給下一代，強化「出生抽籤」對終身財富的決定權。', reverse: '高遺產稅經濟體（如日本）雖能抑制部分極端財富世襲，亦可能引發富裕階層移民或提前避稅籌劃。', limit: '小規模開放金融中心（香港、新加坡）取消遺產稅往往出於吸引全球家族辦公室與離岸資本的策略考量。' },
+      { id: 'iw4', from: 'pension_design', to: 'retire_age_contract', type: 'supported_mechanism', label: '替代率不足或赤字逼出延遲退休', lag: '政策周期（3–10 年）', desc: '當強制退休金難以單獨應付 25–30 年退休生活（香港、日本）或公共基金池瀕臨赤字（法國、中國、巴西），政府與長者雙雙被迫把工作年限延後至 65–70 歲。', reverse: '自動化與身體負荷較低的知識型職位讓部分高技能長者能更體面地延後退休；體力勞動者則在延遲退休中承受更大健康損耗。', limit: '若企業年齡歧視嚴重或缺乏高齡再培訓，延遲法定領取年齡只會製造更多「退而不休卻找不到體面工作」的銀髮零工。' },
+      { id: 'iw5', from: 'retire_age_contract', to: 'youth_mobility_gap', type: 'association', label: '高齡留任與供款壓力重塑世代張力', lag: '中期（3–15 年）', desc: '在職年輕人既要承擔更高的養老金／社保供款與財政稅負，又在部分傳統論資排輩職場中面臨高齡前輩延遲晉升騰位，加劇世代剝奪感。', reverse: '透過彈性兼職退休與師徒制經驗傳承，可在不阻塞青年晉升通道下善用銀髮人力資本。', limit: '在勞動力極度短缺的經濟體（日本、德國），高齡留任反而填補了青年人手不足的缺口。' },
+      { id: 'iw6', from: 'youth_mobility_gap', to: 'aging_dependency', type: 'hypothesis', label: '奮鬥回報感下降反過來壓低生育意願', lag: '長期世代反饋（10–25 年）', desc: '假設：當年輕一代感到「個人努力遠不如家庭繼承」且須同時背負高房租與父母養老壓力時，晚婚、不婚與低生育率將進一步自我強化，令下一輪撫養比更加惡化。', reverse: '普惠托育、可負擔青年住宅與擴大非繳費型基礎養老金，有助減輕「三明治世代」對組建家庭的恐懼。', limit: '屬人口社會學長期反饋假設，受文化價值觀與女性職場平權進程共同調節。' }
     ]
   }
 ];
@@ -10015,6 +10216,43 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">產權保護、監管可預測性與投資信心</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(it.propertyAndPredictability)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D07' || activeModMeta.id === 'D12') && INTERGEN_WEALTH_DATA[ec.id] ? (() => {
+              const iw = INTERGEN_WEALTH_DATA[ec.id];
+              const rep24 = iw.pension_replacement_pct[2024];
+              const cov24 = iw.elderly_pension_coverage_pct[2024];
+              const repColor = rep24 !== null && rep24 >= 55 ? 'text-[var(--success)]' : rep24 !== null && rep24 >= 42 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">世代財富轉移、退休金替代率與繼承鴻溝（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${repColor}">強制淨替代率 ${rep24 !== null && rep24 !== undefined ? rep24.toFixed(1) + '%' : '缺值（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">65+ 養老金覆蓋 ${cov24 !== null && cov24 !== undefined ? cov24.toFixed(1) + '%' : '缺值（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(iw.regimeBadge)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'pension_replacement_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較退休金替代率 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'intergen_wealth' })" class="text-[var(--link)] hover:underline cursor-pointer">看代際財富因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">公積金累積制 vs 現收現付財政壓力</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(iw.pensionModel)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">家庭房產代際轉移與遺產稅差異</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(iw.inheritanceAndHousing)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">長壽風險、延遲退休與代際張力</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(iw.longevityTension)}</p>
                     </div>
                   </div>
                 </div>
