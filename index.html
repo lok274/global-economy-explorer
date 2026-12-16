@@ -663,6 +663,36 @@ const INDICATORS = {
     definition: '增值稅 (VAT)、商品及服務稅 (GST)、營業稅、關稅及煙酒燃油消費稅佔總稅收的百分比。',
     canExplain: '反映稅制對消費環節（相對較具累退性，對低收入家庭消費支出比例較高）與直接所得／利得稅的依賴平衡。',
     cannotExplain: '部分國家對基本食品、醫療及書籍實施 VAT 零稅率或減免，會顯著緩和消費稅的實際累退程度；香港不設一般 VAT/GST，間接稅僅限印花稅、差餉及煙酒燃油稅。'
+  },
+  co2_prod_per_capita: {
+    id: 'co2_prod_per_capita',
+    name: '生產端人均二氧化碳排放（示範口徑）',
+    shortName: '生產端人均碳排',
+    unit: '公噸 CO₂／人',
+    priceBasis: '領土生產端化石燃料燃燒與水泥工業排放 ÷ 總人口',
+    frequency: '年度',
+    seriesCode: 'GCB_PROD_CO2_PC',
+    sourceId: 'S27',
+    allowNegative: false,
+    decimals: 1,
+    definition: '按《聯合國氣候變化綱要公約》領土原則計算：境內發電、製造業、交通及建築產生的直接 CO₂ 排放除以常住人口。',
+    canExplain: '反映境內能源組合（如煤電 vs 水電／核電）與重工業製造密度。',
+    cannotExplain: '領土口徑未計入國際航運／航空，亦會把「替外國消費者製造出口商品」的碳排放全部算在製造國帳上。'
+  },
+  co2_cons_per_capita: {
+    id: 'co2_cons_per_capita',
+    name: '消費端人均二氧化碳排放（含隱含碳，示範口徑）',
+    shortName: '消費端人均碳排',
+    unit: '公噸 CO₂／人',
+    priceBasis: '生產端碳排 ＋ 進口商品隱含碳 − 出口商品隱含碳（MRIO 調整）',
+    frequency: '年度（滯後 1–2 年）',
+    seriesCode: 'GCB_CONS_CO2_PC',
+    sourceId: 'S27',
+    allowNegative: false,
+    decimals: 1,
+    definition: '經多區域投入產出表 (MRIO) 調整貿易隱含碳後，由本地最終居民與政府消費實際引致的全球 CO₂ 排放量（除以總人口）。',
+    canExplain: '揭開「碳轉嫁」現象：高度依賴進口的服務業樞紐（如香港、新加坡、歐美）消費端碳排遠高於境內生產端，而製造出口國（如中國、印度）則相反。',
+    cannotExplain: '跨國貿易隱含碳核算高度依賴全球投入產出表更新，通常滯後一至兩年（2023–2024 缺測年份保留 null）。'
   }
 };
 
@@ -3642,6 +3672,138 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+/* Ecological Footprint, Carbon Transfer & Resource Security Data Layer (S27) */
+const CARBON_RESOURCE_DATA = {
+  HKG: {
+    co2_prod_per_capita: { 2019: 5.5, 2020: 4.8, 2021: 4.7, 2022: 4.4, 2023: 4.5, 2024: 4.4 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 14.8, 2020: 13.5, 2021: 14.1, 2022: 13.6, 2023: null, 2024: null },
+    consMissing: '全球多區域投入產出表 (MRIO) 消費端隱含碳核算通常滯後一至兩年發布。',
+    transferRole: '典型「淨碳輸入消費樞紐」：境內無重工業，生產端僅約 4.4 噸，但計入進口食物、消費品、建材與電子產品隱含碳後，消費端高達近 14 噸。',
+    cbamRisk: '直接出口歐盟重工業產品極少，受歐盟 CBAM 直接關稅衝擊微弱；但香港航運與金融業正面臨綠色航運燃料與 ESG 披露標準升級壓力。',
+    waterAndTransition: '逾七成半食水依賴廣東省東江跨境輸水（輔以海水沖廁與將軍澳海水化淡廠）；2050 淨零主要考驗舊樓節能與淘汰剩餘煤電機組後的電價承受力。'
+  },
+  SGP: {
+    co2_prod_per_capita: { 2019: 8.8, 2020: 8.4, 2021: 8.7, 2022: 8.5, 2023: 8.6, 2024: 8.5 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 16.5, 2020: 15.8, 2021: 16.2, 2022: 15.9, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後一至兩年。',
+    transferRole: '同時兼具「石化煉油／港口轉運中心」與「高消費進口城市」特徵，計入進口商品隱含碳後消費端碳排約為境內生產端的近兩倍。',
+    cbamRisk: '新加坡已率先開徵東南亞最高碳稅（2024 年升至每噸 25 新元，2030 年擬達 50–80 新元），並透過碳信用與高耗能企業轉型補貼對沖出口競爭力流失。',
+    waterAndTransition: '憑「四大水喉」（進口水、集水區、新生水 NEWater、海水淡化）化解淡水極度匱乏風險；受土地狹小限制太陽能，正推進東南亞跨國海底綠電輸入。'
+  },
+  JPN: {
+    co2_prod_per_capita: { 2019: 8.7, 2020: 8.3, 2021: 8.5, 2022: 8.2, 2023: 7.9, 2024: 7.7 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 10.1, 2020: 9.6, 2021: 9.8, 2022: 9.5, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '「淨碳輸入型先進製造國」：消費端人均約 9.5 噸高於生產端約 7.7–8.2 噸，但近年憑汽車與精密設備能效領先持續壓低境內排放。',
+    cbamRisk: '鋼鐵、汽車及化學品出口企業積極佈局氫能煉鋼與低碳認證；2026 年起全面啟動碳排放交易體系 (GX-ETS) 以應對歐盟碳邊境規則。',
+    waterAndTransition: '淡水資源相對充裕但極端暴雨與山地災害頻發；2011 年福島核災後重啟核電機組與離岸風電成為壓低進口 LNG 碳排的關鍵政治經濟難題。'
+  },
+  USA: {
+    co2_prod_per_capita: { 2019: 15.7, 2020: 14.0, 2021: 14.9, 2022: 14.9, 2023: 14.4, 2024: 14.1 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 16.9, 2020: 15.4, 2021: 16.4, 2022: 16.3, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '全球大型經濟體中人均生產與消費碳排均屬最高之列（頁岩氣取代煤電令生產端有所下降，但大屋、私家車與高進口消費令消費端仍逾 16 噸）。',
+    cbamRisk: '聯邦層面未設全國碳稅，改以《通脹削減法》(IRA) 巨額綠能稅務補貼推動轉型；未來能源政策轉向與美歐在 CBAM 認定上的貿易摩擦備受關注。',
+    waterAndTransition: '科羅拉多河流域與加州農業區面臨長期乾旱與地下水枯竭；阿巴拉契亞及懷俄明煤礦社區的「公正轉型」選票深刻左右聯邦氣候政策。'
+  },
+  CHN: {
+    co2_prod_per_capita: { 2019: 7.6, 2020: 7.7, 2021: 8.1, 2022: 8.0, 2023: 8.4, 2024: 8.5 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 6.9, 2020: 6.9, 2021: 7.2, 2022: 7.1, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '全球最大「淨碳輸出製造工廠」：約一成境內排放實為歐美日進口消費品隱含碳（生產端 ~8.4 噸 > 消費端 ~7.1 噸），同時正以全球最大規模裝機風電、太陽能與電動車。',
+    cbamRisk: '對歐盟出口鋼鐵、鋁及緊固件直接面對 CBAM 申報與碳價核定壓力，正加速把鋼鐵、水泥、電解鋁納入全國碳排放權交易市場以留在境內徵收碳價。',
+    waterAndTransition: '「南水北調」緩解華北缺水，但西北煤化工業仍具高耗水壓力；平衡「2030 碳達峰／2060 碳中和」與能源保供（煤電調峰）是轉型核心。'
+  },
+  DEU: {
+    co2_prod_per_capita: { 2019: 8.5, 2020: 7.7, 2021: 8.1, 2022: 7.9, 2023: 7.1, 2024: 6.8 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 9.8, 2020: 8.9, 2021: 9.4, 2022: 9.1, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '「淨碳輸入型工業出口國」：國內去工業化與再生能源擴張令 2023–2024 年生產端跌破 7 噸，但計入進口中間品後消費端仍高出約 1.2 噸。',
+    cbamRisk: '身為歐盟 CBAM 主要推動國之一，旨在防止本地鋼鐵與化工因高歐盟碳價而「碳洩漏」外移，但中下游機械商擔心進口原料漲價削弱出口優勢。',
+    waterAndTransition: '2022 年來茵河低水位曾阻斷內河貨運；退核同時加速退煤推高工業電價，促使政府設立「氣候與轉型基金」補貼電網與煤區再就業。'
+  },
+  IND: {
+    co2_prod_per_capita: { 2019: 1.9, 2020: 1.7, 2021: 1.9, 2022: 2.0, 2023: 2.1, 2024: 2.2 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 1.7, 2020: 1.6, 2021: 1.7, 2022: 1.8, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '人均碳排僅約全球平均一半，且屬「微幅淨碳輸出國」；但隨工業化與冷氣普及，全國總碳排與煤電需求仍處快速上升軌道。',
+    cbamRisk: '歐盟 CBAM 對印度高煤電依賴的鋼鐵與鋁材出口構成顯著關稅障礙，印度政府已提出抗議並考慮設立本土碳信用市場及反制措施。',
+    waterAndTransition: '全球最嚴峻的地下水超採與季風不穩定農業風險之一；東部產煤邦數百萬煤礦與鐵路依賴就業構成 2070 淨零承諾下最大社會轉型考驗。'
+  },
+  BRA: {
+    co2_prod_per_capita: { 2019: 2.2, 2020: 2.1, 2021: 2.3, 2022: 2.2, 2023: 2.2, 2024: 2.2 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 2.3, 2020: 2.2, 2021: 2.4, 2022: 2.3, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '能源化石燃料生產端人均僅 ~2.2 噸（受惠高比例水電與甘蔗乙醇生質燃料），惟「土地利用變化與亞馬遜毀林」未計入純化石燃料口徑卻是主要排放源。',
+    cbamRisk: '受惠水電為主的低碳電力結構，巴西綠鋼與低碳鋁反而可能在 CBAM 下取得相對競爭優勢；真正風險來自歐盟《零毀林法規》(EUDR) 對牛肉大豆出口的追溯要求。',
+    waterAndTransition: '擁有全球最豐富淡水總量，但嚴重乾旱正同時衝擊水力發電與農業收成；打擊非法砍伐亞馬遜雨林需兼顧邊陲社區替代生計。'
+  },
+  EUU: {
+    co2_prod_per_capita: { 2019: 6.4, 2020: 5.8, 2021: 6.2, 2022: 6.0, 2023: 5.6, 2024: 5.4 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 7.9, 2020: 7.2, 2021: 7.6, 2022: 7.4, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '「全球最顯著制度化減碳區＋淨碳輸入區」：過去三十年境內排放大幅下降，但計入亞洲進口消費品隱含碳後，消費端仍高出境內生產端約 25%。',
+    cbamRisk: '2026 年全面實施的歐盟 CBAM 旨在把 EU ETS 碳價延伸至進口鋼鐵、鋁、水泥、化肥與電力，正重塑全球貿易與發展中國家談判格局。',
+    waterAndTransition: '地中海沿岸面臨日益嚴重的夏季旱災與山火；歐盟設立「社會氣候基金」補貼東歐及低收入住戶的暖氣與電動車轉型成本。'
+  },
+  IDN: {
+    co2_prod_per_capita: { 2019: 2.4, 2020: 2.2, 2021: 2.3, 2022: 2.5, 2023: 2.6, 2024: 2.7 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 2.3, 2020: 2.1, 2021: 2.2, 2022: 2.3, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '人均化石排放雖低於 3 噸，但因近年大力發展「煤電配套鎳礦冶煉」（供應全球電動車電池）及泥炭地森林火災，排放增速偏快。',
+    cbamRisk: '高耗煤的鎳鐵出口與棕櫚油正面對歐盟碳邊境及零毀林規則雙重審視，迫使印尼與 G7 推進「公正能源轉型夥伴計劃 (JETP)」。',
+    waterAndTransition: '爪哇島地面沉降與海平面上升（雅加達淹水危機）成為遷都催化劑；國內大量年輕煤礦就業與低補貼電價令提前退煤資金談判艱難。'
+  },
+  MEX: {
+    co2_prod_per_capita: { 2019: 3.6, 2020: 3.1, 2021: 3.3, 2022: 3.5, 2023: 3.5, 2024: 3.5 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 3.9, 2020: 3.4, 2021: 3.6, 2022: 3.8, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '生產與消費端人均碳排接近（約 3.5–3.8 噸），高度融入北美製造供應鏈而能源仍以天然氣與石油為主。',
+    cbamRisk: '隨美國與歐洲車廠推進「近岸綠色供應鏈」，墨西哥北部製造園區是否能取得足夠清潔綠電成為決定外資落地的關鍵門檻。',
+    waterAndTransition: '墨西哥城與北部工業走廊（蒙特雷）近年面臨極端乾旱與「零水日」危機，工業用水與居民飲水爭奪日益白熱化。'
+  },
+  SAU: {
+    co2_prod_per_capita: { 2019: 17.8, 2020: 17.2, 2021: 17.5, 2022: 18.0, 2023: 17.9, 2024: 17.7 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 17.1, 2020: 16.5, 2021: 16.8, 2022: 17.2, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '全球人均生產與消費碳排最高國家之一（逾 17 噸）：源自石化煉油、高能耗海水淡化、夏季全年冷氣及能源補貼驅動的運輸耗能（尚未計入出口原油燃燒端排放）。',
+    cbamRisk: '出口石化與化肥面臨歐洲碳邊境審視；政府以「循環碳經濟」及投資低成本沙漠太陽能與藍／綠氫出口作為對沖策略。',
+    waterAndTransition: '幾乎無常年地表河流，高度依賴耗能龐大的海水淡化與不可再生深層地下水農業，水資源與能源轉型高度綁定。'
+  },
+  ZAF: {
+    co2_prod_per_capita: { 2019: 8.1, 2020: 7.4, 2021: 7.5, 2022: 7.1, 2023: 6.9, 2024: 6.8 },
+    prodMissing: '',
+    co2_cons_per_capita: { 2019: 5.9, 2020: 5.4, 2021: 5.5, 2022: 5.2, 2023: null, 2024: null },
+    consMissing: 'MRIO 消費端隱含碳統計滯後發布。',
+    transferRole: '極為典型的「高煤電淨碳輸出國」：人均生產端約 7 噸遠高於消費端約 5.2 噸，因採礦、冶金與煤制油 (Sasol) 排放巨大卻多用於出口或少數工業。',
+    cbamRisk: '對歐盟出口鐵礦、鋁及汽車零件極易受 CBAM 懲罰性碳成本衝擊，正透過「公正能源轉型投資計劃」爭取國際低息融資。',
+    waterAndTransition: '普馬蘭加省產煤區集中數十萬依賴煤炭生計的家庭，如何在停止限電同時淘汰老舊煤電廠而不引發社區失業動盪，是南非最大政治經濟難題。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const cr = CARBON_RESOURCE_DATA[ec.id];
+  if (!cr) return;
+  ec.observations.co2_prod_per_capita = cr.co2_prod_per_capita;
+  ec.observations.co2_cons_per_capita = cr.co2_cons_per_capita;
+  YEARS.forEach(yr => {
+    if (cr.co2_prod_per_capita[yr] === null && cr.prodMissing) ec.missingReasons[`co2_prod_per_capita:${yr}`] = cr.prodMissing;
+    if (cr.co2_cons_per_capita[yr] === null && cr.consMissing) ec.missingReasons[`co2_cons_per_capita:${yr}`] = cr.consMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -5726,6 +5888,33 @@ const CAUSAL_GRAPHS = [
       { id: 'tr4', from: 'asset_cycle', to: 'in_kind_vs_cash', type: 'supported_mechanism', label: '順周期收入衝擊福利空間', lag: '經濟周期（2–5 年）', desc: '在樓市交投萎縮或油價下跌年份，依賴賣地／印花稅或能源非稅收入的政府會面臨財赤壓力，迫使檢討基建進度或補貼力度。', reverse: '建立主權儲備基金（如新加坡 NIRC 制度或挪威模式）可平滑資源或資產周期波動。', limit: '主權基金需長年累積盈餘，高負債發展中經濟體短期難以複製。' },
       { id: 'tr5', from: 'tax_competition', to: 'tax_pillars', type: 'association', label: '資本流動約束企業稅率上限', lag: '中長期制度演化', desc: '高流動性跨國企業與高淨值人才促使開放經濟體壓低名義企業稅率，轉而依靠不動產稅、本地消費稅或個人薪資稅填補財政。', reverse: '全球最低企業稅 (Pillar Two, 15%) 實施後，單純靠極低稅率搶跨國總部的空間收窄，轉向比拼基建與科研生態。', limit: '大型內需經濟體（如美國、歐盟）對企業稅的議價能力高於小型城市樞紐。' },
       { id: 'tr6', from: 'tax_pillars', to: 'tax_competition', type: 'hypothesis', label: '高稅楔推高人才外流誘因', lag: '中長期（5–15 年）', desc: '假設：若高稅負（所得稅＋社保稅楔）持續上升而公共服務效能（如基建、治安、醫療輪候）未見相應改善，高技術專才與企業遷往低稅樞紐的誘因會顯著上升。', reverse: '若高稅收能穩定換取頂級免費教育、育兒與安全感（如北歐／德國部分城市），多數中產仍願意留居納稅。', limit: '屬財政政治學假設，人口遷移同時受語言、家庭與簽證壁壘影響。' }
+    ]
+  },
+  {
+    id: 'carbon_transition',
+    shortTitle: '12 · 全球碳轉嫁、資源與公正轉型',
+    angleBadge: 'I35 / I36 / G26 / X59',
+    title: '跨面向關聯分析 12：生產 vs 消費端碳排落差如何牽動 CBAM、資源安全與公正轉型？',
+    subtitle: '串連碳足跡轉嫁（D02）、跨國製造價值鏈（D06）、歐盟 CBAM 與氣候外交（D11）、淡水風險（D02）及煤區就業轉型（D07/D12）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M07 能源與生活成本',
+    relatedScenarioId: 'energy_shock',
+    relatedScenarioLabel: '前往 M05 能源衝擊實驗室',
+    nodes: [
+      { id: 'carbon_transfer', label: '生產端 vs 消費端隱含碳', module: 'D02 地理與環境', targetModule: 'D02', angle: 'I35 / G26', x: 130, y: 120, color: '--chart-1', desc: '服務業消費樞紐把高碳製造工序外包至發展中工廠，形成境內減碳但消費端隱含碳仍高企的落差（如港、新、歐美 vs 中、印、南非）。', economies: ['HKG', 'EUU', 'CHN', 'ZAF'] },
+      { id: 'cbam_trade', label: '碳邊境調整 (CBAM) 與綠鋼', module: 'D11 國際關係與安全', targetModule: 'D11', angle: 'J38 / X53', x: 350, y: 75, color: '--chart-2', desc: '歐盟 2026 年全面徵收 CBAM 進口碳關稅，迫使鋼鐵、鋁及電池出口國建立國內碳定價或加速綠電轉型。', economies: ['EUU', 'CHN', 'IND', 'ZAF'] },
+      { id: 'water_climate', label: '淡水資源與極端氣候實體風險', module: 'D02 地理與環境', targetModule: 'D02', angle: 'I36 / X04', x: 580, y: 120, color: '--chart-3', desc: '乾旱影響水電與農業（巴西、美國西南）、地下水枯竭（印度、墨西哥）及跨境供水或海水淡化依賴（香港、沙地、新加坡）。', economies: ['IND', 'BRA', 'SAU', 'HKG'] },
+      { id: 'green_capex', label: '電網儲能與綠能資本開支', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'I34 / X57', x: 130, y: 275, color: '--chart-4', desc: '從煤電／氣電轉向高比例風光太陽能需要龐大輸電網升級與儲能投資（如中國特高壓電網、德國轉型基金、美國 IRA 補貼）。', economies: ['CHN', 'DEU', 'USA', 'IDN'] },
+      { id: 'just_transition', label: '煤區就業與電價分配代價', module: 'D07 人口與社會', targetModule: 'D07', angle: 'X59 / H29', x: 580, y: 275, color: '--chart-5', desc: '提前關閉煤電廠與高碳工廠直接衝擊煤區工人家庭（如印度東部、南非普馬蘭加、印尼），而環保稅費推高電價則擠壓基層。', economies: ['ZAF', 'IND', 'IDN', 'DEU'] },
+      { id: 'climate_politics', label: '淨零路徑與國際談判張力', module: 'D12 未來發展', targetModule: 'D12', angle: 'X59 / J40', x: 350, y: 235, color: '--chart-6', desc: '歷史累計排放責任、綠色技術轉讓及國際減碳融資 (JETP) 承諾是否兌現，決定各國落實 2050–2070 淨零的速度。', economies: ['IND', 'IDN', 'EUU', 'USA'] }
+    ],
+    edges: [
+      { id: 'ct1', from: 'carbon_transfer', to: 'cbam_trade', type: 'supported_mechanism', label: '防範碳洩漏催生碳關稅', lag: '中期（3–8 年）', desc: '高碳價地區為防止本地重工業搬往無碳稅國家並把產品免碳價回銷，遂透過 CBAM 對進口商品加徵等額碳費。', reverse: '被徵收國為免把稅款交給歐盟，反而加速建立本國碳排放交易市場 (如中國、印度)。', limit: '中小出口商面對複雜碳足跡盤查與認證合規成本，可能被逐出歐盟市場。' },
+      { id: 'ct2', from: 'cbam_trade', to: 'just_transition', type: 'supported_mechanism', label: '高碳出口業面臨失業衝擊', lag: '中期（2–10 年）', desc: '依賴煤電冶煉的鋁、鋼鐵與鎳鐵出口區（如南非、印尼、印度部分邦）若失去價格優勢，將面臨工廠減產與工人失業壓力。', reverse: '具備豐富水電或低成本綠能的地區（如巴西水電鋁）反而獲得綠色溢價與新投資。', limit: '具體就業衝擊取決於企業能否轉向其他無碳邊境門檻的區域市場。' },
+      { id: 'ct3', from: 'green_capex', to: 'just_transition', type: 'supported_mechanism', label: '轉型成本推高短期電價', lag: '短期至中期', desc: '電網擴建、備用調峰電源與碳定價在過渡期容易推高終端電價（如德國），令低收入家庭暖氣／冷氣開支上升。', reverse: '一旦太陽能／風電＋儲能規模經濟成熟且配合精準低收入電費補貼，邊際發電成本可顯著下降。', limit: '不同經濟體的能源補貼財政空間決定電價衝擊是否轉嫁給居民。' },
+      { id: 'ct4', from: 'water_climate', to: 'green_capex', type: 'association', label: '極端旱澇考驗能源與食水基建', lag: '即時至長期', desc: '嚴重乾旱同時削弱水力發電（巴西、中國西南）及內河航運（德國），迫使加速建設跨流域調水、海水淡化與多元化儲能電網。', reverse: '海水淡化與空調降溫本身又會推高電力需求，形成「水—能耦合 (Water-Energy Nexus)」正反饋。', limit: '不同流域水文變異極大，難以用單一氣候模型精確預測年度發電缺口。' },
+      { id: 'ct5', from: 'just_transition', to: 'climate_politics', type: 'supported_mechanism', label: '分配公平左右減碳政治支持', lag: '選舉／政策周期', desc: '若轉型政策缺乏煤區再培訓與基層電費補貼，選民反彈會迅速削弱政府推進退煤與碳稅的政治資本。', reverse: '具透明度且優先照顧受衝擊社區的「公正轉型基金」有助維持跨黨派氣候共識。', limit: '既得化石燃料利益集團遊說與公眾生活成本焦慮常同時發酵。' },
+      { id: 'ct6', from: 'climate_politics', to: 'carbon_transfer', type: 'hypothesis', label: '南北融資缺口延緩全球減碳', lag: '長期（10–30 年）', desc: '假設：若已開發消費國未能兌現對發展中製造國的優惠綠能融資與技術轉讓，全球供應鏈隱含碳只會在區域間轉移而難快速總量下降。', reverse: '若中國與歐美持續壓低太陽能、電池及綠氫設備全球成本，技術擴散速度可能快於傳統外交談判。', limit: '屬全球氣候治理核心假設，高度受大國地緣經貿合作或脫鈎走向影響。' }
     ]
   }
 ];
@@ -8818,6 +9007,59 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">稅基狹窄與數碼徵管挑戰</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(tx.complianceNote)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D02' || activeModMeta.id === 'D12') && CARBON_RESOURCE_DATA[ec.id] ? (() => {
+              const cr = CARBON_RESOURCE_DATA[ec.id];
+              const p22 = cr.co2_prod_per_capita[2022];
+              const c22 = cr.co2_cons_per_capita[2022];
+              const isImporter = p22 !== null && c22 !== null && c22 > p22 + 0.3;
+              const isExporter = p22 !== null && c22 !== null && p22 > c22 + 0.3;
+              const roleBadge = isImporter ? '淨碳輸入消費區（消費端 > 生產端）' : isExporter ? '淨碳輸出製造區（生產端 > 消費端）' : '生產與消費端碳排接近';
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">生態足跡、碳轉嫁與資源安全（2022 共同基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">${roleBadge}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'co2_cons_per_capita' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較消費端碳排 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'carbon_transition' })" class="text-[var(--link)] hover:underline cursor-pointer">看碳轉嫁因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <div class="grid grid-cols-12 items-center gap-2 text-xs">
+                      <div class="col-span-5 sm:col-span-4 text-[var(--muted-foreground)] truncate">境內生產端人均 CO₂</div>
+                      <div class="col-span-5 sm:col-span-6 h-4 bg-[var(--secondary)] rounded overflow-hidden">
+                        <div class="h-full rounded" style="width:${Math.min(100, (p22 || 0) * 5)}%; background:var(--chart-2);"></div>
+                      </div>
+                      <div class="col-span-2 text-right font-semibold tabular-nums text-[var(--foreground)]">${p22 !== null ? p22.toFixed(1) + ' 噸' : 'null'}</div>
+                    </div>
+                    <div class="grid grid-cols-12 items-center gap-2 text-xs">
+                      <div class="col-span-5 sm:col-span-4 text-[var(--muted-foreground)] truncate">消費端人均 CO₂（含隱含碳）</div>
+                      <div class="col-span-5 sm:col-span-6 h-4 bg-[var(--secondary)] rounded overflow-hidden">
+                        <div class="h-full rounded" style="width:${Math.min(100, (c22 || 0) * 5)}%; background:var(--chart-4);"></div>
+                      </div>
+                      <div class="col-span-2 text-right font-semibold tabular-nums text-[var(--foreground)]">${c22 !== null ? c22.toFixed(1) + ' 噸' : 'null'}</div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">碳轉嫁與隱含碳角色</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(cr.transferRole)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">CBAM 碳邊境與出口風險</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(cr.cbamRisk)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">淡水安全與公正轉型代價</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(cr.waterAndTransition)}</p>
                     </div>
                   </div>
                 </div>
