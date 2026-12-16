@@ -2038,28 +2038,118 @@ const INSTITUTION_COMPARE = {
   }
 };
 
-/* M07 Cross-Domain Causal / Relationship Graph (agent.md §5 M07) */
-const CAUSAL_GRAPH = {
-  title: '跨面向關聯分析示範：人口老化（B06 / X17）如何牽動五個內容模組？',
-  subtitle: '點擊任意節點或連線查看關係類型、證據條件與時間滯後。系統嚴格區分「統計關聯」、「有研究支持機制」與「待驗證假設」，不把概念連線當作確定因果或虛構數值。',
-  nodes: [
-    { id: 'aging', label: '人口結構老化', module: 'D07 人口與社會', angle: 'B06 / X17', x: 350, y: 175, color: '--chart-1', desc: '低生育率與預期壽命延長共同推高 65 歲以上人口比例與撫養比。香港、日本、德國與新加坡均處於不同速度的老化階段。', economies: ['JPN', 'HKG', 'DEU', 'SGP'] },
-    { id: 'labor', label: '勞動供應與生產力', module: 'D06 經濟與金融', angle: 'D15 / C11', x: 130, y: 75, color: '--chart-2', desc: '適齡工作人口縮減可能收緊勞動力供應，同時推動企業提高自動化投資、延後退休或引入外來勞動力。', economies: ['JPN', 'DEU', 'SGP'] },
-    { id: 'fiscal', label: '公共財政與退休開支', module: 'D04 政治與治理', angle: 'F23 / X38', x: 575, y: 75, color: '--chart-4', desc: '在職納稅人口比例下降而退休金與醫療津貼開支上升，對隨收隨付制退休金及狹窄稅基構成中長期財政壓力。', economies: ['JPN', 'HKG', 'DEU'] },
-    { id: 'health', label: '醫療與長期照顧需求', module: 'D10 生活與城市', angle: 'X37 / X39', x: 585, y: 275, color: '--chart-5', desc: '慢性病管理與失能長期照顧需求增加，考驗醫護與護理人手、醫院輪候及社區居家安老配套。', economies: ['JPN', 'HKG', 'SGP'] },
-    { id: 'family', label: '家庭結構與無酬照顧', module: 'D07 人口與社會', angle: 'X18 / H32', x: 350, y: 315, color: '--chart-3', desc: '家庭規模縮小與單人長者住戶增加，令跨代照顧責任集中於更少成年子女（往往對女性勞動參與造成較大擠壓）。', economies: ['HKG', 'JPN', 'CHN'] },
-    { id: 'urban', label: '城市無障礙與空間規劃', module: 'D10 生活與城市', angle: 'X42 / X44', x: 120, y: 275, color: '--chart-6', desc: '舊區樓宇無障礙改裝、步程可達的社區診所與公共交通設計，直接決定長者能否維持獨立社區生活。', economies: ['JPN', 'HKG', 'SGP'] }
-  ],
-  edges: [
-    { id: 'e1', from: 'aging', to: 'labor', type: 'supported_mechanism', label: '勞動人數收縮', lag: '中長期（10–20 年）', desc: '勞動年齡人口佔比下降直接減少傳統勞動力供給；但實質經濟影響受退休年齡、女性勞動參與率與自動化投資調節。', reverse: '企業若因人手短缺加快資本深化與技能培訓，單位工時生產力可能上升，部分抵銷人數減少。', limit: '不可直接由勞動人數下降線性推算 GDP 必然收縮。' },
-    { id: 'e2', from: 'aging', to: 'fiscal', type: 'supported_mechanism', label: '財政收支剪刀差', lag: '中長期（5–25 年）', desc: '醫療、安老與退休給付隨長者比例擴大，而薪俸稅與社保供款基數增長放緩。', reverse: '具充裕主權儲備或強制儲蓄公積金（如新加坡 CPF）的經濟體，財政傳導模式與純稅收現收現付制不同。', limit: '實際壓力取決於退休制度設計、利率環境及經濟增長率，不能一概而論。' },
-    { id: 'e3', from: 'aging', to: 'health', type: 'supported_mechanism', label: '醫療與長照負荷', lag: '持續累積', desc: '高齡化推動慢性病及長期護理需求，令醫療融資與護理人手成為跨國共同瓶頸。', reverse: '若「健康預期壽命」同步延長（而非單純壽命延長），人均醫療開支升幅可獲一定緩和。', limit: '不同經濟體的醫療制度設計（如日本介護保險 vs 私營照護）會顯著改變家庭自付比例。' },
-    { id: 'e4', from: 'aging', to: 'family', type: 'association', label: '無酬照顧壓力', lag: '即時至中期', desc: '人口老化與少子化同時出現，令「獨居長者」及「在職照顧者」比例上升。', reverse: '缺乏托兒與安老公共支援，本身亦可能反過來壓抑年輕世代的生育意欲。', limit: '無酬家庭照顧時間在各國統計覆蓋不一，且跨文化家庭同住規範差異大。' },
-    { id: 'e5', from: 'aging', to: 'urban', type: 'hypothesis', label: '空間與無障礙轉型', lag: '長期（10–30 年）', desc: '假設：超高齡社會將迫使城市減少以私家車為主的擴張，轉向緊湊型社區醫療與無障礙公共交通配置。', reverse: '財政緊張的地方城鎮可能無力翻新舊區基建，反而加速年輕人外流與社區空洞化。', limit: '屬政策選擇與規劃假設，並非自然自動發生的結果。' },
-    { id: 'e6', from: 'family', to: 'labor', type: 'supported_mechanism', label: '照顧擠壓就業', lag: '短期至中期', desc: '當社區長期照顧服務不足或昂貴時，部分家庭成員（統計上以中年女性居多）被迫縮減工時或離職照顧長者。', reverse: '完善日間暫託與社區照顧服務可釋放照顧者的勞動參與。', limit: '影響幅度因各國性別分工規範、工時彈性與外籍家務工制度（如香港、新加坡）而異。' }
-  ]
-};
-
+/* M07 Cross-Domain Causal / Relationship Graphs (agent.md §5 M07, §4 V04) */
+const CAUSAL_GRAPHS = [
+  {
+    id: 'aging',
+    shortTitle: '01 · 人口老化與社會制度',
+    angleBadge: 'B06 / X17 / X38',
+    title: '跨面向關聯分析 01：人口老化（B06 / X17）如何牽動五個內容模組？',
+    subtitle: '點擊任意節點或連線查看關係類型、證據條件與時間滯後。系統嚴格區分「統計關聯」、「有研究支持機制」與「待驗證假設」，不把概念連線當作確定因果或虛構數值。',
+    relatedStoryId: 'aging_care_systems',
+    relatedStoryLabel: '閱讀 M04「四地長期照顧制度」故事',
+    relatedM09Topic: 'healthcare',
+    relatedM09Label: '對照 M09 醫療制度',
+    nodes: [
+      { id: 'aging', label: '人口結構老化', module: 'D07 人口與社會', targetModule: 'D07', angle: 'B06 / X17', x: 350, y: 175, color: '--chart-1', desc: '低生育率與預期壽命延長共同推高 65 歲以上人口比例與撫養比。香港、日本、德國與新加坡均處於不同速度的老化階段。', economies: ['JPN', 'HKG', 'DEU', 'SGP'] },
+      { id: 'labor', label: '勞動供應與生產力', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'D15 / C11', x: 130, y: 75, color: '--chart-2', desc: '適齡工作人口縮減可能收緊勞動力供應，同時推動企業提高自動化投資、延後退休或引入外來勞動力。', economies: ['JPN', 'DEU', 'SGP'] },
+      { id: 'fiscal', label: '公共財政與退休開支', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / X38', x: 575, y: 75, color: '--chart-4', desc: '在職納稅人口比例下降而退休金與醫療津貼開支上升，對隨收隨付制退休金及狹窄稅基構成中長期財政壓力。', economies: ['JPN', 'HKG', 'DEU'] },
+      { id: 'health', label: '醫療與長期照顧需求', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X37 / X39', x: 585, y: 275, color: '--chart-5', desc: '慢性病管理與失能長期照顧需求增加，考驗醫護與護理人手、醫院輪候及社區居家安老配套。', economies: ['JPN', 'HKG', 'SGP'] },
+      { id: 'family', label: '家庭結構與無酬照顧', module: 'D07 人口與社會', targetModule: 'D07', angle: 'X18 / H32', x: 350, y: 315, color: '--chart-3', desc: '家庭規模縮小與單人長者住戶增加，令跨代照顧責任集中於更少成年子女（往往對女性勞動參與造成較大擠壓）。', economies: ['HKG', 'JPN', 'CHN'] },
+      { id: 'urban', label: '城市無障礙與空間規劃', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X42 / X44', x: 120, y: 275, color: '--chart-6', desc: '舊區樓宇無障礙改裝、步程可達的社區診所與公共交通設計，直接決定長者能否維持獨立社區生活。', economies: ['JPN', 'HKG', 'SGP'] }
+    ],
+    edges: [
+      { id: 'e1', from: 'aging', to: 'labor', type: 'supported_mechanism', label: '勞動人數收縮', lag: '中長期（10–20 年）', desc: '勞動年齡人口佔比下降直接減少傳統勞動力供給；但實質經濟影響受退休年齡、女性勞動參與率與自動化投資調節。', reverse: '企業若因人手短缺加快資本深化與技能培訓，單位工時生產力可能上升，部分抵銷人數減少。', limit: '不可直接由勞動人數下降線性推算 GDP 必然收縮。' },
+      { id: 'e2', from: 'aging', to: 'fiscal', type: 'supported_mechanism', label: '財政收支剪刀差', lag: '中長期（5–25 年）', desc: '醫療、安老與退休給付隨長者比例擴大，而薪俸稅與社保供款基數增長放緩。', reverse: '具充裕主權儲備或強制儲蓄公積金（如新加坡 CPF）的經濟體，財政傳導模式與純稅收現收現付制不同。', limit: '實際壓力取決於退休制度設計、利率環境及經濟增長率，不能一概而論。' },
+      { id: 'e3', from: 'aging', to: 'health', type: 'supported_mechanism', label: '醫療與長照負荷', lag: '持續累積', desc: '高齡化推動慢性病及長期護理需求，令醫療融資與護理人手成為跨國共同瓶頸。', reverse: '若「健康預期壽命」同步延長（而非單純壽命延長），人均醫療開支升幅可獲一定緩和。', limit: '不同經濟體的醫療制度設計（如日本介護保險 vs 私營照護）會顯著改變家庭自付比例。' },
+      { id: 'e4', from: 'aging', to: 'family', type: 'association', label: '無酬照顧壓力', lag: '即時至中期', desc: '人口老化與少子化同時出現，令「獨居長者」及「在職照顧者」比例上升。', reverse: '缺乏托兒與安老公共支援，本身亦可能反過來壓抑年輕世代的生育意欲。', limit: '無酬家庭照顧時間在各國統計覆蓋不一，且跨文化家庭同住規範差異大。' },
+      { id: 'e5', from: 'aging', to: 'urban', type: 'hypothesis', label: '空間與無障礙轉型', lag: '長期（10–30 年）', desc: '假設：超高齡社會將迫使城市減少以私家車為主的擴張，轉向緊湊型社區醫療與無障礙公共交通配置。', reverse: '財政緊張的地方城鎮可能無力翻新舊區基建，反而加速年輕人外流與社區空洞化。', limit: '屬政策選擇與規劃假設，並非自然自動發生的結果。' },
+      { id: 'e6', from: 'family', to: 'labor', type: 'supported_mechanism', label: '照顧擠壓就業', lag: '短期至中期', desc: '當社區長期照顧服務不足或昂貴時，部分家庭成員（統計上以中年女性居多）被迫縮減工時或離職照顧長者。', reverse: '完善日間暫託與社區照顧服務可釋放照顧者的勞動參與。', limit: '影響幅度因各國性別分工規範、工時彈性與外籍家務工制度（如香港、新加坡）而異。' }
+    ]
+  },
+  {
+    id: 'housing_mobility',
+    shortTitle: '02 · 住屋成本與社會流動',
+    angleBadge: 'H30 / X42 / X21',
+    title: '跨面向關聯分析 02：住屋制度與土地財政如何影響生活成本、生育與跨代流動？',
+    subtitle: '串連土地分區（D10）、地方土地財政（D04）、非貿易服務成本（D06）與人口生育及代際分化（D07）。',
+    relatedStoryId: 'daily_lunch_plate',
+    relatedStoryLabel: '閱讀 M04「茶餐廳一餐飯與舖租」故事',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M09 住屋制度',
+    nodes: [
+      { id: 'land_policy', label: '土地分區與住屋制度', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X41–X43', x: 350, y: 75, color: '--chart-1', desc: '土地供應彈性、公營房屋覆蓋（如新加坡組屋、香港公屋）與租務管制（如德國柏林）直接決定城市住宅與商舖的長期供給成本。', economies: ['HKG', 'SGP', 'DEU', 'JPN'] },
+      { id: 'local_fiscal', label: '地方土地與物業稅財政', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F22 / X10', x: 585, y: 120, color: '--chart-4', desc: '當地方政府依賴賣地收入、印花稅或地方物業稅支撐基建與學校開支時，高地價與既有業主利益容易形成結構性鎖定。', economies: ['HKG', 'CHN', 'USA'] },
+      { id: 'nontradable', label: '商舖租金與服務物價', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'D14 / H30', x: 580, y: 275, color: '--chart-3', desc: '商舖與倉庫租金屬於「本地非貿易服務成本」，會透過街角餐飲、零售與診所收費傳導至整體生活成本（PPP 落差）。', economies: ['HKG', 'SGP', 'USA'] },
+      { id: 'disposable', label: '住戶可支配收入擠壓', module: 'D10 生活與城市', targetModule: 'D10', angle: 'H30 / H31', x: 350, y: 205, color: '--chart-2', desc: '租金或按揭供款佔收入比例過高，會直接壓縮家庭在教育、醫療預防與日常消費的剩餘空間（Housing Cost Overburden）。', economies: ['HKG', 'USA', 'DEU'] },
+      { id: 'fertility', label: '延後成家與生育意欲', module: 'D07 人口與社會', targetModule: 'D07', angle: 'B06 / X18', x: 125, y: 275, color: '--chart-5', desc: '狹小居住空間與高昂置業首期門檻常與青年延遲結婚及低生育率同期出現，加劇長遠人口老化。', economies: ['HKG', 'JPN', 'SGP', 'CHN'] },
+      { id: 'wealth_gap', label: '代際物業財富分化', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H29 / X21', x: 125, y: 120, color: '--chart-6', desc: '是否持有早年購入或繼承的住宅資產，令相同薪資收入的青年在置業與退休安全感上出現顯著代際起點差距。', economies: ['HKG', 'SGP', 'CHN', 'BRA'] }
+    ],
+    edges: [
+      { id: 'he1', from: 'land_policy', to: 'disposable', type: 'supported_mechanism', label: '居住負擔傳導', lag: '中期（2–10 年）', desc: '嚴格限制容積率或審批緩慢的都會區，在就業人口湧入時會出現租金與樓價急升，擠壓租戶可支配收入。', reverse: '日本全國統一寬鬆分區或新加坡高覆蓋組屋體系可有效壓低中低收入住戶的居住支出比重。', limit: '單純增加遠郊土地供應若缺乏軌道通勤配合，仍無法緩解核心就業區居住壓力。' },
+      { id: 'he2', from: 'local_fiscal', to: 'land_policy', type: 'supported_mechanism', label: '土地財政激勵', lag: '持續制度循環', desc: '依賴賣地或地產稅收的地方政府在財赤壓力下較難主動壓低地價，甚至可能限制高密度公營租屋比例。', reverse: '擴大一般稅基（如消費稅或多元化直接稅）可減低公共預算對地價周期的依賴。', limit: '不同城市土地所有權（國有批租 vs 私人永久業權）使財政傳導途徑各異。' },
+      { id: 'he3', from: 'land_policy', to: 'nontradable', type: 'supported_mechanism', label: '非貿易成本推升', lag: '短期至中期', desc: '高商業地價與舖租直接推高餐飲、托兒及社區服務定價，解釋為何即使免關稅進口食材便宜，市區餐牌仍昂貴。', reverse: '街市公營熟食中心（如新加坡小販中心、香港熟食街市）可提供部分低租金緩衝。', limit: '人工短缺與電力成本同樣推高服務業價格，不可全部歸因於租金。' },
+      { id: 'he4', from: 'disposable', to: 'fertility', type: 'association', label: '空間與育兒制約', lag: '中期（3–10 年）', desc: '多項跨城市研究觀察到居住成本高企、居住面積狹小與生育率下降呈現顯著統計關聯。', reverse: '提高現金育兒津貼但不同步改善住屋與托兒可及性，對推升生育率效果往往有限。', limit: '生育率受文化觀念、女性職場平等與教育競爭等多重因素影響，不等於單一住屋因果。' },
+      { id: 'he5', from: 'disposable', to: 'wealth_gap', type: 'supported_mechanism', label: '租購資產分流', lag: '長期（10–30 年）', desc: '高樓價門檻令無家庭資助的青年長期停留在私營租務市場，錯過資產增值累積並拉大跨代財富基尼差距。', reverse: '若樓市進入長期下行周期（如日本 1990s 後或近年部分調整市場），高槓桿置業者亦承擔負資產風險。', limit: '不同經濟體的住宅折舊速度與租客保障強度會改變「租不如買」的長期回報。' },
+      { id: 'he6', from: 'wealth_gap', to: 'local_fiscal', type: 'hypothesis', label: '業主選民政治偏好', lag: '政治周期（4–10 年）', desc: '假設：自置居所業主佔選民多數的社區，較傾向支持維護物業估值與限制鄰近高密度開發的規劃政策。', reverse: '當無殼青年與租客比例跨越臨界點時，租金管制與增建社會住房的政治訴求會迅速上升。', limit: '屬政治經濟學假設，視各國選舉制度與地方規劃權限而定。' }
+    ]
+  },
+  {
+    id: 'energy_supply_chain',
+    shortTitle: '03 · 能源轉型與供應鏈安全',
+    angleBadge: 'I34 / G26 / X53',
+    title: '跨面向關聯分析 03：地緣能源衝擊、碳規則與跨國供應鏈如何重塑產業與物價？',
+    subtitle: '連接自然能源稟賦（D02）、貿易與製造（D06）、氣候與貿易防禦規則（D11）及家庭生活衝擊（D10）。',
+    relatedStoryId: 'smartphone_gvc',
+    relatedStoryLabel: '閱讀 M04「手機全球價值鏈」故事',
+    relatedScenarioId: 'energy_shock',
+    relatedScenarioLabel: '在 M05 模擬能源衝擊',
+    nodes: [
+      { id: 'energy_mix', label: '能源稟賦與進口依賴', module: 'D02 地理與環境', targetModule: 'D02', angle: 'I34 / X04', x: 130, y: 110, color: '--chart-1', desc: '頁岩油氣自給（美國）、水電主導（巴西）與高度依賴海運／管道進口化石燃料（德國、日本、香港、新加坡）決定衝擊起點。', economies: ['USA', 'DEU', 'JPN', 'BRA'] },
+      { id: 'cbam_rule', label: '碳定價與 CBAM 貿易規則', module: 'D11 國際關係與安全', targetModule: 'D11', angle: 'X50 / X55', x: 350, y: 75, color: '--chart-4', desc: '歐盟碳排放交易（EU ETS）與碳邊境調整機制（CBAM）把碳排放直接轉化為跨境製造商的合規成本。', economies: ['EUU', 'DEU', 'CHN', 'IND'] },
+      { id: 'ind_cost', label: '工業電價與輸入性通脹', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'D14 / C09', x: 350, y: 205, color: '--chart-3', desc: '能源與航運成本上升會先推高化工、鋼鐵、冷鏈物流與製造業出廠價，再經商品鏈傳導至 CPI。', economies: ['DEU', 'SGP', 'HKG', 'JPN'] },
+      { id: 'gvc_shift', label: '跨國供應鏈「去風險」重組', module: 'D11 國際關係與安全', targetModule: 'D11', angle: 'G26 / X51', x: 580, y: 110, color: '--chart-2', desc: '地緣關稅與能源成本促使跨國企業分散終端組裝（如「中國＋1」轉向印度或東南亞），但上游精密零件與研發仍高度集中。', economies: ['CHN', 'IND', 'USA', 'SGP'] },
+      { id: 'green_skills', label: '綠能投資與職專技能轉型', module: 'D12 未來發展', targetModule: 'D12', angle: 'X58 / X59', x: 580, y: 275, color: '--chart-5', desc: '電動車、特高壓電網、熱泵與光伏製造創造新興技術職位，同時令傳統燃油車及化石能源從業員面臨轉職壓力。', economies: ['CHN', 'DEU', 'USA', 'BRA'] },
+      { id: 'hh_bill', label: '家庭電費交通與財政補貼', module: 'D10 生活與城市', targetModule: 'D10', angle: 'H31 / F23', x: 130, y: 275, color: '--chart-6', desc: '電費、燃氣與食物運輸加價對低收入家庭衝擊最大（能源開支佔比高），迫使政府在財政補貼與碳價訊號間權衡。', economies: ['DEU', 'EUU', 'HKG', 'IND'] }
+    ],
+    edges: [
+      { id: 'ee1', from: 'energy_mix', to: 'ind_cost', type: 'supported_mechanism', label: '能源價格傳導', lag: '短期（1–12 個月）', desc: '化石燃料淨進口經濟體遭遇管道斷供或油氣飆升時，工業電價與航運附加費會迅速推升本地生產成本。', reverse: '具備高比例水電、核能或國內頁岩油氣的經濟體（如巴西、美國）受國際氣價波動的衝擊相對較小。', limit: '長期購氣合約與政府電價管制會延遲但無法消除財政或企業端的真實成本。' },
+      { id: 'ee2', from: 'cbam_rule', to: 'gvc_shift', type: 'supported_mechanism', label: '綠色合規門檻', lag: '中期（2–8 年）', desc: '進口市場實施碳邊境稅與零毀林溯源法規，迫使出口商投資綠電或將高碳排上游工序設於清潔能源充沛地區。', reverse: '發展中出口國可能視之為綠色貿易壁壘，加快建立本地碳市場以留住碳稅收入。', limit: 'CBAM 初期僅覆蓋鋼鐵、鋁、水泥等少數高碳行業，對下游電子產品的間接影響仍在演變。' },
+      { id: 'ee3', from: 'ind_cost', to: 'gvc_shift', type: 'association', label: '高耗能產能外移', lag: '中期（3–10 年）', desc: '2022 年後歐洲工業氣價持續高於北美與亞洲，同期觀察到部分歐洲化工企業縮減本土產能並擴大海外投資。', reverse: '若歐盟電網擴建與綠氫成本下降，高增值精密製造仍可能憑人才與知識產權集群留存本土。', limit: '投資選址同時受市場鄰近度、法規確定性與補貼影響，非單純電價決定。' },
+      { id: 'ee4', from: 'energy_mix', to: 'hh_bill', type: 'supported_mechanism', label: '基層生活成本衝擊', lag: '短期（1–6 個月）', desc: '燃料費與冷鏈運輸上升直接推高家庭水電煤氣與進口食品價格，具有明顯累退分配效應。', reverse: '政府可透過針對性電費補貼券或社會轉移保護低收入戶，同時保留高用量價格訊號。', limit: '普遍性凍價補貼財政代價極高且會削弱節約能源誘因。' },
+      { id: 'ee5', from: 'gvc_shift', to: 'green_skills', type: 'supported_mechanism', label: '產業與技能重配', lag: '中期（3–15 年）', desc: '產業向電動化、儲能與分散式製造轉移，需要雙軌職教與工程師隊伍同步更新課程與認證標準。', reverse: '缺乏本地技術工人的地區即使提供鉅額建廠補貼，亦常因良率與工程延誤拖慢投產。', limit: '地區性衰退工業城鎮的失業工人往往難以在短時間內跨區轉入高技術綠能崗位。' },
+      { id: 'ee6', from: 'cbam_rule', to: 'hh_bill', type: 'hypothesis', label: '減碳轉嫁與政治反彈', lag: '中長期（3–10 年）', desc: '假設：若碳定價成本直接傳導至家庭取暖與燃油價格而缺乏足夠回饋補貼，可能引發跨階層政治反彈並放慢減碳進度。', reverse: '將部分碳稅收入設計為按人頭均分的「氣候紅利（Climate Dividend）」可讓低收入家庭淨受益。', limit: '屬公共財政設計與社會接受度假設，各國實施效果仍在驗證中。' }
+    ]
+  },
+  {
+    id: 'ai_labor_media',
+    shortTitle: '04 · AI 轉型與數碼公共空間',
+    angleBadge: 'X45–X48 / X58',
+    title: '跨面向關聯分析 04：生成式 AI、技能教育與數碼平台治理如何重塑工作與輿論？',
+    subtitle: '連接科技轉型（D12）、勞動收入分配（D06/D07）、教育培育（D09）及媒體與數碼權利（D08/D05）。',
+    relatedM09Topic: 'education',
+    relatedM09Label: '對照 M09 教育體系',
+    relatedScenarioId: 'rate_hike',
+    relatedScenarioLabel: '前往 M05 情境實驗室',
+    nodes: [
+      { id: 'ai_adopt', label: '生成式 AI 與自動化投資', module: 'D12 未來發展', targetModule: 'D12', angle: 'X58 / X45', x: 350, y: 75, color: '--chart-1', desc: '算力基建、企業軟體滲透與機械人部署正在同時改變知識型文書工作與體力作業流程。', economies: ['USA', 'CHN', 'SGP', 'JPN'] },
+      { id: 'job_mix', label: '白領與技術崗位重組', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'D15 / C11', x: 580, y: 120, color: '--chart-2', desc: '高服務業經濟體的初級翻譯、客服、程式編寫與金融分析面臨工序重塑；高齡缺工經濟體則多用於填補人力缺口。', economies: ['HKG', 'USA', 'IND', 'JPN'] },
+      { id: 'edu_reskill', label: '學制課程與終身再培訓', module: 'D09 教育與科技', targetModule: 'D09', angle: 'X34 / X36', x: 580, y: 275, color: '--chart-3', desc: '大學評核、職業專才教育及終身學習帳戶（如新加坡 SkillsFuture）決定勞動力能否從被替代崗位轉向人機協作崗位。', economies: ['SGP', 'DEU', 'HKG', 'USA'] },
+      { id: 'media_algo', label: '演算法平台與新聞信任', module: 'D08 文化、宗教與媒體', targetModule: 'D08', angle: 'X47', x: 130, y: 120, color: '--chart-4', desc: '社交媒體推薦演算法與 AI 合成內容降低了製假成本，影響選舉、公共衛生討論與新聞媒體公信力。', economies: ['USA', 'BRA', 'IND', 'HKG'] },
+      { id: 'digital_law', label: '數碼權利、私隱與 AI 立法', module: 'D05 法律與權利', targetModule: 'D05', angle: 'X48 / X14', x: 130, y: 275, color: '--chart-5', desc: '歐盟《AI 法案》與《DSA》、新加坡《POFMA》及各地私隱法規代表不同「創新促進 vs 風險管控」的制度取捨。', economies: ['EUU', 'DEU', 'SGP', 'CHN'] },
+      { id: 'inequality', label: '技能溢價與數碼鴻溝', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H29 / X45', x: 350, y: 235, color: '--chart-6', desc: '掌握 AI 工具與資本者生產力倍增，但缺乏數碼素養的長者與基層勞動者可能面臨工資議價力下降與無障礙障礙。', economies: ['USA', 'IND', 'CHN', 'HKG'] }
+    ],
+    edges: [
+      { id: 'ae1', from: 'ai_adopt', to: 'job_mix', type: 'supported_mechanism', label: '任務自動化重配', lag: '短期至中期（1–5 年）', desc: 'AI 主要先替代職位內可標準化的認知或行政「任務（Tasks）」，進而壓縮初級入門職位需求或改變技能組合。', reverse: '人口嚴重萎縮的經濟體（如日本）因缺工嚴重，自動化較多發揮「補充而非排擠」人力作用。', limit: '企業採用速度受監管、數據安全與改造成本制約，實質失業幅度尚難一概而論。' },
+      { id: 'ae2', from: 'job_mix', to: 'edu_reskill', type: 'supported_mechanism', label: '技能錯配倒逼教改', lag: '中期（3–10 年）', desc: '當傳統紙筆記憶與基礎編碼優勢下降，教育制度須轉向跨學科批判閱讀、數據查核與實務技能認證。', reverse: '若課程更新與企業認證脫節，文憑通脹與青年學歷錯配可能加劇。', limit: '在職成年人再培訓往往受長工時與家庭照顧負擔限制，參與率不及在校學生。' },
+      { id: 'ae3', from: 'ai_adopt', to: 'media_algo', type: 'association', label: '合成內容與分眾極化', lag: '即時至短期', desc: '低成本生成圖文影音與個人化推薦演算法同步擴散，與傳統新聞信任度下降及社群極化同期出現。', reverse: '強大公共廣播（如德國 ARD/ZDF）與獨立事實查核網絡有助維持跨群體公共資訊底線。', limit: '技術工具既可用於製造誤導，亦可用於輔助多語翻譯與無障礙閱讀，效果取決於治理環境。' },
+      { id: 'ae4', from: 'media_algo', to: 'digital_law', type: 'supported_mechanism', label: '平台問責立法回應', lag: '中期（2–6 年）', desc: '演算法系統性風險與數據私隱爭議促使政府立法要求平台公開透明度、標註 AI 生成內容並承擔審核責任。', reverse: '過度嚴苛或定義模糊的內容法規，亦可能引發對言論空間寒蟬效應及中小創新企業合規負擔的批評。', limit: '跨國監管碎片化令企業在不同司法管轄區面臨截然不同的合規要求。' },
+      { id: 'ae5', from: 'job_mix', to: 'inequality', type: 'hypothesis', label: '資本與頂尖技能集中', lag: '中長期（5–15 年）', desc: '假設：若 AI 生產力紅利主要流向算力擁有者與頂尖研發人才，可能拉大資本回報與一般勞動工資之間的差距。', reverse: '若開源模型大幅降低中小企與發展中國家的使用門檻，AI 亦可能縮小部分語言與專業服務的知識差距。', limit: '屬經濟學界正在激烈實證檢驗中的前瞻性假設，目前尚無單一定論。' },
+      { id: 'ae6', from: 'edu_reskill', to: 'inequality', type: 'supported_mechanism', label: '普惠技能緩衝差距', lag: '中長期（5–15 年）', desc: '具補貼與雇主認可的在職轉型培訓及基礎數碼無障礙支援，可協助中低技能者分享生產力提升。', reverse: '若優質 AI 素養教育僅集中於高收費私校或精英大學，教育本身反而可能強化跨代不平等。', limit: '須配合勞工議價制度與社會安全網，不能把所有結構失業責任推給個人「終身學習」。' }
+    ]
+  }
+];
+const CAUSAL_GRAPH = CAUSAL_GRAPHS[0];
 /* ============================================================================
    M04 THEMATIC STORIES DATA LAYER (agent.md §5 M04, §7 Story, §13 Phase 2–3)
    Each story includes: core question, stakeholder roles (V05), step-by-step
@@ -2888,6 +2978,7 @@ const state = {
   activeStoryStep: 0,
   activeStoryRole: 0,
   smartphoneAccountingView: 'tiva', // 'tiva' | 'gross'
+  activeGraphId: 'aging',
   selectedGraphItem: { kind: 'node', id: 'aging' },
   residentEconomyId: 'HKG',
   residentRoleId: 'family',
@@ -5073,10 +5164,15 @@ function renderResearchLabView() {
   const storyRoleIdx = Math.max(0, Math.min(state.activeStoryRole || 0, activeStory.roles.length - 1));
   const activeStoryRole = activeStory.roles[storyRoleIdx];
 
-  // M07 selected item details
+  // M07 active graph & selected item details
+  const activeGraph = CAUSAL_GRAPHS.find(g => g.id === state.activeGraphId) || CAUSAL_GRAPHS[0];
   const selGraph = state.selectedGraphItem;
-  const activeNode = selGraph.kind === 'node' ? CAUSAL_GRAPH.nodes.find(n => n.id === selGraph.id) : null;
-  const activeEdge = selGraph.kind === 'edge' ? CAUSAL_GRAPH.edges.find(e => e.id === selGraph.id) : null;
+  const activeNode = selGraph.kind === 'node'
+    ? (activeGraph.nodes.find(n => n.id === selGraph.id) || activeGraph.nodes[0])
+    : null;
+  const activeEdge = selGraph.kind === 'edge'
+    ? (activeGraph.edges.find(e => e.id === selGraph.id) || null)
+    : null;
 
   // M11-A resident data
   const resEcId = state.residentEconomyId;
@@ -5351,21 +5447,52 @@ function renderResearchLabView() {
           </article>
         </section>
       ` : tab === 'graph' ? `
-        <!-- M07 Cross-domain Relationship Graph -->
-        <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 class="font-editorial text-lg sm:text-xl font-bold text-[var(--foreground)]">${escapeHtml(CAUSAL_GRAPH.title)}</h2>
-              <p class="text-xs text-[var(--muted-foreground)] mt-1">${escapeHtml(CAUSAL_GRAPH.subtitle)}</p>
+        <!-- M07 Multi-Theme Cross-domain Relationship Graphs (agent.md §5 M07) -->
+        <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
+          <!-- Theme Selector Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            ${CAUSAL_GRAPHS.map(g => {
+              const isAct = g.id === activeGraph.id;
+              return `
+                <button
+                  type="button"
+                  onclick="selectCausalGraph('${g.id}')"
+                  class="text-left p-3 rounded-xl border text-xs transition-colors cursor-pointer ${isAct ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'}"
+                >
+                  <div class="font-mono text-[11px] ${isAct ? 'opacity-90' : 'text-[var(--muted-foreground)]'}">${escapeHtml(g.angleBadge)}</div>
+                  <div class="font-semibold text-sm mt-0.5">${escapeHtml(g.shortTitle)}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-start justify-between gap-3 pt-2 border-t border-[var(--border)]">
+            <div class="max-w-3xl">
+              <h2 class="font-editorial text-lg sm:text-xl font-bold text-[var(--foreground)]">${escapeHtml(activeGraph.title)}</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">${escapeHtml(activeGraph.subtitle)}</p>
             </div>
-            <button type="button" onclick="openStory('aging_care_systems')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--background)] text-[var(--primary)] hover:bg-[var(--secondary)] text-xs font-semibold cursor-pointer shrink-0">
-              閱讀 M04「四地長期照顧制度」主題故事 →
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${activeGraph.relatedStoryId ? `
+                <button type="button" onclick="openStory('${activeGraph.relatedStoryId}')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--background)] text-[var(--primary)] hover:bg-[var(--secondary)] text-xs font-semibold cursor-pointer">
+                  ${escapeHtml(activeGraph.relatedStoryLabel)} →
+                </button>
+              ` : ''}
+              ${activeGraph.relatedM09Topic ? `
+                <button type="button" onclick="setView('compare', { compareSubTab: 'institution', institutionTopic: '${activeGraph.relatedM09Topic}' })" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">
+                  ${escapeHtml(activeGraph.relatedM09Label)} →
+                </button>
+              ` : ''}
+              ${activeGraph.relatedScenarioId ? `
+                <button type="button" onclick="setView('research', { labSubTab: 'scenario', scenarioId: '${activeGraph.relatedScenarioId}' })" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">
+                  ${escapeHtml(activeGraph.relatedScenarioLabel)} →
+                </button>
+              ` : ''}
+            </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div class="lg:col-span-7 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 overflow-x-auto">
-              <svg viewBox="0 0 700 370" class="w-full min-w-[520px] h-auto" role="img" aria-label="人口老化跨面向關聯網絡圖">
+              <svg viewBox="0 0 700 370" class="w-full min-w-[520px] h-auto" role="img" aria-label="${escapeHtml(activeGraph.title)}">
                 <defs>
                   <marker id="arrow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
@@ -5373,28 +5500,28 @@ function renderResearchLabView() {
                 </defs>
 
                 <!-- Edges -->
-                ${CAUSAL_GRAPH.edges.map(edge => {
-                  const n1 = CAUSAL_GRAPH.nodes.find(n => n.id === edge.from);
-                  const n2 = CAUSAL_GRAPH.nodes.find(n => n.id === edge.to);
-                  const isSel = selGraph.kind === 'edge' && selGraph.id === edge.id;
+                ${activeGraph.edges.map(edge => {
+                  const n1 = activeGraph.nodes.find(n => n.id === edge.from);
+                  const n2 = activeGraph.nodes.find(n => n.id === edge.to);
+                  const isSel = activeEdge && activeEdge.id === edge.id;
                   const dash = edge.type === 'hypothesis' ? '6,4' : edge.type === 'association' ? '2,3' : '';
                   const mx = (n1.x + n2.x) / 2;
                   const my = (n1.y + n2.y) / 2;
                   return `
                     <g class="cursor-pointer" onclick="selectGraphItem('edge', '${edge.id}')">
                       <line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${isSel ? 'var(--primary)' : 'var(--muted-foreground)'}" stroke-width="${isSel ? 3 : 1.8}" ${dash ? `stroke-dasharray="${dash}"` : ''} marker-end="url(#arrow-head)" />
-                      <rect x="${mx - 44}" y="${my - 11}" width="88" height="22" rx="4" fill="var(--card)" stroke="${isSel ? 'var(--primary)' : 'var(--border)'}" stroke-width="${isSel ? 1.5 : 1}" />
+                      <rect x="${mx - 48}" y="${my - 11}" width="96" height="22" rx="4" fill="var(--card)" stroke="${isSel ? 'var(--primary)' : 'var(--border)'}" stroke-width="${isSel ? 1.5 : 1}" />
                       <text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="12" fill="${isSel ? 'var(--primary)' : 'var(--foreground)'}" font-weight="${isSel ? '700' : '500'}">${escapeHtml(edge.label)}</text>
                     </g>
                   `;
                 }).join('')}
 
                 <!-- Nodes -->
-                ${CAUSAL_GRAPH.nodes.map(node => {
-                  const isSel = selGraph.kind === 'node' && selGraph.id === node.id;
+                ${activeGraph.nodes.map(node => {
+                  const isSel = activeNode && activeNode.id === node.id;
                   return `
                     <g class="svg-node" tabindex="0" role="button" aria-label="檢視節點：${escapeHtml(node.label)}" onclick="selectGraphItem('node', '${node.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectGraphItem('node','${node.id}');}">
-                      <rect x="${node.x - 82}" y="${node.y - 26}" width="164" height="52" rx="10" fill="var(--card)" stroke="${isSel ? 'var(--primary)' : `var(${node.color})`}" stroke-width="${isSel ? 2.5 : 1.8}" />
+                      <rect x="${node.x - 86}" y="${node.y - 26}" width="172" height="52" rx="10" fill="var(--card)" stroke="${isSel ? 'var(--primary)' : `var(${node.color})`}" stroke-width="${isSel ? 2.5 : 1.8}" />
                       <text x="${node.x}" y="${node.y - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">${escapeHtml(node.label)}</text>
                       <text x="${node.x}" y="${node.y + 15}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${escapeHtml(node.module)}</text>
                     </g>
@@ -5421,7 +5548,7 @@ function renderResearchLabView() {
                 <div class="space-y-1.5">
                   <div class="text-xs font-semibold text-[var(--muted-foreground)]">相關連繫（點擊檢視證據與限制）：</div>
                   <div class="flex flex-wrap gap-1.5">
-                    ${CAUSAL_GRAPH.edges.filter(e => e.from === activeNode.id || e.to === activeNode.id).map(e => `
+                    ${activeGraph.edges.filter(e => e.from === activeNode.id || e.to === activeNode.id).map(e => `
                       <button type="button" onclick="selectGraphItem('edge', '${e.id}')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs cursor-pointer">
                         ${escapeHtml(e.label)} →
                       </button>
@@ -5429,11 +5556,12 @@ function renderResearchLabView() {
                   </div>
                 </div>
                 <div class="pt-3 border-t border-[var(--border)] space-y-1.5">
-                  <div class="text-xs font-semibold text-[var(--muted-foreground)]">跳轉至相關經濟體檔案：</div>
+                  <div class="text-xs font-semibold text-[var(--muted-foreground)]">跳轉至相關經濟體對應模組（${escapeHtml(activeNode.targetModule || 'D07')}）：</div>
                   <div class="flex flex-wrap gap-2">
                     ${activeNode.economies.map(eid => {
                       const eObj = getEconomyById(eid);
-                      return `<button type="button" onclick="openEconomyProfile('${eid}', 'D07')" class="px-3 py-1 rounded-lg bg-[var(--secondary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-xs font-medium cursor-pointer transition-colors">${escapeHtml(eObj.name)} 檔案</button>`;
+                      if (!eObj) return '';
+                      return `<button type="button" onclick="openEconomyProfile('${eid}', '${activeNode.targetModule || 'D07'}')" class="px-3 py-1 rounded-lg bg-[var(--secondary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-xs font-medium cursor-pointer transition-colors">${escapeHtml(eObj.name)} ${escapeHtml(activeNode.targetModule || 'D07')}</button>`;
                     }).join('')}
                   </div>
                 </div>
@@ -5886,6 +6014,13 @@ function resetExploreFilters() {
   state.regionFilter = 'all';
   state.incomeFilter = 'all';
   state.entityTypeFilter = 'all';
+  render();
+}
+
+function selectCausalGraph(graphId) {
+  const g = CAUSAL_GRAPHS.find(x => x.id === graphId) || CAUSAL_GRAPHS[0];
+  state.activeGraphId = g.id;
+  state.selectedGraphItem = { kind: 'node', id: g.nodes[0].id };
   render();
 }
 
