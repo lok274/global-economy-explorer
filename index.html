@@ -963,6 +963,36 @@ const INDICATORS = {
     definition: '跨國專利、晶片架構、軟件授權、商標與版權的淨跨境收費；正值代表技術與品牌淨輸出收租國，負值代表技術淨授權進口國。',
     canExplain: '揭示全球價值鏈頂端的無形資產收租權（如美國、日本、德國、新加坡為正值 vs 中國、印度、印尼、巴西為負值）。',
     cannotExplain: '部分歐盟成員國（如愛爾蘭／荷蘭）及新加坡受跨國企業「知識產權稅務駐留 (Patent Box)」影響，會拉高區域或城市樞紐的賬面 IP 淨收支。'
+  },
+  tertiary_attainment_25_34_pct: {
+    id: 'tertiary_attainment_25_34_pct',
+    name: '25–34 歲高等教育（大專以上）學歷佔比（%，示範口徑）',
+    shortName: '25–34 歲高教佔比',
+    unit: '%',
+    priceBasis: 'OECD Education at a Glance / UNESCO ISCED 5–8 學歷（副學士、學士、碩博）佔 25–34 歲人口比例',
+    frequency: '年度／普查基準',
+    seriesCode: 'OECD_TERTIARY_25_34',
+    sourceId: 'S27',
+    allowNegative: false,
+    decimals: 1,
+    definition: '衡量青年壯年人口中完成專上／大學或高等職業文憑的比例，反映高教普及程度與文憑供給量。',
+    canExplain: '區分「大學擴招文憑導向」（如新加坡／香港／日本逾 55–68%）與「德國雙軌職教分流」（約 38%）及新興市場人力結構。',
+    cannotExplain: '高教佔比高不等於「學位含金量或市場對口度高」，亦不計入德國等地的非學位高級技師認證 (Meister)。'
+  },
+  youth_neet_pct: {
+    id: 'youth_neet_pct',
+    name: '青年 NEET 比例（15–24 歲既無就業亦無就學／培訓，%，示範口徑）',
+    shortName: '青年 NEET 比例',
+    unit: '%',
+    priceBasis: 'ILOSTAT 15–24 歲人口中既不在業、亦不在校或接受職業培訓者的百分比',
+    frequency: '年度（部分經濟體未發布保留 null）',
+    seriesCode: 'ILO_YOUTH_NEET_PCT',
+    sourceId: 'S27',
+    allowNegative: false,
+    decimals: 1,
+    definition: '比傳統「青年失業率」更全面捕捉青年勞動力脫節（含放棄求職者與非正規待業者）的核心指標。',
+    canExplain: '揭示「教育與職場銜接效率」（如日本／德國／新加坡約 4–8% vs 南非逾 33%、印度／印尼／巴西逾 20–24%）。',
+    cannotExplain: '中國國家統計局目前僅發布城鎮青年失業率而未發布標準化全國 15–24 歲 NEET 序列，依規保留 null；印度非調查年份亦保留 null。'
   }
 };
 
@@ -5373,6 +5403,150 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+const SKILLS_MISMATCH_DATA = {
+  HKG: {
+    tertiary_attainment_25_34_pct: { 2019: 52.0, 2020: 53.5, 2021: 55.0, 2022: 56.2, 2023: 57.5, 2024: 58.6 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 6.2, 2020: 7.4, 2021: 6.8, 2022: 6.5, 2023: 5.8, 2024: 5.5 },
+    neetMissing: null,
+    skillsBadge: '高學歷普及 · 建造／護理技工極度短缺',
+    credentialInflation: '專上及副學士擴招令青年大專學歷佔比逼近六成，文科／一般商科畢業生起薪實質增長停滯，「人手一張學士甚至碩士」成為基礎入場門檻。',
+    vocationalShortage: '社會長期重學術輕職專，即使建造業熟練紮鐵／電工、機電維修及安老護理員日薪可觀，青年仍甚少入行，須靠輸入外勞填補缺口。',
+    aiAndTransition: '生成式 AI 正壓縮初級會計、翻譯與文書實習崗位，而 VTC 職業訓練局正力推應用學位與航空／數碼技能認證重塑藍領地位。'
+  },
+  SGP: {
+    tertiary_attainment_25_34_pct: { 2019: 61.5, 2020: 63.0, 2021: 64.5, 2022: 65.8, 2023: 66.8, 2024: 67.5 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 4.5, 2020: 5.2, 2021: 4.6, 2022: 4.1, 2023: 3.9, 2024: 3.8 },
+    neetMissing: null,
+    skillsBadge: 'SkillsFuture 終身學分 · ITE 理工分流',
+    credentialInflation: '青年大專學歷高達 67.5%（13 經濟體最高），政府近年主動把「技能優先於文憑」納入公務員與大企業招聘改革，淡化純名校學歷光環。',
+    vocationalShortage: '工藝教育學院 (ITE) 與理工學院 (Polytechnics) 緊密對接半導體晶圓廠、海事工程與生物醫藥製造，令青年 NEET 壓低至 3.8%；不過建築與基層服務仍高度依賴外勞。',
+    aiAndTransition: '透過 SkillsFuture 40 歲中年 4,000 新元培訓補助，系統性資助在職白領轉型 AI 數據、綠能審計與先進製造操作。'
+  },
+  JPN: {
+    tertiary_attainment_25_34_pct: { 2019: 61.5, 2020: 62.8, 2021: 64.8, 2022: 65.2, 2023: 65.6, 2024: 66.0 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 4.4, 2020: 4.9, 2021: 4.7, 2022: 4.3, 2023: 4.1, 2024: 4.0 },
+    neetMissing: null,
+    skillsBadge: '「新卒一括採用」賣方市場 · 數碼與基層人力雙缺',
+    credentialInflation: '受少子化影響，日本出現發達國中罕見的「大學畢業生賣方市場」（內定率逾 97%），NEET 僅約 4%；但終身僱用遺風令大企業仍偏愛看學校名氣而非具體專業技能。',
+    vocationalShortage: '貨車司機（2024 加班上限問題）、建築技工、便利店與長照護理嚴重短缺，逼使向來保守的日本大幅擴充「特定技能」外勞簽證。',
+    aiAndTransition: 'IT 與雲端工程師長期短缺，企業習慣把數位系統外判給多重承建商，令內部數碼轉型與生成式 AI 落地速度受限。'
+  },
+  USA: {
+    tertiary_attainment_25_34_pct: { 2019: 50.4, 2020: 51.9, 2021: 51.2, 2022: 51.4, 2023: 51.6, 2024: 51.8 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 11.2, 2020: 14.5, 2021: 12.6, 2022: 11.0, 2023: 10.8, 2024: 10.6 },
+    neetMissing: null,
+    skillsBadge: '學貸回報分化 · 製造業回流缺電工焊工',
+    credentialInflation: '約半數青年具大專學歷，但數十萬億美元學貸負擔加上部分非 STEM 學位回報不及預期，令「是否值得讀四年制大學」成為美國核心政治辯論，多州已取消州政府職位學士門檻。',
+    vocationalShortage: '《晶片法》與電網升級在亞利桑那、俄亥俄掀起建廠潮，卻面臨資深電工、焊工、暖通技師與半導體設備技術員嚴重斷層，時薪甚至反超部分初級白領。',
+    aiAndTransition: 'AI 編程工具正在減少矽谷初級碼農招聘需求，同時社區學院與工會聯合學徒制因遠低於大學的學費而重新吸引年輕人報讀。'
+  },
+  CHN: {
+    tertiary_attainment_25_34_pct: { 2019: 38.0, 2020: 41.5, 2021: 45.0, 2022: 47.8, 2023: 50.2, 2024: 52.0 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    neetMissing: '中國國家統計局目前僅公布城鎮青年調查失業率，未按 ILO 標準發布全國 15–24 歲 NEET（無業無學無訓）比例，故保留 null。',
+    skillsBadge: '千萬級高校畢業生 · 考公內捲 vs 工廠招工難',
+    credentialInflation: '高校連年擴招使年畢業生突破 1,170 萬人，25–34 歲大專佔比躍升至逾五成；大批文科與普通本科生寧願全職考研「考公」或跑外賣，也不願進傳統車間。',
+    vocationalShortage: '製造業面臨結構性矛盾：辦公室文員極度過剩，而精密數控機床、機器人調試、焊工與遠洋船員等高級藍領卻長期高薪難求。',
+    aiAndTransition: '「黑燈工廠」自動化與平台經濟雖吸納靈活就業，但若職教普職分流未能提升工人待遇與社會保障，技能錯配仍將持續。'
+  },
+  DEU: {
+    tertiary_attainment_25_34_pct: { 2019: 33.3, 2020: 34.8, 2021: 35.9, 2022: 37.1, 2023: 37.8, 2024: 38.4 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 5.7, 2020: 7.5, 2021: 7.4, 2022: 6.9, 2023: 7.2, 2024: 7.3 },
+    neetMissing: null,
+    skillsBadge: '雙元制學徒 (Dual System) · 熟練技工高薪護城河',
+    credentialInflation: '故意不追求全民讀大學，25–34 歲高教率僅約 38.4%（遠低於港星日），避免盲目學歷通脹並把大量青年導向受工商會 (IHK) 認證的高薪雙元制學徒。',
+    vocationalShortage: '即使擁有頂級職教體系，隨嬰兒潮老師傅退休加上雙元制學徒報讀人數下降，德國仍短缺逾數十萬名熱泵安裝電工、幼教與軟件工程師。',
+    aiAndTransition: '2024 年德國放寬「機會卡 (Chancenkarte)」技術移民計分制，允許非歐盟技工與 IT 人員無須事先獲聘即可入境找工，以緩解技術斷層。'
+  },
+  IND: {
+    tertiary_attainment_25_34_pct: { 2019: 15.2, 2020: 16.0, 2021: 16.8, 2022: 17.5, 2023: 18.2, 2024: 18.9 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 27.8, 2020: null, 2021: 24.5, 2022: null, 2023: 23.6, 2024: 23.2 },
+    neetMissing: '印度全國 15–24 歲 NEET 統計依賴定期勞動力調查 (PLFS) 與 ILO 彙編基準年，2020 及 2022 年保留 null。',
+    skillsBadge: 'IIT 頂尖工程師 vs 逾兩成青年 NEET 脫節',
+    credentialInflation: '印度理工學院 (IIT) 培養出全球頂尖科技領袖，但大量地方私立工程學院教學質量參差，畢業生因缺乏實戰編碼與溝通能力而面臨「有學位卻不可僱用」困境。',
+    vocationalShortage: '全國僅極少數青年接受過正規職業技能認證，大量農村青年湧入城市卻只能從事低生產力非正規零工；女性勞動參與率偏低更推高全國 NEET 至逾 23%。',
+    aiAndTransition: '傳統 IT 外包業正受生成式 AI 自動化寫碼衝擊，印度政府急需把「印度技能計劃 (Skill India)」對準半導體封測與本地製造業培訓。'
+  },
+  BRA: {
+    tertiary_attainment_25_34_pct: { 2019: 21.3, 2020: 22.0, 2021: 22.8, 2022: 23.4, 2023: 24.0, 2024: 24.6 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 23.8, 2020: 26.5, 2021: 24.2, 2022: 21.5, 2023: 20.8, 2024: 20.4 },
+    neetMissing: null,
+    skillsBadge: 'SENAI 工業職教 · 高基礎教育輟學與 NEET',
+    credentialInflation: '中上階層享有免費頂尖公立大學，而低收入青年往往只能借貸就讀營利性私立遙距課程，導致學歷含金量兩極分化嚴重。',
+    vocationalShortage: '擁有拉美極具口碑的國家工業培訓局 (SENAI)，但高中階段基礎數理與閱讀能力 (PISA) 偏弱，令青年 NEET 長期高企約兩成。',
+    aiAndTransition: '農業科技與金融科技 (Pix/Nubank) 創造高薪數碼職位，卻難以吸納大量未完成中學數理訓練的都市邊緣青年。'
+  },
+  EUU: {
+    tertiary_attainment_25_34_pct: { 2019: 40.5, 2020: 41.2, 2021: 41.8, 2022: 42.4, 2023: 43.1, 2024: 43.8 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 10.1, 2020: 11.1, 2021: 10.8, 2022: 9.6, 2023: 9.4, 2024: 9.3 },
+    neetMissing: null,
+    skillsBadge: '歐洲資格框架互認 · 南歐青年失業 vs 北歐技工荒',
+    credentialInflation: '歐盟 25–34 歲高教率穩步升至近 44%，但內部呈鮮明對比：西班牙、希臘與意大利大批大學畢業生陷入長期臨時合約或外流德國／英國。',
+    vocationalShortage: '「歐洲學徒聯盟」與跨國學分互認 (EQF) 正試圖把德奧雙元制推廣至南歐，以解決全歐盟在綠色能源安裝、建築翻新與長照的百萬級技能缺口。',
+    aiAndTransition: '高勞動保護下企業招聘正規青年員工趨於審慎，反而推高實習轉正難度，歐盟正推動「青年保障 (Youth Guarantee)」提供四個月內培訓或職位對接。'
+  },
+  IDN: {
+    tertiary_attainment_25_34_pct: { 2019: 15.8, 2020: 16.5, 2021: 17.2, 2022: 18.0, 2023: 18.6, 2024: 19.2 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 21.8, 2020: 24.3, 2021: 22.4, 2022: 21.6, 2023: 20.9, 2024: 20.5 },
+    neetMissing: null,
+    skillsBadge: '職高 (SMK) 失業悖論 · 外資電池廠依賴外籍技師',
+    credentialInflation: '雖然高教佔比僅約 19%，但印尼職業高中 (SMK) 畢業生失業率反而高於普通高中——主因是學校設備陳舊、課程與現代工廠脫節。',
+    vocationalShortage: '蘇拉威西鎳冶煉與電池工業園急速擴張，本地卻嚴重缺乏高壓電氣、冶金化工工程師，初期不得不從中國大量引進技術骨幹。',
+    aiAndTransition: '政府透過「就業前卡 (Kartu Prakerja)」向數百萬青年發放數碼微課程補貼，試圖把非正規電單車騎手與失業青年轉化為數碼經濟勞動力。'
+  },
+  MEX: {
+    tertiary_attainment_25_34_pct: { 2019: 23.6, 2020: 24.8, 2021: 25.5, 2022: 26.2, 2023: 27.0, 2024: 27.8 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 18.4, 2020: 20.2, 2021: 18.6, 2022: 17.8, 2023: 17.4, 2024: 17.1 },
+    neetMissing: null,
+    skillsBadge: '北美製造工程走廊 vs 青年過早流入非正規',
+    credentialInflation: '蒙特雷理工學院 (Tec de Monterrey) 等培養優質工程師服務北美跨國車企，但全國僅約 27.8% 青年具專上學歷，貧富教育落差大。',
+    vocationalShortage: '近岸外包工廠湧入墨西哥北部，迅速搶空當地自動化維護、模具與供應鏈英語人才，而南方農業州青年仍大量處於非正規就業或 NEET 狀態。',
+    aiAndTransition: '若墨西哥欲從單純北美組裝基地升級至電動車與晶片封測研發，必須大幅提升 STEM 留存率與企業聯合學徒規模。'
+  },
+  SAU: {
+    tertiary_attainment_25_34_pct: { 2019: 38.5, 2020: 40.2, 2021: 42.0, 2022: 43.8, 2023: 45.2, 2024: 46.5 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 16.5, 2020: 17.8, 2021: 16.2, 2022: 14.8, 2023: 13.6, 2024: 12.8 },
+    neetMissing: null,
+    skillsBadge: '高教率急升（女性突出）· 「沙化」政策與藍領斷層',
+    credentialInflation: '受龐大公費留學與本土大學擴張推動，25–34 歲高教佔比已達 46.5%（且沙地女性大學生比例反超男性），過去青年偏好穩定高薪公務員「鐵飯碗」。',
+    vocationalShortage: '《2030 願景》推出「沙化率 (Nitaqat)」強制私企僱用本國公民，但建築、物流與基層技術藍領仍幾乎全由南亞及東南亞外勞承擔，本國青年較抗拒體力技職。',
+    aiAndTransition: '隨女性勞動參與率近年翻倍拉低 NEET 至 12.8%，沙地正透過數碼學院與旅遊服務培訓把青年導向非石油私營經濟。'
+  },
+  ZAF: {
+    tertiary_attainment_25_34_pct: { 2019: 14.0, 2020: 14.5, 2021: 14.8, 2022: 15.2, 2023: 15.6, 2024: 16.0 },
+    tertMissing: null,
+    youth_neet_pct: { 2019: 31.8, 2020: 34.5, 2021: 35.8, 2022: 34.2, 2023: 33.8, 2024: 33.5 },
+    neetMissing: null,
+    skillsBadge: '逾三成青年 NEET 危機 · 極度兩極化技能斷層',
+    credentialInflation: '僅約 16% 青年完成大專學歷，且大量貧困家庭青年在基礎讀寫算術尚未達標下輟學，令青年 NEET 高達 33.5%（13 經濟體最嚴峻）。',
+    vocationalShortage: '同時出現「數百萬失業青年」與「電網／鐵路／水務極度缺乏持牌工程師及電工」的荒謬並存，反映 TVET 技職學院長期管理不善與高技能人才外流。',
+    aiAndTransition: '在電力不穩與低增長下，正規企業愈發傾向資本密集自動化而非聘用低技能青年，形成結構性失業死結。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const sm = SKILLS_MISMATCH_DATA[ec.id];
+  if (!sm) return;
+  ec.observations.tertiary_attainment_25_34_pct = sm.tertiary_attainment_25_34_pct;
+  ec.observations.youth_neet_pct = sm.youth_neet_pct;
+  YEARS.forEach(yr => {
+    if (sm.tertiary_attainment_25_34_pct[yr] === null && sm.tertMissing) ec.missingReasons[`tertiary_attainment_25_34_pct:${yr}`] = sm.tertMissing;
+    if (sm.youth_neet_pct[yr] === null && sm.neetMissing) ec.missingReasons[`youth_neet_pct:${yr}`] = sm.neetMissing;
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -7727,6 +7901,33 @@ const CAUSAL_GRAPHS = [
       { id: 'sp4', from: 'valley_of_death', to: 'talent_flywheel', type: 'association', label: '轉化斷層觸發初創與博士後期外流', lag: '中期（2–8 年）', desc: '當歐盟、香港或南非初創在 B/C 輪找不到足夠深科技資本與本地產業鏈時，創辦人往往把總部與核心專利遷往美國納斯達克或深圳／新加坡。', reverse: '設立香港 HKIC、歐洲 EIC 與中國科創板等專項上市／投資通道正試圖把後期估值留在本地。', limit: '資本流動同時受地緣政治審查與雙邊投資限制影響。' },
       { id: 'sp5', from: 'ip_monopoly_rent', to: 'basic_science_pool', type: 'supported_mechanism', label: '科技巨頭捐贈與稅基反哺下一代科學', lag: '世代循環', desc: '掌握全球專利與平台利潤的經濟體擁有充沛稅收與校友捐贈基金（如史丹福／MIT），持續資助下一輪基礎科學突破。', reverse: '若科技巨頭過度壟斷並以高薪吸乾大學 AI 教授（如部分矽谷現象），反而可能短期掏空高校公共研究梯隊。', limit: '在資源型經濟體（如沙地 PIF），資金來源是石油盈餘而非既有專利收租，屬「以資源換未來科技」。' },
       { id: 'sp6', from: 'defense_procurement', to: 'ip_monopoly_rent', type: 'hypothesis', label: '地緣科技脫鈎會否割裂全球專利池？', lag: '長期（10–25 年）', desc: '假設：當出口管制與軍民兩用審查收緊，中美歐各自的晶片架構、AI 基礎模型與工業標準可能走向「平行專利生態」，令原本單一全球市場的研發攤薄效應減半，推高全人類創新成本。', reverse: '開源架構（如 RISC-V 與開源權重模型）正成為繞過單一專利封鎖與降低重複研發的新力量。', limit: '屬地緣科技經濟學長期假設，取決於大國管制邊界與開源社群韌性。' }
+    ]
+  },
+  {
+    id: 'skills_mismatch',
+    shortTitle: '22 · 學歷通脹、職業技工荒與技能錯配',
+    angleBadge: 'B07 / X35 / H29 / X59',
+    title: '跨面向關聯分析 22：大學擴招、職教斷層與 AI 衝擊如何同時製造「白領過剩」與「技工荒」？',
+    subtitle: '串連文憑主義與高教擴招（D09）、雙元制職教分流（D09/D04）、白領學歷貶值與青年 NEET（D07）、藍領技工與護理斷層（D06/D10）、AI 擠壓初級白領（D09/D12）及產業落地與薪資重塑（D06/D07）。',
+    relatedM09Topic: 'education',
+    relatedM09Label: '對照 M09 學制與職教比較',
+    relatedScenarioId: 'ai_shock',
+    relatedScenarioLabel: '前往 M05 AI 轉型實驗室',
+    nodes: [
+      { id: 'credential_expansion', label: '大學擴招與「萬般皆下品」文憑主義', module: 'D09 教育與科技', targetModule: 'D09', angle: 'B07 / X35', x: 130, y: 120, color: '--chart-1', desc: '新加坡 67.5%、日本 66%、香港 58.6%、中國 52% 青年高教率推高「人手一學士」門檻。', economies: ['HKG', 'CHN', 'USA', 'SGP'] },
+      { id: 'vocational_track', label: '雙元學徒制與工會／行會認證', module: 'D09 教育與科技', targetModule: 'D09', angle: 'X35 / X36', x: 350, y: 75, color: '--chart-2', desc: '德國 IHK 雙元制與新加坡 ITE 把部分高中生導向高薪技術職涯 vs 印尼職高脫節與南非 TVET 崩壞。', economies: ['DEU', 'SGP', 'IDN', 'ZAF'] },
+      { id: 'white_collar_glut', label: '白領起薪停滯、考公內捲與青年 NEET', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H29 / X20', x: 580, y: 120, color: '--chart-3', desc: '一般文商科畢業生起薪跑輸通脹，誘發考公考研／學貸焦慮，南非／印度／巴西青年 NEET 逾 20–33%。', economies: ['CHN', 'USA', 'ZAF', 'IND'] },
+      { id: 'blue_collar_shortage', label: '電工、焊工、護理與技術員嚴重斷層', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'H29 / H30', x: 580, y: 275, color: '--chart-4', desc: '美歐晶片廠／綠電熱泵缺安裝技工，港日建造／護理／司機極缺而不得不輸入外勞。', economies: ['USA', 'DEU', 'HKG', 'JPN'] },
+      { id: 'ai_entry_squeeze', label: '生成式 AI 擠壓初級白領與外包寫碼', module: 'D12 未來發展', targetModule: 'D12', angle: 'X59 / X48', x: 130, y: 275, color: '--chart-5', desc: '初級會計、翻譯、文案與印度 IT 外包寫碼正被 AI 工具自動化，削弱傳統「白領階梯第一級」。', economies: ['USA', 'IND', 'HKG', 'SGP'] },
+      { id: 'wage_industrial_repricing', label: '藍領時薪重估與製造業回流瓶頸', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'D14 / G26', x: 350, y: 235, color: '--chart-6', desc: '缺乏持牌技工拖慢建廠與減碳電網落地，同時推高熟練技工時薪反超初級大學生，重塑社會職業聲望。', economies: ['USA', 'DEU', 'MEX', 'IDN'] }
+    ],
+    edges: [
+      { id: 'sm1', from: 'credential_expansion', to: 'white_collar_glut', type: 'supported_mechanism', label: '學位供給增速遠超白領管理崗位', lag: '中期（4–10 年）', desc: '當大學畢業生從 15% 擴至 55% 以上而產業未能同步創造同等比例高增值白領職位，學位便從「篩選信號」淪為「防禦性入場券」。', reverse: '美國多州與新加坡政府取消公務員學士學位門檻，嘗試改以實作能力測試招聘。', limit: '東亞與中東家長的傳統面子與婚戀市場偏好仍強烈維持文憑溢價信仰。' },
+      { id: 'sm2', from: 'vocational_track', to: 'blue_collar_shortage', type: 'supported_mechanism', label: '職教品質與社會保障決定藍領供給', lag: '教育週期（3–8 年）', desc: '德國以行會認證、帶薪學徒與高技工福利把青年 NEET 壓在 7%；反之若職高設備落後（印尼）或藍領勞保薄弱（部分新興市場），青年便逃離工廠。', reverse: '即使德國亦受少子化與年輕人偏好彈性辦公室工作影響，仍出現綠電與幼教技工缺口。', limit: '職教分流若過早鎖死 15 歲學生向上流動通道，容易引發家長抗拒（如中國普職分流爭議）。' },
+      { id: 'sm3', from: 'ai_entry_squeeze', to: 'white_collar_glut', type: 'supported_mechanism', label: 'AI 率先自動化常規文書與初級編程', lag: '即時至 5 年', desc: '過去大學生可憑「熟練 Excel、寫簡報與初級代碼」在職場邊做邊學，如今 AI 工具大幅削減這類初級職位編制，令無經驗應屆生更難入行。', reverse: '能善用 AI 提升決策與跨領域整合的高階畢業生，其生產力溢價反而大幅拉開。', limit: '各行業對 AI 的真實裁員替代速度仍受法規合規與企業內部流程惰性調節。' },
+      { id: 'sm4', from: 'blue_collar_shortage', to: 'wage_industrial_repricing', type: 'supported_mechanism', label: '技術工人稀缺推高實體基建與建廠成本', lag: '即時至中期', desc: '《晶片法》建廠延期、德國熱泵安裝排期半年與香港建造業高日薪，均顯示「實體世界動手能力」已成為比寫 PPT 更稀缺的瓶頸資源。', reverse: '高時薪與工會學徒制正吸引部分背負學貸的美國青年轉投電工與精密製造。', limit: '體力勞動的高工傷風險與中年體能衰退，仍是青年對藍領職涯猶豫的現實障礙。' },
+      { id: 'sm5', from: 'wage_industrial_repricing', to: 'credential_expansion', type: 'association', label: '藍領加薪倒逼教育投資回報重估', lag: '中期（5–15 年）', desc: '當資深電工／冷氣技師／護士收入穩定高於普通文科碩士且免背學貸，家庭對「四年制非頂尖大學」的投資意願開始動搖。', reverse: '在沒有最低工資保障與職業尊嚴的地區（靠低薪外勞壓價），藍領薪資難以自然重估。', limit: '社會階層文化慣性往往落後於市場薪資變化十年以上。' },
+      { id: 'sm6', from: 'ai_entry_squeeze', to: 'vocational_track', type: 'hypothesis', label: 'AI 時代「抗自動化」實體技能會否翻身？', lag: '長期（10–20 年）', desc: '假設：未來十年「在螢幕前處理標準化資訊」的白領比「在非結構化物理現場施工、護理長者、維修精密設備」的技工更容易被 AI 替代，促使各國把教育投資從純學術大學重新轉向人機協作技職學院。', reverse: '若人形機器人與具身智能 (Embodied AI) 在物理靈巧度取得突破，藍領護城河亦可能在更遠未來面臨衝擊。', limit: '屬未來勞動經濟學核心假設，取決於具身機器人成本曲線與老齡護理剛性需求。' }
     ]
   }
 ];
@@ -11205,6 +11406,43 @@ function renderProfileView() {
                     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
                       <div class="font-semibold text-[var(--foreground)]">技術轉化瓶頸、專利盒與人才外流</div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sc.translationAndLeakage)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${(activeModMeta.id === 'D09' || activeModMeta.id === 'D07') && SKILLS_MISMATCH_DATA[ec.id] ? (() => {
+              const sm = SKILLS_MISMATCH_DATA[ec.id];
+              const tert24 = sm.tertiary_attainment_25_34_pct[2024];
+              const neet24 = sm.youth_neet_pct[2024];
+              const neetColor = neet24 !== null && neet24 <= 8 ? 'text-[var(--success)]' : neet24 !== null && neet24 <= 15 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">學歷通脹、職業技工荒與技能錯配（2024 示範基準）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">25–34 歲高教 ${tert24 !== null && tert24 !== undefined ? tert24.toFixed(1) + '%' : '缺值'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${neetColor}">青年 NEET ${neet24 !== null && neet24 !== undefined ? neet24.toFixed(1) + '%' : '無全國統計（見缺值說明）'}</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(sm.skillsBadge)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'youth_neet_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較青年 NEET →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'skills_mismatch' })" class="text-[var(--link)] hover:underline cursor-pointer">看技能錯配因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">大學擴招與白領學歷貶值</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sm.credentialInflation)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">職業教育與技術藍領荒</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sm.vocationalShortage)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">AI 時代與產業轉型技能重塑</div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(sm.aiAndTransition)}</p>
                     </div>
                   </div>
                 </div>
