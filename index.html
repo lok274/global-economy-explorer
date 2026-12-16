@@ -304,7 +304,8 @@ const SOURCES = {
   S24: { id: 'S24', org: 'FAO / 香港環境及生態局 (EEB) / 食安中心', dataset: '糧食供應、農產貿易與香港進口食物來源公開文件', scope: '糧食進口依賴度、鮮活與急凍食品供應鏈及氣候產量風險', url: 'https://www.eeb.gov.hk/', cycle: '年度／專題更新' },
   S25: { id: 'S25', org: 'International IDEA / WJP / UNDRR / 聯合國條約庫', dataset: '全球憲制、司法程序保障、多邊組織與災害韌性公開資料', scope: '法律傳統分類、行政司法救濟、國際組織參與及氣候災害風險框架', url: 'https://www.undrr.org/', cycle: '年度／依條約與法規更新' },
   S26: { id: 'S26', org: 'UNESCO / Pew Research Center / Reuters Institute', dataset: '文化遺產、宗教多元分布與數碼新聞媒體研究報告', scope: '語言文化保育、宗教人口與政教互動、社交平台資訊消費及媒體信任結構', url: 'https://reutersinstitute.politics.ox.ac.uk/', cycle: '年度／專題調查' },
-  S27: { id: 'S27', org: 'OECD / 聯合國氣候公約 (UNFCCC) / 各地長期發展藍圖', dataset: 'Future of Work、AI 勞動轉型、淨零路線圖及長期規劃文件', scope: '政策願景目標、AI 與自動化職業轉型、能源減碳路徑及人口預測不確定性', url: 'https://www.oecd.org/en/topics/future-of-work.html', cycle: '年度／依長期政策修訂' }
+  S27: { id: 'S27', org: 'OECD / 聯合國氣候公約 (UNFCCC) / 各地長期發展藍圖', dataset: 'Future of Work、AI 勞動轉型、淨零路線圖及長期規劃文件', scope: '政策願景目標、AI 與自動化職業轉型、能源減碳路徑及人口預測不確定性', url: 'https://www.oecd.org/en/topics/future-of-work.html', cycle: '年度／依長期政策修訂' },
+  S28: { id: 'S28', org: 'UN Women / ILO / OECD Time Use', dataset: '無酬照顧時間使用調查及數碼平台勞動規管資料庫', scope: '無酬家務與照顧工時、性別時間落差、非標準合約及數碼平台零工保障條文', url: 'https://ilostat.ilo.org/topics/informality/', cycle: '五年期／依專題調查' }
 };
 
 const CONTENT_MODULES = [
@@ -437,6 +438,36 @@ const INDICATORS = {
     definition: '衡量居民收入或消費分布偏離完全平均的程度，0 表示完全平均，100 表示極端集中。本平台統一註明採用 0–100 尺度。',
     canExplain: '提供跨時期或相容口徑下收入分散程度的概略參考。',
     cannotExplain: '各地調查分為稅前收入、稅後可支配收入或消費口徑，且並非每年均有住戶調查（缺失年份保留 null，不以零或猜測填補），亦不反映資產財富集中度。'
+  },
+  informal_employment_pct: {
+    id: 'informal_employment_pct',
+    name: '非正規就業佔總就業比重（示範口徑）',
+    shortName: '非正規就業率',
+    unit: '%',
+    priceBasis: 'ILO 非正式部門與未納保職位口徑',
+    frequency: '不定期／年度勞動力調查',
+    seriesCode: 'EMP_NIFL_SEX_RT',
+    sourceId: 'S5',
+    allowNegative: false,
+    decimals: 1,
+    definition: '缺乏正式勞動合約、法定社會保險或受薪假期保障的就業人口佔總就業人數百分比（含無註冊微企自僱與未納保散工）。',
+    canExplain: '揭示官方失業率以外的就業品質落差，說明為何低失業率經濟體仍可能存在龐大無保障勞動人口。',
+    cannotExplain: '高收入經濟體多以兼職／零時數／自僱或平台零工調查分別追蹤，未按 ILO 發展中經濟體非正式部門口徑編製單一總比率（該等年份保留 null）。'
+  },
+  unpaid_care_hours: {
+    id: 'unpaid_care_hours',
+    name: '女性每日無酬家務與照顧工時（示範口徑）',
+    shortName: '女性無酬照顧工時',
+    unit: '小時／日',
+    priceBasis: '時間使用調查 (Time Use Survey) 基準快照',
+    frequency: '不定期住戶時間使用調查',
+    seriesCode: 'SL_DOM_TSPD_FE',
+    sourceId: 'S28',
+    allowNegative: false,
+    decimals: 1,
+    definition: '成年女性平均每日投入無酬家務、育兒與長者照顧的時數（不計入 GDP 邊界，但支撐整體勞動力再生產與家庭抗風險）。',
+    canExplain: '量化「GDP 看不見的照顧經濟」與性別時間貧窮落差，反映托育與長照公共支援對女性勞動參與的影響。',
+    cannotExplain: '住戶時間使用調查多每 5–10 年進行一次（非調查年份保留 null），且各國對「同步兼顧照顧」的計算口徑有所差異。'
   }
 };
 
@@ -2387,6 +2418,142 @@ const ECONOMIES = [
   }
 ];
 
+/* Informal Economy, Gig Work & Unpaid Care Data Layer (S5 / S28) */
+const INVISIBLE_LABOR_DATA = {
+  HKG: {
+    informal_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    informalMissing: '香港統計處不按 ILO 發展中經濟體非正式部門口徑編製單一總比率；自僱、散工及外賣平台從業員多反映於《綜合住戶統計調查》分項。',
+    unpaid_care_hours: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: 3.4, 2024: null },
+    careMissing: '住戶時間使用基準非每年進行，僅 2023 年示範基準快照有值，其餘年份保留 null。',
+    informalStatus: '正規受薪僱員為主體，但餐飲建築散工（炒散）、自僱零工及約 35 萬名外籍家庭傭工構成獨特勞動分層。',
+    gigRule: '平台外賣員與網約車司機大多簽署自僱／承攬合約；法院以普通法六項因素審查「假自僱」，2024 年起政府及立法會就平台工傷保險與強積金涵蓋展開專題檢討。',
+    careNote: '雙職家庭高度依賴住家外籍家庭傭工承擔育兒與長者照顧；未聘請外傭的基層家庭則面對顯著照顧時間擠壓。'
+  },
+  SGP: {
+    informal_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    informalMissing: '新加坡人力部 (MOM) 分別統計自僱人士及平台工人，不採用 ILO 非正式部門單一總比率口徑。',
+    unpaid_care_hours: { 2019: null, 2020: null, 2021: null, 2022: 3.3, 2023: null, 2024: null },
+    careMissing: '僅保留 2022 年時間使用示範快照，非調查年份維持 null。',
+    informalStatus: '本地勞動市場高度正規化，平台零工（約 7 萬名電召車及外賣騎士）與外籍家庭幫傭為主要非標準就業群體。',
+    gigRule: '2024 年通過《平台工人法案》（Platform Workers Act，2025 年起實施），正式將平台工人列為獨立類別，強制享有工傷賠償、CPF 公積金供款（30 歲以下強制／年長者可選）及集體代表權。',
+    careNote: '政府提供外籍幫傭稅減免與托兒／長者日間中心津貼，減輕雙職家庭無酬照顧壓力。'
+  },
+  JPN: {
+    informal_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    informalMissing: '日本總務省主要統計「非正規僱傭」（兼職、派遣、契約社員佔僱員約 36–37%），與 ILO 缺乏合約之非正式部門口徑不同，故此欄保留 null。',
+    unpaid_care_hours: { 2019: null, 2020: null, 2021: 3.7, 2022: null, 2023: null, 2024: null },
+    careMissing: '日本《社會生活基本調查》每五年進行一次（2021 年為基準），非調查年份維持 null。',
+    informalStatus: '高比例「非正規僱傭」（兼職、派遣與契約工）雖有合約與部分社保，但薪資、花紅及職業培訓遠低於正社員。',
+    gigRule: '2024 年 11 月實施《自由職業者保護法》（特定受託事業者適正化法），規定外判平台及發案方須書面明示報酬、60 天內付款並防止單方面減價與騷擾。',
+    careNote: '根據時間使用調查，女性每日無酬家務與照顧工時為男性的逾四倍；男性育兒假參與率近年上升但仍處追趕階段。'
+  },
+  USA: {
+    informal_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    informalMissing: '美國勞工統計局 (BLS) 採「偶發與替代性工作安排」分類而非 ILO 非正式就業比率，故保留 null。',
+    unpaid_care_hours: { 2019: 4.0, 2020: 4.3, 2021: 4.2, 2022: 4.1, 2023: 4.1, 2024: null },
+    careMissing: '2024 年年度 ATUS 微觀整理尚未納入本示範快照。',
+    informalStatus: '正規僱傭為主，但「隨意僱傭 (at-will)」、多重兼職、平台零工及無證移工在農業／建築／家務服務形成明顯保障斷層。',
+    gigRule: '聯邦勞工部採「經濟實質檢驗」判斷獨立承攬人與僱員身分，而加州 AB5／Prop 22 與紐約市外賣員最低時薪等州／市級規則差異極大。',
+    careNote: '聯邦層面缺乏全國有薪產假與普及平價托兒補貼，高昂托育費用常迫使低中收入家庭成員（多為女性）退出全職職場。'
+  },
+  CHN: {
+    informal_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    informalMissing: '中國內地官方多使用「靈活就業人員」（含外賣騎手、網約車、電商主播及自由職業，約兩億人次口徑）而非 ILO 統一非正規就業率，故保留 null。',
+    unpaid_care_hours: { 2019: 3.9, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    careMissing: '中國時間利用調查非每年發布（僅保留 2018/2019 基準參考）。',
+    informalStatus: '城鎮「靈活就業」規模龐大，涵蓋數千萬外賣騎手、網約車司機與城鄉流動建築工，城鎮職工社保參與門檻與跨省轉移曾為痛點。',
+    gigRule: '2021 年起人社部等八部門推行「新就業形態勞動者」職業傷害保障試點（按單計費參保），針對不完全符合傳統勞動關係的平台工人補齊工傷保障。',
+    careNote: '三代同堂或祖輩（外公外婆／爺爺奶奶）跨代無酬帶娃是支撐雙職父母極高的重要非正式照顧機制。'
+  },
+  DEU: {
+    informal_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    informalMissing: '德國以法定社保覆蓋與「迷你工作 (Minijob)」追蹤非標準就業，未按 ILO 發展中國家非正式部門口徑編製總率。',
+    unpaid_care_hours: { 2019: null, 2020: null, 2021: null, 2022: 3.8, 2023: null, 2024: null },
+    careMissing: '德國聯邦統計局每十年進行時間使用調查（2022 年最新基準），其餘年份為 null。',
+    informalStatus: '正規集體談判覆蓋高，但低稅負「迷你工作 (Minijob)」易令部分女性與兼職者長期停留在低工資、低退休金累積軌道。',
+    gigRule: '德國嚴格執法打擊「偽自僱 (Scheinselbständigkeit)」，且隨歐盟《平台工作指令》(2024) 確立僱員身分推定原則與演算法透明度規定，平台須承擔舉證責任。',
+    careNote: '法定父母育兒津貼與長照社保減輕部分負擔，但托兒所師資短缺仍使女性兼職比例遠高於男性。'
+  },
+  IND: {
+    informal_employment_pct: { 2019: 88.2, 2020: 88.9, 2021: 88.1, 2022: 87.6, 2023: 87.1, 2024: null },
+    informalMissing: '2024 年度定期勞動力調查 (PLFS) 整合報告尚待發布。',
+    unpaid_care_hours: { 2019: 5.4, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    careMissing: '印度首份全國時間使用調查為 2019 年基準，後續年度尚未重覆發布。',
+    informalStatus: '逾八成半就業人口處於農業、街頭微企與無書面合約散工等非正規部門，缺乏僱主社保與有薪病假。',
+    gigRule: '《2020 年社會保障法典》首次在聯邦法例中明確定義「零工工人 (Gig Workers)」及「平台工人」，並推動全國 e-Shram 非正規勞工登記庫及社會保障基金機制。',
+    careNote: '女性無酬家務與照顧工時極高（約男性的五至六倍），疊加交通安全性與托兒設施不足，導致城鎮女性勞動參與率偏低。'
+  },
+  BRA: {
+    informal_employment_pct: { 2019: 41.1, 2020: 38.7, 2021: 40.1, 2022: 39.4, 2023: 39.1, 2024: 38.8 },
+    informalMissing: '',
+    unpaid_care_hours: { 2019: 4.5, 2020: null, 2021: null, 2022: 4.6, 2023: null, 2024: null },
+    careMissing: 'PNAD Contínua 家務照顧模組並非每年同步發布完整換算值，缺測年份維持 null。',
+    informalStatus: '約四成勞動力屬「無工作證登記 (sem carteira assinada)」或自僱微企，與受《合併勞動法》(CLT) 嚴格保障的正規部門形成雙軌制。',
+    gigRule: '數百萬網約車與外賣騎手圍繞「最低時薪與強制 INSS 養老供款」展開激烈立法與司法角力；「個體微型企業家 (MEI)」制度提供低稅簡化社保通道。',
+    careNote: '家庭護理與家務工在巴西勞動市場佔比極高，過往多為無合約非正規就業，近年修法逐步要求強制簽約與社保。'
+  },
+  EUU: {
+    informal_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    informalMissing: '歐盟 27 國成員在非標準合約、自僱與未申報勞動比例上差異甚大（南歐與東歐顯著高於北歐），不宜以單一 ILO 發展中口徑總率概括。',
+    unpaid_care_hours: { 2019: null, 2020: null, 2021: 3.7, 2022: null, 2023: null, 2024: null },
+    careMissing: 'Eurostat 協調時間使用調查 (HETUS) 採多年期基準彙編，僅保留 2021 年聚合基準。',
+    informalStatus: '整體勞動合約與社保覆蓋率高，但南歐青年短期合約與跨國季節性農業／建築散工仍面對保障缺口。',
+    gigRule: '2024 年通過歐盟《平台工作指令》(Platform Work Directive)，要求各成員國建立「法律推定僱傭關係」機制並規範演算法解僱與績效監控。',
+    careNote: '北歐與西歐普遍擁有高公共托育覆蓋率，而南歐與部分中東歐成員仍較依賴家庭長輩無酬協助。'
+  },
+  IDN: {
+    informal_employment_pct: { 2019: 55.9, 2020: 60.5, 2021: 59.5, 2022: 59.3, 2023: 59.1, 2024: 57.9 },
+    informalMissing: '',
+    unpaid_care_hours: { 2019: null, 2020: null, 2021: null, 2022: 4.8, 2023: null, 2024: null },
+    careMissing: '僅保留 2022 年專題時間使用估算基準，其餘年份維持 null。',
+    informalStatus: '近六成勞動力集中於農業、街邊小販、家庭作坊及未註冊微企；2020 年疫情期間大量城鎮職工回流非正規與農業部門作為緩衝。',
+    gigRule: '電單車網約平台 (Gojek / Grab) 騎士人數數以百萬計，法律上仍多屬合夥人／自僱身分，透過 BPJS Ketenagakerjaan 自願微額繳費參與工傷與死亡險。',
+    careNote: '女性在家庭無酬照顧與非正式家庭零售攤檔之間雙重承壓，跨島嶼托育設施覆蓋亦不均。'
+  },
+  MEX: {
+    informal_employment_pct: { 2019: 56.2, 2020: 55.6, 2021: 56.3, 2022: 55.4, 2023: 55.1, 2024: 54.8 },
+    informalMissing: '',
+    unpaid_care_hours: { 2019: 5.6, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    careMissing: '墨西哥 INEGI 全國時間使用調查 (ENUT) 每五年發布一次（2019 年為基準），其餘年份保留 null。',
+    informalStatus: '超過半數就業人口處於非正規部門（含未向 IMSS 社保機構登記的企業員工及街頭自僱），導致正規納稅基數狹窄與全民養老覆蓋挑戰。',
+    gigRule: '2024 年底墨西哥推動《聯邦勞動法》平台改革，規定月收入達最低工資門檻的網約車與外賣騎士須納入 IMSS 強制社會保險與工傷保障。',
+    careNote: '女性每日無酬家務與照顧時數為全球最高之列，亦是限制墨西哥女性正式勞動參與率提升的關鍵結構因素。'
+  },
+  SAU: {
+    informal_employment_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    informalMissing: '沙地阿拉伯勞動統計嚴格區分本國公民（多任職公營或正規大企業）與受簽證擔保制度約束之外籍勞工，未按 ILO 一般非正規部門口徑發布總率。',
+    unpaid_care_hours: { 2019: null, 2020: null, 2021: 4.9, 2022: null, 2023: null, 2024: null },
+    careMissing: '僅保留 2021 年家庭時間分配估算快照，其餘年份維持 null。',
+    informalStatus: '本國公民主要集中在政府及大型正規企業，建築、零售與家務勞動則高度依賴持有居留簽證（受「沙地化」配額與擔保改革影響）的外籍移工。',
+    gigRule: '外賣與網約配送在近年快速增長，監管要求部分客運／配送平台逐步提高本國公民參與比例並納入電子合約登記系統（Qiwa）。',
+    careNote: '隨女性大學畢業生比例與勞動參與率在「2030 願景」下迅速攀升，家庭無酬照顧正逐步由外籍家務工及擴大中的托兒補貼分擔。'
+  },
+  ZAF: {
+    informal_employment_pct: { 2019: 34.5, 2020: 33.8, 2021: 34.7, 2022: 35.1, 2023: 35.6, 2024: 35.8 },
+    informalMissing: '',
+    unpaid_care_hours: { 2019: null, 2020: null, 2021: 4.5, 2022: null, 2023: null, 2024: null },
+    careMissing: '時間使用調查基準並非年度發布，僅保留 2021 年示範快照。',
+    informalStatus: '面對逾三成的高顯性失業率，約三成半就業人口依賴小型鄉鎮零售 (spaza shops)、無合約家務工與日薪散工維生。',
+    gigRule: '零工平台從業員多被列為獨立承攬人，未自動納入 UIF 失業保險或法定工傷補償，近年工會與學界持續推動最低保障標準。',
+    careNote: '跨代祖母輩照顧孫輩及社區互助在城鎮周邊極為普遍，但長途高成本通勤與照顧負荷嚴重制約女性求職半徑。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const extra = INVISIBLE_LABOR_DATA[ec.id];
+  if (!extra) return;
+  ec.observations.informal_employment_pct = extra.informal_employment_pct;
+  ec.observations.unpaid_care_hours = extra.unpaid_care_hours;
+  YEARS.forEach(yr => {
+    if (extra.informal_employment_pct[yr] === null && extra.informalMissing) {
+      ec.missingReasons[`informal_employment_pct:${yr}`] = extra.informalMissing;
+    }
+    if (extra.unpaid_care_hours[yr] === null && extra.careMissing) {
+      ec.missingReasons[`unpaid_care_hours:${yr}`] = extra.careMissing;
+    }
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -4283,6 +4450,33 @@ const CAUSAL_GRAPHS = [
       { id: 'ae5', from: 'job_mix', to: 'inequality', type: 'hypothesis', label: '資本與頂尖技能集中', lag: '中長期（5–15 年）', desc: '假設：若 AI 生產力紅利主要流向算力擁有者與頂尖研發人才，可能拉大資本回報與一般勞動工資之間的差距。', reverse: '若開源模型大幅降低中小企與發展中國家的使用門檻，AI 亦可能縮小部分語言與專業服務的知識差距。', limit: '屬經濟學界正在激烈實證檢驗中的前瞻性假設，目前尚無單一定論。' },
       { id: 'ae6', from: 'edu_reskill', to: 'inequality', type: 'supported_mechanism', label: '普惠技能緩衝差距', lag: '中長期（5–15 年）', desc: '具補貼與雇主認可的在職轉型培訓及基礎數碼無障礙支援，可協助中低技能者分享生產力提升。', reverse: '若優質 AI 素養教育僅集中於高收費私校或精英大學，教育本身反而可能強化跨代不平等。', limit: '須配合勞工議價制度與社會安全網，不能把所有結構失業責任推給個人「終身學習」。' }
     ]
+  },
+  {
+    id: 'invisible_labor',
+    shortTitle: '05 · 隱形勞動、零工與照顧網',
+    angleBadge: 'D15 / H32 / X18 / X38',
+    title: '跨面向關聯分析 05：非正規就業、平台零工與無酬照顧如何影響真實民生？',
+    subtitle: '串連勞動契約與社保（D06/D05）、性別無酬照顧工時（D07）、托育長照可及性（D10）與狹窄稅基財政（D04）。',
+    relatedM09Topic: 'healthcare',
+    relatedM09Label: '對照 M09 醫療與保障',
+    relatedScenarioId: 'energy_shock',
+    relatedScenarioLabel: '前往 M05 情境實驗室',
+    nodes: [
+      { id: 'informal_work', label: '非正規與散工就業', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'D15 / H32', x: 130, y: 120, color: '--chart-1', desc: '缺乏正式書面合約、社保或最低工資保障的自僱、散工與非正式部門勞動力，在發展中經濟體可佔總就業一半以上。', economies: ['IND', 'IDN', 'MEX', 'BRA'] },
+      { id: 'gig_contract', label: '平台演算法與合約定性', module: 'D05 法律與權利', targetModule: 'D05', angle: 'X13 / X15', x: 350, y: 75, color: '--chart-2', desc: '外賣與網約平台將從業者定性為「獨立承攬人」、「第三類平台工人」抑或「僱員」，直接決定工傷保險、最低時薪與退休供款歸屬。', economies: ['SGP', 'DEU', 'HKG', 'USA'] },
+      { id: 'unpaid_care', label: '家庭無酬照顧與時間貧窮', module: 'D07 人口與社會', targetModule: 'D07', angle: 'X18 / H32', x: 580, y: 120, color: '--chart-3', desc: '不計入 GDP 邊界的育兒、家務與高齡長照工時，在全球各地普遍由女性承擔 3–6 倍份額，壓縮個人休息與全職就業空間。', economies: ['MEX', 'IND', 'JPN', 'HKG'] },
+      { id: 'care_infra', label: '托育、長照與外傭制度', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X38 / X39', x: 580, y: 275, color: '--chart-4', desc: '公營幼兒園、法定長照保險（德國／日本）或住家外傭制度（香港／新加坡），決定家庭無酬照顧能否轉化為有酬或受保障服務。', economies: ['DEU', 'JPN', 'SGP', 'HKG'] },
+      { id: 'fiscal_base', label: '社保供款與財政稅基狹窄', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / X10', x: 130, y: 275, color: '--chart-5', desc: '當大量勞動處於未登記非正規部門時，薪俸稅與社會保險覆蓋面縮小，限制政府投資公共醫療與教育的能力。', economies: ['MEX', 'IND', 'IDN', 'BRA'] },
+      { id: 'resilience', label: '家庭抗風險與退休保障', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H29 / X21', x: 350, y: 235, color: '--chart-6', desc: '長期無合約零工或中斷職涯的全職照顧者在遭遇工傷、病患或年老時，容易跌入「缺乏個人退休金與儲蓄」的脆弱群體。', economies: ['ZAF', 'HKG', 'JPN', 'USA'] }
+    ],
+    edges: [
+      { id: 'ie1', from: 'informal_work', to: 'fiscal_base', type: 'supported_mechanism', label: '稅基與社保納保斷層', lag: '長期結構循環', desc: '高非正規就業率令企業與個人逃離薪俸稅及強制社保供款體系，迫使政府依賴間接稅（如增值稅）或縮減公共服務。', reverse: '簡化微企登記與微額社保通道（如巴西 MEI）可逐步把部分散工納入正規安全網。', limit: '若正規僱傭的社保與合規稅負過高，反而可能把中小企推向非正規經營。' },
+      { id: 'ie2', from: 'gig_contract', to: 'resilience', type: 'supported_mechanism', label: '風險個人化轉移', lag: '即時至中長期', desc: '若平台工人被歸類為純自僱承攬人，交通事故工傷、車輛折舊與斷單空窗期風險全由個人承擔；新法（如新加坡 2024 法案）則強制平台共擔工傷與 CPF。', reverse: '強制納入僱員社保可能提高每單配送費或收緊平台靈活接單名額，須在保障與就業彈性間取捨。', limit: '兼職賺外快者與全職單一收入依賴者對彈性與強制供款的偏好不同。' },
+      { id: 'ie3', from: 'unpaid_care', to: 'resilience', type: 'supported_mechanism', label: '職涯中斷與養老懲罰', lag: '中長期（10–30 年）', desc: '退出全職職場照顧幼兒或父母的成員，在現行多數以受薪供款為基礎的退休制度下，面臨明顯的「照顧者退休金折損」。', reverse: '德國長照保險為合資格照顧者代繳退休金供款，能有效緩和晚年貧窮風險。', limit: '無酬照顧時間統計在各國調查周期與定義不一，難以直接折算單一貨幣數值。' },
+      { id: 'ie4', from: 'care_infra', to: 'unpaid_care', type: 'supported_mechanism', label: '公共服務釋放工時', lag: '中期（2–8 年）', desc: '可負擔的全日制托兒所與社區日間長照中心，能直接縮減家庭無酬照顧時數並提升女性正式勞動參與率。', reverse: '缺乏公共服務時，高收入家庭轉向市場聘用家務工，基層家庭則只能由女性或長輩承擔。', limit: '文化規範與通勤時間亦影響女性在托育普及後能否進入高質量全職職位。' },
+      { id: 'ie5', from: 'informal_work', to: 'resilience', type: 'association', label: '危機緩衝 vs 保障脆弱', lag: '經濟周期同步', desc: '在景氣衰退或疫情衝擊時，非正規街頭零工常作為失業人士的臨時「吸收海綿」，但同時缺乏失業救濟與儲蓄緩衝。', reverse: '當正規製造或服務業復甦時，部分非正規從業員會重新回流至有合約崗位。', limit: '單看低顯性失業率容易低估發展中經濟體就業不穩定的真實規模。' },
+      { id: 'ie6', from: 'fiscal_base', to: 'care_infra', type: 'hypothesis', label: '財政約束公共托老投資', lag: '中長期（5–15 年）', desc: '假設：納稅與社保基數狹窄的經濟體較難建立普惠公共長照與托育體系，進而令家庭無酬照顧維持高位，形成自我強化循環。', reverse: '透過專款專用稅收或社區合作社試點，仍可優先改善最脆弱群體的日間喘息支援。', limit: '屬發展經濟學與福利制度交界的核心假設，具體成效取決於行政執行力。' }
+    ]
   }
 ];
 const CAUSAL_GRAPH = CAUSAL_GRAPHS[0];
@@ -4635,7 +4829,9 @@ const RESIDENT_ROLES = [
   { id: 'teacher', name: '教師', icon: '師', focus: '專業資格、工作量、課程自主與退休保障' },
   { id: 'worker', name: '一般工作者', icon: '工', focus: '就業保障、工時、稅負、通勤與技能更新' },
   { id: 'family', name: '有子女家庭', icon: '家', focus: '住屋負擔、育兒照顧、教育開支與工作生活平衡' },
-  { id: 'retiree', name: '退休人士', icon: '退', focus: '退休保障、醫療長照、無障礙出行與社區參與' }
+  { id: 'retiree', name: '退休人士', icon: '退', focus: '退休保障、醫療長照、無障礙出行與社區參與' },
+  { id: 'gig_worker', name: '平台外賣員／零工', icon: '送', focus: '合約定性、演算法派單、工傷保險與社保覆蓋' },
+  { id: 'caregiver', name: '全職家庭照顧者', icon: '護', focus: '無酬照顧工時、暫託喘息支援、津貼與重返職場' }
 ];
 
 const RESIDENT_MATRIX = {
@@ -4644,28 +4840,36 @@ const RESIDENT_MATRIX = {
     teacher: { rule: '官立及資助學校教師採統一薪級表與學位化職級，須持教育文憑等專業資格，並受強積金或公積金覆蓋。', context: '面對生源隨低生育率縮減、融合教育（SEN）支援需求增加與行政合規工作量上升。', caveat: '常額教師與合約教師在工作穩定性及晉升條件上存在明顯分別。' },
     worker: { rule: '低薪俸稅率、法定最低工資及強制性公積金（MPF）為基本制度框架，一般無全民法定失業保險。', context: '高效率地鐵與巴士網絡支援密集通勤；長工時與私人住屋租金是年輕上班族最常見的財務權衡。', caveat: '金融專業人士、零售飲食基層與零工平台從業員的收入與保障落差極大。' },
     family: { rule: '符合入息及資產上限的家庭可申請公屋或居屋；公營母嬰健康院與學券／免費幼稚園計劃提供基礎支援。', context: '雙職家庭常面對托兒名額緊張，不少中產家庭聘用外籍家庭傭工協助育兒與家務，同時承擔高居住成本。', caveat: '是否擁有自置居所或公屋單位，對家庭可支配收入的影響遠大於單看名義薪金。' },
-    retiree: { rule: '退休保障由強積金、個人儲蓄及針對長者的長者生活津貼／高齡津貼組成；2 元乘車優惠與公營醫療安全網支援日常出行與就醫。', context: '公營專科及資助安老院舍輪候時間長，令「居家安老」與社區支援成為重要實際需求。', caveat: '已供滿物業或居於公屋的長者，與居於私人租住單位的基層長者處境截然不同。' }
+    retiree: { rule: '退休保障由強積金、個人儲蓄及針對長者的長者生活津貼／高齡津貼組成；2 元乘車優惠與公營醫療安全網支援日常出行與就醫。', context: '公營專科及資助安老院舍輪候時間長，令「居家安老」與社區支援成為重要實際需求。', caveat: '已供滿物業或居於公屋的長者，與居於私人租住單位的基層長者處境截然不同。' },
+    gig_worker: { rule: '大多與外賣或網約平台簽署「自僱承攬人」協議，原則上不受《僱傭條例》有薪假、最低工資或僱主 MPF 供款保障；僅部分平台自願購買團體意外險。', context: '電單車手、單車手及「步兵」按單計酬，收入受演算法評分與繁忙時段獎金影響；日曬雨淋與交通事故風險高，近年工傷賠償與「假自僱」爭議備受關注。', caveat: '全職依賴平台維生者與兼職賺取外快者，對工傷與斷單風險的承受力截然不同。' },
+    caregiver: { rule: '合資格低收入照顧者可申請關愛基金「護老者／殘疾人士照顧者津貼」（恆常化後設入息審查）及社區暫託服務。', context: '資助安老院舍與日間護理輪候期長，許多中年照顧者被迫離職全職照顧，同時面對「以老護老」壓力，且無酬照顧年份不計入強積金累積。', caveat: '有能力聘用外籍家庭傭工的中產家庭，與須獨力全天候照顧的基層單身照顧者處境差距甚大。' }
   },
   SGP: {
     student: { rule: '公民享有高度津貼的公立中小學教育；2024 年起中學全面採行科目編班，並銜接初院、理工學院或工藝教育學院。', context: '雙語政策與多元升學階梯清晰，但小六會考與補習文化仍構成顯著學業競爭感。', caveat: '公民、永久居民與外籍學生在學費津貼與入學分配上適用不同規則。' },
     teacher: { rule: '教師多由新加坡教育部直接聘任及培訓（NIE），設有教學、領導與專科三條清晰的職業發展軌道。', context: '獲系統性在職專業培訓支援，但同時承擔課外活動（CCA）指導與高教學表現期望。', caveat: '制度化晉升架構與工作強度因學校類型及資歷階段而異。' },
     worker: { rule: '公民與永久居民須與僱主共同向中央公積金（CPF）供款，涵蓋住屋、醫療（MediSave）與退休三大帳戶，並可運用 SkillsFuture 培訓補助。', context: '低個人所得稅與高度數碼化政府服務帶來便利，同時須適應外來專業人才競爭與高生活物價。', caveat: '外籍工作準證持有者不納入 CPF 體系，其醫療與住屋開支結構與本地居民不同。' },
     family: { rule: '合資格公民夫妻可申請津貼預購組屋（BTO）並運用 CPF 供款；政府提供嬰兒花紅、有薪育兒假與學前教育津貼。', context: '雙職家庭普遍仰賴託兒中心、祖輩支援或外籍幫傭，兼顧高效都市通勤與子女教育規劃。', caveat: '申請熱門地段 BTO 組屋的抽籤輪候時間會影響結婚與置業節奏。' },
-    retiree: { rule: '透過 CPF LIFE 終身入息計劃提供基本月領退休金，並輔以 MediShield Life 全民大病醫保及建國／立國一代醫療補助。', context: '樂齡友好社區設施與無障礙組屋規劃完善，部分長者選擇繼續兼職工作以維持社交與收入。', caveat: 'CPF 帳戶累積金額受過往工作連續性與早年用於購屋的提取比例影響。' }
+    retiree: { rule: '透過 CPF LIFE 終身入息計劃提供基本月領退休金，並輔以 MediShield Life 全民大病醫保及建國／立國一代醫療補助。', context: '樂齡友好社區設施與無障礙組屋規劃完善，部分長者選擇繼續兼職工作以維持社交與收入。', caveat: 'CPF 帳戶累積金額受過往工作連續性與早年用於購屋的提取比例影響。' },
+    gig_worker: { rule: '依據 2024 年《平台工人法案》（2025 年起實施），外賣員與網約車司機被列為獨立法定類別，享有與僱員看齊的強制工傷賠償保險、CPF 供款（30 歲以下強制，年長者可選）及法定代表工會談判權。', context: '高密度組屋區與炎熱氣候下的外賣配送依賴彈性接單；新法逐步補齊過往無強制退休與買樓 CPF 供款的斷層，但平台與工人均須分擔供款成本。', caveat: '非公民或永久居民之外籍人士一般不具申請成為本地網約或平台送遞員的資格。' },
+    caregiver: { rule: '政府透過「護老者津貼」（Caregivers Training Grant）、居家護理補貼（HCG）與外籍家庭幫傭稅務減免支援照顧者；配偶或子女亦可自願向照顧者的 CPF 帳戶填補儲蓄。', context: '多數中產家庭透過聘用住家幫傭及鄰里樂齡中心協作分擔照顧，但獨居無幫傭之長者配偶仍面對顯著體力與情緒負荷。', caveat: '部分津貼與外傭徵費減免與家庭人均月入審查掛鈎。' }
   },
   DEU: {
     student: { rule: '公立中小學及大多數公立大學免收學費；可選擇升讀大學或進入帶薪「雙軌制職業教育（Ausbildung）」。', context: '制度視學徒訓練為受尊重的專業起點，減輕青年學債壓力；但各聯邦州小學後較早分流影響升學軌道。', caveat: '德國 16 個聯邦州學制細節不一，移民家庭子女在語言過渡階段面對額外挑戰。' },
     teacher: { rule: '多數州份的公立教師具公務員身分（Beamte），享有高工作穩定性與專屬退休金，須完成大學師範及實習考核。', context: '近年多個聯邦州面臨教師短缺與多元語言班級教學挑戰，數碼教學設施推進速度各地不一。', caveat: '個別聯邦州對教師是否授與公務員身分及薪酬標準有所不同。' },
     worker: { rule: '強制參與法定醫療、退休、失業及長照社會保險，由僱主與僱員分擔；享有較長法定年假及勞資委員會保障。', context: '薪俸稅與社保扣減比例較高，換取較強的失業緩衝與工作生活平衡；大城市租屋與通勤時間近年上升。', caveat: '大企業受集體談判協議覆蓋的員工，與部分低薪服務業兼職工人在工資與福利上差距明顯。' },
     family: { rule: '享有每月兒童津貼（Kindergeld）、長達 14 個月的父母育兒津貼（Elterngeld）及法定幼兒園名額權利。', context: '法律保障父母育兒假與彈性工時，但實務上多地仍面對幼兒園（Kita）師資短缺導致的輪候或縮短開放時間。', caveat: '東西部地區在全日制托兒覆蓋歷史習慣上仍有明顯差異。' },
-    retiree: { rule: '以法定現收現付退休金為主體，並強制納入法定醫療及長期護理保險（Pflegeversicherung）。', context: '法定退休年齡正逐步延至 67 歲；高齡化令退休金替代率承壓，愈來愈多退休者需配合企業或私人退休儲蓄。', caveat: '長期租客若退休後收入下降且需更換住處，可能面對大城市新租金壓力。' }
+    retiree: { rule: '以法定現收現付退休金為主體，並強制納入法定醫療及長期護理保險（Pflegeversicherung）。', context: '法定退休年齡正逐步延至 67 歲；高齡化令退休金替代率承壓，愈來愈多退休者需配合企業或私人退休儲蓄。', caveat: '長期租客若退休後收入下降且需更換住處，可能面對大城市新租金壓力。' },
+    gig_worker: { rule: '德國勞動法嚴格限制「偽自僱」（Scheinselbständigkeit）：多數大型餐飲外送平台在德國直接以定期或兼職僱傭合約聘用騎手，納入最低工資、法定醫保、失業與工傷保險。', context: '依賴單車與電動單車在城市配送；受僱員身分保護同時，部分外包車隊仍存在短期合約續簽與演算法績效壓力，並受歐盟《平台工作指令》進一步規範。', caveat: '跨語言新移民學生與持臨時工作簽證者較集中於外包車隊，維權資訊門檻較高。' },
+    caregiver: { rule: '在德國法定長照保險（Pflegeversicherung）下，家庭照顧者可選擇領取「現金護理津貼」（Pflegegeld）或實物上門服務，並由長照保險代為繳納部分法定退休金供款及提供每年最多數週的喘息暫託補助。', context: '制度承認無酬照顧對退休權益的貢獻，但若完全退出職場多年，重返高薪全職職位仍具挑戰。', caveat: '津貼金額取決於聯邦醫療鑑定機構核定的失能等級（Pflegegrad 1–5）。' }
   },
   JPN: {
     student: { rule: '9 年免費公立義務教育，基礎學校資源配置在地區間相對均衡，並重視校內清掃、午餐與社團協作。', context: '入學考試與私塾補習文化仍普遍，少子化令部分大學招生競爭放緩但頂尖校依然激烈。', caveat: '大都會與人口稀少地方縣市在課外學習選擇及高等教育可及性上差距顯著。' },
     teacher: { rule: '公立中小學教師由地方教育委員會聘任並定期跨校輪調，確保不同地區學校獲得相近師資。', context: '教師同時負責教學、學生活動與課後社團指導，長期超時工作已成為全國教育改革焦點。', caveat: '近年當局推動社團指導社區外判，但各地落實進度不一。' },
     worker: { rule: '享有全民健康保險、厚生年金及僱傭保險；傳統大企業重視內部培訓與穩定僱傭，近年勞動力短缺促使名義工資回升。', context: '大都市準時密集的軌道通勤與職場加班文化正逐步改革；日圓貶值推高進口能源與食品開支。', caveat: '正社員（正規僱傭）與非正規僱傭在獎金、退休金與職業培訓上存在顯著制度落差。' },
     family: { rule: '享有兒童津貼、部分地方政府提供的兒童醫療免費補助及擴展中的育兒假制度。', context: '東京等大城市租住空間雖偏緊湊但相較收入負擔仍算溫和；雙職家庭仍面對托兒與男性請育兒假文化磨合。', caveat: '不同都道府縣與市町村提供的育兒財政補助差異很大。' },
-    retiree: { rule: '覆蓋國民年金／厚生年金、全民醫保及法定介護保險，按失能評估獲得上門或日間照護補助。', context: '許多 65–74 歲長者仍健康活躍並選擇繼續兼職工作；同時獨居長者與「老老介護」成為社區核心議題。', caveat: '大城市公共交通便利度與地方鄉鎮需依賴私家車的出行限制形成強烈對比。' }
+    retiree: { rule: '覆蓋國民年金／厚生年金、全民醫保及法定介護保險，按失能評估獲得上門或日間照護補助。', context: '許多 65–74 歲長者仍健康活躍並選擇繼續兼職工作；同時獨居長者與「老老介護」成為社區核心議題。', caveat: '大城市公共交通便利度與地方鄉鎮需依賴私家車的出行限制形成強烈對比。' },
+    gig_worker: { rule: '外賣員與自由接案者原則上屬「個人事業主」（自僱），不納入企業厚生年金或僱傭失業保險，須自行參加國民健康保險與國民年金；2021 年起開放特定外送員自費加入勞災保險「特別加入」制度，2024 年並實施《自由職業者保護法》規範合約透明度與付款期限。', context: '彈性接單吸引不少副業上班族、學生與部分正職轉職者，但極端天氣與單價演算法波動令全職從業者收入不穩。', caveat: '近年部分城市工會正爭取將平台騎士納入集體談判對象。' },
+    caregiver: { rule: '法定「介護休業」提供最長合計 93 天的有薪／僱傭保險給付假期（67% 薪資替代），並搭配「介護保險」日間照護與短期住宿分擔日常照顧。', context: '雖然有介護保險支援，但高齡「老老介護」與「商務照顧離職」（每年數萬人因照顧父母離職）仍是日本社會重大結構挑戰。', caveat: '非正規僱傭員工申請長期介護休業與重返原職的保障遠弱於大企業正社員。' }
   }
 };
 
@@ -7046,6 +7250,47 @@ function renderProfileView() {
                 <p class="text-xs text-[var(--muted-foreground)]">註：65 歲以上年齡組以強調色標示；人口推算具多情境假設，須結合生育率、預期壽命及淨移民一併閱讀。</p>
               </div>
             ` : ''}
+
+            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D07') && INVISIBLE_LABOR_DATA[ec.id] ? (() => {
+              const inv = INVISIBLE_LABOR_DATA[ec.id];
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">隱形經濟與微觀勞動（非正規就業・平台零工・無酬照顧）</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">GDP 邊界以外的真實民生</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('research', { labSubTab: 'resident' })" class="text-[var(--link)] hover:underline cursor-pointer">切換零工／照顧者角色 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'invisible_labor' })" class="text-[var(--link)] hover:underline cursor-pointer">看因果關聯圖 →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold text-[var(--foreground)]">非正規／非標準勞動</span>
+                        ${renderClaimBadge('documented_fact')}
+                      </div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(inv.informalStatus)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold text-[var(--foreground)]">平台零工法律定性</span>
+                        ${renderClaimBadge('institutional_rule')}
+                      </div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(inv.gigRule)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold text-[var(--foreground)]">無酬照顧與時間貧窮</span>
+                        ${renderClaimBadge('survey_experience')}
+                      </div>
+                      <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(inv.careNote)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
 
             <!-- 4. Claims with ClaimType Badges (agent.md §6.6) -->
             <div class="space-y-2.5">
