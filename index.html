@@ -498,6 +498,36 @@ const INDICATORS = {
     definition: '境內所有機構（私營企業、高等教育及政府科研院所）在基礎研究、應用研究與試驗開發的總支出佔 GDP 百分比。',
     canExplain: '反映經濟體在技術密集產業、專利積累與長期生產力升級上的資本投入強度。',
     cannotExplain: '高 R&D 佔比不自動等同中小企普及受惠或居民工資上升；部分經濟體的 R&D 高度集中於少數跨國龍頭或國防科研，且統計普遍滯後一至兩年（2024 年保留 null）。'
+  },
+  electricity_price_kwh: {
+    id: 'electricity_price_kwh',
+    name: '住宅平均電價（示範基準）',
+    shortName: '住宅電價',
+    unit: '美仙／度 (kWh)',
+    priceBasis: '含稅費及燃料調整之住宅終端電價（市場匯率換算）',
+    frequency: '年度',
+    seriesCode: 'IEA_RES_ELEC_USD_KWH',
+    sourceId: 'S10',
+    allowNegative: false,
+    decimals: 1,
+    definition: '一般家庭每消耗一度電（1 kWh）所支付的終端電價（以美仙計價），同時受發電燃料成本、電網投資、碳稅及政府補貼影響。',
+    canExplain: '反映能源資源稟賦、發電組合及公用事業補貼政策對家庭日常開支的直接影響。',
+    cannotExplain: '多數地區採分級累進電價（用電愈多單價愈高）且各州／城邦差異甚大；純以市場匯率計價亦未扣除當地工資購買力差異。'
+  },
+  rent_to_median_wage_pct: {
+    id: 'rent_to_median_wage_pct',
+    name: '主要城市一房月租佔中位數月薪比重（示範基準）',
+    shortName: '一房租薪比',
+    unit: '%',
+    priceBasis: '代表性都會區一房私宅月租 ÷ 全職中位數月薪',
+    frequency: '年度基準估算',
+    seriesCode: 'CITY_1BR_RENT_WAGE_PCT',
+    sourceId: 'S22',
+    allowNegative: false,
+    decimals: 1,
+    definition: '在該經濟體主要代表性都會區租住一個普通一房私人住宅單位的月租，佔當地全職受僱人士中位數月薪的百分比。',
+    canExplain: '把抽象的 GDP (PPP) 轉化為一般單身或年輕打工仔在主要就業城市的實質居住壓力指標。',
+    cannotExplain: '僅反映主要代表性都會區私人租務市場，不代表全國二三線城鎮租金，亦未計入公營租屋（如香港公屋、新加坡組屋）的實際減壓效果。'
   }
 };
 
@@ -2720,6 +2750,194 @@ ECONOMIES.forEach(ec => {
   });
 });
 
+/* Micro Work-Time Purchasing Power & Infrastructure Cost Data Layer */
+const MICRO_PPP_DATA = {
+  HKG: {
+    electricity_price_kwh: { 2019: 15.2, 2020: 15.6, 2021: 16.4, 2022: 17.8, 2023: 19.6, 2024: 18.9 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: 68.0, 2020: 66.5, 2021: 65.0, 2022: 64.0, 2023: 66.0, 2024: 67.5 },
+    rentMissing: '',
+    cityBenchmark: '香港市區（以全職中位數月薪約 HK$20,500 換算）',
+    mealMinutes: 28,
+    transitMinutes: 7,
+    elec100Minutes: 76,
+    rentHoursPerMonth: 118,
+    powerMix: '天然氣 (~50%)・核電輸入 (~25%)・煤電及少量再生能源 (~25%)',
+    infraNote: '全球最高效集體軌道與平價光纖寬頻之一，但私樓一房租金消耗逾六成中位數月薪，冷氣電費受進口天然氣燃料費浮動影響。'
+  },
+  SGP: {
+    electricity_price_kwh: { 2019: 17.4, 2020: 16.2, 2021: 18.1, 2022: 21.8, 2023: 22.1, 2024: 21.6 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: 42.0, 2020: 41.0, 2021: 44.0, 2022: 52.0, 2023: 56.0, 2024: 54.0 },
+    rentMissing: '',
+    cityBenchmark: '新加坡全島（以全職居民中位數月薪約 S$5,197 換算）',
+    mealMinutes: 14,
+    transitMinutes: 4,
+    elec100Minutes: 58,
+    rentHoursPerMonth: 95,
+    powerMix: '進口天然氣發電 (~94%)・太陽能與廢棄物發電 (~6%)',
+    infraNote: '小販中心平價熟食與地鐵大幅壓低日常餐飲通勤工時；但私宅與整套租屋租金於 2022–2024 年顯著上升，且電力高度依賴進口液化天然氣。'
+  },
+  JPN: {
+    electricity_price_kwh: { 2019: 24.5, 2020: 23.8, 2021: 24.2, 2022: 23.1, 2023: 21.9, 2024: 22.4 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: 31.0, 2020: 30.8, 2021: 30.5, 2022: 30.8, 2023: 31.2, 2024: 31.8 },
+    rentMissing: '',
+    cityBenchmark: '東京 23 區（以一般受僱者基準時薪換算）',
+    mealMinutes: 26,
+    transitMinutes: 8,
+    elec100Minutes: 98,
+    rentHoursPerMonth: 56,
+    powerMix: '天然氣 (~33%)・煤電 (~31%)・再生能源 (~26%)・核電重啟中 (~10%)',
+    infraNote: '全國統一寬鬆土地分區令東京單人／一房租金遠較其他國際金融都會溫和；但進口化石燃料加上日圓偏弱令家用電費負擔顯著上升。'
+  },
+  USA: {
+    electricity_price_kwh: { 2019: 13.0, 2020: 13.2, 2021: 13.7, 2022: 15.1, 2023: 16.0, 2024: 16.4 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: 40.5, 2020: 41.0, 2021: 43.0, 2022: 45.5, 2023: 45.0, 2024: 44.5 },
+    rentMissing: '',
+    cityBenchmark: '紐約／三藩市與全美大都會平均基準',
+    mealMinutes: 24,
+    transitMinutes: 6,
+    elec100Minutes: 35,
+    rentHoursPerMonth: 78,
+    powerMix: '天然氣 (~43%)・再生能源 (~22%)・核電 (~18%)・煤電 (~16%)',
+    infraNote: '本土頁岩氣令美國平均電價遠低於歐日，但東西岸大都會租金及私家車保險／油費支出龐大，且州與州之間電價與寬頻收費差距極大。'
+  },
+  CHN: {
+    electricity_price_kwh: { 2019: 7.8, 2020: 7.7, 2021: 8.1, 2022: 7.9, 2023: 7.6, 2024: 7.5 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: 42.0, 2020: 40.5, 2021: 41.0, 2022: 39.5, 2023: 38.0, 2024: 36.5 },
+    rentMissing: '',
+    cityBenchmark: '一線城市（深圳／上海）市區基準估算',
+    mealMinutes: 32,
+    transitMinutes: 8,
+    elec100Minutes: 72,
+    rentHoursPerMonth: 64,
+    powerMix: '煤電 (~58%)・水電／風光再生能源 (~35%)・核電 (~5%)',
+    infraNote: '受政府定價與階梯電價保護，居民電費、高鐵地鐵票價及流動寬頻費在主要經濟體中處極低水平，但一線核心區房租對初入職場青年仍具壓力。'
+  },
+  DEU: {
+    electricity_price_kwh: { 2019: 34.2, 2020: 35.1, 2021: 37.8, 2022: 42.5, 2023: 43.2, 2024: 41.5 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: 31.5, 2020: 32.0, 2021: 33.0, 2022: 34.8, 2023: 36.2, 2024: 37.0 },
+    rentMissing: '',
+    cityBenchmark: '柏林／法蘭克福大都會基準',
+    mealMinutes: 27,
+    transitMinutes: 6,
+    elec100Minutes: 105,
+    rentHoursPerMonth: 65,
+    powerMix: '風電與太陽能等再生能源 (~55%)・煤電 (~23%)・天然氣 (~16%)・核電已於 2023 退場',
+    infraNote: '德國居民電價為全球主要工業國最高之一（含電網擴建與環保稅費），但「德國月票 (Deutschlandticket)」極大壓低跨區通勤成本；大城市新簽租約租金近年急升。'
+  },
+  IND: {
+    electricity_price_kwh: { 2019: 8.2, 2020: 8.0, 2021: 7.9, 2022: 7.6, 2023: 7.5, 2024: 7.4 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    rentMissing: '印度城鄉與各邦正規工資中位數差異極大，且大量非正規租務缺乏統一可比統計，故保留 null。',
+    cityBenchmark: '孟買／班加羅爾正規白領基準（非正規部門差距極大）',
+    mealMinutes: 45,
+    transitMinutes: 10,
+    elec100Minutes: 165,
+    rentHoursPerMonth: 82,
+    powerMix: '煤電 (~72%)・水電與風光再生能源 (~22%)・核電與天然氣 (~6%)',
+    infraNote: '全球最平價流動數據上網大幅降低數碼接入門檻；住宅電價受各邦交叉補貼壓低，但夏季酷熱停電風險與城市優質住宅租金對比強烈。'
+  },
+  BRA: {
+    electricity_price_kwh: { 2019: 15.1, 2020: 12.8, 2021: 13.5, 2022: 16.4, 2023: 17.8, 2024: 17.1 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: 52.0, 2020: 51.0, 2021: 53.0, 2022: 54.0, 2023: 53.5, 2024: 53.0 },
+    rentMissing: '',
+    cityBenchmark: '聖保羅都會區基準',
+    mealMinutes: 55,
+    transitMinutes: 18,
+    elec100Minutes: 210,
+    rentHoursPerMonth: 93,
+    powerMix: '水力發電 (~60%)・風電與太陽能 (~26%)・天然氣與生質能 (~14%)',
+    infraNote: '憑藉豐富水力與風光資源，巴西電網屬全球最清潔之一，惟電價附加稅費高且乾旱年份水電短缺會觸發電費附加費；市區通勤巴士成本佔基層收入頗高。'
+  },
+  EUU: {
+    electricity_price_kwh: { 2019: 24.1, 2020: 24.4, 2021: 27.6, 2022: 30.2, 2023: 31.4, 2024: 30.8 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    rentMissing: '歐盟 27 國首都房租與薪資水平差距過大（如保加利亞 vs 盧森堡／荷蘭），不宜以單一聚合租薪比代表。',
+    cityBenchmark: '歐盟 27 國電價與生活成本加權示意',
+    mealMinutes: 29,
+    transitMinutes: 7,
+    elec100Minutes: 95,
+    rentHoursPerMonth: 62,
+    powerMix: '再生能源 (~44%)・核電 (~23%)・天然氣 (~17%)・煤電 (~12%)',
+    infraNote: '歐盟內部電價受碳交易市場 (ETS) 與 2022 年俄氣供應衝擊影響維持高位，法國核電與北歐水電國則電價相對較低。'
+  },
+  IDN: {
+    electricity_price_kwh: { 2019: 10.2, 2020: 9.8, 2021: 9.9, 2022: 9.6, 2023: 9.4, 2024: 9.1 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: 46.0, 2020: 45.0, 2021: 45.5, 2022: 46.0, 2023: 45.5, 2024: 45.0 },
+    rentMissing: '',
+    cityBenchmark: '雅加達大都會區基準',
+    mealMinutes: 38,
+    transitMinutes: 11,
+    elec100Minutes: 145,
+    rentHoursPerMonth: 79,
+    powerMix: '煤電 (~62%)・天然氣 (~17%)・地熱／水力／再生能源 (~14%)',
+    infraNote: '國營電力公司 PLN 依用電容量分級定價並對低容量住戶提供顯著財政補貼；雅加達交通擠塞令通勤時間成本高企，雅加達地鐵／輕軌仍在擴張中。'
+  },
+  MEX: {
+    electricity_price_kwh: { 2019: 10.5, 2020: 9.9, 2021: 10.8, 2022: 11.4, 2023: 12.6, 2024: 12.2 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: 58.0, 2020: 57.0, 2021: 59.0, 2022: 61.0, 2023: 63.0, 2024: 64.0 },
+    rentMissing: '',
+    cityBenchmark: '墨西哥城大都會區基準',
+    mealMinutes: 52,
+    transitMinutes: 9,
+    elec100Minutes: 175,
+    rentHoursPerMonth: 112,
+    powerMix: '天然氣 (~60%)・再生能源 (~23%)・煤與油 (~13%)・核電 (~4%)',
+    infraNote: '近年數碼遊牧族群與外資近岸製造推高墨西哥城核心區租金，但地鐵單程票價受極大補貼維持低廉；電價高度受進口美國管道天然氣成本牽動。'
+  },
+  SAU: {
+    electricity_price_kwh: { 2019: 4.8, 2020: 4.8, 2021: 4.8, 2022: 4.8, 2023: 4.8, 2024: 4.8 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: 28.0, 2020: 28.5, 2021: 30.0, 2022: 33.0, 2023: 36.5, 2024: 38.0 },
+    rentMissing: '',
+    cityBenchmark: '利雅得大都會基準（區分本國受僱者與外籍勞工）',
+    mealMinutes: 22,
+    transitMinutes: 6,
+    elec100Minutes: 28,
+    rentHoursPerMonth: 66,
+    powerMix: '天然氣 (~60%)・石油 (~38%)・太陽能等再生能源加速擴建 (~2%)',
+    infraNote: '受政府能源定價補貼，居民基礎電價極低（惟夏季冷氣用電量龐大）；利雅得隨著「2030 願景」吸引跨國總部遷入，近年市區住宅租金快速上升。'
+  },
+  ZAF: {
+    electricity_price_kwh: { 2019: 11.4, 2020: 10.9, 2021: 12.6, 2022: 12.9, 2023: 13.8, 2024: 15.4 },
+    elecMissing: '',
+    rent_to_median_wage_pct: { 2019: null, 2020: null, 2021: null, 2022: null, 2023: null, 2024: null },
+    rentMissing: '南非正式受僱者與非正規／失業群體收入斷層極大，全國單一中位數租薪比具誤導性，故保留 null。',
+    cityBenchmark: '約翰內斯堡／開普敦正式受僱者基準',
+    mealMinutes: 46,
+    transitMinutes: 19,
+    elec100Minutes: 160,
+    rentHoursPerMonth: 74,
+    powerMix: '煤電 (~80%)・核電 (~5%)・風光再生能源 (~15%)',
+    infraNote: '近年國營電力 Eskom 電價連年雙位數調升加上限電停電 (Load-shedding)，迫使家庭與商戶自行安裝太陽能與儲能電池；歷史空間隔離亦令基層長途通勤開支沉重。'
+  }
+};
+
+ECONOMIES.forEach(ec => {
+  const m = MICRO_PPP_DATA[ec.id];
+  if (!m) return;
+  ec.observations.electricity_price_kwh = m.electricity_price_kwh;
+  ec.observations.rent_to_median_wage_pct = m.rent_to_median_wage_pct;
+  YEARS.forEach(yr => {
+    if (m.electricity_price_kwh[yr] === null && m.elecMissing) {
+      ec.missingReasons[`electricity_price_kwh:${yr}`] = m.elecMissing;
+    }
+    if (m.rent_to_median_wage_pct[yr] === null && m.rentMissing) {
+      ec.missingReasons[`rent_to_median_wage_pct:${yr}`] = m.rentMissing;
+    }
+  });
+});
+
 /* ============================================================================
    M09 WORLD INSTITUTIONAL COMPARISON DATA LAYER (agent.md §5 M09, §6.5, §7)
    Separates Economy ID from Jurisdiction, Statutory Rule from Actual Reality,
@@ -4669,6 +4887,33 @@ const CAUSAL_GRAPHS = [
       { id: 'fe4', from: 'rent_barrier', to: 'firm_structure', type: 'association', label: '固定成本擠出街坊小店', lag: '短期至中期', desc: '商業地租高企的城市（如高密度金融樞紐）常見大型連鎖品牌取代獨立小店，降低街區業態多樣性。', reverse: '公營街市熟食中心或政府科技園補貼租金可為初創與小商戶提供部分緩衝空間。', limit: '電子商務興起亦同時改變了實體舖租與線上平台抽成之間的成本結構。' },
       { id: 'fe5', from: 'firm_structure', to: 'wage_distribution', type: 'supported_mechanism', label: '市場集中度影響勞動份額', lag: '中期（3–15 年）', desc: '寡頭企業雖然有時能支付高於微型作坊的工資（大企業薪資溢價），但過度市場集中會削弱跨廠跳槽議價能力並推高消費者物價。', reverse: '具強大工會或集體談判協議的大企業往往能提供更穩定的職業培訓與福利。', limit: '生產力差距與市場壟斷力對工資的影響在學術實證上須分開拆解。' },
       { id: 'fe6', from: 'capital_mix', to: 'rent_barrier', type: 'hypothesis', label: '地產信貸循環鎖定資本', lag: '長期（10–25 年）', desc: '假設：當銀行系統長期將高比例信貸配置予物業抵押而非實體研發或中小企現金流貸款時，地價租金推升會進一步擠壓創新創業利潤空間。', reverse: '金融科技數據授信與知識產權質押貸款有助逐步降低對磚頭抵押的依賴。', limit: '屬宏觀金融結構假設，實際傳導受利率周期與監管資本適足率影響。' }
+    ]
+  },
+  {
+    id: 'micro_ppp',
+    shortTitle: '07 · 微觀購買力、能源與生活成本',
+    angleBadge: 'D14 / H30 / I34 / X42',
+    title: '跨面向關聯分析 07：能源組合、城市地租與基建定價如何決定「工時購買力」？',
+    subtitle: '串連發電能源稟賦（D02）、公用事業補貼財政（D04）、非貿易服務定價（D06）、城市交通住屋（D10）與居民購買力（D07）。',
+    relatedM09Topic: 'housing',
+    relatedM09Label: '對照 M09 住屋制度',
+    relatedScenarioId: 'energy_shock',
+    relatedScenarioLabel: '前往 M05 能源衝擊實驗室',
+    nodes: [
+      { id: 'energy_mix', label: '能源稟賦與發電組合', module: 'D02 地理與環境', targetModule: 'D02', angle: 'I34 / X04', x: 130, y: 120, color: '--chart-1', desc: '經濟體擁有本土頁岩氣／水電／煤礦（如美國、巴西、中國），抑或高度依賴進口天然氣與核電輸入（如新加坡、香港、日本）。', economies: ['USA', 'BRA', 'SGP', 'DEU'] },
+      { id: 'utility_subsidy', label: '電價碳稅與公用事業補貼', module: 'D04 政治與治理', targetModule: 'D04', angle: 'F23 / X10', x: 350, y: 75, color: '--chart-2', desc: '政府是否以財政補貼壓低電費及軌道票價（如沙地、印尼、中國階梯電價），抑或透過碳稅與電網附加費反映環保轉型成本（如德國）。', economies: ['SAU', 'IDN', 'CHN', 'DEU'] },
+      { id: 'nontradable_rent', label: '商業地租與本地非貿易人工', module: 'D06 經濟與金融', targetModule: 'D06', angle: 'D14 / C09', x: 580, y: 120, color: '--chart-3', desc: '街角簡餐、剪髮與門診的售價主要由不可跨國進口的舖租與服務業人工決定（解釋高收入與發展中城市的 PPP 落差）。', economies: ['HKG', 'USA', 'SGP', 'IND'] },
+      { id: 'transit_housing', label: '公共軌道與住屋供給彈性', module: 'D10 生活與城市', targetModule: 'D10', angle: 'H30 / X42', x: 580, y: 275, color: '--chart-4', desc: '高密度集體運輸與寬鬆分區或組屋／公屋覆蓋率，決定單程通勤工時與一房月租佔月薪比重。', economies: ['HKG', 'JPN', 'SGP', 'MEX'] },
+      { id: 'grid_reliability', label: '電網穩定與私營替代成本', module: 'D10 生活與城市', targetModule: 'D10', angle: 'X44 / X54', x: 130, y: 275, color: '--chart-5', desc: '當公共電網老化或限電停電（如南非）及集體運輸不足（如雅加達塞車、美國依賴私家車）時，家庭須額外自費購置發電機、太陽能或私家車。', economies: ['ZAF', 'IDN', 'USA', 'IND'] },
+      { id: 'worktime_ppp', label: '居民工時實質購買力', module: 'D07 人口與社會', targetModule: 'D07', angle: 'H29 / D14', x: 350, y: 235, color: '--chart-6', desc: '中位數時薪扣除必要住屋、電費與通勤工時後，真正留給儲蓄、教育與休閒的「自由可支配工時」。', economies: ['SGP', 'JPN', 'HKG', 'BRA'] }
+    ],
+    edges: [
+      { id: 'mp1', from: 'energy_mix', to: 'utility_subsidy', type: 'supported_mechanism', label: '發電成本傳導至電價政策', lag: '即時至中期', desc: '高度依賴進口液化天然氣或啟動碳定價的經濟體電價基準較高，迫使政府在財政補貼與讓消費者承擔綠色轉型電費之間作取捨。', reverse: '本土豐富水電或低成本太陽能／核能長遠有助壓低批發電價波動。', limit: '發電燃料成本只佔終端電價一部分，輸配電網投資與稅費同樣關鍵。' },
+      { id: 'mp2', from: 'utility_subsidy', to: 'worktime_ppp', type: 'supported_mechanism', label: '基建定價緩衝日常工時', lag: '即時生效', desc: '平價地鐵、階梯補貼電費與低價小販熟食中心能讓低中收入者在較少工作分鐘內滿足基本出行與溫飽。', reverse: '長期無差別能源補貼（如部分產油國）容易誘發過度耗能並加劇政府財政剛性負擔。', limit: '財政補貼往往須配合高稅收或資源收入，並非所有發展中經濟體都能長期維持。' },
+      { id: 'mp3', from: 'nontradable_rent', to: 'worktime_ppp', type: 'supported_mechanism', label: '舖租人工推高簡餐工時', lag: '中期（1–5 年）', desc: '即使零關稅進口食材便宜，高昂商業地租仍會推高市區餐飲售價，令「吃一頓街邊簡餐」所需工作分鐘數顯著高於有公營熟食中心機制的城市。', reverse: '高生產力帶動的高時薪若跑贏舖租升幅，則簡餐所需工作分鐘數仍可保持低位。', limit: '外賣平台抽成與餐飲業人力短缺亦會改變餐牌定價。' },
+      { id: 'mp4', from: 'transit_housing', to: 'worktime_ppp', type: 'supported_mechanism', label: '租薪比吞噬可支配工時', lag: '中長期（2–10 年）', desc: '當都會區一房私宅月租高達中位數月薪六成以上（每月逾 110 小時工時）時，青年即使名義時薪高，實質儲蓄空間仍嚴重受擠壓。', reverse: '日本寬鬆分區或德國租務保障搭配高密度軌道，可把一房租薪比壓低至三至四成左右。', limit: '未計入合資格家庭入住公屋或組屋後的實質減壓效應。' },
+      { id: 'mp5', from: 'grid_reliability', to: 'worktime_ppp', type: 'association', label: '隱藏私營替代開支', lag: '持續累積', desc: '表面電價或油價不高，但若停電迫使自裝太陽能儲能（南非）或缺乏地鐵迫使養私家車（美國多數城市），家庭隱性基建支出其實極為龐大。', reverse: '投資可靠公共電網與集體軌道能同時節省整個社會的重複設備開支。', limit: '地理面積與人口密度差異令低密度國家難以全境複製密集軌道。' },
+      { id: 'mp6', from: 'utility_subsidy', to: 'grid_reliability', type: 'hypothesis', label: '低電價壓抑電網投資', lag: '中長期（5–15 年）', desc: '假設：若政府長期將終端電價凍結在低於發電及維護成本的水平，且財政無法及時填補虧損，國營電力公司將缺乏資金維護電網並誘發限電危機。', reverse: '改採「針對低收入住戶精準電費現金券」，同時讓電價反映成本，有助兼顧電網投資與基層保障。', limit: '屬公用事業改革中的經典權衡假設，實際結果取決於國企管治與監管透明度。' }
     ]
   }
 ];
@@ -7525,6 +7770,61 @@ function renderProfileView() {
                         ${renderClaimBadge('institutional_rule')}
                       </div>
                       <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(fe.competitionRule)}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            ${activeModMeta.id === 'D10' && MICRO_PPP_DATA[ec.id] ? (() => {
+              const mp = MICRO_PPP_DATA[ec.id];
+              const elec24 = ec.observations.electricity_price_kwh ? ec.observations.electricity_price_kwh[2024] : null;
+              const rent24 = ec.observations.rent_to_median_wage_pct ? ec.observations.rent_to_median_wage_pct[2024] : null;
+              return `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-semibold text-[var(--foreground)]">微觀工時購買力籃子與基建底盤</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--warning)]">示範基準籃子 · illustrative</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'electricity_price_kwh' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較電價 →</button>
+                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'micro_ppp' })" class="text-[var(--link)] hover:underline cursor-pointer">看生活成本因果圖 →</button>
+                    </div>
+                  </div>
+                  <div class="text-xs text-[var(--muted-foreground)]">
+                    計算口徑：<strong class="text-[var(--foreground)]">${escapeHtml(mp.cityBenchmark)}</strong> · 以當地一般／中位數時薪換算日常一籃子開支所需工作時間（不代表全國農村或偏遠地區價格）。
+                  </div>
+                  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="text-[var(--muted-foreground)]">一頓街區簡餐</div>
+                      <div class="font-editorial text-lg font-bold tabular-nums text-[var(--foreground)]">${mp.mealMinutes} <span class="text-xs font-normal text-[var(--muted-foreground)]">分鐘工時</span></div>
+                      <div class="text-[11px] text-[var(--muted-foreground)]">反映本地餐飲租金與人工</div>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="text-[var(--muted-foreground)]">單程市區通勤</div>
+                      <div class="font-editorial text-lg font-bold tabular-nums text-[var(--foreground)]">${mp.transitMinutes} <span class="text-xs font-normal text-[var(--muted-foreground)]">分鐘工時</span></div>
+                      <div class="text-[11px] text-[var(--muted-foreground)]">地鐵／巴士單程基準</div>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="text-[var(--muted-foreground)]">每月 100 度家用電</div>
+                      <div class="font-editorial text-lg font-bold tabular-nums text-[var(--foreground)]">${mp.elec100Minutes} <span class="text-xs font-normal text-[var(--muted-foreground)]">分鐘工時</span></div>
+                      <div class="text-[11px] text-[var(--muted-foreground)]">2024 電價：${elec24 !== null ? elec24.toFixed(1) + ' 美仙/度' : '口徑不同'}</div>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="text-[var(--muted-foreground)]">一房市區私宅月租</div>
+                      <div class="font-editorial text-lg font-bold tabular-nums text-[var(--primary)]">${mp.rentHoursPerMonth} <span class="text-xs font-normal text-[var(--muted-foreground)]">小時／月</span></div>
+                      <div class="text-[11px] text-[var(--muted-foreground)]">${rent24 !== null ? '約佔中位數月薪 ' + rent24.toFixed(1) + '%' : '各區差異過大保留 null'}</div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">發電能源組合（決定電價與碳風險）</div>
+                      <p class="text-[var(--muted-foreground)]">${escapeHtml(mp.powerMix)}</p>
+                    </div>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+                      <div class="font-semibold text-[var(--foreground)]">基建成本與微觀體感說明</div>
+                      <p class="text-[var(--muted-foreground)]">${escapeHtml(mp.infraNote)}</p>
                     </div>
                   </div>
                 </div>
