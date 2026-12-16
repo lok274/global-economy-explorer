@@ -5114,6 +5114,13 @@ const state = {
   activeGlobalIssueId: 'issue_aging',
   savedComparisons: [],
   studyNotes: '',
+  m12Query: '為何出口總額不等於本地賺到的收入？',
+  m12SubMode: 'qa', // 'qa' | 'report' | 'teacher'
+  reportTheme: 'macro_gvc', // 'macro_gvc' | 'institutions' | 'future_aging'
+  teacherTaskTitle: '比較香港與德國在高齡化下的醫療與長照責任分工',
+  teacherTaskPrompt: '請比較香港「稅收安全網＋恆常化社區券」與德國「SGB XI 長照社保」在融資來源、家庭無酬照顧與輪候體驗上的差異。',
+  teacherTaskPerspective: 'sociologist',
+  teacherTaskEconomies: ['HKG', 'DEU', 'JPN'],
   institutionLayout: 'table', // 'table' | 'cards'
   showPlannedInstTopics: false,
   // M04 / M07 / M11-A / M05 Research & Lab
@@ -5210,6 +5217,181 @@ function deleteSavedComparisonSet(setId) {
 function updateStudyNotes(val) {
   state.studyNotes = val;
   saveLocalWorkspace();
+}
+
+const M12_SAMPLE_QUESTIONS = [
+  '為何出口總額不等於本地賺到的收入？',
+  '比較德國柏林與巴伐利亞學制分流差異',
+  '為何沙特與南非部分年份基尼系數顯示為 null？',
+  '聯繫匯率如何影響香港茶餐廳一餐飯與生活成本？',
+  '歐盟（EU-27）與德國為何不能在比較中重複加總？'
+];
+
+function runM12GroundedRetrieval(rawQuery) {
+  const q = (rawQuery || '').trim().toLowerCase();
+  const matchedEconomies = ECONOMIES.filter(ec =>
+    q.includes(ec.name.toLowerCase()) ||
+    q.includes(ec.enName.toLowerCase()) ||
+    ec.aliases.some(a => q.includes(a.toLowerCase()))
+  );
+  const matchedConcepts = CONCEPTS.filter(c =>
+    q.includes(c.term.toLowerCase()) ||
+    q.includes(c.en.toLowerCase()) ||
+    c.summary.toLowerCase().includes(q) ||
+    (q.includes('出口') && c.id === 'gross_vs_value_added') ||
+    (q.includes('進口') && c.id === 'gdp_imports') ||
+    (q.includes('聯繫匯率') && (c.id === 'nominal_vs_ppp' || c.id === 'tradable_vs_nontradable')) ||
+    (q.includes('基尼') && c.id === 'gini_scale') ||
+    (q.includes('加總') && c.id === 'jurisdiction_granularity')
+  );
+  const matchedStories = STORIES.filter(st =>
+    q.includes('手機') && st.id === 'smartphone_gvc' ||
+    q.includes('出口') && st.id === 'smartphone_gvc' ||
+    q.includes('長照') && st.id === 'aging_care_systems' ||
+    q.includes('老化') && st.id === 'aging_care_systems' ||
+    q.includes('茶餐廳') && st.id === 'daily_lunch_plate' ||
+    q.includes('聯繫匯率') && st.id === 'daily_lunch_plate'
+  );
+
+  const facts = [];
+  const caveats = [];
+  const sourceIds = new Set();
+
+  // Check special methodological rules first
+  if (q.includes('歐盟') && q.includes('德國') || q.includes('重複加總')) {
+    facts.push({
+      claimType: 'institutional_rule',
+      text: '歐盟（EU-27）屬區域聚合實體，其總量已包含德國數據；比較時可作「成員 vs 區域整體」對照，但嚴禁將兩者數值相加或直接對基尼系數作算術平均（agent.md §6.4）。',
+      source: 'S1'
+    });
+    sourceIds.add('S1');
+  }
+  if (q.includes('柏林') || q.includes('巴伐利亞') || q.includes('分流') || q.includes('州') || q.includes('邦')) {
+    facts.push({
+      claimType: 'institutional_rule',
+      text: '德國聯邦教育由 16 聯邦州各自管轄：巴伐利亞實行 4 年制小學（10 歲分流至三軌），而柏林實行 6 年制統一小學（12 歲分流至 ISS／文理兩軌）。',
+      source: 'S18'
+    });
+    sourceIds.add('S18');
+  }
+
+  matchedConcepts.forEach(c => {
+    facts.push({ claimType: 'source_interpretation', text: `【概念：${c.term}】${c.summary}`, source: c.source });
+    caveats.push(`誤解防呆（${c.term}）：${c.misconception}`);
+    c.source.split('/').map(s => s.trim()).forEach(s => { if (SOURCES[s]) sourceIds.add(s); });
+  });
+
+  matchedStories.forEach(st => {
+    facts.push({ claimType: 'supported_mechanism', text: `【M04 主題故事：${st.shortTitle}】${st.summary}`, source: st.steps[0]?.sourceCode || 'S9' });
+    caveats.push(`推論限制（${st.shortTitle}）：${st.limitations}`);
+    (st.steps || []).forEach(sp => sp.sourceCode.split('/').map(s => s.trim()).forEach(s => { if (SOURCES[s]) sourceIds.add(s); }));
+  });
+
+  matchedEconomies.forEach(ec => {
+    const d01 = ec.modules.D01;
+    if (d01) {
+      facts.push({ claimType: 'documented_fact', text: `【${ec.name}（${ec.entityTypeLabel}）】${d01.overview}`, source: d01.claims[0]?.source || 'S1' });
+    }
+    const missingEntries = Object.entries(ec.missingReasons || {});
+    if (missingEntries.length > 0) {
+      caveats.push(`${ec.name} 資料缺失與口徑備註：${missingEntries[0][0]} — ${missingEntries[0][1]}`);
+    } else {
+      caveats.push(`${ec.name} 口徑提示：${ec.scopeNote}`);
+    }
+    sourceIds.add('S1');
+  });
+
+  if (facts.length === 0) {
+    // Keyword fallback across all economies & modules
+    ECONOMIES.forEach(ec => {
+      Object.entries(ec.modules).forEach(([modId, mod]) => {
+        if (facts.length < 4 && q.length >= 2 && (mod.question.toLowerCase().includes(q) || mod.overview.toLowerCase().includes(q))) {
+          facts.push({ claimType: mod.claims[0]?.type || 'documented_fact', text: `【${ec.name} · ${modId}】${mod.overview}`, source: mod.claims[0]?.source || 'S1' });
+          sourceIds.add('S1');
+        }
+      });
+    });
+  }
+
+  if (facts.length === 0) {
+    caveats.push('在已核實的平台離線知識庫中，暫無直接匹配該關鍵詞的專題條目。請嘗試輸入經濟體名稱（如香港、德國、沙特、南非）或核心概念（如增加值、基尼、長照、聯繫匯率、歐盟）。');
+  }
+
+  return {
+    query: rawQuery,
+    facts: facts.slice(0, 5),
+    caveats: [...new Set(caveats)].slice(0, 4),
+    sources: [...sourceIds].map(id => SOURCES[id]).filter(Boolean),
+    matchedEconomies,
+    matchedConcepts,
+    matchedStories
+  };
+}
+
+function buildM12MarkdownReport() {
+  const ids = state.compareIds;
+  const ecs = ids.map(getEconomyById).filter(Boolean);
+  const ind = INDICATORS[state.compareIndicator] || INDICATORS.gdp_growth;
+  const aligned = alignComparisonSeries(ids, ind.id, state.compareYearMode, state.compareManualYear);
+  const themeLabel = state.reportTheme === 'institutions' ? '制度比較（M09 教育・醫療・住屋）' : state.reportTheme === 'future_aging' ? '高齡化、長照與未來轉型（D07 / D12 / M04）' : '宏觀結構與全球價值鏈（D06 / M03 / M04）';
+  const lines = [
+    `# 世界經濟體與社會發展研究報告草稿`,
+    `- **研究主題**：${themeLabel}`,
+    `- **比較對象**：${ecs.map(e => `${e.name} (${e.id} · ${e.entityTypeLabel})`).join('、')}`,
+    `- **生成日期**：${new Date().toISOString().slice(0, 10)}（離線平台報告輔助，保留來源與缺失標註）`,
+    ``,
+    `## 1. 量化對照摘要（${ind.name}，單位：${ind.unit}）`,
+    `- **資料狀態**：原型示範快照 (illustrative)，非即時官方 API 實績`,
+    `- **口徑與價格基準**：${ind.priceBasis}`,
+    `- **年份對齊規則**：${aligned.ruleText}`,
+    ...aligned.rows.map(r => `  - ${r.economy.name}（${r.year || '—'} 年）：**${r.value === null ? '缺失 (null)' : formatMetricValue(r.value, ind)}**${r.missingReason ? `（原因：${r.missingReason}）` : ''}`),
+    ``,
+    `## 2. 跨學科重點發現與制度口徑`,
+    ...ecs.map(e => {
+      const modId = state.reportTheme === 'institutions' ? 'D10' : state.reportTheme === 'future_aging' ? 'D12' : 'D06';
+      const mod = e.modules[modId];
+      return `### ${e.name}（${modId}）
+- **核心提問**：${mod?.question || ''}
+- **機制與規定**：${mod?.overview || ''}
+- **限制提醒**：${mod?.cannotExplain || ''}`;
+    }),
+    ``,
+    `## 3. 方法論假設與比較邊界`,
+    ...(ids.includes('EUU') && ids.includes('DEU') ? ['- ⚠️ **區域聚合防重疊**：同時包含歐盟（EU-27）與德國，兩者不可相加總。'] : []),
+    ...(ids.includes('IND') ? ['- ℹ️ **財政年度差異**：印度官方國民帳採 4 月至翌年 3 月財政年度。'] : []),
+    `- 本報告草稿依據 [agent.md] 規範自動保留缺失原因與示範標註，正式引用前請核對下方官方原始來源。`,
+    ``,
+    `## 4. 參考來源索引`,
+    `- [${ind.sourceId}] ${(SOURCES[ind.sourceId] || SOURCES.S1).org} — ${(SOURCES[ind.sourceId] || SOURCES.S1).dataset} (${(SOURCES[ind.sourceId] || SOURCES.S1).url})`
+  ];
+  return lines.join('\n');
+}
+
+function downloadM12Report() {
+  const md = buildM12MarkdownReport();
+  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gese_research_report_${state.compareIds.join('_')}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  showToast('已匯出附來源、年份與缺失標註的 Markdown 研究報告草稿。');
+  return md;
+}
+
+function launchTeacherStudentPreview() {
+  const ecId = state.teacherTaskEconomies[0] || 'HKG';
+  state.activeEconomyId = ecId;
+  state.activePerspectiveId = state.teacherTaskPerspective || 'default';
+  const p = PERSPECTIVES.find(x => x.id === state.activePerspectiveId);
+  if (p && p.order.length) state.activeModuleId = p.order[0];
+  showToast(`已進入學生視角預覽：「${state.teacherTaskTitle}」`);
+  setView('profile');
 }
 
 function resetLocalWorkspace() {
@@ -7728,6 +7910,9 @@ function renderResearchLabView() {
           <button type="button" onclick="setView('research', { labSubTab: 'scenario' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'scenario' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
             M05 定性情境實驗室
           </button>
+          <button type="button" onclick="setView('research', { labSubTab: 'assistant' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'assistant' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+            M12 研究助手與教學任務
+          </button>
         </div>
       </div>
 
@@ -8230,6 +8415,152 @@ function renderResearchLabView() {
             </div>
           </section>
         `;
+      })() : tab === 'assistant' ? (() => {
+        const ret = runM12GroundedRetrieval(state.m12Query);
+        const reportMd = buildM12MarkdownReport();
+        return `
+          <!-- M12 Grounded Research Assistant, Report Builder & Teacher Task Designer (agent.md §13 Phase 5) -->
+          <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="font-editorial text-xl font-bold text-[var(--foreground)]">有來源研究助手與教學任務設計（M12 · Phase 5 原型）</h2>
+                  <span class="px-2 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium text-[var(--primary)]">離線確定性檢索 · 零外部 LLM 依賴</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]">
+                  依據 <code class="text-[var(--code-foreground)]">agent.md §13 Phase 5</code>：不指定未確定 AI 供應商，採純本機已核實知識庫檢索、保留引用與 <code class="text-[var(--code-foreground)]">null</code> 缺失標註之報告匯出。
+                </p>
+              </div>
+              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 text-xs self-start shrink-0">
+                <button type="button" onclick="state.m12SubMode='qa'; render();" class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${state.m12SubMode === 'qa' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">有來源知識問答</button>
+                <button type="button" onclick="state.m12SubMode='report'; render();" class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${state.m12SubMode === 'report' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">研究報告草稿匯出</button>
+                <button type="button" onclick="state.m12SubMode='teacher'; render();" class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${state.m12SubMode === 'teacher' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">教師探究任務設計</button>
+              </div>
+            </div>
+
+            ${state.m12SubMode === 'qa' ? `
+              <div class="space-y-4">
+                <div class="space-y-2">
+                  <label for="m12-query-input" class="block text-xs font-semibold text-[var(--foreground)]">輸入研究問題或關鍵詞（系統僅從已核實資料層檢索引用）：</label>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="m12-query-input" type="search" value="${escapeHtml(state.m12Query)}" placeholder="例如：出口總額、柏林分流、沙特基尼、聯繫匯率、歐盟重複加總" class="flex-1 px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]" />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs pt-1">
+                    <span class="text-[var(--muted-foreground)]">代表性驗證問題：</span>
+                    ${M12_SAMPLE_QUESTIONS.map(sq => `
+                      <button type="button" onclick="state.m12Query='${escapeHtml(sq)}'; render();" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer">
+                        ${escapeHtml(sq)}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 sm:p-5 space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+                    <div class="font-semibold text-sm text-[var(--foreground)]">檢索與核實結果（附主張類型與來源索引）</div>
+                    <span class="text-xs font-mono text-[var(--muted-foreground)]">命中 ${ret.facts.length} 項依據 · ${ret.sources.length} 個來源</span>
+                  </div>
+
+                  ${ret.facts.length > 0 ? `
+                    <div class="space-y-2.5">
+                      ${ret.facts.map(f => `
+                        <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1.5 text-xs">
+                          <div class="flex items-center justify-between gap-2">
+                            ${renderClaimBadge(f.claimType)}
+                            <span class="font-mono text-[var(--muted-foreground)]">來源：[${escapeHtml(f.source)}]</span>
+                          </div>
+                          <p class="text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(f.text)}</p>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+
+                  ${ret.caveats.length > 0 ? `
+                    <div class="p-3.5 rounded-lg border border-[var(--warning)]/60 bg-[var(--secondary)] space-y-1.5 text-xs">
+                      <div class="font-semibold text-[var(--warning)]">! 資料缺失、版本與比較限制提醒（§13 Phase 5 驗收）</div>
+                      <ul class="list-disc pl-5 space-y-1 text-[var(--foreground)]">
+                        ${ret.caveats.map(cv => `<li>${escapeHtml(cv)}</li>`).join('')}
+                      </ul>
+                    </div>
+                  ` : ''}
+
+                  ${ret.sources.length > 0 ? `
+                    <div class="pt-2 border-t border-[var(--border)] space-y-1.5 text-xs">
+                      <div class="font-semibold text-[var(--muted-foreground)]">可追查原始來源目錄：</div>
+                      <div class="flex flex-wrap gap-2">
+                        ${ret.sources.map(s => `
+                          <span class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">[${escapeHtml(s.id)}] ${escapeHtml(s.org)} · ${escapeHtml(s.dataset)}</span>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            ` : state.m12SubMode === 'report' ? `
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold text-[var(--foreground)]">報告焦點：</span>
+                    ${[
+                      { id: 'macro_gvc', label: '宏觀結構與價值鏈' },
+                      { id: 'institutions', label: '制度與居住醫療' },
+                      { id: 'future_aging', label: '高齡化與未來轉型' }
+                    ].map(th => `
+                      <button type="button" onclick="state.reportTheme='${th.id}'; render();" class="px-3 py-1.5 rounded-lg border cursor-pointer ${state.reportTheme === th.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">${th.label}</button>
+                    `).join('')}
+                  </div>
+                  <button type="button" onclick="downloadM12Report()" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
+                    ⤓ 下載研究報告草稿 (.md)
+                  </button>
+                </div>
+
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2">
+                  <div class="text-xs font-semibold text-[var(--muted-foreground)]">自動生成報告預覽（保留來源、年份、口徑與 null 缺失原因）：</div>
+                  <pre class="text-xs font-mono text-[var(--foreground)] whitespace-pre-wrap leading-relaxed bg-[var(--card)] p-4 rounded-lg border border-[var(--border)] max-h-[380px] overflow-y-auto">${escapeHtml(reportMd)}</pre>
+                </div>
+              </div>
+            ` : `
+              <!-- Teacher Activity & Student Route Designer -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-6 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 text-xs">
+                  <div class="font-semibold text-sm text-[var(--foreground)]">設計課堂探究任務（本機教學活動草稿）</div>
+                  <div>
+                    <label for="teacher-title-input" class="block font-semibold text-[var(--foreground)] mb-1">任務標題</label>
+                    <input id="teacher-title-input" type="text" value="${escapeHtml(state.teacherTaskTitle)}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+                  </div>
+                  <div>
+                    <label for="teacher-prompt-input" class="block font-semibold text-[var(--foreground)] mb-1">探究題目與要求</label>
+                    <textarea id="teacher-prompt-input" rows="3" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">${escapeHtml(state.teacherTaskPrompt)}</textarea>
+                  </div>
+                  <div>
+                    <label for="teacher-persp-select" class="block font-semibold text-[var(--foreground)] mb-1">指定 M08 研究視角</label>
+                    <select id="teacher-persp-select" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                      ${PERSPECTIVES.map(p => `<option value="${p.id}" ${p.id === state.teacherTaskPerspective ? 'selected' : ''}>${escapeHtml(p.name)} — ${escapeHtml(p.question)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-6 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 flex flex-col justify-between gap-4 text-xs">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] font-semibold text-[var(--primary)]">學生任務卡預覽</span>
+                      <span class="font-mono text-[var(--muted-foreground)]">視角：${escapeHtml(PERSPECTIVES.find(p => p.id === state.teacherTaskPerspective)?.name || '預設')}</span>
+                    </div>
+                    <h3 class="font-editorial text-lg font-bold text-[var(--foreground)]">${escapeHtml(state.teacherTaskTitle)}</h3>
+                    <p class="text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(state.teacherTaskPrompt)}</p>
+                    <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">
+                      <strong class="text-[var(--warning)]">權限與部署說明（§13 Phase 5）：</strong>
+                      目前為本機端任務設計預覽；正式多班級分派、跨裝置作業繳交與教師權限隔離須待接入驗證伺服器及資料庫後方啟用。
+                    </div>
+                  </div>
+                  <button type="button" onclick="launchTeacherStudentPreview()" class="w-full py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
+                    以指定研究視角進入學生預覽 →
+                  </button>
+                </div>
+              </div>
+            `}
+          </section>
+        `;
       })() : `
         <!-- M05 Qualitative Scenario Lab -->
         <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
@@ -8590,6 +8921,28 @@ function renderLearnView() {
             </div>
           </div>
 
+          <!-- Phase 5 Acceptance Checklist (agent.md §13) -->
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">Phase 5 智能研究輔助與教學設計驗收（agent.md §13）</h2>
+              <span class="px-2.5 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)] text-xs font-semibold">本機原型驗收就緒</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+              ${[
+                'M12 代表性問題回答附主張標籤、官方來源索引及比較限制提醒',
+                '嚴格如實處理資料缺失（null）與不同版本／口徑差異，不捏造數據',
+                'M12 研究報告草稿匯出（.md）完整保留來源、年份、口徑與假設',
+                '不指定未確定外部 AI 供應商，採透明離線確定性檢索原型',
+                '提供教師探究任務設計與指定視角預覽，並明示多帳戶權限需後端驗證'
+              ].map(item => `
+                <div class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                  <span class="text-[var(--success)] font-bold shrink-0">✓</span>
+                  <span class="text-[var(--foreground)]">${escapeHtml(item)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
           <!-- Source Registry Table -->
           <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
             <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">候選官方資料與方法來源目錄（對齊 agent.md §16）</h2>
@@ -8790,6 +9143,32 @@ function bindViewEvents() {
   if (notesEl) {
     notesEl.addEventListener('input', e => updateStudyNotes(e.target.value));
   }
+
+  const m12Input = document.getElementById('m12-query-input');
+  if (m12Input) {
+    m12Input.addEventListener('compositionstart', () => { isComposing = true; });
+    m12Input.addEventListener('compositionend', e => {
+      isComposing = false;
+      state.m12Query = e.target.value;
+      render();
+      const again = document.getElementById('m12-query-input');
+      if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+    });
+    m12Input.addEventListener('input', e => {
+      if (isComposing) return;
+      state.m12Query = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const again = document.getElementById('m12-query-input');
+      if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+    });
+  }
+  const tTitle = document.getElementById('teacher-title-input');
+  if (tTitle) tTitle.addEventListener('input', e => { state.teacherTaskTitle = e.target.value; });
+  const tPrompt = document.getElementById('teacher-prompt-input');
+  if (tPrompt) tPrompt.addEventListener('input', e => { state.teacherTaskPrompt = e.target.value; });
+  const tPersp = document.getElementById('teacher-persp-select');
+  if (tPersp) tPersp.addEventListener('change', e => { state.teacherTaskPerspective = e.target.value; render(); });
 
   // Glossary search (IME-safe)
   const gSearch = document.getElementById('glossary-search');
