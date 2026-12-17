@@ -6,7 +6,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=read('index.html');
 if(/coveragePct|overview_ready|11 \/ 11 項已達成|7 \/ 7 項已達成|Phase 3–4 核心已達成|本機原型驗收就緒|Phase 1 概覽已覆蓋/.test(html))throw Error('Hardcoded completion claims remain');
 const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1].split('// Static shell bindings')[0];
-const code=['data/research-angles.js','data/research-coverage.js','coverage-matrix.js','data/acceptance-release.js','data/acceptance-reviews.js','data/research-progress.js'].map(read).join('\n')+'\n'+inline;
+const code=['data/research-angles.js','data/research-coverage.js','coverage-matrix.js','data/acceptance-release.js','data/acceptance-reviews.js','data/comparison-engine.js','data/research-progress.js'].map(read).join('\n')+'\n'+inline;
 const result=new Function(code+`
 const assert=(condition,message)=>{if(!condition)throw Error(message);};
 const data=getResearchCoverage();

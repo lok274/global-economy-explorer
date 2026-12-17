@@ -269,9 +269,10 @@
 <script src="./data/research-angles.js?v=20261217"></script>
 <script src="./data/research-coverage.js?v=20261217"></script>
 <script src="./coverage-matrix.js?v=20261217-progress"></script>
-<script src="./data/acceptance-release.js?v=20261217-progress"></script>
+<script src="./data/acceptance-release.js?v=20261217-compare"></script>
 <script src="./data/acceptance-reviews.js?v=20261217-progress"></script>
-<script src="./data/research-progress.js?v=20261217-progress"></script>
+<script src="./data/comparison-engine.js?v=20261217-compare"></script>
+<script src="./data/research-progress.js?v=20261217-compare"></script>
 <script>
 /* ============================================================================
    1. STRUCTURED DATA LAYER (Separated from UI per agent.md 0.3(6) & Section 7)
@@ -9530,93 +9531,31 @@ function formatMetricValue(val, indicator) {
   return indicator.unit === '%' ? `${fixed}%` : fixed;
 }
 
-/**
- * agent.md §6.3 Cross-economy comparison alignment algorithm:
- * - 'common': compute intersection of non-null years across selected economies, pick latest common year.
- * - 'manual': strictly read selected year; keep null as null (never substitute adjacent year or 0).
- * - 'latest': pick each economy's own latest non-null year, flag rankingDisabled = true.
- */
-function alignComparisonSeries(economyIds, indicatorId, mode, manualYear) {
-  const indicator = INDICATORS[indicatorId];
-  const economies = economyIds.map(getEconomyById).filter(Boolean);
-
-  if (mode === 'common') {
-    const commonYears = YEARS.filter(yr =>
-      economies.every(ec => ec.observations[indicatorId][yr] !== null && ec.observations[indicatorId][yr] !== undefined)
-    );
-    if (commonYears.length > 0) {
-      const chosenYear = commonYears[commonYears.length - 1];
-      return {
-        mode: 'common',
-        yearUsed: chosenYear,
-        hasCommonYear: true,
-        rankingAllowed: true,
-        ruleText: `已自動計算所選經濟體的可比較年份交集，採用最近共同年份：${chosenYear} 年（共 ${commonYears.length} 個共同年份）。`,
-        rows: economies.map(ec => ({
-          economy: ec,
-          year: chosenYear,
-          value: ec.observations[indicatorId][chosenYear],
-          missingReason: null
-        }))
-      };
-    } else {
-      return {
-        mode: 'common',
-        yearUsed: null,
-        hasCommonYear: false,
-        rankingAllowed: false,
-        ruleText: '所選經濟體在此指標沒有共同可比較年份（例如住戶調查年份不一致，或包含不適用簡單聚合的區域實體）。系統不會默默以鄰近年份替代；請切換至「各自最新資料（不排名）」或調整比較對象。',
-        rows: economies.map(ec => {
-          const availYears = YEARS.filter(y => ec.observations[indicatorId][y] !== null);
-          const latestY = availYears.length ? availYears[availYears.length - 1] : null;
-          return {
-            economy: ec,
-            year: latestY,
-            value: null,
-            latestHint: latestY ? `最近可用：${latestY} 年 (${formatMetricValue(ec.observations[indicatorId][latestY], indicator)})` : '無適用數據',
-            missingReason: ec.missingReasons[`${indicatorId}:2023`] || ec.missingReasons[`${indicatorId}:2024`] || '該指標在共同年份無紀錄。'
-          };
-        })
-      };
-    }
-  }
-
-  if (mode === 'manual') {
-    return {
-      mode: 'manual',
-      yearUsed: manualYear,
-      hasCommonYear: true,
-      rankingAllowed: economies.every(ec => ec.observations[indicatorId][manualYear] !== null),
-      ruleText: `手動指定年份模式：嚴格檢視 ${manualYear} 年。缺失項保留 null 並交代原因，不以鄰近年份或零填補。`,
-      rows: economies.map(ec => ({
-        economy: ec,
-        year: manualYear,
-        value: ec.observations[indicatorId][manualYear],
-        missingReason: ec.observations[indicatorId][manualYear] === null
-          ? (ec.missingReasons[`${indicatorId}:${manualYear}`] || `${manualYear} 年暫無同口徑觀測值。`)
-          : null
-      }))
-    };
-  }
-
-  // mode === 'latest'
-  return {
-    mode: 'latest',
-    yearUsed: null,
-    hasCommonYear: false,
-    rankingAllowed: false,
-    ruleText: '各自最新資料模式：每列獨立顯示各自最近可用年份（已依 agent.md §6.3 停用同年排序排名，避免跨年份誤比）。',
-    rows: economies.map(ec => {
-      const avail = YEARS.filter(y => ec.observations[indicatorId][y] !== null);
-      const latestY = avail.length ? avail[avail.length - 1] : null;
-      return {
-        economy: ec,
-        year: latestY,
-        value: latestY ? ec.observations[indicatorId][latestY] : null,
-        missingReason: latestY ? null : (ec.missingReasons[`${indicatorId}:2023`] || '無適用數據（區域聚合或尚缺調查）。')
-      };
-    })
-  };
+/* M03 adapter: all quantitative consumers use the same pure comparison engine. */
+function alignComparisonSeries(economyIds,indicatorId,mode,manualYear,dataMode='reported') {
+  return compareEconomySeries({economyIds,indicatorId,mode,manualYear,dataMode,economies:ECONOMIES,indicators:INDICATORS,sources:SOURCES,years:YEARS});
+}
+function getCurrentComparison() {return alignComparisonSeries(state.compareIds,state.compareIndicator,state.compareYearMode,state.compareManualYear,state.compareDataMode);}
+function comparisonStatusLabel(status){return ({reported:'已公布統計',estimate:'機構估計',forecast:'預測',illustrative:'教學示範',missing:'null 缺失'})[status]||'未確認';}
+function comparisonExportLabel(result){return result.exportKind==='illustrative'?'匯出教學示範 CSV':result.exportKind==='reported_comparison'?'匯出已公布統計比較 CSV':'匯出資料／缺口診斷 CSV';}
+function comparisonRowSource(r){
+  if(r.sourceId&&r.sourceUrl)return `<a class="text-[var(--link)] hover:underline" href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(r.sourceId)}] ${escapeHtml(r.seriesCode||'')} ↗</a><div>${escapeHtml(r.sourceVersion||'')} · 發布 ${escapeHtml(r.releaseDate||'')}</div>`;
+  return r.targetSourceId?`<span>候選來源 [${escapeHtml(r.targetSourceId)}] · 非實際觀測來源</span>`:'<span>未有觀測來源</span>';
+}
+function renderComparisonResultTable(aligned,indicator){
+  if(!aligned.rows.length)return '<div class="p-4 text-sm text-[var(--muted-foreground)] border border-[var(--border)] rounded-lg">請先選擇有效的比較對象。</div>';
+  return `<div class="overflow-x-auto" role="region" aria-label="逐經濟體比較資料，可水平捲動" tabindex="0">
+    <table class="w-full text-xs text-left border-collapse min-w-[850px]" aria-label="逐經濟體觀測與口徑">
+      <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-2.5 pr-3" scope="col">經濟體／類型</th><th class="py-2.5 px-3" scope="col">觀測期間</th><th class="py-2.5 px-3" scope="col">數值（${escapeHtml(indicator.unit)}）</th><th class="py-2.5 px-3" scope="col">資料狀態</th><th class="py-2.5 px-3" scope="col">來源／版本</th><th class="py-2.5 pl-3" scope="col">口徑與缺失說明</th></tr></thead>
+      <tbody class="divide-y divide-[var(--border)]">${aligned.rows.map(r=>`<tr data-comparison-row="${escapeHtml(r.economy.id)}">
+        <th scope="row" class="py-3 pr-3 text-left font-normal"><button type="button" onclick="openEconomyProfile('${r.economy.id}')" class="font-semibold text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(r.economy.name)}</button><div class="text-[var(--muted-foreground)]">${escapeHtml(r.economy.entityTypeLabel||r.economy.entityType)}</div></th>
+        <td class="py-3 px-3">${escapeHtml(r.periodLabel)}${r.missingReason&&r.latestHint?`<div class="text-[var(--muted-foreground)]">${escapeHtml(r.latestHint)}</div>`:''}</td>
+        <td class="py-3 px-3 font-semibold tabular-nums ${r.value!==null&&r.value<0?'text-[var(--error)]':''}" data-comparison-value="${r.value===null?'null':r.value}">${escapeHtml(formatMetricValue(r.value,indicator))}</td>
+        <td class="py-3 px-3"><span class="px-2 py-0.5 rounded border border-[var(--border)]">${escapeHtml(comparisonStatusLabel(r.status))}</span></td>
+        <td class="py-3 px-3 text-[var(--muted-foreground)]">${comparisonRowSource(r)}</td>
+        <td class="py-3 pl-3 text-[var(--muted-foreground)]">${escapeHtml(r.missingReason||[r.scopeKey,r.geographyScope,r.status==='illustrative'?r.economy.fiscalNote:null].filter(Boolean).join('；'))}</td>
+        </tr>`).join('')}</tbody>
+    </table></div>`;
 }
 
 /* ============================================================================
@@ -9642,6 +9581,7 @@ const state = {
   compareIds: ['HKG', 'SGP', 'DEU'],
   compareIndicator: 'gdp_growth',
   compareYearMode: 'common', // 'common' | 'manual' | 'latest'
+  compareDataMode: 'reported', // explicit illustrative / estimate / forecast opt-ins
   compareManualYear: 2023,
   compareViewMode: 'chart', // 'chart' | 'table'
   institutionTopic: 'education', // 'education' | 'healthcare' | 'housing'
@@ -9733,7 +9673,9 @@ function saveCurrentComparisonSet() {
     label: `${names} · ${ind.shortName}`,
     ids: [...state.compareIds],
     indicator: ind.id,
-    yearMode: state.compareYearMode
+    yearMode: state.compareYearMode,
+    dataMode: state.compareDataMode,
+    manualYear: state.compareManualYear
   };
   state.savedComparisons = [entry, ...state.savedComparisons.filter(x => x.label !== entry.label)].slice(0, 6);
   saveLocalWorkspace();
@@ -9746,7 +9688,9 @@ function loadSavedComparisonSet(setId) {
   if (!found) return;
   state.compareIds = [...found.ids];
   state.compareIndicator = found.indicator;
-  state.compareYearMode = found.yearMode || 'common';
+  state.compareYearMode = ['common','manual','latest'].includes(found.yearMode)?found.yearMode:'common';
+  state.compareDataMode = Object.hasOwn(COMPARISON_DATA_MODES,found.dataMode)?found.dataMode:'reported';
+  if(Number.isInteger(found.manualYear))state.compareManualYear=found.manualYear;
   updateHeaderBadges();
   setView('compare', { compareSubTab: 'data' });
   showToast(`已載入儲存組合：「${found.label}」`);
@@ -9876,7 +9820,7 @@ function buildM12MarkdownReport() {
   const ids = state.compareIds;
   const ecs = ids.map(getEconomyById).filter(Boolean);
   const ind = INDICATORS[state.compareIndicator] || INDICATORS.gdp_growth;
-  const aligned = alignComparisonSeries(ids, ind.id, state.compareYearMode, state.compareManualYear);
+  const aligned = getCurrentComparison();
   const themeLabel = state.reportTheme === 'institutions' ? '制度比較（M09 教育・醫療・住屋）' : state.reportTheme === 'future_aging' ? '高齡化、長照與未來轉型（D07 / D12 / M04）' : '宏觀結構與全球價值鏈（D06 / M03 / M04）';
   const lines = [
     `# 世界經濟體與社會發展研究報告草稿`,
@@ -9885,10 +9829,10 @@ function buildM12MarkdownReport() {
     `- **生成日期**：${new Date().toISOString().slice(0, 10)}（離線平台報告輔助，保留來源與缺失標註）`,
     ``,
     `## 1. 量化對照摘要（${ind.name}，單位：${ind.unit}）`,
-    `- **資料狀態**：原型示範快照 (illustrative)，非即時官方 API 實績`,
+    `- **資料狀態**：${COMPARISON_DATA_MODES[aligned.dataMode]}；輸出類型：${aligned.exportKind}；排名：${aligned.rankingAllowed?'僅限所選樣本':'停用'}`,
     `- **口徑與價格基準**：${ind.priceBasis}`,
     `- **年份對齊規則**：${aligned.ruleText}`,
-    ...aligned.rows.map(r => `  - ${r.economy.name}（${r.year || '—'} 年）：**${r.value === null ? '缺失 (null)' : formatMetricValue(r.value, ind)}**${r.missingReason ? `（原因：${r.missingReason}）` : ''}`),
+    ...aligned.rows.map(r => `  - ${r.economy.name}（${r.periodLabel}）：**${r.value === null ? '缺失 (null)' : formatMetricValue(r.value, ind)}**〔${comparisonStatusLabel(r.status)}〕${r.sourceId?'；來源 '+r.sourceId+' '+r.seriesCode+' '+r.sourceVersion+' '+r.sourceUrl:r.targetSourceId?'；候選來源 '+r.targetSourceId+'（非觀測來源）':''}${r.missingReason ? `（原因：${r.missingReason}）` : ''}`),
     ``,
     `## 2. 跨學科重點發現與制度口徑`,
     ...ecs.map(e => {
@@ -9901,12 +9845,13 @@ function buildM12MarkdownReport() {
     }),
     ``,
     `## 3. 方法論假設與比較邊界`,
-    ...(ids.includes('EUU') && ids.includes('DEU') ? ['- ⚠️ **區域聚合防重疊**：同時包含歐盟（EU-27）與德國，兩者不可相加總。'] : []),
-    ...(ids.includes('IND') ? ['- ℹ️ **財政年度差異**：印度官方國民帳採 4 月至翌年 3 月財政年度。'] : []),
+    ...aligned.warnings.map(w=>'- '+w),
+    '- 聚合：禁止直接加總選取對象。其他文字為尚待逐項覆核的研究草稿，非本次量化觀測證據。',
     `- 本報告草稿依據 [agent.md] 規範自動保留缺失原因與示範標註，正式引用前請核對下方官方原始來源。`,
     ``,
     `## 4. 參考來源索引`,
-    `- [${ind.sourceId}] ${(SOURCES[ind.sourceId] || SOURCES.S1).org} — ${(SOURCES[ind.sourceId] || SOURCES.S1).dataset} (${(SOURCES[ind.sourceId] || SOURCES.S1).url})`
+    ...aligned.rows.filter(r=>r.sourceId&&r.sourceUrl).map(r=>`- [${r.sourceId}] ${r.seriesCode} · ${r.sourceVersion} · ${r.sourceUrl}`),
+    `- 候選資料目錄（不代表數值實際來源）：[${ind.sourceId}] ${SOURCES[ind.sourceId]?.org||''} — ${SOURCES[ind.sourceId]?.url||''}`
   ];
   return lines.join('\n');
 }
@@ -9961,41 +9906,15 @@ function renderClaimBadge(typeKey) {
 }
 
 function exportCompareCsv() {
-  const indicator = INDICATORS[state.compareIndicator] || INDICATORS.gdp_growth;
-  const aligned = alignComparisonSeries(state.compareIds, state.compareIndicator, state.compareYearMode, state.compareManualYear);
-  const src = SOURCES[indicator.sourceId] || SOURCES.S1;
-  const header = ['Economy_ID', 'Economy_Name', 'Entity_Type', 'Indicator_ID', 'Indicator_Name', 'Unit', 'Price_Basis', 'Year_Alignment_Mode', 'Year_Used', 'Value', 'Data_Status', 'Source_ID', 'Source_Org', 'Missing_Or_Scope_Note'];
-  const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const rows = aligned.rows.map(r => [
-    r.economy.id,
-    r.economy.name,
-    r.economy.entityTypeLabel,
-    indicator.id,
-    indicator.name,
-    indicator.unit,
-    indicator.priceBasis,
-    aligned.mode,
-    r.year ?? '',
-    r.value === null ? 'null' : r.value,
-    r.value === null ? 'missing' : 'illustrative_prototype',
-    src.id,
-    src.org,
-    r.missingReason || r.economy.scopeNote
-  ]);
-  const csvText = '\uFEFF' + [header, ...rows].map(row => row.map(csvCell).join(',')).join('\n');
-  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
-    const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `gese_${indicator.id}_${aligned.mode}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const aligned=getCurrentComparison();
+  if(!aligned.rows.length){showToast('請選擇 2–4 個有效經濟體。');return null;}
+  const csvText=comparisonCsv(aligned,SOURCES);
+  if(typeof Blob!=='undefined'&&typeof URL!=='undefined'&&URL.createObjectURL){
+    const blob=new Blob([csvText],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=`gese_${aligned.exportKind}_${aligned.indicatorId}_${aligned.mode}.csv`;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
   }
-  showToast(`已匯出「${indicator.shortName}」CSV（含來源 ${src.id}、口徑與 null 缺失標註）。`);
-  return csvText;
+  showToast(comparisonExportLabel(aligned)+'（含實際期間、來源、資料狀態及缺失原因）');return csvText;
 }
 
 function toggleCompareEconomy(id) {
@@ -10980,7 +10899,8 @@ function renderTrendLineSvg(seriesList, indicator) {
 /* SVG Chart 2: Horizontal Comparison Bar Chart (Zero-based consistent axis, handles negatives + null cleanly) */
 function renderComparisonBarSvg(aligned, indicator) {
   const rows = aligned.rows;
-  const validVals = rows.map(r => r.value).filter(v => v !== null);
+  if(!aligned.comparisonAllowed)return '<div class="p-4 rounded-lg border border-dashed border-[var(--border)] text-sm text-[var(--muted-foreground)]">目前不符合直接長條比較條件，請查看下方逐列資料及缺失原因。</div>';
+  const validVals = rows.map(r => r.value).filter(Number.isFinite);
   if (validVals.length === 0) {
     return `<div class="p-6 text-center text-sm text-[var(--muted-foreground)] border border-dashed border-[var(--border)] rounded-lg">目前模式及所選經濟體在此指標沒有可繪製的數值（請查看下方缺失說明或切換「各自最新資料」模式）。</div>`;
   }
@@ -11015,7 +10935,7 @@ function renderComparisonBarSvg(aligned, indicator) {
 
     const xVal = xOf(row.value);
     const barX = Math.min(xZero, xVal);
-    const barW = Math.max(3, Math.abs(xVal - xZero));
+    const barW = Math.abs(xVal - xZero); // zero has no false bar width
     const valTextX = row.value >= 0 ? xVal + 8 : xVal - 8;
     const anchor = row.value >= 0 ? 'start' : 'end';
 
@@ -11032,7 +10952,7 @@ function renderComparisonBarSvg(aligned, indicator) {
 
   return `
     <div class="w-full overflow-x-auto">
-      <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[480px] h-auto" role="img" aria-label="${escapeHtml(indicator.name)} 跨經濟體並排長條圖">
+      <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[480px] h-auto" role="img" aria-label="${escapeHtml(indicator.name)} ${aligned.dataMode==='illustrative'?'教學示範，非正式排名':'跨經濟體並排長條圖'}">
         <line x1="${xZero.toFixed(1)}" y1="${pad.top - 6}" x2="${xZero.toFixed(1)}" y2="${H - pad.bottom + 4}" stroke="var(--foreground)" stroke-opacity="0.45" stroke-width="1.5" />
         <text x="${xZero.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">0</text>
         ${barsHtml}
@@ -12573,19 +12493,8 @@ function renderCompareView() {
   const cmpTab = state.compareSubTab; // 'data' | 'institution' | 'timeline'
   const isData = cmpTab === 'data';
   const indicator = INDICATORS[state.compareIndicator] || INDICATORS.gdp_growth;
-  const aligned = alignComparisonSeries(state.compareIds, state.compareIndicator, state.compareYearMode, state.compareManualYear);
-  const selectedEconomies = state.compareIds.map(getEconomyById).filter(Boolean);
-
-  // Double-counting guard (agent.md §6.4): EU + Germany selected together
-  const hasDoubleCountRisk = state.compareIds.includes('EUU') && state.compareIds.includes('DEU');
-  // Fiscal year mismatch warning (agent.md §6.2): India FY vs calendar year
-  const hasFiscalMismatch = state.compareIds.includes('IND') && state.compareIds.length > 1;
-
-  const trendSeries = selectedEconomies.map(ec => ({
-    economy: ec,
-    colorVar: ec.colorVar,
-    points: YEARS.map(yr => ({ year: yr, value: ec.observations[indicator.id][yr] }))
-  }));
+  const aligned = getCurrentComparison();
+  const trendSeries = aligned.trendSeries;
 
   // M09 Institutional Comparison state resolution
   const instTopic = INSTITUTION_COMPARE[state.institutionTopic] || INSTITUTION_COMPARE.education;
@@ -12644,26 +12553,21 @@ function renderCompareView() {
             </div>
           </div>
 
-          <!-- Guardrail Warnings (§6.2 & §6.4) -->
-          ${hasDoubleCountRisk ? `
-            <div class="p-3 rounded-lg border border-[var(--warning)] bg-[var(--background)] text-xs text-[var(--foreground)]">
-              <strong class="text-[var(--warning)]">⚠️ 區域聚合與成員重疊提示（§6.4）：</strong>
-              你同時選取了「歐盟（EU-27 區域聚合）」與其成員國「德國」。歐盟總量已包含德國數據，兩者可作「成員 vs 區域整體」對照，但<strong>嚴禁相加或合併計算總和</strong>。
-            </div>
-          ` : ''}
-          ${hasFiscalMismatch ? `
-            <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs text-[var(--muted-foreground)]">
-              <strong class="text-[var(--foreground)]">ℹ️ 期間口徑提示（§6.2）：</strong>
-              印度官方國民帳採財政年度（4 月至翌年 3 月），而多數其他選定經濟體採曆年；同列對照時請留意三個月的涵蓋期差異。
-            </div>
-          ` : ''}
+          ${aligned.overlaps.map(o=>`<div class="p-3 rounded-lg border border-[var(--warning)] bg-[var(--background)] text-xs"><strong class="text-[var(--warning)]">區域聚合與成員重疊：</strong> ${escapeHtml(o.description)}${o.sourceId?' ['+escapeHtml(o.sourceId)+']':''}</div>`).join('')}
         </section>
 
         <!-- Controls: Indicator, Year Alignment Mode (§6.3), View Mode -->
         <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-5">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="space-y-1">
+              <label for="compare-data-mode" class="block text-xs font-semibold text-[var(--foreground)]">1. 資料來源類型</label>
+              <select id="compare-data-mode" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)]">
+                ${Object.entries(COMPARISON_DATA_MODES).map(([id,label])=>`<option value="${id}" ${state.compareDataMode===id?'selected':''}>${escapeHtml(label)}</option>`).join('')}
+              </select>
+              <p class="text-xs text-[var(--muted-foreground)]">正式統計為預設；示範、估計與預測須明示選取。</p>
+            </div>
             <div>
-              <label for="compare-indicator-select" class="block text-xs font-semibold text-[var(--foreground)] mb-1">1. 選擇指標</label>
+              <label for="compare-indicator-select" class="block text-xs font-semibold text-[var(--foreground)] mb-1">2. 選擇指標</label>
               <select id="compare-indicator-select" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)]">
                 ${Object.values(INDICATORS).map(ind => `<option value="${ind.id}" ${ind.id === indicator.id ? 'selected' : ''}>${escapeHtml(ind.name)} (${escapeHtml(ind.unit)})</option>`).join('')}
               </select>
@@ -12671,24 +12575,24 @@ function renderCompareView() {
             </div>
 
             <div>
-              <label for="compare-year-mode" class="block text-xs font-semibold text-[var(--foreground)] mb-1">2. 年份對齊規則（§6.3）</label>
+              <label for="compare-year-mode" class="block text-xs font-semibold text-[var(--foreground)] mb-1">3. 期間對齊規則（§6.3）</label>
               <select id="compare-year-mode" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)]">
-                <option value="common" ${state.compareYearMode === 'common' ? 'selected' : ''}>預設：自動選取最近共同年份（交集）</option>
-                <option value="manual" ${state.compareYearMode === 'manual' ? 'selected' : ''}>手動指定統一年份（缺失維持 null）</option>
-                <option value="latest" ${state.compareYearMode === 'latest' ? 'selected' : ''}>各自最新可用資料（停用同年排名）</option>
+                <option value="common" ${state.compareYearMode === 'common' ? 'selected' : ''}>最近共同相容期間（示範按年份標籤）</option>
+                <option value="manual" ${state.compareYearMode === 'manual' ? 'selected' : ''}>指定年份（缺失保留 null）</option>
+                <option value="latest" ${state.compareYearMode === 'latest' ? 'selected' : ''}>各自最新（只查閱、不直接比較）</option>
               </select>
               ${state.compareYearMode === 'manual' ? `
                 <div class="flex items-center gap-2 mt-2">
                   <label for="compare-manual-year" class="text-xs text-[var(--muted-foreground)]">指定年份：</label>
                   <select id="compare-manual-year" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-xs">
-                    ${YEARS.slice().reverse().map(y => `<option value="${y}" ${y === state.compareManualYear ? 'selected' : ''}>${y} 年</option>`).join('')}
+                    ${(aligned.availableYears.length?aligned.availableYears:YEARS).slice().reverse().map(y => `<option value="${y}" ${y === state.compareManualYear ? 'selected' : ''}>${y} 年</option>`).join('')}
                   </select>
                 </div>
               ` : ''}
             </div>
 
             <div>
-              <span class="block text-xs font-semibold text-[var(--foreground)] mb-1">3. 檢視方式與口徑查核</span>
+              <span class="block text-xs font-semibold text-[var(--foreground)] mb-1">4. 檢視方式與口徑查核</span>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="setView('compare', { compareViewMode: 'chart' })" class="flex-1 py-2 px-3 rounded-lg border text-xs font-medium cursor-pointer ${state.compareViewMode === 'chart' ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">
                   圖表檢視
@@ -12703,75 +12607,33 @@ function renderCompareView() {
             </div>
           </div>
 
-          <!-- Active Alignment Rule Callout -->
-          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="text-[var(--foreground)]">
-              <strong>目前採用規則：</strong>${escapeHtml(aligned.ruleText)}
+          <!-- Single normalized result for UI, CSV and report -->
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-3 space-y-2 text-xs" aria-label="比較判定結果">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <strong data-comparison-status="${aligned.status}">${aligned.status==='aligned'?(aligned.dataMode==='illustrative'?'示範對齊（非正式比較）':'期間及契約相容'):aligned.status==='context_only'?'只作個別資料查閱':aligned.status==='no_data'?'未有可用的共同／指定資料':'比較已暫停'}</strong>
+              <span class="px-2 py-0.5 rounded border border-[var(--border)]">${escapeHtml(COMPARISON_DATA_MODES[aligned.dataMode]||'未選擇')}</span>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="px-2 py-0.5 rounded bg-[var(--warning)] text-[var(--background)] font-semibold">illustrative 示範數據</span>
-              ${!aligned.rankingAllowed ? `<span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">已停用同年排名</span>` : ''}
+            <p>${escapeHtml(aligned.ruleText)}</p>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-[var(--muted-foreground)]">
+              <span>可用觀測：${aligned.validCount||0} / ${aligned.rows.length}</span><span>共同期間年份標籤：${aligned.commonYears.length?escapeHtml(aligned.commonYears.join('、')):'無'}</span>
+              <span>${aligned.rankingAllowed?'排名：僅限本次樣本，數值高低不代表優劣':'正式排名已停用'}</span>
+              <span>直接加總：禁止</span>
             </div>
+            ${aligned.warnings.length?`<ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">${aligned.warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')}</ul>`:''}
+            ${aligned.dataMode!=='illustrative'&&aligned.validCount===0?`<p>原型資料尚未接入符合契約的正式觀測。系統不會自動將示範數據填入正式比較。</p><button type="button" onclick="setView('compare',{compareDataMode:'illustrative'})" class="px-3 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">切換至教學示範數據</button>`:''}
+            <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="exportCompareCsv()" ${aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${escapeHtml(comparisonExportLabel(aligned))}</button><span class="text-[var(--muted-foreground)]">保留資料狀態、實際期間、來源、版本、範圍及缺失原因。</span></div>
           </div>
-
-          <!-- Chart or Accessible Table -->
-          ${state.compareViewMode === 'chart' ? `
-            <div class="space-y-6">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <h2 class="font-semibold text-sm text-[var(--foreground)]">
-                    ${escapeHtml(indicator.name)} — 橫向並排比較（單位：${escapeHtml(indicator.unit)}）
-                  </h2>
-                  <span class="text-xs text-[var(--muted-foreground)]">單一統一零基準尺度 · 正負值清楚呈現</span>
-                </div>
-                ${renderComparisonBarSvg(aligned, indicator)}
+          ${state.compareViewMode==='chart'&&aligned.comparisonAllowed?`
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-semibold text-sm">${escapeHtml(indicator.name)} — ${aligned.dataMode==='illustrative'?'教學示範長條圖（不可作正式比較或排名）':'同契約並排比較'}（${escapeHtml(indicator.unit)}）</h2>
+                <span class="text-xs text-[var(--muted-foreground)]">零基準 · 依選取順序</span>
               </div>
-
-              <div class="pt-5 border-t border-[var(--border)]">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <h2 class="font-semibold text-sm text-[var(--foreground)]">
-                    2019–2024 跨時間趨勢對照（V02）
-                  </h2>
-                  <span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(indicator.priceBasis)}</span>
-                </div>
-                ${renderTrendLineSvg(trendSeries, indicator)}
-              </div>
-            </div>
-          ` : `
-            <!-- Full Accessible Data Table with per-row year & missing reason -->
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-left border-collapse min-w-[540px]">
-                <thead>
-                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                    <th class="py-2.5 pr-3">經濟體 / 類型</th>
-                    <th class="py-2.5 px-3">採用年份</th>
-                    <th class="py-2.5 px-3">數值（${escapeHtml(indicator.unit)}）</th>
-                    <th class="py-2.5 px-3">資料狀態</th>
-                    <th class="py-2.5 pl-3">口徑與缺失說明</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-[var(--border)]">
-                  ${aligned.rows.map(r => `
-                    <tr>
-                      <td class="py-3 pr-3">
-                        <button type="button" onclick="openEconomyProfile('${r.economy.id}')" class="font-semibold text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(r.economy.name)}</button>
-                        <div class="text-[var(--muted-foreground)]">${escapeHtml(r.economy.entityTypeLabel)}</div>
-                      </td>
-                      <td class="py-3 px-3 font-mono">${r.year ? `${r.year} 年` : '—'}</td>
-                      <td class="py-3 px-3 font-semibold tabular-nums ${r.value !== null && r.value < 0 ? 'text-[var(--error)]' : ''}">${escapeHtml(formatMetricValue(r.value, indicator))}</td>
-                      <td class="py-3 px-3">
-                        ${r.value === null
-                          ? `<span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">null 缺失</span>`
-                          : `<span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)]">示範 (illustrative)</span>`
-                        }
-                      </td>
-                      <td class="py-3 pl-3 text-[var(--muted-foreground)]">${escapeHtml(r.missingReason || r.economy.fiscalNote)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          `}
+              ${renderComparisonBarSvg(aligned,indicator)}
+            </div>`:''}
+          ${aligned.rankingAllowed?`<div class="rounded-lg border border-[var(--border)] p-3 text-xs"><strong>本次樣本數值排序（非全球排名、非優劣評分）</strong><ol class="mt-2 space-y-1">${aligned.rankings.map(r=>`<li>${r.rank}. ${escapeHtml(aligned.rows.find(x=>x.economy.id===r.economyId).economy.name)} · ${escapeHtml(formatMetricValue(r.value,indicator))}</li>`).join('')}</ol></div>`:''}
+          ${renderComparisonResultTable(aligned,indicator)}
+          ${state.compareViewMode==='chart'&&aligned.trendAllowed?`<div class="pt-5 border-t border-[var(--border)] space-y-2"><h2 class="font-semibold text-sm">教學示範歷年趨勢（年份為未核實標籤）</h2><p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(indicator.priceBasis)}；不將各年示範值當作正式統計，不補缺失年份。</p>${renderTrendLineSvg(trendSeries,indicator)}</div>`:state.compareViewMode==='chart'&&aligned.dataMode!=='illustrative'?`<p class="text-xs text-[var(--muted-foreground)]">正式跨時間趨勢待實際期間及版本序列接入；不混入原型歷年快照。</p>`:''}
 
           <!-- Indicator Can / Cannot Explain Footer -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[var(--border)] text-xs">
@@ -14389,6 +14251,8 @@ function bindViewEvents() {
   // Compare inputs
   const cmpInd = document.getElementById('compare-indicator-select');
   if (cmpInd) cmpInd.addEventListener('change', e => { state.compareIndicator = e.target.value; render(); });
+  const cmpDataMode = document.getElementById('compare-data-mode');
+  if(cmpDataMode)cmpDataMode.addEventListener('change',e=>{state.compareDataMode=e.target.value;render();});
   const cmpMode = document.getElementById('compare-year-mode');
   if (cmpMode) cmpMode.addEventListener('change', e => { state.compareYearMode = e.target.value; render(); });
   const cmpManYear = document.getElementById('compare-manual-year');

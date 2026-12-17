@@ -1,0 +1,54 @@
+# M03 跨經濟體數據比較引擎 v2.0
+
+對齊 agent.md §6.1–6.5、§7。適用 M03 量化比較、CSV 及 M12 報告量化摘要。M09 制度比較與 M10 歷史時間軸保留原有獨立資料與規則。
+
+## 比較管線
+
+1. 驗證 2–4 個唯一有效 ID、指標、模式與年份。
+2. 選定一種狀態：reported（預設）、estimate、forecast、illustrative（明示選擇）。不可混用。
+3. 舊 observations 純數字為 illustrative；不複製為正式資料。缺失、undefined、非數字、非有限值、禁止的負值、指標尺度超界均標 null。
+4. 正式觀測須符合下列來源與統計契約；排除無效／有衝突的記錄，同一版本不猜測哪個數值正確。
+5. common 依確切期間起訖＋同一資料狀態、單位、定義、尺度、價格基礎、頻率、統計母體、方法、來源、系列及版本建立交集；採最近共同期間，在同期間優先使用指標 sourcePriority 或既有目標來源。示範模式只計算共同年份標籤，不宣稱完整期間相容。
+6. manual 嚴格採使用者指定的年份標籤；缺失保留 null；同年但起訖或契約不同僅逐列展示，不畫並排長條圖。兼容的部分樣本可畫圖，不排名。
+7. latest 分別查閱最近有效觀測，停用直接長條圖、共享趨勢圖及排名。正式共同模式沒有交集時不偷用各自最近值。
+8. 只在已公布統計、所有選取對象同一契約和期間、無聚合重疊／未確認組成且無缺值時提供所選樣本數值排序；並列值使用相同名次。不是全球排名或優劣評分。機構估計、預測與示範一律不排名；禁止直接計算選取總和或比率加總。
+9. UI、CSV、研究報告量化摘要共用同一結果；CSV 分開輸出 reported_comparison、illustrative 或 diagnostic 類型。其他研究草稿不因數據模式而被認證。
+
+現有演示資料尚無逐筆已覆核的日期、來源版本或正式系列映射。因此預設正式統計顯示無合格觀測，可明確切換示範。現存年份示範快照不變。印度國民帳及政府財政指標的示範日期未核，不直接繪製共享長條／趨勢圖；正式模式需以精確期間判斷，而非一律封鎖某國。正式歷年趨勢圖留待真實期間與版本序列接入。
+
+## 正式觀測契約（供未來資料接入）
+
+新增經核實的來源系列前，先於 INDICATORS[indicatorId].comparisonSeries 登記合法映射清單，每項包含 sourceId、seriesCode、methodologyId、scopeKey。sourcePriority 可明確排列來源優先順序。既有指標的 sourceId/seriesCode 是候選資料索引，不自動視作已批准映射。
+
+每個 ECONOMIES 記錄可增加 comparisonObservations[indicatorId] 陣列。正式、機構估計及預測記錄需填以下欄位：
+
+- economyId / indicatorId / definitionId（與該實體及指標相符）
+- value（有限數值；原始精度與來源已核對）
+- status: reported / estimate / forecast
+- year（整數參考年份，位於實際日期起訖內）
+- periodStart / periodEnd（真實 ISO 日期，含月日）
+- unit / scale（沿用已確認標準單位／尺度；不同單位或 0–1 vs 0–100 不自動轉換）
+- priceBasis / frequency（完全符合指標契約）
+- scopeKey（可比較的統計母體、部門、覆蓋及統計範圍識別）
+- geographyScope（具體觀測地理範圍）
+- methodologyId（統一的可比較方法識別）
+- sourceId（來源目錄存在的 ID）/ seriesCode / sourceUrl（實際可追查來源，不是候選）
+- sourceVersion / releaseDate（來源發布版本及確切 ISO 日期）
+- membershipSetId（區域聚合強制填寫）
+
+本引擎驗證已輸入中繼資料及系列映射，不會自行連線查證外部來源或把相同字串當作事實已核實；來源及映射仍需正式人工審核。新來源或口徑須有明確映射，不直接猜測轉換係數或範圍。跨來源／版本等價映射未實作，保守停止直接比較。
+
+## 區域聚合
+
+EUU 採 Eurostat 固定 EU27_2020 組成（既有來源 B03），與實際歷史成員身分有別。引擎以可擴充的 membershipSets（含來源、聚合 ID、成員集合）判斷重疊，不只測試 DEU。擴充其他聚合、歷史變動成員或非固定成員系列時，必須定義符合實際觀測的組成及生效期間；目前不自動推導歷史組成、不計算區域總量。觀測沒有正式組成時禁止排名或加總。Eurostat 歷史成員說明：https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary%3AEU_Member_States
+
+## 維護及驗證
+
+```sh
+node scripts/acceptance-release.js --write
+node tests/research-coverage.test.js
+node tests/research-progress.test.js
+node tests/comparison-engine.test.js
+```
+
+第三套測試含合成觀測（非官方數值）及現有原型資料，覆蓋異常輸入、零／負值、缺失、口徑／版本、不同期間、來源優先、不同資料狀態、聚合重疊、並列排名及 CSV 安全。GitHub Actions 實際執行。成功的測試不等同正式事實查核或完整階段驗收。

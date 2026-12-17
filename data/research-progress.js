@@ -64,30 +64,36 @@ function getReviewedPhase1Profiles(records=PHASE1_PROFILE_REVIEWS,releaseId=ACCE
 }
 function sourceRefsPresent(value) {return coverageSourceIds(value).length>0;}
 function acceptanceDataAlignment() {
-  // Exercise the actual production function, including nulls, latest mode, and all current series.
-  let missing=0, cases=0, problems=0;
+  // Exercise the actual production engine with the explicit legacy demo mode. Also reject
+  // formal output or rankings from legacy observations. Every real result uses 2–4 objects.
+  let missing=0,cases=0,problems=0;
+  const other=e=>ECONOMIES.find(x=>x.id!==e.id);
   for(const e of ECONOMIES) for(const id of Object.keys(INDICATORS)) {
+    const ids=[e.id,other(e).id];
     for(const year of YEARS) {
       const value=e.observations?.[id]?.[year];
-      const result=alignComparisonSeries([e.id],id,'manual',year).rows[0];
-      cases++;
-      if(value===null){missing++;if(result.value!==null||!result.missingReason)problems++;}
-      else if(!Number.isFinite(value)||result.value!==value||result.year!==year)problems++;
+      const result=alignComparisonSeries(ids,id,'manual',year,'illustrative');
+      const row=result.rows[0];cases++;
+      if(value===null||value===undefined){missing++;if(row?.value!==null||!row?.missingReason)problems++;}
+      else if(!Number.isFinite(value)||row?.value!==value||row?.year!==year)problems++;
+      if(result.rankingAllowed||result.aggregationAllowed)problems++;
     }
-    const latest=alignComparisonSeries([e.id],id,'latest',YEARS.at(-1));
-    if(latest.rankingAllowed!==false)problems++;
+    const latest=alignComparisonSeries(ids,id,'latest',YEARS.at(-1),'illustrative');
+    if(latest.rankingAllowed||latest.comparisonAllowed)problems++;
+    const formal=alignComparisonSeries(ids,id,'common',YEARS.at(-1),'reported');
+    if(formal.rows.some(r=>r.status==='illustrative')||formal.dataMode!=='reported')problems++;
   }
   for(const sample of [ECONOMIES.slice(0,2),ECONOMIES.slice(0,4),ECONOMIES.filter(e=>['EUU','DEU'].includes(e.id))]){
     if(sample.length<2)continue;
     for(const id of Object.keys(INDICATORS)){
-      const expected=YEARS.filter(y=>sample.every(e=>Number.isFinite(e.observations[id]?.[y]))).at(-1)??null;
-      const r=alignComparisonSeries(sample.map(e=>e.id),id,'common',YEARS.at(-1));
+      const expected=YEARS.filter(y=>sample.every(e=>comparisonFinite(e.observations[id]?.[y],INDICATORS[id]))).at(-1)??null;
+      const r=alignComparisonSeries(sample.map(e=>e.id),id,'common',YEARS.at(-1),'illustrative');
       cases++;
-      if(r.yearUsed!==expected || r.rows.length!==sample.length || (expected===null && (r.rankingAllowed||r.rows.some(row=>row.value!==null||!row.missingReason))))problems++;
+      if(r.yearUsed!==expected||r.rows.length!==sample.length||r.rankingAllowed||(expected===null&&(r.comparisonAllowed||r.rows.some(row=>row.value!==null||!row.missingReason))))problems++;
     }
   }
   return acceptanceCheck(cases>0&&problems===0,
-    cases+' 組手動／共同年份測試，'+missing+' 筆缺失保留 null 並附原因；各自最新模式停用排名。',
+    cases+' 組手動／共同年份檢查，'+missing+' 筆示範缺失保留 null 並附原因；示範與各自最新禁止排名，正式模式不混入示範。',
     cases+' 組檢查發現 '+problems+' 項不符或沒有測試案例。');
 }
 function acceptanceMatrixIntegrity() {
