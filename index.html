@@ -231,7 +231,7 @@
       <div class="flex flex-wrap items-center gap-3">
         <button type="button" data-jump-learn="coverage" class="text-[var(--link)] hover:underline cursor-pointer">100 個研究角度覆蓋表</button>
         <span>·</span>
-        <button type="button" data-jump-learn="sources" class="text-[var(--link)] hover:underline cursor-pointer">官方資料來源目錄 (S1–S28)</button>
+        <button type="button" data-jump-learn="sources" class="text-[var(--link)] hover:underline cursor-pointer">官方資料及基本資料查核目錄</button>
         <span>·</span>
         <button type="button" data-jump-learn="glossary" class="text-[var(--link)] hover:underline cursor-pointer">概念百科與小測</button>
       </div>
@@ -284,9 +284,9 @@ const CLAIM_TYPES = {
 
 const SOURCES = {
   S1: { id: 'S1', org: '世界銀行 World Bank', dataset: 'World Development Indicators (WDI)', scope: '宏觀經濟、人口、產業、教育及基建跨國統計', url: 'https://datatopics.worldbank.org/world-development-indicators/', cycle: '季度／年度修訂' },
-  S2: { id: 'S2', org: '世界銀行 World Bank', dataset: 'Country and Lending Groups (Atlas 方法)', scope: '按人均 GNI 劃分高／中高／中低／低收入組別', url: 'https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups', cycle: '每年 7 月更新' },
+  S2: { id: 'S2', org: '世界銀行 World Bank', dataset: 'Country and Lending Groups（FY2027）', scope: '按 2025 年 Atlas 方法人均 GNI 劃分收入組別；不以人均 GDP 或 PPP 判定', url: 'https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-group', cycle: '每年 7 月更新；2026-12-17 覆核' },
   S3: { id: 'S3', org: '國際貨幣基金組織 IMF', dataset: 'World Economic Outlook (WEO)', scope: 'GDP 增長、通脹、財政、對外收支實績及預測', url: 'https://data.imf.org/datasets/WEO', cycle: '每年 4 月及 10 月' },
-  S4: { id: 'S4', org: '國際貨幣基金組織 IMF', dataset: 'WEO 分類與方法說明', scope: '區分先進經濟體與新興市場及發展中經濟體（非道德評價）', url: 'https://www.imf.org/en/Publications/WEO/frequently-asked-questions', cycle: '隨 WEO 修訂' },
+  S4: { id: 'S4', org: '國際貨幣基金組織 IMF', dataset: 'WEO 分類與方法說明（2026-10；分類名單見 B19）', scope: '人均收入、出口多元化與全球金融體系整合等因素；非以單一數字機械分類', url: 'https://data.imf.org/Datasets/WEO/Frequently-Asked-Questions', cycle: '隨 WEO 修訂；2026-12-17 覆核' },
   S5: { id: 'S5', org: '國際勞工組織 ILO', dataset: 'ILOSTAT 勞動力統計', scope: '失業率、勞動參與率、就業不足與非正式就業口徑', url: 'https://ilostat.ilo.org/topics/unemployment-and-labour-underutilization/', cycle: '季度／年度' },
   S6: { id: 'S6', org: '聯合國人口司 UN DESA', dataset: 'World Population Prospects (WPP)', scope: '人口金字塔、生育率、年齡結構與多情境人口推算', url: 'https://population.un.org/wpp/', cycle: '每兩年修訂' },
   S7: { id: 'S7', org: '聯合國開發計劃署 UNDP', dataset: 'Human Development Reports (HDI / IHDI)', scope: '人類發展指標及其不平等調整版本', url: 'https://hdr.undp.org/data-center/human-development-index', cycle: '年度／雙年度' },
@@ -305,7 +305,30 @@ const SOURCES = {
   S25: { id: 'S25', org: 'International IDEA / WJP / UNDRR / 聯合國條約庫', dataset: '全球憲制、司法程序保障、多邊組織與災害韌性公開資料', scope: '法律傳統分類、行政司法救濟、國際組織參與及氣候災害風險框架', url: 'https://www.undrr.org/', cycle: '年度／依條約與法規更新' },
   S26: { id: 'S26', org: 'UNESCO / Pew Research Center / Reuters Institute', dataset: '文化遺產、宗教多元分布與數碼新聞媒體研究報告', scope: '語言文化保育、宗教人口與政教互動、社交平台資訊消費及媒體信任結構', url: 'https://reutersinstitute.politics.ox.ac.uk/', cycle: '年度／專題調查' },
   S27: { id: 'S27', org: 'OECD / 聯合國氣候公約 (UNFCCC) / 各地長期發展藍圖', dataset: 'Future of Work、AI 勞動轉型、淨零路線圖及長期規劃文件', scope: '政策願景目標、AI 與自動化職業轉型、能源減碳路徑及人口預測不確定性', url: 'https://www.oecd.org/en/topics/future-of-work.html', cycle: '年度／依長期政策修訂' },
-  S28: { id: 'S28', org: 'UN Women / ILO / OECD Time Use', dataset: '無酬照顧時間使用調查及數碼平台勞動規管資料庫', scope: '無酬家務與照顧工時、性別時間落差、非標準合約及數碼平台零工保障條文', url: 'https://ilostat.ilo.org/topics/informality/', cycle: '五年期／依專題調查' }
+  S28: { id: 'S28', org: 'UN Women / ILO / OECD Time Use', dataset: '無酬照顧時間使用調查及數碼平台勞動規管資料庫', scope: '無酬家務與照顧工時、性別時間落差、非標準合約及數碼平台零工保障條文', url: 'https://ilostat.ilo.org/topics/informality/', cycle: '五年期／依專題調查' },
+  B01: {"id":"B01","org":"印尼 BPIP 憲制文件庫","dataset":"1945 年印尼共和國憲法","scope":"第 1、4、18 條：單一制、總統行政權與地方自治","url":"https://jdih.bpip.go.id/common/dokumen/the1945constitutionoftherepublicofindonesiaofficial.pdf","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B02: {"id":"B02","org":"歐洲中央銀行 ECB","dataset":"Bulgaria joins the euro area","scope":"2026-01-01：保加利亞加入歐元區，歐元區增至 21 國","url":"https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr260101~c830245e42.en.html","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B03: {"id":"B03","org":"歐盟統計局 Eurostat","dataset":"Country codes and protocol order","scope":"EU27_2020 地理代碼及固定成員統計口徑","url":"https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Tutorial%3ACountry_codes_and_protocol_order","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B04: {"id":"B04","org":"香港特別行政區政府","dataset":"《基本法》第五章","scope":"第 116 條：單獨關稅地區","url":"https://www.basiclaw.gov.hk/en/basiclaw/chapter5.html/index.html","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B05: {"id":"B05","org":"香港金融管理局 HKMA","dataset":"How does the LERS work?","scope":"聯繫匯率制度及兌換保證","url":"https://www.hkma.gov.hk/eng/key-functions/money/linked-exchange-rate-system/how-does-the-lers-work","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B06: {"id":"B06","org":"新加坡總檢察署 Singapore Statutes Online","dataset":"Constitution of the Republic of Singapore","scope":"第 3 條共和國身分及行政、國會架構","url":"https://sso.agc.gov.sg/Act/CONS1963?WholeDoc=1","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B07: {"id":"B07","org":"新加坡金融管理局 MAS","dataset":"Singapore's Monetary Policy Framework","scope":"S$NEER 一籃子、區間及斜率架構","url":"https://www.mas.gov.sg/monetary-policy/singapores-monetary-policy-framework","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B08: {"id":"B08","org":"日本參議院","dataset":"The Constitution of Japan","scope":"第 1、65–67 條：天皇象徵地位與議會內閣制","url":"https://www.sangiin.go.jp/eng/law/tcoj/index.htm","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B09: {"id":"B09","org":"美國政府 USA.gov","dataset":"Branches of the U.S. government","scope":"聯邦行政、立法與司法分立","url":"https://www.usa.gov/branches-of-government","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B10: {"id":"B10","org":"美國經濟分析局 BEA","dataset":"Geographic coverage of U.S. economic accounts","scope":"國民收入及產品帳與國際交易帳的地理覆蓋差異","url":"https://www.bea.gov/help/faq/1188","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B11: {"id":"B11","org":"中華人民共和國政府","dataset":"Constitution of the People's Republic of China","scope":"第 1、2、3 條及國家機構章：國家性質與人民代表大會制度","url":"https://english.www.gov.cn/archive/lawsregulations/201911/20/content_WS5ed8856ec6d0b3f0e9499913.html","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B12: {"id":"B12","org":"中國國家統計局 NBS","dataset":"2025 年國民經濟和社會發展統計公報","scope":"2025 年公報的統計涵蓋範圍及註釋","url":"https://www.stats.gov.cn/english/PressRelease/202602/t20260228_1962661.html?mode=light","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B13: {"id":"B13","org":"德國聯邦司法部法例庫","dataset":"Basic Law for the Federal Republic of Germany","scope":"第 20、50、63 條：聯邦制度、聯邦參議院與總理選任","url":"https://www.gesetze-im-internet.de/englisch_gg/englisch_gg.html","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B14: {"id":"B14","org":"印度立法部","dataset":"Constitution of India","scope":"第 1 條、中央及各邦立法與行政架構","url":"https://www.legislative.gov.in/static/uploads/2025/07/359f70a69695affb9d72f8393102bd2e.pdf","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B15: {"id":"B15","org":"巴西總統府法例庫","dataset":"Constituição da República Federativa do Brasil","scope":"第 1、76 條：聯邦共和國與總統行政權","url":"https://www4.planalto.gov.br/legislacao/legis-federal/constituicao","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B16: {"id":"B16","org":"墨西哥眾議院","dataset":"Constitución Política de los Estados Unidos Mexicanos","scope":"第 40、80 條：聯邦共和國及總統行政權","url":"https://www.diputados.gob.mx/sedia/sia/spi/SAPI-ASS-03-25/SAPI-ASS-03.33-25_CPEUM_2024.pdf#page=65","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B17: {"id":"B17","org":"沙特阿拉伯政府","dataset":"Government mechanism / Basic Law of Governance","scope":"《基本法》第 5 條：君主制","url":"https://my.gov.sa/en/content/govmechanism","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B18: {"id":"B18","org":"南非政府","dataset":"Constitution of the Republic of South Africa — Chapter 5","scope":"第 83–86 條：總統身分、行政權及國民議會選出機制","url":"https://www.gov.za/documents/constitution/constitution-republic-south-africa-1996-chapter-5-president-and-national","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B19: {"id":"B19","org":"國際貨幣基金組織 IMF","dataset":"World Economic Outlook, October 2026","scope":"統計附錄表 B／C（經濟體分類）、線上附錄表 F（特別報告期間）","url":"https://www.imf.org/en/Publications/WEO/issues/2026/10/13/world-economic-outlook-october-2026","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B20: {"id":"B20","org":"印度統計及計劃執行部 MoSPI","dataset":"GDP estimates FY 2025–26 (5 June 2026)","scope":"印度官方國民帳財政年度發表口徑","url":"https://www.mospi.gov.in/uploads/latestreleasesfiles/1780656381622-Press%20Note%20on%20GDP%20Estimates%20for%20Q4%202025-26%20and%20PE%20FY%202025-26_F.pdf","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B21: {"id":"B21","org":"EUR-Lex 歐盟法律資料庫","dataset":"Treaty on European Union, Article 5","scope":"歐盟權限授權原則","url":"https://eur-lex.europa.eu/eli/treaty/teu_2016/art_5/oj/eng","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B22: {"id":"B22","org":"歐盟官方網站","dataset":"Facts and figures on the European Union","scope":"27 個成員國及歐盟機構架構","url":"https://european-union.europa.eu/principles-countries-history/facts-and-figures-european-union_en","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
+  B23: {"id":"B23","org":"香港特別行政區政府","dataset":"《基本法》第四章","scope":"政治體制：行政長官、行政機關、立法會及司法機關","url":"https://www.basiclaw.gov.hk/en/basiclaw/chapter4.html","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"}
 };
 
 const CONTENT_MODULES = [
@@ -1086,6 +1109,7 @@ const INDICATORS = {
   }
 };
 
+const BASIC_INFO_REVIEW_DATE = '2026-12-17';
 const YEARS = [2019, 2020, 2021, 2022, 2023, 2024];
 
 /* Illustrative prototype snapshots — clearly tagged illustrative in UI, including intentional edge cases:
@@ -1100,12 +1124,14 @@ const ECONOMIES = [
     aliases: ['港', 'HK', '香港特別行政區', 'Hong Kong'],
     entityType: 'economy',
     entityTypeLabel: '特別行政區經濟體',
+    politicalSystem: '中華人民共和國香港特別行政區；在《基本法》框架下實行「一國兩制」，以行政長官為首的行政機關與立法會按法定權限運作。',
+    basicSourceIds: ["B04","B05","B23","B19","S2","S4"],
     region: '東亞及東南亞',
     incomeGroup: '高收入',
     imfGroup: '先進經濟體',
-    currency: '港元 (HKD，聯繫匯率制)',
-    scopeNote: '中華人民共和國香港特別行政區；獨立關稅區及獨立統計體系，不併入中國內地國家統計局總量。',
-    fiscalNote: '經濟統計採曆年；政府財政年度為 4 月 1 日至翌年 3 月 31 日。',
+    currency: '港元（HKD；聯繫匯率制度，7.75–7.85 港元兌 1 美元的兌換保證）',
+    scopeNote: '中華人民共和國香港特別行政區（HKG）；《基本法》第 116 條訂明香港為單獨關稅地區。跨國統計通常另列香港，使用前須確認系列覆蓋範圍。',
+    fiscalNote: '一般宏觀統計採曆年；政府財政年度為 4 月至翌年 3 月（IMF WEO 統計附錄表 F）。',
     mapPos: { x: 752, y: 215 },
     colorVar: '--chart-1',
     tagline: '高度外向型服務業與國際金融樞紐，面臨高密度住屋負擔與人口老化轉型。',
@@ -1137,15 +1163,37 @@ const ECONOMIES = [
     },
     modules: {
       D01: {
-        question: '香港在統計上是甚麼身分？高人均產出是否等於寬鬆的生活？',
-        overview: '香港屬獨立關稅區及特別行政區經濟體，實行聯繫匯率制（港元與美元掛鈎）。經濟總量在全球屬中等規模，但人均產出（PPP）位居高收入經濟體前列。然而作為高度外向的金融及貿易轉口樞紐，人均 GDP 並不能直接等同一般家庭的住屋與消費空間。',
-        claims: [
-          { type: 'documented_fact', text: '世界銀行將香港列為高收入經濟體；IMF 則將其歸類為先進經濟體，兩套分類衡量準則不同。', scope: '香港特別行政區 · 現行分類', source: 'S2 / S4' },
-          { type: 'institutional_rule', text: '香港實行聯繫匯率制度，貨幣政策利率高度跟隨美國聯邦基金利率走勢。', scope: '香港金融管理局制度架構', source: 'S3' }
+        "question": "香港的統計身分與主權國家有何分別？",
+        "overview": "香港特別行政區有獨立的統計及關稅口徑。比較香港與中國內地時須避免混淆統計範圍。人均 GDP（PPP）、居民收入中位數與住屋負擔是不同概念。",
+        "claims": [
+          {
+            "type": "institutional_rule",
+            "text": "中華人民共和國香港特別行政區；在《基本法》框架下實行「一國兩制」，以行政長官為首的行政機關與立法會按法定權限運作。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B23"
+          },
+          {
+            "type": "documented_fact",
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：高收入；IMF WEO 2026 年 10 月：先進經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
+          },
+          {
+            "type": "institutional_rule",
+            "text": "《基本法》第 116 條訂明香港為單獨關稅地區。",
+            "scope": "關稅地區",
+            "source": "B04"
+          },
+          {
+            "type": "institutional_rule",
+            "text": "聯繫匯率制度的兌換保證為每美元 7.75 及 7.85 港元，以貨幣發行局機制維持匯率穩定；本地市場利率不等於每次直接同步美國利率。",
+            "scope": "香港金融管理局制度",
+            "source": "B05"
+          }
         ],
-        canExplain: '清楚界定香港的獨立統計邊界，避免與中國內地數據重疊或混淆。',
-        cannotExplain: '總量與人均平均數掩蓋了住屋成本、資產持有差距及跨境勞動往來的結構差異。',
-        reflection: '為何聯繫匯率制在穩定貿易預期的同時，亦限制了本地按自身通脹調整利率的空間？'
+        "canExplain": "區分關稅、統計及憲制身分，以及名義人均產出與生活水平。",
+        "cannotExplain": "不能以人均 GDP 推斷一般家庭的收入或住屋負擔。",
+        "reflection": "為何匯率穩定與獨立貨幣政策之間存在取捨？"
       },
       D02: {
         question: '山多平地少與天然深水港如何塑造香港的城市與經濟？',
@@ -1222,13 +1270,15 @@ const ECONOMIES = [
     enName: 'Singapore',
     aliases: ['獅城', 'SG', '星洲', 'Singapore'],
     entityType: 'economy',
-    entityTypeLabel: '主權城市國家',
+    entityTypeLabel: '主權城市國家（共和國）',
+    politicalSystem: '單一制議會共和國；總統為國家元首，內閣向國會負責。',
+    basicSourceIds: ["B06","B07","B19","S2","S4"],
     region: '東亞及東南亞',
     incomeGroup: '高收入',
     imfGroup: '先進經濟體',
-    currency: '新加坡元 (SGD，匯率籃子管理浮動)',
-    scopeNote: '新加坡共和國；主權國家與城市邊界一致，統計須留意「公民／永久居民」與「非居民外勞」口徑差異。',
-    fiscalNote: '經濟統計採曆年；政府財政年度為 4 月 1 日至翌年 3 月 31 日。',
+    currency: '新加坡元（SGD；以名義有效匯率籃子、波幅區間及斜率管理，非固定掛鈎單一貨幣）',
+    scopeNote: '新加坡共和國（SGP）；人口、就業及人均指標須分辨公民、永久居民與非居民的統計口徑。',
+    fiscalNote: '一般宏觀統計採曆年；政府財政年度為 4 月至翌年 3 月（IMF WEO 統計附錄表 F）。',
     mapPos: { x: 728, y: 274 },
     colorVar: '--chart-2',
     tagline: '以主動國家規劃、跨國區域總部、高覆蓋組屋與公積金制度著稱的開放型城市國家。',
@@ -1256,14 +1306,31 @@ const ECONOMIES = [
     },
     modules: {
       D01: {
-        question: '新加坡的人均 GDP 為何極高？居民與非居民口徑有何分別？',
-        overview: '新加坡位於馬六甲海峽要衝，結合國際航運、金融與高階製造業（如半導體與生物醫藥）。其人均 GDP（PPP）居全球最前列，但分析時必須區分「境內總產出」與「公民及永久居民的實質家庭收入中位數」。',
-        claims: [
-          { type: 'documented_fact', text: '新加坡同時保持約四分之一的工業／製造業增加值比重與逾七成服務業比重，產業組合較純金融城市多元。', scope: '新加坡產業結構（示範快照）', source: 'S1' }
+        "question": "新加坡的境內產出和居民收入有何分別？",
+        "overview": "新加坡是主權城市國家，兼有製造業、貿易及服務業。比較人均 GDP、家庭收入與生活成本時，須辨別居民、非居民及企業利潤等不同口徑。",
+        "claims": [
+          {
+            "type": "institutional_rule",
+            "text": "單一制議會共和國；總統為國家元首，內閣向國會負責。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B06"
+          },
+          {
+            "type": "documented_fact",
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：高收入；IMF WEO 2026 年 10 月：先進經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
+          },
+          {
+            "type": "institutional_rule",
+            "text": "新加坡金融管理局以 S$NEER（新元名義有效匯率）為核心貨幣政策工具，按一籃子貨幣、政策區間與斜率管理。",
+            "scope": "貨幣政策框架",
+            "source": "B07"
+          }
         ],
-        canExplain: '展示高階製造業與金融貿易並行的城市經濟模式。',
-        cannotExplain: '跨國企業利潤與大量非居民勞動力令「人均 GDP」顯著高於一般本地受僱居民的薪酬水平。',
-        reflection: '在比較新加坡與香港時，為何要同時檢視 GDP 與居民住戶收入中位數？'
+        "canExplain": "比較城市經濟體的產業組合、貨幣政策及人口口徑。",
+        "cannotExplain": "境內產出平均數不等於本地居民實際所得。",
+        "reflection": "為何比較新加坡與香港時，GDP 以外還需要居民家庭收入中位數？"
       },
       D02: {
         question: '缺乏天然資源的小島如何建立水電與航運韌性？',
@@ -1338,12 +1405,14 @@ const ECONOMIES = [
     enName: 'Japan',
     aliases: ['日', 'JP', 'Japan', '日本國'],
     entityType: 'economy',
-    entityTypeLabel: '主權國家',
+    entityTypeLabel: '主權國家（君主立憲制）',
+    politicalSystem: '議會內閣制；依憲法，天皇為國家及國民統合的象徵，內閣向國會負集體責任。',
+    basicSourceIds: ["B08","S2","S4","B19"],
     region: '東亞及東南亞',
     incomeGroup: '高收入',
     imfGroup: '先進經濟體',
     currency: '日圓 (JPY，自由浮動)',
-    scopeNote: '日本國；國民經濟核算與中央財政年度口徑需分開確認。',
+    scopeNote: '日本國（JPN）；國民經濟核算、人口統計與政府財政期間須分開確認。',
     fiscalNote: '多數跨國經濟指標採曆年；政府財政年度為 4 月 1 日至翌年 3 月 31 日。',
     mapPos: { x: 816, y: 175 },
     colorVar: '--chart-3',
@@ -1376,14 +1445,31 @@ const ECONOMIES = [
     },
     modules: {
       D01: {
-        question: '為何日本以美元計的名義 GDP 下滑，但 PPP 人均產出卻上升？',
-        overview: '日本屬全球主要發達經濟體，具備深厚製造技術與龐大海外淨資產。2022–2024 年間日圓大幅貶值，令以美元計價的名義 GDP 總量明顯收縮，但這主要反映匯率換算效應，並非本地實質產出崩跌。',
-        claims: [
-          { type: 'documented_fact', text: '當本幣相對美元顯著貶值時，即使實質 GDP 錄得正增長，美元計價的名義 GDP 仍可能下降。', scope: '匯率換算與實質產出概念區分', source: 'S1 / S10' }
+        "question": "以美元計的名義 GDP 與日本本地實質產出有何分別？",
+        "overview": "日本的美元名義 GDP 受日圓匯率及本地價格影響，實質 GDP 衡量產出量，人均 PPP 則調整跨國價格水平。三者的變化可以不同。",
+        "claims": [
+          {
+            "type": "institutional_rule",
+            "text": "議會內閣制；依憲法，天皇為國家及國民統合的象徵，內閣向國會負集體責任。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B08"
+          },
+          {
+            "type": "documented_fact",
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：高收入；IMF WEO 2026 年 10 月：先進經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
+          },
+          {
+            "type": "illustrative_case",
+            "text": "例如本幣貶值時，即使實質產出增加，美元計價的名義 GDP 仍可能下降。此為概念示例，並非某年度實績。",
+            "scope": "名義／實質／購買力概念",
+            "source": "S1 / S10"
+          }
         ],
-        canExplain: '絕佳示範為何必須同時分清「名義美元 GDP」、「實質增長」與「PPP 購買力」。',
-        cannotExplain: '日圓貶值同時拉高進口能源與食品價格，對跨國出口企業與本地普通薪資家庭影響迥異。',
-        reflection: '日圓轉弱令訪日旅客與大型跨國企業受惠，為何卻可能壓低日本本地家庭的實質購買力？'
+        "canExplain": "分辨匯率換算、通脹調整與 PPP。",
+        "cannotExplain": "名義美元 GDP 變動不能單獨代表實質生活水平變化。",
+        "reflection": "比較日圓貶值前後的居民購買力時，需要哪些額外數據？"
       },
       D02: {
         question: '地震頻發的島國地形如何影響日本的基礎設施與人口集中？',
@@ -1405,7 +1491,7 @@ const ECONOMIES = [
         cannotExplain: '「失落的三十年」屬籠統說法，忽略了日本在預期壽命、治安、基建及部分精密供應鏈領域的持續累積。',
         reflection: '為何日本社會近年重新出現通脹時，工資追趕物價成為最關鍵的政策考驗？'
       },
-      D04: {"question":"日本議會內閣制、央地財稅轉移與高政府債務結構有何特點？","overview":"日本實行憲法下的議會內閣制（國會分眾議院與參議院，天皇為象徵元首），中央各省廳文官體系與執政聯盟、地方都道府縣／市町村長期協調運作（X09–X12）。公共財政方面（F21–F24），日本透過「地方交付稅」制度平衡東京與人口外流地方縣市的財政落差，並設 10% 消費稅（食品等維持 8% 輕減稅率）。同時，日本政府總債務佔 GDP 比率居主要發達國最高，但絕大部分國債由國內銀行、保險與日本銀行持有並以日圓計價。","claims":[{"type":"documented_fact","text":"日本政府總債務佔 GDP 比率逾兩倍，但因債權人高度集中於本土機構與央行且具龐大對外淨資產，融資結構異於依賴外債的國家。","scope":"日本主權債務與公共財政結構","source":"S3"},{"type":"institutional_rule","text":"中央政府透過地方交付稅將國稅部分收入再分配予稅基較弱的都道府縣與市町村，支撐全國均等基礎公共服務。","scope":"日本中央與地方財政調整制度","source":"S12 / S16"}],"canExplain":"破解「高政府債務比率必然即時引發外債違約」的誤解，同時看清超高齡化對社保支出的剛性壓力。","cannotExplain":"國內低息環境過去壓低了利息負擔，但當日本銀行逐步結束負利率與收益率曲線控制時，未來國債利息開支敏感度將上升。","reflection":"若消費稅上調往往觸發內需放緩，日本政府在維持全國地方公共服務與控制債務之間還有哪些政策工具？"},
+      D04: {"question":"日本議會內閣制、央地財稅轉移與高政府債務結構有何特點？","overview":"日本實行憲法下的議會內閣制（國會分眾議院與參議院，天皇為國家及國民統合的象徵），中央各省廳文官體系與執政聯盟、地方都道府縣／市町村長期協調運作（X09–X12）。公共財政方面（F21–F24），日本透過「地方交付稅」制度平衡東京與人口外流地方縣市的財政落差，並設 10% 消費稅（食品等維持 8% 輕減稅率）。同時，日本政府總債務佔 GDP 比率居主要發達國最高，但絕大部分國債由國內銀行、保險與日本銀行持有並以日圓計價。","claims":[{"type":"documented_fact","text":"日本政府總債務佔 GDP 比率逾兩倍，但因債權人高度集中於本土機構與央行且具龐大對外淨資產，融資結構異於依賴外債的國家。","scope":"日本主權債務與公共財政結構","source":"S3"},{"type":"institutional_rule","text":"中央政府透過地方交付稅將國稅部分收入再分配予稅基較弱的都道府縣與市町村，支撐全國均等基礎公共服務。","scope":"日本中央與地方財政調整制度","source":"S12 / S16"}],"canExplain":"破解「高政府債務比率必然即時引發外債違約」的誤解，同時看清超高齡化對社保支出的剛性壓力。","cannotExplain":"國內低息環境過去壓低了利息負擔，但當日本銀行逐步結束負利率與收益率曲線控制時，未來國債利息開支敏感度將上升。","reflection":"若消費稅上調往往觸發內需放緩，日本政府在維持全國地方公共服務與控制債務之間還有哪些政策工具？"},
       D05: {"question":"日本大陸法傳統、和平憲法與逐步放寬的移民居留法制有何特點？","overview":"日本現代法制建基於明治時期引入的歐洲大陸法（尤以德國法典為藍本），二戰後融入英美法程序保障（X13）。1947 年《日本國憲法》確立主權在民、基本人權及第 9 條放棄戰爭原則。面對嚴重勞動力短缺，日本在維持嚴格國籍歸化審查的同時，於 2019 年增設「特定技能」居留資格並陸續調整技術實習制度，逐步擴大特定行業外籍勞工與家屬隨行空間（X15–X16）。","claims":[{"type":"institutional_rule","text":"日本屬成文法（大陸法）國家，民法、刑法與商法以國會制定的法典為基礎，最高裁判所具違憲審查權。","scope":"日本憲制與司法體系","source":"S16 / S25"},{"type":"institutional_rule","text":"日本於 2019 年修訂《出入國管理及難民認定法》設立「特定技能 1 號／2 號」簽證，應對護理、建築、製造等行業人手荒。","scope":"日本外籍勞工居留制度修訂","source":"S16"}],"canExplain":"理解成文法傳統與高齡少子化如何倒逼日本審慎調整外勞與居留法例。","cannotExplain":"外籍工作簽證配額增加不等於社會語言教育、社區共融與勞工權益監督已同步到位。","reflection":"一個長期以高同質性著稱的社會在開放外籍技術勞工時，法律地位與社區共融需要哪些配套？"},
       D06: {
         question: '低失業率背後，日本勞動市場的結構性張力在哪裏？',
@@ -1458,12 +1544,14 @@ const ECONOMIES = [
     enName: 'United States',
     aliases: ['美', 'US', 'USA', 'United States'],
     entityType: 'economy',
-    entityTypeLabel: '聯邦制主權國家',
+    entityTypeLabel: '主權國家（聯邦共和國）',
+    politicalSystem: '聯邦總統制共和國；聯邦行政、立法與司法分立，州政府亦有各自的法定權限。',
+    basicSourceIds: ["B09","B10","S2","S4","B19"],
     region: '美洲',
     incomeGroup: '高收入',
     imfGroup: '先進經濟體',
     currency: '美元 (USD，主要國際儲備貨幣)',
-    scopeNote: '美利堅合眾國（50 州及哥倫比亞特區）；教育、醫療補助與稅制在各州存在重大差異。',
+    scopeNote: '美利堅合眾國（USA）；BEA 國民收入及產品帳主要涵蓋 50 州、哥倫比亞特區及特定海外政府設施，不含波多黎各等屬地；國際交易帳等其他系列的範圍可能不同。',
     fiscalNote: '宏觀統計採曆年；聯邦政府財政年度為 10 月 1 日至翌年 9 月 30 日。',
     mapPos: { x: 218, y: 175 },
     colorVar: '--chart-4',
@@ -1492,7 +1580,33 @@ const ECONOMIES = [
       'gini:2024': '住戶收入調查尚未完成年度匯總。'
     },
     modules: {
-      D01: { question: '美國作為全球最大名義經濟體，有哪些核心特徵與內部差異？', overview: '美國名義 GDP 佔全球約四分之一，擁有最深厚的資本市場、科技研發體系與美元國際儲備地位。但聯邦制下各州在稅收、最低工資、教育及醫療覆蓋上差異極大，全國平均數難以代表單一州或家庭。', claims: [{ type: 'documented_fact', text: '私人消費長期佔美國 GDP 支出法約三分之二，內需是其主要增長引擎。', scope: '美國國民經濟核算', source: 'S11' }], canExplain: '呈現超大內需市場與全球金融中心角色。', cannotExplain: '高人均產出並未自動轉化為高收入經濟體中最高的預期壽命或最低的收入不平等。', reflection: '為何美國在人均醫療開支遠高於其他發達國家的情況下，平均預期壽命卻未居前列？' },
+      D01: {
+        "question": "美國的全國統計能否代表每一個州或屬地？",
+        "overview": "美國是大型聯邦經濟體。聯邦與州的治理及統計範圍不同，州際差異不能僅以全國平均數表示。閱讀 GDP 時也應分辨國民帳與國際交易帳的地理覆蓋。",
+        "claims": [
+          {
+            "type": "institutional_rule",
+            "text": "聯邦總統制共和國；聯邦行政、立法與司法分立，州政府亦有各自的法定權限。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B09"
+          },
+          {
+            "type": "documented_fact",
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：高收入；IMF WEO 2026 年 10 月：先進經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
+          },
+          {
+            "type": "documented_fact",
+            "text": "BEA 的國民收入及產品帳與國際交易帳對美國屬地的納入範圍不同，因此須查看個別統計系列的定義。",
+            "scope": "美國 BEA 統計邊界",
+            "source": "B10"
+          }
+        ],
+        "canExplain": "掌握聯邦與州、國民帳與其他統計的範圍差別。",
+        "cannotExplain": "全國平均數不能單獨代表個別州或家庭。",
+        "reflection": "比較不同州的生活成本、教育和醫療時，需要哪些州級數據？"
+      },
       D02: { question: '橫跨大陸與兩大洋的地理條件帶來甚麼戰略與資源優勢？', overview: '美國同時面向大西洋與太平洋，擁有廣闊可耕地、密西西比河航運體系及豐富頁岩油氣資源，令其在能源與糧食供應上具高度自給能力。', claims: [{ type: 'documented_fact', text: '頁岩油氣技術突破令美國近年由能源淨進口國轉變為重要能源出口國。', scope: '美國能源結構轉變', source: 'S1' }], canExplain: '理解地理規模與資源稟賦對能源安全及物流的支撐。', cannotExplain: '氣候極端天氣（山火、颶風、乾旱）對各地基礎設施與保險成本造成顯著地區差異。', reflection: '能源自給率上升如何改變一個大國面對全球油價波動的承受力？' },
       D03: { question: '聯邦憲制、工業崛起與戰後國際金融秩序如何塑造當代美國？', overview: '美國自 19 世紀末躍升為全球最大工業國，二戰後主導建立布雷頓森林體系及多邊貿易機制，並透過聯邦科研資助與大學體系推動資訊科技革命。同時，奴隸制遺緒、民權運動與去工業化亦深刻影響區域與族群格局。', claims: [{ type: 'documented_fact', text: '中西部「鐵鏽帶」製造業職位減少與沿海科技／金融聚落崛起，拉大了地區間的經濟分化。', scope: '1980s–現行區域演變', source: 'S1' }], canExplain: '把歷史事件與當代區域分化及政治極化背景連繫起來。', cannotExplain: '單一經濟指標無法概括不同族群與地區的歷史累積差距。', reflection: '全球化與自動化分別在多大程度上改變了製造業城鎮的就業前景？' },
       D04: {"question":"聯邦三權分立、獨立聯儲局與財政赤字政治如何運作？","overview":"美國實行嚴格的總統制與聯邦制，行政（總統）、立法（參眾兩院）與司法（最高法院）互相制衡，聯邦政府負責國防、社會保障（Social Security）、Medicare 與貨幣政策（聯儲局 Fed 獨立運作），而中小學教育、警政及大量基建由 50 個州與地方縣市各自徵稅執行（X09–X12）。財政方面（F21–F24），聯邦預算常受兩黨國會「舉債上限」與撥款談判牽動，且近年在高利率環境下聯邦債務利息支出顯著攀升。","claims":[{"type":"institutional_rule","text":"聯邦儲備系統（Fed）具法定雙重使命（最大就業與物價穩定），其利率決策獨立於白宮與國會日常預算政治。","scope":"美國聯邦儲備法架構","source":"S3"},{"type":"documented_fact","text":"隨着聯邦債務餘額上升及 2022–2024 年利率攀升，美國聯邦政府淨利息支出佔預算比重明顯提高。","scope":"美國聯邦財政可持續性觀察","source":"S3"}],"canExplain":"釐清聯邦與州政府稅權分工、獨立央行地位，以及預算政治對財政政策可預期性的影響。","cannotExplain":"聯邦層級的總體赤字數字無法反映個別州（憲法多設州級平衡預算要求）與地方學區的財政結構。","reflection":"聯邦分權制度下，各州可自行設計稅制與福利，這對跨州企業投資與居民公共服務均等性有何雙向影響？"},
@@ -1513,12 +1627,14 @@ const ECONOMIES = [
     aliases: ['中國內地', 'CN', 'China', '中華人民共和國'],
     entityType: 'economy',
     entityTypeLabel: '主權國家（內地統計口徑）',
+    politicalSystem: '中華人民共和國；依憲法為社會主義國家，實行人民代表大會制度及單一制國家架構。',
+    basicSourceIds: ["B11","B12","S2","S4","B19"],
     region: '東亞及東南亞',
     incomeGroup: '中高收入',
     imfGroup: '新興市場及發展中經濟體',
     currency: '人民幣 (CNY，有管理浮動)',
-    scopeNote: '按國際統計慣例，跨國資料庫中的 China 數值一般指中國內地，不含香港、澳門及台灣統計總量。',
-    fiscalNote: '採曆年口徑；城鄉與省際差異極大。',
+    scopeNote: '中國（CHN）在本平台指中國內地統計口徑。中國國家統計局 2025 年國民經濟和社會發展統計公報，除特別註明外，不包括香港、澳門及台灣的數據。不同資料庫仍須逐系列確認。',
+    fiscalNote: '一般年度宏觀統計採曆年；各地方與調查系列須核對其定義。',
     mapPos: { x: 730, y: 178 },
     colorVar: '--chart-5',
     tagline: '全球最大製造業與貿易國之一，正處於由投資與房地產驅動向消費、科技升級與老齡化調適的關鍵轉型期。',
@@ -1547,7 +1663,33 @@ const ECONOMIES = [
       'gini:2024': 'WDI 可比基尼系數該年暫缺，保留 null。'
     },
     modules: {
-      D01: { question: '為何中國經濟總量居全球第二，但仍屬中高收入經濟體？', overview: '中國內地擁有逾十四億人口，經濟總量（按 PPP 更居全球首位）與製造業規模龐大，但除以龐大人口後，人均產出仍與高收入經濟體存在距離，且東部沿海城市與中西部鄉村發展階段跨越極大。', claims: [{ type: 'documented_fact', text: '跨國統計資料庫中的中國數據不包含香港及澳門，兩者另以獨立經濟體記錄。', scope: '統計邊界說明', source: 'S1 / S2' }], canExplain: '凸顯「總量規模」與「人均發展階段」兩組概念截然不同。', cannotExplain: '全國平均數無法反映深圳／上海與內陸農村之間的收入與基建差距。', reflection: '一個同時存在世界前沿數碼產業與廣大農村人口的經濟體，在制定統一政策時會面對哪些取捨？' },
+      D01: {
+        "question": "經濟總量與人均收入分類是否相同？",
+        "overview": "中國內地的經濟總量與人均指標回答不同問題。世界銀行收入組別以 Atlas 方法計算的人均 GNI 為基準，並不以 GDP 總量或人均 PPP 決定。跨國比較應核對統計邊界。",
+        "claims": [
+          {
+            "type": "institutional_rule",
+            "text": "中華人民共和國；依憲法為社會主義國家，實行人民代表大會制度及單一制國家架構。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B11"
+          },
+          {
+            "type": "documented_fact",
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：中高收入；IMF WEO 2026 年 10 月：新興市場及發展中經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
+          },
+          {
+            "type": "documented_fact",
+            "text": "中國國家統計局 2025 年國民經濟和社會發展統計公報，除另註外不包含香港、澳門及台灣數據。其他系列仍須獨立確認。",
+            "scope": "2025 年統計公報統計範圍",
+            "source": "B12"
+          }
+        ],
+        "canExplain": "區分統計總量、人均指標及收入組別。",
+        "cannotExplain": "全國平均值不反映每一省市、城鄉或家庭。",
+        "reflection": "為何比較中國內地與其他經濟體時，應同時看人均收入及地區差異？"
+      },
       D02: { question: '幅員遼闊與東部沿海港口如何塑造區域經濟格局？', overview: '中國地形西高東低，人口與製造業高度集中於胡煥庸線以東的平原與長三角、珠三角、京津冀三大城市群。龐大高鐵與高速公路網絡顯著壓低國內物流時間，但水資源分布不均與氣候災害仍具挑戰。', claims: [{ type: 'documented_fact', text: '東部沿海省份與內陸省份在港口可及性、水資源分布與經濟密度上存在顯著地理差異。', scope: '中國自然地理與空間分布', source: 'S1' }], canExplain: '解釋沿海出口導向製造業集聚與大規模交通基建投資的地理邏輯。', cannotExplain: '地理差異外，開放次序、戶籍與財政轉移支付亦深刻影響區域平衡。', reflection: '大規模高鐵基建如何改變二三線城市的勞動力流動與地方政府債務？' },
       D03: { question: '1978 年改革開放與加入世貿如何改變中國與全球經濟？', overview: '1978 年農村家庭聯產承包責任制與經濟特區開放釋放了巨大生產力，2001 年加入世界貿易組織（WTO）進一步使中國深度融入全球製造業供應鏈，並在數十年間促成大規模減貧與城市化。', claims: [{ type: 'documented_fact', text: '2001 年加入 WTO 後，中國貨物出口規模與在全球製造業增加值中的份額顯著上升。', scope: '2001–2020s 貿易與工業化史', source: 'S8' }], canExplain: '呈現制度改革、人口紅利與全球化窗口交疊的歷史條件。', cannotExplain: '過往高投資率模式在基礎設施漸趨飽和及人口轉折後，無法自動延續同等邊際回報。', reflection: '由「高儲蓄＋高投資＋出口」轉向「內需消費驅動」需要哪些制度配套？' },
       D04: {"question":"集中統籌治理、五年規劃與央地財稅改革如何引導發展與風險？","overview":"中國內地實行單一制治理體系與「五年規劃」戰略統籌，由中央制定國家發展目標、產業優先序與宏觀監管，而絕大部分教育、醫療、基建與民生開支由省、市、縣地方政府執行（X09–X12）。1994 年分稅制改革後形成「財權適度集中中央、事權與支出責任大量在地方」的格局（F21–F24），長期促使地方政府依賴國有土地出讓收入與地方融資平台（LGFV）推動基建，令房地產調整直接考驗地方財政與化債轉型。","claims":[{"type":"institutional_rule","text":"中央與地方在財政事權與支出責任劃分之外，透過大規模一般性及專項財政轉移支付支援中西部省份基本公共服務。","scope":"中國央地財政關係架構","source":"S3 / S12"},{"type":"documented_fact","text":"評估中國公共債務風險時，須區分中央政府國債、地方政府法定專項債與城投融資平台（LGFV）隱性負債等不同統計口徑。","scope":"IMF 財政監測口徑說明","source":"S3"}],"canExplain":"打通五年規劃產業動員能力、分稅制下地方土地財政激勵與近年化債轉型之間的制度邏輯。","cannotExplain":"中央政策文件頒布不等於全國各省縣執行成效完全一致；東部發達省市與中西部縣級財政空間差異極大。","reflection":"在土地出讓收入減少的結構轉折下，如何透過稅制與轉移支付改革兼顧地方基層公共服務與債務可控？"},
@@ -1567,13 +1709,15 @@ const ECONOMIES = [
     enName: 'Germany',
     aliases: ['德', 'DE', 'Germany', '德意志聯邦共和國'],
     entityType: 'economy',
-    entityTypeLabel: '主權國家（歐盟成員國）',
+    entityTypeLabel: '主權國家（聯邦共和國／歐盟成員）',
+    politicalSystem: '聯邦議會共和國；聯邦議院選出總理，聯邦參議院代表各州參與聯邦立法。',
+    basicSourceIds: ["B13","B02","B03","S2","S4","B19"],
     region: '歐洲',
     incomeGroup: '高收入',
     imfGroup: '先進經濟體',
     currency: '歐元 (EUR，歐元區共同貨幣)',
-    scopeNote: '德意志聯邦共和國（16 聯邦州）；歐盟及歐元區成員，與歐盟聚合比較時不可重複加總。教育屬各聯邦州權限。',
-    fiscalNote: '採曆年口徑；貨幣政策由歐洲央行統一制定。',
+    scopeNote: '德意志聯邦共和國（DEU）；16 個聯邦州，屬歐盟與歐元區。不得將德國與含德國的 EU-27 聚合數據重複加總。',
+    fiscalNote: '一般年度宏觀統計採曆年；各資料系列仍須確認期間。',
     mapPos: { x: 505, y: 138 },
     colorVar: '--chart-6',
     tagline: '歐洲最大工業與出口強國，以雙軌職業教育、社會市場經濟及能源轉型考驗見稱。',
@@ -1603,10 +1747,42 @@ const ECONOMIES = [
       'gini:2024': 'WDI 統一調整口徑暫缺。'
     },
     modules: {
-      D01: { question: '德國在歐洲經濟體系中扮演甚麼角色？', overview: '德國是歐盟最大經濟體，採用歐元（無法單獨調整匯率或基準利率），以精密機械、汽車、化工與隱形冠軍中小企業（Mittelstand）聞名，同時在 2023–2024 年因能源成本與外需疲軟出現連續微幅收縮。', claims: [{ type: 'documented_fact', text: '2023–2024 年德國實質 GDP 出現輕微負增長，突顯能源密集製造業對外部衝擊的敏感度。', scope: '2023–2024 宏觀示範快照', source: 'S3' }], canExplain: '對照歐元區共同貨幣安排對單一成員國宏觀調整的影響。', cannotExplain: '總體負增長掩蓋了不同聯邦州及新興綠能與傳統汽車業之間的表現分化。', reflection: '身為歐元區成員國，德國在面對國內經濟放緩時，為何較依賴財政政策而非獨立匯率貶值？' },
+      D01: {
+        "question": "德國在歐盟與歐元區兩種統計範圍中扮演甚麼角色？",
+        "overview": "德國是歐盟及歐元區成員。以歐元區共同貨幣政策與德國國內財政政策分開研究，有助了解國家與跨國制度的分工。",
+        "claims": [
+          {
+            "type": "institutional_rule",
+            "text": "聯邦議會共和國；聯邦議院選出總理，聯邦參議院代表各州參與聯邦立法。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B13"
+          },
+          {
+            "type": "documented_fact",
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：高收入；IMF WEO 2026 年 10 月：先進經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
+          },
+          {
+            "type": "institutional_rule",
+            "text": "歐元區的共同貨幣政策由歐洲央行與歐元體系執行；2026 年 1 月起涵蓋 21 個歐盟成員國。",
+            "scope": "2026-01-01 起",
+            "source": "B02"
+          },
+          {
+            "type": "illustrative_case",
+            "text": "網站的 2023–2024 年增長率是原型示範資料，不能據此直接認定某次經濟收縮的原因。",
+            "scope": "歷史示範資料",
+            "source": "S3"
+          }
+        ],
+        "canExplain": "區分國家政策與共同貨幣安排。",
+        "cannotExplain": "區域平均或示範增長率不能說明所有產業、地區及因果關係。",
+        "reflection": "德國面對國內景氣變化時，為何不能像採獨立貨幣的國家般自行調整匯率政策？"
+      },
       D02: { question: '位於歐洲心臟地帶如何連結跨國供應鏈與能源網？', overview: '德國接壤九個歐洲鄰國，擁有萊茵河航道與密集鐵路網，是中歐物流核心。但本地化石能源有限，2022 年俄烏衝突中斷俄氣供應後，能源轉型（Energiewende）與液化天然氣替代成為核心挑戰。', claims: [{ type: 'documented_fact', text: '2022 年歐洲天然氣價格急升對德國化工與重工業生產成本造成直接衝擊。', scope: '2022 能源衝擊事件', source: 'S3' }], canExplain: '具體呈現地理與能源進口依賴如何傳導至工業競爭力。', cannotExplain: '再生能源裝機比例上升不等於電網輸配與儲能成本已完全解決。', reflection: '當廉價能源前提改變時，傳統製造強國應如何平衡減碳目標與工業留存？' },
       D03: { question: '戰後社會市場經濟與兩德統一如何形塑當代德國？', overview: '二戰後西德建立「社會市場經濟」，結合市場競爭、勞資共決（Mitbestimmung）與社會保障；1990 年兩德統一推動龐大跨區財政轉移，但東西部在企業總部密度、薪資與人口結構上至今仍見歷史痕跡。', claims: [{ type: 'documented_fact', text: '兩德統一後數十年，東部各州人均產出顯著追近，但與西部仍存在可觀差距。', scope: '1990–2020s 區域收斂研究', source: 'S1' }], canExplain: '理解歷史政治邊界如何在統一數十年後仍反映於空間分布。', cannotExplain: '不能將所有東部與西部差異歸因於單一因素，需兼顧產業結構與人口外流。', reflection: '勞資共決制度如何影響德國企業面對經濟低迷時的裁員與工時調整策略？' },
-      D04: {"question":"聯邦合作治理、比例代表聯合政府與「債務煞車」規則如何運行？","overview":"德國採聯邦議會共和制（總理領導聯邦政府，聯邦參議院代表 16 聯邦州參與立法），比例代表制下常態由多黨組成聯合政府，政策強調共識與「社會市場經濟」制度穩定（X09–X12）。權限分工上，各聯邦州在教育、文化與警政擁有實質主權。公共財政方面（F21–F24），德國於 2009 年將「債務煞車（Schuldenbremse）」寫入《基本法》，嚴格限制聯邦與州結構性赤字，維持歐元區內低借貸成本的同時，亦引發對鐵路、電網與數碼基建長期投資不足的激烈爭論。","claims":[{"type":"institutional_rule","text":"《基本法》第 109 及 115 條規定聯邦政府結構性新增赤字一般不得超過 GDP 的 0.35%（自然災害或嚴重危機經議會決議除外）。","scope":"德國聯邦憲法財政紀律規則","source":"S3 / S16"},{"type":"documented_fact","text":"聯邦憲法法院於 2023 年裁定政府將疫情特別預算轉作氣候轉型基金違反債務煞車原則，直接觸發聯邦預算重整。","scope":"德國憲法規則與公共財政互動事件","source":"S3 / S12"}],"canExplain":"具體展示憲法財政規則、聯合政府談判與司法審查如何直接左右德國基建與綠能投資速度。","cannotExplain":"財政紀律有助壓低通脹與債息風險，但在地緣安全與產業轉型雙重投資需求下是否維持現有上限並無共識。","reflection":"當憲法寫入嚴格赤字上限時，政府應如何在「不增加後代債務」與「不延誤當代基建及氣候投資」之間取捨？"},
+      D04: {"question":"聯邦合作治理、比例代表聯合政府與「債務煞車」規則如何運行？","overview":"德國採聯邦議會共和制（總理領導聯邦政府，聯邦參議院代表 16 聯邦州參與立法），比例代表制下常態由多黨組成聯合政府，政策強調共識與「社會市場經濟」制度穩定（X09–X12）。權限分工上，各聯邦州在教育、文化與警政擁有憲法規定的職權。公共財政方面（F21–F24），德國於 2009 年將「債務煞車（Schuldenbremse）」寫入《基本法》，嚴格限制聯邦與州結構性赤字，維持歐元區內低借貸成本的同時，亦引發對鐵路、電網與數碼基建長期投資不足的激烈爭論。","claims":[{"type":"institutional_rule","text":"《基本法》第 109 及 115 條規定聯邦政府結構性新增赤字一般不得超過 GDP 的 0.35%（自然災害或嚴重危機經議會決議除外）。","scope":"德國聯邦憲法財政紀律規則","source":"S3 / S16"},{"type":"documented_fact","text":"聯邦憲法法院於 2023 年裁定政府將疫情特別預算轉作氣候轉型基金違反債務煞車原則，直接觸發聯邦預算重整。","scope":"德國憲法規則與公共財政互動事件","source":"S3 / S12"}],"canExplain":"具體展示憲法財政規則、聯合政府談判與司法審查如何直接左右德國基建與綠能投資速度。","cannotExplain":"財政紀律有助壓低通脹與債息風險，但在地緣安全與產業轉型雙重投資需求下是否維持現有上限並無共識。","reflection":"當憲法寫入嚴格赤字上限時，政府應如何在「不增加後代債務」與「不延誤當代基建及氣候投資」之間取捨？"},
       D05: {"question":"德國成文法典、《基本法》憲法法院與歐盟法優先原則如何運作？","overview":"德國是歐陸成文法（Civil Law）傳統的核心代表，1900 年施行的《德國民法典》（BGB）以結構嚴謹著稱，深刻影響東亞及多國法制（X13）。1949 年《基本法》將「人的尊嚴不可侵犯」列為永恆條款，並設立具高度權威的聯邦憲法法院（BVerfG）審查立法與政府行為；同時德國須遵守歐盟法律優先於國內衝突法規的原則。在勞資與居留上（X15–X16），《居留法》於 2023–2024 年新增「機會卡（Chancenkarte）」積分簽證以緩解技工短缺。","claims":[{"type":"institutional_rule","text":"聯邦憲法法院擁有廣泛違憲審查權，公民在窮盡一般司法救濟後可直接提出憲法訴願（Verfassungsbeschwerde）。","scope":"德國《基本法》與司法救濟體系","source":"S16 / S25"},{"type":"institutional_rule","text":"德國《技術移民法》修訂後引入機會卡制度，放寬非歐盟學歷與工作經驗認證門檻。","scope":"德國移民與勞動准入規則（2024 年生效）","source":"S16"}],"canExplain":"具體展示成文法典傳統、憲法訴願機制與歐盟跨國法層級如何疊加運作。","cannotExplain":"法院程序保障完備之餘，行政審批電子化程度偏低與外事局積壓令新移民實際輪候期漫長。","reflection":"為何聯邦憲法法院的裁決在德國不僅處理個人權利，還經常直接牽動歐盟財政或氣候政策走向？"},
       D06: { question: '高製造業佔比與「隱形冠軍」生態有何優勢與瓶頸？', overview: '不同於多數去工業化的高收入經濟體，德國工業增加值仍接近三成，大量家族經營的中型專業企業（Mittelstand）在全球細分機械領域領先，並透過「短時工作補貼（Kurzarbeit）」在危機時保住熟練技工。', claims: [{ type: 'institutional_rule', text: '短時工作津貼制度容許企業在訂單驟減時縮減工時而非裁員，由聯邦就業局補貼部分薪資差額。', scope: '德國勞動市場穩定機制', source: 'S5' }], canExplain: '解釋為何德國在 2020 年疫情期間失業率升幅明顯低於美國。', cannotExplain: '在長期結構轉型（如燃油車轉電動車）中，保就業工具無法替代新技能轉型。', reflection: '面對短期周期衝擊與長期產業轉型，補貼保就業分別發揮甚麼作用？' },
       D07: { question: '技術工人短缺、高齡化與移民融入如何交互影響？', overview: '戰後嬰兒潮世代陸續退休，令德國面對顯著技術工人缺口。政府透過放寬技術移民門檻吸引人才，同時亦須在語言培訓、學歷認證與社區公共服務上承擔融入成本。', claims: [{ type: 'documented_fact', text: '德國 65 歲以上人口逾兩成，稅後收入基尼系數在主要大型發達國中相對溫和（約 32）。', scope: '人口與分配示範快照', source: 'S1 / S6' }], canExplain: '對照稅收與社會保障轉移對縮小收入差距的效果。', cannotExplain: '收入不平等相對溫和，但淨財富分布因自置居所比率較低而呈現較高集中度。', reflection: '為何一個收入分配相對平均的國家，財富分布仍可能相對集中？' },
@@ -1623,13 +1799,15 @@ const ECONOMIES = [
     enName: 'India',
     aliases: ['印', 'IN', 'India'],
     entityType: 'economy',
-    entityTypeLabel: '聯邦制主權國家',
+    entityTypeLabel: '主權國家（聯邦共和國）',
+    politicalSystem: '聯邦議會共和國；憲法第 1 條將印度界定為邦的聯盟，中央與各邦的權限依憲法分配。',
+    basicSourceIds: ["B14","B19","B20","S2","S4"],
     region: '南亞',
     incomeGroup: '中低收入',
     imfGroup: '新興市場及發展中經濟體',
     currency: '印度盧比 (INR)',
-    scopeNote: '印度共和國；全球人口最多國家。特別注意：印度官方國民帳採財政年度（4 月 1 日至翌年 3 月 31 日）。',
-    fiscalNote: '⚠️ 官方 GDP 採財政年度（4 月至翌年 3 月），與曆年制國家直接對比時須留意期間差（agent.md §6.2）。',
+    scopeNote: '印度共和國（IND）；聯邦與邦級統計須區分。國民帳採財政年度（4 月至翌年 3 月），不可直接當作相同曆年比較。',
+    fiscalNote: '印度官方 GDP 及 IMF WEO 國民帳採 4 月至翌年 3 月財政年度；網站 2019–2024 為歷史示範標籤，不能視為已核實的年度實績。',
     mapPos: { x: 648, y: 226 },
     colorVar: '--chart-2',
     tagline: '全球人口最多且增長迅速的大型經濟體，結合資訊服務出口、年輕人口結構與龐大非正式就業部門。',
@@ -1658,7 +1836,33 @@ const ECONOMIES = [
       'gini:2024': '同口徑跨國數據暫缺（null）。'
     },
     modules: {
-      D01: { question: '高增長的龐大經濟總量下，為何人均收入仍處於中低收入組別？', overview: '印度名義 GDP 已躍居全球前五且近年實質增長強勁，但超過十四億人口令其人均產出仍屬中低收入組別。同時必須留意其官方統計採 4 月至翌年 3 月財政年度，與曆年制國家對照時需標註口徑差異。', claims: [{ type: 'documented_fact', text: '印度官方國民帳採財政年度（FY），在跨國年度並列比較中屬需註明的時間口徑差異。', scope: '統計期間口徑提示', source: 'S3' }], canExplain: '同時理解經濟總規模崛起與漫長人均收入追趕過程。', cannotExplain: '全國高速增長並未平均分布於各邦；南部與西部工業服務邦與北部人口大邦差距顯著。', reflection: '比較印度與中國的人均發展水平時，為何同時要比較製造業就業與女性勞動參與率？' },
+      D01: {
+        "question": "印度的大型經濟總量與人均收入分類有何分別？",
+        "overview": "經濟總量不等同人均收入。印度在世界銀行 FY2027 分類為中低收入（依 2025 年 Atlas 人均 GNI），並非按 GDP（PPP）判定。官方國民帳採財政年度。",
+        "claims": [
+          {
+            "type": "institutional_rule",
+            "text": "聯邦議會共和國；憲法第 1 條將印度界定為邦的聯盟，中央與各邦的權限依憲法分配。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B14"
+          },
+          {
+            "type": "documented_fact",
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：中低收入；IMF WEO 2026 年 10 月：新興市場及發展中經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
+          },
+          {
+            "type": "documented_fact",
+            "text": "IMF WEO 2026 年 10 月統計附錄表 F 列明印度國民帳與政府財政資料均採 4 月至翌年 3 月；印度統計部門亦以 FY 公布 GDP。",
+            "scope": "財政年度口徑",
+            "source": "B19 / B20"
+          }
+        ],
+        "canExplain": "理解經濟總量、人均收入分類與財政年度。",
+        "cannotExplain": "不能用不一致的年度或單一全國平均值判斷邦際生活水平。",
+        "reflection": "跨國比較印度與曆年制國家時，如何避免把不同觀測期誤當作同一年度？"
+      },
       D02: { question: '季風氣候與廣大耕地如何牽動農民生計與通脹？', overview: '印度擁有大片可耕地與漫長海岸線，但農業產出仍高度受西南季風降雨豐歉影響，因此食品價格波動常直接拉動全國 CPI 通脹率。', claims: [{ type: 'association', text: '異常季風與高溫天氣往往與食品通脹上升及農村消費放緩同期出現。', scope: '氣候與物價關聯觀察', source: 'S1' }], canExplain: '把氣候條件與發展中經濟體的物價穩定直接連結。', cannotExplain: '灌溉基建與倉儲物流改善正在逐步減低部分地區對單一雨季的脆弱性。', reflection: '為何食品價格在發展中經濟體 CPI 籃子中的權重遠高於高收入經濟體？' },
       D03: { question: '1991 年經濟自由化如何開啟印度的服務業崛起？', overview: '1947 年獨立後印度曾長期奉行計劃與許可證管制經濟，1991 年國際收支危機促成貿易與外資自由化改革，加上英語高等教育基礎，帶動班加羅爾等地的軟件外包與資訊服務業爆發。', claims: [{ type: 'documented_fact', text: '1991 年改革後，印度服務業佔 GDP 比重超越農業與工業，呈現異於東亞傳統路徑的結構轉型。', scope: '1991–2020s 結構轉型史', source: 'S1' }], canExplain: '挑戰「所有國家必然先經歷龐大製造業才進入服務業」的單一路徑假設。', cannotExplain: '高技能資訊服務吸納的就業人數相對龐大勞動人口仍佔少數。', reflection: '跳過大規模勞動密集製造業直接發展服務業，為廣大農村青年就業帶來甚麼挑戰？' },
       D04: {"question":"全球最大民主選舉、央邦財政分權與數碼公共基建如何運作？","overview":"印度實行聯邦議會內閣制，每五年舉行逾九億選民參與的聯邦大選，中央與 28 個邦及 8 個聯邦屬地依據憲法清單分工（農業、衛生、治安與學校主要由邦負責）（X09–X12）。公共財政上（F21–F24），印度於 2017 年推行全國統一商品及服務稅（GST）取代繁複邦際關卡，並透過「財政委員會」定期核定聯邦稅收向各邦分配比例；同時結合 Aadhaar 數碼身分與 UPI 支付實現大規模直接現金補貼（DBT）減少中間漏損。","claims":[{"type":"institutional_rule","text":"印度憲法設立獨立選舉委員會及每五年一次的財政委員會，統籌全國選舉運作與聯邦—邦之間稅收垂直及水平分配公式。","scope":"印度憲制機構與聯邦財政制度","source":"S16 / S25"},{"type":"documented_fact","text":"2017 年商品及服務稅（GST）與數碼直接轉帳（DBT）整合降低了跨邦物流阻礙與糧食燃料補貼的行政流失。","scope":"印度財稅與數碼行政改革實績","source":"S1 / S3"}],"canExplain":"理解超大型多語聯邦國家如何藉全國統一間接稅（GST）與數碼基建打通內部市場與福利發放。","cannotExplain":"中央數碼基建效率提升之餘，各邦政府債務水平、地方基層警政與行政審批差異仍然顯著。","reflection":"全國統一的數碼身分與直接補貼系統如何改變傳統地方仲介政治，同時需要哪些防範數碼排斥的機制？"},
@@ -1678,13 +1882,15 @@ const ECONOMIES = [
     enName: 'Brazil',
     aliases: ['巴', 'BR', 'Brazil'],
     entityType: 'economy',
-    entityTypeLabel: '聯邦制主權國家',
+    entityTypeLabel: '主權國家（聯邦共和國）',
+    politicalSystem: '聯邦總統制共和國；1988 年憲法第 1 條界定巴西為由州、市及聯邦區組成的聯邦共和國。',
+    basicSourceIds: ["B15","S2","S4","B19"],
     region: '美洲',
     incomeGroup: '中高收入',
     imfGroup: '新興市場及發展中經濟體',
     currency: '巴西雷亞爾 (BRL，浮動匯率)',
-    scopeNote: '巴西聯邦共和國；拉丁美洲最大經濟體與人口大國。',
-    fiscalNote: '採曆年口徑；能源結構中水力與再生能源比重高。',
+    scopeNote: '巴西聯邦共和國（BRA）；全國、各州及市級統計的範圍須分開確認。',
+    fiscalNote: '一般年度宏觀統計採曆年；個別調查及資料系列須確認期間。',
     mapPos: { x: 334, y: 318 },
     colorVar: '--chart-1',
     tagline: '資源、農業與再生能源大國，擁有全民公營醫療體系，同時面對高利率、不平等與環境保育取捨。',
@@ -1712,7 +1918,27 @@ const ECONOMIES = [
       'gini:2024': 'WDI 統一調整系列尚未更新 2024 年。'
     },
     modules: {
-      D01: { question: '拉丁美洲最大經濟體有哪些結構特徵？', overview: '巴西是全球主要的農產品（大豆、咖啡、肉類）與鐵礦石出口國，同時擁有龐大內需服務市場與高度清潔的電力結構（水電及風光比例極高）。然而生產力增長偏緩與收入不平等長期存在。', claims: [{ type: 'documented_fact', text: '巴西在大宗商品周期與高實質利率環境下，過去十年經歷顯著景氣波動，2021–2024 年失業率則逐步回落。', scope: '2019–2024 示範快照', source: 'S1 / S5' }], canExplain: '呈現資源出口與龐大內需並存的中高收入經濟體面貌。', cannotExplain: '單靠大宗商品出口順差不能自動解決國內稅制複雜與基建投資不足問題。', reflection: '為何資源豐富的經濟體常需要在大宗商品出口與本地製造業升級之間尋找平衡？' },
+      D01: {
+        "question": "如何同時理解巴西的國內市場與資源出口？",
+        "overview": "巴西的農業、資源、製造業與內需服務市場提供不同研究角度。世界銀行收入組別不等於產業發達程度；研究地區與收入差異時，應同時查閱地方及家庭統計。",
+        "claims": [
+          {
+            "type": "institutional_rule",
+            "text": "聯邦總統制共和國；1988 年憲法第 1 條界定巴西為由州、市及聯邦區組成的聯邦共和國。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B15"
+          },
+          {
+            "type": "documented_fact",
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：中高收入；IMF WEO 2026 年 10 月：新興市場及發展中經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
+          }
+        ],
+        "canExplain": "結合國內市場、出口結構及地區層級。",
+        "cannotExplain": "資源出口不代表家庭收入分配或整體生產力。",
+        "reflection": "研究資源出口集中度與國內產業多元化時，可以比較哪些指標？"
+      },
       D02: { question: '亞馬遜雨林、大農業與水電資源帶來甚麼全球與本地權衡？', overview: '巴西擁有全球最大面積的熱帶雨林與龐大水資源，發電結構中再生能源佔比在主要大國中名列前茅；但農業擴張、砍伐森林、生態保育與原住民土地權利之間的張力具高度全球影響。', claims: [{ type: 'documented_fact', text: '亞馬遜生態系統同時關係本地水文、農業降雨規律與全球碳匯平衡。', scope: '地理與生態研究', source: 'S1' }], canExplain: '顯示環境成本與經濟活動的直接雙向影響。', cannotExplain: '不能將巴西的森林保育議題簡化為單純「經濟與環保二選一」，須兼顧地方生計與執法能力。', reflection: '當全球均受惠於熱帶雨林碳匯功能時，保育成本應如何由本地與國際共同分擔？' },
       D03: { question: '殖民種植園歷史與 1988 年憲法如何塑造現代巴西社會？', overview: '數百年殖民與奴隸制遺緒深植於土地與財富分配結構；1988 年民主轉型後的《聯邦憲法》確立了全民公營醫療（SUS）與廣泛社會權利承諾，為現代福利政策奠定法律基礎。', claims: [{ type: 'institutional_rule', text: '1988 年憲法將健康明文確立為所有公民的權利及國家義務，催生統一醫療系統（SUS）。', scope: '巴西聯邦憲法框架', source: 'S22' }], canExplain: '解釋歷史制度如何影響當代憲制承諾與社會分配起點。', cannotExplain: '憲法確立的權利範圍與各地實際財政落實及服務質素之間仍存在差距。', reflection: '歷史遺留的土地與財富分配結構，為何在數代人後仍會影響社會流動？' },
       D04: {"question":"總統制多黨聯合、聯邦強制社會開支與獨立財政改革如何互動？","overview":"巴西採聯邦總統制（總統兼具國家元首與政府首腦，與比例代表制產生的多黨兩院制國會談判施政），26 個州與聯邦區擁有稅權與警政教育職責（X09–X12）。公共財政方面（F21–F24），1988 年憲法與後續法規將高比例預算綁定於退休金、教育及醫療最低開支，壓縮政府靈活基建空間；巴西近年通過簡化極為複雜的多重消費稅改革法案並實施「可持續財政框架」，力求在維持社會轉移（如 Bolsa Família）同時穩定公共債務。","claims":[{"type":"institutional_rule","text":"巴西憲法及法規對聯邦與州政府在教育及公共醫療（SUS）設定法定最低開支比重，強化社會支出剛性。","scope":"巴西聯邦憲制預算規則","source":"S3 / S16"},{"type":"documented_fact","text":"2023 年巴西國會通過歷史性間接稅改革憲法修正案，計劃分階段將五種重疊聯邦及州級消費稅整合為雙重增值稅（IVA）。","scope":"巴西稅制簡化改革進程","source":"S3"}],"canExplain":"說明巴西為何既有強大福利憲制保障，又長期受高稅負複雜度與剛性財政赤字困擾。","cannotExplain":"多黨聯合議會體制下，政策妥協與地方選區撥款往往令結構改革進度慢於預期。","reflection":"憲法設定教育與醫療「最低預算下限」如何保障基層權益，又如何限制政府應對突發經濟危機的財政彈性？"},
@@ -1733,12 +1959,14 @@ const ECONOMIES = [
     aliases: ['EU', '歐盟', 'European Union', 'EU-27'],
     entityType: 'regional_aggregate',
     entityTypeLabel: '區域經濟聚合（27 成員國）',
+    politicalSystem: '歐盟是由 27 個主權成員國組成、依條約行使授權權力的區域組織，並非主權國家或單一聯邦政府。',
+    basicSourceIds: ["B02","B03","B21","B22"],
     region: '歐洲',
-    incomeGroup: '高收入（區域聚合）',
-    imfGroup: '區域組織聚合（非單一主權國家）',
-    currency: '歐元（20 成員國）及 7 種非歐元成員國貨幣',
-    scopeNote: '⚠️ 區域聚合實體（2020 年英國脫歐後為 27 成員國）。不得與成員國（如德國）重複加總；內部各成員國制度與收入差異顯著。',
-    fiscalNote: '採曆年口徑；成員國各自保有獨立財政預算與社會保障制度。',
+    incomeGroup: '不適用（區域聚合）',
+    imfGroup: '不適用（區域聚合）',
+    currency: '歐元（21 個成員國）及 6 種非歐元成員國貨幣（2026-01-01 起）',
+    scopeNote: 'EU-27（本平台區域聚合）；Eurostat 的 EU27_2020 指固定的英國脫歐後 27 國組成，與按歷年成員範圍計算的序列有別。各來源須確認組成，不得與成員國（如德國）重複加總。',
+    fiscalNote: '一般年度宏觀統計採曆年；各成員國財政制度與來源期間須個別核對。',
     mapPos: { x: 486, y: 158 },
     colorVar: '--chart-3',
     tagline: '單一市場與跨國監管共同體；用於示範「區域聚合 vs 單一成員國」的統計口徑邊界。',
@@ -1770,10 +1998,36 @@ const ECONOMIES = [
       'gini:2024': '區域聚合不適用簡單相加的單一基尼系數。'
     },
     modules: {
-      D01: { question: '為何歐盟必須標註為「區域聚合」而非單一國家？', overview: '歐盟由 27 個主權成員國組成，擁有統一關稅同盟與單一市場，但並非所有成員均使用歐元，各國亦保有獨立的稅制、教育與福利體系。在本平台中，歐盟同時包含德國數據，因此並列比較時系統會主動提醒避免重複加總。', claims: [{ type: 'documented_fact', text: '歐盟 27 國歷史序列通常以現行 27 成員口徑回算（已剔除 2020 年脫歐的英國），使用前須確認成員口徑。', scope: 'agent.md §6.4 歷史區域聚合規則', source: 'S1' }], canExplain: '示範跨國研究平台如何嚴謹區分主權經濟體與區域聚合組織。', cannotExplain: '歐盟平均值掩蓋了北歐、西歐、南歐與中東歐成員國之間顯著的收入、就業與制度差異。', reflection: '為何不能將德國與歐盟的 GDP 相加？比率指標（如人均 GDP 與失業率）又為何不能直接把各國數值平均？' },
+      D01: {
+        "question": "歐盟、歐元區和單一成員國有何分別？",
+        "overview": "歐盟由 27 個主權成員國組成，歐元區只是其中的一部分。自 2026 年 1 月 1 日保加利亞採用歐元起，歐元區增至 21 個國家。世界銀行收入組別與 IMF 經濟體分類不能直接套用到 EU-27 區域聚合。",
+        "claims": [
+          {
+            "type": "institutional_rule",
+            "text": "歐盟是由 27 個主權成員國組成、依條約行使授權權力的區域組織，並非主權國家或單一聯邦政府。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B21 / B22"
+          },
+          {
+            "type": "documented_fact",
+            "text": "保加利亞自 2026 年 1 月 1 日加入歐元區，使其成員增至 21 國。其餘 6 個歐盟成員國未採用歐元。",
+            "scope": "2026-01-01 起",
+            "source": "B02"
+          },
+          {
+            "type": "documented_fact",
+            "text": "Eurostat 的 EU27_2020 代表英國脫歐後的固定 27 國組成；歷史數列須核對來源的聚合定義。",
+            "scope": "Eurostat 地理代碼及統計邊界",
+            "source": "B03"
+          }
+        ],
+        "canExplain": "識別單一經濟體、區域聚合及貨幣聯盟，避免重複計算。",
+        "cannotExplain": "歐盟聚合均值無法代表每個成員國；比率須使用相應權重。",
+        "reflection": "為何不能將歐盟與德國的 GDP 相加，或直接平均其失業率？"
+      },
       D02: { question: '跨國單一市場如何整合不同地理氣候與能源網絡？', overview: '歐盟橫跨北歐極圈至地中海沿岸，內部透過跨境電網、碳排放交易系統（EU ETS）與鐵路走廊協調能源與氣候目標。', claims: [{ type: 'institutional_rule', text: '歐盟排放交易體系（EU ETS）對區內高耗能行業與電力部門實施總量管制及碳配額交易。', scope: '歐盟氣候治理架構', source: 'S1' }], canExplain: '呈現超國家區域協作在跨界氣候議題中的制度角色。', cannotExplain: '成員國各自的發電結構（核能、水電、燃煤、風電）差異令減碳轉型成本分配複雜。', reflection: '跨國碳定價機制對區內不同能源結構的成員國有何不同影響？' },
       D03: { question: '由煤鋼共同體到單一市場：歐洲一體化如何演變？', overview: '二戰後西歐透過 1951 年煤鋼共同體與 1957 年羅馬條約逐步深化經濟整合，1993 年建立單一市場、1999 年推出歐元，並於 2004 年起大幅東擴；2020 年英國脫歐則改變了成員邊界。', claims: [{ type: 'documented_fact', text: '閱讀歐盟歷史數據時，必須核對該資料是否已按 2020 年後的 27 國邊界重算，抑或按當時實際成員數計算。', scope: '歷史邊界與成員口徑', source: 'S1' }], canExplain: '建立「歷史邊界隨時間變化」的嚴謹研究意識。', cannotExplain: '經濟整合並未消除各國歷史政治文化與財政能力的差異。', reflection: '沒有統一財政聯盟的共同貨幣區，在面對區域不對稱衝擊時會遇到甚麼考驗？' },
-      D04: {"question":"「雙重民主授權」的歐盟超國家機構如何與 27 國財政協調並存？","overview":"歐盟並非單一主權國家，而是結合超國家與政府間協作的獨特共同體（X09–X12）：歐盟執委會擁有立法倡議權與監管執法權，立法須經代表公民的直選歐洲議會與代表 27 國政府的歐盟理事會共同通過；歐洲央行（ECB）獨立管理歐元區貨幣政策。公共財政方面（F21–F24），歐盟中央預算僅佔歐盟整體 GDP 約 1%–2%，主要用於農業、區域凝聚與科研，絕大部分稅收與福利仍屬各成員國主權；但成員國須遵守《穩定與增長公約》（原則上赤字不逾 GDP 3%、債務朝 60% 收斂）及疫情後「下一代歐盟（NextGenerationEU）」共同債券復甦計劃。","claims":[{"type":"institutional_rule","text":"歐盟權限採「授權原則」：僅在成員國透過條約授予的領域（如單一市場、競爭法、共同貿易與歐元區貨幣）行使權力，其餘保留予成員國。","scope":"《歐盟條約》權限劃分原則","source":"S16"},{"type":"documented_fact","text":"歐盟預算規模遠小於聯邦國家中央預算，但在危機時可透過共同舉債（如 2020 年 NextGenerationEU 復甦基金）協調綠色與數碼轉型投資。","scope":"歐盟跨國財政協調機制","source":"S3"}],"canExplain":"徹底釐清「歐盟擁有統一貨幣與市場監管，卻沒有統一聯邦財政部與福利預算」的制度結構。","cannotExplain":"共同財政規則（如 3% 赤字門檻）在執行上常因成員國政治經濟差異而出現彈性協商，各國實績落差甚大。","reflection":"若沒有類似美國聯邦級別的統一稅收與失業保險轉移，歐元區成員國遭遇地區性衰退時靠甚麼緩衝？"},
+      D04: {"question":"「雙重民主授權」的歐盟超國家機構如何與 27 國財政協調並存？","overview":"歐盟並非單一主權國家，而是結合超國家與政府間協作的獨特共同體（X09–X12）：歐盟執委會擁有立法倡議權與監管執法權，立法須經代表公民的直選歐洲議會與代表 27 國政府的歐盟理事會共同通過；歐洲央行（ECB）獨立管理歐元區貨幣政策。公共財政方面（F21–F24），歐盟中央預算僅佔歐盟整體 GDP 約 1%–2%，主要用於農業、區域凝聚與科研，絕大部分稅收與福利仍屬各成員國主權；但成員國須遵守《穩定與增長公約》（原則上赤字不逾 GDP 3%、債務朝 60% 收斂）及疫情後「下一代歐盟（NextGenerationEU）」共同債券復甦計劃。","claims":[{"type":"institutional_rule","text":"歐盟權限採「授權原則」：僅在成員國透過條約授予的領域（如單一市場、競爭法、共同貿易與歐元區貨幣）行使權力，其餘保留予成員國。","scope":"《歐盟條約》權限劃分原則","source":"S16"},{"type":"documented_fact","text":"歐盟預算規模遠小於聯邦國家中央預算，但在危機時可透過共同舉債（如 2020 年 NextGenerationEU 復甦基金）協調綠色與數碼轉型投資。","scope":"歐盟跨國財政協調機制","source":"S3"}],"canExplain":"徹底釐清「歐盟具單一市場監管，歐元區共享貨幣政策，但歐盟並非設有統一聯邦財政部與福利預算的單一國家」的制度結構。","cannotExplain":"共同財政規則（如 3% 赤字門檻）在執行上常因成員國政治經濟差異而出現彈性協商，各國實績落差甚大。","reflection":"若沒有類似美國聯邦級別的統一稅收與失業保險轉移，歐元區成員國遭遇地區性衰退時靠甚麼緩衝？"},
       D05: {"question":"超國家歐盟法院、歐盟法優先原則與《基本權利憲章》如何運作？","overview":"歐盟並非單一國家，但建立了獨特的超國家法律秩序：歐盟條約、《歐盟基本權利憲章》及規例（Regulations）在歐盟專屬及共享權限領域具「直接適用性」與「優先於成員國衝突法規」的地位，由盧森堡的歐盟法院（CJEU）統一解釋（X13–X14）。27 國公民同時享有「歐盟公民身分」，在神根區及單一市場內擁有跨國居住、工作與受當地領事保護的權利，而歐盟自身亦透過法規（如 GDPR、AI 法案）建立跨境數碼權利基準（X15–X16）。","claims":[{"type":"institutional_rule","text":"歐盟規例（Regulations，如 GDPR）在所有 27 個成員國直接具有法律約束力，無須各國議會再行轉化立法。","scope":"《歐盟運作條約》第 288 條","source":"S16"},{"type":"institutional_rule","text":"歐盟公民身分補充而非取代各國國籍，賦予成員國國民在區內自由遷徙及於居住地參加市政與歐洲議會選舉的權利。","scope":"歐盟公民身分條款","source":"S16"}],"canExplain":"清晰區分超國家共同市場法律（歐盟法院管轄）與仍屬成員國主權的刑法、家庭法及國籍法。","cannotExplain":"各成員國的司法獨立水平、法院積案速度與難民庇護實際執行能力仍存在明顯內部差異。","reflection":"超國家法律「優先原則」如何同時促進 27 國單一市場信任，又偶爾引發成員國憲法法院的權限爭論？"},
       D06: { question: '單一市場自由流動如何重塑區內貿易與勞動力？', overview: '歐盟內部實行貨物、服務、資本與人員四大自由流動，成員國間貿易佔區內外貿極高比重，成為全球最大單一貿易區塊之一。', claims: [{ type: 'documented_fact', text: '由於區域內部基尼系數無法透過簡單加總得出，本原型對歐盟的基尼系數欄位刻意維持 null 缺失狀態。', scope: 'agent.md §6.4 聚合規則示範', source: 'S1' }], canExplain: '實際演練「比率指標不可任意加總」的資料工程原則。', cannotExplain: '歐盟整體失業率（約 6%）背後，存在北歐／德國約 3% 與部分南歐國家逾 10% 的巨大差異。', reflection: '人員自由流動對人口流出國與流入國的勞動市場各自帶來甚麼長遠影響？' },
       D07: { question: '歐盟整體人口老化與內部東西遷移呈現甚麼趨勢？', overview: '歐盟整體步入高齡化，65 歲以上人口超過兩成，且部分中東歐成員國同時面對低生育率與青年流向西歐高薪市場的雙重人口收縮壓力。', claims: [{ type: 'association', text: '區內工資差距與人員自由流動共同促使部分青年勞動力由較低收入成員國流向西歐及北歐。', scope: '歐盟內部人口遷移觀察', source: 'S6' }], canExplain: '呈現單一市場內的跨境人口重分布現象。', cannotExplain: '不能以單一歐盟年齡結構取代個別成員國的城鄉與退休政策分析。', reflection: '單一市場的人員自由流動如何令「人才外流」成為部分成員國的長期課題？' },
@@ -1805,13 +2059,15 @@ const ECONOMIES = [
       "雅加達"
     ],
     "entityType": "economy",
-    "entityTypeLabel": "群島聯邦制主權國家",
+    "entityTypeLabel": "群島單一制共和國（地方分權）",
+    "politicalSystem": "單一制總統共和國；《1945 年憲法》第 1 條明定單一制共和國，第 18 條規定省、縣及市的地方自治。地方分權並不構成聯邦制。",
+    "basicSourceIds": ["B01","S2","S4","B19"],
     "region": "東亞及東南亞",
     "incomeGroup": "中高收入",
     "imfGroup": "新興市場及發展中經濟體",
     "currency": "印尼盾 (IDR)",
-    "scopeNote": "印度尼西亞共和國；全球第四人口大國與最大群島國家（逾一萬七千個島嶼），地區發展與交通物流差異顯著。",
-    "fiscalNote": "採曆年口徑；2023 年世界銀行將印尼重新歸類為中高收入組別 [S2]。",
+    "scopeNote": "印度尼西亞共和國（IDN）；主權群島國家，按憲法設置省、縣及市地方政府；統計須留意群島間及地方行政區差異。",
+    "fiscalNote": "一般年度宏觀統計採曆年；個別資料系列須確認期間。",
     "mapPos": {
       "x": 752,
       "y": 292
@@ -1910,19 +2166,31 @@ const ECONOMIES = [
     },
     "modules": {
       "D01": {
-        "question": "為何印尼是東盟最大經濟體，人均產出卻與新加坡差距懸殊？",
-        "overview": "印尼擁有逾 2.8 億人口與豐富礦產農產，總量居東南亞首位並維持約 5% 穩健實質增長，但龐大人口與群島地理分散令其人均 GDP（PPP）仍屬中高收入初段。",
+        "question": "印尼的單一制與地方分權如何並存？總量與人均收入有何分別？",
+        "overview": "印尼是採總統制、地方分權的單一制群島共和國，並非聯邦國家。人口規模、島嶼地理與地方公共服務差異，是理解經濟總量與人均發展的重要背景。其收入組別按 Atlas 人均 GNI 判定，而非 GDP（PPP）。",
         "claims": [
           {
+            "type": "institutional_rule",
+            "text": "單一制總統共和國；《1945 年憲法》第 1 條明定單一制共和國，第 18 條規定省、縣及市的地方自治。地方分權並不構成聯邦制。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B01"
+          },
+          {
             "type": "documented_fact",
-            "text": "印尼工業增加值佔 GDP 逾四成（包含採礦、製造與建築），在東南亞大國中製造業基礎相對顯著。",
-            "scope": "印尼產業結構（示範快照）",
-            "source": "S1"
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：中高收入；IMF WEO 2026 年 10 月：新興市場及發展中經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
+          },
+          {
+            "type": "institutional_rule",
+            "text": "《1945 年憲法》第 1 條明定印尼為單一制共和國；第 18 條規定省、縣、市的地方自治及中央保留事項。",
+            "scope": "印尼憲法第 1、18 條",
+            "source": "B01"
           }
         ],
-        "canExplain": "呈現「區域人口大國總量」與「城市國家人均產出」的結構差異。",
-        "cannotExplain": "爪哇島核心都會區與東部偏遠群島在收入、基建與公共服務上差距巨大。",
-        "reflection": "同屬東盟核心成員，印尼與新加坡在產業與貿易角色上如何互補？"
+        "canExplain": "分辨單一制、總統制及地方自治，並研究群島的地區差異。",
+        "cannotExplain": "總量與收入分類不足以描述各島嶼、居民及公共服務差距。",
+        "reflection": "地方自治與聯邦制有何不同？群島地理如何影響公共服務及產業分布？"
       },
       "D02": {
         "question": "世界最大群島國家如何面對地震火山風險與遷都規劃？",
@@ -1956,8 +2224,9 @@ const ECONOMIES = [
       },
       "D04": {
         "question": "總統直選、地方分權與「原料出口禁令」產業政策如何運作？",
-        "overview": "印尼採總統制，總統與國會直選產生，中央把大量行政開支轉移予省縣政府。產業政策上最具代表性的是禁止未加工原鎳出口，強制外資在印尼本地興建冶煉廠與電池材料園區（「下游化 Downstreaming」）。",
+        "overview": "印尼是《1945 年憲法》第 1 條規定的單一制共和國，採總統制；第 18 條規定省、縣及市享有法定地方自治（B01），並非聯邦制。產業政策上最具代表性的是禁止未加工原鎳出口，強制外資在印尼本地興建冶煉廠與電池材料園區（「下游化 Downstreaming」）。",
         "claims": [
+          {"type":"institutional_rule","text":"印尼是單一制共和國；憲法規定省、縣及市地方自治，不等同聯邦制。","scope":"1945 年憲法第 1、18 條","source":"B01"},
           {
             "type": "institutional_rule",
             "text": "印尼《2009 礦業法》及 2020 年起嚴格執行的原鎳礦石出口禁令，要求礦產須在境內進行高附加值精煉後方可出口。",
@@ -2107,13 +2376,15 @@ const ECONOMIES = [
       "Mexico"
     ],
     "entityType": "economy",
-    "entityTypeLabel": "聯邦制主權國家",
+    "entityTypeLabel": "主權國家（聯邦共和國）",
+    "politicalSystem": "聯邦總統制共和國；憲法第 40 條規定共和、代表、民主、世俗及聯邦制的國家架構。",
+    "basicSourceIds": ["B16","S2","S4","B19"],
     "region": "美洲",
     "incomeGroup": "中高收入",
     "imfGroup": "新興市場及發展中經濟體",
     "currency": "墨西哥比索 (MXN，浮動匯率)",
-    "scopeNote": "墨西哥合眾國（31 州＋墨西哥城）；《美墨加協定》（USMCA）核心成員，北部製造業走廊與南部農村發展差異顯著。",
-    "fiscalNote": "採曆年口徑；近岸外包（Nearshoring）效應與高比例非正式就業並存。",
+    "scopeNote": "墨西哥合眾國（MEX）；31 州及墨西哥城，聯邦與地方統計須區分。",
+    "fiscalNote": "一般年度宏觀統計採曆年；個別資料系列須確認期間。",
     "mapPos": {
       "x": 205,
       "y": 215
@@ -2215,19 +2486,25 @@ const ECONOMIES = [
     },
     "modules": {
       "D01": {
-        "question": "與美國共享三千公里邊界如何塑造墨西哥的雙重經濟面貌？",
-        "overview": "墨西哥名義 GDP 逾 1.8 萬億美元，是北美製造業供應鏈關鍵組裝與零件基地（汽車、電子與機械出口高度輸往美國），但國內生產力增長長期偏慢，且「兩極化墨西哥」——北部現代出口工廠與南部貧困農村——反差強烈。",
+        "question": "地理位置與北美供應鏈如何影響墨西哥經濟？",
+        "overview": "墨西哥是聯邦共和國，也是北美生產與貿易網絡的一部分。研究出口依賴、產業結構及居民生活時，應分開分析國家總量、各州與非正式就業。",
         "claims": [
           {
+            "type": "institutional_rule",
+            "text": "聯邦總統制共和國；憲法第 40 條規定共和、代表、民主、世俗及聯邦制的國家架構。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B16"
+          },
+          {
             "type": "documented_fact",
-            "text": "墨西哥超過八成貨物出口銷往美國，使其成為《美墨加協定》（USMCA）體系下對美國經濟周期最敏感的夥伴之一。",
-            "scope": "WTO / 墨西哥外貿依存結構",
-            "source": "S8"
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：中高收入；IMF WEO 2026 年 10 月：新興市場及發展中經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
           }
         ],
-        "canExplain": "展現地理鄰近全球最大消費市場帶來的產業機會與單一市場依賴風險。",
-        "cannotExplain": "總體低失業率（約 3%）無法掩蓋逾半數勞動人口處於非正式就業的現實。",
-        "reflection": "當超過八成出口依賴單一鄰國時，匯率、貿易協定檢討與鄰國選情如何牽動本土工廠投資？"
+        "canExplain": "將區域供應鏈、地理位置及地方產業統計結合。",
+        "cannotExplain": "出口依賴度和 GDP 均不能單獨代表就業質量或家庭生活。",
+        "reflection": "當出口集中於單一市場時，應如何用數據衡量風險？"
       },
       "D02": {
         "question": "橫跨沙漠高原與熱帶海岸的地形如何影響供水、工業與災害？",
@@ -2414,13 +2691,15 @@ const ECONOMIES = [
       "利雅得"
     ],
     "entityType": "economy",
-    "entityTypeLabel": "君主制主權國家",
+    "entityTypeLabel": "主權國家（王國／君主制）",
+    "politicalSystem": "君主制；《基本法》第 5 條規定王國的政府體制為君主制。",
+    "basicSourceIds": ["B17","S2","S4","B19"],
     "region": "中東及北非",
     "incomeGroup": "高收入",
-    "imfGroup": "新興市場及發展中經濟體（IMF 歸類）",
+    "imfGroup": "新興市場及發展中經濟體",
     "currency": "沙特里亞爾 (SAR，與美元固定掛鈎 3.75)",
-    "scopeNote": "沙特阿拉伯王國；全球最大原油出口國之一。注意：世界銀行列為高收入，IMF 分類仍歸為新興市場（展現分類口徑差異！）；大量外籍外勞佔私營就業主體。",
-    "fiscalNote": "採曆年口徑；政府預算高度受國際油價周期與「2030 願景」主權資本開支影響。",
+    "scopeNote": "沙特阿拉伯王國（SAU）；人口、就業及居民福利統計需區分沙特公民與非公民。",
+    "fiscalNote": "一般年度宏觀統計採曆年；個別政府及調查系列須確認期間。",
     "mapPos": {
       "x": 562,
       "y": 215
@@ -2524,19 +2803,31 @@ const ECONOMIES = [
     },
     "modules": {
       "D01": {
-        "question": "為何沙特在世界銀行屬「高收入」，在 IMF 卻仍歸類為「新興市場」？",
-        "overview": "沙特阿拉伯展現了國際組織分類標準差異的經典例子：憑藉極低開採成本的龐大石油產出，其人均 GNI（Atlas）與 PPP 屬高收入組別 [S2]；但因產業與出口仍高度集中於單一碳氫化合物資源，IMF 仍將其列為「新興市場及發展中經濟體」[S4]。",
+        "question": "為何沙特在世界銀行屬高收入，在 IMF 卻屬新興市場及發展中經濟體？",
+        "overview": "沙特是兩套國際分類標準並不等同的例子。世界銀行以 Atlas 人均 GNI 列其為高收入；IMF WEO 將其列於新興市場及發展中經濟體，分類考慮人均收入、出口多元化及全球金融體系整合等因素，並非單以石油依賴或 PPP 判定。",
         "claims": [
           {
+            "type": "institutional_rule",
+            "text": "君主制；《基本法》第 5 條規定王國的政府體制為君主制。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B17"
+          },
+          {
             "type": "documented_fact",
-            "text": "沙特石油產量與油價變動直接驅動其名義 GDP 跳升與收縮（如 2022 年高油價增長 +7.5% 與 2023 年減產後 −0.8%）。",
-            "scope": "2020–2024 示範快照",
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：高收入；IMF WEO 2026 年 10 月：新興市場及發展中經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
+          },
+          {
+            "type": "illustrative_case",
+            "text": "石油價格影響名義產值，而實質 GDP 增長反映產出量；兩者不能直接混同。網站歷史增長率為示範，並非已逐筆核對的實績。",
+            "scope": "名義與實質 GDP 概念",
             "source": "S3"
           }
         ],
-        "canExplain": "凸顯「資源高收入」與「多元先進經濟體」的分類差異，以及與美元掛鈎匯率的特色。",
-        "cannotExplain": "整體失業率必須區分「沙特公民失業率（高於整體）」與「全境包括外勞的整體失業率」。",
-        "reflection": "為何世界銀行「收入組別」與 IMF「先進／新興分類」會對同一個產油國給出不同標籤？"
+        "canExplain": "理解不同國際組織的分類標準與資源型經濟。",
+        "cannotExplain": "分類本身不能判定收入分配、福利水平或產業多元化程度。",
+        "reflection": "為何兩套分類制度對同一經濟體可以使用不同標籤？"
       },
       "D02": {
         "question": "乾旱沙漠氣候與龐大常規油氣儲備帶來甚麼生態與供水挑戰？",
@@ -2734,13 +3025,15 @@ const ECONOMIES = [
       "開普敦"
     ],
     "entityType": "economy",
-    "entityTypeLabel": "憲政議會制主權國家",
+    "entityTypeLabel": "主權國家（憲政共和國）",
+    "politicalSystem": "憲政共和國；總統由國民議會選出，兼任國家元首及國家行政首長，設國家、省及地方三級政府。",
+    "basicSourceIds": ["B18","S2","S4","B19"],
     "region": "撒哈拉以南非洲",
     "incomeGroup": "中高收入",
     "imfGroup": "新興市場及發展中經濟體",
     "currency": "南非蘭特 (ZAR，自由浮動匯率)",
-    "scopeNote": "南非共和國（9 省）；非洲工業化與金融市場最發達經濟體之一，同時為全球收入與財富分配最不均的國家之一。",
-    "fiscalNote": "政府財政年度為 4 月 1 日至翌年 3 月 31 日；高結構性失業率與電力基建限制顯著。",
+    "scopeNote": "南非共和國（ZAF）；全國、9 省及地方行政區的統計與公共服務範圍須區分。",
+    "fiscalNote": "政府財政年度為 4 月至翌年 3 月；一般宏觀指標按個別系列期間確認。",
     "mapPos": {
       "x": 525,
       "y": 340
@@ -2844,19 +3137,25 @@ const ECONOMIES = [
     },
     "modules": {
       "D01": {
-        "question": "為何南非擁有先進金融市場，卻長期出現逾三成失業率與低增長？",
-        "overview": "南非擁有約翰內斯堡證券交易所（非洲最大金融中心）、獨立央行與深厚礦業（鉑金、黃金、鐵礦）及汽車製造基礎，但受過去種族隔離空間遺緒、長期供電不穩（Eskom 輪流停電）與貨運鐵路瓶頸拖累，過去十年實質增長率遠低於人口增長。",
+        "question": "南非的金融、礦業與勞動市場如何共同研究？",
+        "overview": "南非的金融、礦業、製造業與勞動市場提供互補研究角度。全國 GDP 或收入分類不足以描述失業、資產分布及地區差異；實際比例須依調查口徑及年份查核。",
         "claims": [
           {
+            "type": "institutional_rule",
+            "text": "憲政共和國；總統由國民議會選出，兼任國家元首及國家行政首長，設國家、省及地方三級政府。",
+            "scope": "憲制／治理架構（2026-12-17 覆核）",
+            "source": "B18"
+          },
+          {
             "type": "documented_fact",
-            "text": "南非官方嚴格口徑失業率長期逾 30%（青年失業率更高），在主要中高收入經濟體中極為罕見。",
-            "scope": "2019–2024 示範快照 / ILOSTAT",
-            "source": "S5"
+            "text": "世界銀行 FY2027（按 2025 年 Atlas 人均 GNI）：中高收入；IMF WEO 2026 年 10 月：新興市場及發展中經濟體。兩者依據不同，均不是按人均 GDP（PPP）直接分類。",
+            "scope": "收入與發展分類版本",
+            "source": "S2 / S4 / B19"
           }
         ],
-        "canExplain": "具體演示基礎設施瓶頸（電力與鐵路）與空間隔離如何把結構性失業鎖定於高位。",
-        "cannotExplain": "WDI 雖缺近五年基尼系數而保持 null，但歷史上南非（約 63.0）長期居全球收入分配最不均國家之列。",
-        "reflection": "當一個國家同時擁有高度資本密集礦業金融業與大量低技能青年時，失業為何特別難以消化？"
+        "canExplain": "區分全國經濟規模與勞動、收入、地區的結構性指標。",
+        "cannotExplain": "全國平均不代表各省、家庭或青年群體。",
+        "reflection": "為何理解勞動市場時，應將失業率、就業率及勞動參與率放在一起比較？"
       },
       "D02": {
         "question": "豐富礦產資源、高煤電依賴與開普敦極端乾旱威脅",
@@ -2890,7 +3189,7 @@ const ECONOMIES = [
       },
       "D04": {
         "question": "比例代表聯合政府、獨立央行（SARB）與高比例社會救助轉移",
-        "overview": "南非採議會比例代表制（2024 年大選後由多黨組成民族團結政府 GNU），財政權力集中中央並透過公式向九個省分配開支。南非儲備銀行（SARB）獨立維持高利率抗衡通脹；公共財政以超過半數預算支撐社會救助金（SRD 等現金補助覆蓋逾一千八百萬人），令公共債務佔 GDP 比率持續攀升。",
+        "overview": "南非為憲政共和國；總統由國民議會選出，兼任國家元首及行政首長（B18）。議會選舉採比例代表原則（2024 年大選後由多黨組成民族團結政府 GNU），財政權力集中中央並透過公式向九個省分配開支。南非儲備銀行（SARB）獨立維持高利率抗衡通脹；公共財政以超過半數預算支撐社會救助金（SRD 等現金補助覆蓋逾一千八百萬人），令公共債務佔 GDP 比率持續攀升。",
         "claims": [
           {
             "type": "documented_fact",
@@ -4871,7 +5170,7 @@ const INTERGEN_WEALTH_DATA = {
     covMissing: '印尼 BPJS 覆蓋率與老年社會保護統計按隔年勞動力／社會經濟調查 (Susenas) 更新，2020 及 2022 年保留 null。',
     regimeBadge: '正規 BPJS 高名義替代 vs 整體覆蓋僅約兩成 · 無遺產稅',
     pensionModel: '典型「制度與現實嚴重背離」案例：正規大企業僱員參與 BPJS Ketenagakerjaan 養老金的理論替代率逾 55%，但全國逾六成非正規勞動者未納入，實際領取養老金的長者僅約兩成。',
-    inheritanceAndHousing: '印尼沒有聯邦／全國性遺產稅（僅轉讓土地房屋時繳納交易稅），城市精英與華商家族資產可完整代際傳承，普通家庭則仰賴「三代同堂」家庭內部照護。',
+    inheritanceAndHousing: '印尼沒有全國性遺產稅（僅轉讓土地房屋時繳納交易稅），城市精英與華商家族資產可完整代際傳承，普通家庭則仰賴「三代同堂」家庭內部照護。',
     longevityTension: '社會保障網薄弱令中年打工族普遍承受「三明治世代」壓力——同時供養年邁父母與子女教育，難以累積個人金融資產。'
   },
   MEX: {
@@ -4974,7 +5273,7 @@ const MONETARY_FX_DATA = {
     fx_reserves_gdp_pct: { 2019: 5.7, 2020: 6.9, 2021: 7.0, 2022: 7.2, 2023: 7.4, 2024: 7.6 },
     resMissing: null,
     regimeBadge: '歐元區共用貨幣 · 放棄國別貨幣主權 · 歷史黃金儲備',
-    trilemmaChoice: '德國加入歐元區等同永久放棄馬克匯率貶值／升值調節與獨立央行的權力，必須把全歐盟 20 國統一的 ECB 存款便利利率套用於自身經濟周期。',
+    trilemmaChoice: '德國加入歐元區等同永久放棄馬克匯率貶值／升值調節與獨立央行的權力，必須把歐元區 21 國（2026-01-01 起）共同的 ECB 存款便利利率套用於自身經濟周期。',
     dollarCycleImpact: '過去德國長期受惠「比馬克更弱的歐元」助長出口順差；但在 2023–2024 年德國陷入製造業衰退時，ECB 為壓抑歐元區整體通脹維持 3–4% 高息，令德國建築與設備投資承受過緊利率約束。',
     reserveAndBuffer: '德國央行持有僅次於美國的全球第二大官方黃金儲備（逾 3,350 噸，拉高總儲備佔 GDP 至約 7.6%），對外匯危機防禦則由整個歐元體系共同承擔。'
   },
@@ -5004,7 +5303,7 @@ const MONETARY_FX_DATA = {
     fx_reserves_gdp_pct: { 2019: 5.4, 2020: 6.2, 2021: 6.4, 2022: 6.6, 2023: 6.7, 2024: 6.8 },
     resMissing: null,
     regimeBadge: '全球第二大儲備貨幣 · 歐元區＋非歐元成員國並存',
-    trilemmaChoice: '歐元區 20 國享有對聯儲局相當程度的貨幣自主與自由浮動匯率，但波蘭、匈牙利、瑞典等 7 個非歐元成員國仍保留各自央行與匯率波動空間。',
+    trilemmaChoice: '歐元區 21 國（2026-01-01 起）共享貨幣政策與浮動歐元匯率，但波蘭、匈牙利、瑞典等 6 個非歐元成員國仍保留各自央行與匯率波動空間。',
     dollarCycleImpact: '2022 年俄烏能源衝擊疊加美歐息差一度令歐元跌破 1 算平價，推高以美元計價的液化天然氣進口帳單；ECB 隨後果斷加息至 4.00% 才穩住歐元，代價是歐元區內南北成員國債息分化。',
     reserveAndBuffer: '歐元佔全球外匯儲備約兩成，ECB 與聯儲局擁有常設無限額貨幣互換線，因此無須囤積龐大美元儲備（歐盟加權儲備佔 GDP 僅約 6.8%，主要為各國黃金頭寸）。'
   },
@@ -10773,7 +11072,7 @@ function renderExploreView() {
       ec.aliases.some(a => a.toLowerCase().includes(q)) ||
       ec.tagline.toLowerCase().includes(q);
     const matchRegion = state.regionFilter === 'all' || ec.region === state.regionFilter;
-    const matchIncome = state.incomeFilter === 'all' || ec.incomeGroup.includes(state.incomeFilter);
+    const matchIncome = state.incomeFilter === 'all' || ec.incomeGroup === state.incomeFilter;
     const matchType = state.entityTypeFilter === 'all' || ec.entityType === state.entityTypeFilter;
     return matchQ && matchRegion && matchIncome && matchType;
   });
@@ -10866,12 +11165,13 @@ function renderExploreView() {
               </select>
             </div>
             <div>
-              <label for="filter-income" class="block text-xs text-[var(--muted-foreground)] mb-1">世界銀行收入組別 [S2]</label>
+              <label for="filter-income" class="block text-xs text-[var(--muted-foreground)] mb-1">世界銀行收入組別（FY2027）[S2]</label>
               <select id="filter-income" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)]">
                 <option value="all" ${state.incomeFilter === 'all' ? 'selected' : ''}>全部收入組別</option>
                 <option value="高收入" ${state.incomeFilter === '高收入' ? 'selected' : ''}>高收入</option>
                 <option value="中高收入" ${state.incomeFilter === '中高收入' ? 'selected' : ''}>中高收入</option>
                 <option value="中低收入" ${state.incomeFilter === '中低收入' ? 'selected' : ''}>中低收入</option>
+                <option value="不適用（區域聚合）" ${state.incomeFilter === '不適用（區域聚合）' ? 'selected' : ''}>不適用（區域聚合）</option>
               </select>
             </div>
             <div>
@@ -11055,8 +11355,8 @@ function renderProfileView() {
               <span class="px-2 py-0.5 rounded font-semibold ${ec.entityType === 'regional_aggregate' ? 'bg-[var(--warning)] text-[var(--background)]' : 'bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]'}">
                 ${escapeHtml(ec.entityTypeLabel)}
               </span>
-              <span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">世界銀行：${escapeHtml(ec.incomeGroup)} [S2]</span>
-              <span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">IMF：${escapeHtml(ec.imfGroup)} [S4]</span>
+              <span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">世界銀行（FY2027）：${escapeHtml(ec.incomeGroup)} [S2]</span>
+              <span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">IMF WEO（2026-10）：${escapeHtml(ec.imfGroup)} [B19]</span>
             </div>
             <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-[var(--foreground)]">
               ${escapeHtml(ec.name)} <span class="text-base sm:text-lg font-normal text-[var(--muted-foreground)]">${escapeHtml(ec.enName)}</span>
@@ -11076,7 +11376,11 @@ function renderProfileView() {
         </div>
 
         <!-- Statistical Scope & Currency Strip -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-3 border-t border-[var(--border)]">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-3 border-t border-[var(--border)]">
+          <div>
+            <span class="text-[var(--muted-foreground)]">政治體制與治理：</span>
+            <span class="text-[var(--foreground)]">${escapeHtml(ec.politicalSystem)}</span>
+          </div>
           <div>
             <span class="text-[var(--muted-foreground)]">統計涵蓋範圍：</span>
             <span class="text-[var(--foreground)]">${escapeHtml(ec.scopeNote)}</span>
@@ -11090,6 +11394,14 @@ function renderProfileView() {
             <span class="text-[var(--foreground)]">${escapeHtml(ec.fiscalNote)}</span>
           </div>
         </div>
+
+        <details class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs">
+          <summary class="cursor-pointer font-semibold text-[var(--foreground)]">基本資料查核來源（${BASIC_INFO_REVIEW_DATE}）</summary>
+          <p class="mt-2 text-[var(--muted-foreground)]">世界銀行 FY2027 採 2025 年 Atlas 人均 GNI；IMF 採 WEO 2026 年 10 月分類。區域聚合不套用單一經濟體分類。此處覆核憲制、分類與主要統計口徑；下方 2019–2024 年數據仍為原型示範，並非已核實實績。</p>
+          <ul class="mt-2 space-y-1">
+            ${ec.basicSourceIds.map(id => SOURCES[id]).filter(Boolean).map(src => `<li><a class="text-[var(--link)] hover:underline" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(src.id)}] ${escapeHtml(src.dataset)}</a> · ${escapeHtml(src.scope)}</li>`).join('')}
+          </ul>
+        </details>
 
         <!-- Core 4 KPI Cards with Source Inspector & Compare Links (agent.md M02) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
@@ -13804,7 +14116,7 @@ function renderLearnView() {
         <div class="space-y-1">
           <h1 class="font-editorial text-2xl font-bold text-[var(--foreground)]">Learn 學習中心與資料透明說明（M06）</h1>
           <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-            掌握容易混淆的經濟與社會統計概念、檢視官方來源索引（S1–S28），並追蹤 100 個研究角度的階段覆蓋進度。
+            掌握容易混淆的經濟與社會統計概念、檢視官方來源及基本資料查核索引，並追蹤 100 個研究角度的階段覆蓋進度。
           </p>
         </div>
 
@@ -14078,7 +14390,7 @@ function renderLearnView() {
                       <td class="py-2.5 pr-3 font-mono font-semibold text-[var(--primary)]">${escapeHtml(s.id)}</td>
                       <td class="py-2.5 px-3">
                         <div class="font-semibold text-[var(--foreground)]">${escapeHtml(s.org)}</div>
-                        <div class="text-[var(--muted-foreground)]">${escapeHtml(s.dataset)}</div>
+                        <a class="text-[var(--link)] hover:underline" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.dataset)}</a>
                       </td>
                       <td class="py-2.5 px-3 text-[var(--foreground)]">${escapeHtml(s.scope)}</td>
                       <td class="py-2.5 pl-3 text-[var(--muted-foreground)]">${escapeHtml(s.cycle)}</td>
