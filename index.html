@@ -229,7 +229,7 @@
         <div>核心原則：不以單一 GDP 排名作為經濟體結論；清晰區分真實統計、制度條文、調查經驗與教學示例。</div>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <button type="button" data-jump-learn="coverage" class="text-[var(--link)] hover:underline cursor-pointer">100 個研究角度覆蓋表</button>
+        <button type="button" data-jump-learn="coverage" class="text-[var(--link)] hover:underline cursor-pointer">100 個研究角度獨立矩陣</button>
         <span>·</span>
         <button type="button" data-jump-learn="sources" class="text-[var(--link)] hover:underline cursor-pointer">官方資料及基本資料查核目錄</button>
         <span>·</span>
@@ -266,6 +266,9 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-40 hidden max-w-sm px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-lg text-sm text-[var(--foreground)]" role="status" aria-live="polite"></div>
 
+<script src="./data/research-angles.js?v=20261217"></script>
+<script src="./data/research-coverage.js?v=20261217"></script>
+<script src="./coverage-matrix.js?v=20261217"></script>
 <script>
 /* ============================================================================
    1. STRUCTURED DATA LAYER (Separated from UI per agent.md 0.3(6) & Section 7)
@@ -9505,34 +9508,7 @@ const QUIZ_ITEMS = [
   }
 ];
 
-/* 25 Categories / 100 Research Angles Coverage Registry (agent.md §2 & §8.3) */
-const ANGLE_GROUPS = [
-  { group: 'A', name: '基本面：身分、規模與發展歷程', list: '經濟 40', ids: 'A01–A04', modules: 'D01, D03', phase: 'Phase 1', status: '原型概覽已覆蓋' },
-  { group: 'B', name: '地理、人口與基礎條件', list: '經濟 40', ids: 'B05–B08', modules: 'D02, D07, D09, D10', phase: 'Phase 1', status: '原型概覽已覆蓋' },
-  { group: 'C', name: '產業與增長動力', list: '經濟 40', ids: 'C09–C12', modules: 'D06', phase: 'Phase 1', status: '原型概覽已覆蓋' },
-  { group: 'D', name: '景氣與日常經濟運作', list: '經濟 40', ids: 'D13–D16', modules: 'D06', phase: 'Phase 1', status: '原型概覽已覆蓋' },
-  { group: 'E', name: '貨幣、金融與資產', list: '經濟 40', ids: 'E17–E20', modules: 'D06', phase: 'Phase 2', status: '概覽＋M04 聯繫匯率傳導故事已覆蓋' },
-  { group: 'F', name: '政府、制度與公共財政', list: '經濟 40', ids: 'F21–F24', modules: 'D04', phase: 'Phase 2', status: 'D04 九地稅制、債限與財政問責已深化覆蓋' },
-  { group: 'G', name: '貿易與全球網絡', list: '經濟 40', ids: 'G25–G28', modules: 'D06, D11', phase: 'Phase 1–3', status: 'M04 全球供應鏈與 TiVA 增加值故事已覆蓋' },
-  { group: 'H', name: '居民生活、分配與機會', list: '經濟 40', ids: 'H29–H32', modules: 'D07, D10', phase: 'Phase 1–2', status: '概覽＋M04 長照與日常餐飲成本故事已覆蓋' },
-  { group: 'I', name: '科技、能源與環境', list: '經濟 40', ids: 'I33–I36', modules: 'D02, D09', phase: 'Phase 3', status: 'M04 糧食進口故事已納入・能源數據規劃中' },
-  { group: 'J', name: '危機、韌性與未來選擇', list: '經濟 40', ids: 'J37–J40', modules: 'D11, D12', phase: 'Phase 3–4', status: 'D11 韌性＋D12 未來選擇＋M05 情境實驗室已覆蓋' },
-  { group: 'K', name: '自然地理與環境', list: '跨學科 60', ids: 'X01–X04', modules: 'D02', phase: 'Phase 1', status: '原型概覽已覆蓋' },
-  { group: 'L', name: '歷史與文明發展', list: '跨學科 60', ids: 'X05–X08', modules: 'D03', phase: 'Phase 1–2', status: '原型概覽已覆蓋' },
-  { group: 'M', name: '政治制度與國家治理', list: '跨學科 60', ids: 'X09–X12', modules: 'D04', phase: 'Phase 1–2', status: 'D04 九地憲制、央地分工與廉政審計已深化覆蓋' },
-  { group: 'N', name: '法律、權利與司法制度', list: '跨學科 60', ids: 'X13–X16', modules: 'D05', phase: 'Phase 2', status: 'D05 九地法律傳統、司法救濟與居留身分已覆蓋' },
-  { group: 'O', name: '人口與人口遷移', list: '跨學科 60', ids: 'X17–X20', modules: 'D07', phase: 'Phase 1–3', status: '年齡結構已覆蓋・遷移規劃中' },
-  { group: 'P', name: '社會結構與社會流動', list: '跨學科 60', ids: 'X21–X24', modules: 'D07', phase: 'Phase 2', status: '概念概覽已覆蓋' },
-  { group: 'Q', name: '文化、語言與價值觀', list: '跨學科 60', ids: 'X25–X28', modules: 'D08', phase: 'Phase 1–2', status: 'D08 九地雙語／多語與文化傳承已深化覆蓋' },
-  { group: 'R', name: '宗教、哲學與世界觀', list: '跨學科 60', ids: 'X29–X32', modules: 'D08', phase: 'Phase 2', status: 'D08 九地宗教結構、政教互動與倫理已覆蓋' },
-  { group: 'S', name: '教育與知識體系', list: '跨學科 60', ids: 'X33–X36', modules: 'D09', phase: 'Phase 2', status: 'M09 教育制度深度對照已覆蓋（9 管轄體）' },
-  { group: 'T', name: '醫療、福利與生活質素', list: '跨學科 60', ids: 'X37–X40', modules: 'D10', phase: 'Phase 1–2', status: 'M09 醫療對照＋M04 四地長照故事已覆蓋' },
-  { group: 'U', name: '城市、住屋與空間規劃', list: '跨學科 60', ids: 'X41–X44', modules: 'D10', phase: 'Phase 1–2', status: 'M09 住屋制度對照已覆蓋（9 管轄體）' },
-  { group: 'V', name: '科技、資訊與媒體', list: '跨學科 60', ids: 'X45–X48', modules: 'D08, D09', phase: 'Phase 2–3', status: 'D08 資訊媒體環境（X47）與平台治理（X48）已覆蓋' },
-  { group: 'W', name: '國際關係與地緣政治', list: '跨學科 60', ids: 'X49–X52', modules: 'D11', phase: 'Phase 3', status: 'D11 九地多邊組織、貿易協定與地緣定位已覆蓋' },
-  { group: 'X', name: '國家安全與社會韌性', list: '跨學科 60', ids: 'X53–X56', modules: 'D11', phase: 'Phase 3', status: 'D11 能源糧食安全、極端氣候與防災韌性已覆蓋' },
-  { group: 'Y', name: '未來發展與社會轉型', list: '跨學科 60', ids: 'X57–X60', modules: 'D12', phase: 'Phase 4', status: 'D12 九地願景、AI 與氣候轉型＋M05 情境已覆蓋' }
-];
+/* 100-angle catalog and pair-level coverage index are in data/research-angles.js and data/research-coverage.js. */
 
 /* ============================================================================
    2. COMPARISON & ANALYSIS LOGIC (Separated per agent.md 6.3 & 10.2)
@@ -9703,7 +9679,9 @@ const state = {
   learnSubTab: 'glossary', // 'glossary' | 'quiz' | 'sources' | 'coverage'
   glossaryQuery: '',
   quizAnswers: {},
-  coverageFilterPhase: 'all'
+  coverageFilters: { query: '', economy: 'all', group: 'all', discipline: 'all', module: 'all', phase: 'all', status: 'all' },
+  coveragePage: 1,
+  coveragePageSize: 20
 };
 
 /* ============================================================================
@@ -10072,6 +10050,7 @@ function openInspector(kicker, title, htmlContent) {
 
 function closeInspector() {
   document.getElementById('inspector-backdrop').classList.add('hidden');
+  if (typeof restoreCoverageFocus === 'function') restoreCoverageFocus();
 }
 
 function inspectIndicator(indicatorId, economyId = null) {
@@ -11366,12 +11345,19 @@ function renderProfileView() {
           <div class="shrink-0 lg:w-64 p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-[var(--muted-foreground)]">12 模組原型覆蓋</span>
-              <span class="font-semibold text-[var(--foreground)] tabular-nums">12 / 12 概覽就緒</span>
+              <span class="font-semibold text-[var(--foreground)] tabular-nums">${CONTENT_MODULES.filter(m=>ec.modules[m.id]).length} / ${CONTENT_MODULES.length} 概覽入口</span>
             </div>
             <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
-              <div class="h-full bg-[var(--primary)]" style="width: ${ec.coveragePct}%"></div>
+              <div class="h-full bg-[var(--primary)]" style="width: ${100*CONTENT_MODULES.filter(m=>ec.modules[m.id]).length/CONTENT_MODULES.length}%"></div>
             </div>
-            <div class="text-[var(--muted-foreground)]">全部 12 模組已完成概覽覆蓋，政策目標與預測均與實績分離標示。</div>
+            <div class="text-[var(--muted-foreground)]">模組入口不代表角度內容已全部查核。</div>
+            ${typeof coverageSummaryForEconomy==='function' ? (() => {
+              const c=coverageSummaryForEconomy(ec.id);
+              return `<button type="button" onclick="openEconomyCoverage('${ec.id}')" class="mt-2 w-full rounded border border-[var(--border)] bg-[var(--card)] p-2 text-left hover:border-[var(--primary)] cursor-pointer">
+                <div class="font-semibold text-[var(--link)]">研究角度覆蓋 →</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">${c.overview+c.prototype+c.evidence_pending+c.reviewed} / 100 有候選入口／部分證據；完整覆核 ${c.reviewed} / ${c.applicable}</div>
+              </button>`;
+            })() : ''}
           </div>
         </div>
 
@@ -14106,9 +14092,6 @@ function renderLearnView() {
   const filteredConcepts = CONCEPTS.filter(c =>
     !gq || c.term.toLowerCase().includes(gq) || c.en.toLowerCase().includes(gq) || c.summary.toLowerCase().includes(gq)
   );
-  const filteredAngles = ANGLE_GROUPS.filter(ag =>
-    state.coverageFilterPhase === 'all' || ag.phase.includes(state.coverageFilterPhase)
-  );
 
   return `
     <div class="space-y-6">
@@ -14131,7 +14114,7 @@ function renderLearnView() {
             來源與資料狀態
           </button>
           <button type="button" onclick="setView('learn', { learnSubTab: 'coverage' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'coverage' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
-            100 角度覆蓋表
+            100 角度獨立矩陣
           </button>
         </div>
       </div>
@@ -14402,53 +14385,7 @@ function renderLearnView() {
           </div>
         </section>
       ` : `
-        <!-- 100 Angles Coverage Registry (§2 & §8.3) -->
-        <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">25 大範疇・100 個研究角度覆蓋矩陣（§2 / §8.3）</h2>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">保留原有 40 個經濟角度（A–J）與 60 個跨學科角度（K–Y），清楚區分「原型概覽」與「後續階段」。</p>
-            </div>
-            <div class="flex items-center gap-1.5 text-xs">
-              ${['all', 'Phase 1', 'Phase 2', 'Phase 3', 'Phase 4'].map(ph => `
-                <button type="button" onclick="setView('learn', { coverageFilterPhase: '${ph}' })" class="px-2.5 py-1 rounded-lg border cursor-pointer ${state.coverageFilterPhase === ph ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">
-                  ${ph === 'all' ? '全部階段' : ph}
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse min-w-[640px]">
-              <thead>
-                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                  <th class="py-2 pr-2">組別</th>
-                  <th class="py-2 px-3">研究範疇名稱</th>
-                  <th class="py-2 px-3">穩定 ID</th>
-                  <th class="py-2 px-3">對應模組</th>
-                  <th class="py-2 px-3">規劃階段</th>
-                  <th class="py-2 pl-3">原型狀態</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[var(--border)]">
-                ${filteredAngles.map(ag => `
-                  <tr>
-                    <td class="py-2.5 pr-2 font-mono font-bold text-[var(--primary)]">${ag.group}</td>
-                    <td class="py-2.5 px-3 font-medium text-[var(--foreground)]">${escapeHtml(ag.name)} <span class="text-[var(--muted-foreground)]">(${ag.list})</span></td>
-                    <td class="py-2.5 px-3 font-mono text-[var(--muted-foreground)]">${ag.ids}</td>
-                    <td class="py-2.5 px-3 font-mono">${ag.modules}</td>
-                    <td class="py-2.5 px-3">${ag.phase}</td>
-                    <td class="py-2.5 pl-3">
-                      <span class="px-2 py-0.5 rounded border ${ag.status.includes('規劃中') ? 'border-[var(--border)] text-[var(--muted-foreground)]' : 'border-[var(--success)] text-[var(--success)]'}">
-                        ${escapeHtml(ag.status)}
-                      </span>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        ${typeof renderCoverageMatrix==='function' ? renderCoverageMatrix() : '<section class="p-5 border border-[var(--border)] rounded-xl">覆蓋矩陣資源未能載入。請重新整理網站後再試；其他內容仍可閱讀。</section>'}
       `}
     </div>
   `;
@@ -14597,6 +14534,9 @@ function bindViewEvents() {
   if (tPrompt) tPrompt.addEventListener('input', e => { state.teacherTaskPrompt = e.target.value; });
   const tPersp = document.getElementById('teacher-persp-select');
   if (tPersp) tPersp.addEventListener('change', e => { state.teacherTaskPerspective = e.target.value; render(); });
+
+  // Independent research coverage controls
+  if (typeof bindCoverageEvents === 'function') bindCoverageEvents();
 
   // Glossary search (IME-safe)
   const gSearch = document.getElementById('glossary-search');
