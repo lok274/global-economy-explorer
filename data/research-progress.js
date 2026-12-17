@@ -121,7 +121,7 @@ const ACCEPTANCE_PHASES = [
     acceptanceGate('P1-06','D01–D12 目錄與獨立覆蓋資料完整',acceptanceMatrixIntegrity),
     acceptanceGate('P1-07','每個圖表顯示指標、單位、期間、資料狀態及來源入口',()=>acceptancePending('須逐圖抽查及驗證來源抽屜、圖表替代閱讀；有指標定義不足以通過。'),true),
     acceptanceGate('P1-08','缺失與無法比較的情況有說明（年份對齊邏輯）',acceptanceDataAlignment),
-    acceptanceGate('P1-09','真實資料與示例資料清楚分離',()=>acceptancePending('現有宏觀快照為 illustrative；需核對各頁及匯出的標籤、正式排名、來源與示例分離。'),true),
+    acceptanceGate('P1-09','真實資料與示例資料清楚分離',()=>acceptancePending('全站使用狀態隔離資料庫，候選草稿只在教學工作區；須補完整人工／端對端覆核各頁、匯出、鍵盤及手機，不僅依賴自動測試。'),true),
     acceptanceGate('P1-10','桌面及手機可完成主要流程',()=>acceptancePending('需保存桌面與窄螢幕端對端測試結果。'),true),
     acceptanceGate('P1-11','主要流程可用鍵盤操作',()=>acceptancePending('需完整測試 Tab、Enter/Space、焦點順序與抽屜返回。'),true)
   ]},

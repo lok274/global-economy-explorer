@@ -4,6 +4,14 @@
 
 - **線上互動預覽（GitHub Pages）**：https://lok274.github.io/global-economy-explorer/
 
+## 全站正式與教學隔離
+
+預設「正式已公布統計」；透過全站資料模式明示切換「機構估計」「預測」「教學示範」。尚無合資格正式觀測記錄時保留缺口，不讀取示範數字。經濟體基本資料依既有查核範圍展示；不代表其統計實績已核實。
+
+M01 探索卡、M02 檔案、M03 比較及 M12 報告共用狀態隔離讀取層。既有教學資料、人口／產業圖、未覆核的制度、歷史、故事、關聯、個案、情境、問答及課堂活動只在教學工作區顯示。M06 來源與覆蓋矩陣保留候選內容索引及階段驗收，非實績匯出。所有數值模式分開，教學 CSV／報告另有識別名稱。
+
+技術文件：[正式與示範資料隔離](docs/data-isolation.md)。
+
 ## 專案簡介
 
 本平台旨在以繁體中文提供由地理與歷史出發，串連政治治理、社會人口、文化教育、醫療住屋、經濟金融與全球連繫的跨學科研究與學習體驗。
@@ -32,7 +40,7 @@
 
 ## 技術架構（零外部依賴靜態網站）
 
-- 純靜態 `index.html` + 預編譯 `styles.css`（無外部 CDN 腳本依賴，支援深／淺色主題切換，可直接部署於 GitHub Pages 或任何靜態伺服器）。
+- 純靜態 `index.html` + 獨立的 `data/` 資料檔及預編譯 `styles.css`（無外部 CDN 腳本依賴，支援深／淺色主題切換，可直接部署於 GitHub Pages 或任何靜態伺服器）。
 
 
 ## 研究完成度與開發驗收
@@ -43,7 +51,7 @@
 - [研究覆蓋資料維護](docs/research-coverage.md)
 - [GitHub Actions 自動測試](https://github.com/lok274/global-economy-explorer/actions)
 
-更新發佈範圍後執行 `node scripts/acceptance-release.js --write`，再執行 `node tests/research-coverage.test.js` 與 `node tests/research-progress.test.js`，提交產生的版本標記。舊版人工覆核、欠缺證據及未執行的測試不得默認通過。
+更新發佈範圍後執行 `node scripts/acceptance-release.js --write`，再執行 `node tests/research-coverage.test.js`、`node tests/research-progress.test.js`、`node tests/comparison-engine.test.js` 與 `node tests/data-isolation.test.js`，提交產生的版本標記。舊版人工覆核、欠缺證據及未執行的測試不得默認通過。
 
 ## 量化比較引擎
 
