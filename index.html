@@ -268,7 +268,10 @@
 
 <script src="./data/research-angles.js?v=20261217"></script>
 <script src="./data/research-coverage.js?v=20261217"></script>
-<script src="./coverage-matrix.js?v=20261217"></script>
+<script src="./coverage-matrix.js?v=20261217-progress"></script>
+<script src="./data/acceptance-release.js?v=20261217-progress"></script>
+<script src="./data/acceptance-reviews.js?v=20261217-progress"></script>
+<script src="./data/research-progress.js?v=20261217-progress"></script>
 <script>
 /* ============================================================================
    1. STRUCTURED DATA LAYER (Separated from UI per agent.md 0.3(6) & Section 7)
@@ -335,18 +338,18 @@ const SOURCES = {
 };
 
 const CONTENT_MODULES = [
-  { id: 'D01', name: '基本概況', angles: ['A01','A02','A03'], phase: 'Phase 1', status: 'overview_ready', short: '統計身分、經濟規模與發展分類' },
-  { id: 'D02', name: '地理與環境', angles: ['B05','I34','I35','I36','X01','X02','X03','X04'], phase: 'Phase 1', status: 'overview_ready', short: '位置、地形、氣候與資源條件' },
-  { id: 'D03', name: '歷史與文明', angles: ['A04','X05','X06','X07','X08'], phase: 'Phase 1', status: 'overview_ready', short: '歷史轉折、工業化與制度形成' },
-  { id: 'D04', name: '政治與治理', angles: ['F21','F22','F23','F24','X09','X10','X11','X12'], phase: 'Phase 1', status: 'overview_ready', short: '管治架構、中央地方分工與公共財政' },
-  { id: 'D05', name: '法律與權利', angles: ['X13','X14','X15','X16'], phase: 'Phase 2', status: 'overview_ready', short: '法律傳統、司法救濟與居留身分' },
-  { id: 'D06', name: '經濟與金融', angles: ['C09','C10','C11','C12','D13','D14','D15','D16','E17','E18','E19','E20','G25','G26','G27','G28'], phase: 'Phase 1', status: 'overview_ready', short: '產業結構、增長周期、物價、就業與貿易' },
-  { id: 'D07', name: '人口與社會', angles: ['B06','H29','H32','X17','X18','X19','X20','X21','X22','X23','X24'], phase: 'Phase 1', status: 'overview_ready', short: '年齡結構、老化、收入分配與社會流動' },
-  { id: 'D08', name: '文化、宗教與媒體', angles: ['X25','X26','X27','X28','X29','X30','X31','X32','X47'], phase: 'Phase 1–2', status: 'overview_ready', short: '語言多元性、信仰傳統與資訊媒體環境' },
-  { id: 'D09', name: '教育與科技', angles: ['B07','I33','X33','X34','X35','X36','X45','X46','X47','X48'], phase: 'Phase 2', status: 'overview_ready', short: '學制結構、技能培育與數碼生活' },
-  { id: 'D10', name: '生活與城市', angles: ['B08','H30','H31','X37','X38','X39','X40','X41','X42','X43','X44'], phase: 'Phase 1', status: 'overview_ready', short: '住屋制度、醫療可及性與城市宜居性' },
-  { id: 'D11', name: '國際關係與安全', angles: ['J37','J38','J39','X49','X50','X51','X52','X53','X54','X55','X56'], phase: 'Phase 3', status: 'overview_ready', short: '外交策略、區域合作與災害韌性' },
-  { id: 'D12', name: '未來發展', angles: ['J40','X57','X58','X59','X60'], phase: 'Phase 4', status: 'overview_ready', short: '長期願景、AI 轉型與未來情境取捨' }
+  { id: 'D01', name: '基本概況', angles: ['A01','A02','A03'], phase: 'Phase 1', short: '統計身分、經濟規模與發展分類' },
+  { id: 'D02', name: '地理與環境', angles: ['B05','I34','I35','I36','X01','X02','X03','X04'], phase: 'Phase 1', short: '位置、地形、氣候與資源條件' },
+  { id: 'D03', name: '歷史與文明', angles: ['A04','X05','X06','X07','X08'], phase: 'Phase 1', short: '歷史轉折、工業化與制度形成' },
+  { id: 'D04', name: '政治與治理', angles: ['F21','F22','F23','F24','X09','X10','X11','X12'], phase: 'Phase 1', short: '管治架構、中央地方分工與公共財政' },
+  { id: 'D05', name: '法律與權利', angles: ['X13','X14','X15','X16'], phase: 'Phase 2', short: '法律傳統、司法救濟與居留身分' },
+  { id: 'D06', name: '經濟與金融', angles: ['C09','C10','C11','C12','D13','D14','D15','D16','E17','E18','E19','E20','G25','G26','G27','G28'], phase: 'Phase 1', short: '產業結構、增長周期、物價、就業與貿易' },
+  { id: 'D07', name: '人口與社會', angles: ['B06','H29','H32','X17','X18','X19','X20','X21','X22','X23','X24'], phase: 'Phase 1', short: '年齡結構、老化、收入分配與社會流動' },
+  { id: 'D08', name: '文化、宗教與媒體', angles: ['X25','X26','X27','X28','X29','X30','X31','X32','X47'], phase: 'Phase 1–2', short: '語言多元性、信仰傳統與資訊媒體環境' },
+  { id: 'D09', name: '教育與科技', angles: ['B07','I33','X33','X34','X35','X36','X45','X46','X47','X48'], phase: 'Phase 2', short: '學制結構、技能培育與數碼生活' },
+  { id: 'D10', name: '生活與城市', angles: ['B08','H30','H31','X37','X38','X39','X40','X41','X42','X43','X44'], phase: 'Phase 1', short: '住屋制度、醫療可及性與城市宜居性' },
+  { id: 'D11', name: '國際關係與安全', angles: ['J37','J38','J39','X49','X50','X51','X52','X53','X54','X55','X56'], phase: 'Phase 3', short: '外交策略、區域合作與災害韌性' },
+  { id: 'D12', name: '未來發展', angles: ['J40','X57','X58','X59','X60'], phase: 'Phase 4', short: '長期願景、AI 轉型與未來情境取捨' }
 ];
 
 const PERSPECTIVES = [
@@ -1138,7 +1141,7 @@ const ECONOMIES = [
     mapPos: { x: 752, y: 215 },
     colorVar: '--chart-1',
     tagline: '高度外向型服務業與國際金融樞紐，面臨高密度住屋負擔與人口老化轉型。',
-    coveragePct: 100,
+
     sectorMix: { agriculture: 0.1, industry: 6.4, services: 93.5 },
     ageStructure: [
       { band: '65歲+', pct: 22.8 },
@@ -1285,7 +1288,7 @@ const ECONOMIES = [
     mapPos: { x: 728, y: 274 },
     colorVar: '--chart-2',
     tagline: '以主動國家規劃、跨國區域總部、高覆蓋組屋與公積金制度著稱的開放型城市國家。',
-    coveragePct: 100,
+
     sectorMix: { agriculture: 0.0, industry: 24.2, services: 75.8 },
     ageStructure: [
       { band: '65歲+', pct: 19.9 },
@@ -1420,7 +1423,7 @@ const ECONOMIES = [
     mapPos: { x: 816, y: 175 },
     colorVar: '--chart-3',
     tagline: '高度工業化與高齡化並行的發達經濟體，長期應對人口萎縮、通縮記憶與工資結構轉型。',
-    coveragePct: 100,
+
     sectorMix: { agriculture: 1.0, industry: 28.1, services: 70.9 },
     ageStructure: [
       { band: '65歲+', pct: 29.3 },
@@ -1559,7 +1562,7 @@ const ECONOMIES = [
     mapPos: { x: 218, y: 175 },
     colorVar: '--chart-4',
     tagline: '全球最大名義經濟體與資本／科技創新核心，內部州際制度、醫療與收入分配差異顯著。',
-    coveragePct: 100,
+
     sectorMix: { agriculture: 0.9, industry: 17.8, services: 81.3 },
     ageStructure: [
       { band: '65歲+', pct: 17.9 },
@@ -1641,7 +1644,7 @@ const ECONOMIES = [
     mapPos: { x: 730, y: 178 },
     colorVar: '--chart-5',
     tagline: '全球最大製造業與貿易國之一，正處於由投資與房地產驅動向消費、科技升級與老齡化調適的關鍵轉型期。',
-    coveragePct: 100,
+
     sectorMix: { agriculture: 7.1, industry: 38.3, services: 54.6 },
     ageStructure: [
       { band: '65歲+', pct: 15.4 },
@@ -1724,7 +1727,7 @@ const ECONOMIES = [
     mapPos: { x: 505, y: 138 },
     colorVar: '--chart-6',
     tagline: '歐洲最大工業與出口強國，以雙軌職業教育、社會市場經濟及能源轉型考驗見稱。',
-    coveragePct: 100,
+
     sectorMix: { agriculture: 0.9, industry: 29.8, services: 69.3 },
     ageStructure: [
       { band: '65歲+', pct: 22.4 },
@@ -1814,7 +1817,7 @@ const ECONOMIES = [
     mapPos: { x: 648, y: 226 },
     colorVar: '--chart-2',
     tagline: '全球人口最多且增長迅速的大型經濟體，結合資訊服務出口、年輕人口結構與龐大非正式就業部門。',
-    coveragePct: 100,
+
     sectorMix: { agriculture: 17.5, industry: 27.6, services: 54.9 },
     ageStructure: [
       { band: '65歲+', pct: 7.1 },
@@ -1897,7 +1900,7 @@ const ECONOMIES = [
     mapPos: { x: 334, y: 318 },
     colorVar: '--chart-1',
     tagline: '資源、農業與再生能源大國，擁有全民公營醫療體系，同時面對高利率、不平等與環境保育取捨。',
-    coveragePct: 100,
+
     sectorMix: { agriculture: 6.8, industry: 22.4, services: 70.8 },
     ageStructure: [
       { band: '65歲+', pct: 10.9 },
@@ -1973,7 +1976,7 @@ const ECONOMIES = [
     mapPos: { x: 486, y: 158 },
     colorVar: '--chart-3',
     tagline: '單一市場與跨國監管共同體；用於示範「區域聚合 vs 單一成員國」的統計口徑邊界。',
-    coveragePct: 100,
+
     sectorMix: { agriculture: 1.6, industry: 25.0, services: 73.4 },
     ageStructure: [
       { band: '65歲+', pct: 21.6 },
@@ -2077,7 +2080,7 @@ const ECONOMIES = [
     },
     "colorVar": "--chart-3",
     "tagline": "東南亞最大經濟體與關鍵礦產（鎳）大國，結合龐大內需、群島地理挑戰與製造業下游化轉型。",
-    "coveragePct": 100,
+
     "sectorMix": {
       "agriculture": 12.5,
       "industry": 40.2,
@@ -2394,7 +2397,7 @@ const ECONOMIES = [
     },
     "colorVar": "--chart-4",
     "tagline": "緊鄰美國的北美製造業走廊樞紐，受惠「近岸外包」趨勢，同時面對非正式就業、治安與水利能源考驗。",
-    "coveragePct": 100,
+
     "sectorMix": {
       "agriculture": 3.9,
       "industry": 32.1,
@@ -2709,7 +2712,7 @@ const ECONOMIES = [
     },
     "colorVar": "--chart-5",
     "tagline": "全球能源核心產油國，透過聯繫美元匯率與龐大主權基金全力推進「2030 願景」非石油多元化轉型。",
-    "coveragePct": 100,
+
     "sectorMix": {
       "agriculture": 2.5,
       "industry": 48,
@@ -3043,7 +3046,7 @@ const ECONOMIES = [
     },
     "colorVar": "--chart-6",
     "tagline": "非洲重要金融與礦業樞紐，擁有進步憲法體制，卻長期受制於高失業率、能源短缺與極高貧富懸殊。",
-    "coveragePct": 100,
+
     "sectorMix": {
       "agriculture": 2.8,
       "industry": 24.5,
@@ -11296,6 +11299,7 @@ function renderProfileView() {
   const orderedModules = persp.order.map(mid => CONTENT_MODULES.find(m => m.id === mid)).filter(Boolean);
   const activeModMeta = CONTENT_MODULES.find(m => m.id === state.activeModuleId) || CONTENT_MODULES[0];
   const modContent = ec.modules[activeModMeta.id] || null;
+  const activeProgress=profileModuleProgress(ec.id,activeModMeta.id);
   const inCompare = state.compareIds.includes(ec.id);
 
   // Selected trend indicator for D06 / D01 chart
@@ -11343,21 +11347,7 @@ function renderProfileView() {
             <p class="text-sm text-[var(--muted-foreground)]">${escapeHtml(ec.tagline)}</p>
           </div>
           <div class="shrink-0 lg:w-64 p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[var(--muted-foreground)]">12 模組原型覆蓋</span>
-              <span class="font-semibold text-[var(--foreground)] tabular-nums">${CONTENT_MODULES.filter(m=>ec.modules[m.id]).length} / ${CONTENT_MODULES.length} 概覽入口</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
-              <div class="h-full bg-[var(--primary)]" style="width: ${100*CONTENT_MODULES.filter(m=>ec.modules[m.id]).length/CONTENT_MODULES.length}%"></div>
-            </div>
-            <div class="text-[var(--muted-foreground)]">模組入口不代表角度內容已全部查核。</div>
-            ${typeof coverageSummaryForEconomy==='function' ? (() => {
-              const c=coverageSummaryForEconomy(ec.id);
-              return `<button type="button" onclick="openEconomyCoverage('${ec.id}')" class="mt-2 w-full rounded border border-[var(--border)] bg-[var(--card)] p-2 text-left hover:border-[var(--primary)] cursor-pointer">
-                <div class="font-semibold text-[var(--link)]">研究角度覆蓋 →</div>
-                <div class="text-xs text-[var(--muted-foreground)] mt-1">${c.overview+c.prototype+c.evidence_pending+c.reviewed} / 100 有候選入口／部分證據；完整覆核 ${c.reviewed} / ${c.applicable}</div>
-              </button>`;
-            })() : ''}
+            ${renderProfileResearchProgress(ec.id)}
           </div>
         </div>
 
@@ -11444,7 +11434,7 @@ function renderProfileView() {
           <div class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
             ${orderedModules.map((m, idx) => {
               const isAct = m.id === activeModMeta.id;
-              const isPlanned = m.status === 'planned';
+              const mp = profileModuleProgress(ec.id,m.id);
               const isTopRecommended = persp.id !== 'default' && idx < 4;
               return `
                 <button type="button" onclick="selectProfileModule('${m.id}')" class="shrink-0 lg:shrink text-left px-3 py-2.5 rounded-lg border transition-colors cursor-pointer ${isAct ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-transparent hover:bg-[var(--background)]'}">
@@ -11455,9 +11445,9 @@ function renderProfileView() {
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                       ${isTopRecommended ? `<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">優先</span>` : ''}
-                      ${isPlanned
-                        ? `<span class="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${m.phase}</span>`
-                        : `<span class="text-xs text-[var(--success)]">●</span>`
+                      ${mp.applicable>0&&mp.reviewed===mp.applicable
+                        ? `<span class="text-xs text-[var(--success)]" title="完整覆核">✓</span>`
+                        : `<span class="text-xs text-[var(--muted-foreground)]" title="${escapeHtml(profileModuleLabel(mp))}">${mp.reviewed}/${mp.applicable} 已核</span>`
                       }
                     </div>
                   </div>
@@ -11481,15 +11471,15 @@ function renderProfileView() {
                 ${escapeHtml(ec.name)}：${escapeHtml(activeModMeta.name)}
               </h2>
             </div>
-            <span class="text-xs px-2.5 py-1 rounded-full border ${activeModMeta.status === 'planned' ? 'border-[var(--border)] text-[var(--muted-foreground)]' : 'border-[var(--success)] text-[var(--success)]'}">
-              ${activeModMeta.status === 'planned' ? `${activeModMeta.phase} 規劃中` : 'Phase 1 概覽已覆蓋'}
+            <span class="text-xs px-2.5 py-1 rounded-full border ${activeProgress.applicable>0&&activeProgress.reviewed===activeProgress.applicable ? 'border-[var(--success)] text-[var(--success)]' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">
+              ${escapeHtml(profileModuleLabel(activeProgress))}
             </span>
           </div>
 
           ${!modContent ? `
             <!-- Honest Unimplemented / Planned State (agent.md §5.2 & §9.4) -->
             <div class="p-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] space-y-4">
-              <div class="font-semibold text-base text-[var(--foreground)]">此模組目前處於「${escapeHtml(activeModMeta.phase)} 規劃階段」</div>
+              <div class="font-semibold text-base text-[var(--foreground)]">此經濟體尚無此模組的概覽內容（原規劃：${escapeHtml(activeModMeta.phase)}）</div>
               <p class="text-sm text-[var(--muted-foreground)]">
                 依據 <code class="text-[var(--code-foreground)]">agent.md §5.2</code> 與 <code class="text-[var(--code-foreground)]">§13</code>，尚未完成來源核實的跨學科模組不會偽裝成已完成內容或由模型任意補造。
               </p>
@@ -14221,59 +14211,9 @@ function renderLearnView() {
             </div>
           </div>
 
-          <!-- Phase 1 Acceptance Checklist (agent.md §13) -->
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">Phase 1 核心驗收標準達成狀態（agent.md §13）</h2>
-              <span class="px-2.5 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)] text-xs font-semibold">11 / 11 項已達成</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-              ${[
-                '涵蓋 agent.md §11 全部 12 個候選經濟體＋歐盟聚合（共 13 個實體）',
-                '支援中文／英文／別名搜尋、多維度篩選及無障礙清單卡片',
-                '可自選 2–4 個經濟體並排比較，實作共同年份對齊與防重複加總',
-                '具備規模、人均產出、產業、增長、物價、就業、貿易及居民生活內容',
-                'D01–D12 統一 12 模組於所有經濟體均完成 100% 概覽覆蓋',
-                '每個圖表顯示指標、單位、期間、資料狀態及來源檢查器入口',
-                '缺失年份維持 null 並說明原因，絕不靜默補零或替換鄰近年',
-                '示範快照（illustrative）與官方規則引用（institutional_rule）明確分離',
-                '支援 M03 保留來源、單位、口徑與缺失標註的 CSV 匯出',
-                '桌面寬螢幕與手機窄螢幕皆可流暢完成探索、比較與抽屜檢視',
-                '全部互動元件支援鍵盤 Tab 聚焦與 Enter/Space 操作'
-              ].map(item => `
-                <div class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-                  <span class="text-[var(--success)] font-bold shrink-0">✓</span>
-                  <span class="text-[var(--foreground)]">${escapeHtml(item)}</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
+          ${renderPhaseAcceptance()}
 
-          <!-- Phase 2 Acceptance Checklist (agent.md §13) -->
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">Phase 2 深入內容與制度比較驗收（agent.md §13）</h2>
-              <span class="px-2.5 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)] text-xs font-semibold">7 / 7 項已達成</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-              ${[
-                '擴充 A04 及 X05–X08 歷史脈絡，並建立 M10 13 地並排歷史時間軸',
-                '完成 M09 世界教育、醫療與住屋 3 大制度比較（含州／邦子管轄切換）',
-                '制度比較嚴格分離法源條文、適用資格、生效期間與實際成效',
-                '完成 M04 3 篇有來源的全球供應鏈與跨國社會制度主題故事',
-                '完成 M06 互動概念百科與 6 題附解析自我檢測小測',
-                '歷史事件、概念、圖表、主題故事與經濟體檔案雙向深度互連',
-                '提供保留來源、單位、口徑與 null 缺失標註的 M03 CSV 匯出'
-              ].map(item => `
-                <div class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-                  <span class="text-[var(--success)] font-bold shrink-0">✓</span>
-                  <span class="text-[var(--foreground)]">${escapeHtml(item)}</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-
-          <!-- Phase 4 Local Learning Progress & Study Notes (agent.md §10.3 & §13) -->
+           <!-- Phase 4 Local Learning Progress & Study Notes (agent.md §10.3 & §13) -->
           <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -14305,52 +14245,6 @@ function renderLearnView() {
             <div class="space-y-1.5">
               <label for="study-notes-input" class="block text-xs font-semibold text-[var(--foreground)]">個人探究筆記（自動儲存於本機）：</label>
               <textarea id="study-notes-input" rows="3" placeholder="記錄你的跨國比較觀察、待查證問題或課堂思考重點…" class="w-full px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)]">${escapeHtml(state.studyNotes)}</textarea>
-            </div>
-          </div>
-
-          <!-- Phase 3 & Phase 4 Acceptance Checklists (agent.md §13) -->
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">Phase 3–4 全球連繫與探究學習驗收（agent.md §13）</h2>
-              <span class="px-2.5 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)] text-xs font-semibold">Phase 3–4 核心已達成</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-              ${[
-                'M04 完整全球供應鏈（TiVA vs 出口總額）與社會制度主題故事',
-                'M10 全球關係網絡：貿易、外交、移民與教育文化 4 圖層切換',
-                'M11-B 全球議題探索：人口老化、教育公平、氣候能源與供應鏈',
-                'M05 定性情境實驗室：可調衝擊強度與時間跨度，結果可追溯',
-                'M07 跨面向關聯分析：4 組跨學科主題網絡，明確標示機制／關聯／假設',
-                'M08 六種研究視角與 M11-A 五種居民角色切換，底層數據完全一致',
-                '本機儲存比較組合、小測進度與探究筆記（附裝置限制說明與重設）'
-              ].map(item => `
-                <div class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-                  <span class="text-[var(--success)] font-bold shrink-0">✓</span>
-                  <span class="text-[var(--foreground)]">${escapeHtml(item)}</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-
-          <!-- Phase 5 Acceptance Checklist (agent.md §13) -->
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">Phase 5 智能研究輔助與教學設計驗收（agent.md §13）</h2>
-              <span class="px-2.5 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)] text-xs font-semibold">本機原型驗收就緒</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-              ${[
-                'M12 代表性問題回答附主張標籤、官方來源索引及比較限制提醒',
-                '嚴格如實處理資料缺失（null）與不同版本／口徑差異，不捏造數據',
-                'M12 研究報告草稿匯出（.md）完整保留來源、年份、口徑與假設',
-                '不指定未確定外部 AI 供應商，採透明離線確定性檢索原型',
-                '提供教師探究任務設計與指定視角預覽，並明示多帳戶權限需後端驗證'
-              ].map(item => `
-                <div class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-                  <span class="text-[var(--success)] font-bold shrink-0">✓</span>
-                  <span class="text-[var(--foreground)]">${escapeHtml(item)}</span>
-                </div>
-              `).join('')}
             </div>
           </div>
 
