@@ -38,3 +38,5 @@ jobs:
         run: node tests/evidence-contracts.test.js
       - name: Validate official WDI staging snapshots and draft evidence isolation
         run: node scripts/validate-wdi-core.js
+      - name: Validate M12 scoped retrieval and precise citations
+        run: node tests/m12-retrieval.test.js

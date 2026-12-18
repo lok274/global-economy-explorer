@@ -5,7 +5,7 @@ const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const inline=[...read('index.html').matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1];
 const site=inline.split('// Static shell bindings')[0];
-const code=["data/csv-export.js","data/research-angles.js","data/research-coverage.js","coverage-matrix.js","data/acceptance-release.js","data/acceptance-reviews.js","data/comparison-engine.js","data/research-progress.js","data/catalog.js","data/illustrative-profiles.js","data/illustrative-research.js","data/official-observations.js","data/evidence-registry.js","data/evidence-contracts.js","data/evidence-ui.js","data/observation-repository.js"].map(read).join('\n')+'\n'+site;
+const code=["data/csv-export.js","data/research-angles.js","data/research-coverage.js","coverage-matrix.js","data/acceptance-release.js","data/acceptance-reviews.js","data/comparison-engine.js","data/research-progress.js","data/catalog.js","data/illustrative-profiles.js","data/illustrative-research.js","data/official-observations.js","data/evidence-registry.js","data/evidence-contracts.js","data/evidence-ui.js","data/observation-repository.js","data/m12-retrieval.js"].map(read).join('\n')+'\n'+site;
 // Only compile the local published code and invoke pure data/rendering functions; no DOM writes/network.
 const checks=new Function(code+`\n
 const assert=(test,message)=>{if(!test)throw new Error(message);};

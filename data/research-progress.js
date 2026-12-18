@@ -164,9 +164,9 @@ const ACCEPTANCE_PHASES = [
     acceptanceGate('P4-05','帳戶／教師功能權限及存取驗證（如適用）',()=>acceptancePending('網站為本機原型；正式帳戶、分享及權限未驗證。若明確限定不提供此類功能，需記錄範圍決策。'),true,true)
   ]},
   {phase:5,title:'智能及個人化學習（後期選項）',criteria:[
-    acceptanceGate('P5-01','代表問題的主要事實與引用可追查',()=>{const n=M12_SAMPLE_QUESTIONS.length;return acceptancePending(n+' 個代表性問題；現為確定性檢索原型，須逐問驗證事實及精確來源。');},true),
-    acceptanceGate('P5-02','答案如實處理缺失、版本及比較限制',()=>acceptancePending('須以缺失、未知問題、不同年份及不同口徑案例核對；不以來源索引存在作通過。'),true),
-    acceptanceGate('P5-03','研究報告保留來源、年份、推論及假設',()=>acceptancePending('需核對 Markdown 實際輸出及每項主張的來源，不只檢查報告可生成。'),true),
+    acceptanceGate('P5-01','代表問題的主要事實與引用可追查',()=>{const n=M12_SAMPLE_QUESTIONS.length;return acceptancePending(n+' 個代表性問題；已接駁正式發布投影及逐筆引證；合成測試非真實查證，須逐問人工驗證。');},true),
+    acceptanceGate('P5-02','答案如實處理缺失、版本及比較限制',()=>acceptancePending('已設範圍／年份／資料狀態及缺口規則，須用真實發布資料人工核對；不以來源索引存在作通過。'),true),
+    acceptanceGate('P5-03','研究報告保留來源、年份、推論及假設',()=>acceptancePending('已按比較範圍、主題及期間過濾並保留引證角色；須核對真實 Markdown 及每項主張來源。'),true),
     acceptanceGate('P5-04','資料隔離、帳戶及教師功能權限（如適用）',()=>acceptancePending('教師任務目前為本機預覽；尚無正式權限驗收，需確認 Phase 5 交付範圍。'),true,true)
   ]}
 ];
