@@ -137,3 +137,7 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 ### Stage 25 — Performance & Capacity Management
 
 效能管理控制台：`performance.html`；[政策與操作](docs/performance-management.md)。驗收 CI 檢查三環境真實套件及合成測試；瀏覽器體驗目標未量度。
+
+### Stage 26 — Technology Cost & FinOps Management
+
+[成本與預算控制台](finops.html) · [政策及操作](docs/finops-management.md)。以已驗證套件容量與自訂用量及費率作同幣別雙情境估算；僅虛構 CI 費率演練、無真實帳單／報價、無自動部署或購買。

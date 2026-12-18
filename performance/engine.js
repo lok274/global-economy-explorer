@@ -1,5 +1,6 @@
 import { digestText } from "../incidents/journal.js";
 import { BASELINE } from "./baseline.js";
+import { STAGE25_BASELINE } from "./baseline-v2.js";
 import { PAGES } from "../release/policy.js";
 import { POLICY,BASELINE_REF,BASELINE_SCOPE,ENVIRONMENTS,LIMITS,SCENARIOS,MAX_REPORT_BYTES,need,exact,hash,int,utc } from "./policy.js";
 const capacityKeys=['packageBytes','packageFiles','activeRuntimeBytes','activeRuntimeFiles','historicalRuntimeBytes','historicalRuntimeFiles','dataBytes','dataFiles','otherBytes','otherFiles','uniqueContentBytes'];
@@ -23,9 +24,10 @@ function validatePackages(packages,pages){
  need(Array.isArray(packages)&&packages.length===ENVIRONMENTS.length,'三種環境資料必須完整');
  packages.forEach((p,i)=>{validatePackage(p,pages);need(p.environment===ENVIRONMENTS[i]&&p.sourceScope===packages[0].sourceScope&&p.sourceCommit===packages[0].sourceCommit,'不同來源或環境套件不能混合')});return packages;
 }
-async function validateBaseline({digest}={}){
- const b=BASELINE;need(exact(b,['schemaVersion','policyVersion','referenceCommit','sourceKind','packages','sha256'])&&b.schemaVersion==='1.0.0'&&b.policyVersion===POLICY&&b.referenceCommit===BASELINE_REF&&b.sourceKind==='verified-local-stage24-packages'&&hash(b.sha256),'基線識別無效');
- validatePackages(b.packages,PAGES.filter(x=>x!=='performance.html'));need(b.packages.every(p=>p.sourceScope===BASELINE_SCOPE&&p.sourceCommit===null),'基線與 Stage 24 本機套件不符');
+const stage25Pages=PAGES.filter(x=>x!=='finops.html');
+async function validateBaseline({digest,version=POLICY}={}){
+ const newer=version==='performance-capacity-v2',b=newer?STAGE25_BASELINE:BASELINE;need(newer||version===POLICY,'未知效能政策');need(exact(b,['schemaVersion','policyVersion','referenceCommit','sourceKind','packages','sha256'])&&b.schemaVersion==='1.0.0'&&b.policyVersion===version&&b.referenceCommit===(newer?'dd27f17bf3598dd7ad7017bc9268740fcdf5e75b':BASELINE_REF)&&b.sourceKind===(newer?'verified-local-stage25-packages':'verified-local-stage24-packages')&&hash(b.sha256),'基線識別無效');
+ validatePackages(b.packages,newer?stage25Pages:stage25Pages.filter(x=>x!=='performance.html'));need(b.packages.every(p=>p.sourceScope===(newer?'scope-c5b07f37193b286b':BASELINE_SCOPE)&&p.sourceCommit===null),'基線與本機套件不符');
  const {sha256,...body}=b;need(sha256===await digestText(JSON.stringify(body),digest),'固定基線 SHA-256 不一致');return b;
 }
 function comparePackages(packages,baseline){
@@ -54,9 +56,10 @@ function validateWorkloads(w){
  });
 }
 async function createReport(packages,workloads,{digest}={}){
- const base=await validateBaseline({digest});validatePackages(packages,PAGES);const timings=validateWorkloads(workloads);
+ const historical=packages?.[0]?.pages?.length===stage25Pages.length,version=historical?POLICY:"performance-capacity-v2";
+ const base=await validateBaseline({digest,version});validatePackages(packages,historical?stage25Pages:PAGES);const timings=validateWorkloads(workloads);
  const checks=comparePackages(packages,base),forecast=capacityForecast(packages,base);
- const body={schemaVersion:'1.0.0',kind:'performance-capacity-assessment',policyVersion:POLICY,baselineSha256:base.sha256,evidenceTrust:'unattested-import-integrity-only',measurement:'verified-package-static-graph-and-bounded-node-fixtures',packages,checks,forecast,workloads:timings,budgetStatus:checks.some(c=>c.status==='fail')?'fail':'pass',timingStatus:timings.some((r,i)=>r.p95Us>SCENARIOS[i].advisoryP95Ms*1000)?'warn':'within-advisory',browserVitals:'not-measured-by-package-or-node'};
+ const body={schemaVersion:'1.0.0',kind:'performance-capacity-assessment',policyVersion:version,baselineSha256:base.sha256,evidenceTrust:'unattested-import-integrity-only',measurement:'verified-package-static-graph-and-bounded-node-fixtures',packages,checks,forecast,workloads:timings,budgetStatus:checks.some(c=>c.status==='fail')?'fail':'pass',timingStatus:timings.some((r,i)=>r.p95Us>SCENARIOS[i].advisoryP95Ms*1000)?'warn':'within-advisory',browserVitals:'not-measured-by-package-or-node'};
  return {...body,reportSha256:await digestText(JSON.stringify(body),digest)};
 }
 async function validateReport(r,{digest}={}){

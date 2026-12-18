@@ -30,3 +30,7 @@ CI 從同一候選 checkout 建立及驗證三個環境的套件，核對 manife
 ## 問題處理
 
 先查看超標頁面和 top 3 可達 JS 資源，再檢查靜態／動態依賴、重複模組、資料分區、ETL 及版本保留政策。以 Stage 22/23 登記問題和變更；回歸測試通過後才另行請求正式合併。禁止用刪除 immutable runtime 或直接改基線處理容量。
+
+## Stage 26 相容性
+
+新增 append-only performance-capacity-v2，使用已驗證 Stage 25 三環境本機套件（參考 commit dd27f17bf3598dd7ad7017bc9268740fcdf5e75b；scope-c5b07f37193b286b，沒有 Git stamp），維持原絕對門檻和相對容差。Stage 24 基線與 v1 歷史報告保留，不改寫舊基線。控制台預設顯示 v2，匯入 v1 時自動切換至原基線。

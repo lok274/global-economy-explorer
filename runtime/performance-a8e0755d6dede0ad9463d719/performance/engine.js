@@ -1,0 +1,75 @@
+import { digestText } from "../incidents/journal.js";
+import { BASELINE } from "./baseline.js";
+import { STAGE25_BASELINE } from "./baseline-v2.js";
+import { PAGES } from "../release/policy.js";
+import { POLICY,BASELINE_REF,BASELINE_SCOPE,ENVIRONMENTS,LIMITS,SCENARIOS,MAX_REPORT_BYTES,need,exact,hash,int,utc } from "./policy.js";
+const capacityKeys=['packageBytes','packageFiles','activeRuntimeBytes','activeRuntimeFiles','historicalRuntimeBytes','historicalRuntimeFiles','dataBytes','dataFiles','otherBytes','otherFiles','uniqueContentBytes'];
+const pageKeys=['page','htmlBytes','cssBytes','initialJsBytes','reachableJsBytes','initialJsGzipEstimate','initialJsFiles','reachableJsFiles','largestResources'];
+const size=v=>int(v,0,LIMITS.packageBytes);
+const publicRel=x=>typeof x==='string'&&x.length<=320&&/^[a-zA-Z0-9_.\/-]+$/.test(x)&&x.split('/').every(s=>s&&s!=='.'&&s!=='..');
+function validatePackage(p,expectedPages){
+ need(exact(p,['environment','packageId','sourceScope','sourceCommit','capacity','pages'])&&ENVIRONMENTS.includes(p.environment)&&typeof p.packageId==='string'&&/^release-[a-f0-9]{64}$/.test(p.packageId)&&typeof p.sourceScope==='string'&&/^scope-[a-f0-9]{16}$/.test(p.sourceScope)&&(p.sourceCommit===null||hash(p.sourceCommit,40)),'套件識別無效');
+ const c=p.capacity;need(exact(c,capacityKeys)&&capacityKeys.every(k=>k.endsWith('Files')?int(c[k],0,LIMITS.packageFiles):size(c[k])),'容量數值無效');
+ need(c.packageFiles>0&&c.packageBytes>0&&c.activeRuntimeBytes+c.historicalRuntimeBytes+c.dataBytes+c.otherBytes===c.packageBytes&&c.activeRuntimeFiles+c.historicalRuntimeFiles+c.dataFiles+c.otherFiles===c.packageFiles&&c.uniqueContentBytes<=c.packageBytes,'容量分區不一致');
+ need(p.environment==='production'||c.historicalRuntimeFiles===0&&c.historicalRuntimeBytes===0,'非正式套件含歷史 runtime');
+ need(Array.isArray(p.pages)&&p.pages.length===expectedPages.length&&p.pages.every((v,i)=>v.page===expectedPages[i]),'頁面清單不一致');
+ for(const v of p.pages){
+  need(exact(v,pageKeys)&&pageKeys.slice(1,-1).every(k=>k.endsWith('Files')?int(v[k],1,LIMITS.packageFiles):size(v[k])),'頁面資源數值無效');
+  need(v.htmlBytes>0&&v.initialJsBytes>0&&v.initialJsBytes<=v.reachableJsBytes&&v.initialJsFiles<=v.reachableJsFiles&&v.reachableJsBytes<=c.packageBytes&&v.cssBytes<=c.packageBytes,'頁面資源加總不一致');
+  need(Array.isArray(v.largestResources)&&v.largestResources.length>=1&&v.largestResources.length<=3&&v.largestResources.every(r=>exact(r,['path','bytes'])&&publicRel(r.path)&&size(r.bytes)&&r.bytes<=v.reachableJsBytes)&&new Set(v.largestResources.map(r=>r.path)).size===v.largestResources.length,'最大資源清單不符');
+ }
+ return p;
+}
+function validatePackages(packages,pages){
+ need(Array.isArray(packages)&&packages.length===ENVIRONMENTS.length,'三種環境資料必須完整');
+ packages.forEach((p,i)=>{validatePackage(p,pages);need(p.environment===ENVIRONMENTS[i]&&p.sourceScope===packages[0].sourceScope&&p.sourceCommit===packages[0].sourceCommit,'不同來源或環境套件不能混合')});return packages;
+}
+const stage25Pages=PAGES.filter(x=>x!=='finops.html');
+async function validateBaseline({digest,version=POLICY}={}){
+ const newer=version==='performance-capacity-v2',b=newer?STAGE25_BASELINE:BASELINE;need(newer||version===POLICY,'未知效能政策');need(exact(b,['schemaVersion','policyVersion','referenceCommit','sourceKind','packages','sha256'])&&b.schemaVersion==='1.0.0'&&b.policyVersion===version&&b.referenceCommit===(newer?'dd27f17bf3598dd7ad7017bc9268740fcdf5e75b':BASELINE_REF)&&b.sourceKind===(newer?'verified-local-stage25-packages':'verified-local-stage24-packages')&&hash(b.sha256),'基線識別無效');
+ validatePackages(b.packages,newer?stage25Pages:stage25Pages.filter(x=>x!=='performance.html'));need(b.packages.every(p=>p.sourceScope===(newer?'scope-c5b07f37193b286b':BASELINE_SCOPE)&&p.sourceCommit===null),'基線與本機套件不符');
+ const {sha256,...body}=b;need(sha256===await digestText(JSON.stringify(body),digest),'固定基線 SHA-256 不一致');return b;
+}
+function comparePackages(packages,baseline){
+ const checks=[],add=(environment,page,metric,actual,limit)=>checks.push({environment,page,metric,actual,limit,status:actual<=limit?'pass':'fail'});
+ const relative=(value,slack)=>value+Math.max(slack,Math.floor(value*LIMITS.relativeBps/10000));
+ for(const p of packages){
+  const b=baseline.packages.find(x=>x.environment===p.environment);
+  for(const key of ['packageBytes','packageFiles']){add(p.environment,null,key,p.capacity[key],Math.min(LIMITS[key],Math.floor(b.capacity[key]*(10000+LIMITS.relativeBps)/10000)))}
+  for(const page of p.pages){
+   const old=b.pages.find(x=>x.page===page.page);
+   if(page.page==='index.html')add(p.environment,page.page,'mainInitialJsBytes',page.initialJsBytes,LIMITS.mainInitialJsBytes);
+   if(!old)add(p.environment,page.page,'newPageInitialJsBytes',page.initialJsBytes,LIMITS.newPageInitialJsBytes);
+   else for(const [key,slack] of [['initialJsBytes',LIMITS.jsCssSlackBytes],['reachableJsBytes',LIMITS.jsCssSlackBytes],['cssBytes',LIMITS.jsCssSlackBytes],['htmlBytes',LIMITS.htmlSlackBytes]])add(p.environment,page.page,key,page[key],relative(old[key],slack));
+  }
+ }
+ return checks;
+}
+function capacityForecast(current,baseline){
+ const p=current[0].capacity,b=baseline.packages[0].capacity,project=(n,previous,ceiling)=>{const delta=n-previous;return {current:n,baseline:previous,delta,ceiling,headroom:Math.max(0,ceiling-n),projectedAfterThree:n+3*Math.max(0,delta),positiveGrowthStepsToCeiling:delta>0?Math.ceil(Math.max(0,ceiling-n)/delta):null}};
+ return {model:'two-point-release-step-scenario-not-time-prediction',bytes:project(p.packageBytes,b.packageBytes,LIMITS.packageBytes),files:project(p.packageFiles,b.packageFiles,LIMITS.packageFiles)};
+}
+function validateWorkloads(w){
+ need(Array.isArray(w)&&w.length===SCENARIOS.length,'負載測試清單不完整');
+ return w.map((r,i)=>{const s=SCENARIOS[i];need(exact(r,['id','rows','batchOperations','batches','p50Us','p95Us','maxUs','verifiedOperations','resultSha256'])&&r.id===s.id&&r.rows===s.rows&&r.batchOperations===s.batchOperations&&r.batches===s.batches&&r.verifiedOperations===s.batchOperations*s.batches&&hash(r.resultSha256)&&int(r.p50Us)&&int(r.p95Us)&&int(r.maxUs)&&r.p50Us<=r.p95Us&&r.p95Us<=r.maxUs,'負載測試結果格式不符');
+ return {...r};
+ });
+}
+async function createReport(packages,workloads,{digest}={}){
+ const historical=packages?.[0]?.pages?.length===stage25Pages.length,version=historical?POLICY:"performance-capacity-v2";
+ const base=await validateBaseline({digest,version});validatePackages(packages,historical?stage25Pages:PAGES);const timings=validateWorkloads(workloads);
+ const checks=comparePackages(packages,base),forecast=capacityForecast(packages,base);
+ const body={schemaVersion:'1.0.0',kind:'performance-capacity-assessment',policyVersion:version,baselineSha256:base.sha256,evidenceTrust:'unattested-import-integrity-only',measurement:'verified-package-static-graph-and-bounded-node-fixtures',packages,checks,forecast,workloads:timings,budgetStatus:checks.some(c=>c.status==='fail')?'fail':'pass',timingStatus:timings.some((r,i)=>r.p95Us>SCENARIOS[i].advisoryP95Ms*1000)?'warn':'within-advisory',browserVitals:'not-measured-by-package-or-node'};
+ return {...body,reportSha256:await digestText(JSON.stringify(body),digest)};
+}
+async function validateReport(r,{digest}={}){
+ need(r&&hash(r.reportSha256)&&JSON.stringify(r).length<=MAX_REPORT_BYTES,'報告結構或大小無效');
+ const expected=await createReport(r.packages,r.workloads,{digest});need(JSON.stringify(expected)===JSON.stringify(r),'報告指紋、基線或重算結果不一致');return expected;
+}
+async function readReport(file,opts={}){
+ need(file&&Number.isSafeInteger(file.size)&&file.size>0&&file.size<=MAX_REPORT_BYTES,'僅接受 2 MiB 內的 JSON');
+ const bytes=await file.arrayBuffer();need(bytes.byteLength===file.size&&bytes.byteLength<=MAX_REPORT_BYTES,'不符檔案大小');
+ let r;try{r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))}catch{throw Error('無效 UTF-8 JSON')}
+ return validateReport(r,opts);
+}
+export { validatePackage,validatePackages,validateBaseline,comparePackages,capacityForecast,validateWorkloads,createReport,validateReport,readReport };

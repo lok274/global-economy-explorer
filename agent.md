@@ -1306,3 +1306,8 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ## Stage 25 — Performance & Capacity Management
 
 使用固定 Stage 24 基線、三環境套件資源及回歸預算；`node scripts/performance-management.js --verify-policy`。候選套件完成後執行 `--collect release-output`；輸出 performance-output 不提交、不部署。詳見 docs/performance-management.md。
+
+## Stage 26 — Technology Cost & FinOps Management
+
+- 以固定 Stage 25 套件基線或核對 Stage 25/26 效能報告取得 payload bytes；不把資源大小當作實際網絡流量。虛構費率只作測試，不假設任何供應商價格。手動輸入同幣別用量、費率、免費額；整數費率運算及每項向上取整，預算警告不自動改託管、採購或部署。
+- 私人成本情境及報告只本機處理，finops-output、finops-assessment、finops-scenario 不提交。CI 只輸出合成演練。Stage 25 v1 固定基線與舊報告保留；v2 以已驗證 Stage 25 套件追加基線、原限制不放寬。詳見 docs/finops-management.md。

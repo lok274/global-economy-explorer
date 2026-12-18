@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate technology cost and FinOps scenarios
+        run: |
+          node scripts/finops-management.js --verify-policy
+          node tests/finops-management.test.js
       - name: Validate performance and capacity management
         run: |
           node scripts/performance-management.js --verify-policy
@@ -219,6 +223,18 @@ jobs:
           name: performance-assessment-${{ github.run_id }}-${{ github.run_attempt }}
           path: performance-output/performance-assessment.json
           if-no-files-found: warn
+          retention-days: 30
+      - name: Rehearse synthetic FinOps scenario using verified candidate evidence
+        run: |
+          mkdir -p finops-output
+          node scripts/finops-management.js --fixture performance-output/performance-assessment.json > finops-output/finops-assessment.json
+          node scripts/finops-management.js --verify-assessment finops-output/finops-assessment.json
+      - name: Store fictional tariff scenario (not provider pricing)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
+        with:
+          name: finops-synthetic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: finops-output/finops-assessment.json
+          if-no-files-found: error
           retention-days: 30
       - name: Create verified source snapshot and rehearse isolated restoration
         run: |
