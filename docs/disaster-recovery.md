@@ -1,0 +1,48 @@
+# Stage 21 — Disaster Recovery & Business Continuity Management
+
+## Scope and proposed objectives
+Global Economy Explorer is a public static GitHub Pages project, not a transactional database. Distinguish the three copies:
+- Stage 20 production release package: curated runnable site, not source history. Release policy v2 adds the recovery console; v1 packages remain readable.
+- Stage 21 source snapshot: complete **current classified public source tree**, includes workflows, tests, source, registered data and every tracked historical runtime; no .git, local or private state, ignored outputs, secrets or uncommitted files. In non-Git scratch only, an unbound local rehearsal is permitted. No Git history or authorization claim.
+- Stage 13 private Git bundle: full reachable gh-pages history. Keep only in a controlled private location; it can contain historical content and should never be uploaded to public Actions. Use the separately verified existing CLI; off-provider copies and periodic private restore are maintenance responsibilities. Local browser comparisons/review drafts are not backed up by this process.
+
+| Proposed target (maintainer should confirm) | Rehearsal metric | Limits |
+| --- | --- | --- |
+| RPO 24 hours | Age of the captured checkpoint at drill start | Proxy, not actual lost data; unknown for future timestamp; commit may have changed after capture. |
+| RTO 60 minutes | Monotonic elapsed time verifying backup, copying to new folder and rechecking restored files | Excludes artifact download, outage detection, human review, full functional rehearsal, network, hosting and actual recovery. |
+
+A successful drill means exact source byte restoration, not successful production restoration, availability, or SLA. Age and duration targets are evaluated separately; exceeding a target is reported, not silently reset. Actual incident RPO/RTO remain not measured until a real incident timeline and validated recovered state exist. No new schedule: frequent changes trigger existing push CI; if CI fails or no pushes for long periods, use trusted manual validation and arrange independent periodic archival.
+
+## Local and CI operations
+Requires Node 22+ and Git for bound snapshots. Start from a trusted clean checkout of the desired commit. Use new directories with safe existing parents outside the repo, or the exact ignored CI paths. No credentials needed. Never run scripts inside an imported restored tree without independently establishing provenance and reviewing them.
+
+```sh
+node scripts/disaster-recovery.js --verify-policy
+node scripts/disaster-recovery.js --backup ../source-snapshot
+node scripts/disaster-recovery.js --verify ../source-snapshot
+node scripts/disaster-recovery.js --drill ../source-snapshot ../recovery-rehearsal
+# If independently obtained from trusted evidence, also supply expected snapshot ID:
+node scripts/disaster-recovery.js --verify ../source-snapshot SNAPSHOT_ID
+node scripts/disaster-recovery.js --drill ../source-snapshot ../second-rehearsal SNAPSHOT_ID
+```
+
+The snapshot directory contains source/, manifest.json and READY. The Git inventory comes from git ls-tree of exact clean HEAD; every tracked record is classified and scanned, SHA-1 Git blob checked, plus SHA-256 and byte count. No tracked symlinks, submodules, unknown paths or oversized payloads; case-sensitive POSIX paths, no silent omission. Capture time, source commit (null for unbound scratch), scope, sorted records, digest and snapshot ID are bound. The envelope verifier checks actual files, classification, full byte inventory and READY; missing, extra, symlink, malformed, altered or wrong expected-ID inputs fail. Output destinations are new, never overwrite source or a snapshot. Full recovery copies verified contents into a new source/ folder, rechecks every byte and public scan, writes report.json and READY only after success. No Git remote, code execution, server or publishing. Failed operations may leave incomplete directories, never use these; review and clean them manually. SHA-256 and expected ID are integrity, not digital signatures. Keep trusted independent run/commit and ID evidence; file modes restore from manifest. 
+Existing acceptance workflow performs the same actual snapshot + restore after all gates. PR stores manifest/report only; successful trusted gh-pages push or manual workflow also retains verified public snapshot artifact for 30 days. The artifact includes allowed hidden source files such as .github, never .git; no extra permissions. Download and extract artifacts to new isolated directories; verify independently (GitHub artifact ZIP is not the manifest). CI run artifact retention is not independent off-site backup. Maintain downloaded copies outside GitHub and full private history bundles.
+```sh
+node scripts/security-backup.js --create ../private-history
+node scripts/security-backup.js --verify ../private-history
+node scripts/security-backup.js --restore ../private-history ../private-rehearsal
+```
+Private bundle restore verifies Git objects, exact commit and removes local remote; never upload the bundle to the public repo, never use restored repo to publish automatically. The source snapshot alone cannot reconstruct Git history, hosting settings, accounts, uncommitted drafts or browser storage.
+
+## Incident runbook
+1. Record UTC incident onset/detection, impacted pages/data, maintainers, scope and commit. Pause new publication/promotions manually; preserve evidence. No automated stop or remote mutation.
+2. Locate latest independent verified snapshot/bundle and its exact commit, compare with current formal ledger and histories. Check availability and age. If no trusted backup, mark unknown and escalate; do not fabricate a recovery point.
+3. Verify backup and rehearse isolated restore using the trusted CLI above. Reject invalid or incomplete copies. Use restored bytes for inspection. Independently review source before running code, compare protected histories and exercise original Stage 20 package/test process.
+4. Design forward-fix PR, not a reset or old-state deployment. Keep immutable runtime, data, source and contract archives, publication ledger and configuration revisions. Stage 19 rollback is an appended revision. Run all checks and get explicit approval.
+5. After authorized deployment, run Stage 20 fixed-endpoint sample check and independently exercise service functionality. Record actual recovered state, irrecoverable changes, outage/detection, verified availability, RPO/RTO, actions and improvement review.
+
+For host failure: verified release candidates may provide local read-only reference; no alternate cloud site is automatically created. For repo/account failure: restore private Git bundle offline, recover account/hosting rights independently. For data corruption: never promote historical data or silently rewind ledger. For configuration failure: append a reviewed configuration revision or forward-fix. For local draft loss: owner must manage independent private exports; never treat public recovery as private data escrow.
+
+## Console limits
+recovery.html displays policy / targets and the runbook, imports bounded canonical snapshot manifest and optional paired drill report in memory. It checks shape, digest and derived metrics; no file verification, GitHub authority, live monitoring or production RPO/RTO claim. The real CLI verifies all payload bytes. No browser localStorage, network calls or automatic restoration.
