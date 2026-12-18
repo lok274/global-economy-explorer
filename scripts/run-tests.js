@@ -7,8 +7,10 @@ for(const file of files){
  const result=spawnSync(process.execPath,[...(file.startsWith('tests/')?['--experimental-vm-modules']:[]),file],{cwd:root,stdio:'inherit'});
  if(result.status!==0)process.exit(result.status??1);
 }
+const monitor=spawnSync(process.execPath,['scripts/observability.js','--verify-baseline'],{cwd:root,stdio:'inherit'});
+if(monitor.status!==0)process.exit(monitor.status??1);
 const registered=spawnSync(process.execPath,['scripts/wdi-etl.js','verify-registered'],{cwd:root,stdio:'inherit'});
 if(registered.status!==0)process.exit(registered.status??1);
 const submissions=spawnSync(process.execPath,['scripts/wdi-review.js','validate-submissions'],{cwd:root,stdio:'inherit'});
 if(submissions.status!==0)process.exit(submissions.status??1);
-console.log('\nAll '+(files.length+2)+' checks passed.');
+console.log('\nAll '+(files.length+3)+' checks passed.');

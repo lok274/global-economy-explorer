@@ -65,6 +65,10 @@ jobs:
             node scripts/governance-index.js
           fi
           node tests/governance-console.test.js
+      - name: Verify observability baseline, rule contracts and isolation
+        run: |
+          node scripts/observability.js --verify-baseline
+          node tests/observability.test.js
       - name: Validate scope version
         run: node scripts/acceptance-release.js
       - name: Validate immutable runtime release assets

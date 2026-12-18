@@ -16,7 +16,7 @@ function verifyRuntime({main,html,kind,entryPattern}){
  const newHtml=oldHtml.replace(entryPattern,'src="./'+entry+'"');
  for(const file of files){
   if(kind==='asset'&&/wdi-review|wdi-core-staging|wdi-batch-catalog|quality-review|review\/workspace|repositories\/staging|providers\/wdi-staging|\/imports\//.test(file))throw Error('Staging leaked into main runtime '+file);
-  if((kind==='review'||kind==='governance')&&/partitions\/(?:teaching|published)|repositories\/evidence\.js|evidence-registry|official-observations|\/imports\//.test(file))throw Error('Publication or teaching data leaked into review runtime '+file);
+  if((kind==='review'||kind==='governance'||kind==='monitoring')&&/partitions\/(?:teaching|published)|repositories\/evidence\.js|evidence-registry|official-observations|\/imports\//.test(file))throw Error('Publication or teaching data leaked into review runtime '+file);
   const source=fs.readFileSync(path.join(root,file)),dest=path.join(root,prefix,file);
   if(!fs.existsSync(dest)){
     if(!writing)throw Error('Missing versioned asset '+prefix+file);
@@ -42,3 +42,5 @@ verifyRuntime({main:'app/core/bootstrap.js',html:'index.html',kind:'asset',entry
 verifyRuntime({main:'wdi-review.js',html:'wdi-review.html',kind:'review',entryPattern:/src="\.\/(?:runtime\/review-[0-9a-f]{24}\/)?wdi-review\.js"/g});
 
 verifyRuntime({main:'governance/console.js',html:'governance.html',kind:'governance',entryPattern:/src="\.\/(?:runtime\/governance-[0-9a-f]{24}\/)?governance\/console\.js"/g});
+
+verifyRuntime({main:'monitoring/console.js',html:'monitoring.html',kind:'monitoring',entryPattern:/src="\.\/(?:runtime\/monitoring-[0-9a-f]{24}\/)?monitoring\/console\.js"/g});

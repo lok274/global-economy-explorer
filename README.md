@@ -103,3 +103,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第十步：[Data Publication & Promotion Pipeline](docs/publication-pipeline.md)：獨立 GitHub 審查、精確發布計劃 SHA-256、另一位維護者的實際授權、版本交易鏈、正式分區、精確映射、歷史回滾及 CI 重播。初始 ledger 為空，未替代真正人工審核；工作流只準備候選，不自動部署。
 
 架構重構第十一步：[Data Governance & Audit Console](docs/governance-console.md)：獨立唯讀治理入口、可重建摘要、按需覆核佇列與血緣追蹤、正式版本及回滾證明、修訂、事件審計、擷取檢查及異常政策；不替代 GitHub 實際身分與發布授權。
+
+架構重構第十二步：[Data Observability & Monitoring](docs/observability-monitoring.md)：獨立唯讀監控、固定覆蓋錨點、統計異常、工作流歷史、官方來源與結構探測、SLO 及 per-run 告警。每日監控只讀，工作流 report artifact 與正式資料完全隔離。

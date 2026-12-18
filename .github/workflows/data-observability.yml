@@ -1,0 +1,47 @@
+name: Data observability and monitoring
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths:
+      - 'data/**'
+      - 'scripts/**'
+      - 'monitoring/**'
+      - 'monitoring.html'
+      - 'monitoring.css'
+      - '.github/workflows/data-observability.yml'
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+concurrency:
+  group: data-observability-gh-pages
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate monitoring rules offline
+        run: node tests/observability.test.js
+      - name: Run live source and read-only repository checks
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/observability.js --run
+      - name: Store monitor report even when checks fail
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monitoring-${{ github.run_id }}-${{ github.run_attempt }}
+          path: monitoring-output/
+          if-no-files-found: warn
+          retention-days: 30

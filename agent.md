@@ -1234,3 +1234,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Data Quality & Review Workflow 約束
 
 依 [資料品質與人工覆核流程](docs/quality-review-workflow.md) 由已驗證原始快照計算互斥品質級別（A 有值且完成同源複查、B 有值待複查、C 明示缺失），不視為經濟體排名或人工評級。覆核事件必須綁定精確 manifest SHA-256、sourceVersion、政策版本及目標 ID；來源決定變更後舊確認須重新覆核。公開靜態頁輸入自述帳戶不代表核驗身分，封包一律 local_unattested；真實獨立 GitHub PR 審查只由可信 gh-pages 的 read-only 核驗工作流程重新確認，不 checkout PR 程式碼、不自動合併。不可假造人工覆核記錄、將缺失改為零、用機器核對替代人工證據、把估計改列實績，或把擬核准視為正式發布。正式映射及另行批准的 promotion 尚未完成；CI 阻止 WDI 進入正式登記冊。不得自行修改分支保護或增加協作者權限。
+
+### Data Observability & Monitoring（架構第十二步）
+
+依 [監控規範](docs/observability-monitoring.md) 建立獨立唯讀 monitoring.html；已驗證部署基線、GitHub 公開 run 記錄、未核驗匯入報告分開。每日 UTC 03:17 只讀檢查及相關 gh-pages push/手動檢查；絕不排程 ETL、提交或正式發布。固定覆蓋錨點只可明確變更政策及記錄理由，不隨驗收更新；不可用統計訊號推定原始錯誤，缺值不可補零。告警只記錄穩定識別與該次結果，中央事件處理由維護者在 GitHub Issues 執行；不自動建立或關閉事件。API 無法使用、未檢查、資料不足或未發布必須明示。不得保存 token、寫入研究證據、變更權限或宣稱百分百可用率。驗收重建 monitoring-baseline、檢查 schema、版本化 ESM 及回歸測試。監控輸出不得進入正式統計、比較、M12 或 CSV。

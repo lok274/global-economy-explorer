@@ -4,3 +4,6 @@ etl-output/
 review-results/
 # Publication previews, candidates, and local backup (not live data).
 publication-output/
+
+# Monitoring artifacts are operational, never published as economic data.
+monitoring-output/
