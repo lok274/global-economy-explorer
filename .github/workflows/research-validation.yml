@@ -20,6 +20,25 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate change impact index and lifecycle
+        run: |
+          node scripts/change-management.js --verify-policy
+          node tests/change-management.test.js
+      - name: Analyze actual Git change impact
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mkdir -p change-output
+          node scripts/change-management.js --analyze-git "$PRIOR_SHA" "$GITHUB_SHA" > change-output/impact.json
+      - name: Store change impact report
+        if: always() && (github.event_name == 'push' || github.event_name == 'pull_request')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
+        with:
+          name: change-impact-${{ github.run_id }}-${{ github.run_attempt }}
+          path: change-output/impact.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Validate incident lifecycle, problem RCA and evidence boundaries
         run: |
           node scripts/incident-management.js --verify-policy
@@ -39,7 +58,7 @@ jobs:
       - name: Prevent configuration revision history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
-          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/configuration-management.js --verify-history "$PRIOR_SHA"
       - name: Execute fixed historical and cross-module data regression profile
         run: |
@@ -91,7 +110,7 @@ jobs:
       - name: Prevent publication ledger history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
-          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/wdi-publication.js verify-chain "$PRIOR_SHA"
       - name: Verify security classification, CSP, action pins and integrity
         run: |
@@ -100,7 +119,7 @@ jobs:
       - name: Prevent immutable data and runtime history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
-          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/security-framework.js --verify-history "$PRIOR_SHA"
       - name: Verify governance projection, boundaries and console rules
         env:
@@ -127,7 +146,7 @@ jobs:
       - name: Prevent contract registry and archive history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
-          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/contract-lifecycle.js --verify-history "$PRIOR_SHA"
       - name: Verify registered version readers and isolated migration rehearsal
         run: |

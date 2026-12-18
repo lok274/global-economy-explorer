@@ -59,3 +59,7 @@ recovery-output/
 # Private local incident journals and operational notes; never publish in repository.
 incident-output/
 incident-workspace*.json
+
+# Private change management outputs
+change-output/
+change-workspace*.json
