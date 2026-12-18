@@ -159,3 +159,7 @@ Compare → 分享比較條件與版本追溯：產生只含公開比較條件�
 ### Stage 31 — Research Result Receipt & Reproducibility Verification
 
 Compare → 研究結果指紋與重現核對：採用既有比較 CSV 的穩定表格投影產生整表及逐列 SHA-256、本機版本化 JSON 收據。重新匯入先核對完整性與環境，版本不同須確認，再按目前資料重算、比較指紋與差異。不是原始統計快照、數碼簽署或正式發布授權。[收據契約與使用方法](docs/comparison-receipt.md)。
+
+### Stage 32 — Research Reproducibility Batch Audit
+
+Compare → 研究收據批量核對：選取 2–8 份 Stage 31 比較收據，先驗證完整性、環境及參考版本，經明確確認後按目前版本逐份重算。獨立記錄一致、版本不同、差異、未核對、無效與重複；下載本機 SHA-256 報告，不會套用查詢、保存私人資料或發布統計。詳見 [批量研究收據核對](docs/receipt-batch-audit.md)。

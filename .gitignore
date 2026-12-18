@@ -93,3 +93,6 @@ gese-workspace-backup*.json
 
 # Local comparison result receipts are not publishable evidence.
 gese-comparison-receipt*.json
+
+# Local batch research audit reports are not publishable evidence.
+gese-comparison-batch-audit*.json
