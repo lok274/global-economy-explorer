@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate performance and capacity management
+        run: |
+          node scripts/performance-management.js --verify-policy
+          node tests/performance-management.test.js
       - name: Validate service level policy and reliability error budgets
         run: |
           node scripts/service-level-management.js --verify-policy
@@ -203,6 +207,18 @@ jobs:
           name: release-candidates-${{ github.run_id }}-${{ github.run_attempt }}
           path: release-output/
           if-no-files-found: error
+          retention-days: 30
+      - name: Measure verified candidate packages and enforce performance budgets
+        run: |
+          mkdir -p performance-output
+          node scripts/performance-management.js --collect release-output > performance-output/performance-assessment.json
+      - name: Store performance and capacity assessment without deployment
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
+        with:
+          name: performance-assessment-${{ github.run_id }}-${{ github.run_attempt }}
+          path: performance-output/performance-assessment.json
+          if-no-files-found: warn
           retention-days: 30
       - name: Create verified source snapshot and rehearse isolated restoration
         run: |
