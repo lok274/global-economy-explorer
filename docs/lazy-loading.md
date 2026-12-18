@@ -45,6 +45,9 @@
 scripts/site-manifest.js 分別建立 static graph 與 full reachable graph；每個靜態閉包驗證無循環，動態 targets 必須是 canonical literal path。驗收 token 含全部可達模組而非只含首屏，不會漏掉未開啟功能。WDI 仍為獨立圖。GitHub Actions 包含 lazy-loading.test.js、實際 VM 冷啟動及原有 729 個渲染狀態回歸。執行：
 
     node scripts/acceptance-release.js --write
+    node scripts/runtime-release.js --write
     npm test
 
 效能比較以初始 JS 靜態閉包＋正式 Explore 首次 dynamic closure 去重後的未壓縮檔案總 bytes 列計；不含 HTML、CSS、圖片、網絡壓縮、瀏覽器實際下載耗時或 warm cache。不是實測載入秒數。
+
+主站採用版本化 ESM 發布目錄。修改原始碼後先執行 node scripts/acceptance-release.js --write，再執行 node scripts/runtime-release.js --write、npm test；不要直接改動 runtime/ 內已發布的快照。詳見 [資料分區](data-partitions.md)。

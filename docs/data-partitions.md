@@ -50,5 +50,9 @@
 1. 同一資料集合只分配一個 owner；如需數列重用，引用 overview，禁止另維護副本。
 2. 更新 manifest、teaching repository 固定 loader、routePlan 和跨頁 actions；確認正式與示範隔離。
 3. `node scripts/partition-inventory.js --write`，檢查差異及所有記錄的 mode。
-4. `node scripts/acceptance-release.js --write`，`npm test`（Node 22+）。CI 自動檢查清單、22 個冷路由、索引與回歸。
+4. `node scripts/acceptance-release.js --write`，`node scripts/runtime-release.js --write`，`npm test`（Node 22+）。CI 自動檢查清單、22 個冷路由、索引與回歸。
 5. 正式資料仍須獨立覆核及通過 Source/Citation/Claim/Observation 契約，無自動升級。
+
+## 版本化主站部署
+
+GitHub Pages／瀏覽器可能同時取到舊的共用模組與新的延遲載入模組。主站入口實際指向 runtime/<scope>/app/core/bootstrap.js；其完整可達 ESM 閉包的各檔與原始碼逐 bytes 相同，全部相對 import 留在同一版本目錄。原始資料及功能只在 app/、data/ 維護，runtime 是可重建的發布產物，無需手動編輯；只下載當前頁面需要的分區，不重複下載原始碼。WDI 入口獨立且不複製草稿。CI 驗證當前版本路徑、實際可達依賴及各檔原始 bytes 一致；已存在的版本禁止覆寫。下次發布需生成新版本目錄並保留舊目錄以供尚未更新頁面使用（未來可制定舊版清理策略）。

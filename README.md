@@ -89,3 +89,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 - [M12 檢索及引用契約與操作說明](docs/m12-retrieval.md)：範圍解析、發布證據檢索、逐筆引證、缺口及報告。
 - 測試：`node tests/m12-retrieval.test.js`。不會將待覆核 WDI 當作已發布資料。
+
+主站採用版本化 ESM 發布目錄。修改原始碼後先執行 node scripts/acceptance-release.js --write，再執行 node scripts/runtime-release.js --write、npm test；不要直接改動 runtime/ 內已發布的快照。詳見 [資料分區](docs/data-partitions.md)。

@@ -31,6 +31,8 @@ jobs:
         run: node --experimental-vm-modules tests/data-partitions.test.js
       - name: Validate scope version
         run: node scripts/acceptance-release.js
+      - name: Validate immutable runtime release assets
+        run: node scripts/runtime-release.js
       - name: Validate research coverage
         run: node --experimental-vm-modules tests/research-coverage.test.js
       - name: Validate progress and phase acceptance
