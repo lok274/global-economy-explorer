@@ -2,6 +2,7 @@
 // Authentication means GitHub confirms an authorized distinct account approved the exact commit.
 // It does not mean GitHub independently verified statistical content.
 const {packetLimit,gitBlobSha,requireOk,validatePacket}=require('./packet');
+const {isReviewerPermission}=require('../security/access');
 const repoPattern=/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/,shaPattern=/^[a-f0-9]{40}$/;
 const packetPathPattern=/^review-submissions\/[A-Za-z0-9][A-Za-z0-9._-]{0,159}\.json$/;
 const user=a=>a?.type==='User'&&Number.isSafeInteger(a.id)&&a.id>0&&typeof a.login==='string';
@@ -73,7 +74,7 @@ async function attestReview({repo,prNumber,packetPath,baseSha,reader,now=new Dat
   requireOk(validation.packet.events.length>0,'Empty packet has no decisions to attest');
   const approval=matchApproval(pr,validation.packet,validation.inspection,await reader.list('/pulls/'+prNumber+'/reviews'),now);
   const permission=await reader.json('/collaborators/'+encodeURIComponent(approval.user.login)+'/permission');
-  requireOk(user(permission.user)&&permission.user.id===approval.user.id&&['admin','write','maintain'].includes(permission.permission),'Reviewer must currently have repository write/maintain/admin permission');
+  requireOk(user(permission.user)&&permission.user.id===approval.user.id&&isReviewerPermission(permission.permission),'Reviewer must currently have repository write/maintain/admin permission');
   // Re-read PR, approval and permission before producing a time-scoped result.
   const finalPr=await reader.json('/pulls/'+prNumber);checkPr(finalPr,{repo,prNumber,baseSha});
   requireOk(finalPr.head.sha===pr.head.sha&&finalPr.user.id===pr.user.id&&finalPr.changed_files===1,'PR changed during attestation');

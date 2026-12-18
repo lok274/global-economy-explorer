@@ -105,3 +105,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第十一步：[Data Governance & Audit Console](docs/governance-console.md)：獨立唯讀治理入口、可重建摘要、按需覆核佇列與血緣追蹤、正式版本及回滾證明、修訂、事件審計、擷取檢查及異常政策；不替代 GitHub 實際身分與發布授權。
 
 架構重構第十二步：[Data Observability & Monitoring](docs/observability-monitoring.md)：獨立唯讀監控、固定覆蓋錨點、統計異常、工作流歷史、官方來源與結構探測、SLO 及 per-run 告警。每日監控只讀，工作流 report artifact 與正式資料完全隔離。
+
+架構重構第十三步：[Data Security & Access Control Framework](docs/security-framework.md)：獨立公開唯讀安全控制台、資料分類與秘密預檢、共用真實 GitHub 角色規則、應用入口 CSP、固定 Action SHA、不可變資料歷史檢查、按需資料雜湊驗證、離線 Git bundle 備份／隔離復原；公開 Pages 非私有 ACL，未修改 GitHub 帳戶或分支保護。

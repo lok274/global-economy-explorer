@@ -18,15 +18,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify-review:
-    if: github.ref == 'refs/heads/gh-pages'
+    if: github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (pinned upstream commit)
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
       - name: Verify trusted registered snapshots and review workflow
@@ -43,7 +43,7 @@ jobs:
           node scripts/wdi-review-attest.js "$PR_NUMBER" "$PACKET_PATH" review-results/attestation.json
           echo '### Reviewer account and exact packet verified — not a formal data release' >> "$GITHUB_STEP_SUMMARY"
           echo 'Review the downloadable attestation and mapping blockers. Re-verify before any separately authorized release.' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
         with:
           name: wdi-review-attestation-${{ github.run_id }}-${{ github.run_attempt }}
           path: review-results/attestation.json

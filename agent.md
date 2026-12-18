@@ -1238,3 +1238,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Data Observability & Monitoring（架構第十二步）
 
 依 [監控規範](docs/observability-monitoring.md) 建立獨立唯讀 monitoring.html；已驗證部署基線、GitHub 公開 run 記錄、未核驗匯入報告分開。每日 UTC 03:17 只讀檢查及相關 gh-pages push/手動檢查；絕不排程 ETL、提交或正式發布。固定覆蓋錨點只可明確變更政策及記錄理由，不隨驗收更新；不可用統計訊號推定原始錯誤，缺值不可補零。告警只記錄穩定識別與該次結果，中央事件處理由維護者在 GitHub Issues 執行；不自動建立或關閉事件。API 無法使用、未檢查、資料不足或未發布必須明示。不得保存 token、寫入研究證據、變更權限或宣稱百分百可用率。驗收重建 monitoring-baseline、檢查 schema、版本化 ESM 及回歸測試。監控輸出不得進入正式統計、比較、M12 或 CSV。
+
+### Data Security & Access Control Framework（架構第十三步）
+
+依根 [SECURITY.md](SECURITY.md) 及 [資料安全框架](docs/security-framework.md) 保持 public GitHub Pages 與資料用途分類的區別；待覆核／正式／示範均公開可讀。禁止提交私有材料、秘密、憑證、個人資料及未獲授權內容。未知檔案預設拒絕，CI 機器掃描只是公開前輔助，不可宣稱完整 DLP。Node 真實 GitHub reviewer/authorizer 角色規則共用，不可放寬獨立身分、同一 head 及同一方案證據限制；明確最低 workflow 權限、固定核實上游 Action SHA、checkout 不保留 token，PR 不執行有額外權限的遠端核驗。應用入口以 meta CSP 限制 script、connect、object、frame 等；為既有圖表保留行內 CSS，不採用 unsafe-inline JavaScript；不得假裝有 HTTP frame-ancestors、真正私人 ACL 或 MFA 驗證。CI 不容許改寫或刪除既有 runtime、原始快照、封存版本、已提交覆核封包及固定覆蓋錨點；正式 ledger 維持追加式。security baseline 及唯一清單自動生成，SHA-256 是完整性檢查，非簽章或授權。離線 Git bundle 備份只到私人儲存庫外新路徑，隔離復原後另行授權部署；禁止上傳備份或自動 restore/push。既有分支保護、collaborator、Secrets、ETL 排程不自行變更。

@@ -13,10 +13,11 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (pinned upstream commit)
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
       - name: Validate acyclic native module graph and bootstrap
@@ -43,18 +44,29 @@ jobs:
         run: |
           node tests/quality-review.test.js
           node scripts/wdi-review.js validate-submissions
-      - name: Replay formal publication ledger and verify release provenance
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Replay formal publication ledger locally
         run: |
           node tests/publication-pipeline.test.js
-          node scripts/wdi-publication.js verify-authority
+          node scripts/wdi-publication.js verify
+      - name: Verify historical remote release provenance on trusted branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/wdi-publication.js verify-authority
       - name: Prevent publication ledger history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
         run: node scripts/wdi-publication.js verify-chain "$PRIOR_SHA"
+      - name: Verify security classification, CSP, action pins and integrity
+        run: |
+          node scripts/security-framework.js --verify
+          node tests/security-framework.test.js
+      - name: Prevent immutable data and runtime history rewrites
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: node scripts/security-framework.js --verify-history "$PRIOR_SHA"
       - name: Verify governance projection, boundaries and console rules
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}

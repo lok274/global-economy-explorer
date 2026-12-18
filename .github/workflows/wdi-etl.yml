@@ -13,11 +13,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   extract-transform-validate:
+    if: github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (pinned upstream commit)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
       - name: Verify baseline and run offline ETL tests
@@ -40,7 +43,7 @@ jobs:
           echo '### WDI update finished — DRAFT ONLY' >> "$GITHUB_STEP_SUMMARY"
           echo 'Download the artifact and review quality.json, changes.json, raw snapshots and draft-review.csv. No repository data or formal publications were changed.' >> "$GITHUB_STEP_SUMMARY"
       - name: Store draft artifact (no publication)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
         with:
           name: wdi-draft-${{ github.run_id }}-${{ github.run_attempt }}
           path: etl-output/

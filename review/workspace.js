@@ -12,7 +12,7 @@ function createReviewWorkspace(model,onChanged){
   const storageKey='gese.review.'+QUALITY_POLICY_VERSION+'.'+model.key.manifestSha256;
   let packet=null,inspection=null,stored=null,storageAvailable=true,invalidStored=false,selected=null;
   const feedback=msg=>{$('review-feedback').textContent=msg};
-  try{stored=localStorage.getItem(storageKey);if(stored){const parsed=JSON.parse(stored);inspection=inspectReviewPacket(model,parsed);packet=parsed}}
+  try{stored=localStorage.getItem(storageKey);if(stored){if(new TextEncoder().encode(stored).length>MAX_PACKET_BYTES)throw Error('本機封包超過 4 MiB');const parsed=JSON.parse(stored);inspection=inspectReviewPacket(model,parsed);packet=parsed}}
   catch(e){if(stored!==null){invalidStored=true;feedback('本機草稿未能通過版本或契約檢查；未改寫原始內容。請先備份再清除。')}else{storageAvailable=false;feedback('瀏覽器儲存不可用；請在離開前匯出封包。')}}
   function persist(next){
     const validated=inspectReviewPacket(model,next);
@@ -46,8 +46,8 @@ function createReviewWorkspace(model,onChanged){
     const checks=type==='source'?SOURCE_CHECKS:ROW_CHECKS,inputs={};
     for(const [key,label] of checks){const l=el('label'),input=el('input');input.type='checkbox';inputs[key]=input;l.append(input,document.createTextNode(' '+label));checklist.append(l)}
     form.append(checklist);
-    const label=el('label','覆核證據／理由'),note=el('textarea');note.rows=3;note.required=true;note.minLength=8;note.maxLength=1200;note.placeholder='填寫實際核對的來源文件、條文、口徑或異常原因（至少 8 字元）';label.append(note);form.append(label);
-    const hint=el('p','此決定只儲存在本機，尚未驗證 GitHub 身分；不會正式發布。','review-hint'),save=el('button','儲存本機覆核事件','solid');save.type='submit';form.append(hint,save);
+    const label=el('label','覆核證據／理由'),note=el('textarea');note.rows=3;note.required=true;note.minLength=8;note.maxLength=1200;note.placeholder='只填可公開的來源、口徑或異常理由（至少 8 字元；不要輸入密碼、token、私人資料）';label.append(note);form.append(label);
+    const hint=el('p','此決定只儲存在本機，身分未驗證；若匯出並提交公開 GitHub，文字和帳戶名稱將公開。請勿輸入機密。','review-hint'),save=el('button','儲存本機覆核事件','solid');save.type='submit';form.append(hint,save);
     form.addEventListener('submit',event=>{
       event.preventDefault();
       try{

@@ -62,6 +62,7 @@ async function run({offline=false}={}){
   for(const [id,group,label] of [['etl.integrity','pipeline','已登記 ETL 快照'],['freshness.retrieval','freshness','擷取重新檢查週期'],['quality.grid','quality','格點完整性'],['quality.values','quality','有值比例'],['quality.recheck','quality','同源複查比例'],['schema.contract','schema','本地資料契約'],['coverage.regression','coverage','研究角度覆蓋倒退'],['citation.integrity','citation','逐筆引證完整性'],['anomaly.annual','statistics','年度變動異常訊號'],['publication.integrity','publication','正式交易鏈及分區'],['publication.coverage','publication','WDI 正式資料規模']])if(!checks.some(c=>c.id===id))checks.push(check(id,group,label,'unknown','基線無法驗證，結果不可推定'));
  }
  for(const [id,group,label,script,args] of [
+  ['security.preflight','security','公開資料安全與完整性預檢','scripts/security-framework.js',['--verify']],
   ['pipeline.governance','pipeline','治理投影驗證','scripts/governance-index.js',[]],
   ['pipeline.runtime','pipeline','版本化資產驗證','scripts/runtime-release.js',[]],
   ['schema.evidence','schema','Evidence JSON Schema 一致性','scripts/export-evidence-schema.js',[]],

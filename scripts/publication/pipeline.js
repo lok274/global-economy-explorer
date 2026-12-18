@@ -2,6 +2,8 @@
 const fs=require('node:fs'),path=require('node:path');
 const {root,sha256,gitBlobSha,requireOk:ok,validatePacket}=require('../review/packet');
 const {attestReview}=require('../review/github-attestation');
+const {isReviewerPermission,isAuthorizerPermission}=require('../security/access');
+const {assertPublicText}=require('../security/credential-check');
 const POLICY='wdi-publication-1',REPO='lok274/global-economy-explorer',MODES=['reported','estimate','forecast'];
 const empty=()=>({schemaVersion:'1.0.0',sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}});
 const json=v=>JSON.stringify(v,null,2)+'\n';
@@ -52,7 +54,7 @@ function released(record,review,note,day){
 function validateReviewBinding(valid,review){
  const {model,packet,inspection,report}=valid;
  ok(review.kind==='github-pr-review'&&review.repository===REPO&&goodId(review.pullRequest)&&validSha(review.baseSha)&&validSha(review.headSha)&&goodId(review.reviewId)&&goodId(review.reviewerId)&&typeof review.packetPath==='string'&&/^review-submissions\/[A-Za-z0-9][A-Za-z0-9._-]{0,159}\.json$/.test(review.packetPath),'Invalid review binding');
- ok(sameLogin(review.reviewerLogin,packet.reviewerLogin)&&!sameLogin(review.reviewerLogin,review.prSubmitter)&&!sameLogin(review.reviewerLogin,model.source.editor)&&['admin','maintain','write'].includes(review.reviewerPermission),'Independent reviewer binding required');
+ ok(sameLogin(review.reviewerLogin,packet.reviewerLogin)&&!sameLogin(review.reviewerLogin,review.prSubmitter)&&!sameLogin(review.reviewerLogin,model.source.editor)&&isReviewerPermission(review.reviewerPermission),'Independent reviewer binding required');
  ok(Date.parse(review.approvedAt)>=Date.parse(inspection.lastRecordedAtUtc)&&report.packetSha256.length===64,'Review timestamp not valid');
 }
 async function previousRetrieval(source){
@@ -67,7 +69,7 @@ async function previousRetrieval(source){
 }
 async function promotionPlan({previous,activeId,valid,review,selection,publicationDate,reason}){
  validateReviewBinding(valid,review);
- ok(typeof reason==='string'&&reason.trim()===reason&&reason.length>=8&&reason.length<=500,'Reason must be 8–500 characters');
+ ok(typeof reason==='string'&&reason.trim()===reason&&reason.length>=8&&reason.length<=500,'Reason must be 8–500 characters');assertPublicText(reason);
  ok(/^\d{4}-\d\d-\d\d$/.test(publicationDate)&&date(publicationDate)===publicationDate&&publicationDate>=date(review.approvedAt),'Invalid publication date');
  const ids=idsFor(valid.inspection,selection),bundle=structuredClone(previous),diff=[];
  const model=valid.model,source= model.source,sourceEvent=valid.inspection.sourceEvent;
@@ -111,7 +113,7 @@ async function promotionPlan({previous,activeId,valid,review,selection,publicati
 function counts(bundle){return Object.fromEntries(MODES.map(m=>[m,bundle.observations[m].length]))}
 async function rollbackPlan({previous,activeId,target,targetId,baseSha,prNumber,publicationDate,reason}){
  ok(activeId&&activeId!==targetId&&hash(previous)!==hash(target),'Rollback requires a different historic snapshot');
- ok(validSha(baseSha)&&goodId(prNumber)&&typeof reason==='string'&&reason===reason.trim()&&reason.length>=8&&reason.length<=500,'Invalid rollback request');
+ ok(validSha(baseSha)&&goodId(prNumber)&&typeof reason==='string'&&reason===reason.trim()&&reason.length>=8&&reason.length<=500,'Invalid rollback request');assertPublicText(reason);
  ok(/^\d{4}-\d\d-\d\d$/.test(publicationDate)&&date(publicationDate)===publicationDate,'Invalid rollback date');
  await validateBundle(target);
  const plan={policy:POLICY,kind:'rollback',baseSha,previousReleaseId:activeId,previousSnapshotSha256:hash(previous),publicationDate,reason,authorizationPR:prNumber,targetReleaseId:targetId,removedIds:rows(previous).filter(o=>!rows(target).some(t=>t.id===o.id)).map(o=>o.id).sort(),restoredIds:rows(target).filter(o=>!rows(previous).some(t=>t.id===o.id)).map(o=>o.id).sort(),comparisonMappings:mappings(target),snapshotSha256:hash(target),counts:counts(target)};
@@ -130,14 +132,14 @@ async function authorize(reader,result,now=new Date()){
  ok(isUser(c.user)&&goodId(c.id)&&c.created_at===c.updated_at&&Date.parse(c.created_at)<=+now&&date(c.created_at)===p.publicationDate,'Authorization comment must be genuine, unedited, and from the plan date (UTC)');
  if(p.kind==='promote')ok(c.user.id!==p.review.reviewerId&&!sameLogin(c.user.login,p.review.reviewerLogin)&&Date.parse(c.created_at)>=Date.parse(p.review.approvedAt),'Release authorizer must differ from reviewer and authorize after approval');
  const perm=await reader.json('/collaborators/'+encodeURIComponent(c.user.login)+'/permission');
- ok(isUser(perm.user)&&perm.user.id===c.user.id&&['admin','maintain'].includes(perm.permission),'Release authorization requires admin/maintain account');
+ ok(isUser(perm.user)&&perm.user.id===c.user.id&&isAuthorizerPermission(perm.permission),'Release authorization requires admin/maintain account');
  const final=await reader.json('/issues/comments/'+c.id);
  ok(final.body===c.body&&final.created_at===c.created_at&&final.updated_at===c.updated_at&&final.user?.id===c.user.id,'Authorization changed; regenerate preview');
  return {kind:'github-maintainer-comment',commentId:c.id,prNumber:authPR(p),login:c.user.login,userId:c.user.id,permission:perm.permission,authorizedAt:c.created_at,body:c.body};
 }
 function checkReceipt(result,auth){
  const p=result.plan;
- ok(auth?.kind==='github-maintainer-comment'&&goodId(auth.commentId)&&goodId(auth.userId)&&typeof auth.login==='string'&&['admin','maintain'].includes(auth.permission)&&auth.prNumber===authPR(p)&&auth.body===phrase(result)&&date(auth.authorizedAt)===p.publicationDate,'Invalid release authorization receipt');
+ ok(auth?.kind==='github-maintainer-comment'&&goodId(auth.commentId)&&goodId(auth.userId)&&typeof auth.login==='string'&&isAuthorizerPermission(auth.permission)&&auth.prNumber===authPR(p)&&auth.body===phrase(result)&&date(auth.authorizedAt)===p.publicationDate,'Invalid release authorization receipt');
  if(p.kind==='promote')ok(auth.userId!==p.review.reviewerId&&!sameLogin(auth.login,p.review.reviewerLogin)&&Date.parse(auth.authorizedAt)>=Date.parse(p.review.approvedAt),'Non-independent release authorization');
 }
 const releaseId=(result,auth)=>'release-'+hash({planSha256:result.planSha256,authorization:auth}).slice(0,24);
@@ -208,12 +210,12 @@ async function verifyRemoteReceipt(reader,t){
  const p=t.plan,a=t.authorization,c=await reader.json('/issues/comments/'+a.commentId);
  ok(isUser(c.user)&&c.body===a.body&&c.created_at===a.authorizedAt&&c.updated_at===c.created_at&&c.user?.id===a.userId&&sameLogin(c.user?.login,a.login)&&c.issue_url==='https://api.github.com/repos/'+REPO+'/issues/'+a.prNumber,'Release authorization provenance mismatch');
  const author=await reader.json('/collaborators/'+encodeURIComponent(a.login)+'/permission');
- ok(isUser(author.user)&&author.user.id===a.userId&&['admin','maintain'].includes(author.permission),'Historical authorizer no longer has required permission');
+ ok(isUser(author.user)&&author.user.id===a.userId&&isAuthorizerPermission(author.permission),'Historical authorizer no longer has required permission');
  if(p.kind==='promote'){
   const pr=await reader.json('/pulls/'+p.review.pullRequest);
   ok(pr.number===p.review.pullRequest&&pr.base?.repo?.full_name?.toLowerCase()===REPO&&pr.base?.ref==='gh-pages'&&pr.head?.sha===p.review.headSha&&isUser(pr.user)&&sameLogin(pr.user.login,p.review.prSubmitter)&&pr.user.id!==p.review.reviewerId,'Historical review PR provenance mismatch');
   const permission=await reader.json('/collaborators/'+encodeURIComponent(p.review.reviewerLogin)+'/permission');
-  ok(isUser(permission.user)&&permission.user.id===p.review.reviewerId&&['admin','maintain','write'].includes(permission.permission),'Historical reviewer no longer has required permission');
+  ok(isUser(permission.user)&&permission.user.id===p.review.reviewerId&&isReviewerPermission(permission.permission),'Historical reviewer no longer has required permission');
   const r=await reader.json('/pulls/'+p.review.pullRequest+'/reviews/'+p.review.reviewId);
   ok(r.state==='APPROVED'&&r.commit_id===p.review.headSha&&r.user?.id===p.review.reviewerId&&sameLogin(r.user?.login,p.review.reviewerLogin)&&r.submitted_at===p.review.approvedAt,'Review provenance mismatch');
   const bytes=await reader.raw('/contents/'+p.review.packetPath.split('/').map(encodeURIComponent).join('/')+'?ref='+p.review.headSha);

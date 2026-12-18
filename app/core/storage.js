@@ -11,6 +11,7 @@ function loadLocalWorkspace() {
     if (typeof localStorage === 'undefined') throw Error('storage unavailable');
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (!raw) return;
+    if(new TextEncoder().encode(raw).length>1024*1024)throw Error('workspace exceeds 1 MiB');
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw Error('invalid workspace');
     const patch={workspaceStorageError:''};
@@ -38,10 +39,12 @@ function saveLocalWorkspace(savedComparisons = state.savedComparisons) {
   if(checkStatePatch({savedComparisons}))return false;
   try {
     if (typeof localStorage === 'undefined') throw Error('storage unavailable');
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+    const payload=JSON.stringify({
       savedComparisons, studyNotes: state.studyNotes, quizAnswers: state.quizAnswers,
       savedAt: new Date().toISOString().slice(0, 10)
-    }));
+    });
+    if(new TextEncoder().encode(payload).length>1024*1024)throw Error('workspace exceeds 1 MiB');
+    localStorage.setItem(LOCAL_STORAGE_KEY,payload);
     return updateState({savedComparisons,workspaceStorageError:''},'workspace/save');
   } catch (e) {
     updateState({workspaceStorageError:'無法寫入本機儲存（可能已停用或空間不足）；變更未成功儲存。'},'workspace/write-error');

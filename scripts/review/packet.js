@@ -1,10 +1,11 @@
 // Offline canonical packet validation (not identity verification). No repository writes.
 const fs=require('node:fs'),path=require('node:path'),{webcrypto,createHash}=require('node:crypto');
+const {assertPublicText}=require('../security/credential-check');
 const root=path.resolve(__dirname,'../..'),packetLimit=4*1024*1024;
 const sha256=b=>createHash('sha256').update(b).digest('hex');
 const gitBlobSha=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const requireOk=(ok,msg)=>{if(!ok)throw Error(msg)};
-function parsePacket(bytes){requireOk(Buffer.isBuffer(bytes)&&bytes.length<=packetLimit,'Review packet exceeds 4 MiB');try{return JSON.parse(bytes.toString('utf8'))}catch{throw Error('Invalid review packet JSON')}}
+function parsePacket(bytes){requireOk(Buffer.isBuffer(bytes)&&bytes.length<=packetLimit,'Review packet exceeds 4 MiB');const text=bytes.toString('utf8');assertPublicText(text);try{const packet=JSON.parse(text);for(const e of Array.isArray(packet?.events)?packet.events:[])if(typeof e?.note==='string')assertPublicText(e.note);return packet}catch(e){if(e.message.startsWith('Public content'))throw e;throw Error('Invalid review packet JSON')}}
 async function readModel(batchId){
   const {listWdiBatches,createStagingRepository}=await import('../../data/repositories/staging.js');
   const {createWdiStagingProvider}=await import('../../data/providers/wdi-staging.js');

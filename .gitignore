@@ -7,3 +7,33 @@ publication-output/
 
 # Monitoring artifacts are operational, never published as economic data.
 monitoring-output/
+
+# PRIVATE, environment credentials and backup output. Never add them to the public repo.
+private/
+secrets/
+credentials/
+backups/
+security-backups/
+security-output/
+.env
+.env.*
+.npmrc
+.netrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+*.jks
+*.bundle
+*.backup
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*.zip
+*.tar
+*.tgz
+*.gz
+*.7z

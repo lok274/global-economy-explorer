@@ -17,7 +17,7 @@ async function main(){
   const [priorSha]=args;ok(args.length===1&&/^[a-f0-9]{40}$/.test(priorSha||''),'A trusted previous gh-pages SHA is required');
   // Exact pre-migration parent is the only empty-ledger exception.
   const migrationParent='7e4b2a5d3c524078bcd8952aac8b42842592f990';
-  const old=priorSha===migrationParent?{schemaVersion:'1.0.0',transactions:[]}:JSON.parse((await reader().rawLedger(priorSha)).toString('utf8'));
+  const old=priorSha===migrationParent?{schemaVersion:'1.0.0',transactions:[]}:JSON.parse(execFileSync('git',['show',priorSha+':data/publication-ledger.json'],{cwd:p.root,encoding:'utf8',maxBuffer:32*1024*1024}));
   ok(old.schemaVersion==='1.0.0'&&Array.isArray(old.transactions)&&old.transactions.length<=state.ledger.transactions.length,'Publication ledger history was removed');
   ok(old.transactions.every((t,i)=>p.hash(t)===p.hash(state.ledger.transactions[i])),'Publication ledger history was rewritten');
   const added=state.ledger.transactions.slice(old.transactions.length);
