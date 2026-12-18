@@ -88,13 +88,13 @@ const SECURITY_INDEX = {
     ]
   ],
   "integrity": {
-    "manifestSha256": "737ba3f623cd55f259884f367a1a48edad2bd78e945e7d26f17dadb90d88744b",
-    "total": 136,
-    "bytes": 8179881,
+    "manifestSha256": "cd123c570753a45229ad07273a9180bd58233923c9351f065e34cbe6b3435aa6",
+    "total": 137,
+    "bytes": 8180066,
     "groups": {
       "public-operations": {
-        "count": 26,
-        "bytes": 710393
+        "count": 27,
+        "bytes": 710578
       },
       "public-contract": {
         "count": 34,
@@ -116,7 +116,7 @@ const SECURITY_INDEX = {
   },
   "workflows": {
     "count": 5,
-    "uses": 15,
+    "uses": 17,
     "pins": {
       "actions/checkout": "11d5960a326750d5838078e36cf38b85af677262",
       "actions/setup-node": "49933ea5288caeca8642d1e84afbd3f7d6820020",
@@ -166,6 +166,10 @@ const SECURITY_INDEX = {
     },
     {
       "page": "configuration.html",
+      "policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'"
+    },
+    {
+      "page": "release.html",
       "policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'"
     }
   ],

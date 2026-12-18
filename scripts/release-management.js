@@ -1,0 +1,203 @@
+// Read-only release preparation. No command deploys, pushes, changes Settings or restores formal data.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{createHash,webcrypto}=require('node:crypto'),{execFileSync}=require('node:child_process');
+const {root,read}=require('./site-manifest'),{repoFiles,scanPublicTree}=require('./security-framework'),{mayPublish}=require('./security/classification');
+const config=require('./configuration-management');
+const json=x=>JSON.stringify(x,null,2)+'\n',canonical=JSON.stringify,hash=b=>createHash('sha256').update(b).digest('hex');
+const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
+const digest=webcrypto.subtle;
+const git=args=>execFileSync('git',args,{cwd:root,encoding:'utf8',timeout:10000,maxBuffer:8*1024*1024,stdio:['ignore','pipe','ignore']}).trim();
+const marker='// Isolated package build identity. Never commit to production.\n';
+const envBody=e=>marker+'const BUILD_ENVIRONMENT = '+JSON.stringify(e)+';\nexport { BUILD_ENVIRONMENT };\n';
+function sourceCommit({requireClean=false}={}){
+ let head=null;try{head=git(['rev-parse','HEAD'])}catch{}
+ if(process.env.GITHUB_ACTIONS==='true'){
+  ensure(process.env.GITHUB_REPOSITORY==='lok274/global-economy-explorer'&&/^[a-f0-9]{40}$/.test(head||'')&&head===process.env.GITHUB_SHA,'GitHub checkout identity mismatch');
+  if(requireClean)ensure(git(['status','--porcelain','--untracked-files=all'])==='','CI package requires a clean checkout');
+  return head;
+ }
+ if(head&&/^[a-f0-9]{40}$/.test(head)){try{if(!git(['status','--porcelain','--untracked-files=all']))return head}catch{}}
+ return null; // dirty or non-Git local source; never claim exact Git provenance
+}
+function safeRead(base,rel,max=32*1024*1024){
+ const dest=path.resolve(base,rel),st=fs.lstatSync(dest);
+ ensure(dest.startsWith(base+path.sep)&&st.isFile()&&!st.isSymbolicLink()&&fs.realpathSync(dest)===dest&&st.size<=max,'Unsafe or oversized release file: '+rel);
+ return fs.readFileSync(dest);
+}
+function currentBootstrap(html,main){
+ const matches=[...html.matchAll(/<script\b[^>]*\bsrc="\.\/(runtime\/[a-z0-9-]+\/[A-Za-z0-9_./-]+\.js)"[^>]*>/g)].map(m=>m[1]).filter(f=>f.endsWith('/'+main));
+ ensure(matches.length===1,'Expected exactly one versioned entry: '+main);return matches[0];
+}
+function runtimeId(contents){const h=createHash('sha256');for(const [rel,b] of [...contents].sort(([a],[b])=>a<b?-1:a>b?1:0)){h.update(rel+'\0'+b.length+'\0');h.update(b)}return h.digest('hex').slice(0,24)}
+function markHtml(html,environment){
+ const label=environment==='preview'?'預覽 PREVIEW':'開發 DEVELOPMENT';
+ ensure(/<html\b[^>]*>/i.test(html)&&/<body\b[^>]*>/i.test(html),'Page marker cannot be applied');
+ return html.replace(/<html\b([^>]*)>/i,'<html$1 data-release-environment="'+environment+'">').replace(/<title>/i,'<title>['+environment.toUpperCase()+'] ').replace(/<body\b([^>]*)>/i,'<body$1><div role="status" style="padding:10px 16px;background:#fff4d6;color:#653b00;font-weight:700;font-size:14px;border-bottom:1px solid #d9b36c">'+label+' · 本機隔離套件 · 非正式部署；治理頁為來源版本參考，禁止提交測試覆核封包。</div>');
+}
+async function createPlan(environment,{commit=sourceCommit(),base=root,files=null,configuration=null}={}){
+ const {TARGETS,PAGES,PAGE_MAIN,ROOT_FILES,payloadPath,RELEASE_POLICY}=await import('../release/policy.js');
+ const {validateManifest}=await import('../release/manifest.js');
+ ensure(TARGETS.some(t=>t.id===environment),'Unknown release target');
+ const b=configuration||await config.build(),inventory=files||repoFiles({base}),sourceScope=safeRead(base,'data/acceptance-release.js').toString('utf8').match(/"(?<id>scope-[a-f0-9]{16})"/)?.groups.id;
+ ensure(sourceScope,'Invalid source acceptance scope');
+ const pageInfo=PAGES.map(page=>{const html=safeRead(base,page).toString('utf8'),entry=currentBootstrap(html,PAGE_MAIN[page]);return {page,html,bootstrap:entry,prefix:entry.slice(0,-PAGE_MAIN[page].length)}});
+ const roots=new Set(pageInfo.map(p=>p.prefix));
+ const contents=new Map();
+ for(const p of inventory){
+  if(!payloadPath(p))continue;
+  if(!mayPublish(p))throw Error('Unclassified release path: '+p);
+  if(p.startsWith('runtime/')&&environment!=='production'&&![...roots].some(prefix=>p.startsWith(prefix)))continue;
+  contents.set(p,safeRead(base,p));
+ }
+ for(const p of ROOT_FILES)ensure(contents.has(p),'Missing release root file: '+p);
+ // Build alternate content-scoped main + review closures without touching source or historical runtime.
+ if(environment!=='production'){
+  for(const p of pageInfo){
+   if(p.page==='index.html'||p.page==='wdi-review.html'){
+    const kind=p.page==='index.html'?'asset':'review',owned=new Map([...contents].filter(([f])=>f.startsWith(p.prefix)).map(([f,v])=>[f.slice(p.prefix.length),v]));
+    ensure(owned.has('data/build-environment.js'),'Missing build identity in scoped runtime');
+    owned.set('data/build-environment.js',Buffer.from(envBody(environment)));
+    if(kind==='asset'){
+     ensure(owned.has('data/app-configuration.js'),'Missing production snapshot');
+     const snapshot={schemaVersion:b.runtime.schemaVersion,revision:b.runtime.revision,revisionSha256:b.runtime.revisionSha256,environment,...b.state.active.profiles[environment]};
+     owned.set('data/app-configuration.js',Buffer.from(config.moduleBody('APP_CONFIGURATION',snapshot)));
+    }
+    const nextPrefix='runtime/'+environment+'-'+kind+'-'+runtimeId(owned)+'/';
+    for(const f of contents.keys())if(f.startsWith(p.prefix))contents.delete(f);
+    for(const [rel,bytes] of owned)contents.set(nextPrefix+rel,bytes);
+    const newEntry=nextPrefix+PAGE_MAIN[p.page];p.html=p.html.replace('src="./'+p.bootstrap+'"','src="./'+newEntry+'"');p.bootstrap=newEntry;
+   }
+   p.html=markHtml(p.html,environment);contents.set(p.page,Buffer.from(p.html));
+  }
+ }
+ const records=[...contents].map(([p,bytes])=>({path:p,bytes:bytes.length,sha256:hash(bytes)})).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+ const body={schemaVersion:'1.0.0',policyVersion:RELEASE_POLICY,environment,sourceCommit:commit,sourceScope,configurationRevision:b.runtime.revision,configurationSha256:b.runtime.revisionSha256,pages:pageInfo.map(p=>({page:p.page,bootstrap:p.bootstrap})),files:records,totalBytes:records.reduce((n,r)=>n+r.bytes,0),payloadSha256:hash(canonical(records))};
+ const manifest={...body,packageId:'release-'+hash(canonical(body))};
+ await validateManifest(manifest,{digest});return {manifest,contents};
+}
+function preflight(){
+ for(const [script,...args] of [['scripts/configuration-management.js','--verify'],['scripts/runtime-release.js'],['scripts/security-framework.js','--verify']]){
+  execFileSync(process.execPath,[script,...args],{cwd:root,stdio:['ignore','pipe','pipe'],timeout:120000,maxBuffer:4*1024*1024});
+ }
+ const scan=scanPublicTree();ensure(scan.findings.length===0,'Repository public-content preflight failed');
+}
+function destination(dir,env){
+ const dest=path.resolve(dir),parent=path.dirname(dest);
+ ensure(fs.existsSync(parent)&&fs.realpathSync(parent)===parent,'Package parent must exist and not be a symlink');
+ ensure(dest!==root&&!dest.startsWith(root+path.sep)||dest===path.join(root,'release-output',env),'Package must be outside repository or exact ignored release-output target');
+ ensure(!fs.existsSync(dest),'Package destination must be new');return dest;
+}
+async function writePackage(plan,dir){
+ const dest=destination(dir,plan.manifest.environment);
+ fs.mkdirSync(dest);const site=path.join(dest,'site');fs.mkdirSync(site);
+ for(const [rel,bytes] of plan.contents){
+  const target=path.join(site,rel);ensure(target.startsWith(site+path.sep),'Package path escaped');fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes,{flag:'wx'});
+ }
+ const m=json(plan.manifest);fs.writeFileSync(path.join(dest,'manifest.json'),m,{flag:'wx'});
+ // READY only after exact payload verification; incomplete packages are never accepted.
+ await verifyPayload(dest,plan.manifest);
+ fs.writeFileSync(path.join(dest,'READY'),hash(m)+'\n',{flag:'wx'});
+ return plan.manifest;
+}
+function walkSite(base,relative=''){
+ const out=[];
+ for(const e of fs.readdirSync(path.join(base,relative),{withFileTypes:true})){
+  const p=path.posix.join(relative,e.name);ensure(!e.isSymbolicLink(),'Symlink in package');
+  if(e.isDirectory()){const nested=walkSite(base,p);ensure(nested.length>0,'Unexpected empty directory: '+p);out.push(...nested)}
+  else {ensure(e.isFile(),'Non-file in package');out.push(p)}
+ }
+ return out;
+}
+async function verifyPayload(dir,m){
+ const site=path.join(dir,'site');ensure(fs.realpathSync(site)===site&&fs.lstatSync(site).isDirectory(),'Unsafe site folder');
+ const {payloadPath,PAGE_MAIN}=await import('../release/policy.js');
+ const registry=config.parse(safeRead(site,'data/configuration/registry.json').toString('utf8'));
+ const registered=await config.validateRegistry(registry,{readRelease:p=>safeRead(site,p).toString('utf8'),files:()=>fs.readdirSync(path.join(site,'data/configuration/releases'))});
+ ensure(registered.active.revision===m.configurationRevision&&registered.activeDigest===m.configurationSha256,'Manifest configuration revision differs from archived registry');
+ const scope=safeRead(site,'data/acceptance-release.js').toString('utf8').match(/"(?<id>scope-[a-f0-9]{16})"/)?.groups.id;
+ ensure(scope===m.sourceScope,'Manifest acceptance scope differs from package');
+ const files=walkSite(site).sort(),expected=m.files.map(r=>r.path);
+ ensure(json(files)===json(expected),'Payload missing or extra paths');
+ for(const r of m.files){
+  ensure(payloadPath(r.path)&&mayPublish(r.path),'Blocked payload path');
+  const bytes=safeRead(site,r.path);ensure(bytes.length===r.bytes&&hash(bytes)===r.sha256,'Payload integrity mismatch: '+r.path);
+ }
+ for(const p of m.pages){
+  const html=safeRead(site,p.page).toString('utf8');ensure(currentBootstrap(html,PAGE_MAIN[p.page])===p.bootstrap,'Page points to different runtime');
+  const prefix=p.bootstrap.slice(0,-PAGE_MAIN[p.page].length),owned=new Map(m.files.filter(r=>r.path.startsWith(prefix)).map(r=>[r.path.slice(prefix.length),safeRead(site,r.path)]));
+  ensure(prefix.endsWith('-'+runtimeId(owned)+'/'),'Runtime content ID mismatch: '+p.page);
+  ensure(m.environment==='production'?!/data-release-environment="(?:preview|development)"/.test(html):html.includes('data-release-environment="'+m.environment+'"'),'Page environment marker mismatch');
+ }
+ for(const page of ['index.html','wdi-review.html']){
+  const p=m.pages.find(p=>p.page===page),prefix=p.bootstrap.slice(0,-PAGE_MAIN[page].length),identity=safeRead(site,prefix+'data/build-environment.js').toString('utf8');
+  ensure(identity.includes('const BUILD_ENVIRONMENT = '+JSON.stringify(m.environment)+';'),'Runtime environment mismatch');
+  if(page==='index.html'){
+   const body=safeRead(site,prefix+'data/app-configuration.js').toString('utf8');
+   const match=body.match(/^const APP_CONFIGURATION = (\{[\s\S]*?\n\});$/m);ensure(match,'Invalid scoped configuration');
+   const c=JSON.parse(match[1]),{runtimeConfiguration}=await import('../config/contract.js'),resolved=runtimeConfiguration(c,m.environment);
+   ensure(resolved.status==='valid'&&resolved.revision===m.configurationRevision&&resolved.revisionSha256===m.configurationSha256,'Scoped configuration identity mismatch');
+   const expected={schemaVersion:registered.active.schemaVersion,revision:registered.active.revision,revisionSha256:registered.activeDigest,environment:m.environment,...registered.active.profiles[m.environment]};
+   ensure(canonical(c)===canonical(expected),'Scoped profile differs from registered environment');
+   ensure(safeRead(site,prefix+'data/acceptance-release.js').toString('utf8')===safeRead(site,'data/acceptance-release.js').toString('utf8'),'Runtime acceptance scope differs from source');
+  }
+ }
+ return true;
+}
+async function verifyPackage(dir){
+ const dest=path.resolve(dir),{validateManifest,MAX_MANIFEST_BYTES}=await import('../release/manifest.js');
+ ensure(fs.realpathSync(dest)===dest&&json(fs.readdirSync(dest).sort())===json(['READY','manifest.json','site']),'Incomplete or unexpected package envelope');
+ const bytes=safeRead(dest,'manifest.json',MAX_MANIFEST_BYTES),m=JSON.parse(bytes.toString('utf8'));
+ ensure(json(m)===bytes.toString('utf8')&&safeRead(dest,'READY',256).toString('utf8')===hash(bytes)+'\n','Manifest canonical bytes or READY mismatch');
+ await validateManifest(m,{digest});await verifyPayload(dest,m);return m;
+}
+async function rollbackPlan(target,current){
+ const {compareManifests}=await import('../release/manifest.js');
+ const a=await verifyPackage(target),b=await verifyPackage(current);ensure(a.packageId!==b.packageId,'No release difference');
+ let ancestry='not-verified';if(a.sourceCommit&&b.sourceCommit){try{execFileSync('git',['merge-base','--is-ancestor',a.sourceCommit,b.sourceCommit],{cwd:root,stdio:'ignore',timeout:10000});ancestry='ancestor'}catch{ancestry='not-proven'}}
+ return {...compareManifests(a,b),ancestry,instruction:'Use a new reviewed forward-recovery PR. Never reset or redeploy old formal data/runtime/configuration history.'};
+}
+async function servePackage(dir){
+ const m=await verifyPackage(dir),{TARGETS}=await import('../release/policy.js'),site=path.join(path.resolve(dir),'site'),records=new Map(m.files.map(r=>[r.path,r])),port=TARGETS.find(t=>t.id===m.environment).port;
+ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.md':'text/plain; charset=utf-8','.csv':'text/csv; charset=utf-8','.txt':'text/plain; charset=utf-8'};
+ const server=http.createServer((req,res)=>{
+  try{
+   if(!['GET','HEAD'].includes(req.method)||!req.url?.startsWith('/')||req.url.startsWith('//')||/[%\\]/.test(req.url.split('?')[0])||req.url.split('?')[0].split('/').includes('..')){res.writeHead(400);res.end();return}
+   const p=req.url.split('?')[0].slice(1)||'index.html',r=records.get(p);
+   if(!r){res.writeHead(404);res.end();return}
+   const bytes=safeRead(site,p);ensure(bytes.length===r.bytes&&hash(bytes)===r.sha256,'File changed');
+   res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'text/plain','Content-Length':bytes.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
+   res.end(req.method==='HEAD'?undefined:bytes);
+  }catch{res.writeHead(409);res.end('Package integrity check failed')}
+ });
+ server.on('error',e=>{console.error('Local release server unavailable: '+e.code);process.exitCode=1});
+ server.listen(port,'127.0.0.1',()=>console.log('Verified '+m.environment+' package at http://127.0.0.1:'+port+'/ (local only).'));
+ return server;
+}
+async function probeProduction(plan,{fetcher=fetch}={}){
+ const {PRODUCTION_URL}=await import('../release/policy.js');ensure(plan.manifest.environment==='production','Only production may be probed');
+ const main=plan.manifest.pages.find(p=>p.page==='index.html').bootstrap,prefix=main.slice(0,-'app/core/bootstrap.js'.length),files=['index.html','release.html','styles.css',main,prefix+'data/app-configuration.js'];
+ const checks=[];
+ for(const p of files){
+  const expected=plan.contents.get(p);let status='unavailable';
+  try{
+   const res=await fetcher(PRODUCTION_URL+p,{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
+   if(res.ok&&res.body){let len=0;const h=createHash('sha256'),reader=res.body.getReader();for(;;){const part=await reader.read();if(part.done)break;len+=part.value.byteLength;if(len>expected.length){await reader.cancel();break}h.update(part.value)}status=len===expected.length&&h.digest('hex')===hash(expected)?'match':'mismatch'}
+  }catch{}
+  checks.push({path:p,status});
+ }
+ return {schemaVersion:'1.0.0',scope:plan.manifest.sourceScope,packageId:plan.manifest.packageId,checkedAt:new Date().toISOString(),status:checks.every(c=>c.status==='match')?'match':'unverified',checks};
+}
+async function main(){
+ const [flag,...args]=process.argv.slice(2);
+ if(flag==='--verify-package'&&args.length===1){const m=await verifyPackage(args[0]);console.log(json({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,status:'integrity-verified-not-deployed'}));return}
+ if(flag==='--plan-rollback'&&args.length===2){console.log(json(await rollbackPlan(args[0],args[1])));return}
+ if(flag==='--serve'&&args.length===1){await servePackage(args[0]);return}
+ if(flag==='--verify'&&!args.length){preflight();for(const e of ['production','preview','development']){const p=await createPlan(e);console.log('Release '+e+': '+p.manifest.files.length+' files, '+p.manifest.totalBytes+' bytes, manifest verified.')}return}
+ if(flag==='--package'&&args.length===2){preflight();const p=await createPlan(args[0],{commit:sourceCommit({requireClean:true})});const m=await writePackage(p,args[1]);await verifyPackage(args[1]);console.log(json({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,status:'candidate-not-deployed'}));return}
+ if(flag==='--probe-production'&&!args.length){
+  if(process.env.GITHUB_ACTIONS==='true')ensure(process.env.GITHUB_REF==='refs/heads/gh-pages'&&process.env.GITHUB_EVENT_NAME==='workflow_dispatch','Production probe requires trusted manual workflow');
+  preflight();const r=await probeProduction(await createPlan('production'));console.log(json(r));if(r.status!=='match')process.exitCode=1;return
+ }
+ throw Error('Use --verify | --package ENV NEW_DIR | --verify-package DIR | --serve DIR | --plan-rollback TARGET_DIR CURRENT_DIR | --probe-production');
+}
+if(require.main===module)main().catch(e=>{console.error('Release blocked: '+e.message);process.exitCode=1});
+module.exports={sourceCommit,createPlan,writePackage,verifyPackage,rollbackPlan,servePackage,probeProduction,runtimeId};

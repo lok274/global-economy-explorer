@@ -1276,3 +1276,9 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 - 可控功能僅限比較／覆蓋 CSV、M12 報告下載及新增本機比較組合；gate 同時作用於 UI、完整 declarative action 序列及實際 handler，不隱藏或刪除既有組合。比較初始檢視與覆蓋初始頁大小可配置；既有正式模式、來源、統計及發布/安全 gate 不得配置或跳過。
 - 公開 registry 的 revision 及 digest 只能追加；舊 revisions archive 保持 immutable。回復是另建新修訂精確恢復早期 profiles，禁止直接改 active pointer、覆寫歷史或自動發布。所有候選經 CLI、acceptance、CI 歷史及全量回歸測試。
 - configuration.html 的環境切換及控制只修改本機記憶體候選，可下載 JSON 交由審查，不含秘密、角色、個資或私人端點；不宣稱具備私人 ACL、即時 remote flags、用戶分群或已部署 preview/development。與資料發布權限分離；無新增排程、資料寫入或 deploy。
+
+### Release & Environment Management（架構重構第二十步）
+- 依 [發布及環境管理](docs/release-management.md) 準備 code-owned production / preview / development 套件，源碼 checked-in build identity 必須 production；只允許套件建置時在隔離輸出重建預覽及開發 main/review runtime、profile、環境標記及 storage namespace，禁止 URL／hostname／本機設定覆蓋。預覽與開發僅本機獨立 loopback port，非正式環境停用覆核封包匯入、匯出、覆核報告及備份下載，禁止提交測試覆核封包到正式流程。
+- 先執行原設定、acceptance、runtime、security gate，再從明確靜態清單收集 public payload（不含測試、CLI、工作流程與機密）。production 保留全部既有 runtime；非正式只含當前活躍閉合版本。確定性 manifest 綁定乾淨 commit（無則 null）、驗收 scope、設定修訂、頁面入口、全量檔案 SHA-256、package ID 與 READY。verify-package 重新比對所有實際 bytes、拒絕多餘、缺漏、異環境、路徑或 symlink。SHA-256 非簽章或部署授權。
+- CI 只生成已驗證候選 artifacts（30 日），不改 Pages/分支/部署權限；現有 trusted 手動 workflow_dispatch 才抽樣 GET 正式固定端點，無額外排程、token、redirect 或任意目標。失敗／尚未部署明示未驗證；抽樣成功亦非全站驗收。
+- release.html 僅在記憶體核對 manifest 結構、版本與清單 digest／差異，不宣稱已檢查實際 payload 或 GitHub 身分。回復以經驗證舊／新 production 套件比較、另行向前修復 PR，禁止 reset branch、回改 ledger、歷史配置、runtime 或自動部署舊套件。

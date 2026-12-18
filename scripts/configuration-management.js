@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),{execFileSync}=require('node:child_process');
 const {root,read}=require('./site-manifest');
 const {assertPublicText}=require('./security/credential-check');
+const BUILD_IDENTITY='// Code-owned production build identity. Alternate identities are generated only inside isolated release packages.\nconst BUILD_ENVIRONMENT = "production";\nexport { BUILD_ENVIRONMENT };\n';
 const REGISTRY='data/configuration/registry.json',DIR='data/configuration/releases',RUNTIME='data/app-configuration.js',INDEX='data/configuration-index.js';
 const json=v=>JSON.stringify(v,null,2)+'\n',hash=b=>createHash('sha256').update(b).digest('hex');
 const requireOk=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -38,6 +39,7 @@ function verifyPrefix(old,current){
  requireOk(exact(old,['schemaVersion','activeRevision','revisions'])&&old.schemaVersion===current.schemaVersion&&Array.isArray(old.revisions)&&old.activeRevision===old.revisions.length&&current.revisions.length>=old.revisions.length&&json(current.revisions.slice(0,old.revisions.length))===json(old.revisions),'Configuration registry history may only be appended');
 }
 async function build(){
+ requireOk(read("data/build-environment.js")===BUILD_IDENTITY,"Checked-in build identity must be production");
  const bytes=read(REGISTRY),reg=parse(bytes),state=await validateRegistry(reg);
  const runtime={schemaVersion:state.active.schemaVersion,revision:state.active.revision,revisionSha256:state.activeDigest,environment:'production',...state.active.profiles.production};
  const index={schemaVersion:reg.schemaVersion,registrySha256:hash(bytes),activeRevision:state.active.revision,activeDigest:state.activeDigest,profiles:state.active.profiles,history:state.history};

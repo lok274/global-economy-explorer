@@ -35,11 +35,12 @@ function profileChanges(before,after){
  const a=validateProfile(before),b=validateProfile(after);
  return [...FLAGS.map(f=>({kind:'flag',id:f.id,before:a.flags[f.id],after:b.flags[f.id]})),...SETTINGS.map(s=>({kind:'setting',id:s.id,before:a.settings[s.id],after:b.settings[s.id]}))].filter(c=>c.before!==c.after);
 }
-function runtimeConfiguration(snapshot){
+function runtimeConfiguration(snapshot,environment='production'){
+ const selected=ENVIRONMENTS.includes(environment)?environment:'invalid';
  try{
-  need(exact(snapshot,['schemaVersion','revision','revisionSha256','environment','flags','settings'])&&snapshot.schemaVersion===CONFIG_SCHEMA_VERSION&&revisionNumber(snapshot.revision)&&sha(snapshot.revisionSha256)&&snapshot.environment==='production','正式設定快照無效');
-  return freeze({status:'valid',schemaVersion:CONFIG_SCHEMA_VERSION,revision:snapshot.revision,revisionSha256:snapshot.revisionSha256,environment:'production',...validateProfile({flags:snapshot.flags,settings:snapshot.settings})});
- }catch{return freeze({status:'fallback',schemaVersion:CONFIG_SCHEMA_VERSION,revision:null,revisionSha256:null,environment:'production',...safeProfile()})}
+  need(exact(snapshot,['schemaVersion','revision','revisionSha256','environment','flags','settings'])&&snapshot.schemaVersion===CONFIG_SCHEMA_VERSION&&revisionNumber(snapshot.revision)&&sha(snapshot.revisionSha256)&&selected!=='invalid'&&snapshot.environment===selected,'環境設定快照無效');
+  return freeze({status:'valid',schemaVersion:CONFIG_SCHEMA_VERSION,revision:snapshot.revision,revisionSha256:snapshot.revisionSha256,environment:selected,...validateProfile({flags:snapshot.flags,settings:snapshot.settings})});
+ }catch{return freeze({status:'fallback',schemaVersion:CONFIG_SCHEMA_VERSION,revision:null,revisionSha256:null,environment:selected,...safeProfile()})}
 }
 function flagEnabled(config,id){return FLAGS.some(f=>f.id===id)&&config?.flags?.[id]===true}
 function actionEnabled(config,name){const f=FLAGS.find(f=>f.action===name);return f?flagEnabled(config,f.id):true}

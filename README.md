@@ -121,3 +121,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第十八步：[Data Testing & Regression Framework](docs/data-regression.md)。[資料測試控制台](regression.html) 提供不可變歷史基線、15 組跨模組回歸測試清單及本機版本匹配 JSON 報告；CI 產生運營 artifact，測試失敗回傳非零，不自動發布資料。
 
 架構重構第十九步：[Configuration & Feature Flag Management](docs/configuration-management.md)。[設定管理控制台](configuration.html) 顯示正式修訂、三環境設定、本機候選預演及下載；四個選用功能開關接入實際介面及 handler，兩項型別初始設定，Git 追加式修訂、CLI 驗證與回復候選，正式設定及資料規則保持現有預設。
+
+架構重構第二十步：[Release & Environment Management](docs/release-management.md)。[發布管理控制台](release.html) 支援獨立 production / preview / development 發布候選、完整 SHA-256 manifest、本機隔離服務、GitHub Actions artifact、固定正式網址的手動抽樣核驗及保留不可變資料的向前修復規劃；維持既有 GitHub Pages 部署方式，不自動發布。

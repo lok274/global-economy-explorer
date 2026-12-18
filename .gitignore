@@ -49,3 +49,6 @@ regression-output/
 # Candidate configuration drafts; keep outside published source.
 configuration-output/
 configuration-candidate-*.json
+
+# Verified isolated release packages and deployment probes: artifacts only, never commit.
+release-output/

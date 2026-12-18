@@ -64,6 +64,7 @@ async function run({offline=false}={}){
  for(const [id,group,label,script,args] of [
   ['security.preflight','security','公開資料安全與完整性預檢','scripts/security-framework.js',['--verify']],
   ['citation.lineage','citation','逐筆血緣與來源追溯驗證','scripts/lineage-index.js',['--verify']],
+  ['pipeline.release','pipeline','發布環境及套件完整性','scripts/release-management.js',['--verify']],
   ['pipeline.configuration','pipeline','版本化設定及功能開關契約','scripts/configuration-management.js',['--verify']],
  ['pipeline.regression','pipeline','歷史資料回歸基線','scripts/regression-framework.js',['--verify']],
  ['schema.migration','schema','版本讀取及合成遷移演練','scripts/evidence-migration.js',['--verify']],

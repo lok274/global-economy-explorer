@@ -1,0 +1,11 @@
+#main{display:grid;gap:18px}
+.release-controls{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:14px 0}
+.release-controls label{flex:1 1 220px;min-width:0;font-size:12px;font-weight:600}
+.release-controls input{display:block;margin-top:5px}
+#manifest-summary dl{margin:14px 0}
+#page-list td:last-child{font-family:monospace;font-size:11px;overflow-wrap:anywhere;min-width:220px}
+.release-note{padding:12px;border:1px solid #e0c98b;background:#fff8e8;color:#684400;border-radius:8px}
+.release-commands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.release-commands>div{min-width:0;border:1px solid var(--line);border-radius:8px;background:#f5f8f7;padding:12px}
+.release-commands pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+@media(max-width:700px){.release-commands{grid-template-columns:1fr}}

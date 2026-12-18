@@ -1,6 +1,9 @@
+import { appEnvironment, environmentStorageKey } from "../config/environment.js";
 // Browser-local review editor only. It never sends a packet or asserts account identity.
 import { SOURCE_CHECKS, ROW_CHECKS, QUALITY_POLICY_VERSION, MAX_PACKET_BYTES, defaultChecks, newReviewPacket, inspectReviewPacket, appendReviewEvent, reviewReport } from "../data/quality-review.js";
 
+// Non-production packages support local rehearsal, but cannot import/export official-workflow artifacts.
+const reviewArtifactsAllowed=appEnvironment==='production';
 const STATUS_LABELS=Object.freeze({pending:'尚未覆核',candidate:'擬核准候選',confirmedMissing:'已記錄來源缺失',needsCorrection:'待修正',rejected:'不建議發布',stale:'來源覆核已變更'});
 const DECISION_LABELS=Object.freeze({confirm_source:'確認來源與使用條件',approve_candidate:'擬核准候選（非正式發布）',confirm_missing:'確認來源明示缺失',needs_correction:'待修正／資料不足',reject:'不建議發布'});
 const el=(tag,value='',cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
@@ -9,7 +12,7 @@ function downloadJSON(value,name){
   const blob=new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function createReviewWorkspace(model,onChanged){
-  const storageKey='gese.review.'+QUALITY_POLICY_VERSION+'.'+model.key.manifestSha256;
+  const storageKey=environmentStorageKey('gese.review.'+QUALITY_POLICY_VERSION+'.'+model.key.manifestSha256);
   let packet=null,inspection=null,stored=null,storageAvailable=true,invalidStored=false,selected=null;
   const feedback=msg=>{$('review-feedback').textContent=msg};
   try{stored=localStorage.getItem(storageKey);if(stored){if(new TextEncoder().encode(stored).length>MAX_PACKET_BYTES)throw Error('本機封包超過 4 MiB');const parsed=JSON.parse(stored);inspection=inspectReviewPacket(model,parsed);packet=parsed}}
@@ -62,13 +65,13 @@ function createReviewWorkspace(model,onChanged){
   function refresh(){
     const counts=inspection?.counts||{pending:model.counts.total,candidate:0,confirmedMissing:0,needsCorrection:0,rejected:0,stale:0,mappingBlocked:0,eligibleForHandoff:0};
     $('review-login').readOnly=Boolean(packet);if(packet)$('review-login').value=packet.reviewerLogin;
-    $('review-start').disabled=Boolean(packet)||invalidStored;$('review-export').disabled=!packet;$('review-report').disabled=!packet;
-    $('review-clear').disabled=!packet&&!invalidStored;$('review-backup').hidden=!invalidStored;
+    $('review-start').disabled=Boolean(packet)||invalidStored;$('review-export').disabled=!packet||!reviewArtifactsAllowed;$('review-report').disabled=!packet||!reviewArtifactsAllowed;$('review-import').disabled=!reviewArtifactsAllowed;
+    $('review-clear').disabled=!packet&&!invalidStored;$('review-backup').hidden=!invalidStored||!reviewArtifactsAllowed;
     $('review-session-state').textContent=packet?'本機草稿 · 身分未驗證 · '+packet.events.length+' 個事件':'尚未開始本機覆核 · 身分未驗證';
     $('review-source-state').textContent=inspection?.sourceEvent?DECISION_LABELS[inspection.sourceEvent.decision]:'尚未確認來源';
     for(const key of ['pending','candidate','confirmedMissing','needsCorrection','rejected','stale','mappingBlocked','eligibleForHandoff'])$('review-count-'+key).textContent=String(counts[key]);
     $('review-global-blockers').textContent=model.counts.mappingMissing+' / '+model.counts.total+' 筆尚無已核准的正式比較映射。擬核准不等於可發布。';
-    $('review-storage').textContent=storageAvailable?'本機瀏覽器儲存（只限此批次、此裝置）':'本次工作階段記憶體（離開前必須匯出）';
+    $('review-storage').textContent=!reviewArtifactsAllowed?'非正式環境本機演練；覆核封包匯入、匯出及備份已停用。':storageAvailable?'本機瀏覽器儲存（只限此批次、此裝置）':'本次工作階段記憶體（離開前必須匯出）';
     renderForm($('review-source-form'),'source');if(selected)renderForm($('review-row-form'),'observation',selected);
     const history=$('review-history');history.replaceChildren();
     if(!packet?.events.length)history.append(el('li','未有本機覆核事件。'));
@@ -81,9 +84,9 @@ function createReviewWorkspace(model,onChanged){
   $('review-start').addEventListener('click',()=>{
     try{persist(newReviewPacket(model,$('review-login').value.trim()));feedback('已開始本機覆核草稿。請先確認來源與使用條件。')}catch(e){feedback(e.message)}
   });
-  $('review-export').addEventListener('click',()=>{try{inspectReviewPacket(model,packet);downloadJSON(packet,model.key.batchId+'_review_'+packet.reviewerLogin+'.json');feedback('已觸發未驗證覆核封包下載；未提交 GitHub。')}catch(e){feedback(e.message)}});
-  $('review-report').addEventListener('click',()=>{try{downloadJSON(reviewReport(model,packet),model.key.batchId+'_review-report.json');feedback('已觸發本機覆核品質報告下載。')}catch(e){feedback(e.message)}});
-  $('review-backup').addEventListener('click',()=>{if(invalidStored)downloadJSON({unverifiedBackup:stored},model.key.batchId+'_invalid-local-backup.json')});
+  $('review-export').addEventListener('click',()=>{if(!reviewArtifactsAllowed){feedback('非正式環境不可匯出覆核封包。');return;}try{inspectReviewPacket(model,packet);downloadJSON(packet,model.key.batchId+'_review_'+packet.reviewerLogin+'.json');feedback('已觸發未驗證覆核封包下載；未提交 GitHub。')}catch(e){feedback(e.message)}});
+  $('review-report').addEventListener('click',()=>{if(!reviewArtifactsAllowed){feedback('非正式環境不可匯出覆核報告。');return;}try{downloadJSON(reviewReport(model,packet),model.key.batchId+'_review-report.json');feedback('已觸發本機覆核品質報告下載。')}catch(e){feedback(e.message)}});
+  $('review-backup').addEventListener('click',()=>{if(!reviewArtifactsAllowed){feedback('非正式環境不可匯出覆核備份。');return;}if(invalidStored)downloadJSON({unverifiedBackup:stored},model.key.batchId+'_invalid-local-backup.json')});
   $('review-clear').addEventListener('click',()=>{
     if(!$('review-clear-confirm').checked){feedback('請先匯出備份，勾選清除確認，再停止此本機工作階段。');return}
     try{
@@ -92,7 +95,7 @@ function createReviewWorkspace(model,onChanged){
     }catch(e){feedback(e.message)}
   });
   $('review-import').addEventListener('change',async()=>{
-    const input=$('review-import'),file=input.files?.[0];if(!file)return;
+    const input=$('review-import');if(!reviewArtifactsAllowed){input.value='';feedback('非正式環境不可匯入覆核封包。');return;}const file=input.files?.[0];if(!file)return;
     try{
       if(file.size>MAX_PACKET_BYTES)throw Error('封包超過 4 MiB');
       const imported=JSON.parse(await file.text());inspectReviewPacket(model,imported);
@@ -105,4 +108,4 @@ function createReviewWorkspace(model,onChanged){
   refresh();
   return Object.freeze({status:id=>inspection?.status(id)||'pending',statusLabel:id=>STATUS_LABELS[inspection?.status(id)||'pending'],openRow:id=>{selected=model.quality(id);renderForm($('review-row-form'),'observation',selected)},closeRow:()=>{selected=null;$('review-row-form').replaceChildren()}});
 }
-export { createReviewWorkspace, STATUS_LABELS };
+export { createReviewWorkspace, STATUS_LABELS, reviewArtifactsAllowed };
