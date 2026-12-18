@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-HK"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資料契約與 Schema 版本管理 | Global Economy Explorer</title>
+<link rel="stylesheet" href="./governance.css"><link rel="stylesheet" href="./contracts.css">
+<script type="module" src="./runtime/contracts-580bfe9002e6530c5097858a/contracts/console.js"></script>
+</head><body>
+<a class="skip" href="#main">跳至主要內容</a>
+<div class="shell"><aside class="sidebar">
+<a class="brand" href="./index.html"><span class="brand-icon">G</span><span><b>GLOBAL ECONOMY</b><small>EXPLORER</small></span></a>
+<p class="nav-label">DATA CONTRACTS</p>
+<nav aria-label="資料契約功能">
+<a href="#registry" data-view="registry">契約及版本登記</a>
+<a href="#compare" data-view="compare">Schema 相容性檢查</a>
+<a href="#dependencies" data-view="dependencies">影響範圍與依賴</a>
+<a href="#lifecycle" data-view="lifecycle">生命週期與發布規則</a>
+</nav>
+<div class="side-bottom">公開唯讀管理<small>契約變更須經 GitHub PR 審查；不會發布正式資料。</small><a href="./governance.html">← 資料治理控制台</a></div>
+</aside><div class="main-col"><header class="topbar"><div><span class="breadcrumb">研究平台 / 資料治理 / 契約管理</span><strong>Data Contract Lifecycle &amp; Schema Evolution</strong></div><div class="header-links"><a href="./metadata.html">資料目錄</a><a href="./lineage.html">資料血緣</a><a href="./monitoring.html">監控</a><a href="./security.html">安全</a></div></header>
+<main id="main" tabindex="-1">
+<div class="page-head"><div><h1>資料契約與 Schema 版本管理</h1><p>維護資料結構、檢查重大相容性變更及追蹤依賴。</p></div><span class="chip neutral" id="policy"></span></div>
+<div class="notice">已登記的 Schema 是格式契約，非統計證據或人工核准。相容性檢查只分析受支援的 JSON Schema 結構；不證明數據口徑或來源等價。</div>
+<section id="registry" class="view">
+<div class="metrics" id="metrics"></div>
+<section class="panel"><div class="panel-head"><div><h2>Evidence Bundle 契約</h2><p>Source、Citation、Claim、Observation 與資料集合的共同版本。</p></div><a class="btn secondary" href="#compare">檢查新版本</a></div>
+<div class="table-wrap"><table><thead><tr><th>版本</th><th>生命週期</th><th>前一版本</th><th>變更結論</th><th>操作</th></tr></thead><tbody id="versions"></tbody></table></div></section>
+<section class="panel" id="version-detail"><div class="panel-head"><div><h2 id="detail-title">版本詳情</h2><p id="detail-status"></p></div><a id="schema-download" class="btn secondary" download>下載 JSON Schema</a></div><dl id="version-meta"></dl><h3 class="subhead">各證據類型欄位</h3><label for="record-kind">選擇類型</label><select id="record-kind"></select><div class="table-wrap fields"><table><thead><tr><th>欄位</th><th>必要</th><th>型別／限制</th></tr></thead><tbody id="fields"></tbody></table></div></section>
+<section class="panel"><h2>追加式生命週期歷史</h2><p>登記事件不是 GitHub 身分核驗或資料發布交易。</p><div id="events"></div></section>
+</section>
+<section id="compare" class="view" hidden>
+<section class="panel"><h2>本機候選 Schema 檢查</h2><p>選擇版本、輸入新 SemVer，再選擇本機 JSON Schema（最多 256 KiB）。只在目前頁面記憶體處理，不上傳或保存。</p>
+<div class="filters"><label>已登記基線<select id="baseline"></select></label><label>新版本<input id="new-version" type="text" placeholder="例如 2.0.0" maxlength="20"></label><label>候選 JSON Schema<input id="candidate" type="file" accept=".json,application/json"></label></div>
+<div class="actions"><button type="button" class="btn primary" id="check">執行相容性檢查</button><button type="button" class="btn secondary" id="sample">載入合成示範：移除必要欄位</button><button type="button" class="btn secondary" id="reset">重設</button></div>
+<p id="check-feedback" role="status" class="feedback"></p></section>
+<section id="result" class="panel" hidden><h2>檢查結果</h2><div id="result-meta" class="result-grid"></div><p id="wire-note"></p><p id="result-note"></p><div class="table-wrap"><table><thead><tr><th>方向</th><th>路徑</th><th>問題</th><th>限制</th></tr></thead><tbody id="diffs"></tbody></table></div><button type="button" class="btn secondary" id="export-result">下載診斷 JSON</button></section>
+</section>
+<section id="dependencies" class="view" hidden><section class="panel"><h2>受影響消費者與回歸測試</h2><p>Schema 變更必須逐項覆核以下既有管線；本頁不執行測試或宣稱通過。</p><div class="table-wrap"><table><thead><tr><th>消費者</th><th>程式入口</th><th>回歸測試</th></tr></thead><tbody id="consumers"></tbody></table></div></section>
+<section class="panel"><h2>其他契約依賴（索引）</h2><p>這些現有契約仍由各自程式及 CI 管理；尚未登記可比較的 JSON Schema 版本。</p><div id="references"></div></section></section>
+<section id="lifecycle" class="view" hidden><section class="panel"><h2>生命週期與版本晉升</h2><div class="lifecycle-grid">
+<div class="stage"><h3>Draft 候選</h3><p>封存 Schema、SHA-256、前一版本、變更理由、遷移與回滾計劃。結構檢查須通過。</p></div>
+<div class="stage"><h3>Active 使用中</h3><p>先有已提交的 Draft；另一次 PR 檢查全部消費者及真正版本路由。現行 Schema 與驗證器指紋須一致。</p></div>
+<div class="stage"><h3>Deprecated 棄用</h3><p>新版本啟用時，舊版轉為棄用；保留歷史 Schema、資料、轉換證據。</p></div>
+<div class="stage"><h3>Retired 停用</h3><p>另一次 PR 證明移除支援的影響。不得刪除舊版本；未啟用 Draft 可以撤回。</p></div></div>
+</section><section class="panel"><h2>SemVer 與相容性政策</h2><dl>
+<dt>Patch</dt><dd>結構不變，文件或不改變格式的修正；驗證器語意仍需人工核查。</dd>
+<dt>Minor</dt><dd>只容許雙向結構相容的變更，並明確處理版本標籤路由。</dd>
+<dt>Major</dt><dd>任一方向結構不相容，例如移除欄位、增加必要欄位、縮窄數值或擴充封閉 enum。</dd>
+<dt>未知</dt><dd>不支援的 Schema 關鍵字，或改變 pattern／format 而無法安全判定：封鎖，先覆核並擴充檢查器。</dd>
+<dt>Rollback</dt><dd>回復上一套可執行讀者與發布快照需獨立評估。登記歷史不能倒寫；本頁不執行遷移或回滾。</dd>
+</dl><p>詳細命令、限制、人工覆核及範例請見 <a href="./docs/contract-lifecycle.md">操作手冊</a>。</p></section></section>
+<footer>Global Economy Explorer · Data Contract Lifecycle <span>唯讀；非正式統計、授權或自動遷移工具。</span></footer>
+</main></div></div></body></html>

@@ -1,0 +1,25 @@
+{
+  "registryVersion": "1.0.0",
+  "policyVersion": "contract-lifecycle-1",
+  "contractId": "evidence-bundle",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "previousVersion": null,
+      "schemaPath": "schemas/contracts/evidence-bundle/1.0.0.schema.json",
+      "schemaSha256": "ab65ecdee356d1d8c26f0b60d8a0d9be60ed1211d30b1027722795a8a940a02a",
+      "validatorSha256": "36ae2f764a0e6e11ac6711362c72d5a55626eebacddded492bc345e251ed332a",
+      "change": "Adopt existing canonical evidence v1.0.0 as the initial lifecycle baseline; no evidence data or runtime validator changed.",
+      "migration": "Not applicable: adopting existing version without transformation.",
+      "rollback": "Retain existing schema and validator; revert only the new governance layer if needed.",
+      "consumerPlan": "Existing Source, Citation, Claim and Observation validation, registered WDI staging, publication replay, comparison, retrieval and export remain unchanged."
+    }
+  ],
+  "events": [
+    {
+      "version": "1.0.0",
+      "to": "active",
+      "reference": "Initial registration of the already implemented evidence v1.0.0; not a new data release or reviewer approval."
+    }
+  ]
+}
