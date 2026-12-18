@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./app/styles/theme.css?v=20261218-modules1" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+  <a class="skip" href="#app-main">跳至主要內容</a>
 
   <!-- Primary Header & 5 Product Entrances (agent.md 5.1) -->
   <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
@@ -84,20 +85,20 @@
 
       <!-- 5 Primary Entrances Nav Strip (horizontally scrollable on mobile) -->
       <nav aria-label="主要功能入口" class="flex items-center gap-1 sm:gap-2 overflow-x-auto whitespace-nowrap -mb-px">
-        <button type="button" role="tab" data-nav="explore" aria-selected="true" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+        <button type="button" aria-controls="app-main" data-nav="explore" aria-current="page" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
           Explore 世界探索
         </button>
-        <button type="button" role="tab" data-nav="profile" aria-selected="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+        <button type="button" aria-controls="app-main" data-nav="profile" aria-current="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
           經濟體檔案 <span id="nav-active-economy-pill" class="ml-1 text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)]">香港</span>
         </button>
-        <button type="button" role="tab" data-nav="compare" aria-selected="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+        <button type="button" aria-controls="app-main" data-nav="compare" aria-current="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
           Compare 全球比較
         </button>
-        <button type="button" role="tab" data-nav="research" aria-selected="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+        <button type="button" aria-controls="app-main" data-nav="research" aria-current="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
           Research &amp; Lab 故事與實驗室
           <span class="ml-1 text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)]">M04 故事</span>
         </button>
-        <button type="button" role="tab" data-nav="learn" aria-selected="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+        <button type="button" aria-controls="app-main" data-nav="learn" aria-current="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
           Learn 學習中心與來源
         </button>
       </nav>
@@ -106,8 +107,9 @@
 
   <!-- Main Content Stage -->
   <div id="configuration-warning" role="alert" hidden class="max-w-7xl mx-auto px-4 py-2 text-sm text-[var(--error)]">設定快照無效，已使用安全預設值。選用下載及新增比較組合已停用；正式資料規則不變。</div>
-  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-    <!-- Dynamic view injected here -->
+  <main id="app-main" tabindex="-1" aria-busy="true" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <h1 class="font-editorial text-2xl font-bold">世界經濟體與社會發展研究平台</h1>
+    <p role="status">正在載入研究功能…</p>
   </main>
 
   <!-- Footer -->
@@ -155,6 +157,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-40 hidden max-w-sm px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-lg text-sm text-[var(--foreground)]" role="status" aria-live="polite"></div>
 
-<script type="module" src="./runtime/asset-2cfba01a8e8ee5ac1f361dd1/app/core/bootstrap.js" data-site-role="bootstrap"></script>
+<script type="module" src="./runtime/asset-92fab9b161464a7d8e69332d/app/core/bootstrap.js" data-site-role="bootstrap"></script>
 </body>
 </html>

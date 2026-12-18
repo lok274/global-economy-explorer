@@ -53,8 +53,8 @@ async function main(){
   const packages=await measureAll(dir);need(packages.every(p=>p.sourceScope===BASELINE_SCOPE&&p.sourceCommit===null&&p.pages.length===16),'Require verified Stage 24 local packages');
   const body={schemaVersion:'1.0.0',policyVersion:POLICY,referenceCommit:BASELINE_REF,sourceKind:'verified-local-stage24-packages',packages};console.log('// Frozen Stage 24 local package baseline; do not rewrite.\nconst BASELINE='+JSON.stringify({...body,sha256:digest(JSON.stringify(body))})+';\nexport { BASELINE };');return;
  }
- const {validateBaseline,createReport}=await import('../performance/engine.js');await validateBaseline();await validateBaseline({version:"performance-capacity-v2"});
- if(op==='--verify-policy'&&!dir){console.log('Performance budget policy and immutable Stage 24/25 package baselines verified');return}
+ const {validateBaseline,createReport}=await import('../performance/engine.js');await validateBaseline();await validateBaseline({version:"performance-capacity-v2"});await validateBaseline({version:"performance-capacity-v3"});
+ if(op==='--verify-policy'&&!dir){console.log('Performance budget policy and immutable Stage 24/25/26 package baselines verified');return}
  if(op==='--collect'&&dir){
   const packages=await measureAll(dir);
   if(process.env.GITHUB_ACTIONS==='true')need(process.env.GITHUB_REPOSITORY==='lok274/global-economy-explorer'&&packages.every(p=>p.sourceCommit===process.env.GITHUB_SHA),'Package Git provenance does not match current CI checkout');

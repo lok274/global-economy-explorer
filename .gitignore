@@ -75,3 +75,6 @@ performance-assessment*.json
 finops-output/
 finops-assessment*.json
 finops-scenario*.json
+
+accessibility-output/
+frontend-quality*.json

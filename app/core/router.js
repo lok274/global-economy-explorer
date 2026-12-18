@@ -15,7 +15,7 @@ function updateHeaderBadges() {
 
   document.querySelectorAll('.nav-tab').forEach(btn => {
     const isSel = btn.dataset.nav === state.view;
-    btn.setAttribute('aria-selected', String(isSel));
+    btn.setAttribute('aria-current', isSel?'page':'false');
   });
 }
 
@@ -25,7 +25,7 @@ function setView(viewName, extra = {}) {
   if(!patch||!updateState(patch,'route/navigate'))return false;
   if(previousMode!==state.compareDataMode)closeInspector();
   const result=render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'auto':'smooth'});
   return result;
 }
 
@@ -61,7 +61,7 @@ function render() {
     if(token!==navigationRevision())return false;
     settleRouteLoad(token,'error','功能或資料暫時無法載入');
     main.setAttribute('aria-busy','false');
-    main.innerHTML='<section role="alert" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="font-semibold">功能或資料暫時無法載入</h2><p class="text-sm text-[var(--muted-foreground)]">未成功載入的資料不會以零、示範或其他模式補替。請檢查連線後重試；若仍失敗，重新整理網頁以取得最新版本。</p><button id="route-retry" type="button" class="border rounded px-4 py-2">重試載入</button> <button id="route-reload" type="button" class="border rounded px-4 py-2">重新整理</button></section>';
+    main.innerHTML='<section role="alert" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h1 class="font-semibold">功能或資料暫時無法載入</h1><p class="text-sm text-[var(--muted-foreground)]">未成功載入的資料不會以零、示範或其他模式補替。請檢查連線後重試；若仍失敗，重新整理網頁以取得最新版本。</p><button id="route-retry" type="button" class="border rounded px-4 py-2">重試載入</button> <button id="route-reload" type="button" class="border rounded px-4 py-2">重新整理</button></section>';
     document.getElementById('route-retry')?.addEventListener('click',()=>render());
     document.getElementById('route-reload')?.addEventListener('click',()=>window.location.reload());
     return false;
@@ -71,7 +71,7 @@ function render() {
     catch(error){console.error('View render failed',error);const ok=fail();lastRender=Promise.resolve(ok);return ok;}
   }
   main.setAttribute('aria-busy','true');
-  main.innerHTML='<section role="status" aria-live="polite" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5"><h2 class="font-semibold">正在載入功能及資料…</h2><p class="text-sm text-[var(--muted-foreground)] mt-2">首次開啟此功能可能需要稍候。</p></section>';
+  main.innerHTML='<section role="status" aria-live="polite" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5"><h1 class="font-semibold">正在載入功能及資料…</h1><p class="text-sm text-[var(--muted-foreground)] mt-2">首次開啟此功能可能需要稍候。</p></section>';
   lastRender=Promise.resolve().then(()=>routing.prepare(plan)).then(commit).catch(error=>{if(token!==navigationRevision())return false;console.error('View load failed',error);return fail();});
   return lastRender;
 }

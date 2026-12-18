@@ -1311,3 +1311,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 
 - 以固定 Stage 25 套件基線或核對 Stage 25/26 效能報告取得 payload bytes；不把資源大小當作實際網絡流量。虛構費率只作測試，不假設任何供應商價格。手動輸入同幣別用量、費率、免費額；整數費率運算及每項向上取整，預算警告不自動改託管、採購或部署。
 - 私人成本情境及報告只本機處理，finops-output、finops-assessment、finops-scenario 不提交。CI 只輸出合成演練。Stage 25 v1 固定基線與舊報告保留；v2 以已驗證 Stage 25 套件追加基線、原限制不放寬。詳見 docs/finops-management.md。
+
+## Stage 27 — Accessibility & Browser Quality Assurance
+
+維持原有資料模式、發布隔離及 immutable 歷史；新增逐頁靜態品質閘門，主頁/WDI 跳至主要內容、原生導覽按鈕目前頁面、檢視抽屜鍵盤焦點隔離與還原。可用 Chromium 才實際執行隔離 preview smoke；未執行不可宣告通過。不等於完整 WCAG 認證。Stage 26 v3 效能基線追加並保留 v1/v2 舊報告；門檻不放寬。詳見 docs/accessibility-management.md。

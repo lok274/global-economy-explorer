@@ -141,3 +141,6 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 ### Stage 26 — Technology Cost & FinOps Management
 
 [成本與預算控制台](finops.html) · [政策及操作](docs/finops-management.md)。以已驗證套件容量與自訂用量及費率作同幣別雙情境估算；僅虛構 CI 費率演練、無真實帳單／報價、無自動部署或購買。
+
+### Stage 27 — Accessibility & Browser Quality Assurance
+[無障礙與瀏覽器驗收](docs/accessibility-management.md)：18 個頁面的靜態入口規則、鍵盤捷徑及焦點管理；已驗證 preview 的實際 Chromium smoke harness（如無可用瀏覽器明示未執行）。非完整無障礙合規認證。

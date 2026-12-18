@@ -34,3 +34,6 @@ CI 從同一候選 checkout 建立及驗證三個環境的套件，核對 manife
 ## Stage 26 相容性
 
 新增 append-only performance-capacity-v2，使用已驗證 Stage 25 三環境本機套件（參考 commit dd27f17bf3598dd7ad7017bc9268740fcdf5e75b；scope-c5b07f37193b286b，沒有 Git stamp），維持原絕對門檻和相對容差。Stage 24 基線與 v1 歷史報告保留，不改寫舊基線。控制台預設顯示 v2，匯入 v1 時自動切換至原基線。
+
+## Stage 27 相容性
+追加 performance-capacity-v3 Stage 26 已驗證三環境本機套件基線（參考 commit 1c6bbbe358fb51b6ac06f4e5767f99220cde7106，scope-87bcb08c8c250c46，無 Git stamp）。原 v1/v2 報告依報告 policyVersion 重算；不覆寫舊基線、不放寬原絕對或相對門檻。
