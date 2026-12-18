@@ -91,3 +91,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 - 測試：`node tests/m12-retrieval.test.js`。不會將待覆核 WDI 當作已發布資料。
 
 主站採用版本化 ESM 發布目錄。修改原始碼後先執行 node scripts/acceptance-release.js --write，再執行 node scripts/runtime-release.js --write、npm test；不要直接改動 runtime/ 內已發布的快照。詳見 [資料分區](docs/data-partitions.md)。
+
+架構重構第七步：[統一資料快取及失效管理](docs/cache-management.md)。9 個有界資料區域、LRU、TTL、不可變快照依賴、single-flight 與標籤失效；Learn 來源頁可安全重建。主站與 WDI 分別生成不可變 ESM 資源版本，WDI 後續讀取仍重新核驗資料，不發布待覆核證據。

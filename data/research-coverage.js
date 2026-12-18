@@ -1,4 +1,5 @@
 import { readonlySnapshot } from "./repositories/readonly.js";
+import { dataCache } from "./repositories/cache-registry.js";
 import { candidateInventory } from "./repositories/teaching.js";
 import { researchRepository } from "./repository.js";
 import { CSV_EXPORT_SCHEMA_VERSION, csvFilename, csvJson, csvReleaseId, csvSerialize, csvTimestamp } from "./csv-export.js";
@@ -146,10 +147,10 @@ function buildCoverageCell(angle, ec) {
   return {angleId:angle.id,economyId:ec.id,status,latestReviewedAt,citationIds,candidateSourceIds,sourceVersion,missingReason,reviewer,partialReviewedAt:partial?.partialReviewedAt||null,partialReviewer:partial?.reviewer||null,partialScope:partial?.scope||null,contentRefs};
 }
 
-let cachedResearchCoverage,cachedCoverageCatalog,cachedCoverageInventory;
+const coverageStore=dataCache.region('coverage');
 function getResearchCoverage() {
   const catalog=researchRepository.catalog.listResearchAngles();
-  if (!cachedResearchCoverage||cachedCoverageCatalog!==catalog||cachedCoverageInventory!==candidateInventory) {
+  return coverageStore.read('matrix',[catalog,candidateInventory,researchRepository.catalog.listEconomies()],()=>{
     const economies=candidateInventory.read('ECONOMIES');
     const cells=Object.freeze(catalog.flatMap(angle=>economies.map(ec=>readonlySnapshot(buildCoverageCell(angle,ec)))));
     const byKey=new Map(),byEconomy=new Map(),byModuleEconomy=new Map(),byStatus=new Map(),angleText=new Map();
@@ -162,12 +163,10 @@ function getResearchCoverage() {
     }
     for(const index of [byEconomy,byModuleEconomy,byStatus])for(const rows of index.values())Object.freeze(rows);
     const empty=Object.freeze([]),reader=map=>Object.freeze({size:map.size,get:key=>map.get(key)});
-    cachedResearchCoverage=Object.freeze({catalog,cells,byKey:reader(byKey),
+    return Object.freeze({catalog,cells,byKey:reader(byKey),
       forEconomy:id=>byEconomy.get(id)||empty,forEconomyModule:(id,module)=>byModuleEconomy.get(JSON.stringify([id,module]))||empty,
       forStatus:status=>byStatus.get(status)||empty,angleMatches:(id,q)=>angleText.get(id)?.includes(q)===true});
-    cachedCoverageCatalog=catalog;cachedCoverageInventory=candidateInventory;
-  }
-  return cachedResearchCoverage;
+  },['derived','illustrative']);
 }
 
 function coverageCounts(cells) {

@@ -55,6 +55,19 @@ function inspectConcept(conceptId) {
   );
 }
 
+function renderResearchCacheStatus(){
+  const regions=researchRepository.cache.diagnostics();
+  const names={catalog:'基本資料目錄',publication:'正式證據發布投影',partitions:'教學分區',publicationIndex:'正式證據索引',teachingIndex:'教學條目索引',observations:'各模式觀測模型',latest:'最新觀測查詢',coverage:'研究覆蓋矩陣',comparisons:'跨經濟體比較'};
+  return `<details id="data-cache-management" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+    <summary class="cursor-pointer font-semibold text-[var(--foreground)]">資料快取管理（本次頁面工作階段）</summary>
+    <p class="text-xs text-[var(--muted-foreground)]">重新建立快取只會重新驗證本版資料及建立查詢索引，不會取得新統計、發布草稿或清除已儲存比較組合及筆記。載入新發布版本仍須重新整理網頁。</p>
+    <div class="overflow-x-auto"><table class="w-full text-xs text-left whitespace-nowrap"><thead><tr><th class="py-2 pr-3">快取區域</th><th class="py-2 pr-3">就緒／容量</th><th class="py-2 pr-3">命中</th><th class="py-2 pr-3">未命中</th><th class="py-2 pr-3">期限</th></tr></thead><tbody>
+    ${Object.entries(regions).map(([name,r])=>`<tr class="border-t border-[var(--border)]"><th class="py-2 pr-3 font-normal">${escapeHtml(names[name]||name)}</th><td class="pr-3">${r.ready}／${r.capacity}</td><td class="pr-3">${r.hits}</td><td class="pr-3">${r.misses}</td><td class="pr-3">${r.ttlMs===null?'本發布版本':r.ttlMs/60000+' 分鐘'}</td></tr>`).join('')}
+    </tbody></table></div>
+    <button type="button" ${actionAttr(["rebuildResearchCache"])} class="border border-[var(--border)] rounded-lg px-3 py-2 text-xs font-medium hover:bg-[var(--secondary)]">重新建立資料快取</button>
+  </details>`;
+}
+
 function renderLearnView() {
   const tab = state.learnSubTab;
   if(!isIllustrativeWorkspace()&&['glossary','quiz'].includes(tab))return workspaceDraftGate('Learn 學習中心','概念百科的數值例子及小測收錄教學材料。')+`<div class="mt-4"><button type="button" ${actionAttr(["setView",'learn',{learnSubTab:'sources'}])} class="border border-[var(--border)] rounded-lg px-4 py-2 text-[var(--link)]">來源、資料狀態及階段驗收 →</button></div>`;
@@ -193,6 +206,7 @@ function renderLearnView() {
 
           ${renderEvidenceRegistryStatus()}
           ${renderPhaseAcceptance()}
+          ${renderResearchCacheStatus()}
 
            <!-- Phase 4 Local Learning Progress & Study Notes (agent.md §10.3 & §13) -->
           <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">

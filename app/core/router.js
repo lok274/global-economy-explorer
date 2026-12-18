@@ -72,7 +72,7 @@ function render() {
   }
   main.setAttribute('aria-busy','true');
   main.innerHTML='<section role="status" aria-live="polite" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5"><h2 class="font-semibold">正在載入功能及資料…</h2><p class="text-sm text-[var(--muted-foreground)] mt-2">首次開啟此功能可能需要稍候。</p></section>';
-  lastRender=Promise.resolve().then(()=>routing.prepare(plan)).then(commit).catch(error=>{console.error('View load failed',error);return fail();});
+  lastRender=Promise.resolve().then(()=>routing.prepare(plan)).then(commit).catch(error=>{if(token!==navigationRevision())return false;console.error('View load failed',error);return fail();});
   return lastRender;
 }
 

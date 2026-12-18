@@ -1,8 +1,10 @@
+import { dataCache } from "./cache-registry.js";
+import { isReadonlyData } from "./readonly.js";
 /* Derived indexes over a validated publication projection. No provider, no
  * promotion, no raw staging data. Private Maps, immutable query lists. */
 const PUBLICATION_MODES=Object.freeze(['reported','estimate','forecast']);
 const EMPTY=Object.freeze([]);
-const cached=new WeakMap();
+const publicationIndexStore=dataCache.region('publicationIndex');
 const add=(index,key,value)=>{const rows=index.get(key);if(rows)rows.push(value);else index.set(key,[value]);};
 const freezeBuckets=index=>{for(const rows of index.values())Object.freeze(rows);};
 function createPublicationIndex(publication){
@@ -52,13 +54,8 @@ function createPublicationIndex(publication){
 }
 function publicationIndex(publication){
   if(!publication||typeof publication!=='object')return createPublicationIndex(null);
-  // Only production's immutable snapshots are cached. Mutable test/custom
-  // projections are rebuilt rather than serving outdated references.
-  if(cached.has(publication))return cached.get(publication);
-  const lists=[publication.sources,publication.citations,publication.claims,...PUBLICATION_MODES.map(mode=>publication.observations?.[mode])];
-  const immutable=Object.isFrozen(publication)&&Object.isFrozen(publication.observations)&&lists.every(rows=>Array.isArray(rows)&&Object.isFrozen(rows)&&rows.every(row=>Object.isFrozen(row)))&&publication.claims.every(c=>Object.isFrozen(c.economyIds));
-  if(!immutable)return createPublicationIndex(publication);
-  cached.set(publication,createPublicationIndex(publication));
-  return cached.get(publication);
+  // Mutable/partially frozen custom projections must never reuse an index.
+  if(!isReadonlyData(publication))return createPublicationIndex(publication);
+  return publicationIndexStore.read(publication,[],()=>createPublicationIndex(publication),['derived','formal']);
 }
 export { PUBLICATION_MODES, createPublicationIndex, publicationIndex };

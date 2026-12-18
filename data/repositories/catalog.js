@@ -1,5 +1,6 @@
 import { readStaticCatalog } from "../providers/static-catalog.js";
 import { ownValue, readonlySnapshot } from "./readonly.js";
+import { dataCache } from "./cache-registry.js";
 
 // Identity metadata and definitions are not evidence of observed values.
 // A provider is evaluated once per repository instance, not on each render.
@@ -33,5 +34,8 @@ function createCatalogRepository(read=readStaticCatalog){
     basicReviewDate:()=>snapshot.BASIC_INFO_REVIEW_DATE
   });
 }
-let catalogRepository=createCatalogRepository();
+const catalogStore=dataCache.region('catalog');
+const currentCatalog=()=>catalogStore.read('static',[],()=>createCatalogRepository(),['catalog']);
+const catalogMethods=['listEconomies','getEconomy','indicatorMap','getIndicator','sourceDirectory','getSourceCandidate','listModules','getModule','listPerspectives','getPerspective','listResearchAngles','getResearchAngle','researchAnglesFor','claimTypes','teachingYears','basicReviewDate'];
+let catalogRepository=Object.freeze(Object.fromEntries(catalogMethods.map(name=>[name,(...args)=>currentCatalog()[name](...args)])));
 export { catalogRepository, createCatalogRepository };

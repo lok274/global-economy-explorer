@@ -2,15 +2,17 @@ import { readStaticEvidence } from "../providers/static-evidence.js";
 import { compileEvidenceBundle, evidenceContext, evidencePublicationBundle } from "../evidence-contracts.js";
 import { readonlySnapshot } from "./readonly.js";
 import { publicationIndex } from "./publication-index.js";
+import { dataCache } from "./cache-registry.js";
 
 // Custom providers supply a raw bundle; compilation is mandatory before query.
-// Production compiles exactly once per static release; no publication write API.
+// Production compiles once per cache generation; no publication write API.
+const EMPTY_OBSERVATIONS=Object.freeze([]);
 function evidenceQueries(publication){
   return Object.freeze({
     publication,
     listObservations:mode=>{
       const p=publication();
-      return p.valid&&['reported','estimate','forecast'].includes(mode)?p.observations[mode]:Object.freeze([]);
+      return p.valid&&['reported','estimate','forecast'].includes(mode)?p.observations[mode]:EMPTY_OBSERVATIONS;
     },
     findObservations:(mode,economyId,indicatorId,year)=>publicationIndex(publication()).observations(mode,economyId,indicatorId,year),
     getObservation:(mode,id)=>publicationIndex(publication()).observation(mode,id),
@@ -30,10 +32,9 @@ function createEvidenceRepository(readBundle,context=evidenceContext()){
 function registeredEvidenceBundle(partitions=readStaticEvidence().observations){
   return evidencePublicationBundle(readStaticEvidence().registry,partitions);
 }
-let cachedEvidencePublication;
+const evidenceStore=dataCache.region('publication');
 function getEvidencePublication(){
-  if(!cachedEvidencePublication)cachedEvidencePublication=readonlySnapshot(compileEvidenceBundle(registeredEvidenceBundle(),evidenceContext()));
-  return cachedEvidencePublication;
+  return evidenceStore.read('static',[],()=>readonlySnapshot(compileEvidenceBundle(registeredEvidenceBundle(),evidenceContext())),['formal']);
 }
 const evidenceRepository=evidenceQueries(getEvidencePublication);
 export { createEvidenceRepository, evidenceRepository, getEvidencePublication, registeredEvidenceBundle };

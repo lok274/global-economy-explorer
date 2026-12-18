@@ -29,6 +29,8 @@ jobs:
         run: node scripts/partition-inventory.js
       - name: Validate data partitions, indexed lookups and cold-route boundaries
         run: node --experimental-vm-modules tests/data-partitions.test.js
+      - name: Validate unified cache lifecycle, isolation, eviction and invalidation
+        run: node --experimental-vm-modules tests/cache-management.test.js
       - name: Validate scope version
         run: node scripts/acceptance-release.js
       - name: Validate immutable runtime release assets

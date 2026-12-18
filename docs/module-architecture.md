@@ -78,3 +78,5 @@ Node 22+；本機啟動 python -m http.server 8000，瀏覽 http://localhost:800
 完整直接依賴清單：[module-dependencies.md](module-dependencies.md)。
 
 架構重構第六步：16 個教學分區、正式觀測三狀態分檔及唯讀發布／目錄／覆蓋索引，見 [資料分區與索引](data-partitions.md)。不改寫產品 Phase 1–5 的驗收規則。
+
+架構重構第七步：[統一資料快取與失效](cache-management.md)，共用 cache-store 與主站 cache-registry；WDI 待覆核不保留完成快取，主站與 WDI 入口分別生成獨立版本化 ESM 閉包。

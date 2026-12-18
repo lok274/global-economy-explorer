@@ -1,17 +1,12 @@
-// One loader per resource. Concurrent callers share a promise; failures are not
-// cached by this layer. Native ESM may still require a page reload after a failed fetch.
-function createLazyResource(loadValue){
-  let value,ready=false,pending;
+import { createCacheStore } from "./cache-store.js";
+
+// Cache store coalesces concurrent imports; a failed fetch or invalidated
+// generation never commits a ready value. ESM itself may require reload.
+function createLazyResource(loadValue,{store=createCacheStore(),key='resource',tags=[]}={}){
   return Object.freeze({
-    ready:()=>ready,
-    peek:()=>ready?value:undefined,
-    load(){
-      if(ready)return Promise.resolve(value);
-      if(!pending)pending=Promise.resolve().then(loadValue).then(result=>{
-        value=result;ready=true;pending=undefined;return value;
-      },error=>{pending=undefined;throw error;});
-      return pending;
-    }
+    ready:()=>store.ready(key),
+    peek:()=>store.peek(key),
+    load:()=>store.load(key,[],loadValue,tags)
   });
 }
 export { createLazyResource };

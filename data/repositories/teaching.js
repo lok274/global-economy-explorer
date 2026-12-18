@@ -1,6 +1,7 @@
 import { readStaticTeaching } from "../providers/static-teaching.js";
 import { createLazyResource } from "./lazy-resource.js";
-import { ownValue, readonlySnapshot } from "./readonly.js";
+import { ownValue, readonlySnapshot, isReadonlyData } from "./readonly.js";
+import { dataCache } from "./cache-registry.js";
 import { TEACHING_GROUP_ALIASES, TEACHING_PARTITIONS } from "../partitions/teaching-manifest.js";
 
 const EMPTY_LIST=Object.freeze([]),EMPTY_MAP=Object.freeze({});
@@ -11,7 +12,7 @@ function partitionResource(group,load){
     const module=await load(),keys=TEACHING_PARTITIONS[group];
     if(Object.keys(module).length!==keys.length||!keys.every(k=>Object.hasOwn(module,k)&&module[k]&&typeof module[k]==='object'&&Array.isArray(module[k])===ARRAY_KEYS.has(k)))throw Error('教學資料分區契約不符：'+group);
     return readonlySnapshot(Object.fromEntries(keys.map(k=>[k,module[k]])));
-  });
+  },{store:dataCache.region('partitions'),key:group,tags:['illustrative']});
 }
 const groups=Object.freeze({
   "overview":partitionResource("overview",()=>import("../partitions/teaching/overview.js")),
@@ -39,15 +40,12 @@ function productionValue(key){
   if(!loaded)throw Error('教學資料尚未載入：'+group);
   return ownValue(loaded,key);
 }
-const idIndexes=new WeakMap();
+const teachingIndexStore=dataCache.region('teachingIndex');
 function teachingItem(rows,id){
   if(!Array.isArray(rows)||typeof id!=='string')return undefined;
-  if(!idIndexes.has(rows)){
-    const index=new Map();
-    for(const row of rows)if(row?.id&&!index.has(row.id))index.set(row.id,row);
-    idIndexes.set(rows,index);
-  }
-  return idIndexes.get(rows).get(id);
+  const build=()=>{const index=new Map();for(const row of rows)if(row?.id&&!index.has(row.id))index.set(row.id,row);return index;};
+  const index=isReadonlyData(rows)?teachingIndexStore.read(rows,[],build,['derived','illustrative']):build();
+  return index.get(id);
 }
 function teachingQueries(get,known,isArrayKey=key=>ARRAY_KEYS.has(key)){
   const scopedRead=(key,mode)=>{

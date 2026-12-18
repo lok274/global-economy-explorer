@@ -4,6 +4,7 @@ import { navigationRevision, render, setView } from "./router.js";
 import { state, checkStatePatch, updateState } from "./state.js";
 import { navigationStatePatch } from "./state-contract.js";
 import { resetLocalWorkspace } from "./storage.js";
+import { researchRepository } from "../../data/repository.js";
 import { prepareTeachingGroups, teachingGroupReady } from "../../data/repositories/teaching.js";
 
 /* Event delegation. Only explicit actions can run; payloads are JSON, not code. */
@@ -20,7 +21,16 @@ function focusExplorerSearch() {
   document.getElementById('explorer-search-input')?.focus();
 }
 
-const directActions=Object.freeze({closeInspector, focusExplorerSearch, patchUiState, render, resetLocalWorkspace, setView});
+function rebuildResearchCache(){
+  // Cache reset is not a workspace reset. Advance route requestId via render
+  // so an already queued action/load may not draw data from the old generation.
+  closeInspector();
+  researchRepository.cache.invalidate('all');
+  const result=render();
+  const done=ok=>{if(ok){document.getElementById('data-cache-management')?.setAttribute('open','');showToast('資料快取已重新建立；研究筆記及已儲存比較組合不受影響。');}return ok;};
+  return result&&typeof result.then==='function'?result.then(done):done(result);
+}
+const directActions=Object.freeze({closeInspector, focusExplorerSearch, patchUiState, rebuildResearchCache, render, resetLocalWorkspace, setView});
 const lazyActions=Object.freeze({
   answerQuiz:"learn",
   applyInstitutionPreset:"compareInstitutions",
@@ -106,7 +116,7 @@ function executeActions(payload, eventValue, isChange=false) {
     return Promise.all([loadFeature(owner),prepareTeachingGroups(data)]).then(([module])=>{
       if(token!==navigationRevision())return false;
       return invoke(module[name]);
-    }).catch(error=>{console.error('Action load failed',error);showToast('功能未成功載入，請再試一次；若仍失敗請重新整理網頁。');return false;});
+    }).catch(error=>{if(token!==navigationRevision())return false;console.error('Action load failed',error);showToast('功能未成功載入，請再試一次；若仍失敗請重新整理網頁。');return false;});
   }
   return run(0);
 }

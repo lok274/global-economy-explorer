@@ -106,6 +106,14 @@ function delegated(type,payload,extra={}){
  const target={value:extra.value,disabled:false,getAttribute:k=>k==='data-action-keyboard'?'true':payload,closest:()=>target};
  for(const fn of doc.events[type]||[])fn({target,preventDefault(){},...extra});
 }
+await setView('learn',{learnSubTab:'sources'});
+const beforeCacheReset=getState(),cacheResetPayload=payloadContaining('rebuildResearchCache'),savedRaw=storage.get('gese_phase4_workspace_v1');
+const repo=(await harness.load('data/repository.js')).researchRepository,priorPublication=repo.evidence.publication();
+ok(!!cacheResetPayload&&mainHtml.includes('資料快取管理'),'source page exposes cache control');
+delegated('click',cacheResetPayload);await whenActionsSettled();await whenRenderSettled();
+ok(getState().studyNotes===beforeCacheReset.studyNotes&&JSON.stringify(getState().savedComparisons)===JSON.stringify(beforeCacheReset.savedComparisons),'cache rebuild preserves stored user records');
+ok(storage.get('gese_phase4_workspace_v1')===savedRaw,'workspace storage still available');
+ok(repo.evidence.publication()!==priorPublication&&mainHtml.includes('資料快取管理'),'manual rebuild regenerates validated snapshots and source page');
 await setView('explore');
 const profilePayload=payloadContaining('openEconomyProfile');
 ok(Boolean(profilePayload),'rendered explore declarative action');

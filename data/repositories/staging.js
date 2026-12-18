@@ -2,15 +2,17 @@ import { compileEvidenceBundle, evidenceContext } from "../evidence-contracts.js
 import { createWdiStagingProvider, WDI_STAGING_BASE } from "../providers/wdi-staging.js";
 import { buildWdiCoreDraft } from "../wdi-core-staging.js";
 import { readonlySnapshot } from "./readonly.js";
+import { createCacheStore } from "./cache-store.js";
 
 // Independent asynchronous read API; validates but never publishes.
 function createStagingRepository(provider=createWdiStagingProvider()){
-  return Object.freeze({assetBase:WDI_STAGING_BASE,async readWdiBatch(){
+  const inFlight=createCacheStore({capacity:1,retain:false});
+  return Object.freeze({assetBase:WDI_STAGING_BASE,readWdiBatch(){return inFlight.load('batch',[],async()=>{
     const {manifest,inputs}=await provider.readBatch();
     const context=evidenceContext(),stage=buildWdiCoreDraft(manifest,inputs,context);
     const projection=compileEvidenceBundle(stage.bundle,context);
     if(!projection.valid||Object.values(projection.observations).flat().length||projection.sources.length||projection.citations.length||projection.claims.length)throw Error('草稿資料契約不合格或誤進發布投影。');
     return readonlySnapshot({manifest,stage,context});
-  }});
+  });}});
 }
 export { createStagingRepository };

@@ -69,3 +69,5 @@ const prompts = repo.teaching.sampleQuestions(); // 提問提示，不是證據
 5. 測試：`node scripts/acceptance-release.js --write`，`npm test`（Node 22+），提交前確認模組圖及快照驗證。專用 `tests/repository.test.js` 驗證來源邊界、provider 注入、快照不變、狀態隔離、WDI SHA-256 及錯誤封鎖。WDI 原始 715 筆（712 有值、3 缺失）及覆核狀態未改變，正式發布仍為 0 筆。
 
 查詢索引與分區清單、冷啟動範圍及維護規則見 [資料分區與索引](data-partitions.md)。正式索引只從契約發布投影建立，不直接讀取 raw/staging；分區與索引不是後端權限。
+
+統一快取政策、失效介面及生命週期見 [快取管理](cache-management.md)。Repository 資料查詢按不可變快照依賴重用，正式 publication 同一快取世代整體編譯，正式／示範失效分隔；不同 WDI 讀取不保留已完成的草稿快取。
