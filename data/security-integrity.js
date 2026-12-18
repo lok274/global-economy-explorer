@@ -24,8 +24,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/comparison-engine.js",
       "group": "public-contract",
-      "sha256": "9071a0c247d44890b6ca8da2ee8e028f64cd2322f947e74a8f1aebd8ee13e3b9",
-      "bytes": 22545
+      "sha256": "6dc43cc628254cb6c767d8d32d1444f279dd9774d48351b8928786526c101eb5",
+      "bytes": 22717
     },
     {
       "path": "data/configuration-index.js",

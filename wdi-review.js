@@ -1,3 +1,5 @@
+import { ISSUE_LABELS,matchesReadinessIssue } from "./review/readiness-model.js";
+import { createReadinessPanel } from "./review/release-readiness.js";
 import { PUBLICATION_STATE } from "./data/publication-state.js";
 import { csvFilename, downloadCsvFile } from "./data/csv-export.js";
 import { createStagingRepositoryForBatch, listWdiBatches } from "./data/repositories/staging.js";
@@ -19,7 +21,7 @@ $('batch-select').value=selected;
 $('batch-select').addEventListener('change',()=>{
   const url=new URL(location.href);url.searchParams.set('batch',$('batch-select').value);location.assign(url.href);
 });
-let manifest,stage,bundle,rows=[],filtered=[],page=0,context,citationMap,qualityModel,reviewWorkspace;
+let manifest,stage,bundle,rows=[],filtered=[],page=0,context,citationMap,qualityModel,reviewWorkspace,readinessPanel;
 const pageSize=25;
 const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
 const link=(label,url,download=false)=>{const a=text('a',label);a.href=url;if(download)a.download='';else{a.target='_blank';a.rel='noopener noreferrer';}return a;};
@@ -60,8 +62,8 @@ function renderRows(){
   $('page-info').textContent='第 '+(page+1)+' / '+pages+' 頁 · '+(count?Math.min(count,page*pageSize+1)+'–'+Math.min(count,(page+1)*pageSize):'0')+' 筆';
   $('prev').disabled=page===0;$('next').disabled=page>=pages-1;$('csv-filter').disabled=count===0;
 }
-function applyFilters(keepDetail=false){const e=$('filter-economy').value,s=$('filter-series').value,y=$('filter-year').value,v=$('filter-value').value,q=$('filter-quality').value,r=$('filter-review').value;
-filtered=rows.filter(o=>(!e||e===o.economyId)&&(!s||s===o.seriesCode)&&(!y||Number(y)===o.year)&&(!v||(v==='missing')===(o.value===null))&&(!q||qualityModel.quality(o.id).grade===q)&&(!r||reviewWorkspace.status(o.id)===r));if(!keepDetail){page=0;$('record-detail').hidden=true;reviewWorkspace.closeRow()}renderRows();}
+function applyFilters(keepDetail=false){const e=$('filter-economy').value,s=$('filter-series').value,y=$('filter-year').value,v=$('filter-value').value,q=$('filter-quality').value,r=$('filter-review').value,problem=$('filter-readiness').value;
+filtered=rows.filter(o=>(!e||e===o.economyId)&&(!s||s===o.seriesCode)&&(!y||Number(y)===o.year)&&(!v||(v==='missing')===(o.value===null))&&(!q||qualityModel.quality(o.id).grade===q)&&(!r||reviewWorkspace.status(o.id)===r)&&matchesReadinessIssue(qualityModel,o,reviewWorkspace.status(o.id),problem));if(!keepDetail){page=0;$('record-detail').hidden=true;reviewWorkspace.closeRow()}renderRows();}
 function downloadCSV(records,scope){try{const date=new Date();downloadCsvFile(wdiDraftCsv(bundle,manifest,records,date),csvFilename(['draft-review',manifest.batchId,scope],date));$('export-feedback').textContent='已觸發 '+records.length+' 筆待覆核 CSV 下載（非正式比較資料）。';}catch(e){$('export-feedback').textContent=e.message;}}
 function downloadBundle(){const blob=new Blob([JSON.stringify(bundle,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gese_'+manifest.batchId+'_draft-evidence.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$('export-feedback').textContent='已觸發完整草稿資料契約 JSON 下載。';}
 function initReview(){
@@ -69,7 +71,7 @@ function initReview(){
   $('publication-release-id').textContent=PUBLICATION_STATE.activeReleaseId||'尚無正式發布版本';
   for(const grade of ['A','B','C'])$('quality-'+grade.toLowerCase()).textContent=String(qualityModel.counts[grade]);
   for(const q of qualityModel.series){const tr=document.createElement('tr');addCell(tr,series(q.code).label);for(const grade of ['A','B','C'])addCell(tr,String(q[grade]),'number');addCell(tr,q.crosschecked+' / '+q.total);addCell(tr,q.mappingMissing+' / '+q.total);$('quality-series').append(tr)}
-  reviewWorkspace=createReviewWorkspace(qualityModel,()=>applyFilters(true));
+  reviewWorkspace=createReviewWorkspace(qualityModel,()=>{applyFilters(true);readinessPanel?.refresh()});
   $('stat-total').textContent=stage.summary.records.toLocaleString('en-US');$('stat-valid').textContent=stage.summary.values.toLocaleString('en-US');$('stat-missing').textContent='來源缺失 '+stage.summary.missing+' 筆';$('stat-recheck').textContent=stage.summary.machineRechecked+' / '+stage.summary.records;
   $('stat-scope').textContent=manifest.economyIds.length+' 個對象 · '+manifest.series.length+' 指標 · '+manifest.firstYear+'–'+manifest.lastYear;
   $('source-version').textContent=manifest.batchId+' · '+manifest.sourceVersion+' · WDI 更新 '+manifest.sourceLastUpdated+' · 擷取 '+manifest.retrievedAt;
@@ -80,8 +82,13 @@ function initReview(){
   setOptions('filter-economy',manifest.economyIds.map(id=>[id,econ(id)+' ('+id+')']));setOptions('filter-series',manifest.series.map(s=>[s.code,s.label]));setOptions('filter-year',Array.from({length:manifest.lastYear-manifest.firstYear+1},(_,i)=>{const y=String(manifest.lastYear-i);return [y,y]}));
   for(const n of manifest.reviewLimitations)$('limitations').append(text('li',n));
   $('terms-link').href=manifest.sourceTermsUrl;$('period-link').href=manifest.periodPolicyUrl;$('india-link').href=manifest.indiaMetadataUrl;$('eu-link').href=manifest.euMembershipEvidenceUrl;
-  for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review'])$(id).addEventListener('change',()=>applyFilters());
-  $('reset').addEventListener('click',()=>{for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review'])$(id).value='';applyFilters();});
+  setOptions('filter-readiness',Object.entries(ISSUE_LABELS));
+  readinessPanel=createReadinessPanel(qualityModel,manifest,id=>reviewWorkspace.status(id),(code,issue,y)=>{
+    for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review','filter-readiness'])$(id).value='';
+    $('filter-series').value=code;$('filter-year').value=y;$('filter-readiness').value=issue;applyFilters();$('review-queue').focus();
+  });readinessPanel.refresh();
+  for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review','filter-readiness'])$(id).addEventListener('change',()=>applyFilters());
+  $('reset').addEventListener('click',()=>{for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review','filter-readiness'])$(id).value='';applyFilters();});
   $('prev').addEventListener('click',()=>{page--;renderRows();});$('next').addEventListener('click',()=>{page++;renderRows();});
   $('csv-filter').addEventListener('click',()=>downloadCSV(filtered,'filtered'));$('csv-all').addEventListener('click',()=>downloadCSV(rows,'all'));$('json-all').addEventListener('click',downloadBundle);$('close-detail').addEventListener('click',()=>{$('record-detail').hidden=true;reviewWorkspace.closeRow();$('result-count').scrollIntoView({block:'nearest'});});
   $('review-content').hidden=false;$('load-status').textContent='原始快照、SHA-256、資料契約及可取得的第二次 API 數值檢查均通過。'+(stage.summary.machineRechecked===stage.summary.records?'全部記錄完成同來源第二次查詢；仍須獨立人工覆核。':'未完成的獨立人工覆核及未完成的第二次查詢仍列為待辦。');applyFilters();

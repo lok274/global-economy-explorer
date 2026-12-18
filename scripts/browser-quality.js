@@ -89,6 +89,14 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('monitoring-offline-fallback',await wait("document.getElementById('run-overview').textContent.includes('未能讀取 GitHub 紀錄')"));
        add('monitoring-expected-request-blocked',expectedBlocked===1);
       }
+      if(page==='wdi-review.html'){
+       add('release-readiness-summary',await evalJS("document.getElementById('readiness-mapping-gap').textContent==='715'&&document.getElementById('readiness-formal-count').textContent==='0'&&document.querySelectorAll('#readiness-series-body tr').length===5"));
+       add('readiness-filter-queue',await evalJS("document.querySelector('#readiness-issues li:nth-child(2) button').click();document.getElementById('filter-readiness').value==='missing'&&document.getElementById('result-count').textContent.includes('3 / 715')&&document.activeElement.id==='review-queue'"));
+       await evalJS("document.getElementById('reset').click();document.getElementById('readiness-series').value='NY.GDP.MKTP.KD.ZG';document.getElementById('readiness-year').value='2024';document.getElementById('readiness-preview-run').focus()");
+       await key('Enter');
+       add('readiness-explicit-preview',await wait("document.getElementById('readiness-preview-status').textContent.includes('2 個可能同契約組別')&&document.getElementById('readiness-preview').textContent.includes('EUU 與 DEU 重疊')&&document.getElementById('readiness-preview').textContent.includes('只有單一經濟體：IND')"));
+       add('readiness-preview-invalidates',await evalJS("document.getElementById('readiness-year').value='2023';document.getElementById('readiness-year').dispatchEvent(new Event('change'));document.getElementById('readiness-preview').children.length===0"));
+      }
       if(page==='index.html'){
        add('compare-button-focus',await evalJS("document.querySelector('[data-nav=compare]').focus();document.activeElement===document.querySelector('[data-nav=compare]')"));await key('Enter');
        add('keyboard-navigation',await wait("document.querySelector('[data-nav=compare]').getAttribute('aria-current')==='page'&&document.querySelector('main').getAttribute('aria-busy')==='false'&&document.querySelector('main h1')?.textContent.includes('Compare')"));

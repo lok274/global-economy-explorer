@@ -1343,3 +1343,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ## Stage 34 — Research Receipt & Audit Cross-check
 
 依 docs/audit-receipt-crosscheck.md 使用一份原格式 Stage 32 報告（64 KiB）及 1–8 份原始 Stage 31 收據（每份 16 KiB），重用 Stage 31/33 嚴格契約、同環境核對完整收據指紋、來源／查詢／摘要及整表一致聲稱。矛盾、缺少、額外、重複或無效／跨環境分開記錄，不聲稱驗證實際重算、逐列差異、正式資料或身分。不重算、不套用、不讀寫私人工作區、不保存或發布。Stage 33 v10 效能基線追加，歷史和門檻不變。
+
+### Stage 35 — Official Data Release Readiness & Research Activation
+
+依 docs/release-readiness.md，準備度僅由已驗證的單一 WDI 品質模型、現有本機未認證狀態及既有正式發布唯讀 metadata 計算；不得跨版本加總、推論已核准、顯示候選值或寫入正式資料。同契約預覽只採 A 級擬定契約，沿用 M03 精確分組鍵，財政年、估計、聚合重疊及缺正式映射明示。跨模組 rehearsal 只用記憶體中的測試 fixture，正式 ledger、既有映射與正式資料分區保持不變。Stage 34 效能基線 v11 追加，歷史及門檻不變。

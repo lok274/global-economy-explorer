@@ -67,11 +67,15 @@ function comparisonNormalizeObservation(raw,ec,ind,sources,sets){
     return {valid:false,reason:'區域聚合缺少可追查且相容的成員組成'};
   // Use the exact reference period + strict harmonised contract and same source release.
   // The year label is not itself a proof of identical dates.
-  const groupKey=JSON.stringify([raw.periodStart,raw.periodEnd,raw.definitionId,raw.unit,raw.scale,raw.priceBasis,
-    raw.frequency,raw.scopeKey,raw.methodologyId,raw.sourceId,raw.seriesCode,raw.sourceVersion,raw.sourceRef||null,raw.releaseDate,raw.periodBasis||null,raw.currency??null,raw.baseYear??null,raw.seasonalAdjustment||null,raw.annualized??null,status]);
+  const groupKey=comparisonGroupKey(raw);
   return {valid:true,observation:{...raw,periodLabel:raw.periodStart+' 至 '+raw.periodEnd,
     groupKey,sourcePriority:comparisonSourcePriority(ind,raw.sourceId),targetSourceId:ind.sourceId||null,targetSeriesCode:ind.seriesCode||null,
     rawValue:Object.hasOwn(raw,'rawValue')?raw.rawValue:raw.value,reason:explicitMissing?raw.missingReason:null},missing:explicitMissing};
+}
+// Shared structural grouping only: not an approval or observation validator.
+function comparisonGroupKey(raw){
+  return JSON.stringify([raw.periodStart,raw.periodEnd,raw.definitionId,raw.unit,raw.scale,raw.priceBasis,
+    raw.frequency,raw.scopeKey,raw.methodologyId,raw.sourceId,raw.seriesCode,raw.sourceVersion,raw.sourceRef||null,raw.releaseDate,raw.periodBasis||null,raw.currency??null,raw.baseYear??null,raw.seasonalAdjustment||null,raw.annualized??null,raw.status]);
 }
 function comparisonCandidateOrder(a,b){
   const cmp=(x,y)=>x<y?-1:x>y?1:0;
@@ -249,4 +253,4 @@ function comparisonExpectedExportKind(result){
   return 'diagnostic';
 }
 
-export { COMPARISON_DATA_MODES, COMPARISON_ENGINE_VERSION, COMPARISON_MEMBERSHIP_SETS, compareEconomySeries, comparisonBuildSeries, comparisonDate, comparisonExpectedExportKind, comparisonFinite, comparisonLatestOrder, comparisonMissingReason, comparisonNormalizeObservation, comparisonRow, comparisonText, comparisonValidManualYear };
+export { COMPARISON_DATA_MODES, COMPARISON_ENGINE_VERSION, COMPARISON_MEMBERSHIP_SETS, compareEconomySeries, comparisonBuildSeries, comparisonDate, comparisonExpectedExportKind, comparisonFinite, comparisonGroupKey, comparisonLatestOrder, comparisonMissingReason, comparisonNormalizeObservation, comparisonRow, comparisonText, comparisonValidManualYear };

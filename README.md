@@ -171,3 +171,7 @@ Compare → 批量核對報告檢閱與差異比較：選取一或兩份 Stage 3
 ### Stage 34 — Research Receipt & Audit Cross-check
 
 Compare → 研究收據與核對報告交叉核驗：一份 Stage 32 報告及 1–8 份 Stage 31 原始收據，以完整收據指紋核對報告聲稱、查詢、版本及摘要；分開顯示矛盾、缺少及排除項。不重算或驗證正式數據。詳見 [交叉核驗](docs/audit-receipt-crosscheck.md)。
+
+### Stage 35 — Official Data Release Readiness & Research Activation
+
+WDI 待覆核頁 → 正式數據發布準備度：分批摘要、缺口篩選及待覆核同契約分組預覽；未認證本機候選不等於正式可用。隔離測試驗證 M01／M02／M03、CSV、M12 及回復，不新增正式數據或授權。[準備度及驗收](docs/release-readiness.md)。
