@@ -3,6 +3,15 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http
 const {verifyPackage}=require('./release-management');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),need=(ok,msg)=>{if(!ok)throw Error(msg)};
 const VIEWPORTS=Object.freeze([{id:'desktop',width:1280,height:800},{id:'narrow',width:390,height:844}]);
+// The monitoring console intentionally tries one public, read-only API request on initial load.
+// Even this request must be blocked; recognize only the exact URL/method and test its offline fallback.
+const expectedOfflineRequest=(page,request)=>page==='monitoring.html'&&request.method==='GET'&&request.url==='https://api.github.com/repos/lok274/global-economy-explorer/actions/workflows/data-observability.yml/runs?branch=gh-pages&per_page=30';
+function keyEvents(key,modifiers=0){
+ const windowsVirtualKeyCode={Tab:9,Enter:13,Escape:27}[key];need(windowsVirtualKeyCode,'Unsupported smoke-test key');
+ const base={key,code:key,windowsVirtualKeyCode,modifiers};
+ // Enter activates native buttons through the character-producing keyDown event.
+ return [{...base,type:'keyDown',...(key==='Enter'?{text:'\r',unmodifiedText:'\r'}:{})},{...base,type:'keyUp'}];
+}
 function discoverBrowser(run=spawnSync){
  // Only installed standard browser commands; never download/install software.
  for(const name of ['google-chrome','chromium','chromium-browser','google-chrome-stable']){
@@ -49,26 +58,26 @@ async function launch(browser){
 async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowser=launch}={}){
  if(!browser)return {status:'not-run',reason:'no-working-installed-chromium',browser:null,viewports:VIEWPORTS,checks:[]};
  const proc=await launchBrowser(browser);if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,viewports:VIEWPORTS,checks:[]};
- let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0;
+ let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null;
  const evalJS=async expression=>{const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation error');return r.result.value};
  const wait=async expression=>{for(let i=0;i<100;i++){try{if(await evalJS(expression))return true}catch{}await sleep(80)}return false};
- const key=async(key,modifiers=0)=>{const code=key==='Tab'?'Tab':key==='Enter'?'Enter':'Escape',windowsVirtualKeyCode=key==='Tab'?9:key==='Enter'?13:27;for(const type of ['keyDown','keyUp'])await c.send('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode,modifiers})};
+ const key=async(key,modifiers=0)=>{for(const params of keyEvents(key,modifiers))await c.send('Input.dispatchKeyEvent',params)};
  try{
   server=await serveVerifiedFiles(dir,manifest);
   c.on('Runtime.exceptionThrown',()=>exceptions++);
   c.on('Network.responseReceived',ev=>{if(ev.response.url.startsWith(server.origin+'/')&&ev.response.status>=400&&['Document','Script','Stylesheet'].includes(ev.type))failedResources++});
   // Block every external request. All tested pages and modules are the verified package.
-  c.on('Fetch.requestPaused',ev=>{const url=ev.request.url,local=url.startsWith(server.origin+'/')||/^(?:data|blob):/.test(url);if(!local)blocked++;c.send(local?'Fetch.continueRequest':'Fetch.failRequest',local?{requestId:ev.requestId}:{requestId:ev.requestId,errorReason:'BlockedByClient'}).catch(()=>{})});
+  c.on('Fetch.requestPaused',ev=>{const url=ev.request.url,local=url.startsWith(server.origin+'/')||/^(?:data|blob):/.test(url);if(!local){if(expectedOfflineRequest(currentPage,ev.request))expectedBlocked++;else blocked++}c.send(local?'Fetch.continueRequest':'Fetch.failRequest',local?{requestId:ev.requestId}:{requestId:ev.requestId,errorReason:'BlockedByClient'}).catch(()=>interceptErrors++)});
   for(const m of ['Page.enable','Runtime.enable','Network.enable'])await c.send(m);await c.send('Fetch.enable',{patterns:[{urlPattern:'*'}]});
   await c.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   for(const viewport of VIEWPORTS){
    await c.send('Emulation.setDeviceMetricsOverride',{width:viewport.width,height:viewport.height,deviceScaleFactor:1,mobile:false});
    for(const {page} of manifest.pages){
-    const row={page,viewport:viewport.id,checks:[],horizontalOverflowPx:null,exceptions:0,failedResources:0,blockedExternalRequests:0};const add=(id,pass)=>row.checks.push({id,passed:Boolean(pass)});exceptions=failedResources=blocked=0;
+    const row={page,viewport:viewport.id,checks:[],horizontalOverflowPx:null,exceptions:0,failedResources:0,blockedExternalRequests:0,expectedOfflineRequests:0,interceptErrors:0};const add=(id,pass)=>row.checks.push({id,passed:Boolean(pass)});exceptions=failedResources=blocked=expectedBlocked=interceptErrors=0;currentPage=page;
     const url=server.origin+'/'+page;
     try{
      const nav=await c.send('Page.navigate',{url});need(!nav.errorText,'Browser navigation failed');
-     const ready=await wait("location.href==="+JSON.stringify(url)+"&&document.readyState==='complete'&&!!document.querySelector('main h1')"+(page==='index.html'?"&&document.querySelector('main').getAttribute('aria-busy')==='false'":page==='wdi-review.html'?"&&!document.getElementById('review-content').hidden":""));
+     const ready=await wait("location.href==="+JSON.stringify(url)+"&&document.readyState==='complete'&&!!document.querySelector('main h1')"+(page==='index.html'?"&&document.querySelector('main').getAttribute('aria-busy')==='false'&&document.querySelector('[data-nav=explore]').getAttribute('aria-current')==='page'&&!document.getElementById('route-retry')":page==='wdi-review.html'?"&&!document.getElementById('review-content').hidden":""));
      add('document-ready',ready);
      if(ready){
       await c.send('Page.bringToFront');await key('Tab');
@@ -76,19 +85,23 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
       await key('Enter');
       add('skip-focus-target',await wait("document.activeElement===document.querySelector('main')"));
       row.horizontalOverflowPx=await evalJS('Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)');
+      if(page==='monitoring.html'){
+       add('monitoring-offline-fallback',await wait("document.getElementById('run-overview').textContent.includes('未能讀取 GitHub 紀錄')"));
+       add('monitoring-expected-request-blocked',expectedBlocked===1);
+      }
       if(page==='index.html'){
-       await evalJS("document.querySelector('[data-nav=compare]').focus()");await key('Enter');
+       add('compare-button-focus',await evalJS("document.querySelector('[data-nav=compare]').focus();document.activeElement===document.querySelector('[data-nav=compare]')"));await key('Enter');
        add('keyboard-navigation',await wait("document.querySelector('[data-nav=compare]').getAttribute('aria-current')==='page'&&document.querySelector('main').getAttribute('aria-busy')==='false'&&document.querySelector('main h1')?.textContent.includes('Compare')"));
-       const old=await evalJS("document.documentElement.getAttribute('data-theme')");await evalJS("document.getElementById('theme-toggle-btn').focus()");await key('Enter');add('keyboard-theme-switch',await wait("document.documentElement.getAttribute('data-theme')!=="+JSON.stringify(old)));
+       const old=await evalJS("document.documentElement.getAttribute('data-theme')");add('theme-button-focus',await evalJS("document.getElementById('theme-toggle-btn').focus();document.activeElement===document.getElementById('theme-toggle-btn')"));await key('Enter');add('keyboard-theme-switch',await wait("document.documentElement.getAttribute('data-theme')!=="+JSON.stringify(old)));
       }
      }
     }catch{add('browser-operation',false)}
-    row.exceptions=exceptions;row.failedResources=failedResources;row.blockedExternalRequests=blocked;
-    add('runtime-exceptions',exceptions===0);add('local-resource-load',failedResources===0);add('external-request-isolation',blocked===0);row.passed=row.checks.every(x=>x.passed);report.push(row)
+    row.exceptions=exceptions;row.failedResources=failedResources;row.blockedExternalRequests=blocked;row.expectedOfflineRequests=expectedBlocked;row.interceptErrors=interceptErrors;
+    add('runtime-exceptions',exceptions===0);add('local-resource-load',failedResources===0);add('external-request-isolation',blocked===0&&interceptErrors===0);row.passed=row.checks.every(x=>x.passed);report.push(row)
    }
   }
   return {status:report.every(x=>x.passed)?'pass':'fail',reason:null,browser:browser.version,viewports:VIEWPORTS,checks:report};
  }catch{return {status:'fail',reason:'browser-protocol-or-server-error',browser:browser.version,viewports:VIEWPORTS,checks:report}}
  finally{c.close();await proc.close();if(server)await server.close()}
 }
-module.exports={VIEWPORTS,discoverBrowser,serveVerifiedFiles,browserSmoke};
+module.exports={VIEWPORTS,discoverBrowser,serveVerifiedFiles,browserSmoke,keyEvents,expectedOfflineRequest};
