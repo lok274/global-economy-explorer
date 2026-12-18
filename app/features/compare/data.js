@@ -1,3 +1,4 @@
+import { renderResearchLink, bindResearchLink } from "./research-link.js";
 import { isFeatureEnabled } from "../../core/configuration.js";
 import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
 import { isIllustrativeWorkspace, workspaceIndicatorExplanation } from "../../services/data-access.js";
@@ -147,6 +148,7 @@ function renderDataComparison() {
   const trendSeries = aligned.trendSeries;
 
   return `
+        ${renderResearchLink()}
         <!-- Economy Picker (2–4 economies) -->
         <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -225,6 +227,7 @@ function renderDataComparison() {
 
           ${renderSavedComparisonControls()}
 
+
           <!-- Single normalized result for UI, CSV and report -->
           <div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-3 space-y-2 text-xs" aria-label="比較判定結果">
             <div class="flex flex-wrap justify-between items-center gap-2">
@@ -266,6 +269,7 @@ function renderDataComparison() {
       `;
 }
 function bindCompareEvents(){
+  bindResearchLink();
   const cmpInd = document.getElementById('compare-indicator-select');
   if (cmpInd) cmpInd.addEventListener('change', e => { if(!updateState({compareIndicator:e.target.value},'data/compareIndicator'))return false; render(); });
   const cmpDataMode = document.getElementById('compare-data-mode');
