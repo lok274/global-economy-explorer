@@ -1,0 +1,26 @@
+/* Only entrypoint with DOM bootstrap side effects. All preceding modules are declarations. */
+function startApplication(){
+  document.getElementById('workspace-mode').addEventListener('change',e=>setView(state.view,{compareDataMode:e.target.value}));
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => setView(btn.dataset.nav));
+  });
+  document.getElementById('brand-home-btn').addEventListener('click', () => setView('explore'));
+  document.getElementById('compare-tray-btn').addEventListener('click', () => setView('compare', { compareSubTab: 'data' }));
+  document.getElementById('open-methodology-btn').addEventListener('click', () => setView('learn', { learnSubTab: 'sources' }));
+  document.querySelectorAll('[data-jump-learn]').forEach(btn => {
+    btn.addEventListener('click', () => setView('learn', { learnSubTab: btn.dataset.jumpLearn }));
+  });
+  document.getElementById('inspector-close-btn').addEventListener('click', closeInspector);
+  document.getElementById('inspector-return-btn').addEventListener('click', closeInspector);
+  document.getElementById('inspector-dismiss-area').addEventListener('click', closeInspector);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeInspector();
+  });
+
+
+    bindThemeControls();
+  loadLocalWorkspace();
+  updateHeaderBadges();
+  render();
+}
+startApplication();

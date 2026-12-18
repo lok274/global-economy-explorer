@@ -1,9 +1,6 @@
 // End-to-end contract tests, using a strict quote-aware parser and synthetic canonical evidence only.
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),html=read('index.html');
-const scripts=[...html.matchAll(/<script src="\.\/([^"?]+\.js)\?v=[^"]+"><\/script>/g)].map(m=>m[1]);
-const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1].split('// Static shell bindings')[0];
-const code=scripts.map(read).join('\n')+'\n'+inline;
 function parseCsv(text){
   if(text[0]!=='\uFEFF')throw Error('Missing UTF-8 BOM');
   let i=1,rows=[],row=[];
@@ -22,6 +19,7 @@ function parseCsv(text){
   if(!header||new Set(header).size!==header.length||rows.some(r=>r.length!==header.length))throw Error('Malformed table');
   return {header,rows,objects:rows.map(r=>Object.fromEntries(header.map((h,i)=>[h,r[i]])))};
 }
+const code=require('../scripts/site-manifest').siteTestSource();
 const report=new Function('parseCsv','html',code+String.raw`
 let checks=0;
 const ok=(pass,message)=>{checks++;if(!pass)throw Error(message);};

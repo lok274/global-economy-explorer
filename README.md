@@ -12,6 +12,12 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 技術文件：[正式與示範資料隔離](docs/data-isolation.md)。
 
+## 前端模組結構
+
+`index.html` 現為靜態頁殼；應用程式放在 `app/core/`、`app/services/`、`app/components/`、`app/features/` 及 `app/styles/`。配置、證據資料及既有純分析引擎仍在 `data/`。依功能分拆 M01–M12，保留 GitHub Pages 無建置流程、現有本機儲存鍵及資料模式隔離。
+
+開發及模組對照：[模組架構說明](docs/module-architecture.md)。測試使用實際 HTML 腳本順序（`scripts/site-manifest.js`），並以 `node tests/module-boundaries.test.js` 驗證單獨載入及啟動。
+
 ## 專案簡介
 
 本平台旨在以繁體中文提供由地理與歷史出發，串連政治治理、社會人口、文化教育、醫療住屋、經濟金融與全球連繫的跨學科研究與學習體驗。
@@ -40,7 +46,7 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 ## 技術架構（零外部依賴靜態網站）
 
-- 純靜態 `index.html` + 獨立的 `data/` 資料檔及預編譯 `styles.css`（無外部 CDN 腳本依賴，支援深／淺色主題切換，可直接部署於 GitHub Pages 或任何靜態伺服器）。
+- 純靜態 `index.html` 頁殼 + 獨立 `data/` 資料與分析引擎 + `app/` 功能模組、主題樣式及預編譯 `styles.css`（無外部 CDN 腳本依賴，支援深／淺色主題切換，可直接部署於 GitHub Pages 或任何靜態伺服器）。
 
 
 ## 研究完成度與開發驗收

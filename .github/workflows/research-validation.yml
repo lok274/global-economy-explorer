@@ -15,6 +15,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate module boundaries and separate-script bootstrap
+        run: node tests/module-boundaries.test.js
       - name: Validate scope version
         run: node scripts/acceptance-release.js
       - name: Validate research coverage

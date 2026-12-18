@@ -1,0 +1,129 @@
+/* Application design tokens, accessibility and component styling; extracted without changing rules. */
+:root, [data-theme="light"] {
+      color-scheme: light;
+      --background: hsl(40, 28%, 97%);
+      --card: hsl(0, 0%, 100%);
+      --secondary: hsl(38, 22%, 92%);
+      --secondary-foreground: hsl(215, 28%, 18%);
+      --border: hsl(35, 16%, 82%);
+      --card-border: hsl(35, 16%, 84%);
+      --foreground: hsl(216, 32%, 14%);
+      --muted-foreground: hsl(215, 16%, 38%);
+      --placeholder: hsl(215, 14%, 52%);
+      --code-foreground: hsl(196, 78%, 28%);
+      --primary: hsl(198, 76%, 27%);
+      --primary-foreground: hsl(0, 0%, 100%);
+      --link: hsl(201, 82%, 30%);
+      --success: hsl(152, 62%, 28%);
+      --warning: hsl(32, 86%, 36%);
+      --error: hsl(4, 72%, 44%);
+      --chart-1: hsl(198, 76%, 34%);
+      --chart-2: hsl(162, 60%, 34%);
+      --chart-3: hsl(34, 82%, 44%);
+      --chart-4: hsl(12, 72%, 48%);
+      --chart-5: hsl(215, 58%, 44%);
+      --chart-6: hsl(88, 48%, 36%);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --background: hsl(214, 28%, 10%);
+      --card: hsl(214, 25%, 14%);
+      --secondary: hsl(214, 22%, 19%);
+      --secondary-foreground: hsl(40, 20%, 92%);
+      --border: hsl(214, 18%, 25%);
+      --card-border: hsl(214, 18%, 24%);
+      --foreground: hsl(40, 25%, 94%);
+      --muted-foreground: hsl(214, 15%, 70%);
+      --placeholder: hsl(214, 14%, 56%);
+      --code-foreground: hsl(190, 76%, 68%);
+      --primary: hsl(192, 72%, 52%);
+      --primary-foreground: hsl(214, 32%, 10%);
+      --link: hsl(194, 82%, 64%);
+      --success: hsl(152, 58%, 52%);
+      --warning: hsl(38, 90%, 58%);
+      --error: hsl(4, 80%, 64%);
+      --chart-1: hsl(192, 76%, 56%);
+      --chart-2: hsl(158, 60%, 50%);
+      --chart-3: hsl(38, 88%, 58%);
+      --chart-4: hsl(14, 80%, 60%);
+      --chart-5: hsl(208, 72%, 64%);
+      --chart-6: hsl(92, 52%, 54%);
+    }
+    body {
+      font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-size: 15px;
+      line-height: 1.65;
+      margin: 0;
+      padding: 0;
+    }
+    .font-editorial {
+      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", Georgia, "Times New Roman", serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+    /* Focus visibility for keyboard accessibility (agent.md 9.3) */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .nav-tab[aria-selected="true"] {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+    .pill-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .drawer-backdrop {
+      background-color: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(2px);
+    }
+    .svg-node {
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .svg-node:hover {
+      opacity: 0.92;
+    }
+    .map-pin {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .map-pin:hover {
+      transform: scale(1.22);
+    }
