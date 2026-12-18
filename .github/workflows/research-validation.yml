@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate release environment isolation, package and recovery contracts
+        run: |
+          node scripts/release-management.js --verify
+          node --experimental-vm-modules tests/release-management.test.js
       - name: Validate configuration profiles, runtime gating and candidate rollback
         run: |
           node scripts/configuration-management.js --verify
@@ -152,3 +156,31 @@ jobs:
         run: node scripts/validate-wdi-core.js
       - name: Validate M12 scoped retrieval and precise citations
         run: node --experimental-vm-modules tests/m12-retrieval.test.js
+
+      - name: Prepare verified static release candidates for all environments
+        run: |
+          mkdir -p release-output
+          node scripts/release-management.js --package production release-output/production
+          node scripts/release-management.js --package preview release-output/preview
+          node scripts/release-management.js --package development release-output/development
+          node scripts/release-management.js --verify-package release-output/production
+          node scripts/release-management.js --verify-package release-output/preview
+          node scripts/release-management.js --verify-package release-output/development
+      - name: Store release candidates without deployment
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
+        with:
+          name: release-candidates-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-output/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Manually probe deployed production bytes on trusted branch
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'
+        run: node scripts/release-management.js --probe-production > release-output/production-probe.json
+      - name: Store manual production probe report
+        if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
+        with:
+          name: production-probe-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-output/production-probe.json
+          if-no-files-found: warn
+          retention-days: 30

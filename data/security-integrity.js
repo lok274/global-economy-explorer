@@ -10,6 +10,12 @@ const SECURITY_INTEGRITY = {
       "bytes": 523
     },
     {
+      "path": "data/build-environment.js",
+      "group": "public-operations",
+      "sha256": "ae03621f6b534fca275522acb793e6930c7a3d9c872315c1073462529cbde78f",
+      "bytes": 185
+    },
+    {
       "path": "data/catalog.js",
       "group": "public-contract",
       "sha256": "4cde2a648b441700dc0fe27f141ccbeb1f4406c650dc216e2c893fa0d485363a",

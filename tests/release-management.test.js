@@ -1,0 +1,92 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{createHash,webcrypto}=require('node:crypto'),{pathToFileURL}=require('node:url'),{once}=require('node:events');
+const {read,reachableModuleGraph,htmlEntries}=require('../scripts/site-manifest');
+const {createPlan,writePackage,verifyPackage,rollbackPlan,servePackage,probeProduction}=require('../scripts/release-management');
+const {classify}=require('../scripts/security/classification');
+const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringify(x,null,2)+'\n',digest=webcrypto.subtle;
+(async()=>{
+ let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=x=>{assert.ok(x);n++},reject=async(f,re)=>{await assert.rejects(f,re);n++};
+ const {TARGETS,PRODUCTION_URL,PAGES,payloadPath}=await import('../release/policy.js');
+ const {validateManifest,compareManifests}=await import('../release/manifest.js');
+ const {readManifest,mountReleaseConsole}=await import('../release/console.js');
+ const original=(await import('../data/app-configuration.js')).APP_CONFIGURATION;
+ const profiles=(await import('../data/configuration-index.js')).CONFIGURATION_INDEX.profiles;
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'gese-release-test-'));let server;
+ try{
+  const plans=await Promise.all(TARGETS.map(t=>createPlan(t.id,{commit:null}))),[prod,preview,dev]=plans;
+  eq(TARGETS.map(t=>t.port),[8122,8120,8121]);eq(prod.manifest.pages.length,PAGES.length);
+  eq(prod.manifest, (await createPlan('production',{commit:null})).manifest);
+  for(const plan of plans){
+   const m=plan.manifest;eq(await validateManifest(m,{digest}),m);eq(m.sourceCommit,null);
+   ok(!m.files.some(f=>/^(?:scripts|tests|\.github|release-output)\//.test(f.path)));
+   ok(m.files.every(f=>payloadPath(f.path)));eq(m.totalBytes,m.files.reduce((s,r)=>s+r.bytes,0));
+   const dst=path.join(tmp,m.environment);await writePackage(plan,dst);eq(await verifyPackage(dst),m);
+   const site=path.join(dst,'site'),main=m.pages.find(p=>p.page==='index.html').bootstrap,prefix=main.slice(0,-'app/core/bootstrap.js'.length);
+   const scoped=await import(pathToFileURL(path.join(site,prefix,'app/core/configuration.js')).href);
+   const env=await import(pathToFileURL(path.join(site,prefix,'config/environment.js')).href);
+   const state=await import(pathToFileURL(path.join(site,prefix,'app/core/state.js')).href);
+   eq(scoped.appConfiguration.status,'valid');eq(scoped.appConfiguration.environment,m.environment);eq(scoped.appConfiguration.flags,profiles[m.environment].flags);eq(scoped.appConfiguration.settings,profiles[m.environment].settings);
+   eq(state.getState().compareDataMode,'reported');eq(state.getState().compareViewMode,profiles[m.environment].settings.comparisonView);eq(state.getState().coveragePageSize,profiles[m.environment].settings.coveragePageSize);
+   eq(env.environmentStorageKey('gese_phase4_workspace_v1'),'gese_phase4_workspace_v1'+(m.environment==='production'?'':'::'+m.environment));
+   const rv=m.pages.find(p=>p.page==='wdi-review.html').bootstrap.slice(0,-'wdi-review.js'.length);
+   const reviewEnv=await import(pathToFileURL(path.join(site,rv,'config/environment.js')).href);eq(reviewEnv.environmentStorageKey('gese.review.fixture'),'gese.review.fixture'+(m.environment==='production'?'':'::'+m.environment));
+   const review=await import(pathToFileURL(path.join(site,rv,'review/workspace.js')).href);eq(review.reviewArtifactsAllowed,m.environment==='production');
+   if(m.environment!=='production'){
+    ok(m.pages.every(p=>fs.readFileSync(path.join(site,p.page),'utf8').includes('data-release-environment="'+m.environment+'"')));
+    ok(!m.files.some(f=>f.path.startsWith(prod.manifest.pages[0].bootstrap.slice(0,-'app/core/bootstrap.js'.length))));
+    ok(!m.files.some(f=>f.path.startsWith(prod.manifest.pages[1].bootstrap.slice(0,-'wdi-review.js'.length))));
+   }else eq(fs.readFileSync(path.join(site,'index.html'),'utf8'),read('index.html'));
+  }
+  eq(original.environment,'production');ok(prod.manifest.files.length>preview.manifest.files.length);
+  const pm=preview.manifest,dir=path.join(tmp,'preview'),site=path.join(dir,'site');
+  for(const bad of [{...pm,environment:'production'},{...pm,sourceScope:'invalid'},{...pm,totalBytes:0},{...pm,payloadSha256:'0'.repeat(64)},{...pm,packageId:'release-'+'0'.repeat(64)},{...pm,files:pm.files.slice(1)},{...pm,files:[{...pm.files[0],path:'../escape'},...pm.files.slice(1)]},{...pm,pages:[{...pm.pages[0],bootstrap:prod.manifest.pages[0].bootstrap},...pm.pages.slice(1)]}]){
+   await reject(()=>validateManifest(bad,{digest}),/./);
+  }
+  eq(classify('release-output/preview/site/index.html'),'private-never-commit');eq(classify('release.html'),'public-code');ok(!payloadPath('data/../private/secret.json'));ok(!payloadPath('data/.env'));ok(!payloadPath('scripts/wdi-publication.js'));
+  await reject(()=>writePackage(preview,dir),/new/);
+  const html=path.join(site,'index.html'),bytes=fs.readFileSync(html);
+  fs.writeFileSync(html,Buffer.concat([bytes,Buffer.from('tamper')]));await reject(()=>verifyPackage(dir),/integrity mismatch/);fs.writeFileSync(html,bytes);
+  fs.unlinkSync(html);await reject(()=>verifyPackage(dir),/missing or extra/);fs.writeFileSync(html,bytes);
+  const extra=path.join(site,'unexpected.txt');fs.writeFileSync(extra,'extra');await reject(()=>verifyPackage(dir),/missing or extra/);fs.unlinkSync(extra);
+  fs.symlinkSync(html,extra);await reject(()=>verifyPackage(dir),/Symlink/);fs.unlinkSync(extra);
+  const ready=path.join(dir,'READY'),readyBytes=fs.readFileSync(ready);fs.unlinkSync(ready);await reject(()=>verifyPackage(dir),/Incomplete/);fs.writeFileSync(ready,readyBytes);eq(await verifyPackage(dir),pm);
+  // Compare two actual integrity-checked production packages. The altered target is a synthetic local fixture only.
+  const altered={manifest:structuredClone(prod.manifest),contents:new Map(prod.contents)},record=altered.manifest.files.find(r=>r.path==='styles.css'),modified=Buffer.concat([altered.contents.get('styles.css'),Buffer.from('\n/* isolated older style fixture */\n')]);
+  altered.contents.set('styles.css',modified);record.bytes=modified.length;record.sha256=hash(modified);
+  const body=altered.manifest;body.totalBytes=body.files.reduce((s,r)=>s+r.bytes,0);body.payloadSha256=hash(JSON.stringify(body.files));const {packageId,...rest}=body;body.packageId='release-'+hash(JSON.stringify(rest));
+  const old=path.join(tmp,'older');await writePackage(altered,old);
+  const recovery=await rollbackPlan(old,path.join(tmp,'production'));eq(recovery.status,'forward-recovery-only');eq(recovery.changedFiles,1);eq(recovery.protectedChanges,0);
+  await reject(()=>rollbackPlan(dir,path.join(tmp,'production')),/正式套件/);await reject(()=>rollbackPlan(dir,dir),/No release difference/);
+  const synthetic=structuredClone(prod.manifest);synthetic.files.find(r=>r.path==='data/publication-ledger.json').sha256='0'.repeat(64);
+  eq(compareManifests(synthetic,prod.manifest).protectedChanges,1);
+  // Actual HTTP loopback serve and immutable byte validation (fixed test port; no internet).
+  server=await servePackage(dir);if(!server.listening)await once(server,'listening');
+  const base='http://127.0.0.1:8120';
+  let res=await fetch(base+'/');eq(res.status,200);ok((await res.text()).includes('PREVIEW'));
+  res=await fetch(base+'/'+pm.pages[0].bootstrap);eq(res.status,200);ok(res.headers.get('content-type').includes('text/javascript'));
+  res=await fetch(base+'/manifest.json');eq(res.status,404);
+  res=await fetch(base+'/%2e%2e%2fREADME.md');eq(res.status,400);
+  res=await fetch(base+'/',{method:'POST'});eq(res.status,400);
+  fs.writeFileSync(html,Buffer.concat([bytes,Buffer.from('tamper')]));res=await fetch(base+'/');eq(res.status,409);fs.writeFileSync(html,bytes);
+  await new Promise(resolve=>server.close(resolve));server=null;
+  // Live production verification uses only fixed URLs; fixtures exercise pass, drift and unavailable.
+  const fetched=[];const good=await probeProduction(prod,{fetcher:async(url,opts)=>{
+   ok(url.startsWith(PRODUCTION_URL));eq(opts.redirect,'error');eq(opts.credentials,'omit');const p=url.slice(PRODUCTION_URL.length);fetched.push(p);return new Response(prod.contents.get(p));
+  }});eq(good.status,'match');eq(fetched.length,5);
+  const drift=await probeProduction(prod,{fetcher:async(url)=>url.endsWith('index.html')?new Response('wrong'):new Response(prod.contents.get(url.slice(PRODUCTION_URL.length)))});eq(drift.status,'unverified');eq(drift.checks[0].status,'mismatch');
+  const unavailable=await probeProduction(prod,{fetcher:async()=>new Response('',{status:503})});eq(unavailable.status,'unverified');ok(unavailable.checks.every(c=>c.status==='unavailable'));
+  // Manifest-only browser controller, size checks and local diff rendering.
+  const blob=m=>new Blob([json(m)],{type:'application/json'});eq(await readManifest(blob(pm),{digest}),pm);
+  await reject(()=>readManifest(new Blob(['x'.repeat(4*1024*1024+1)]),{digest}),/4 MiB/);await reject(()=>readManifest(new Blob(['{}']),{digest}),/UTF-8 JSON/);
+  class El{constructor(){this.children=[];this.events={};this.textContent='';this.value='';this.files=[]}appendChild(x){this.children.push(x)}replaceChildren(...x){this.children=x}addEventListener(e,f){this.events[e]=f}}
+  const nodes=new Map(),doc={getElementById:id=>{if(!nodes.has(id))nodes.set(id,new El());return nodes.get(id)},createElement:()=>new El()},get=doc.getElementById;
+  mountReleaseConsole(doc,{digest});eq(get('manifest-status').textContent,'未匯入套件 manifest');eq(get('target-list').children.length,3);
+  get('manifest-file').files=[blob(prod.manifest)];get('target-file').files=[blob(altered.manifest)];await get('import').events.click();ok(!get('manifest-summary').hidden);ok(!get('diff-summary').hidden);ok(get('diff-result').textContent.includes('1 個差異'));
+  get('clear').events.click();ok(get('manifest-summary').hidden);eq(get('manifest-status').textContent,'未匯入套件 manifest');
+  get('manifest-file').files=[new Blob(['bad'])];await get('import').events.click();ok(get('feedback').textContent.includes('拒絕'));
+  const graph=reachableModuleGraph('release/console.js'),main=reachableModuleGraph('app/core/bootstrap.js');
+  ok(graph.every(f=>f.startsWith('release/')||f==='data/acceptance-release.js'));ok(!main.some(f=>f.startsWith('release/')));
+  eq(htmlEntries(read('release.html'))[0].file,'release/console.js');
+  const wf=read('.github/workflows/research-validation.yml');ok(wf.includes('--package production'));ok(wf.includes('--package preview'));ok(wf.includes('--package development'));ok(wf.includes("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/gh-pages'"));ok(!wf.includes('contents: write'));
+  console.log('Release management: '+n+' checks passed (actual packages, isolated ESM profiles, loopback HTTP, rollback/probe fixtures, simulated DOM; no deployment).');
+ }finally{if(server)await new Promise(r=>server.close(r));fs.rmSync(tmp,{recursive:true,force:true})}
+})().catch(e=>{console.error(e);process.exitCode=1});

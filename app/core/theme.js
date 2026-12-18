@@ -1,3 +1,4 @@
+import { environmentStorageKey } from "../../config/environment.js";
 import { state, subscribeState, updateState } from "./state.js";
 
 /* Theme controls; prepaint is a separate, isolated script. */
@@ -14,7 +15,7 @@ function bindThemeControls(){
     themeToggleBtn.addEventListener("click", () => {
       const next=state.theme==="dark"?"light":"dark";
       if(!updateState({theme:next},'theme/toggle'))return;
-      try { localStorage.setItem("gese_theme", next); } catch (e) {}
+      try { localStorage.setItem(environmentStorageKey("gese_theme"), next); } catch (e) {}
     });
   }
   updateThemeLabel();

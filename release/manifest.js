@@ -1,0 +1,52 @@
+import { RELEASE_POLICY, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, payloadPath } from "./policy.js";
+const MAX_MANIFEST_BYTES=4*1024*1024;
+const MAX_FILES=12000,MAX_TOTAL=256*1024*1024;
+const exact=(o,keys)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
+const need=(o,m)=>{if(!o)throw Error(m)};
+const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
+const canonical=x=>JSON.stringify(x);
+async function digestText(text,digest=globalThis.crypto?.subtle){
+ need(digest,'需要 Web Crypto SHA-256');
+ return Array.from(new Uint8Array(await digest.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function validateManifest(m,{digest}={}){
+ need(exact(m,['schemaVersion','policyVersion','environment','sourceCommit','sourceScope','configurationRevision','configurationSha256','pages','files','totalBytes','payloadSha256','packageId']),'發布 manifest 欄位不合格');
+ need(m.schemaVersion==='1.0.0'&&m.policyVersion===RELEASE_POLICY&&TARGETS.some(t=>t.id===m.environment),'不支援的發布政策／環境');
+ need((m.sourceCommit===null||typeof m.sourceCommit==='string'&&/^[a-f0-9]{40}$/.test(m.sourceCommit))&&typeof m.sourceScope==='string'&&/^scope-[a-f0-9]{16}$/.test(m.sourceScope),'來源識別無效');
+ need(int(m.configurationRevision,1,1000)&&sha(m.configurationSha256),'設定修訂無效');
+ need(Array.isArray(m.files)&&m.files.length>=ROOT_FILES.length&&m.files.length<=MAX_FILES,'發布檔案數超限');
+ let previous='',total=0;
+ const records=new Map();
+ for(const r of m.files){
+  need(exact(r,['path','bytes','sha256'])&&payloadPath(r.path)&&r.path>previous&&int(r.bytes,0,32*1024*1024)&&sha(r.sha256),'檔案路徑、次序、大小或 digest 不合格');
+  previous=r.path;total+=r.bytes;need(total<=MAX_TOTAL,'發布 payload 超限');records.set(r.path,r);
+ }
+ need(ROOT_FILES.every(p=>records.has(p))&&m.totalBytes===total&&sha(m.payloadSha256)&&await digestText(canonical(m.files),digest)===m.payloadSha256,'發布檔案清單或 aggregate hash 不符');
+ need(Array.isArray(m.pages)&&m.pages.length===PAGES.length,'頁面清單不完整');
+ for(let i=0;i<PAGES.length;i++){
+  const p=m.pages[i],page=PAGES[i],main=PAGE_MAIN[page];
+  need(exact(p,['page','bootstrap'])&&p.page===page&&typeof p.bootstrap==='string'&&p.bootstrap.endsWith('/'+main)&&records.has(p.bootstrap),'頁面 bootstrap 不符');
+  const prefix=p.bootstrap.slice(0,-main.length);
+  const kind=page==='index.html'?'asset':page==='wdi-review.html'?'review':page.replace('.html','');
+  const env=(m.environment!=='production'&&['asset','review'].includes(kind))?m.environment+'-':'';
+  need(new RegExp('^runtime/'+env+kind+'-[0-9a-f]{24}/$').test(prefix),'bootstrap 與環境不符');
+ }
+ if(m.environment!=='production'){
+  const roots=m.pages.map(p=>p.bootstrap.split('/').slice(0,2).join('/')+'/');
+  need(m.files.filter(r=>r.path.startsWith('runtime/')).every(r=>roots.some(p=>r.path.startsWith(p))),'非正式環境包含未選取或歷史 runtime');
+ }
+ const {packageId,...body}=m;
+ need(typeof packageId==='string'&&/^release-[a-f0-9]{64}$/.test(packageId)&&packageId==='release-'+await digestText(canonical(body),digest),'發布套件識別不符');
+ return m;
+}
+function compareManifests(older,newer){
+ need(older.environment==='production'&&newer.environment==='production','回復規劃只比較正式套件');
+ const before=new Map(older.files.map(r=>[r.path,r])),after=new Map(newer.files.map(r=>[r.path,r])),changes=[];
+ for(const p of [...new Set([...before.keys(),...after.keys()])].sort()){
+  const a=before.get(p),b=after.get(p);if(a?.sha256===b?.sha256)continue;
+  changes.push({path:p,change:a?b?'modified':'removed':'added',protected:p.startsWith('data/')||p.startsWith('schemas/')||p.startsWith('review-submissions/')||p.startsWith('runtime/')});
+ }
+ return {status:'forward-recovery-only',target:older.packageId,current:newer.packageId,changedFiles:changes.length,protectedChanges:changes.filter(c=>c.protected).length,configurationChanged:older.configurationSha256!==newer.configurationSha256,changes};
+}
+export { MAX_MANIFEST_BYTES, validateManifest, digestText, compareManifests };
