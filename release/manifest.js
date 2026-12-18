@@ -1,4 +1,4 @@
-import { RELEASE_POLICY, LEGACY_RELEASE_POLICY, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, payloadPath } from "./policy.js";
+import { RELEASE_POLICY, LEGACY_RELEASE_POLICY, PRIOR_RELEASE_POLICY, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, payloadPath } from "./policy.js";
 const MAX_MANIFEST_BYTES=4*1024*1024;
 const MAX_FILES=12000,MAX_TOTAL=256*1024*1024;
 const exact=(o,keys)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
@@ -12,10 +12,10 @@ async function digestText(text,digest=globalThis.crypto?.subtle){
 }
 async function validateManifest(m,{digest}={}){
  need(exact(m,['schemaVersion','policyVersion','environment','sourceCommit','sourceScope','configurationRevision','configurationSha256','pages','files','totalBytes','payloadSha256','packageId']),'發布 manifest 欄位不合格');
- need(m.schemaVersion==='1.0.0'&&[RELEASE_POLICY,LEGACY_RELEASE_POLICY].includes(m.policyVersion)&&TARGETS.some(t=>t.id===m.environment),'不支援的發布政策／環境');
+ need(m.schemaVersion==='1.0.0'&&[RELEASE_POLICY,PRIOR_RELEASE_POLICY,LEGACY_RELEASE_POLICY].includes(m.policyVersion)&&TARGETS.some(t=>t.id===m.environment),'不支援的發布政策／環境');
  need((m.sourceCommit===null||typeof m.sourceCommit==='string'&&/^[a-f0-9]{40}$/.test(m.sourceCommit))&&typeof m.sourceScope==='string'&&/^scope-[a-f0-9]{16}$/.test(m.sourceScope),'來源識別無效');
  need(int(m.configurationRevision,1,1000)&&sha(m.configurationSha256),'設定修訂無效');
- const legacy=m.policyVersion===LEGACY_RELEASE_POLICY,pages=legacy?PAGES.filter(p=>p!=='recovery.html'):PAGES,roots=legacy?ROOT_FILES.filter(p=>!['recovery.html','recovery.css'].includes(p)):ROOT_FILES;
+ const omitted=m.policyVersion===LEGACY_RELEASE_POLICY?['recovery.html','recovery.css','incidents.html','incidents.css']:m.policyVersion===PRIOR_RELEASE_POLICY?['incidents.html','incidents.css']:[],pages=PAGES.filter(p=>!omitted.includes(p)),roots=ROOT_FILES.filter(p=>!omitted.includes(p));
  need(Array.isArray(m.files)&&m.files.length>=roots.length&&m.files.length<=MAX_FILES,'發布檔案數超限');
  let previous='',total=0;
  const records=new Map();

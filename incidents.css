@@ -1,0 +1,15 @@
+#main{display:grid;gap:18px}
+.incident-metrics,.incident-forms,.incident-operation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:13px 0}
+.incident-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.incident-metrics>div,.incident-forms>form,.incident-forms>div{min-width:0;padding:14px;border:1px solid var(--line);border-radius:10px;background:#f5f8f7}
+.incident-metrics strong{display:block;font-size:26px;color:#173e34;margin-top:6px}
+.incident-forms label,.incident-operation label,.incident-toolbar label,#records>label{display:grid;gap:5px;margin-bottom:10px;font-size:12px;font-weight:600;min-width:0}
+.incident-forms input,.incident-forms select,.incident-forms textarea,.incident-operation input,.incident-operation select,.incident-operation textarea,#filter{width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:white;color:#172f28}
+.incident-forms textarea,.incident-operation textarea{min-height:70px;resize:vertical}
+.incident-toolbar{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px}
+.incident-toolbar input,.incident-forms input[type=file]{max-width:100%}
+.incident-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.incident-operation [hidden],.incident-pair[hidden]{display:none!important}
+#timeline td:last-child{white-space:pre-wrap;overflow-wrap:anywhere;min-width:240px;max-width:500px;font-size:11px}
+#incident-list td,#problem-list td,#action-list td{overflow-wrap:anywhere}
+@media(max-width:760px){.incident-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.incident-forms,.incident-operation{grid-template-columns:1fr}}
