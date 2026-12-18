@@ -127,3 +127,6 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第二十一步：[Disaster Recovery & Business Continuity Management](docs/disaster-recovery.md)。[災難復原控制台](recovery.html) 提供快照清單與演練報告核對、復原目標和事件應變；完整已分類公開源碼快照及隔離復原可由 CLI 與既有 CI 執行，正式分支成功驗收後保存候選快照 30 日。私人 Git 歷史備份沿用本機機制；不會覆寫正式資料、部署站點或宣稱生產 RPO/RTO 已達標。
 
 架構重構第二十二步：[Incident & Problem Management](docs/incident-management.md)。[事故管理控制台](incidents.html) 提供本機私人事件日誌、影響與緊急度優先級、事故處理、根本原因及改善措施驗證、監控及復原報告參考；無遠端事故寫入、私人資料上傳或正式發布。維護者可按原有 GitHub Issues／私人事件系統流程管理正式事故。
+
+### Stage 23 — Change & Impact Management
+[變更與影響管理](changes.html) · [操作及政策](docs/change-management.md)：從實際依賴圖及 Git 差異產生影響報告；以私人追加式日誌記錄低風險標準、一般及緊急變更、覆核、前後驗證、回滾與結案。GitHub Actions 附上候選影響報告，並保留既有部署／正式資料授權。

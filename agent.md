@@ -1294,3 +1294,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 - 優先級由影響/緊急矩陣得出，監控 fail/warn/unknown 僅為人手選擇參考。曾達 P1/P2 的事故須完成關聯問題的 RCA、事故解決及所有當前週期改善措施驗證才結案；重開保留歷史及原始發現時間，重開問題須重新分析及新增驗證措施。目標為建議而非正式 SLA 或值班承諾。
 - Stage 12 報告由原有 validator 重算，Stage 21 manifest/report 配對驗證；只傳遞最少量來源識別及 digest，重複訊號拒絕，不斷言 GitHub 身分或正式服務復原，不自動新增事故。控制台只於本機記憶體操作，明確私人下載，匯入須保留既有事件 prefix；不執行修復、不修改資料、權限、配置或部署。
 - Stage 20 發布政策 v3 新增 incidents 頁面，v1/v2 套件仍可驗證；Stage 21 歷史快照及演練規則保持相容。原有 CI/監控和不可變歷史保護持續生效，無新增排程、角色或外部服務。
+
+### Stage 23 — Change & Impact Management
+- Maintain generated change dependency index with acceptance regeneration. Actual Git diff analysis runs read-only in research validation. Unknown/deleted sources conservatively affect all pages; immutable history rewrites fail.
+- Private change journals and impact outputs must not be committed. Approval, verification and implementation notes are self-reported, not authenticated deployment authorization. Emergency changes never bypass gates. Preserve v1–v3 release manifest verification.
