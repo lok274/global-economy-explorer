@@ -46,3 +46,7 @@ Bundle 包含 gh-pages ref 及可達 Git 歷史，另有 bytes、SHA-256、commi
 - GitHub Pages visibility/security: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
 - GitHub Actions secure use: https://docs.github.com/en/actions/reference/security/secure-use
 - MDN CSP: https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/CSP
+
+## Stage 31 安全摘要分離
+
+保留現有公開政策索引 `data/security-index.js` 原始 bytes；新增由 CLI 生成、只含清單 SHA-256、總數及各分類檔案數／容量的 `security/integrity-summary.js`，不重傳角色規則、工作流 pins、CSP、檔案路徑或身分資訊。控制台以 `security/current-index.js` 組合原有政策與目前摘要；Node 預檢仍重新計算完整清單，逐項核對非完整性政策與既有索引，任何不符須另行人工覆核，不能默認通過。摘要屬自指衍生輸出，不納入資料清單自身的雜湊範圍。

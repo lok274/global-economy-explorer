@@ -90,3 +90,6 @@ firebase.json
 
 # Private browser workspace backup files (never publish or commit).
 gese-workspace-backup*.json
+
+# Local comparison result receipts are not publishable evidence.
+gese-comparison-receipt*.json

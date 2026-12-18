@@ -155,3 +155,7 @@ Learn → 來源與資料狀態 → 備份與遷移本機工作區（Compare 儲
 ### Stage 30 — Research Query Sharing & Reproducibility
 
 Compare → 分享比較條件與版本追溯：產生只含公開比較條件及版本參考的網址，接收端先驗證及預覽，再明確套用；跨環境拒絕、版本不一致須確認以目前版本重新計算。不是歷史結果凍結、正式引證或私人工作區同步。詳見 [分享及版本追溯契約](docs/research-link.md)。
+
+### Stage 31 — Research Result Receipt & Reproducibility Verification
+
+Compare → 研究結果指紋與重現核對：採用既有比較 CSV 的穩定表格投影產生整表及逐列 SHA-256、本機版本化 JSON 收據。重新匯入先核對完整性與環境，版本不同須確認，再按目前資料重算、比較指紋與差異。不是原始統計快照、數碼簽署或正式發布授權。[收據契約與使用方法](docs/comparison-receipt.md)。

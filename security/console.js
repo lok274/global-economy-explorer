@@ -1,4 +1,4 @@
-import { SECURITY_INDEX } from "../data/security-index.js";
+import { SECURITY_INDEX } from "./current-index.js";
 import { ACCEPTANCE_RELEASE_ID } from "../data/acceptance-release.js";
 import { verifyInventory,verifyRecord } from "./integrity.js";
 const index=SECURITY_INDEX,$=id=>document.getElementById(id),fmt=n=>typeof n==='number'?n.toLocaleString('en-US'):String(n);

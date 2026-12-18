@@ -1327,3 +1327,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ## Stage 30 — Research Query Sharing & Reproducibility
 
 依 docs/research-link.md 只允許公開 M03 查詢條件及四項版本識別（acceptance scope、engine、active release、formal snapshot SHA-256）於保留的版本化 URL fragment。精確欄位與 canonical encoding、長度上限、已知目錄 ID 及同環境驗證；未知／重複欄位拒絕，不允許任意路徑、操作、資料模式晉升、設定、私人資料或值。直接開啟只導覽與預覽；套用須明確操作，不一致版本須確認以目前資料重算，不聲稱舊結果可完全還原或已驗證來源身分。功能不得寫入本機工作區或發送網絡請求；使用原有型別化導航與比較契約。Stage 29 v6 效能基線追加，歷史與門檻不變。Firebase 與正式資料發布不改。
+
+## Stage 31 — Research Result Receipt & Reproducibility Verification
+
+依 docs/comparison-receipt.md 保留既有 M03 CSV 輸出及正式證據契約。僅以穩定比較表 CSV 投影（排除匯出時間、app scope；版本另記）產生整表及逐列 SHA-256，收據只含公開 Stage 30 查詢片段、參考版本、摘要與指紋。canonical v1 JSON、16 KiB、環境與欄位驗證、預覽後明確重算、不同版本需確認；任何整表／列／摘要差異均拒絕宣稱重現。收據完整性不認證發件者、不匯入觀測、不保存資料、不改當前路由、工作區或權限；診斷缺口不可宣稱實績、教學資料不得替代正式值。收據不含原始數值及圖表序列，不提交／發布。Stage 30 v7 效能基線追加，舊版與門檻不變。不得自動切換託管或發布。

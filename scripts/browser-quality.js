@@ -116,6 +116,30 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('research-link-explicit-preview',await evalJS("!document.getElementById('research-link-apply').disabled&&document.getElementById('compare-indicator-select').value==='gdp_growth'&&localStorage.getItem('gese_phase4_workspace_v1::preview')==="+JSON.stringify(storedPreview)));
        await evalJS("document.getElementById('research-link-apply').focus()");await key('Enter');
        add('research-link-apply-without-storage',await wait("document.getElementById('compare-indicator-select')?.value==='gdp_nominal'&&document.getElementById('compare-year-mode')?.value==='manual'&&document.getElementById('compare-manual-year')?.value==='2021'&&document.getElementById('compare-data-mode')?.value==='reported'&&location.hash===''&&localStorage.getItem('gese_phase4_workspace_v1::preview')==="+JSON.stringify(storedPreview)+"&&localStorage.getItem('gese_phase4_workspace_v1')==="+JSON.stringify(storedProduction)));
+       // Stage 31: generate an actual receipt in the isolated preview, recheck without applying its query.
+       const receiptReady=await evalJS("document.getElementById('comparison-receipt').open=true;document.getElementById('comparison-receipt-generate').click();true");
+       add('comparison-receipt-generated',receiptReady&&await wait("document.getElementById('comparison-receipt-output')?.value.includes('gese-comparison-result-receipt')&&!document.getElementById('comparison-receipt-download').disabled"));
+       const generatedReceipt=await evalJS("document.getElementById('comparison-receipt-output').value");
+       const storedReceiptPreview=await evalJS("localStorage.getItem('gese_phase4_workspace_v1::preview')");
+       const storedReceiptProduction=await evalJS("localStorage.getItem('gese_phase4_workspace_v1')");
+       const chooseReceipt=text=>evalJS("(()=>{const input=document.getElementById('comparison-receipt-file'),dt=new DataTransfer();dt.items.add(new File(["+JSON.stringify(text)+"],'synthetic-receipt.json',{type:'application/json'}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+       await chooseReceipt(generatedReceipt);
+       add('comparison-receipt-preview-no-apply',await wait("document.getElementById('comparison-receipt-preview')?.textContent.includes('收據完整性通過')&&!document.getElementById('comparison-receipt-verify').disabled&&!document.getElementById('comparison-receipt-result').textContent&&document.getElementById('compare-indicator-select').value==='gdp_nominal'"));
+       await evalJS("document.getElementById('comparison-receipt-verify').focus()");await key('Enter');
+       add('comparison-receipt-match-no-storage',await wait("document.getElementById('comparison-receipt-result')?.textContent.includes('比較表及逐列指紋一致；版本參考一致')&&localStorage.getItem('gese_phase4_workspace_v1::preview')==="+JSON.stringify(storedReceiptPreview)+"&&localStorage.getItem('gese_phase4_workspace_v1')==="+JSON.stringify(storedReceiptProduction)));
+       const {createComparisonReceipt}=await import('../app/services/comparison-receipt.js');
+       const otherReceipt=await createComparisonReceipt({...query,indicator:'gdp_growth'},{environment:'preview',reference:{...currentResearchReference(),scope:'scope-0000000000000000'},createdAt:'2026-12-18T00:00:00.000Z'});
+       await chooseReceipt(otherReceipt);
+       add('comparison-receipt-version-gate',await wait("document.getElementById('comparison-receipt-preview')?.textContent.includes('來源版本不同')&&document.getElementById('comparison-receipt-verify').disabled&&!document.getElementById('comparison-receipt-accept-version').disabled"));
+       await evalJS("document.getElementById('comparison-receipt-accept-version').click();document.getElementById('comparison-receipt-verify').focus()");await key('Enter');
+       add('comparison-receipt-recheck-without-navigation',await wait("document.getElementById('comparison-receipt-result')?.textContent.includes('版本參考不同；不是歷史結果還原')&&document.getElementById('compare-indicator-select')?.value==='gdp_nominal'"));
+       const {sha256:oldDigest,...forged}=JSON.parse(generatedReceipt);
+       forged.result.rows[0].sha256='0'.repeat(64);
+       const checksum=require('node:crypto').createHash('sha256').update(JSON.stringify(forged)).digest('hex');
+       await chooseReceipt(JSON.stringify({...forged,sha256:checksum},null,2)+'\n');
+       add('comparison-receipt-unattested-integrity-only',await wait("document.getElementById('comparison-receipt-preview')?.textContent.includes('收據完整性通過')&&!document.getElementById('comparison-receipt-verify').disabled"));
+       await evalJS("document.getElementById('comparison-receipt-verify').focus()");await key('Enter');
+       add('comparison-receipt-forged-result-refused',await wait("document.getElementById('comparison-receipt-result')?.textContent.includes('指紋不同')&&document.getElementById('comparison-receipt-result').textContent.includes('HKG')&&localStorage.getItem('gese_phase4_workspace_v1::preview')==="+JSON.stringify(storedReceiptPreview)+"&&localStorage.getItem('gese_phase4_workspace_v1')==="+JSON.stringify(storedReceiptProduction)));
        // Synthetic notes only, against the isolated preview package. No private data is read or uploaded.
        await evalJS("document.getElementById('open-methodology-btn').focus()");await key('Enter');
        const panelReady=await wait("!!document.getElementById('workspace-portability')&&document.querySelector('main').getAttribute('aria-busy')==='false'");

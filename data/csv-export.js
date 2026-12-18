@@ -106,7 +106,7 @@ function validateComparisonCsv(result,publication){
   }
   return true;
 }
-function comparisonCsvDocument(result,sources,{date=new Date(),publication}={}){
+function comparisonCsvRows(result,sources,{date=new Date(),publication}={}){
   validateComparisonCsv(result,publication);
   const timestamp=csvTimestamp(date),selected=result.rows.map(r=>r.economy.id),count=result.validCount;
   const mode=result.dataMode,registry=mode==='illustrative'?'not_applicable':publication===undefined?'projection_only':publication.valid?'validated_registry':'registry_blocked';
@@ -118,12 +118,25 @@ function comparisonCsvDocument(result,sources,{date=new Date(),publication}={}){
     return [r.economy.id,r.economy.name,r.economy.entityTypeLabel||r.economy.entityType,result.indicatorId,result.indicator.name,r.unit,r.scale,r.priceBasis,r.frequency,result.mode,mode,r.year,r.periodStart,r.periodEnd,r.periodLabel,csvNumericOrNull(r.value),r.status,result.status,result.rankingAllowed,result.aggregationAllowed,r.sourceId,r.sourceOrg,r.sourceUrl,r.seriesCode,r.sourceVersion,r.releaseDate,r.targetSourceId,r.targetSeriesCode,r.scopeKey,r.geographyScope,r.methodologyId,r.membershipSetId,r.missingReason,result.warnings.join(' | '),result.exportKind,result.version,r.observationId,r.sourceRef,r.primaryCitationId,r.citationIds.join(' | '),r.citationLocator,r.retrievedAt,csvNumericOrNull(r.rawValue),r.rawUnit,r.rawScale,r.transformation?.kind,r.transformation?.factor,r.transformation?.note,r.periodBasis,r.currency,r.baseYear,r.seasonalAdjustment,r.annualized,r.populationScope,r.sectorScope,r.qualityNotes.join(' | '),r.uncertainty,r.contractVersion,
       CSV_EXPORT_SCHEMA_VERSION,timestamp,csvReleaseId(),i+1,result.rows.length,csvJson(selected),result.requestedYear,result.yearUsed,r.observationYear,csvJson(result.commonYears),result.hasCommonYear,result.comparisonAllowed,count,result.rows.length-count,r.rowOrigin,r.observationStatus,missingKind,origin,csvNumericOrNull(rank),comparisonExportUse(result.exportKind),result.ruleText,csvJson(result.overlaps),csvJson(result.warnings),sources?.[r.targetSourceId]?.url||null,r.economy.scopeNote||null,registry,csvJson(r.citationIds),csvJson(r.qualityNotes),r.observationPeriodNote,r.observationPublicationStatus,r.observationPublishedAt,r.observationReviewedAt,r.sourceTitle,r.sourceLandingUrl,r.sourceRightsStatus,r.sourceRightsTermsUrl,r.sourceRightsNote,r.citationRole,r.citationLocatorKind,r.sourceEconomyCode,r.citationExactUrl,r.citationEvidenceNote,r.citationLimitation];
   });
+  return rows;
+}
+function comparisonCsvDocument(result,sources,{date=new Date(),publication}={}){
+  const rows=comparisonCsvRows(result,sources,{date,publication}),selected=result.rows.map(r=>r.economy.id),mode=result.dataMode;
   const period=result.mode==='manual'?'year-'+result.requestedYear:result.mode==='common'?(result.yearUsed?'aligned-'+result.yearUsed:'no-common'):'individual-latest';
   return {csv:csvSerialize(COMPARISON_CSV_HEADER,rows),filename:csvFilename([result.exportKind,result.indicatorId,mode,result.mode,period,selected.join('-')],date),rowCount:rows.length,kind:result.exportKind};
+}
+
+// Exact existing CSV table projection, intentionally excluding the two volatile export metadata
+// columns. Only the receipt service hashes these strings; they are never imported or rendered.
+function comparisonFingerprintMaterial(result,sources,{publication}={}){
+  const positions=COMPARISON_CSV_HEADER.map((h,i)=>['Exported_At_UTC','App_Release_ID'].includes(h)?-1:i).filter(i=>i!==-1);
+  const header=positions.map(i=>COMPARISON_CSV_HEADER[i]);
+  const rows=comparisonCsvRows(result,sources,{date:new Date('2000-01-01T00:00:00.000Z'),publication}).map(row=>positions.map(i=>row[i]));
+  return {table:csvSerialize(header,rows),rows:rows.map((row,i)=>({economyId:result.rows[i].economy.id,table:csvSerialize(header,[row])}))};
 }
 
 function comparisonCsv(result,sources,options={}){
   return comparisonCsvDocument(result,sources,options).csv;
 }
 
-export { COMPARISON_CSV_HEADER, CSV_EXPORT_SCHEMA_VERSION, comparisonCsv, comparisonCsvDocument, csvFilename, csvJson, csvNumericOrNull, csvReleaseId, csvSerialize, csvTimestamp, downloadCsvFile };
+export { COMPARISON_CSV_HEADER, CSV_EXPORT_SCHEMA_VERSION, comparisonCsv, comparisonCsvDocument, comparisonFingerprintMaterial, csvFilename, csvJson, csvNumericOrNull, csvReleaseId, csvSerialize, csvTimestamp, downloadCsvFile };

@@ -8,7 +8,7 @@ const POLICY='security-framework-1.0.0';
 const PAGES=['index.html','wdi-review.html','governance.html','monitoring.html','security.html','lineage.html','metadata.html','contracts.html','migration.html','regression.html','configuration.html','release.html','recovery.html','incidents.html','changes.html','services.html','performance.html','finops.html'];
 // Verified v4 tag resolutions in their upstream repositories. Changing pins requires reviewed policy update.
 const ACTIONS=Object.freeze({'actions/checkout':'11d5960a326750d5838078e36cf38b85af677262','actions/setup-node':'49933ea5288caeca8642d1e84afbd3f7d6820020','actions/upload-artifact':'ea165f8d65b6e75b540449e92b4886f43607fa02'});
-const INTEGRITY='data/security-integrity.js',INDEX='data/security-index.js';
+const INTEGRITY='data/security-integrity.js',INDEX='data/security-index.js',SUMMARY='security/integrity-summary.js';
 const HASH_EXCLUSIONS=new Set([INDEX,INTEGRITY,'data/acceptance-release.js','data/acceptance-reviews.js']);
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const json=x=>JSON.stringify(x,null,2)+'\n';
@@ -122,7 +122,12 @@ function build(){
  const workflows=checkWorkflows(),pages=checkPages();
  if(workflows.findings.length||pages.length)throw Error('Security policy checks failed: '+JSON.stringify([...workflows.findings,...pages]));
  const index={schemaVersion:'1.0.0',policyVersion:POLICY,access:ACCESS_MATRIX,classifications:CLASSIFICATIONS,integrity:{manifestSha256,total:records.length,bytes:records.reduce((n,r)=>n+r.bytes,0),groups},workflows:{count:workflows.files,uses:workflows.uses.length,pins:ACTIONS},pages:PAGES.map(page=>({page,policy:csp(page)})),limits:{branchProtection:'not-verified-or-changed',headers:'meta-csp-only',history:'append-only CI comparison',credentialScan:'heuristic-current-checked-tree',backup:'local-manual-tested-mechanism'}};
- return {inventory,index,files:{[INTEGRITY]:'// Generated exact data file fingerprints. No raw contents.\nconst SECURITY_INTEGRITY = '+json(inventory).trimEnd()+';\nexport { SECURITY_INTEGRITY };\n',[INDEX]:'// Generated security inventory; not a live authorization or security attestation.\nconst SECURITY_INDEX = '+json(index).trimEnd()+';\nexport { SECURITY_INDEX };\n'}};
+ // Preserve the previously published policy file byte-for-byte. Only aggregate integrity
+ // statistics are regenerated. Changes to roles, pins or CSP require independent policy review.
+ const baseline=JSON.parse(read(INDEX).split('const SECURITY_INDEX = ')[1].split(';\nexport { SECURITY_INDEX };')[0]);
+ const {integrity:oldIntegrity,...oldPolicy}=baseline,{integrity:currentIntegrity,...currentPolicy}=index;
+ if(json(oldPolicy)!==json(currentPolicy))throw Error('Security policy baseline differs; independent policy review required.');
+ return {inventory,index,files:{[INTEGRITY]:'// Generated exact data file fingerprints. No raw contents.\nconst SECURITY_INTEGRITY = '+json(inventory).trimEnd()+';\nexport { SECURITY_INTEGRITY };\n',[SUMMARY]:'// Generated public aggregate counts and digest only; no access policies, file paths or identity information.\nconst INTEGRITY_SUMMARY = '+json(currentIntegrity).trimEnd()+';\nexport { INTEGRITY_SUMMARY };\n'}};
 }
 function main(){
  const [mode,...args]=process.argv.slice(2);
