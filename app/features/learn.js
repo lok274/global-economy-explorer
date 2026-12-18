@@ -1,3 +1,4 @@
+import { renderWorkspacePortability, bindWorkspacePortability } from "./workspace-portability.js";
 import { PUBLICATION_STATE } from "../../data/publication-state.js";
 import { isIllustrativeWorkspace, workspaceTeaching, workspaceTeachingItem } from "../services/data-access.js";
 import { researchRepository } from "../../data/repository.js";
@@ -252,6 +253,8 @@ function renderLearnView() {
             </div>
           </div>
 
+          ${renderWorkspacePortability()}
+
           <!-- Source Registry Table -->
           <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
             <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">候選官方資料與方法來源目錄（對齊 agent.md §16）</h2>
@@ -298,6 +301,7 @@ function answerQuiz(qId, optIdx) {
 }
 
 function bindLearnEvents(){
+  bindWorkspacePortability();
   const notesEl = document.getElementById('study-notes-input');
   if (notesEl) {
     notesEl.addEventListener('input', e => updateStudyNotes(e.target.value));

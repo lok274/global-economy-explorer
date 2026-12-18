@@ -93,6 +93,26 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('compare-button-focus',await evalJS("document.querySelector('[data-nav=compare]').focus();document.activeElement===document.querySelector('[data-nav=compare]')"));await key('Enter');
        add('keyboard-navigation',await wait("document.querySelector('[data-nav=compare]').getAttribute('aria-current')==='page'&&document.querySelector('main').getAttribute('aria-busy')==='false'&&document.querySelector('main h1')?.textContent.includes('Compare')"));
        const old=await evalJS("document.documentElement.getAttribute('data-theme')");add('theme-button-focus',await evalJS("document.getElementById('theme-toggle-btn').focus();document.activeElement===document.getElementById('theme-toggle-btn')"));await key('Enter');add('keyboard-theme-switch',await wait("document.documentElement.getAttribute('data-theme')!=="+JSON.stringify(old)));
+       // Synthetic notes only, against the isolated preview package. No private data is read or uploaded.
+       await evalJS("document.getElementById('open-methodology-btn').focus()");await key('Enter');
+       const panelReady=await wait("!!document.getElementById('workspace-portability')&&document.querySelector('main').getAttribute('aria-busy')==='false'");
+       add('workspace-backup-panel',panelReady);
+       if(panelReady){
+        const fixture='Stage 29 browser fixture';
+        const {createWorkspaceBackup}=await import('../app/services/workspace-backup.js');
+        const backup=await createWorkspaceBackup({savedComparisons:[],studyNotes:fixture,quizAnswers:{}},['studyNotes'],{environment:'preview',createdAt:'2026-12-18T00:00:00.000Z'});
+        add('workspace-private-export-opt-in',await evalJS("document.getElementById('workspace-portability').open=true;document.getElementById('workspace-backup-savedComparisons').checked&&!document.getElementById('workspace-backup-studyNotes').checked&&!document.getElementById('workspace-backup-quizAnswers').checked"));
+        const before=await evalJS("localStorage.getItem('gese_phase4_workspace_v1::preview')");
+        const production=await evalJS("localStorage.getItem('gese_phase4_workspace_v1')");
+        await evalJS("(()=>{const input=document.getElementById('workspace-backup-file'),dt=new DataTransfer();dt.items.add(new File(["+JSON.stringify(backup)+"],'synthetic.json',{type:'application/json'}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+        add('workspace-preview-validated',await wait("document.getElementById('workspace-backup-status').textContent.includes('SHA-256')&&!document.getElementById('workspace-backup-confirm').disabled"));
+        add('workspace-preview-no-write',await evalJS("localStorage.getItem('gese_phase4_workspace_v1::preview')==="+JSON.stringify(before)+"&&document.getElementById('workspace-backup-apply').disabled"));
+        await evalJS("document.getElementById('workspace-backup-confirm').click();document.getElementById('workspace-backup-apply').focus()");await key('Enter');
+        add('workspace-restore-preview-only',await wait("document.getElementById('study-notes-input')?.value==="+JSON.stringify(fixture)+"&&JSON.parse(localStorage.getItem('gese_phase4_workspace_v1::preview')||'{}').studyNotes==="+JSON.stringify(fixture)+"&&localStorage.getItem('gese_phase4_workspace_v1')==="+JSON.stringify(production)));
+        // Clean the synthetic fixture from the disposable browser profile for the next viewport.
+        await evalJS("localStorage.removeItem('gese_phase4_workspace_v1::preview');true");
+       }
+
       }
      }
     }catch{add('browser-operation',false)}

@@ -21,7 +21,8 @@ function renderSavedComparisonControls() {
   return `<section class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-3" aria-label="儲存比較組合">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div><h2 class="text-sm font-semibold">已儲存比較組合（${state.savedComparisons.length} / ${SAVED_COMPARISON_LIMIT}）</h2>
-      <p class="text-xs text-[var(--muted-foreground)]">保存經濟體、指標、資料模式、年份及檢視方式；只存於本機瀏覽器。</p></div>
+      <p class="text-xs text-[var(--muted-foreground)]">保存經濟體、指標、資料模式、年份及檢視方式；只存於本機瀏覽器。</p>
+      <button type="button" ${actionAttr(["setView","learn",{learnSubTab:"sources"}])} class="text-xs text-[var(--link)] underline mt-1">備份與遷移工作區 →</button></div>
       <button type="button" id="save-comparison-btn" ${isFeatureEnabled("savedComparisonCreate")?actionAttr(["saveCurrentComparisonSet"]):""} ${!isFeatureEnabled("savedComparisonCreate")||state.compareIds.length<2||state.compareIds.length>4?'disabled':''} class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer disabled:opacity-50">${isFeatureEnabled("savedComparisonCreate")?"儲存目前比較組合":"暫停新增比較組合"}</button>
     </div>
     ${state.workspaceStorageError?`<p class="text-xs text-[var(--error)]" role="alert">${escapeHtml(state.workspaceStorageError)}</p>`:''}
