@@ -111,6 +111,22 @@ function acceptanceInstitutionCandidates() {
   return Object.values(INSTITUTION_COMPARE).filter(t=>Object.values(t.entities||{}).length>=2&&['design','eligibility','outcomes'].every(g=>t.fields?.some(f=>f.group===g)));
 }
 function acceptanceGate(id,label,check,manual=false,optional=false) {return {id,label,check,manual,optional};}
+function acceptanceCsvMetadata(){
+  try{
+    const ids=ECONOMIES.slice(0,2).map(e=>e.id), date=new Date('2026-01-01T00:00:00Z');
+    const modes=['reported','estimate','forecast','illustrative'];
+    const checks=modes.map(mode=>{
+      const result=alignComparisonSeries(ids,'gdp_growth','manual',2024,mode);
+      const file=comparisonCsvDocument(result,SOURCES,{date,publication:mode==='illustrative'?undefined:getEvidencePublication()});
+      return file.rowCount===ids.length&&file.csv.startsWith('\uFEFF')&&file.kind===result.exportKind;
+    });
+    const cells=getResearchCoverage().cells,coverage=researchCoverageCsvDocument(cells,{date});
+    const headers=['Requested_Year','Observation_Year','Source_Release_ID','Primary_Citation_ID','Missing_Reason','CSV_Schema_Version'];
+    const ok=checks.every(Boolean)&&coverage.rowCount===cells.length&&headers.every(key=>COMPARISON_CSV_HEADER.includes(key))&&['Export_Scope','Review_Level','Is_Statistical_Observation'].every(key=>COVERAGE_CSV_HEADER.includes(key));
+    return acceptanceCandidate(ok,'CSV v'+CSV_EXPORT_SCHEMA_VERSION+'：四種資料模式及 '+coverage.rowCount+' 筆覆蓋資料通過執行期結構檢查；仍須保留實際下載、試算表匯入及來源條款覆核證據。','CSV 實際輸出或欄位契約不符合要求。');
+  }catch(error){return acceptanceResult('fail','CSV 匯出驗證失敗：'+error.message);}
+}
+
 const ACCEPTANCE_PHASES = [
   {phase:1,title:'基礎探索及核心比較',criteria:[
     acceptanceGate('P1-01','至少 8 個已覆核的經濟體檔案',()=>{const r=getReviewedPhase1Profiles();return acceptanceCheck(r.length>=8,r.length+' 個經濟體已有涵蓋核心概覽的有效覆核紀錄。',r.length+' / 8 個；部分查核、候選文字及示範資料不能當作正式檔案覆核。');}),
@@ -131,7 +147,7 @@ const ACCEPTANCE_PHASES = [
     acceptanceGate('P2-03','可切換並排歷史時間軸',()=>{const n=Object.values(HISTORY_TIMELINES).filter(a=>a.length).length;return acceptanceCandidate(n>=2,n+' 個對象具時間軸；須測試並排、事件篩選、來源與日期。','不足兩個對象具時間軸。');},true),
     acceptanceGate('P2-04','制度規定、適用人群、有效時間及實際成效分開',()=>{const t=acceptanceInstitutionCandidates();return acceptanceCandidate(t.length>=2,t.length+' 個專題具分類欄位；仍須逐筆查對法源、日期、成效及適用性。','制度資料分類不足。');},true),
     acceptanceGate('P2-05','事件、概念、圖表及經濟體檔案互相連結',()=>acceptancePending('須逐條驗證雙向導覽連結及返回閱讀狀態。'),true),
-    acceptanceGate('P2-06','CSV 匯出保留關鍵中繼資料（已提供）',()=>acceptancePending('須實際檢查比較 CSV 及覆蓋 CSV 的來源、年份、口徑、狀態及 null。'),true)
+    acceptanceGate('P2-06','CSV 匯出保留關鍵中繼資料（已提供）',acceptanceCsvMetadata,true)
   ]},
   {phase:3,title:'全球連繫與議題研究',criteria:[
     acceptanceGate('P3-01','完整全球供應鏈故事',()=>acceptanceCandidate(acceptanceStoryCandidates().some(s=>s.id==='smartphone_gvc'),'智能手機故事有步驟、來源索引及限制；仍須查證內容與互動。','缺全球供應鏈候選故事。'),true),

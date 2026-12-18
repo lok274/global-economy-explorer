@@ -103,7 +103,7 @@ Observation N ── 1 Primary Citation（確切數據定位）
 - null 必須保留 rawValue=null、value=null 與 missingReason；0 是合法數值，不是缺失。數值非 null 不可填 missingReason。
 - 已發布觀測的來源系列、methodologyId、scopeKey 必須在指標 comparisonSeries 登記為可用映射。聚合須具已註冊 membershipSetId。
 - 直接比較保守要求同來源字典及版本發布、實際期間、頻率、價格、貨幣、基年、季節調整、年度化、統計方法和母體口徑識別一致；未提供跨來源等價自動映射。
-- 原始數值、引證及版本在正常有值的比較 UI/CSV/Markdown 保留；明確 null 記錄仍保存於來源分區，若該期沒有合資格數值則輸出診斷，不會當作正式排名數值。當沒有共同觀測，系統不借用其他日期之來源。
+- 原始數值、引證及版本在正常有值的比較 UI/CSV/Markdown 保留。v2.3 中，若指定年份唯一明示缺失的已發布觀測符合契約，M03 保留其實際期間、Observation ID、Source/Citation 與缺失原因；不列入有效數值或排名。無觀測或多筆缺失無法唯一定位時只作診斷，不借用其他日期的來源。CSV 同時保存權利條款、發布狀態、原始經濟體代碼及精確引證限制，詳見 [CSV 資料匯出契約](csv-export.md)。
 
 ## 7. 驗證／發布流程
 

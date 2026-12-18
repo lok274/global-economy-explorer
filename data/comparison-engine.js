@@ -2,7 +2,7 @@
  * Legacy scalar snapshots are explicitly illustrative; target sources are not observation provenance.
  * No imputation, silent conversion, cross-status mixing, automatic aggregation or global ranking.
  */
-const COMPARISON_ENGINE_VERSION='2.2';
+const COMPARISON_ENGINE_VERSION='2.3';
 const COMPARISON_DATA_MODES=Object.freeze({
   reported:'正式已公布統計',estimate:'機構估計',forecast:'預測',illustrative:'教學示範'
 });
@@ -49,7 +49,9 @@ function comparisonNormalizeObservation(raw,ec,ind,sources,sets){
   const status=raw.status;
   if(!['reported','estimate','forecast'].includes(status))return {valid:false,reason:'不屬正式觀測狀態'};
   if(raw.indicatorId!==ind.id||raw.economyId!==ec.id)return {valid:false,reason:'觀測對象或指標識別不一致'};
-  if(!comparisonFinite(raw.value,ind))return {valid:false,reason:raw.missingReason||'缺失、非有限數值或尺度無效'};
+  const explicitMissing=raw.value===null&&raw.rawValue===null&&comparisonText(raw.missingReason)&&raw.publicationStatus==='published'&&
+    comparisonText(raw.observationId)&&comparisonText(raw.sourceRef)&&comparisonText(raw.primaryCitationId)&&raw.sourceRightsStatus==='permitted';
+  if(!explicitMissing&&!comparisonFinite(raw.value,ind))return {valid:false,reason:raw.missingReason||'缺失、非有限數值或尺度無效'};
   if(raw.definitionId!==ind.id||raw.unit!==ind.unit||raw.priceBasis!==ind.priceBasis||raw.frequency!==ind.frequency||raw.scale!==(ind.scale||ind.unit))
     return {valid:false,reason:'指標定義、單位、價格基礎、頻率或尺度不符合契約；不自動轉換'};
   if(!Number.isInteger(raw.year)||!comparisonDate(raw.periodStart)||!comparisonDate(raw.periodEnd)||raw.periodStart>raw.periodEnd||
@@ -69,7 +71,7 @@ function comparisonNormalizeObservation(raw,ec,ind,sources,sets){
     raw.frequency,raw.scopeKey,raw.methodologyId,raw.sourceId,raw.seriesCode,raw.sourceVersion,raw.sourceRef||null,raw.releaseDate,raw.periodBasis||null,raw.currency??null,raw.baseYear??null,raw.seasonalAdjustment||null,raw.annualized??null,status]);
   return {valid:true,observation:{...raw,periodLabel:raw.periodStart+' 至 '+raw.periodEnd,
     groupKey,sourcePriority:comparisonSourcePriority(ind,raw.sourceId),targetSourceId:ind.sourceId||null,targetSeriesCode:ind.seriesCode||null,
-    rawValue:Object.hasOwn(raw,'rawValue')?raw.rawValue:raw.value,reason:null}};
+    rawValue:Object.hasOwn(raw,'rawValue')?raw.rawValue:raw.value,reason:explicitMissing?raw.missingReason:null},missing:explicitMissing};
 }
 function comparisonCandidateOrder(a,b){
   const cmp=(x,y)=>x<y?-1:x>y?1:0;
@@ -91,42 +93,58 @@ function comparisonGroupCandidates(records){
 function comparisonBuildSeries(ec,ind,years,mode,sources,sets){
   if(mode==='illustrative'){
     const all=years.map(y=>comparisonLegacyValue(ec,ind,y));
-    return {all,records:all.filter(r=>r.value!==null),rejected:0,reasons:[],conflicts:0,otherStatuses:0};
+    return {all,records:all.filter(r=>r.value!==null),missingRecords:[],rejected:0,reasons:[],conflicts:0,otherStatuses:0};
   }
   const raw=ec.comparisonObservations?.[ind.id]||[];
-  let reasons=[],records=[],otherStatuses=0;
+  let reasons=[],records=[],missingRecords=[],otherStatuses=0;
   for(const item of Array.isArray(raw)?raw:[]){
     if(item?.status!==mode){otherStatuses++;continue;}
     const n=comparisonNormalizeObservation(item,ec,ind,sources,sets);
-    if(n.valid)records.push(n.observation);else reasons.push({year:item?.year,reason:n.reason});
+    if(n.valid){if(n.missing)missingRecords.push(n.observation);else records.push(n.observation);}else reasons.push({year:item?.year,reason:n.reason});
   }
   const grouped=comparisonGroupCandidates(records);
-  return {all:grouped.records,records:grouped.records,rejected:reasons.length,conflicts:grouped.conflicts,reasons,otherStatuses};
+  return {all:grouped.records,records:grouped.records,missingRecords,rejected:reasons.length,conflicts:grouped.conflicts,reasons,otherStatuses};
 }
 function comparisonMissingReason(s,mode,year=null){
   if(mode==='illustrative'){
     if(year!==null)return s.all.find(o=>o.year===year)?.reason||'指定年份沒有原型觀測值。';
     return s.records.length?'沒有所有對象共同的示範年份。':'沒有可用的示範數值。';
   }
+  const declared=(s.missingRecords||[]).filter(r=>year===null||r.year===year);
+  if(declared.length)return [...new Set(declared.map(r=>r.reason))].join('；')+(declared.length>1?'；多筆來源明示缺失，不任意選定一筆引證。':'；來源明示缺失。');
   const matches=s.reasons.filter(r=>year===null||r.year===year);
   if(matches.length)return [...new Set(matches.map(r=>r.reason))].join('；');
   if(s.conflicts)return '同一來源版本／口徑有衝突觀測，已排除。';
   if(!s.records.length)return '未有符合'+COMPARISON_DATA_MODES[mode]+'契約的觀測記錄'+(s.otherStatuses?'（其他狀態不會代替）':'')+'。';
   return year!==null?'指定年份沒有合資格觀測記錄。':'沒有共同且口徑相容的觀測期間。';
 }
+function comparisonDeclaredMissing(series,year){
+  const records=(series.missingRecords||[]).filter(r=>r.year===year);
+  return records.length===1&&!series.conflicts?records[0]:null;
+}
 function comparisonRow(ec,observation,missingReason,year,latest,ind,mode){
   const o=observation;
-  return {economy:ec,year:o?.year??year??null,value:o?.value??null,missingReason:o?null:missingReason,
+  const value=o?.value??null, declaredMissing=Boolean(o&&value===null&&o.observationId);
+  return {economy:ec,year:o?.year??year??null,value,missingReason:value===null?(declaredMissing?o.reason:missingReason):null,
+    rowOrigin:declaredMissing?'explicit_source_null':o?(mode==='illustrative'?'illustrative_snapshot':'published_observation'):'unavailable',
+    observationStatus:o?.status||null,observationYear:o&&mode!=='illustrative'?o.year:null,
+    missingKind:value!==null?null:declaredMissing?'explicit_source_null':mode==='illustrative'?'illustrative_gap':'no_eligible_observation',
     latestHint:latest?latest.periodLabel+'（可切換各自最新查看）':null,
-    status:o?.status||'missing',periodLabel:o?.periodLabel||(year?year+' 年（未採用數值）':'—'),
+    status:value===null?'missing':o.status,periodLabel:o?.periodLabel||(year?year+' 年（未採用數值）':'—'),
     periodStart:o?.periodStart||null,periodEnd:o?.periodEnd||null,frequency:o?.frequency||ind.frequency,
     unit:o?.unit||ind.unit,priceBasis:o?.priceBasis||ind.priceBasis,scale:o?.scale||ind.scale||ind.unit,
-    scopeKey:o?.scopeKey||null,geographyScope:o?.geographyScope||ec.scopeNote||null,methodologyId:o?.methodologyId||null,
+    scopeKey:o?.scopeKey||null,geographyScope:o?.geographyScope||null,methodologyId:o?.methodologyId||null,
     sourceId:o?.sourceId||null,sourceUrl:o?.sourceUrl||null,seriesCode:o?.seriesCode||null,
     sourceVersion:o?.sourceVersion||null,releaseDate:o?.releaseDate||null,membershipSetId:o?.membershipSetId||null,
     targetSourceId:ind.sourceId||null,targetSeriesCode:ind.seriesCode||null,dataMode:mode,
     observationId:o?.observationId||null,sourceRef:o?.sourceRef||null,sourceOrg:o?.sourceOrg||null,primaryCitationId:o?.primaryCitationId||null,citationIds:o?.citationIds||[],citationLocator:o?.citationLocator||null,retrievedAt:o?.retrievedAt||null,contractVersion:o?.contractVersion||null,rawUnit:o?.rawUnit||null,rawScale:o?.rawScale||null,transformation:o?.transformation||null,periodBasis:o?.periodBasis||null,currency:o?.currency??null,baseYear:o?.baseYear??null,seasonalAdjustment:o?.seasonalAdjustment||null,annualized:o?.annualized??null,populationScope:o?.populationScope||null,sectorScope:o?.sectorScope||null,qualityNotes:o?.qualityNotes||[],uncertainty:o?.uncertainty||null,
-    groupKey:o?.groupKey||null,rawValue:o?.rawValue??null};
+    groupKey:o?.groupKey||null,rawValue:o?.rawValue??null,
+    sourceTitle:o?.sourceTitle||null,sourceLandingUrl:o?.sourceLandingUrl||null,sourceRightsStatus:o?.sourceRightsStatus||null,
+    sourceRightsTermsUrl:o?.sourceRightsTermsUrl||null,sourceRightsNote:o?.sourceRightsNote||null,
+    citationRole:o?.citationRole||null,citationLocatorKind:o?.citationLocatorKind||null,sourceEconomyCode:o?.sourceEconomyCode||null,
+    citationExactUrl:o?.citationExactUrl||null,citationEvidenceNote:o?.citationEvidenceNote||null,citationLimitation:o?.citationLimitation||null,
+    observationPublicationStatus:o?.publicationStatus||null,observationPublishedAt:o?.publishedAt||null,observationReviewedAt:o?.review?.reviewedAt||null,
+    observationPeriodNote:o?.periodNote||null};
 }
 function comparisonOverlap(economies,rows,sets,mode){
   const ids=new Set(economies.map(e=>e.id)),found=[];
@@ -150,7 +168,7 @@ function comparisonDemoWarnings(economies,ind){
   return w;
 }
 function compareEconomySeries({economyIds,indicatorId,mode='common',manualYear=null,dataMode='reported',economies,indicators,sources,years,membershipSets=COMPARISON_MEMBERSHIP_SETS}){
-  const ind=indicators[indicatorId], base={version:COMPARISON_ENGINE_VERSION,mode,dataMode,indicatorId,yearUsed:null,hasCommonYear:false,
+  const ind=indicators[indicatorId], base={version:COMPARISON_ENGINE_VERSION,mode,dataMode,indicatorId,requestedYear:mode==='manual'&&comparisonValidManualYear(manualYear)?manualYear:null,yearUsed:null,hasCommonYear:false,
     commonYears:[],comparisonAllowed:false,rankingAllowed:false,aggregationAllowed:false,exportKind:'diagnostic',rows:[],
     warnings:[],overlaps:[],availableYears:[],trendSeries:[],trendAllowed:false,rankings:[],ruleText:'',status:'blocked'};
   if(!ind||!Object.hasOwn(COMPARISON_DATA_MODES,dataMode)||!['common','manual','latest'].includes(mode))
@@ -198,7 +216,7 @@ function compareEconomySeries({economyIds,indicatorId,mode='common',manualYear=n
     hasCommonYear=candidates.every(Boolean)&&signatures.size===1;
     comparisonAllowed=candidates.filter(Boolean).length>=2&&signatures.size===1&&!blockers.length;
     if(signatures.size>1)blockers.push('指定年份內各觀測的實際期間或統計契約不同，只顯示各自紀錄，不直接比較。');
-    rows=ecs.map((e,i)=>comparisonRow(e,candidates[i],comparisonMissingReason(series[i],dataMode,manualYear),manualYear,latest[i],ind,dataMode));
+    rows=ecs.map((e,i)=>comparisonRow(e,candidates[i]||comparisonDeclaredMissing(series[i],manualYear),comparisonMissingReason(series[i],dataMode,manualYear),manualYear,latest[i],ind,dataMode));
     ruleText='嚴格指定 '+manualYear+' 年；缺失保留 null，不以鄰年或零替代。'+(demo?'年份為示範標籤。':'須逐列查看實際起訖期間。');
   }else{
     rows=ecs.map((e,i)=>comparisonRow(e,latest[i],comparisonMissingReason(series[i],dataMode),null,latest[i],ind,dataMode));
@@ -218,15 +236,10 @@ function compareEconomySeries({economyIds,indicatorId,mode='common',manualYear=n
   // illustrative mode, never accidentally render raw legacy data in a formal/estimate/forecast view.
   const trendAllowed=demo&&mode!=='latest'&&!blockers.length;
   const trendSeries=trendAllowed?ecs.map((ec,i)=>({economy:ec,colorVar:ec.colorVar,points:ys.map(year=>({year,value:series[i].all.find(o=>o.year===year)?.value??null}))})):[];
-  const exportKind=demo?'illustrative':(dataMode==='reported'&&comparisonAllowed&&hasCommonYear&&validRows.length===ecs.length&&!overlaps.some(o=>o.unknown)?'reported_comparison':dataMode==='estimate'||dataMode==='forecast'?dataMode+'_diagnostic':'diagnostic');
+  const exportKind=comparisonExpectedExportKind({dataMode,comparisonAllowed,hasCommonYear,mode,rows,overlaps});
   return {...base,mode,dataMode,indicator:ind,yearUsed,hasCommonYear,commonYears,comparisonAllowed,rankingAllowed,rankings,aggregationAllowed:false,
     exportKind,rows,warnings,overlaps,availableYears,trendAllowed,trendSeries,status,ruleText,validCount:validRows.length};
 }
-function comparisonCsv(result,sources){
-  // CSV has an explicit export kind, distinct source vs candidate columns, and same normalized rows as UI.
-  const header=['Economy_ID','Economy_Name','Entity_Type','Indicator_ID','Indicator_Name','Unit','Scale','Price_Basis','Frequency','Alignment_Mode','Data_Mode','Year_Label','Period_Start','Period_End','Period_Label','Value','Data_Status','Comparison_Status','Ranking_Allowed','Aggregation_Allowed','Source_ID','Source_Org','Source_URL','Series_Code','Source_Version','Release_Date','Candidate_Source_ID','Candidate_Series_Code','Scope_Key','Geography_Scope','Methodology_ID','Membership_Set','Missing_Reason','Warnings','Export_Kind','Engine_Version','Observation_ID','Source_Release_ID','Primary_Citation_ID','Citation_IDs','Citation_Locator','Retrieved_Date','Raw_Value','Raw_Unit','Raw_Scale','Transformation_Kind','Transformation_Factor','Transformation_Note','Period_Basis','Currency','Base_Year','Seasonal_Adjustment','Annualized','Population_Scope','Sector_Scope','Quality_Notes','Uncertainty','Contract_Version'];
-  const rows=result.rows.map(r=>[r.economy.id,r.economy.name,r.economy.entityTypeLabel||r.economy.entityType,result.indicatorId,result.indicator?.name,r.unit,r.scale,r.priceBasis,r.frequency,result.mode,result.dataMode,r.year,r.periodStart,r.periodEnd,r.periodLabel,r.value===null?'null':r.value,r.status,result.status,result.rankingAllowed,result.aggregationAllowed,r.sourceId,r.sourceOrg||(r.sourceId?sources[r.sourceId]?.org:null),r.sourceUrl,r.seriesCode,r.sourceVersion,r.releaseDate,r.targetSourceId,r.targetSeriesCode,r.scopeKey,r.geographyScope,r.methodologyId,r.membershipSetId,r.missingReason,result.warnings.join(' | '),result.exportKind,result.version,r.observationId,r.sourceRef,r.primaryCitationId,r.citationIds.join(' | '),r.citationLocator,r.retrievedAt,r.rawValue,r.rawUnit,r.rawScale,r.transformation?.kind,r.transformation?.factor,r.transformation?.note,r.periodBasis,r.currency,r.baseYear,r.seasonalAdjustment,r.annualized,r.populationScope,r.sectorScope,r.qualityNotes.join(' | '),r.uncertainty,r.contractVersion]);
-  // Protect text fields against spreadsheet-formula injection while preserving numeric negatives.
-  const esc=v=>{let t=String(v??'');if(typeof v!=='number'&&/^[\s]*[=+\-@]|^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
-  return '\uFEFF'+[header,...rows].map(r=>r.map(esc).join(',')).join('\r\n');
+function comparisonCsv(result,sources,options={}){
+  return comparisonCsvDocument(result,sources,options).csv;
 }

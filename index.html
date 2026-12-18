@@ -273,19 +273,20 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-40 hidden max-w-sm px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-lg text-sm text-[var(--foreground)]" role="status" aria-live="polite"></div>
 
+<script src="./data/csv-export.js?v=1.0.0"></script>
 <script src="./data/research-angles.js?v=20261217"></script>
-<script src="./data/research-coverage.js?v=20261217"></script>
-<script src="./coverage-matrix.js?v=20261217-progress"></script>
-<script src="./data/acceptance-release.js?v=20261218-comparison-2.2"></script>
+<script src="./data/research-coverage.js?v=20261218-csv1"></script>
+<script src="./coverage-matrix.js?v=20261218-csv1"></script>
+<script src="./data/acceptance-release.js?v=20261218-csv1"></script>
 <script src="./data/acceptance-reviews.js?v=20261217-progress"></script>
-<script src="./data/comparison-engine.js?v=2.2"></script>
-<script src="./data/research-progress.js?v=20261217-isolation"></script>
+<script src="./data/comparison-engine.js?v=2.3"></script>
+<script src="./data/research-progress.js?v=20261218-csv1"></script>
 <script src="./data/catalog.js?v=20261217-isolation"></script>
 <script src="./data/illustrative-profiles.js?v=20261217-isolation"></script>
 <script src="./data/illustrative-research.js?v=20261217-isolation"></script>
 <script src="./data/official-observations.js?v=20261218-contract"></script>
 <script src="./data/evidence-registry.js?v=20261218-contract"></script>
-<script src="./data/evidence-contracts.js?v=20261218-contract"></script>
+<script src="./data/evidence-contracts.js?v=20261218-csv1"></script>
 <script src="./data/evidence-ui.js?v=20261218-contract"></script>
 <script src="./data/observation-repository.js?v=20261218-contract"></script>
 <script>
@@ -314,13 +315,19 @@ function formatMetricValue(val, indicator) {
 
 /* M03 adapter: all quantitative consumers use the same pure comparison engine. */
 function alignComparisonSeries(economyIds,indicatorId,mode,manualYear,dataMode='reported') {
-  return compareEconomySeries({economyIds,indicatorId,mode,manualYear,dataMode,economies:observationEconomies(dataMode),indicators:INDICATORS,sources:SOURCES,years:YEARS});
+  const result=compareEconomySeries({economyIds,indicatorId,mode,manualYear,dataMode,economies:observationEconomies(dataMode),indicators:INDICATORS,sources:SOURCES,years:YEARS});
+  if(dataMode!=='illustrative'&&!getEvidencePublication().valid){
+    result.warnings.push('正式證據登記冊未通過驗證，已封鎖正式觀測；不以示範數據替代。');
+    result.rows.forEach(r=>{if(r.value===null){r.missingKind='registry_blocked';r.missingReason='正式證據登記冊驗證失敗，觀測已封鎖。';}});
+  }
+  return result;
 }
 function getCurrentComparison() {return alignComparisonSeries(state.compareIds,state.compareIndicator,state.compareYearMode,state.compareManualYear,state.compareDataMode);}
 function comparisonStatusLabel(status){return ({reported:'已公布統計',estimate:'機構估計',forecast:'預測',illustrative:'教學示範',missing:'null 缺失'})[status]||'未確認';}
-function comparisonExportLabel(result){return result.exportKind==='illustrative'?'匯出教學示範 CSV':result.exportKind==='reported_comparison'?'匯出已公布統計比較 CSV':'匯出資料／缺口診斷 CSV';}
+function comparisonExportLabel(result){return ({illustrative:'匯出教學示範 CSV',reported_comparison:'匯出已公布統計比較 CSV',estimate_diagnostic:'匯出機構估計／診斷 CSV',forecast_diagnostic:'匯出預測／診斷 CSV',diagnostic:'匯出資料／缺口診斷 CSV'})[result.exportKind]||'CSV 匯出';}
+function comparisonExportNotice(result){return ({illustrative:'獨立教學檔案，禁止當成正式統計。',reported_comparison:'同期間、同契約的已公布統計；禁止加總。',estimate_diagnostic:'只含機構估計或缺值，不是已公布實績。',forecast_diagnostic:'只含預測或缺值，不是已公布實績。',diagnostic:'只作個別資料查閱或缺口診斷，不得冒稱可比實績。'})[result.exportKind]||'未有合法匯出結果。';}
 function comparisonRowSource(r){
-  if(r.sourceId&&r.sourceUrl)return `<a class="text-[var(--link)] hover:underline" href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(r.sourceRef||r.sourceId)}] ${escapeHtml(r.sourceOrg||'')} ${escapeHtml(r.seriesCode||'')} ↗</a><div>${escapeHtml(r.sourceVersion||'')} · 發布 ${escapeHtml(r.releaseDate||'')}</div>${r.primaryCitationId?`<div class="mt-1">[${escapeHtml(r.primaryCitationId)}] ${escapeHtml(r.citationLocator||'')}</div><div>觀測 ID：${escapeHtml(r.observationId||'')} · 擷取 ${escapeHtml(r.retrievedAt||'')}</div>`:''}`;
+  if(r.sourceId&&r.sourceUrl)return `${r.rowOrigin==='explicit_source_null'?'<div>來源明示缺失（非數值觀測）</div>':''}<a class="text-[var(--link)] hover:underline" href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(r.sourceRef||r.sourceId)}] ${escapeHtml(r.sourceOrg||'')} ${escapeHtml(r.seriesCode||'')} ↗</a><div>${escapeHtml(r.sourceVersion||'')} · 發布 ${escapeHtml(r.releaseDate||'')}</div>${r.primaryCitationId?`<div class="mt-1">[${escapeHtml(r.primaryCitationId)}] ${escapeHtml(r.citationLocator||'')}</div><div>觀測 ID：${escapeHtml(r.observationId||'')} · 擷取 ${escapeHtml(r.retrievedAt||'')}</div>`:''}`;
   return r.targetSourceId?`<span>候選來源 [${escapeHtml(r.targetSourceId)}] · 非實際觀測來源</span>`:'<span>未有觀測來源</span>';
 }
 function renderComparisonResultTable(aligned,indicator){
@@ -788,15 +795,14 @@ function renderClaimBadge(typeKey) {
 
 function exportCompareCsv() {
   if(comparisonYearEditPending()){showToast('請先套用指定年份，再匯出 CSV。');return null;}
-  const aligned=getCurrentComparison();
-  if(!aligned.rows.length){showToast('請選擇 2–4 個有效經濟體。');return null;}
-  const csvText=comparisonCsv(aligned,SOURCES);
-  if(typeof Blob!=='undefined'&&typeof URL!=='undefined'&&URL.createObjectURL){
-    const blob=new Blob([csvText],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=`gese_${aligned.exportKind}_${aligned.indicatorId}_${aligned.mode}.csv`;
-    document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
-  }
-  showToast(comparisonExportLabel(aligned)+'（含實際期間、來源、資料狀態及缺失原因）');return csvText;
+  try{
+    const aligned=getCurrentComparison();
+    if(!aligned.rows.length){showToast('請選擇 2–4 個有效經濟體。');return null;}
+    const file=comparisonCsvDocument(aligned,SOURCES,{publication:aligned.dataMode==='illustrative'?undefined:getEvidencePublication()});
+    downloadCsvFile(file.csv,file.filename);
+    showToast(`已開始下載 ${file.rowCount} 筆（${comparisonExportLabel(aligned)}）；請查看瀏覽器下載紀錄。`);
+    return file.csv;
+  }catch(error){showToast(error.message||'CSV 無法匯出。');return null;}
 }
 
 function toggleCompareEconomy(id) {
@@ -3538,8 +3544,8 @@ function renderCompareView() {
               <span>直接加總：禁止</span>
             </div>
             ${aligned.warnings.length?`<ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">${aligned.warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')}</ul>`:''}
-            ${aligned.dataMode!=='illustrative'&&aligned.validCount===0?`<p>原型資料尚未接入符合契約的正式觀測。系統不會自動將示範數據填入正式比較。</p><button type="button" onclick="setView('compare',{compareDataMode:'illustrative'})" class="px-3 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">切換至教學示範數據</button>`:''}
-            <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="exportCompareCsv()" ${aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${escapeHtml(comparisonExportLabel(aligned))}</button><span class="text-[var(--muted-foreground)]">保留資料狀態、實際期間、來源、版本、範圍及缺失原因。</span></div>
+            ${aligned.dataMode!=='illustrative'&&aligned.validCount===0?`<p>本次條件未有可用的正式狀態觀測。系統不會自動將示範數據填入正式比較。</p><button type="button" onclick="setView('compare',{compareDataMode:'illustrative'})" class="px-3 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">切換至教學示範數據</button>`:''}
+            <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="exportCompareCsv()" ${aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${escapeHtml(comparisonExportLabel(aligned))}</button><span class="text-[var(--muted-foreground)]">${aligned.rows.length} 筆 · ${escapeHtml(comparisonExportNotice(aligned))}</span></div><div class="flex flex-wrap gap-x-3 gap-y-1 text-[var(--muted-foreground)]"><span>CSV v${CSV_EXPORT_SCHEMA_VERSION} · 指定與觀測年份分欄；保留原值、引證、缺值與限制。</span><a class="text-[var(--link)] hover:underline" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" target="_blank" rel="noopener noreferrer">CSV 匯出規則與欄位字典 ↗</a></div>
           </div>
           ${state.compareViewMode==='chart'&&aligned.comparisonAllowed?`
             <div class="space-y-2">

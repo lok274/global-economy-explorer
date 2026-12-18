@@ -26,6 +26,9 @@ jobs:
       - name: Validate saved comparison sets and manual year controls
         run: node tests/comparison-workspace.test.js
 
+      - name: Validate CSV export contract and spreadsheet safety
+        run: node tests/csv-export.test.js
+
       - name: Validate whole-site data isolation
         run: node tests/data-isolation.test.js
 

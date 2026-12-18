@@ -1,4 +1,4 @@
-# M03 跨經濟體數據比較引擎 v2.2
+# M03 跨經濟體數據比較引擎 v2.3
 
 對齊 agent.md §6.1–6.5、§7。適用 M03 量化比較、CSV 及 M12 報告量化摘要。M09 制度比較與 M10 歷史時間軸保留原有獨立資料與規則。
 
@@ -12,7 +12,7 @@
 6. manual 接受 1–9999 整數年份標籤（與 ISO 年份相容），不限於候選年份清單；有效年份無合資格觀測也逐列保留指定年與 null，不以鄰年替代；同年但起訖或契約不同僅逐列展示，不畫並排長條圖。兼容的部分樣本可畫圖，不排名。
 7. latest 分別查閱最近有效觀測，停用直接長條圖、共享趨勢圖及排名。正式共同模式沒有交集時不偷用各自最近值。
 8. 只在已公布統計、所有選取對象同一契約和期間、無聚合重疊／未確認組成且無缺值時提供所選樣本數值排序；並列值使用相同名次。不是全球排名或優劣評分。機構估計、預測與示範一律不排名；禁止直接計算選取總和或比率加總。
-9. UI、CSV、研究報告量化摘要共用同一結果；CSV 分開輸出 reported_comparison、illustrative 或 diagnostic 類型。其他研究草稿不因數據模式而被認證。
+9. UI、CSV、研究報告量化摘要共用同一結果；CSV v1.0.0 分開輸出 reported_comparison、diagnostic、estimate_diagnostic、forecast_diagnostic 與 illustrative；區域與成員重疊即使允許描述性比較，也只匯出診斷檔。詳見 [CSV 匯出規則](csv-export.md)。其他研究草稿不因數據模式而被認證。
 
 現有演示資料尚無逐筆已覆核的日期、來源版本或正式系列映射。因此預設正式統計顯示無合格觀測，可明確切換示範。現存年份示範快照不變。印度國民帳及政府財政指標的示範日期未核，不直接繪製共享長條／趨勢圖；正式模式需以精確期間判斷，而非一律封鎖某國。正式歷年趨勢圖留待真實期間與版本序列接入。
 
@@ -59,6 +59,7 @@ node tests/research-coverage.test.js
 node tests/research-progress.test.js
 node tests/comparison-engine.test.js
 node tests/comparison-workspace.test.js
+node tests/csv-export.test.js
 ```
 
 第三套測試含合成觀測（非官方數值）及現有原型資料，覆蓋異常輸入、零／負值、缺失、口徑／版本、不同期間、來源優先、不同資料狀態、聚合重疊、並列排名及 CSV 安全。GitHub Actions 實際執行。成功的測試不等同正式事實查核或完整階段驗收。

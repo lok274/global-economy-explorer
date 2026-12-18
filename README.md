@@ -60,3 +60,7 @@ M01 探索卡、M02 檔案、M03 比較及 M12 報告共用狀態隔離讀取層
 ## 證據資料契約 v1.0.0
 
 [Source、Citation、Claim、Observation 資料契約](docs/evidence-contracts.md) · [JSON Schema](schemas/evidence-bundle.schema.json) · [合成草稿範例（非實績）](examples/evidence-bundle.synthetic.json)。正式 registry 及 observation 分區經欄位、雙向引證、來源版本、覆核發布與統計契約檢查後才供前台使用；不自動轉換舊候選資料。執行 `node tests/evidence-contracts.test.js` 驗證，Schema 維護執行 `node scripts/export-evidence-schema.js --write`。
+
+## CSV 資料匯出 v1.0.0
+
+[CSV 匯出規則與欄位字典](docs/csv-export.md)：M03 比較引擎 v2.3 保存原始／標準化值、來源版本、精確引證、指定與觀測年份、比較診斷及使用條款；M06 覆蓋匯出保留完整／篩選範圍及覆核等級。執行 `node tests/csv-export.test.js` 驗證格式、安全與模式隔離。

@@ -180,14 +180,24 @@ function filterResearchCoverage(filters) {
   return {economies,rows,matchingCells,status,counts:coverageCounts(matchingCells)};
 }
 
-function researchCoverageCSV(cells) {
-  const {catalog}=getResearchCoverage(), byAngle=new Map(catalog.map(a=>[a.id,a]));
-  const header=['Angle_ID','Angle_Name','Group','Discipline','Primary_Module','Related_Modules','Planning_Phase','Economy_ID','Economy_Name','Status','Status_Label','Core_Question','Candidate_Data','Existing_Content_Refs','Prototype_Missing_Years','Verified_Source_IDs','Candidate_Source_IDs','Verified_Source_URLs','Candidate_Source_URLs','Source_Version','Partial_Reviewed_At','Partial_Review_Scope','Partial_Reviewer','Latest_Full_Review_At','Reviewer','Missing_Reason','Index_Version'];
-  const rows=cells.map(c=>{
-    const a=byAngle.get(c.angleId), ec=ECONOMIES.find(e=>e.id===c.economyId);
+const COVERAGE_CSV_HEADER=Object.freeze(['Angle_ID','Angle_Name','Group','Discipline','Primary_Module','Related_Modules','Planning_Phase','Economy_ID','Economy_Name','Status','Status_Label','Core_Question','Candidate_Data','Existing_Content_Refs','Prototype_Missing_Years','Verified_Source_IDs','Candidate_Source_IDs','Verified_Source_URLs','Candidate_Source_URLs','Source_Version','Partial_Reviewed_At','Partial_Review_Scope','Partial_Reviewer','Latest_Full_Review_At','Reviewer','Missing_Reason','Index_Version',
+  'CSV_Schema_Version','Exported_At_UTC','App_Release_ID','Export_Kind','Export_Scope','Filters_JSON','Row_Number','Export_Row_Count','Coverage_Record_ID','Applicable','Full_Review_Completed','Review_Level','Reviewed_Source_Scope','Reviewed_Catalog_Source_IDs_JSON','Candidate_Source_IDs_JSON','Prototype_Years_Are_Illustrative','Is_Statistical_Observation','Export_Use']);
+function researchCoverageCsvDocument(cells,{scope='all',filters={},date=new Date()}={}){
+  if(!['all','filtered'].includes(scope))throw Error('無效覆蓋 CSV 範圍。');
+  const model=getResearchCoverage(),byAngle=new Map(model.catalog.map(a=>[a.id,a]));
+  const snapshot=scope==='all'?{}:Object.fromEntries(['query','economy','group','discipline','module','phase','status'].map(k=>[k,String(filters[k]??(k==='query'?'':'all'))]));
+  const expected=scope==='all'?model.cells:filterResearchCoverage(snapshot).matchingCells;
+  const key=c=>c.angleId+':'+c.economyId;
+  if(!Array.isArray(cells)||!cells.length||cells.length!==expected.length||cells.some((c,i)=>!c||key(c)!==key(expected[i])))throw Error('覆蓋 CSV 必須與完整索引或實際篩選結果一致。');
+  const timestamp=csvTimestamp(date);
+  // Export canonical matrix cells, not editable caller payloads; full review scope is distinct from partial catalogue references.
+  const rows=expected.map((c,i)=>{
+    const a=byAngle.get(c.angleId),ec=ECONOMIES.find(e=>e.id===c.economyId);
     const urls=ids=>ids.map(id=>SOURCES[id]?.url||'').filter(Boolean).join(' | ');
-    return [a.id,a.name,a.group,a.discipline,a.moduleId,a.relatedModuleIds.join(' / '),a.phaseLabel,ec.id,ec.name,c.status,COVERAGE_STATUS[c.status].label,a.question,a.candidates,c.contentRefs.map(r=>`${r.label}：${r.detail}`).join(' | '),c.contentRefs.filter(r=>r.missingYears?.length).map(r=>`${r.indicatorId}: ${r.missingYears.join(' ')}`).join(' | '),c.citationIds.join(' / '),c.candidateSourceIds.join(' / '),urls(c.citationIds),urls(c.candidateSourceIds),c.sourceVersion,c.partialReviewedAt,c.partialScope,c.partialReviewer,c.latestReviewedAt,c.reviewer,c.missingReason,COVERAGE_INDEX_VERSION];
+    const reviewLevel=c.status==='reviewed'?'full':c.status==='not_applicable'?'applicability_decision':c.partialReviewedAt?'partial':'unreviewed';
+    return [a.id,a.name,a.group,a.discipline,a.moduleId,a.relatedModuleIds.join(' / '),a.phaseLabel,ec.id,ec.name,c.status,COVERAGE_STATUS[c.status].label,a.question,a.candidates,c.contentRefs.map(r=>`${r.label}：${r.detail}`).join(' | '),c.contentRefs.filter(r=>r.missingYears?.length).map(r=>`${r.indicatorId}: ${r.missingYears.join(' ')}`).join(' | '),c.citationIds.join(' / '),c.candidateSourceIds.join(' / '),urls(c.citationIds),urls(c.candidateSourceIds),c.sourceVersion,c.partialReviewedAt,c.partialScope,c.partialReviewer,c.latestReviewedAt,c.reviewer,c.missingReason,COVERAGE_INDEX_VERSION,
+      CSV_EXPORT_SCHEMA_VERSION,timestamp,csvReleaseId(),'coverage_index',scope,csvJson(snapshot),i+1,expected.length,key(c),c.status!=='not_applicable',c.status==='reviewed',reviewLevel,c.citationIds.length?reviewLevel==='full'?'full_angle_catalogue_review':reviewLevel==='applicability_decision'?'applicability_only':'partial_basic_review':'no_reviewed_source',csvJson(c.citationIds),csvJson(c.candidateSourceIds),c.contentRefs.some(r=>r.dataStatus==='illustrative'),false,'coverage_tracking_not_observation_or_economy_score'];
   });
-  const csvCell=v=>{const plain=String(v??''); const safe=/^[=+\-@\t\r]/.test(plain)?"'"+plain:plain; return '"'+safe.replace(/"/g,'""')+'"';};
-  return '\uFEFF'+[header,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
+  return {csv:csvSerialize(COVERAGE_CSV_HEADER,rows),filename:csvFilename(['coverage-index',scope,COVERAGE_INDEX_VERSION],date),rowCount:rows.length,kind:'coverage_index'};
 }
+function researchCoverageCSV(cells,options={}){return researchCoverageCsvDocument(cells,options).csv;}

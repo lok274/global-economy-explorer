@@ -226,9 +226,12 @@ function compileEvidenceBundle(bundle,context){
       if(s&&primary){
         const record={...o,observationId:o.id,sourceId:s.catalogId,sourceOrg:s.publisher,sourceVersion:s.version,
           sourceUrl:primary.locator.url||s.url,releaseDate:s.releaseDate,retrievedAt:s.retrievedAt,
-          citationLocator:evidenceLocatorText(primary),contractVersion:EVIDENCE_CONTRACT_VERSION};
+          citationLocator:evidenceLocatorText(primary),contractVersion:EVIDENCE_CONTRACT_VERSION,
+          sourceTitle:s.title,sourceLandingUrl:s.url,sourceRightsStatus:s.rights.status,sourceRightsTermsUrl:s.rights.termsUrl,sourceRightsNote:s.rights.note,
+          citationRole:primary.role,citationLocatorKind:primary.locator.kind,sourceEconomyCode:primary.locator.sourceEconomyCode,
+          citationExactUrl:primary.locator.url,citationEvidenceNote:primary.evidenceNote,citationLimitation:primary.limitation};
         // Retain explicit missing reason. A finite official value must also pass existing comparison engine.
-        if(o.value!==null&&ec&&ind){
+        if(ec&&ind){
           const normalized=comparisonNormalizeObservation(record,ec,ind,context.catalog,context.membershipSets);
           check(normalized.valid,o,'value','comparison_contract',normalized.reason||'Invalid comparison contract');
         }

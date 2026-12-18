@@ -56,8 +56,9 @@ function renderCoverageMatrix() {
       </div>
       <div class="flex flex-wrap items-center gap-2 justify-between text-xs">
         <button type="button" onclick="resetCoverageFilters()" class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--background)] cursor-pointer">清除所有篩選</button>
-        <div class="flex flex-wrap gap-2"><button type="button" onclick="downloadResearchCoverage('filtered')" ${result.matchingCells.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--background)] disabled:opacity-50 cursor-pointer">匯出篩選結果 CSV（${result.matchingCells.length}）</button><button type="button" onclick="downloadResearchCoverage('all')" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">匯出完整 CSV（${all.cells.length}）</button></div>
+        <div class="flex flex-wrap gap-2"><button type="button" onclick="downloadResearchCoverage('filtered')" ${result.matchingCells.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--background)] disabled:opacity-50 cursor-pointer">匯出篩選覆蓋 CSV（${result.matchingCells.length}）</button><button type="button" onclick="downloadResearchCoverage('all')" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">匯出完整覆蓋 CSV（${all.cells.length}）</button></div>
       </div>
+      <p class="text-xs text-[var(--muted-foreground)]">CSV v${CSV_EXPORT_SCHEMA_VERSION} · 篩選匯出包含所有相符頁面，僅供覆蓋治理，不是正式統計。<a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" class="text-[var(--link)] hover:underline" target="_blank" rel="noopener noreferrer"> 匯出規則 ↗</a></p>
       <div class="space-y-1.5"><p class="text-xs text-[var(--muted-foreground)]">按其他篩選條件計算各狀態筆數；點選狀態卡可篩選。</p><div aria-label="其他條件下各狀態記錄數" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">${stats}</div></div>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div><h3 id="coverage-results-heading" tabindex="-1" class="font-semibold text-sm">符合篩選：${result.rows.length} 個角度・${result.matchingCells.length} 筆記錄</h3><p class="text-xs text-[var(--muted-foreground)] mt-1">${filters.status==='all'?'選取任一狀態格展開詳情；在手機可選單一經濟體或水平捲動。':'未符合狀態的格以 — 隱藏，且不納入匯出與計數。'} 目前適用記錄 ${result.counts.applicable}；完整覆核 ${result.counts.reviewRate===null?'不適用':result.counts.reviewRate.toFixed(1)+'%'}。</p></div>
@@ -114,11 +115,15 @@ function inspectCoverageCell(angleId,economyId) {
 }
 
 function downloadResearchCoverage(scope) {
-  const cells=scope==='all'?getResearchCoverage().cells:filterResearchCoverage(currentCoverageFilters()).matchingCells;
-  if(!cells.length)return;
-  const csv=researchCoverageCSV(cells), blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}), url=URL.createObjectURL(blob);
-  const link=document.createElement('a');link.href=url;link.download=`research-coverage-${scope==='all'?'all':'filtered'}-${COVERAGE_INDEX_VERSION}.csv`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-  showToast(`已匯出 ${cells.length} 筆獨立覆蓋記錄（非正式數據實績）。`);
+  try{
+    if(!['all','filtered'].includes(scope))throw Error('無效覆蓋匯出範圍。');
+    const filters=currentCoverageFilters(),cells=scope==='all'?getResearchCoverage().cells:filterResearchCoverage(filters).matchingCells;
+    if(!cells.length){showToast('沒有符合條件的覆蓋記錄。');return null;}
+    const file=researchCoverageCsvDocument(cells,{scope,filters});
+    downloadCsvFile(file.csv,file.filename);
+    showToast(`已開始下載 ${file.rowCount} 筆獨立覆蓋記錄（非正式數據實績）。`);
+    return file.csv;
+  }catch(error){showToast(error.message||'覆蓋 CSV 無法匯出。');return null;}
 }
 
 function bindCoverageEvents() {
