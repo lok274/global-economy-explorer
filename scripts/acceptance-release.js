@@ -7,7 +7,7 @@ const fixedFiles=['agent.md','index.html','styles.css','data/csv-export.js','dat
 // Acceptance must include every loaded component, not only the old HTML shell.
 // Exclude generated release token and review decisions (which refer to the release).
 const excluded=new Set(['data/acceptance-release.js','data/acceptance-reviews.js']);
-const files=[...new Set([...fixedFiles,'package.json','scripts/package.json','tests/package.json','scripts/run-tests.js','docs/module-dependencies.md','docs/data-access.md','docs/lazy-loading.md','tests/lazy-loading.test.js','tests/repository.test.js','tests/esm-harness.js','tests/render-actions.test.js','.github/workflows/research-validation.yml',...siteScripts().map(s=>s.file),...moduleGraph('wdi-review.js')])].filter(file=>!excluded.has(file));
+const files=[...new Set([...fixedFiles,'package.json','scripts/package.json','tests/package.json','scripts/run-tests.js','docs/module-dependencies.md','docs/data-access.md','docs/lazy-loading.md','docs/state-management.md','tests/state-store.test.js','tests/lazy-loading.test.js','tests/repository.test.js','tests/esm-harness.js','tests/render-actions.test.js','.github/workflows/research-validation.yml',...siteScripts().map(s=>s.file),...moduleGraph('wdi-review.js')])].filter(file=>!excluded.has(file));
 function releaseToken(read) {
   let h=0xcbf29ce484222325n;
   for(const file of files){

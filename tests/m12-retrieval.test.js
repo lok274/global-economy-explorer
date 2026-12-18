@@ -95,17 +95,17 @@ try{
  ok(r('香港 2024 unrelated dinosaur').facts.length===0,'economy alone insufficient for relevance');
  ok(r('香港 2024 export logistics','estimate').facts.length===0,'claim linked observation mode enforced');
  ok(r('香港 2024 export logistics','illustrative').facts.every(f=>f.id!==claim.id),'formal claim not in demo');
- state.compareDataMode='reported';state.labSubTab='assistant';state.m12Query='香港 2024 export logistics';state.m12SubMode='qa';
+ if(!updateState({compareDataMode:'reported'},'test/setup'))throw Error('invalid test state: compareDataMode');if(!updateState({labSubTab:'assistant'},'test/setup'))throw Error('invalid test state: labSubTab');if(!updateState({m12Query:'香港 2024 export logistics'},'test/setup'))throw Error('invalid test state: m12Query');if(!updateState({m12SubMode:'qa'},'test/setup'))throw Error('invalid test state: m12SubMode');
  let html=renderResearchLabView();
  ok(html.includes('data-m12-result="'+claim.id+'"')&&html.includes('背景（非支持引證）')&&html.includes('反對／矛盾')&&html.includes('原始文件，須按定位欄查找'),'formal UI accessible and citation roles visible');
  ok(html.includes('&lt;script&gt;synthetic&lt;/script&gt;')&&!html.includes('<script>synthetic</script>'),'escape untrusted evidence');
- state.m12SubMode='teacher';
+ if(!updateState({m12SubMode:'teacher'},'test/setup'))throw Error('invalid test state: m12SubMode');
  ok(renderResearchLabView().includes('m12-query-input')&&!renderResearchLabView().includes('teacher-title-input'),'teacher function unavailable formally');
- state.compareIds=['HKG','SGP'];state.compareIndicator='gdp_growth';state.compareYearMode='manual';state.compareManualYear=2024;
- state.reportTheme='macro_gvc';let md=buildM12MarkdownReport();
+ if(!updateState({compareIds:['HKG','SGP']},'test/setup'))throw Error('invalid test state: compareIds');if(!updateState({compareIndicator:'gdp_growth'},'test/setup'))throw Error('invalid test state: compareIndicator');if(!updateState({compareYearMode:'manual'},'test/setup'))throw Error('invalid test state: compareYearMode');if(!updateState({compareManualYear:2024},'test/setup'))throw Error('invalid test state: compareManualYear');
+ if(!updateState({reportTheme:'macro_gvc'},'test/setup'))throw Error('invalid test state: reportTheme');let md=buildM12MarkdownReport();
  ok(md.includes(claim.id)&&md.includes(contextCit.id)&&md.includes(contraCit.id)&&md.includes('擷取 '+source.retrievedAt)&&md.includes('候選研究來源（非本報告引證）'),'report scope/role and provenance');
- state.reportTheme='institutions';ok(!buildM12MarkdownReport().includes(claim.id),'report theme scope');
- state.reportTheme='macro_gvc';state.compareManualYear=2023;ok(!buildM12MarkdownReport().includes(claim.id),'report period scope');
+ if(!updateState({reportTheme:'institutions'},'test/setup'))throw Error('invalid test state: reportTheme');ok(!buildM12MarkdownReport().includes(claim.id),'report theme scope');
+ if(!updateState({reportTheme:'macro_gvc'},'test/setup'))throw Error('invalid test state: reportTheme');if(!updateState({compareManualYear:2023},'test/setup'))throw Error('invalid test state: compareManualYear');ok(!buildM12MarkdownReport().includes(claim.id),'report period scope');
  // Separate synthetic null while preserving primary supporting citation.
  const nullBundle=clone(good);nullBundle.claims=[];nullBundle.citations=nullBundle.citations.filter(c=>c.target.kind!=='claim');
  Object.assign(nullBundle.observations.reported[0],{rawValue:null,value:null,missingReason:'Synthetic explicit null'});

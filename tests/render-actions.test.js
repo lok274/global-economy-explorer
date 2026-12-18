@@ -1,7 +1,7 @@
 // Exercise the real native module graph and every primary view/state; no synthetic data changes.
 const assert=require('node:assert/strict');
 (async()=>{
- const [{state},{ECONOMY_IDENTITIES,CONTENT_MODULES},{STORIES,CAUSAL_GRAPHS,GLOBAL_ISSUES},{parseActionPayload},
+ const [{getState,updateState},{ECONOMY_IDENTITIES,CONTENT_MODULES},{STORIES,CAUSAL_GRAPHS,GLOBAL_ISSUES},{parseActionPayload},
   {renderExploreView},{renderProfileView},{renderCompareView},{renderResearchLabView},{renderLearnView}]=await Promise.all([
   import('../app/core/state.js'),import('../data/catalog.js'),import('../data/illustrative-research.js'),import('../app/core/actions.js'),
   import('../app/features/explore.js'),import('../app/features/profile/index.js'),import('../app/features/compare/index.js'),import('../app/features/research/index.js'),import('../app/features/learn.js')
@@ -24,12 +24,12 @@ const assert=require('node:assert/strict');
  for(const iss of GLOBAL_ISSUES)cases.push({view:'research',compareDataMode:'illustrative',labSubTab:'issues',activeGlobalIssueId:iss.id});
  for(const institutionTopic of ['education','healthcare','housing'])cases.push({view:'compare',compareDataMode:'illustrative',compareSubTab:'institution',institutionTopic});
  for(const m12SubMode of ['qa','report','teacher'])cases.push({view:'research',compareDataMode:'illustrative',labSubTab:'assistant',m12SubMode});
- const defaults=structuredClone(state);
+ const {routeLoad,...defaults}=structuredClone(getState());
  const decode=s=>s.replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
  let count=0;const actions=new Set();
  for(const test of cases){
-  Object.assign(state,structuredClone(defaults),test);
-  const html=renderers[state.view]();
+  assert.ok(updateState({...structuredClone(defaults),...test},'test/render'),JSON.stringify(test));
+  const html=renderers[getState().view]();
   assert.ok(html.length>100,'nonempty renderer: '+JSON.stringify(test));
   assert.ok(!/\bon(?:click|change|keydown|input|submit)=["']/.test(html),'no inline handlers: '+JSON.stringify(test));
   for(const [,change,payload] of html.matchAll(/data-(change-)?action="([^"]+)"/g)){

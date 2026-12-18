@@ -5,8 +5,8 @@ import { renderComparisonBarSvg, renderTrendLineSvg } from "../../components/cha
 import { openInspector, showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml, formatMetricValue } from "../../core/format.js";
-import { render, setView, updateHeaderBadges } from "../../core/router.js";
-import { state } from "../../core/state.js";
+import { render, setView } from "../../core/router.js";
+import { state, updateState } from "../../core/state.js";
 import { applyManualComparisonYear, comparisonYearEditPending } from "./workspace.js";
 import { getCurrentComparison, getEconomyById } from "../../services/comparison.js";
 import { SAVED_COMPARISON_LIMIT } from "../../services/saved-comparison.js";
@@ -53,17 +53,16 @@ function toggleCompareEconomy(id) {
       showToast('並排比較至少需保留 2 個經濟體。');
       return;
     }
-    state.compareIds.splice(idx, 1);
+    if(!updateState({compareIds:state.compareIds.filter((_,i)=>i!==idx)},'data/remove'))return false;
     showToast(`已從比較清單移除「${ec.name}」。`);
   } else {
     if (state.compareIds.length >= 4) {
       showToast('一次最多比較 4 個經濟體，請先移除其中一項。');
       return;
     }
-    state.compareIds.push(id);
+    if(!updateState({compareIds:[...state.compareIds,id]},'data/add'))return false;
     showToast(`已將「${ec.name}」加入比較（現共 ${state.compareIds.length}/4 個）。`);
   }
-  updateHeaderBadges();
   render();
 }
 
@@ -195,12 +194,12 @@ function renderDataComparison() {
                 <form id="compare-manual-year-form" class="space-y-1 mt-2">
                   <label for="compare-manual-year" class="text-xs text-[var(--muted-foreground)]">指定年份（1–9999）</label>
                   <div class="flex flex-wrap items-center gap-2">
-                    <input id="compare-manual-year" type="number" min="1" max="9999" step="1" required list="compare-year-suggestions" value="${state.compareManualYear}" aria-describedby="compare-year-help compare-year-pending" class="w-24 min-w-0 px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] text-xs">
+                    <input id="compare-manual-year" type="number" min="1" max="9999" step="1" required list="compare-year-suggestions" value="${escapeHtml(state.compareManualYearDraft??String(state.compareManualYear))}" aria-describedby="compare-year-help compare-year-pending" class="w-24 min-w-0 px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] text-xs">
                     <datalist id="compare-year-suggestions">${aligned.availableYears.slice().reverse().map(y=>`<option value="${y}"></option>`).join('')}</datalist>
                     <button type="submit" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-semibold cursor-pointer">套用年份</button>
                   </div>
                   <p id="compare-year-help" class="text-xs text-[var(--muted-foreground)]">目前比較：${state.compareManualYear} 年。可輸入沒有觀測的年份；缺失保留 null。</p>
-                  <p id="compare-year-pending" class="text-xs text-[var(--warning)]" aria-live="polite"></p>
+                  <p id="compare-year-pending" class="text-xs text-[var(--warning)]" aria-live="polite">${comparisonYearEditPending()?'年份尚未套用；請按「套用年份」或 Enter。':''}</p>
                 </form>
               ` : ''}
             </div>
@@ -265,15 +264,16 @@ function renderDataComparison() {
 }
 function bindCompareEvents(){
   const cmpInd = document.getElementById('compare-indicator-select');
-  if (cmpInd) cmpInd.addEventListener('change', e => { state.compareIndicator = e.target.value; render(); });
+  if (cmpInd) cmpInd.addEventListener('change', e => { if(!updateState({compareIndicator:e.target.value},'data/compareIndicator'))return false; render(); });
   const cmpDataMode = document.getElementById('compare-data-mode');
   if(cmpDataMode)cmpDataMode.addEventListener('change',e=>setView('compare',{compareDataMode:e.target.value}));
   const cmpMode = document.getElementById('compare-year-mode');
-  if (cmpMode) cmpMode.addEventListener('change', e => { state.compareYearMode = e.target.value; render(); });
+  if (cmpMode) cmpMode.addEventListener('change', e => { if(!updateState({compareYearMode:e.target.value},'data/compareYearMode'))return false; render(); });
   const cmpManYear = document.getElementById('compare-manual-year');
   const cmpYearForm=document.getElementById('compare-manual-year-form');
   if(cmpManYear && cmpYearForm){
     cmpManYear.addEventListener('input',()=>{
+      updateState({compareManualYearDraft:cmpManYear.value},'comparison/year-draft');
       document.getElementById('compare-year-pending').textContent=comparisonYearEditPending()?'年份尚未套用；請按「套用年份」或 Enter。':'';
     });
     cmpYearForm.addEventListener('submit',e=>{e.preventDefault();applyManualComparisonYear(cmpManYear.value);});

@@ -50,12 +50,12 @@ for(const phase of phases){
 }
 assert(acceptanceMatrixIntegrity().status==='pass','actual matrix validation');
 assert(acceptanceDataAlignment().status==='pass','actual missing/year comparison logic');
-state.learnSubTab='sources';
+if(!updateState({learnSubTab:'sources'},'test/setup'))throw Error('invalid test state: learnSubTab');
 const page=renderLearnView();
 assert((page.match(/data-acceptance-phase=/g)||[]).length===5,'all 5 phases rendered');
 assert((page.match(/data-acceptance-id=/g)||[]).length===phases.reduce((n,p)=>n+p.total,0),'all criteria rendered');
 assert(!page.includes('11 / 11 項已達成'),'no fixed passing text');
-state.activeEconomyId='IDN';state.activeModuleId='D01';
+if(!updateState({activeEconomyId:'IDN'},'test/setup'))throw Error('invalid test state: activeEconomyId');if(!updateState({activeModuleId:'D01'},'test/setup'))throw Error('invalid test state: activeModuleId');
 const profileHtml=renderProfileView();assert(profileHtml.includes('正式研究覆核')&&profileHtml.includes('候選內容覆蓋')&&profileHtml.includes('模組原型入口'),'profile separates metrics');
 return {release:ACCEPTANCE_RELEASE_ID,research:p,profile:{id:'IDN',entries:profile.moduleEntries,total:profile.moduleTotal,withContent:profile.withContent,reviewed:profile.reviewed,applicable:profile.applicable},phases:phases.map(p=>({phase:p.phase,pass:p.pass,pending:p.pending,fail:p.fail,na:p.na,total:p.total,complete:p.complete,detail:p.rows.filter(r=>r.status!=='pending').map(r=>[r.id,r.status,r.detail])}))};
 `,[],[]);

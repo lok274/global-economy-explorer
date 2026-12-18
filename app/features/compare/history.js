@@ -4,26 +4,27 @@ import { renderClaimBadge, showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
 import { render, setView } from "../../core/router.js";
-import { state } from "../../core/state.js";
+import { state, updateState } from "../../core/state.js";
 import { getEconomyById } from "../../services/comparison.js";
 
 /* M10 timeline and network layers. */
 function toggleTimelineEconomy(id) {
   const ec = getEconomyById(id);
+  if(!ec)return false;
   const idx = state.timelineIds.indexOf(id);
   if (idx >= 0) {
     if (state.timelineIds.length <= 2) {
       showToast('並排歷史時間軸至少需保留 2 個經濟體。');
       return;
     }
-    state.timelineIds.splice(idx, 1);
+    if(!updateState({timelineIds:state.timelineIds.filter((_,i)=>i!==idx)},'history/remove'))return false;
     showToast(`已從時間軸移除「${ec.name}」。`);
   } else {
     if (state.timelineIds.length >= 4) {
       showToast('並排時間軸一次最多顯示 4 個經濟體，請先取消其中一項。');
       return;
     }
-    state.timelineIds.push(id);
+    if(!updateState({timelineIds:[...state.timelineIds,id]},'history/add'))return false;
     showToast(`已加入「${ec.name}」至歷史時間軸（${state.timelineIds.length}/4）。`);
   }
   render();
@@ -31,23 +32,21 @@ function toggleTimelineEconomy(id) {
 
 function syncTimelineFromDataCompare() {
   if (state.compareIds.length >= 2 && state.compareIds.length <= 4) {
-    state.timelineIds = [...state.compareIds];
+    if(!updateState({timelineIds:[...state.compareIds]},'history/timelineIds'))return false;
     showToast('已同步 M03 數據比較的所選經濟體至 M10 歷史時間軸。');
     render();
   }
 }
 
 function applyTimelinePreset(ids) {
-  state.timelineIds = [...ids];
+  if(!updateState({timelineIds:[...ids]},'history/timelineIds'))return false;
   showToast('已套用歷史對照組合。');
   render();
 }
 
 function openTimelineWith(economyId) {
-  if (!state.timelineIds.includes(economyId)) {
-    state.timelineIds = [economyId, ...state.timelineIds.slice(0, 3)];
-  }
-  return setView('compare', { compareSubTab: 'timeline' });
+  const timelineIds=state.timelineIds.includes(economyId)?state.timelineIds:[economyId,...state.timelineIds.slice(0,3)];
+  return setView('compare',{compareSubTab:'timeline',timelineIds});
 }
 
 function renderHistoryComparison() {

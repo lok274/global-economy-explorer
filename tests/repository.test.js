@@ -6,7 +6,7 @@ const {siteScripts,moduleGraph,moduleImports,read,root}=require('../scripts/site
  const ok=(value,label)=>{assert.ok(value,label);checks++;};
  const eq=(a,b,label)=>{assert.deepEqual(a,b,label);checks++;};
  const rejects=async(fn,pattern)=>{await assert.rejects(fn,pattern);checks++;};
- const [{researchRepository:r},{createCatalogRepository},{createTeachingRepository,createCandidateInventory},{createObservationRepository},{createEvidenceRepository,registeredEvidenceBundle},{createWdiStagingProvider,WDI_STAGING_BASE},{createStagingRepository},{state},{workspaceTeaching},{runM12GroundedRetrieval}]=await Promise.all([
+ const [{researchRepository:r},{createCatalogRepository},{createTeachingRepository,createCandidateInventory},{createObservationRepository},{createEvidenceRepository,registeredEvidenceBundle},{createWdiStagingProvider,WDI_STAGING_BASE},{createStagingRepository},{updateState},{workspaceTeaching},{runM12GroundedRetrieval}]=await Promise.all([
   import('../data/repository.js'),import('../data/repositories/catalog.js'),import('../data/repositories/teaching.js'),import('../data/observation-repository.js'),import('../data/repositories/evidence.js'),import('../data/providers/wdi-staging.js'),import('../data/repositories/staging.js'),import('../app/core/state.js'),import('../app/services/data-access.js'),import('../data/m12-retrieval.js')
  ]);
  const {prepareTeachingGroups}=await import('../data/repositories/teaching.js');
@@ -62,11 +62,11 @@ const {siteScripts,moduleGraph,moduleImports,read,root}=require('../scripts/site
   ok(r.observations.listEconomies(mode).every(e=>!Object.hasOwn(e,'observations')),'formal identity does not carry sample '+mode);
   eq(r.observations.latest('HKG','gdp_growth',mode).dataMode,mode,'explicit mode');
  }
- state.compareDataMode='illustrative';
+ if(!updateState({compareDataMode:'illustrative'},'test/setup'))throw Error('invalid test state: compareDataMode');
  ok(workspaceTeaching('CONCEPTS').length>0,'adapter uses UI state');
  eq(runM12GroundedRetrieval('香港 2024 GDP growth').mode,'reported','M12 default independent of UI');
  eq(runM12GroundedRetrieval('香港 2024 GDP growth','illustrative').mode,'illustrative','M12 explicit illustrative');
- state.compareDataMode='reported';eq(workspaceTeaching('CONCEPTS'),[],'adapter follows explicit switch');
+ if(!updateState({compareDataMode:'reported'},'test/setup'))throw Error('invalid test state: compareDataMode');eq(workspaceTeaching('CONCEPTS'),[],'adapter follows explicit switch');
  // Real HTTP transport interface with local pinned bytes and actual webcrypto SHA-256.
  let tamper=false,badPath=false,requested=[];
  const fetcher=async(url,options)=>{

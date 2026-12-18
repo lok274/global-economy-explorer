@@ -1,5 +1,5 @@
 import { render } from "./router.js";
-import { state } from "./state.js";
+import { updateState } from "./state.js";
 
 /* Feature-local listeners rebound only to freshly rendered DOM; reusable IME-safe search. */
 function bindSearchInput(id,stateKey){
@@ -7,7 +7,7 @@ function bindSearchInput(id,stateKey){
   if(!input)return;
   let composing=false;
   function apply(e,atEnd){
-    state[stateKey]=e.target.value;
+    if(!updateState({[stateKey]:e.target.value},'search/change'))return;
     const pos=atEnd?e.target.value.length:e.target.selectionStart;
     render();
     const again=document.getElementById(id);

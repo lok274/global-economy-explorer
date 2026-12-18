@@ -3,13 +3,11 @@ import { showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
 import { render } from "../../core/router.js";
-import { state } from "../../core/state.js";
+import { state, updateState } from "../../core/state.js";
 
 /* M05 scenario lab, intensity and reset controls. */
 function resetScenarioBaseline() {
-  state.scenarioId = 'energy_shock';
-  state.scenarioIntensity = 2;
-  state.scenarioHorizon = 'medium';
+  updateState({scenarioId:'energy_shock',scenarioIntensity:2,scenarioHorizon:'medium'},'research/scenario-reset');
   showToast('已重設情境實驗室至預設基準。');
   render();
 }
@@ -129,7 +127,7 @@ function renderScenarioLab() {
 }
 function bindScenarioEvents(){
   const scenSlider = document.getElementById('scenario-intensity');
-  if (scenSlider) scenSlider.addEventListener('input', e => { state.scenarioIntensity = Number(e.target.value); render(); });
+  if (scenSlider) scenSlider.addEventListener('input', e => { if(!updateState({scenarioIntensity:Number(e.target.value)},'scenario/scenarioIntensity'))return false; render(); });
 }
 
 export { bindScenarioEvents, renderScenarioLab, resetScenarioBaseline };

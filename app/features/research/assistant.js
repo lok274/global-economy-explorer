@@ -5,7 +5,7 @@ import { actionAttr } from "../../core/action-markup.js";
 import { bindSearchInput } from "../../core/events.js";
 import { escapeHtml } from "../../core/format.js";
 import { render, setView } from "../../core/router.js";
-import { state } from "../../core/state.js";
+import { state, updateState } from "../../core/state.js";
 import { buildM12MarkdownReport } from "../../services/research-report.js";
 import { COMPARISON_DATA_MODES } from "../../../data/comparison-engine.js";
 import { evidenceHttps, evidenceLocatorText } from "../../../data/evidence-contracts.js";
@@ -142,22 +142,20 @@ ${isIllustrativeWorkspace()?`                <button type="button" ${actionAttr(
 
 function launchTeacherStudentPreview() {
   const ecId = state.teacherTaskEconomies[0] || 'HKG';
-  state.activeEconomyId = ecId;
-  state.activePerspectiveId = state.teacherTaskPerspective || 'default';
-  const p = researchRepository.catalog.listPerspectives().find(x => x.id === state.activePerspectiveId);
-  if (p && p.order.length) state.activeModuleId = p.order[0];
+  const perspective=state.teacherTaskPerspective||'default';
+  const p=researchRepository.catalog.listPerspectives().find(x=>x.id===perspective);
   showToast(`已進入學生視角預覽：「${state.teacherTaskTitle}」`);
-  return setView('profile');
+  return setView('profile',{activeEconomyId:ecId,activePerspectiveId:perspective,activeModuleId:p?.order[0]||state.activeModuleId});
 }
 
 function bindM12Events(){
   bindSearchInput('m12-query-input','m12Query');
   const tTitle = document.getElementById('teacher-title-input');
-  if (tTitle) tTitle.addEventListener('input', e => { state.teacherTaskTitle = e.target.value; });
+  if (tTitle) tTitle.addEventListener('input', e => { if(!updateState({teacherTaskTitle:e.target.value},'assistant/teacherTaskTitle'))return false; });
   const tPrompt = document.getElementById('teacher-prompt-input');
-  if (tPrompt) tPrompt.addEventListener('input', e => { state.teacherTaskPrompt = e.target.value; });
+  if (tPrompt) tPrompt.addEventListener('input', e => { if(!updateState({teacherTaskPrompt:e.target.value},'assistant/teacherTaskPrompt'))return false; });
   const tPersp = document.getElementById('teacher-persp-select');
-  if (tPersp) tPersp.addEventListener('change', e => { state.teacherTaskPerspective = e.target.value; render(); });
+  if (tPersp) tPersp.addEventListener('change', e => { if(!updateState({teacherTaskPerspective:e.target.value},'assistant/teacherTaskPerspective'))return false; render(); });
 }
 
 export { bindM12Events, launchTeacherStudentPreview, renderM12Assistant };

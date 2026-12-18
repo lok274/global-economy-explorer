@@ -96,7 +96,7 @@ const priorCache=testEvidenceCache.value,priorMapping=ind.comparisonSeries;
 SOURCES[sourceCode]=ctx.catalog[sourceCode];ind.comparisonSeries=syntheticIndicator.comparisonSeries;
 testCatalogRefresh();testEvidenceCache.value=result;
 try{
- state.compareIds=['HKG','SGP'];state.compareIndicator='gdp_growth';state.compareDataMode='reported';state.compareYearMode='common';
+ if(!updateState({compareIds:['HKG','SGP']},'test/setup'))throw Error('invalid test state: compareIds');if(!updateState({compareIndicator:'gdp_growth'},'test/setup'))throw Error('invalid test state: compareIndicator');if(!updateState({compareDataMode:'reported'},'test/setup'))throw Error('invalid test state: compareDataMode');if(!updateState({compareYearMode:'common'},'test/setup'))throw Error('invalid test state: compareYearMode');
  ok(latestObservation('HKG','gdp_growth','reported').observationId===a.id,'repository integration selects published observation');
  ok(latestObservation('HKG','gdp_growth','estimate').observationId===est.id,'repository estimate isolated');
  ok(latestObservation('HKG','gdp_growth','forecast').observationId===fc.id,'repository forecast isolated');

@@ -38,7 +38,7 @@
 - feature-loader.js 僅使用白名單中固定的 literal import()，不能由使用者輸入、資料內容或 URL 組出 import 路徑。
 - lazy-resource.js 去重同一資源的並行 Promise，成功後保留快照及 namespace 至本頁生命週期結束。失敗不記成成功或空陣列；下次動作可以重試。在部分瀏覽器，原生 ESM 會保留失敗的同 URL 模組記錄，所以錯誤頁也提供重新整理選項。
 - routePlan 先聲明所有必要依賴，再 load；若已就緒，當前功能仍同步渲染（包括 IME、搜尋、手動年份及表格控制）；未就緒顯示 role=status / aria-busy。失敗 role=alert，不渲染假統計。
-- router 每次 render 增加 revision，只有最新請求可以更新 DOM 和綁定事件；過時請求仍可能完成下載及進入快取，但不能覆蓋新工作區。Native import() 本身不支援取消網絡／解析。
+- router 每次 render 由 State Store 增加 routeLoad.requestId，只有最新請求可以更新 DOM、綁定事件及 routeLoad 完成／失敗狀態；過時請求仍可能完成下載及進入快取，但不能覆蓋新工作區。Native import() 本身不支援取消網絡／解析。
 - actions.js 保留完整 JSON 序列白名單檢查；已載入 owner 同步執行，未載入先載入固定 owner，再按順序執行。等待期間若已切換路由，該延遲動作取消，避免在錯誤工作區開啟 inspector。
 - 正式/估計/預測及示範仍隔離，未準備的示範查詢拋出明確錯誤；正式查詢在檢查模式後直接回空集合，不觸發教學載入。資料不足與資料載入失敗是不同狀態。
 

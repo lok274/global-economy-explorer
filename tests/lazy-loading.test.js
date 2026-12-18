@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {root,siteScripts,moduleGraph,dynamicImports,reachableModuleGraph}=require('../scripts/site-manifest');
 (async()=>{
  let checks=0;const ok=(v,label)=>{assert.ok(v,label);checks++;};const eq=(a,b,label)=>{assert.deepEqual(a,b,label);checks++;};
- const [{createLazyResource},{routePlan},{state},{researchRepository},{prepareTeachingGroups,teachingGroupReady},{configureRouter,setView,whenRenderSettled}]=await Promise.all([
+ const [{createLazyResource},{routePlan},{getState},{researchRepository},{prepareTeachingGroups,teachingGroupReady},{configureRouter,setView,whenRenderSettled}]=await Promise.all([
   import('../data/repositories/lazy-resource.js'),import('../app/core/view-registry.js'),import('../app/core/state.js'),import('../data/repository.js'),import('../data/repositories/teaching.js'),import('../app/core/router.js')
  ]);
  const staticGraph=moduleGraph('app/core/bootstrap.js'),all=reachableModuleGraph('app/core/bootstrap.js');
@@ -15,7 +15,7 @@ const {root,siteScripts,moduleGraph,dynamicImports,reachableModuleGraph}=require
  ok(all.includes('data/illustrative-research.js')&&all.includes('data/illustrative-profiles.js')&&all.includes('coverage-matrix.js'),'release scope includes lazy data and feature targets');
  ok(!all.some(f=>/wdi-staging|staging\.js|\/imports\//.test(f)),'staging remains independent of app');
  ok(dynamicImports('data/repositories/teaching.js').length===2,'two named teaching data groups');
- const plan=(view,mode,patch={})=>routePlan({...state,view,compareDataMode:mode,...patch});
+ const plan=(view,mode,patch={})=>routePlan({...getState(),view,compareDataMode:mode,...patch});
  eq(plan('explore','reported').data,[],'default data plan');eq(plan('explore','illustrative').data,['profiles'],'illustrative Explore only profiles');
  eq(plan('compare','reported',{compareSubTab:'data'}).features,['compare','compareData','compareWorkspace'],'formal compare exact route');
  eq(plan('compare','reported',{compareSubTab:'timeline'}).features,['compare'],'formal gated history not imported');
@@ -55,14 +55,18 @@ const {root,siteScripts,moduleGraph,dynamicImports,reachableModuleGraph}=require
   bind:p=>binds.push(p.key)
  });
  const stale=setView('profile');await Promise.resolve();
+ ok(getState().routeLoad.status==='loading','pending route stored');const oldRequest=getState().routeLoad.requestId;
  ok(main.attrs['aria-busy']==='true'&&main.innerHTML.includes('正在載入'),'loading indicator');
  eq(setView('explore'),true,'cached route renders synchronously');ok(main.innerHTML==='rendered:explore','new route committed');
- resolveSlow();eq(await stale,false,'late result discarded');eq(main.innerHTML,'rendered:explore','late result cannot overwrite');eq(binds,['explore'],'no event binding on stale page');
+ const newRequest=getState().routeLoad.requestId;ok(newRequest>oldRequest&&getState().routeLoad.status==='ready','newer route recorded');
+ resolveSlow();eq(await stale,false,'late result discarded');eq(getState().routeLoad,{status:'ready',requestId:newRequest,error:null},'stale result cannot mutate route status');eq(main.innerHTML,'rendered:explore','late result cannot overwrite');eq(binds,['explore'],'no event binding on stale page');
  const orig=console.error;console.error=()=>{};
  try{eq(await setView('compare'),false,'network error returned');}finally{console.error=orig;}
+ ok(getState().routeLoad.status==='error'&&getState().routeLoad.error,'route failure recorded');
  ok(main.innerHTML.includes('暫時無法載入')&&main.attrs['aria-busy']==='false','accessible failure, not empty or synthetic data');
  ok(typeof el('route-retry').events.click==='function','retry action attached');
  fail=false;el('route-retry').events.click();eq(await whenRenderSettled(),true,'retry works');eq(main.innerHTML,'rendered:compare','retry shows actual content');
+ ok(getState().routeLoad.status==='ready'&&getState().routeLoad.error===null,'retry clears failure');
  eq(binds,['explore','compare'],'only successful current route binds');
  console.log('Lazy loading and navigation race tests passed. '+JSON.stringify({checks,initialModules:initial.length,allReachableModules:all.length,initialJSBytes:bytes(initial),fullJSBytes:bytes(all)},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1;});

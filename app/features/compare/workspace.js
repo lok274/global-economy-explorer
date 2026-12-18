@@ -1,20 +1,18 @@
 import { showToast } from "../../components/common.js";
 import { render, setView } from "../../core/router.js";
-import { state } from "../../core/state.js";
+import { state, updateState } from "../../core/state.js";
 import { saveLocalWorkspace } from "../../core/storage.js";
 import { SAVED_COMPARISON_LIMIT, comparisonSetKey, normalizeSavedComparison, parseComparisonManualYear } from "../../services/saved-comparison.js";
 
 /* Comparison workspace: validated saved configurations and explicit annual input. */
 function comparisonYearEditPending() {
-  if (state.compareYearMode !== 'manual' || typeof document === 'undefined') return false;
-  const field=document.getElementById('compare-manual-year');
-  return Boolean(field && parseComparisonManualYear(field.value)!==state.compareManualYear);
+  return state.compareYearMode==='manual'&&state.compareManualYearDraft!==null&&parseComparisonManualYear(state.compareManualYearDraft)!==state.compareManualYear;
 }
 
 function applyManualComparisonYear(raw) {
   const year=parseComparisonManualYear(raw);
   if (year===null) {showToast('請輸入 1–9999 的整數年份。'); return false;}
-  state.compareManualYear=year;
+  if(!updateState({compareManualYear:year},'workspace/compareManualYear'))return false;
   render();
   document.getElementById('compare-manual-year')?.focus();
   return true;
@@ -38,7 +36,6 @@ function saveCurrentComparisonSet() {
   }
   const next=[entry,...state.savedComparisons];
   if(!saveLocalWorkspace(next)){showToast(state.workspaceStorageError);render();return false;}
-  state.savedComparisons=next;
   showToast(`已儲存比較組合至本機瀏覽器：「${entry.label}」`);
   render();
   return true;
@@ -59,7 +56,6 @@ function deleteSavedComparisonSet(setId) {
   const next=state.savedComparisons.filter(x=>x.id!==setId);
   if(next.length===state.savedComparisons.length)return false;
   if(!saveLocalWorkspace(next)){showToast(state.workspaceStorageError);render();return false;}
-  state.savedComparisons=next;
   showToast('已移除儲存組合。');
   render();
   return true;

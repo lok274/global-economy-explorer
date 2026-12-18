@@ -4,7 +4,7 @@ import { rememberCoverageFocus } from "./app/components/inspector-focus.js";
 import { actionAttr } from "./app/core/action-markup.js";
 import { escapeHtml } from "./app/core/format.js";
 import { render, setView } from "./app/core/router.js";
-import { state } from "./app/core/state.js";
+import { state, updateState } from "./app/core/state.js";
 import { CSV_EXPORT_SCHEMA_VERSION, downloadCsvFile } from "./data/csv-export.js";
 import { COVERAGE_INDEX_VERSION, COVERAGE_STATUS, coverageCounts, filterResearchCoverage, getResearchCoverage, researchCoverageCsvDocument } from "./data/research-coverage.js";
 import { angleProgress, progressFormat, renderProgressBar } from "./data/research-progress.js";
@@ -14,16 +14,15 @@ const COVERAGE_DEFAULT_FILTERS = Object.freeze({query:'',economy:'all',group:'al
 
 
 function currentCoverageFilters() { return {...COVERAGE_DEFAULT_FILTERS,...(state.coverageFilters||{})}; }
-function setCoverageFilter(key,value) { state.coverageFilters={...currentCoverageFilters(),[key]:value}; state.coveragePage=1; render(); }
-function resetCoverageFilters() { state.coverageFilters={...COVERAGE_DEFAULT_FILTERS}; state.coveragePage=1; render(); }
-function setCoveragePage(page) { state.coveragePage=page; render(); document.getElementById('coverage-results-heading')?.focus(); }
+function setCoverageFilter(key,value) { if(!updateState({coverageFilters:{...currentCoverageFilters(),[key]:value},coveragePage:1},'coverage/filter'))return false; render(); }
+function resetCoverageFilters() { updateState({coverageFilters:{...COVERAGE_DEFAULT_FILTERS},coveragePage:1},'coverage/reset'); render(); }
+function setCoveragePage(page) { if(!updateState({coveragePage:page},'coverage-matrix/coveragePage'))return false; render(); document.getElementById('coverage-results-heading')?.focus(); }
 function openEconomyCoverage(economyId) {
-  state.coverageFilters={...COVERAGE_DEFAULT_FILTERS,economy:economyId}; state.coveragePage=1;
-  return setView('learn',{learnSubTab:'coverage'});
+  return setView('learn',{learnSubTab:'coverage',coverageFilters:{...COVERAGE_DEFAULT_FILTERS,economy:economyId},coveragePage:1});
 }
 function coverageChooseGroup(group) {
   const economy=currentCoverageFilters().economy;
-  state.coverageFilters={...COVERAGE_DEFAULT_FILTERS,economy,group}; state.coveragePage=1; render();
+  if(!updateState({coverageFilters:{...COVERAGE_DEFAULT_FILTERS,economy,group},coveragePage:1},'coverage/group'))return false; render();
   document.getElementById('coverage-results-heading')?.focus();
 }
 function coverageBadge(status,compact=false) {
@@ -133,9 +132,9 @@ function downloadResearchCoverage(scope) {
 function bindCoverageEvents() {
   document.querySelectorAll('[data-coverage-filter]').forEach(el=>el.addEventListener('change',e=>setCoverageFilter(el.dataset.coverageFilter,e.target.value)));
   document.querySelectorAll('[data-coverage-status]').forEach(el=>el.addEventListener('click',()=>setCoverageFilter('status',currentCoverageFilters().status===el.dataset.coverageStatus?'all':el.dataset.coverageStatus)));
-  const size=document.getElementById('coverage-page-size'); if(size)size.addEventListener('change',e=>{state.coveragePageSize=Number(e.target.value);state.coveragePage=1;render();});
+  const size=document.getElementById('coverage-page-size'); if(size)size.addEventListener('change',e=>{if(!updateState({coveragePageSize:Number(e.target.value),coveragePage:1},'coverage/page-size'))return;render();});
   const input=document.getElementById('coverage-query');
-  if(input){let composing=false;const update=e=>{if(composing)return;const pos=e.target.selectionStart;state.coverageFilters={...currentCoverageFilters(),query:e.target.value};state.coveragePage=1;render();const next=document.getElementById('coverage-query');if(next){next.focus();next.setSelectionRange(pos,pos);}};input.addEventListener('compositionstart',()=>composing=true);input.addEventListener('compositionend',e=>{composing=false;update(e);});input.addEventListener('input',update);}
+  if(input){let composing=false;const update=e=>{if(composing)return;const pos=e.target.selectionStart;if(!updateState({coverageFilters:{...currentCoverageFilters(),query:e.target.value},coveragePage:1},'coverage/query'))return;render();const next=document.getElementById('coverage-query');if(next){next.focus();next.setSelectionRange(pos,pos);}};input.addEventListener('compositionstart',()=>composing=true);input.addEventListener('compositionend',e=>{composing=false;update(e);});input.addEventListener('input',update);}
 }
 
 export { bindCoverageEvents, coverageChooseGroup, coverageOpenProfile, downloadResearchCoverage, inspectCoverageAngle, inspectCoverageCell, openEconomyCoverage, renderCoverageMatrix, resetCoverageFilters, setCoveragePage };

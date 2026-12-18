@@ -5,7 +5,7 @@ import { actionAttr } from "../core/action-markup.js";
 import { bindSearchInput } from "../core/events.js";
 import { escapeHtml } from "../core/format.js";
 import { render } from "../core/router.js";
-import { state } from "../core/state.js";
+import { state, updateState } from "../core/state.js";
 import { saveLocalWorkspace, updateStudyNotes } from "../core/storage.js";
 import { loadedFeature } from "../core/feature-loader.js";
 import { renderEvidenceRegistryStatus } from "../../data/evidence-ui.js";
@@ -268,7 +268,9 @@ function renderLearnView() {
 }
 
 function answerQuiz(qId, optIdx) {
-  state.quizAnswers[qId] = optIdx;
+  const q=workspaceTeaching('QUIZ_ITEMS').find(item=>item.id===qId);
+  if(!q||!Number.isInteger(optIdx)||optIdx<0||optIdx>=q.options.length)return false;
+  if(!updateState({quizAnswers:{...state.quizAnswers,[qId]:optIdx}},'learn/quiz'))return false;
   saveLocalWorkspace();
   render();
 }

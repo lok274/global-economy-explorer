@@ -962,6 +962,7 @@ PPP 的使用和限制參考 [S10]；國民帳支出分解參考 [S11]。
 - 正式 Evidence Repository 必須編譯契約再供查詢，無效整批封鎖；示範 Repository 只接受 illustrative，其他／未知狀態不得讀示範。候選內容盤點只准供覆蓋與階段驗收，不得作證據。WDI 待覆核經獨立 Staging Repository 驗證原始快照與草稿契約，主站不得依賴 staging。
 - Provider 可替換，維持同步靜態主站、獨立異步 WDI；沒有自動發布或寫入功能。公開靜態資料隔離不等同權限控制。查詢、擴充與測試規則見 [資料存取層](docs/data-access.md)。
 - 按需載入（階段四）：首屏靜態閉包只含核心、目錄及正式契約；`feature-loader.js` 使用固定白名單 literal dynamic import，禁止以使用者輸入／URL 組合模組路徑。view-registry.js 依頁面、子頁籤及模式指定載入功能與資料群組；已載入頁面保持同步渲染，首次載入有無障礙 loading、錯誤、重試和重新整理入口。導覽版本號阻止較舊請求覆蓋新畫面；延遲動作在畫面已變更時取消。
+- 統一狀態管理（階段五）：以 `app/core/state.js` 為唯一應用程式 store，`state-store.js` 管理深層唯讀 JSON 快照、原子更新、revision 及 selector 訂閱；`state-contract.js` 驗證欄位、類型、枚舉、目錄 ID、範圍及集合約束。功能只能使用 `updateState(patch, reason)`，禁止直接指定 state 欄位或原地修改陣列／物件。導覽必須通過白名單且不得修改持久化／系統欄位；多欄位狀態同一次提交。手動年份草稿不得參與正式分析、儲存或匯出；已套用年份單獨保存。routeLoad 啟動及結束由 router 管理，拒絕過時請求。現有 localStorage 鍵及 legacy 格式保留；持久化限比較組合、筆記、小測及主題，正式 mode 為初值，不自動回復示範；研究資料仍由 Repository 查詢而非塞入 store。訂閱只讀，DOM／焦點／Promise／快取不進入 store。新增狀態欄位必須同時定義契約、API、持久化範圍及回歸測試。詳見 [狀態管理層](docs/state-management.md)。
 - 教學大型資料拆為 profiles / research 兩個 lazy provider 群組，正式 Explore、數據比較及 M12 不載入示範語料。Profile、M06 覆蓋／驗收因候選盤點需讀兩組資料，仍只作候選內容、不發布證據。Repository 必須先 prepare 再查詢；未載入不是 null 或未覆核統計，不得把錯誤當資料缺失。
 - 共享 in-flight 請求、頁面生命週期快照、失敗不作成功快取；不保證瀏覽器原生 module fetch 失敗後同 URL 可重試，提供重新整理。WDI 保留獨立異步入口。release 及 CI 遞迴覆蓋所有 literal dynamic targets，而非僅首屏靜態圖。見 [按需載入](docs/lazy-loading.md)。
 - 互動事件禁止 inline onclick／onchange／onkeydown 及動態執行字串。用 actionAttr／changeAttr 生成 JSON 動作資料，於 actions.js 明確登記 handler；鍵盤 SVG 控制須保留 Enter／Space。局部搜尋及表單仍使用具名 bind 函數。

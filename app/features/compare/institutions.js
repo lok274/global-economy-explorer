@@ -3,7 +3,7 @@ import { openInspector, renderClaimBadge, showToast, workspaceDraftGate } from "
 import { actionAttr, changeAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
 import { render, setView } from "../../core/router.js";
-import { state } from "../../core/state.js";
+import { state, updateState } from "../../core/state.js";
 import { renderComparabilityBadge, resolveInstitutionEntity } from "./institution-model.js";
 import { renderEducationPathwayVisual, renderHealthcareArchitectureVisual } from "./institution-visuals.js";
 import { getEconomyById } from "../../services/comparison.js";
@@ -14,8 +14,10 @@ function formatRichInstitutionalText(str) {
 }
 
 function selectInstitutionSubJurisdiction(topicId, entityKey, subId) {
+  const subs=workspaceTeaching('INSTITUTION_COMPARE')[topicId]?.entities[entityKey]?.subJurisdictions;
+  if(!subs?.some(sub=>sub.id===subId))return false;
   const key = `${topicId}:${entityKey}`;
-  state.institutionSubSelections[key] = subId;
+  if(!updateState({institutionSubSelections:{...state.institutionSubSelections,[key]:subId}},'institution/sub-jurisdiction'))return false;
   const resolved = resolveInstitutionEntity(topicId, entityKey);
   if (resolved && resolved.activeSubLabel) {
     showToast(`已切換「${resolved.name}」至：${resolved.activeSubLabel}`);
@@ -34,14 +36,14 @@ function toggleInstitutionEntity(id) {
       showToast('世界制度比較至少需保留 2 個管轄實體。');
       return;
     }
-    state.institutionIds.splice(idx, 1);
+    if(!updateState({institutionIds:state.institutionIds.filter((_,i)=>i!==idx)},'institutions/remove'))return false;
     showToast(`已從制度比較移除「${label}」。`);
   } else {
     if (state.institutionIds.length >= 4) {
       showToast('一次最多並排比較 4 個管轄實體，請先取消其中一項。');
       return;
     }
-    state.institutionIds.push(id);
+    if(!updateState({institutionIds:[...state.institutionIds,id]},'institutions/add'))return false;
     showToast(`已加入「${label}」（現共 ${state.institutionIds.length}/4 個）。`);
   }
   render();
@@ -51,29 +53,22 @@ function applyInstitutionPreset(topicId, presetIdx) {
   const topic = workspaceTeaching('INSTITUTION_COMPARE')[topicId];
   if (!topic || !topic.presets || !topic.presets[presetIdx]) return;
   const preset = topic.presets[presetIdx];
-  state.institutionTopic = topicId;
-  state.institutionIds = [...preset.ids];
+  if(!updateState({institutionTopic:topicId,institutionIds:[...preset.ids]},'institution/preset'))return false;
   showToast(`已套用研究組合：「${preset.label}」`);
   render();
 }
 
 function syncInstitutionFromDataCompare() {
   if (state.compareIds.length >= 2 && state.compareIds.length <= 4) {
-    state.institutionIds = [...state.compareIds];
+    if(!updateState({institutionIds:[...state.compareIds]},'institutions/institutionIds'))return false;
     showToast('已同步 M03 數據比較的所選經濟體至 M09 制度對照。');
     render();
   }
 }
 
 function openInstitutionComparisonWith(economyId, topicId) {
-  if (!state.institutionIds.includes(economyId)) {
-    if (state.institutionIds.length >= 4) {
-      state.institutionIds = [economyId, ...state.institutionIds.slice(0, 3)];
-    } else {
-      state.institutionIds = [economyId, ...state.institutionIds];
-    }
-  }
-  return setView('compare', { compareSubTab: 'institution', institutionTopic: topicId });
+  const institutionIds=state.institutionIds.includes(economyId)?state.institutionIds:[economyId,...state.institutionIds.slice(0,3)];
+  return setView('compare',{compareSubTab:'institution',institutionTopic:topicId,institutionIds});
 }
 
 function inspectInstitutionRecord(topicId, entityKey) {

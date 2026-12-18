@@ -2,7 +2,7 @@
 
 ## 範圍
 
-階段一拆分頁殼、資料、分析、功能 UI；階段二改為原生 ESM，階段三建立統一 Repository／Provider，階段四按需載入功能與資料，沒有換框架、加入 npm 依賴或建置工具。主站保留繁中介面、研究角度、比較模式、資料契約、儲存鍵和 GitHub Pages。WDI 草稿不因重構而正式發布。
+階段一拆分頁殼、資料、分析、功能 UI；階段二改為原生 ESM，階段三建立統一 Repository／Provider，階段四按需載入功能與資料，階段五建立統一狀態管理層，沒有換框架、加入 npm 依賴或建置工具。主站保留繁中介面、研究角度、比較模式、資料契約、儲存鍵和 GitHub Pages。WDI 草稿不因重構而正式發布。
 
 ## 入口及組裝
 
@@ -11,13 +11,13 @@
      └─ app/core/bootstrap.js (module)
          ├─ app/core/view-registry.js      Composition Root，註冊五個 renderer / binders
          ├─ app/core/actions.js            固定 action whitelist / 事件委派
-         ├─ app/core/router.js             狀態、路由與 render callback
+         ├─ app/core/router.js             路由與 render callback
          ├─ app/core/theme.js              主題控制
          └─ app/core/storage.js            相容的本機儲存
     wdi-review.html
      └─ wdi-review.js (module)             獨立待覆核入口；只引入所需契約與草稿工具
 
-核心 JS 由具名 import 靜態載入，feature-loader 及 teaching repository 使用固定 literal dynamic imports。路由先準備選定功能／資料再渲染，不全量預載。模組各自有 lexical scope，不需 UI 函數掛載到 window。state 仍是一個明確輸出的共享工作區物件，app/core/state.js 是唯一預設值來源；不是狀態完全不可變的設計。
+核心 JS 由具名 import 靜態載入，feature-loader 及 teaching repository 使用固定 literal dynamic imports。路由先準備選定功能／資料再渲染，不全量預載。模組各自有 lexical scope，不需 UI 函數掛載到 window。state.js 提供唯一預設值、updateState 原子更新及唯讀 live binding；state-contract.js 驗證，state-store.js 管理 immutable snapshot 和 selector 訂閱。詳見 [統一狀態管理層](state-management.md)。
 
 ## 目錄及責任
 
@@ -58,7 +58,7 @@
 4. state、觀測 repository 及正式發布投影仍是同一工作區／實例；資料模式隔離與本機儲存鍵 gese_phase4_workspace_v1 不變。資料存取層與 workspace adapter 已分離；見 [資料存取層](data-access.md)。
 5. 不在資料中保存可執行程式字串。全球議題的 links 改成 JSON action 序列。M12 主張描述從 UI 移入證據契約，檢索不需引用 UI renderer。
 6. 入口以外不要新增 script 標籤；新模組由消費者 import。保持無靜態循環圖、單一 module URL、現有資料發布門檻。GitHub Pages 須以 HTTP(S) 載入（不支援直接 file:// 雙擊）；無需 bundler 或 npm install。模組使用標準 URL 及伺服器快取重新驗證，不使用每個 import 的版本查詢字串。
-7. 現在使用按需載入，詳見 [按需載入](lazy-loading.md)。資源量比較以實際依賴檔案原始 bytes 計算，並非真實網速測量。單一共享 state 尚未改成不可變 store；本次改變資料存取架構，但不改動原始資料或研究發布狀態。
+7. 現在使用按需載入，詳見 [按需載入](lazy-loading.md)。資源量比較以實際依賴檔案原始 bytes 計算，並非真實網速測量。階段五已完成唯讀 store；狀態與資料存取層分離，不改動原始資料或研究發布狀態。
 
 ## 新增互動
 

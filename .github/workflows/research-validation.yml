@@ -21,6 +21,8 @@ jobs:
         run: node tests/repository.test.js
       - name: Validate lazy route graph, cache, errors and navigation races
         run: node tests/lazy-loading.test.js
+      - name: Validate unified state store and atomic state contracts
+        run: node tests/state-store.test.js
       - name: Validate declarative actions across all primary views
         run: node tests/render-actions.test.js
       - name: Validate scope version

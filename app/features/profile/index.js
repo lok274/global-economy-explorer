@@ -4,7 +4,7 @@ import { renderClaimBadge, showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml, formatMetricValue } from "../../core/format.js";
 import { render, setView } from "../../core/router.js";
-import { state } from "../../core/state.js";
+import { state, updateState } from "../../core/state.js";
 import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
 import { renderProfileEconomicDemography } from "./panels-economic-demography.js";
 import { renderProfileFutureCapabilities } from "./panels-future-capabilities.js";
@@ -382,22 +382,17 @@ ${[
 }
 
 function openEconomyProfile(id, moduleId = 'D01') {
-  state.activeEconomyId = id;
-  state.activeModuleId = moduleId;
-  return setView('profile');
+  return setView('profile',{activeEconomyId:id,activeModuleId:moduleId});
 }
 
 function selectProfileModule(moduleId) {
-  state.activeModuleId = moduleId;
+  if(!updateState({activeModuleId:moduleId},'index/activeModuleId'))return false;
   render();
 }
 
 function switchPerspective(perspId) {
-  state.activePerspectiveId = perspId;
   const p = researchRepository.catalog.listPerspectives().find(x => x.id === perspId);
-  if (p && p.order.length) {
-    state.activeModuleId = p.order[0];
-  }
+  if(!p||!updateState({activePerspectiveId:perspId,activeModuleId:p.order[0]||state.activeModuleId},'profile/perspective'))return false;
   showToast(`已切換至「${p.name}」閱讀次序，底層數據與來源維持不變。`);
   render();
 }
@@ -406,9 +401,9 @@ function bindProfileEvents(){
   const profSwitch = document.getElementById('profile-economy-switch');
   if (profSwitch) profSwitch.addEventListener('change', e => openEconomyProfile(e.target.value, state.activeModuleId));
   const trendSel = document.getElementById('profile-trend-select');
-  if (trendSel) trendSel.addEventListener('change', e => { state.profileTrendIndicator = e.target.value; render(); });
+  if (trendSel) trendSel.addEventListener('change', e => { if(!updateState({profileTrendIndicator:e.target.value},'index/profileTrendIndicator'))return false; render(); });
   const profTblBtn = document.getElementById('toggle-profile-table-btn');
-  if (profTblBtn) profTblBtn.addEventListener('click', () => { state.profileChartTableMode = !state.profileChartTableMode; render(); });
+  if (profTblBtn) profTblBtn.addEventListener('click', () => { if(!updateState({profileChartTableMode:!state.profileChartTableMode},'index/profileChartTableMode'))return false; render(); });
 }
 
 export { bindProfileEvents, openEconomyProfile, renderProfileView, selectProfileModule, switchPerspective };

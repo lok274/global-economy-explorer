@@ -1,6 +1,7 @@
 import { isIllustrativeWorkspace } from "../services/data-access.js";
 import { closeInspector } from "../components/common.js";
-import { state } from "./state.js";
+import { state, updateState, beginRouteLoad, settleRouteLoad } from "./state.js";
+import { navigationStatePatch } from "./state-contract.js";
 import { researchRepository } from "../../data/repository.js";
 import { COMPARISON_DATA_MODES } from "../../data/comparison-engine.js";
 
@@ -19,24 +20,21 @@ function updateHeaderBadges() {
 }
 
 function setView(viewName, extra = {}) {
-  if(Object.hasOwn(extra,'compareDataMode')){
-    if(!Object.hasOwn(COMPARISON_DATA_MODES,extra.compareDataMode))return;
-    if(extra.compareDataMode!==state.compareDataMode)closeInspector();
-  }
-  state.view = viewName;
-  Object.assign(state, extra);
-  updateHeaderBadges();
+  const patch=navigationStatePatch(viewName,extra);
+  const previousMode=state.compareDataMode;
+  if(!patch||!updateState(patch,'route/navigate'))return false;
+  if(previousMode!==state.compareDataMode)closeInspector();
   const result=render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   return result;
 }
 
-let routing=null,revision=0,lastRender=Promise.resolve(true);
+let routing=null,lastRender=Promise.resolve(true);
 function configureRouter(config){
   if(routing)throw Error('Router already configured');
   routing=Object.freeze({...config});
 }
-function navigationRevision(){return revision;}
+function navigationRevision(){return state.routeLoad.requestId;}
 function whenRenderSettled(){return lastRender;}
 function render() {
   const workspaceSelect=document.getElementById('workspace-mode');
@@ -49,17 +47,19 @@ function render() {
   if(desc)desc.textContent=isIllustrativeWorkspace()?'原型示範數值及尚待覆核的研究草稿；禁止作正式排名或引用為實績。':'只讀取所選資料狀態的觀測；缺失不以示範填補。已查核基本資料與統計實績分開。';
   const main = document.getElementById('app-main');
   if(!routing)throw Error('Router not configured');
-  const token=++revision;
+  const token=beginRouteLoad();
+  if(token===null)return false;
   const plan=routing.plan(state);
   const commit=()=>{
-    if(token!==revision)return false;
+    if(token!==navigationRevision())return false;
     main.innerHTML=routing.draw(plan);
     main.setAttribute('aria-busy','false');
     routing.bind(plan);
-    return true;
+    return settleRouteLoad(token,'ready');
   };
   const fail=()=>{
-    if(token!==revision)return false;
+    if(token!==navigationRevision())return false;
+    settleRouteLoad(token,'error','功能或資料暫時無法載入');
     main.setAttribute('aria-busy','false');
     main.innerHTML='<section role="alert" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="font-semibold">功能或資料暫時無法載入</h2><p class="text-sm text-[var(--muted-foreground)]">未成功載入的資料不會以零、示範或其他模式補替。請檢查連線後重試；若仍失敗，重新整理網頁以取得最新版本。</p><button id="route-retry" type="button" class="border rounded px-4 py-2">重試載入</button> <button id="route-reload" type="button" class="border rounded px-4 py-2">重新整理</button></section>';
     document.getElementById('route-retry')?.addEventListener('click',()=>render());

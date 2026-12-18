@@ -122,11 +122,11 @@ const document={getElementById:()=>null,body:{appendChild(){}},createElement:()=
 const setTimeout=fn=>fn();
 Object.assign(globalThis,{document,Blob,URL,setTimeout});
 testToast.value=text=>toasts.push(text);
-state.compareIds=['HKG','SGP'];state.compareIndicator='gdp_growth';state.compareYearMode='manual';state.compareManualYear=1995;state.compareDataMode='reported';
+if(!updateState({compareIds:['HKG','SGP']},'test/setup'))throw Error('invalid test state: compareIds');if(!updateState({compareIndicator:'gdp_growth'},'test/setup'))throw Error('invalid test state: compareIndicator');if(!updateState({compareYearMode:'manual'},'test/setup'))throw Error('invalid test state: compareYearMode');if(!updateState({compareManualYear:1995},'test/setup'))throw Error('invalid test state: compareManualYear');if(!updateState({compareDataMode:'reported'},'test/setup'))throw Error('invalid test state: compareDataMode');
 ok(exportCompareCsv()&&downloaded.length===1&&downloaded[0].name.includes('diagnostic')&&downloaded[0].blob.options.type==='text/csv;charset=utf-8'&&parseCsv(downloaded[0].blob.parts[0]).objects.length===2&&toasts.at(-1).includes('已開始下載'),'comparison UI downloads exact result: '+toasts.at(-1)+' '+downloaded.length);
-state.coverageFilters={economy:'IDN',query:'X09'};
+if(!updateState({coverageFilters:{economy:'IDN',query:'X09'}},'test/setup'))throw Error('invalid test state: coverageFilters');
 ok(downloadResearchCoverage('filtered')&&downloaded.length===2&&downloaded[1].name.includes('coverage-index_filtered')&&parseCsv(downloaded[1].blob.parts[0]).objects.length===1,'coverage UI downloads filtered result');
-state.coverageFilters={query:'not-a-real-angle'};
+if(!updateState({coverageFilters:{query:'not-a-real-angle'}},'test/setup'))throw Error('invalid test state: coverageFilters');
 ok(downloadResearchCoverage('filtered')===null&&downloaded.length===2,'empty result cannot trigger a download');
 return {checks,comparisonColumns:COMPARISON_CSV_HEADER.length,coverageColumns:COVERAGE_CSV_HEADER.length,coverageRows:complete.rowCount,engine:COMPARISON_ENGINE_VERSION,csvVersion:CSV_EXPORT_SCHEMA_VERSION,syntheticOnly:true};
 `,["parseCsv","html"],[parseCsv,html]);

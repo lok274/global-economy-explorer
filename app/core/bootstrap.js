@@ -1,7 +1,7 @@
 import { closeInspector } from "../components/common.js";
 import { bindActions } from "./actions.js";
 import { render, setView, updateHeaderBadges } from "./router.js";
-import { state } from "./state.js";
+import { state, subscribeState } from "./state.js";
 import { loadLocalWorkspace } from "./storage.js";
 import { bindThemeControls } from "./theme.js";
 import { configureViews } from "./view-registry.js";
@@ -28,7 +28,8 @@ function startApplication(){
   });
 
 
-    bindThemeControls();
+  bindThemeControls();
+  subscribeState(()=>updateHeaderBadges(),{select:s=>[s.view,s.activeEconomyId,s.compareIds],equals:(a,b)=>a.every((v,i)=>v===b[i])});
   loadLocalWorkspace();
   updateHeaderBadges();
   render();

@@ -3,7 +3,7 @@ import { openInspector, renderClaimBadge, workspaceDraftGate } from "../../compo
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
 import { render, setView } from "../../core/router.js";
-import { state } from "../../core/state.js";
+import { state, updateState } from "../../core/state.js";
 import { formatRichInstitutionalText } from "../compare/institutions.js";
 import { renderStoryVisual } from "./story-visuals.js";
 import { getEconomyById } from "../../services/comparison.js";
@@ -12,26 +12,26 @@ import { getEconomyById } from "../../services/comparison.js";
 /* M04 Thematic Story Navigation, Citations Drawer & Interactive Visuals (agent.md §5 M04 / §2 G25-G26 / V05-V06) */
 function openStory(storyId, stepIdx = 0) {
   const target = workspaceTeaching('STORIES').find(s => s.id === storyId) || workspaceTeaching('STORIES')[0];
-  state.activeStoryId = target.id;
-  state.activeStoryStep = Math.max(0, Math.min(stepIdx, target.steps.length - 1));
-  state.activeStoryRole = 0;
-  return setView('research', { labSubTab: 'stories' });
+  if(!target)return false;
+  return setView('research',{labSubTab:'stories',activeStoryId:target.id,activeStoryStep:Math.max(0,Math.min(stepIdx,target.steps.length-1)),activeStoryRole:0});
 }
 
 function selectStoryStep(idx) {
   const story = workspaceTeaching('STORIES').find(s => s.id === state.activeStoryId) || workspaceTeaching('STORIES')[0];
-  state.activeStoryStep = Math.max(0, Math.min(idx, story.steps.length - 1));
+  if(!story)return false;
+  if(!updateState({activeStoryStep:Math.max(0, Math.min(idx, story.steps.length - 1))},'stories/activeStoryStep'))return false;
   render();
 }
 
 function selectStoryRole(idx) {
   const story = workspaceTeaching('STORIES').find(s => s.id === state.activeStoryId) || workspaceTeaching('STORIES')[0];
-  state.activeStoryRole = Math.max(0, Math.min(idx, story.roles.length - 1));
+  if(!story)return false;
+  if(!updateState({activeStoryRole:Math.max(0, Math.min(idx, story.roles.length - 1))},'stories/activeStoryRole'))return false;
   render();
 }
 
 function setSmartphoneAccountingView(mode) {
-  state.smartphoneAccountingView = mode === 'gross' ? 'gross' : 'tiva';
+  if(!updateState({smartphoneAccountingView:mode === 'gross' ? 'gross' : 'tiva'},'stories/smartphoneAccountingView'))return false;
   render();
 }
 

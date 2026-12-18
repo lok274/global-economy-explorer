@@ -31,12 +31,12 @@ assert(model.byKey.get('X09:IDN').citationIds.includes('B01'),'prior Indonesian 
 assert(model.byKey.get('A03:EUU').status!=='not_applicable','regional income research itself applies');
 const sample=model.byKey.get('D13:IDN').contentRefs.find(c=>c.indicatorId==='gdp_growth');
 assert(sample.availableYears.length>0&&sample.dataStatus==='illustrative','prototype series explicitly illustrative');
-state.learnSubTab='coverage';
-state.coveragePageSize=20;assert((renderLearnView().match(/data-coverage-cell=/g)||[]).length===20*ECONOMIES.length,'page size');
-state.coveragePageSize=100;assert((renderLearnView().match(/data-coverage-cell=/g)||[]).length===model.cells.length,'render entire matrix');
-state.coverageFilters={economy:'IDN',query:'X09'};assert((renderLearnView().match(/data-coverage-cell=/g)||[]).length===1,'single filtered cell');
+if(!updateState({learnSubTab:'coverage'},'test/setup'))throw Error('invalid test state: learnSubTab');
+if(!updateState({coveragePageSize:20},'test/setup'))throw Error('invalid test state: coveragePageSize');assert((renderLearnView().match(/data-coverage-cell=/g)||[]).length===20*ECONOMIES.length,'page size');
+if(!updateState({coveragePageSize:100},'test/setup'))throw Error('invalid test state: coveragePageSize');assert((renderLearnView().match(/data-coverage-cell=/g)||[]).length===model.cells.length,'render entire matrix');
+if(!updateState({coverageFilters:{economy:'IDN',query:'X09'}},'test/setup'))throw Error('invalid test state: coverageFilters');assert((renderLearnView().match(/data-coverage-cell=/g)||[]).length===1,'single filtered cell');
 const csv=researchCoverageCSV(model.cells);assert(csv.split('\\r\\n').length===model.cells.length+1,'one CSV row per pair');
-state.activeEconomyId='IDN';state.activeModuleId='D01';assert(renderProfileView().includes('data-action="[[&quot;openEconomyCoverage&quot;,&quot;IDN&quot;]]"'),'profile entry');
+if(!updateState({activeEconomyId:'IDN'},'test/setup'))throw Error('invalid test state: activeEconomyId');if(!updateState({activeModuleId:'D01'},'test/setup'))throw Error('invalid test state: activeModuleId');assert(renderProfileView().includes('data-action="[[&quot;openEconomyCoverage&quot;,&quot;IDN&quot;]]"'),'profile entry');
 return {angles:model.catalog.length,economies:ECONOMIES.length,cells:model.cells.length,counts:coverageCounts(model.cells)};
 `,[],[]);
 process.stdout.write('Coverage tests passed. '+JSON.stringify(checks,null,2)+'\n');

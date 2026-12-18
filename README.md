@@ -22,6 +22,8 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 階段四：[按需載入資料及功能](docs/lazy-loading.md)。首屏正式 Explore 不下載大型教學語料或其他功能；各主頁、Compare／Research 子頁及教學群組按選定路由載入。錯誤封鎖、重試、在途去重、快速切頁防競態及全量 release scope 已納入 CI。
 
+階段五：[統一狀態管理層](docs/state-management.md)。61 個欄位共用純 ESM store，透過契約驗證、原子 patch、深層唯讀快照及 selector 訂閱讀寫。手動年份草稿分離、routeLoad 防競態，既有本機儲存鍵及資料隔離保留。
+
 本機須透過 HTTP（例如 python -m http.server 8000），不應直接雙擊 HTML 用 file:// 開啟；GitHub Pages 無需建置或 npm install。Node 22+ 執行 npm test 運行全部測試及發布範圍、Schema、WDI 驗證。
 
 ## 專案簡介

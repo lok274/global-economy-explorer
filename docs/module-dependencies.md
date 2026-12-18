@@ -2,8 +2,8 @@
 
 由實際 static import 與 literal dynamic import 生成；主站與 WDI 入口分開。
 
-- 主站完整可達：69 個 ESM；另有 1 個獨立 prepaint classic script。
-- 正式 Explore 冷啟動：34 個 ESM，256612 原始 JS bytes（完整可達 1686680 bytes；不等同實測網絡量）。
+- 主站完整可達：71 個 ESM；另有 1 個獨立 prepaint classic script。
+- 正式 Explore 冷啟動：33 個 ESM，246401 原始 JS bytes（完整可達 1703441 bytes；不等同實測網絡量）。
 - WDI 覆核：13 個 ESM；無教學或正式發布登記冊依賴。
 - 每個靜態閉包循環依賴：0。動態回接由 loader / router 管理。
 
@@ -14,15 +14,17 @@
 | `app/components/comparison-display.js` | `app/core/action-markup.js`、`app/core/format.js` | 無 |
 | `app/components/inspector-focus.js` | 無 | 無 |
 | `app/core/action-markup.js` | `app/core/format.js` | 無 |
-| `app/core/actions.js` | `app/core/feature-loader.js`、`app/components/common.js`、`app/core/router.js`、`app/core/state.js`、`app/core/storage.js` | 無 |
+| `app/core/actions.js` | `app/core/feature-loader.js`、`app/components/common.js`、`app/core/router.js`、`app/core/state.js`、`app/core/state-contract.js`、`app/core/storage.js` | 無 |
 | `app/core/bootstrap.js` | `app/components/common.js`、`app/core/actions.js`、`app/core/router.js`、`app/core/state.js`、`app/core/storage.js`、`app/core/theme.js`、`app/core/view-registry.js` | 無 |
 | `app/core/events.js` | `app/core/router.js`、`app/core/state.js` | 無 |
 | `app/core/feature-loader.js` | `data/repositories/lazy-resource.js` | `app/features/explore.js`、`app/features/profile/index.js`、`app/features/compare/index.js`、`app/features/compare/data.js`、`app/features/compare/history.js`、`app/features/compare/institutions.js`、`app/features/compare/workspace.js`、`app/features/research/index.js`、`app/features/research/assistant.js`、`app/features/research/causal-graph.js`、`app/features/research/resident-issues.js`、`app/features/research/scenario.js`、`app/features/research/stories.js`、`app/services/research-report.js`、`app/features/learn.js`、`coverage-matrix.js` |
 | `app/core/format.js` | 無 | 無 |
-| `app/core/router.js` | `app/services/data-access.js`、`app/components/common.js`、`app/core/state.js`、`data/repository.js`、`data/comparison-engine.js` | 無 |
-| `app/core/state.js` | 無 | 無 |
+| `app/core/router.js` | `app/services/data-access.js`、`app/components/common.js`、`app/core/state.js`、`app/core/state-contract.js`、`data/repository.js`、`data/comparison-engine.js` | 無 |
+| `app/core/state-contract.js` | `data/repository.js`、`data/comparison-engine.js`、`app/services/saved-comparison.js`、`app/core/state-store.js` | 無 |
+| `app/core/state-store.js` | 無 | 無 |
+| `app/core/state.js` | `app/core/state-store.js`、`app/core/state-contract.js` | 無 |
 | `app/core/storage.js` | `app/components/common.js`、`app/core/router.js`、`app/core/state.js`、`app/services/saved-comparison.js` | 無 |
-| `app/core/theme.js` | 無 | 無 |
+| `app/core/theme.js` | `app/core/state.js` | 無 |
 | `app/core/view-registry.js` | `app/core/router.js`、`app/core/feature-loader.js`、`data/repositories/teaching.js` | 無 |
 | `app/features/compare/data.js` | `app/components/comparison-display.js`、`app/services/data-access.js`、`data/repository.js`、`app/components/charts.js`、`app/components/common.js`、`app/core/action-markup.js`、`app/core/format.js`、`app/core/router.js`、`app/core/state.js`、`app/features/compare/workspace.js`、`app/services/comparison.js`、`app/services/saved-comparison.js`、`data/comparison-engine.js`、`data/csv-export.js` | 無 |
 | `app/features/compare/history.js` | `app/services/data-access.js`、`data/repository.js`、`app/components/common.js`、`app/core/action-markup.js`、`app/core/format.js`、`app/core/router.js`、`app/core/state.js`、`app/services/comparison.js` | 無 |

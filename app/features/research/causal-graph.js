@@ -3,19 +3,18 @@ import { renderClaimBadge } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
 import { render } from "../../core/router.js";
-import { state } from "../../core/state.js";
+import { state, updateState } from "../../core/state.js";
 import { getEconomyById } from "../../services/comparison.js";
 
 /* M07 causal graph and selection actions. */
 function selectCausalGraph(graphId) {
   const g = workspaceTeaching('CAUSAL_GRAPHS').find(x => x.id === graphId) || workspaceTeaching('CAUSAL_GRAPHS')[0];
-  state.activeGraphId = g.id;
-  state.selectedGraphItem = { kind: 'node', id: g.nodes[0].id };
+  if(!g||!updateState({activeGraphId:g.id,selectedGraphItem:{kind:'node',id:g.nodes[0].id}},'research/graph'))return false;
   render();
 }
 
 function selectGraphItem(kind, id) {
-  state.selectedGraphItem = { kind, id };
+  if(!updateState({selectedGraphItem:{ kind, id }},'causal-graph/selectedGraphItem'))return false;
   render();
 }
 

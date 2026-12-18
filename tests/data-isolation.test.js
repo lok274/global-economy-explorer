@@ -17,7 +17,7 @@ assert(ECONOMY_IDENTITIES.every(e=>!('observations' in e)&&!('modules' in e)&&!(
 assert(Object.values(INDICATORS).every(ind=>!('canExplain' in ind)&&!('cannotExplain' in ind)),'sample explanations stored separately');
 assert(observationPartitionIssues().length===0,'official partitions valid');
 for(const status of statuses){
- state.compareDataMode=status;state.compareSubTab='data';state.compareIds=['HKG','SGP','DEU'];state.compareIndicator='gdp_growth';state.compareYearMode='common';state.profileTrendIndicator='gdp_growth';
+ if(!updateState({compareDataMode:status},'test/setup'))throw Error('invalid test state: compareDataMode');if(!updateState({compareSubTab:'data'},'test/setup'))throw Error('invalid test state: compareSubTab');if(!updateState({compareIds:['HKG','SGP','DEU']},'test/setup'))throw Error('invalid test state: compareIds');if(!updateState({compareIndicator:'gdp_growth'},'test/setup'))throw Error('invalid test state: compareIndicator');if(!updateState({compareYearMode:'common'},'test/setup'))throw Error('invalid test state: compareYearMode');if(!updateState({profileTrendIndicator:'gdp_growth'},'test/setup'))throw Error('invalid test state: profileTrendIndicator');
  const demo=status==='illustrative';
  const ec=observationEconomies(status);
  assert(ec.every(e=>demo?'observations' in e&&!('comparisonObservations' in e):'comparisonObservations' in e&&!('observations' in e)&&!('modules' in e)),'partition payload '+status);
@@ -26,7 +26,7 @@ for(const status of statuses){
  const explore=renderExploreView();
  assert(demo?explore.includes('data-observation-status="illustrative"'):!explore.includes('data-observation-status="illustrative"')&&explore.includes('data-observation-status="missing"'),'explore isolation '+status);
  for(const economy of ECONOMY_IDENTITIES){
-  state.activeEconomyId=economy.id;state.activeModuleId='D01';
+  if(!updateState({activeEconomyId:economy.id},'test/setup'))throw Error('invalid test state: activeEconomyId');if(!updateState({activeModuleId:'D01'},'test/setup'))throw Error('invalid test state: activeModuleId');
   const profile=renderProfileView();
   assert(demo?profile.includes('原型示範數據'):profile.includes('data-profile-workspace="'+status+'"')&&!profile.includes('原型示範數據 (illustrative)')&&!profile.includes('三大產業增加值結構（C09'),'profile isolation '+status+' '+economy.id);
   assert(profile.includes(economy.name),'identity preserved');
@@ -36,16 +36,18 @@ for(const status of statuses){
  assert(demo?report.startsWith('# 教學示範／非正式')&&aligned.exportKind==='illustrative':report.startsWith('# '+(status==='reported'?'正式資料查閱／缺口':COMPARISON_DATA_MODES[status]+'／缺口'))&&report.includes('不引用教學草稿')&&!report.includes('核心提問')&&aligned.exportKind===(status==='reported'?'diagnostic':status+'_diagnostic'),'report '+status);
  assert(demo?csv.includes('illustrative'):!aligned.rows.some(r=>r.status==='illustrative'),'CSV partition '+status);
  for(const sub of ['institution','timeline']){
-  state.compareSubTab=sub;assert(renderCompareView().includes('data-draft-gate="true"')===!demo,'comparison draft gate '+sub+' '+status);
+  if(!updateState({compareSubTab:sub},'test/setup'))throw Error('invalid test state: compareSubTab');assert(renderCompareView().includes('data-draft-gate="true"')===!demo,'comparison draft gate '+sub+' '+status);
  }
- for(const sub of ['stories','graph','resident','issues','scenario','m12']){
-  state.labSubTab=sub;assert(renderResearchLabView().includes('data-draft-gate="true"')===!demo,'research gate '+sub+' '+status);
+ for(const sub of ['stories','graph','resident','issues','scenario']){
+  if(!updateState({labSubTab:sub},'test/setup'))throw Error('invalid test state: labSubTab');assert(renderResearchLabView().includes('data-draft-gate="true"')===!demo,'research gate '+sub+' '+status);
  }
+ assert(!updateState({labSubTab:'m12'},'test/invalid'),'invalid tab rejected');
+ assert(updateState({labSubTab:'assistant'},'test/setup'),'assistant tab');
  assert(demo||runM12GroundedRetrieval('香港').facts.length===0,'official retrieval never leaks candidate');
  for(const sub of ['glossary','quiz']){
-  state.learnSubTab=sub;assert(renderLearnView().includes('data-draft-gate="true"')===!demo,'learn gate '+sub+' '+status);
+  if(!updateState({learnSubTab:sub},'test/setup'))throw Error('invalid test state: learnSubTab');assert(renderLearnView().includes('data-draft-gate="true"')===!demo,'learn gate '+sub+' '+status);
  }
- state.learnSubTab='coverage';assert(renderLearnView().includes('data-coverage-cell='),'coverage metadata stays visible');
+ if(!updateState({learnSubTab:'coverage'},'test/setup'))throw Error('invalid test state: learnSubTab');assert(renderLearnView().includes('data-coverage-cell='),'coverage metadata stays visible');
 }
 // Deliberately insert a wrongly partitioned demo and estimate record; nothing gets relabelled.
 const ind=INDICATORS.gdp_growth;

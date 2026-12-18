@@ -4,7 +4,7 @@ import { actionAttr } from "../core/action-markup.js";
 import { bindSearchInput } from "../core/events.js";
 import { escapeHtml, formatMetricValue } from "../core/format.js";
 import { render } from "../core/router.js";
-import { state } from "../core/state.js";
+import { state, updateState } from "../core/state.js";
 import { comparisonStatusLabel } from "../components/comparison-display.js";
 
 /* M01 world explorer, filters and map entrance. */
@@ -244,25 +244,22 @@ function renderExploreView() {
 }
 
 function resetExploreFilters() {
-  state.searchQuery = '';
-  state.regionFilter = 'all';
-  state.incomeFilter = 'all';
-  state.entityTypeFilter = 'all';
+  updateState({searchQuery:'',regionFilter:'all',incomeFilter:'all',entityTypeFilter:'all'},'explore/reset');
   render();
 }
 
 function bindExploreEvents(){
   bindSearchInput('explorer-search-input','searchQuery');
   const fReg = document.getElementById('filter-region');
-  if (fReg) fReg.addEventListener('change', e => { state.regionFilter = e.target.value; render(); });
+  if (fReg) fReg.addEventListener('change', e => { if(!updateState({regionFilter:e.target.value},'explore/regionFilter'))return false; render(); });
   const fInc = document.getElementById('filter-income');
-  if (fInc) fInc.addEventListener('change', e => { state.incomeFilter = e.target.value; render(); });
+  if (fInc) fInc.addEventListener('change', e => { if(!updateState({incomeFilter:e.target.value},'explore/incomeFilter'))return false; render(); });
   const fType = document.getElementById('filter-type');
-  if (fType) fType.addEventListener('change', e => { state.entityTypeFilter = e.target.value; render(); });
+  if (fType) fType.addEventListener('change', e => { if(!updateState({entityTypeFilter:e.target.value},'explore/entityTypeFilter'))return false; render(); });
   const clearBtn = document.getElementById('clear-filters-btn');
   if (clearBtn) clearBtn.addEventListener('click', resetExploreFilters);
   const mobileToggle = document.getElementById('toggle-mobile-filters-btn');
-  if (mobileToggle) mobileToggle.addEventListener('click', () => { state.showMobileFilters = !state.showMobileFilters; render(); });
+  if (mobileToggle) mobileToggle.addEventListener('click', () => { if(!updateState({showMobileFilters:!state.showMobileFilters},'explore/showMobileFilters'))return false; render(); });
 }
 
 export { bindExploreEvents, renderExploreView, resetExploreFilters };

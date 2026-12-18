@@ -1,5 +1,8 @@
-/* Single application state; defaults and existing localStorage compatibility are unchanged. */
-const state = {
+import { createStateStore, isPlainStateRecord } from "./state-store.js";
+import { validateStateFields } from "./state-contract.js";
+
+/* Single transactional state store. The exported live binding is read-only. */
+const initialState = {
   view: 'explore', // 'explore' | 'profile' | 'compare' | 'research' | 'learn'
   // M01 Explore filters
   searchQuery: '',
@@ -19,6 +22,7 @@ const state = {
   compareIndicator: 'gdp_growth',
   compareYearMode: 'common', // 'common' | 'manual' | 'latest'
   compareDataMode: 'reported', // explicit illustrative / estimate / forecast opt-ins
+  compareManualYearDraft: null, // unsubmitted input; never used for analysis
   compareManualYear: 2023, // Applied year; edits require explicit submit.
   compareViewMode: 'chart', // 'chart' | 'table'
   institutionTopic: 'education', // 'education' | 'healthcare' | 'housing'
@@ -62,7 +66,39 @@ const state = {
   quizAnswers: {},
   coverageFilters: { query: '', economy: 'all', group: 'all', discipline: 'all', module: 'all', phase: 'all', status: 'all' },
   coveragePage: 1,
-  coveragePageSize: 20
+  coveragePageSize: 20,
+  theme: 'light',
+  routeLoad: {status:'idle',requestId:0,error:null}
 };
 
-export { state };
+const store=createStateStore(initialState,{validate:validateStateFields,onListenerError:error=>console.error('State subscriber failed',error)});
+let state=store.getState();
+// Internal first subscriber keeps existing named imports live across commits.
+store.subscribe(next=>{state=next;});
+function getState(){return state;}
+function getStateRevision(){return store.getRevision();}
+function normalizePatch(patch){
+  if(!isPlainStateRecord(patch))return patch;
+  // Only derive the draft reset after validating the original patch.
+  if(store.check(patch))return patch;
+  if(Object.hasOwn(patch,'compareManualYear')||Object.hasOwn(patch,'compareYearMode')&&patch.compareYearMode!==state.compareYearMode)
+    return {...patch,compareManualYearDraft:null};
+  return patch;
+}
+function checkStatePatch(patch){
+  if(isPlainStateRecord(patch)&&Object.hasOwn(patch,'routeLoad'))return '頁面載入狀態由路由管理。';
+  return store.check(normalizePatch(patch));
+}
+function updateState(patch,reason='ui/update'){
+  return !checkStatePatch(patch)&&store.update(normalizePatch(patch),reason).ok;
+}
+function beginRouteLoad(){
+  const requestId=state.routeLoad.requestId+1;
+  return store.update({routeLoad:{status:'loading',requestId,error:null}},'route/loading').ok?requestId:null;
+}
+function settleRouteLoad(requestId,status,error=null){
+  if(state.routeLoad.requestId!==requestId||state.routeLoad.status!=='loading'||!['ready','error'].includes(status))return false;
+  return store.update({routeLoad:{status,requestId,error}},'route/'+status).ok;
+}
+function subscribeState(listener,options){return store.subscribe(listener,options);}
+export { beginRouteLoad, settleRouteLoad, checkStatePatch, getState, getStateRevision, state, subscribeState, updateState };

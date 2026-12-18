@@ -1,7 +1,8 @@
 import { featureReady, loadedFeature, loadFeature } from "./feature-loader.js";
 import { closeInspector, showToast } from "../components/common.js";
 import { navigationRevision, render, setView } from "./router.js";
-import { state } from "./state.js";
+import { checkStatePatch, updateState } from "./state.js";
+import { navigationStatePatch } from "./state-contract.js";
 import { resetLocalWorkspace } from "./storage.js";
 
 /* Event delegation. Only explicit actions can run; payloads are JSON, not code. */
@@ -11,8 +12,8 @@ const UI_PATCH_KEYS = new Set([
   'timelineEra','timelineViewMode'
 ]);
 function patchUiState(key,value) {
-  if (!UI_PATCH_KEYS.has(key)) return;
-  state[key] = value;
+  if (!UI_PATCH_KEYS.has(key)) return false;
+  return updateState({[key]:value},'ui/patch');
 }
 function focusExplorerSearch() {
   document.getElementById('explorer-search-input')?.focus();
@@ -69,7 +70,8 @@ function parseActionPayload(payload,isChange=false) {
   if (!Array.isArray(commands)||!commands.length||commands.some(cmd=>
     !Array.isArray(cmd)||!knownAction(cmd[0])||
     (isChange ? cmd[0]!=='selectInstitutionSubJurisdiction' : cmd[0]==='selectInstitutionSubJurisdiction')||
-    (cmd[0]==='patchUiState'&&!UI_PATCH_KEYS.has(cmd[1]))
+    (cmd[0]==='patchUiState'&&(cmd.length!==3||!UI_PATCH_KEYS.has(cmd[1])||checkStatePatch({[cmd[1]]:cmd[2]})))||
+    (cmd[0]==='setView'&&(cmd.length<2||cmd.length>3||!navigationStatePatch(cmd[1],cmd[2])||checkStatePatch(navigationStatePatch(cmd[1],cmd[2]))))
   )) return null;
   return commands;
 }
@@ -84,6 +86,7 @@ function executeActions(payload, eventValue, isChange=false) {
     const owner=lazyActions[name],direct=directActions[name];
     const invoke=fn=>{
       const result=fn(...params);
+      if(result===false)return false;
       return result&&typeof result.then==='function'?result.then(ok=>ok===false?false:run(index+1)):run(index+1);
     };
     if(direct)return invoke(direct);
