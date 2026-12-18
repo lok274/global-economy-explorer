@@ -78,3 +78,12 @@ finops-scenario*.json
 
 accessibility-output/
 frontend-quality*.json
+
+# Firebase deployment candidates are generated outside the public tree.
+hosting-output/
+hosting-manifest*.json
+hosting-assessment*.json
+hosting-readiness-assessment*.json
+firebase.json
+.firebaserc
+.firebase/

@@ -2,6 +2,7 @@ import { digestText } from "../incidents/journal.js";
 import { BASELINE } from "./baseline.js";
 import { STAGE25_BASELINE } from "./baseline-v2.js";
 import { STAGE26_BASELINE } from "./baseline-v3.js";
+import { STAGE27_BASELINE } from "./baseline-v4.js";
 import { PAGES } from "../release/policy.js";
 import { POLICY,BASELINE_REF,BASELINE_SCOPE,ENVIRONMENTS,LIMITS,SCENARIOS,MAX_REPORT_BYTES,need,exact,hash,int,utc } from "./policy.js";
 const capacityKeys=['packageBytes','packageFiles','activeRuntimeBytes','activeRuntimeFiles','historicalRuntimeBytes','historicalRuntimeFiles','dataBytes','dataFiles','otherBytes','otherFiles','uniqueContentBytes'];
@@ -27,10 +28,10 @@ function validatePackages(packages,pages){
 }
 const stage25Pages=PAGES.filter(x=>x!=='finops.html');
 async function validateBaseline({digest,version=POLICY}={}){
- const versions=[POLICY,'performance-capacity-v2','performance-capacity-v3'],i=versions.indexOf(version);need(i>=0,'未知效能政策');
- const b=[BASELINE,STAGE25_BASELINE,STAGE26_BASELINE][i],refs=[BASELINE_REF,'dd27f17bf3598dd7ad7017bc9268740fcdf5e75b','1c6bbbe358fb51b6ac06f4e5767f99220cde7106'],scopes=[BASELINE_SCOPE,'scope-c5b07f37193b286b','scope-87bcb08c8c250c46'];
+ const versions=[POLICY,'performance-capacity-v2','performance-capacity-v3','performance-capacity-v4'],i=versions.indexOf(version);need(i>=0,'未知效能政策');
+ const b=[BASELINE,STAGE25_BASELINE,STAGE26_BASELINE,STAGE27_BASELINE][i],refs=[BASELINE_REF,'dd27f17bf3598dd7ad7017bc9268740fcdf5e75b','1c6bbbe358fb51b6ac06f4e5767f99220cde7106','0c9a7afd56335d532df2573460b9bff6d07e02ee'],scopes=[BASELINE_SCOPE,'scope-c5b07f37193b286b','scope-87bcb08c8c250c46','scope-126d9cd1c6ee9cfa'];
  need(exact(b,['schemaVersion','policyVersion','referenceCommit','sourceKind','packages','sha256'])&&b.schemaVersion==='1.0.0'&&b.policyVersion===version&&b.referenceCommit===refs[i]&&b.sourceKind==='verified-local-stage'+(24+i)+'-packages'&&hash(b.sha256),'基線識別無效');
- validatePackages(b.packages,[stage25Pages.filter(x=>x!=='performance.html'),stage25Pages,PAGES][i]);need(b.packages.every(p=>p.sourceScope===scopes[i]&&p.sourceCommit===null),'基線與本機套件不符');
+ validatePackages(b.packages,[stage25Pages.filter(x=>x!=='performance.html'),stage25Pages,PAGES,PAGES][i]);need(b.packages.every(p=>p.sourceScope===scopes[i]&&p.sourceCommit===null),'基線與本機套件不符');
  const {sha256,...body}=b;need(sha256===await digestText(JSON.stringify(body),digest),'固定基線 SHA-256 不一致');return b;
 }
 function comparePackages(packages,baseline){
@@ -58,7 +59,7 @@ function validateWorkloads(w){
  return {...r};
  });
 }
-async function createReport(packages,workloads,{digest,version=packages?.[0]?.pages?.length===stage25Pages.length?POLICY:'performance-capacity-v3'}={}){
+async function createReport(packages,workloads,{digest,version=packages?.[0]?.pages?.length===stage25Pages.length?POLICY:'performance-capacity-v4'}={}){
  const historical=version===POLICY;
  const base=await validateBaseline({digest,version});validatePackages(packages,historical?stage25Pages:PAGES);const timings=validateWorkloads(workloads);
  const checks=comparePackages(packages,base),forecast=capacityForecast(packages,base);

@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate hosting candidate security and portability
+        run: node tests/hosting-readiness.test.js
       - name: Validate frontend accessibility shell and focus semantics
         run: |
           node scripts/accessibility-management.js --verify-static
@@ -215,6 +217,23 @@ jobs:
           name: release-candidates-${{ github.run_id }}-${{ github.run_attempt }}
           path: release-output/
           if-no-files-found: error
+          retention-days: 30
+      - name: Prepare and rehearse Firebase hosting candidate without deployment
+        run: |
+          mkdir -p hosting-output
+          node scripts/hosting-readiness.js --prepare release-output/production hosting-output/firebase-candidate
+          node scripts/hosting-readiness.js --verify hosting-output/firebase-candidate
+          node scripts/hosting-readiness.js --rehearse hosting-output/firebase-candidate > hosting-output/hosting-assessment.json
+      - name: Store hosting readiness evidence without cloud deployment
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
+        with:
+          name: hosting-readiness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            hosting-output/hosting-assessment.json
+            hosting-output/firebase-candidate/firebase.json
+            hosting-output/firebase-candidate/hosting-manifest.json
+          if-no-files-found: warn
           retention-days: 30
       - name: Assess verified preview accessibility and available real browser
         run: |
