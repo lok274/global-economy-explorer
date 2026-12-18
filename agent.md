@@ -1323,3 +1323,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ## Stage 29 — Local Research Workspace Backup & Portability
 
 依 docs/workspace-portability.md，僅允許已有本機工作區的比較組合、明確選取的研究筆記及小測作答；不得讀取或搬移任意 localStorage、正式資料、審批記錄、設定或憑證。版本化 canonical JSON + SHA-256 只作完整性檢查。預覽無寫入、合併保留衝突、替換僅涵蓋已選欄位，確認後單鍵儲存並更新狀態；拒絕環境不符、容量超限、已知儲存錯誤或過時預覽。遵守 feature flag；未加密備份不提交、不上傳；同時跨分頁寫入仍可能競爭。Stage 28 效能基線追加 v5，不修改原有門檻或歷史基線。香港／其他地區正式資料、GitHub Pages 與 Firebase 專案配置不變。
+
+## Stage 30 — Research Query Sharing & Reproducibility
+
+依 docs/research-link.md 只允許公開 M03 查詢條件及四項版本識別（acceptance scope、engine、active release、formal snapshot SHA-256）於保留的版本化 URL fragment。精確欄位與 canonical encoding、長度上限、已知目錄 ID 及同環境驗證；未知／重複欄位拒絕，不允許任意路徑、操作、資料模式晉升、設定、私人資料或值。直接開啟只導覽與預覽；套用須明確操作，不一致版本須確認以目前資料重算，不聲稱舊結果可完全還原或已驗證來源身分。功能不得寫入本機工作區或發送網絡請求；使用原有型別化導航與比較契約。Stage 29 v6 效能基線追加，歷史與門檻不變。Firebase 與正式資料發布不改。

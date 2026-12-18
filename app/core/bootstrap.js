@@ -36,7 +36,14 @@ function startApplication(){
   subscribeState(()=>updateHeaderBadges(),{select:s=>[s.view,s.activeEconomyId,s.compareIds],equals:(a,b)=>a.every((v,i)=>v===b[i])});
   loadLocalWorkspace();
   updateHeaderBadges();
-  render();
+  // Only recognize the public research-link namespace; no arbitrary URL-derived state.
+  const openResearchLink=()=>{
+    if(!window.location?.hash?.startsWith('#gese-compare-'))return false;
+    setView('compare',{compareSubTab:'data'});
+    return true;
+  };
+  window.addEventListener?.('hashchange',openResearchLink);
+  if(!openResearchLink())render();
 }
 startApplication();
 

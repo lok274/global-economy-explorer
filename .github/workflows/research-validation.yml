@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate research query sharing and version reproducibility
+        run: node tests/research-link.test.js
       - name: Validate private workspace backup and restore
         run: node tests/workspace-portability.test.js
       - name: Validate hosting candidate security and portability

@@ -93,6 +93,29 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('compare-button-focus',await evalJS("document.querySelector('[data-nav=compare]').focus();document.activeElement===document.querySelector('[data-nav=compare]')"));await key('Enter');
        add('keyboard-navigation',await wait("document.querySelector('[data-nav=compare]').getAttribute('aria-current')==='page'&&document.querySelector('main').getAttribute('aria-busy')==='false'&&document.querySelector('main h1')?.textContent.includes('Compare')"));
        const old=await evalJS("document.documentElement.getAttribute('data-theme')");add('theme-button-focus',await evalJS("document.getElementById('theme-toggle-btn').focus();document.activeElement===document.getElementById('theme-toggle-btn')"));await key('Enter');add('keyboard-theme-switch',await wait("document.documentElement.getAttribute('data-theme')!=="+JSON.stringify(old)));
+       // Stage 30: generated link, cold deep-link entry, version acknowledgement, explicit apply.
+       const {createResearchFragment,currentResearchReference}=await import('../app/services/research-link.js');
+       const query={ids:['HKG','SGP'],indicator:'gdp_nominal',dataMode:'reported',yearMode:'manual',manualYear:2021,viewMode:'table'};
+       const share=createResearchFragment(query,{environment:'preview'});
+       const earlier=createResearchFragment(query,{environment:'preview',reference:{...currentResearchReference(),scope:'scope-0000000000000000'}});
+       const wrongEnv=createResearchFragment(query,{environment:'production'});
+       add('research-link-generate',await evalJS("document.getElementById('research-link').open=true;document.getElementById('research-link-generate').click();(()=>{const u=new URL(document.getElementById('research-link-output').value);return u.origin===location.origin&&!u.search&&u.hash.startsWith('#gese-compare-v1=')&&!document.getElementById('research-link-copy').disabled})()"));
+       const storedPreview=await evalJS("localStorage.getItem('gese_phase4_workspace_v1::preview')");
+       const storedProduction=await evalJS("localStorage.getItem('gese_phase4_workspace_v1')");
+       await evalJS("location.hash="+JSON.stringify(share)+";true");
+       add('research-link-hash-navigation',await wait("document.getElementById('research-link-status')?.textContent.includes('版本參考一致')&&document.getElementById('research-link').open"));
+       await c.send('Page.reload');
+       add('research-link-cold-preview',await wait("document.readyState==='complete'&&document.getElementById('research-link-status')?.textContent.includes('版本參考一致')&&document.getElementById('compare-indicator-select')?.value==='gdp_growth'&&document.getElementById('compare-year-mode')?.value==='common'"));
+       const pasteLink=fragment=>evalJS("(()=>{const input=document.getElementById('research-link-input');input.value="+JSON.stringify(fragment)+";input.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('research-link-preview').click();return true})()");
+       await pasteLink(wrongEnv);
+       add('research-link-environment-gate',await evalJS("document.getElementById('research-link-apply').disabled&&document.getElementById('research-link-status').textContent.includes('環境不同')"));
+       await pasteLink(earlier);
+       add('research-link-version-gate',await evalJS("document.getElementById('research-link-apply').disabled&&!document.getElementById('research-link-version-warning').hidden&&!document.getElementById('research-link-accept-version').disabled"));
+       add('research-link-version-ack',await evalJS("document.getElementById('research-link-accept-version').click();!document.getElementById('research-link-apply').disabled"));
+       await pasteLink(share);
+       add('research-link-explicit-preview',await evalJS("!document.getElementById('research-link-apply').disabled&&document.getElementById('compare-indicator-select').value==='gdp_growth'&&localStorage.getItem('gese_phase4_workspace_v1::preview')==="+JSON.stringify(storedPreview)));
+       await evalJS("document.getElementById('research-link-apply').focus()");await key('Enter');
+       add('research-link-apply-without-storage',await wait("document.getElementById('compare-indicator-select')?.value==='gdp_nominal'&&document.getElementById('compare-year-mode')?.value==='manual'&&document.getElementById('compare-manual-year')?.value==='2021'&&document.getElementById('compare-data-mode')?.value==='reported'&&location.hash===''&&localStorage.getItem('gese_phase4_workspace_v1::preview')==="+JSON.stringify(storedPreview)+"&&localStorage.getItem('gese_phase4_workspace_v1')==="+JSON.stringify(storedProduction)));
        // Synthetic notes only, against the isolated preview package. No private data is read or uploaded.
        await evalJS("document.getElementById('open-methodology-btn').focus()");await key('Enter');
        const panelReady=await wait("!!document.getElementById('workspace-portability')&&document.querySelector('main').getAttribute('aria-busy')==='false'");

@@ -151,3 +151,7 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 ### Stage 29 — Local Research Workspace Backup & Portability
 
 Learn → 來源與資料狀態 → 備份與遷移本機工作區（Compare 儲存比較組合亦有入口）。以本機 JSON 手動備份、SHA-256 驗證、預覽、合併或明確替換；私人筆記及小測預設不匯出，隔離環境不可互相匯入。備份未加密、不得提交 GitHub、不會上傳或自動同步。詳見 [工作區備份與遷移指南](docs/workspace-portability.md)。
+
+### Stage 30 — Research Query Sharing & Reproducibility
+
+Compare → 分享比較條件與版本追溯：產生只含公開比較條件及版本參考的網址，接收端先驗證及預覽，再明確套用；跨環境拒絕、版本不一致須確認以目前版本重新計算。不是歷史結果凍結、正式引證或私人工作區同步。詳見 [分享及版本追溯契約](docs/research-link.md)。
