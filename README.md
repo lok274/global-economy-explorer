@@ -24,6 +24,8 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 階段五：[統一狀態管理層](docs/state-management.md)。61 個欄位共用純 ESM store，透過契約驗證、原子 patch、深層唯讀快照及 selector 訂閱讀寫。手動年份草稿分離、routeLoad 防競態，既有本機儲存鍵及資料隔離保留。
 
+架構重構第六步：[資料分區及索引](docs/data-partitions.md)。16 個教學分區、3 個正式觀測狀態分區；依路由載入，正式觀測／證據／覆蓋矩陣使用查詢索引。內容 SHA-256 清單及冷啟動測試納入 CI；不提高研究完成率、不自動發布 WDI 草稿。
+
 本機須透過 HTTP（例如 python -m http.server 8000），不應直接雙擊 HTML 用 file:// 開啟；GitHub Pages 無需建置或 npm install。Node 22+ 執行 npm test 運行全部測試及發布範圍、Schema、WDI 驗證。
 
 ## 專案簡介

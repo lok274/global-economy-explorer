@@ -181,7 +181,8 @@ function compareEconomySeries({economyIds,indicatorId,mode='common',manualYear=n
   const availableYears=[...new Set([...ys,...series.flatMap(s=>s.records.map(r=>r.year))])].sort((a,b)=>a-b);
   const latest=series.map(s=>s.records.slice().sort(comparisonLatestOrder)[0]||null);
   const demo=dataMode==='illustrative', blockers=demo?comparisonDemoWarnings(ecs,ind):[];
-  const common=series[0].records.filter(r=>series.every(s=>s.records.some(x=>x.groupKey===r.groupKey))).sort(comparisonLatestOrder);
+  const groupIndexes=series.map(s=>new Set(s.records.map(r=>r.groupKey)));
+  const common=series[0].records.filter(r=>groupIndexes.every(keys=>keys.has(r.groupKey))).sort(comparisonLatestOrder);
   const commonYears=[...new Set(common.map(r=>r.year))].sort((a,b)=>a-b);
   if(mode==='common'&&!common.length&&!demo&&series.every(s=>s.records.length)){
     const labels=series[0].records.filter(r=>series.every(s=>s.records.some(x=>x.year===r.year)));

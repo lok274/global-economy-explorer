@@ -3,7 +3,7 @@ import { featureReady, loadedFeature, loadFeature } from "./feature-loader.js";
 import { prepareTeachingGroups, teachingGroupReady } from "../../data/repositories/teaching.js";
 
 // Pure plan, keyed by desired state. No global prefetch; only selected page/tab.
-// Candidate audit routes require both corpora even in formal mode; they are not evidence.
+// Candidate audit routes require declared candidate partitions even in formal mode; they are not evidence.
 function routePlan(s){
   const demo=s.compareDataMode==='illustrative',features=[],data=[],binders=[];
   let render;
@@ -11,27 +11,32 @@ function routePlan(s){
   const sub=(key,binder)=>{features.push(key);if(binder)binders.push([key,binder]);};
   if(s.view==='explore'){
     page('explore','renderExploreView','bindExploreEvents');
-    if(demo)data.push('profiles');
+    if(demo)data.push('overview');
   }else if(s.view==='profile'){
     page('profile','renderProfileView','bindProfileEvents');
-    data.push('profiles','research'); // progress/candidate coverage
+    data.push('coverage'); // candidate coverage audit, not formal evidence
+    if(demo)data.push('profile-economic','profile-living','profile-resilience','profile-future');
   }else if(s.view==='compare'){
     page('compare','renderCompareView');
-    if(s.compareSubTab==='data'){sub('compareData','bindCompareEvents');sub('compareWorkspace');if(demo)data.push('profiles');}
-    else if(demo){sub(s.compareSubTab==='institution'?'compareInstitutions':'compareHistory');data.push('profiles','research');}
+    if(s.compareSubTab==='data'){sub('compareData','bindCompareEvents');sub('compareWorkspace');if(demo)data.push('overview');}
+    else if(demo){
+      if(s.compareSubTab==='institution'){sub('compareInstitutions');data.push('institutions','resident');}
+      else {sub('compareHistory');data.push(s.timelineViewMode==='network'?'network':'history');}
+    }
   }else if(s.view==='research'){
     page('research','renderResearchLabView');
-    if(s.labSubTab==='assistant'){sub('assistant','bindM12Events');sub('report');if(demo)data.push('profiles','research');}
+    if(s.labSubTab==='assistant'){sub('assistant','bindM12Events');sub('report');if(demo){data.push('overview','learning','stories');if(s.m12SubMode==='report')data.push('profile-text');}}
     else if(demo){
       const key={stories:'stories',graph:'graph',resident:'residentIssues',issues:'residentIssues',scenario:'scenario'}[s.labSubTab]||'scenario';
-      sub(key,key==='scenario'?'bindScenarioEvents':null);data.push('profiles','research');
+      sub(key,key==='scenario'?'bindScenarioEvents':null);
+      data.push(...({stories:['stories','learning'],graph:['graphs'],resident:['resident'],issues:['issues'],scenario:['scenarios']}[s.labSubTab]||['scenarios']));
     }
   }else if(s.view==='learn'){
     page('learn','renderLearnView','bindLearnEvents');
     if(s.learnSubTab==='sources'||s.learnSubTab==='coverage'){
-      data.push('profiles','research');
+      data.push(s.learnSubTab==='coverage'?'coverage':'audit');
       if(s.learnSubTab==='coverage')sub('coverage','bindCoverageEvents');
-    }else if(demo)data.push('research');
+    }else if(demo)data.push('learning');
   }else throw Error('Unknown application view: '+s.view);
   return {features,data,render,binders};
 }

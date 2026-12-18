@@ -28,16 +28,15 @@ function angleProgress(cells) {
   return {...c,withContent,contentRate:progressPercent(withContent,c.applicable)};
 }
 function profileModuleProgress(economyId,moduleId) {
-  const {catalog,cells}=getResearchCoverage();
-  const ids=new Set(catalog.filter(a=>a.moduleId===moduleId).map(a=>a.id));
-  const e=candidateInventory.read('ECONOMIES').find(e=>e.id===economyId);
+  const model=getResearchCoverage();
+  const e=candidateInventory.getById('ECONOMIES',economyId);
   const module=e?.modules?.[moduleId];
   const entry=Boolean(module && (module.overview?.trim() || module.question?.trim() || module.claims?.length));
-  return {...angleProgress(cells.filter(c=>c.economyId===economyId&&ids.has(c.angleId))),entry};
+  return {...angleProgress(model.forEconomyModule(economyId,moduleId)),entry};
 }
 function profileResearchProgress(economyId) {
   const modules=researchRepository.catalog.listModules().map(m=>({id:m.id,...profileModuleProgress(economyId,m.id)}));
-  return {...angleProgress(getResearchCoverage().cells.filter(c=>c.economyId===economyId)),
+  return {...angleProgress(getResearchCoverage().forEconomy(economyId)),
     modules,moduleEntries:modules.filter(m=>m.entry).length,moduleTotal:modules.length};
 }
 function phaseResearchProgress(phase) {

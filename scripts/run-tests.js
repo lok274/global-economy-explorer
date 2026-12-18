@@ -1,7 +1,7 @@
 // No npm packages or browser build tool required; use Node 22+.
 const {spawnSync}=require('node:child_process'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const files=['scripts/acceptance-release.js',...fs.readdirSync(path.join(root,'tests')).filter(f=>f.endsWith('.test.js')).sort().map(f=>'tests/'+f),'scripts/export-evidence-schema.js','scripts/validate-wdi-core.js'];
+const files=['scripts/acceptance-release.js',...fs.readdirSync(path.join(root,'tests')).filter(f=>f.endsWith('.test.js')).sort().map(f=>'tests/'+f),'scripts/partition-inventory.js','scripts/export-evidence-schema.js','scripts/validate-wdi-core.js'];
 for(const file of files){
  console.log('\n=== '+file+' ===');
  const result=spawnSync(process.execPath,[...(file.startsWith('tests/')?['--experimental-vm-modules']:[]),file],{cwd:root,stdio:'inherit'});

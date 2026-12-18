@@ -17,7 +17,7 @@ ok(new Set(scripts.map(s=>s.file)).size===scripts.length,'single canonical insta
 const reviewEntries=htmlEntries(read('wdi-review.html'));
 ok(reviewEntries.length===1&&reviewEntries[0].file==='wdi-review.js'&&reviewEntries[0].type==='module','independent native WDI entry');
 const reviewGraph=moduleGraph('wdi-review.js');
-ok(reviewGraph.includes('data/wdi-core-staging.js')&&!reviewGraph.some(f=>f.startsWith('app/features/')||f==='data/illustrative-profiles.js'||f==='data/illustrative-research.js'),'review graph remains separate');
+ok(reviewGraph.includes('data/wdi-core-staging.js')&&!reviewGraph.some(f=>f.startsWith('app/features/')||f==='data/illustrative-profiles.js'||f==='data/illustrative-research.js'||f.startsWith('data/partitions/teaching/')||f.startsWith('data/partitions/published/')),'review graph remains separate');
 for(const {file} of scripts){
  const source=read(file);
  ok(!/\bon(?:click|change|keydown|input|submit)=["']/.test(source),'no inline handlers: '+file);
@@ -60,16 +60,16 @@ await harness.load(entries[1].file);
 await whenRenderSettled();
 ok(!('state' in harness.context)&&!('setView' in harness.context)&&!('ECONOMIES' in harness.context),'no leaked global application bindings');
 ok(renderCount===2&&mainHtml.includes('世界探索目錄'),'actual bootstrap rendered Explore once');
-ok(!harness.cache.has('data/illustrative-profiles.js')&&!harness.cache.has('data/illustrative-research.js')&&!harness.cache.has('app/features/profile/index.js')&&!harness.cache.has('app/features/compare/data.js')&&!harness.cache.has('app/features/research/assistant.js'),'actual cold start excludes teaching corpora and unrelated features');
+ok(![...harness.cache.keys()].some(f=>f.startsWith('data/partitions/teaching/'))&&!harness.cache.has('app/features/profile/index.js')&&!harness.cache.has('app/features/compare/data.js')&&!harness.cache.has('app/features/research/assistant.js'),'actual cold start excludes teaching corpora and unrelated features');
 ok(getState().studyNotes==='Existing notes'&&doc.documentElement.getAttribute('data-theme')==='dark','localStorage compatibility/theme restored');
 ok(staticElements.get('theme-toggle-btn').events.click.length===1&&tabs.every(t=>t.events.click.length===1),'one shell listener per control');
 staticElements.get('theme-toggle-btn').emit('click');
 ok(storage.get('gese_theme')==='light'&&doc.documentElement.getAttribute('data-theme')==='light','theme binding works');
 await setView('compare',{compareSubTab:'data'});
 ok(mainHtml.includes('Compare 全球比較')&&!harness.cache.has('app/features/compare/history.js')&&!harness.cache.has('app/features/compare/institutions.js'),'formal compare loads only data subfeature');
-ok(!harness.cache.has('data/illustrative-profiles.js')&&!harness.cache.has('data/illustrative-research.js'),'formal compare does not load teaching');
+ok(![...harness.cache.keys()].some(f=>f.startsWith('data/partitions/teaching/')),'formal compare does not load teaching');
 await setView('research',{labSubTab:'assistant'});
-ok(mainHtml.includes('id="m12-query-input"')&&!harness.cache.has('app/features/research/stories.js')&&!harness.cache.has('data/illustrative-research.js'),'formal M12 does not load teaching stories');
+ok(mainHtml.includes('id="m12-query-input"')&&!harness.cache.has('app/features/research/stories.js')&&![...harness.cache.keys()].some(f=>f.startsWith('data/partitions/teaching/')),'formal M12 does not load teaching stories');
 await setView('research',{labSubTab:'stories'}); // gate restores default; no story import
 ok(!harness.cache.has('app/features/research/stories.js'),'formal gate does not load gated feature');
 tabs[1].emit('click');await whenRenderSettled();ok(mainHtml.includes('data-profile-workspace=')&&(getState().view==='profile'),'profile routing');

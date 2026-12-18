@@ -1,4 +1,4 @@
-import { workspaceTeaching } from "../../services/data-access.js";
+import { workspaceTeaching, workspaceTeachingItem } from "../../services/data-access.js";
 import { showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
@@ -14,7 +14,7 @@ function resetScenarioBaseline() {
 
 function renderScenarioLab() {
   // M05 scenario data
-  const scen = workspaceTeaching('SCENARIOS').find(s => s.id === state.scenarioId) || workspaceTeaching('SCENARIOS')[0];
+  const scen = workspaceTeachingItem('SCENARIOS',state.scenarioId) || workspaceTeaching('SCENARIOS')[0];
   const intensityLabel = ['', '溫和衝擊（局部調整）', '顯著衝擊（跨部門傳導）', '劇烈衝擊（政策與結構重塑）'][state.scenarioIntensity];
 
   return `

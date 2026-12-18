@@ -1,11 +1,10 @@
-import { workspaceIdentityEconomies } from "./data-access.js";
 import { researchRepository } from "../../data/repository.js";
 import { state } from "../core/state.js";
 import { compareEconomySeries } from "../../data/comparison-engine.js";
 
 /* State-scoped adapter: all numerical data comes through the validated observation repository and M03 engine. */
 function getEconomyById(id) {
-  return workspaceIdentityEconomies().find(e => e.id === id);
+  return researchRepository.catalog.getEconomy(id);
 }
 
 /* M03 adapter: all quantitative consumers use the same pure comparison engine. */

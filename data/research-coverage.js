@@ -1,3 +1,4 @@
+import { readonlySnapshot } from "./repositories/readonly.js";
 import { candidateInventory } from "./repositories/teaching.js";
 import { researchRepository } from "./repository.js";
 import { CSV_EXPORT_SCHEMA_VERSION, csvFilename, csvJson, csvReleaseId, csvSerialize, csvTimestamp } from "./csv-export.js";
@@ -118,7 +119,7 @@ function coverageEvidenceFor(angle, ec) {
   // Keyword index of actual text in the angle’s mapped content module(s). No invented content or source.
   [angle.moduleId,...angle.relatedModuleIds].forEach(moduleId => {
     const mod = ec.modules?.[moduleId]; if (!mod) return;
-    const modName = researchRepository.catalog.listModules().find(m=>m.id===moduleId)?.name || moduleId;
+    const modName = researchRepository.catalog.getModule(moduleId)?.name || moduleId;
     const claims = (mod.claims || []).filter(c=>coverageKeywordsMatch(`${c.text} ${c.scope}`,angle));
     if (claims.length) add('overview',`${moduleId} ${modName} · 候選主張`,coverageCompact(claims[0].text), claims.map(c=>c.source).join(' / '), {moduleId,matchCount:claims.length});
     else if (coverageKeywordsMatch(`${mod.question} ${mod.overview}`,angle)) add('overview',`${moduleId} ${modName} · 候選概覽`,coverageCompact(mod.overview || mod.question), '', {moduleId});
@@ -145,13 +146,26 @@ function buildCoverageCell(angle, ec) {
   return {angleId:angle.id,economyId:ec.id,status,latestReviewedAt,citationIds,candidateSourceIds,sourceVersion,missingReason,reviewer,partialReviewedAt:partial?.partialReviewedAt||null,partialReviewer:partial?.reviewer||null,partialScope:partial?.scope||null,contentRefs};
 }
 
-let cachedResearchCoverage;
+let cachedResearchCoverage,cachedCoverageCatalog,cachedCoverageInventory;
 function getResearchCoverage() {
-  if (!cachedResearchCoverage) {
-    const catalog=researchRepository.catalog.listResearchAngles();
-    const cells=catalog.flatMap(angle=>candidateInventory.read('ECONOMIES').map(ec=>buildCoverageCell(angle,ec)));
-    const byKey=new Map(cells.map(cell=>[`${cell.angleId}:${cell.economyId}`,cell]));
-    cachedResearchCoverage={catalog,cells,byKey};
+  const catalog=researchRepository.catalog.listResearchAngles();
+  if (!cachedResearchCoverage||cachedCoverageCatalog!==catalog||cachedCoverageInventory!==candidateInventory) {
+    const economies=candidateInventory.read('ECONOMIES');
+    const cells=Object.freeze(catalog.flatMap(angle=>economies.map(ec=>readonlySnapshot(buildCoverageCell(angle,ec)))));
+    const byKey=new Map(),byEconomy=new Map(),byModuleEconomy=new Map(),byStatus=new Map(),angleText=new Map();
+    const add=(map,key,row)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(row);};
+    const angleModules=new Map(catalog.map(a=>[a.id,a.moduleId]));
+    for(const a of catalog)angleText.set(a.id,`${a.id} ${a.name} ${a.groupName} ${a.question} ${a.candidates}`.toLowerCase());
+    for(const c of cells){
+      byKey.set(`${c.angleId}:${c.economyId}`,c);add(byEconomy,c.economyId,c);
+      add(byModuleEconomy,JSON.stringify([c.economyId,angleModules.get(c.angleId)]),c);add(byStatus,c.status,c);
+    }
+    for(const index of [byEconomy,byModuleEconomy,byStatus])for(const rows of index.values())Object.freeze(rows);
+    const empty=Object.freeze([]),reader=map=>Object.freeze({size:map.size,get:key=>map.get(key)});
+    cachedResearchCoverage=Object.freeze({catalog,cells,byKey:reader(byKey),
+      forEconomy:id=>byEconomy.get(id)||empty,forEconomyModule:(id,module)=>byModuleEconomy.get(JSON.stringify([id,module]))||empty,
+      forStatus:status=>byStatus.get(status)||empty,angleMatches:(id,q)=>angleText.get(id)?.includes(q)===true});
+    cachedCoverageCatalog=catalog;cachedCoverageInventory=candidateInventory;
   }
   return cachedResearchCoverage;
 }
@@ -164,22 +178,19 @@ function coverageCounts(cells) {
 }
 
 function coverageSummaryForEconomy(economyId) {
-  return coverageCounts(getResearchCoverage().cells.filter(c=>c.economyId===economyId));
+  return coverageCounts(getResearchCoverage().forEconomy(economyId));
 }
 
 function filterResearchCoverage(filters) {
-  const {catalog,byKey}=getResearchCoverage();
+  const model=getResearchCoverage(),{catalog,byKey}=model;
   const q=String(filters.query||'').trim().toLowerCase();
-  const economies=candidateInventory.read('ECONOMIES').filter(e=>!filters.economy || filters.economy==='all'||e.id===filters.economy);
-  const selectedAngles=catalog.filter(a=>
-    (!q||`${a.id} ${a.name} ${a.groupName} ${a.question} ${a.candidates}`.toLowerCase().includes(q)) &&
-    (!filters.discipline||filters.discipline==='all'||a.discipline===filters.discipline) &&
-    (!filters.group||filters.group==='all'||a.group===filters.group) &&
-    (!filters.module||filters.module==='all'||a.moduleId===filters.module) &&
-    (!filters.phase||filters.phase==='all'||a.phases.includes(Number(filters.phase)))
-  );
+  const economies=candidateInventory.read('ECONOMIES').filter(e=>!filters.economy||filters.economy==='all'||e.id===filters.economy);
+  const facets=['discipline','group','module','phase'].filter(k=>filters[k]&&filters[k]!=='all').map(k=>researchRepository.catalog.researchAnglesFor(k,k==='phase'?Number(filters[k]):filters[k]));
+  const facetSets=facets.map(items=>new Set(items.map(a=>a.id)));
+  const selectedAngles=catalog.filter(a=>(!q||model.angleMatches(a.id,q))&&facetSets.every(set=>set.has(a.id)));
   const status=filters.status||'all';
-  const rows=selectedAngles.map(angle=>({angle,cells:economies.map(e=>byKey.get(`${angle.id}:${e.id}`))})).filter(row=>row.cells.some(cell=>status==='all'||cell.status===status));
+  const matchingKeys=status==='all'?null:new Set(model.forStatus(status).map(c=>c.angleId+':'+c.economyId));
+  const rows=selectedAngles.map(angle=>({angle,cells:economies.map(e=>byKey.get(`${angle.id}:${e.id}`))})).filter(row=>!matchingKeys?row.cells.length>0:row.cells.some(cell=>matchingKeys.has(cell.angleId+':'+cell.economyId)));
   const matchingCells=rows.flatMap(row=>row.cells.filter(cell=>status==='all'||cell.status===status));
   return {economies,rows,matchingCells,status,counts:coverageCounts(matchingCells)};
 }
@@ -196,7 +207,7 @@ function researchCoverageCsvDocument(cells,{scope='all',filters={},date=new Date
   const timestamp=csvTimestamp(date);
   // Export canonical matrix cells, not editable caller payloads; full review scope is distinct from partial catalogue references.
   const rows=expected.map((c,i)=>{
-    const a=byAngle.get(c.angleId),ec=candidateInventory.read('ECONOMIES').find(e=>e.id===c.economyId);
+    const a=byAngle.get(c.angleId),ec=researchRepository.catalog.getEconomy(c.economyId);
     const urls=ids=>ids.map(id=>researchRepository.catalog.sourceDirectory()[id]?.url||'').filter(Boolean).join(' | ');
     const reviewLevel=c.status==='reviewed'?'full':c.status==='not_applicable'?'applicability_decision':c.partialReviewedAt?'partial':'unreviewed';
     return [a.id,a.name,a.group,a.discipline,a.moduleId,a.relatedModuleIds.join(' / '),a.phaseLabel,ec.id,ec.name,c.status,COVERAGE_STATUS[c.status].label,a.question,a.candidates,c.contentRefs.map(r=>`${r.label}：${r.detail}`).join(' | '),c.contentRefs.filter(r=>r.missingYears?.length).map(r=>`${r.indicatorId}: ${r.missingYears.join(' ')}`).join(' | '),c.citationIds.join(' / '),c.candidateSourceIds.join(' / '),urls(c.citationIds),urls(c.candidateSourceIds),c.sourceVersion,c.partialReviewedAt,c.partialScope,c.partialReviewer,c.latestReviewedAt,c.reviewer,c.missingReason,COVERAGE_INDEX_VERSION,

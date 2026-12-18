@@ -1,9 +1,10 @@
 import { featureReady, loadedFeature, loadFeature } from "./feature-loader.js";
 import { closeInspector, showToast } from "../components/common.js";
 import { navigationRevision, render, setView } from "./router.js";
-import { checkStatePatch, updateState } from "./state.js";
+import { state, checkStatePatch, updateState } from "./state.js";
 import { navigationStatePatch } from "./state-contract.js";
 import { resetLocalWorkspace } from "./storage.js";
+import { prepareTeachingGroups, teachingGroupReady } from "../../data/repositories/teaching.js";
 
 /* Event delegation. Only explicit actions can run; payloads are JSON, not code. */
 const UI_PATCH_KEYS = new Set([
@@ -62,6 +63,14 @@ const lazyActions=Object.freeze({
   toggleInstitutionEntity:"compareInstitutions",
   toggleTimelineEconomy:"compareHistory",
 });
+const teachingActionGroups=Object.freeze({
+  inspectConcept:['learning','stories'],openStory:['stories'],inspectStoryCitations:['stories'],
+  inspectInstitutionRecord:['institutions','resident'],answerQuiz:['learning'],
+  selectCausalGraph:['graphs'],selectStoryStep:['stories'],selectStoryRole:['stories'],
+  applyInstitutionPreset:['institutions'],selectInstitutionSubJurisdiction:['institutions'],
+  toggleInstitutionEntity:['institutions'],downloadM12Report:['overview','profile-text']
+});
+const coverageActions=new Set(['inspectCoverageAngle','inspectCoverageCell','downloadResearchCoverage','coverageChooseGroup','setCoveragePage','resetCoverageFilters']);
 function knownAction(name){return Object.hasOwn(directActions,name)||Object.hasOwn(lazyActions,name);}
 function parseActionPayload(payload,isChange=false) {
   let commands;
@@ -90,10 +99,11 @@ function executeActions(payload, eventValue, isChange=false) {
       return result&&typeof result.then==='function'?result.then(ok=>ok===false?false:run(index+1)):run(index+1);
     };
     if(direct)return invoke(direct);
-    if(featureReady(owner))return invoke(loadedFeature(owner)[name]);
+    const data=coverageActions.has(name)?['coverage']:state.compareDataMode==='illustrative'?(teachingActionGroups[name]||[]):[];
+    if(featureReady(owner)&&data.every(teachingGroupReady))return invoke(loadedFeature(owner)[name]);
     const token=navigationRevision();
     showToast('正在載入所需功能…');
-    return loadFeature(owner).then(module=>{
+    return Promise.all([loadFeature(owner),prepareTeachingGroups(data)]).then(([module])=>{
       if(token!==navigationRevision())return false;
       return invoke(module[name]);
     }).catch(error=>{console.error('Action load failed',error);showToast('功能未成功載入，請再試一次；若仍失敗請重新整理網頁。');return false;});

@@ -10,45 +10,51 @@ import { readonlySnapshot } from "./repositories/readonly.js";
 function isolateObservationEconomies({mode,identities,illustrativeEconomies,officialObservations,indicators=catalogRepository.indicatorMap()}) {
   if(!Object.hasOwn(COMPARISON_DATA_MODES,mode)) return [];
   if(mode==='illustrative'){
+    const drafts=new Map(illustrativeEconomies.map(e=>[e.id,e]));
     return identities.map(identity=>{
-      const draft=illustrativeEconomies.find(e=>e.id===identity.id);
+      const draft=drafts.get(identity.id);
       return {...identity,observations:draft?.observations||{},missingReasons:draft?.missingReasons||{}};
     });
   }
   const current=Array.isArray(officialObservations[mode])?officialObservations[mode]:[];
-  return identities.map(identity=>{
-    const comparisonObservations=Object.create(null);
-    // A misplaced record is never accepted or relabelled. Metadata validation follows in engine.
-    for(const record of current){
-      if(!record||record.status!==mode||record.economyId!==identity.id||
-         typeof record.indicatorId!=='string'||!Object.hasOwn(indicators,record.indicatorId))continue;
-      (comparisonObservations[record.indicatorId] ||= []).push({...record});
-    }
-    return {...identity,comparisonObservations};
-  });
+  const byEconomy=new Map(identities.map(e=>[e.id,Object.create(null)]));
+  // Single pass: reject misplaced status, unknown economy and indicator;
+  // never infer or relabel an observation from another partition.
+  for(const record of current){
+    if(!record||record.status!==mode||!byEconomy.has(record.economyId)||
+      typeof record.indicatorId!=='string'||!Object.hasOwn(indicators,record.indicatorId))continue;
+    const group=byEconomy.get(record.economyId);
+    (group[record.indicatorId] ||= []).push({...record});
+  }
+  return identities.map(identity=>({...identity,comparisonObservations:byEconomy.get(identity.id)}));
 }
 function createObservationRepository({catalog,teaching,evidence}){
   const cache=new Map();
   function listEconomies(mode){
     const formal=['reported','estimate','forecast'].includes(mode);
     if(!formal&&mode!=='illustrative')return Object.freeze([]);
-    const rows=formal?evidence.listObservations(mode):teaching.read('ECONOMIES',mode);
+    const rows=formal?evidence.listObservations(mode):teaching.read('ECONOMY_OVERVIEWS',mode);
     const hit=cache.get(mode);
     if(hit?.rows===rows)return hit.result;
     const result=readonlySnapshot(isolateObservationEconomies({mode,identities:catalog.listEconomies(),
       illustrativeEconomies:formal?[]:rows,officialObservations:formal?{[mode]:rows}:{},
       indicators:catalog.indicatorMap()}));
-    cache.set(mode,{rows,result});
+    cache.set(mode,{rows,result,byId:new Map(result.map(e=>[e.id,e])),latest:new Map()});
     return result;
   }
   function latest(economyId,indicatorId,mode='reported'){
-    const ind=catalog.getIndicator(indicatorId),ec=listEconomies(mode).find(e=>e.id===economyId);
+    listEconomies(mode);
+    const hit=cache.get(mode),ind=catalog.getIndicator(indicatorId),ec=hit?.byId.get(economyId);
     if(!ind||!ec)return null;
+    const key=JSON.stringify([economyId,indicatorId]);
+    if(hit.latest.has(key))return hit.latest.get(key);
     const series=comparisonBuildSeries(ec,ind,catalog.teachingYears(),mode,catalog.sourceDirectory(),COMPARISON_MEMBERSHIP_SETS);
     const observation=series.records.slice().sort(comparisonLatestOrder)[0]||null;
-    return readonlySnapshot(comparisonRow(ec,observation,observation?null:comparisonMissingReason(series,mode),null,null,ind,mode));
+    const result=readonlySnapshot(comparisonRow(ec,observation,observation?null:comparisonMissingReason(series,mode),null,null,ind,mode));
+    hit.latest.set(key,result);return result;
   }
-  return Object.freeze({listEconomies,latest});
+  function getEconomy(id,mode){listEconomies(mode);return cache.get(mode)?.byId.get(id);}
+  return Object.freeze({listEconomies,latest,getEconomy});
 }
 // Use live dependency bindings to support independent fixture-provider tests.
 let activeCatalog,activeTeaching,activeObservations;
@@ -61,6 +67,7 @@ function activeObservationRepository(){
 }
 const observationRepository=Object.freeze({
   listEconomies:mode=>activeObservationRepository().listEconomies(mode),
+  getEconomy:(id,mode)=>activeObservationRepository().getEconomy(id,mode),
   latest:(id,indicator,mode)=>activeObservationRepository().latest(id,indicator,mode)
 });
 function observationEconomies(mode){return observationRepository.listEconomies(mode);}

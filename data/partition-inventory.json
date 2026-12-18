@@ -1,0 +1,349 @@
+{
+  "partitionVersion": 1,
+  "teachingPartitions": [
+    {
+      "group": "overview",
+      "file": "data/partitions/teaching/overview.js",
+      "bytes": 143334,
+      "sha256": "e395df964a251b3abb11d15f337253dd5a3fd481dc5cb93861e203ddb7a758c2",
+      "collections": [
+        {
+          "key": "ECONOMY_OVERVIEWS",
+          "entries": 13,
+          "sha256": "a281cb7b21fa0a99c2f02af420d0a48084ea8f24767a2ece5cd859fb5594e30f"
+        },
+        {
+          "key": "ILLUSTRATIVE_INDICATOR_EXPLANATIONS",
+          "entries": 50,
+          "sha256": "9e5cea2623e945087e0de5bf3518109948068823290d782e5da908177033aa9c"
+        }
+      ]
+    },
+    {
+      "group": "profile-text",
+      "file": "data/partitions/teaching/profile-text.js",
+      "bytes": 197630,
+      "sha256": "50df00998fe4ce8d1dd7485ebd098520d080c5e7f1e0771eaa53adae394bd7da",
+      "collections": [
+        {
+          "key": "ECONOMIES",
+          "entries": 13,
+          "sha256": "2439363dc19eeaf1a779db92e4a329944de8b08aa52f832ffe1d04bf77bce5c6"
+        }
+      ]
+    },
+    {
+      "group": "profile-economic",
+      "file": "data/partitions/teaching/profile-economic.js",
+      "bytes": 25125,
+      "sha256": "4269a5b7018e24b45e3284ba14c3cd5916133a776a4ee9d24c37e2d90e6c2602",
+      "collections": [
+        {
+          "key": "INVISIBLE_LABOR_DATA",
+          "entries": 13,
+          "sha256": "4ba9c64e451943bf7c9a5a4873e82c9f7832784fefddecd49c96ea0341989a1c"
+        },
+        {
+          "key": "FIRM_ECOLOGY_DATA",
+          "entries": 13,
+          "sha256": "5b07b5fb66c2f07ed9a84d4bf184edc442e6e12bd1aa92cec3fd91c04642f754"
+        }
+      ]
+    },
+    {
+      "group": "profile-living",
+      "file": "data/partitions/teaching/profile-living.js",
+      "bytes": 56508,
+      "sha256": "207119829e9d2c23ec03824c7017dff0a378f5b3a1a1b61f38f89a4659bdddcf",
+      "collections": [
+        {
+          "key": "MICRO_PPP_DATA",
+          "entries": 13,
+          "sha256": "17d86959a67432d155d115593278188f5063e35e95f3eafbb3a0e3b62b868a3d"
+        },
+        {
+          "key": "DEBT_ANATOMY_DATA",
+          "entries": 13,
+          "sha256": "427a3d1a84097cc6b844932db8723c5448edb8dcea59d3e14682d1e57cd2c48b"
+        },
+        {
+          "key": "REGIONAL_DIVIDE_DATA",
+          "entries": 13,
+          "sha256": "70c8b67aa6b7c14b37c9e3f9479fea6d23a7718cb342c8df555681c90b491f2c"
+        },
+        {
+          "key": "MIGRATION_TALENT_DATA",
+          "entries": 13,
+          "sha256": "4bd513a4364d9ec4f7f9426dbcfc75f59edb7f44c5eaa04e6015894084c18108"
+        },
+        {
+          "key": "TAX_MIX_DATA",
+          "entries": 13,
+          "sha256": "4e8a233ae3841163eaad56ca745dd3881121613f43b0e87a3e8bbedb410d702c"
+        }
+      ]
+    },
+    {
+      "group": "profile-resilience",
+      "file": "data/partitions/teaching/profile-resilience.js",
+      "bytes": 74934,
+      "sha256": "f2cde3b7c35792993ca398ab490443af2a6451935f63672bb8b88696b2b17fb9",
+      "collections": [
+        {
+          "key": "CARBON_RESOURCE_DATA",
+          "entries": 13,
+          "sha256": "a9028fa93ced84f54081f550e92dff907fcd59054812599ed4baa02c18fe2690"
+        },
+        {
+          "key": "DIGITAL_INFRA_DATA",
+          "entries": 13,
+          "sha256": "447ac1f3fc3cdfbb8e9fcf7a065b8fd2aba8795e2fb4cbf97f0daed8590f025d"
+        },
+        {
+          "key": "STRATEGIC_CHOKEPOINTS_DATA",
+          "entries": 13,
+          "sha256": "ab9f6caf43221f9661b1a6bde8520a7564e292b96e0547bbbc1fa749edffe947"
+        },
+        {
+          "key": "WORK_LIFE_SOLO_DATA",
+          "entries": 13,
+          "sha256": "f11692d4f741442d0b9124b7627a54155a6f94845ba73b3fd29d611ae6a55763"
+        },
+        {
+          "key": "INSTITUTIONAL_TRUST_DATA",
+          "entries": 13,
+          "sha256": "5ca48593a49890bf4a390124f8fd0e9eb33e52e7826be568ce4ddbc8e6ec5f37"
+        },
+        {
+          "key": "INTERGEN_WEALTH_DATA",
+          "entries": 13,
+          "sha256": "5a235b3e9a30f5d4b2495372a3bff159a2359b2de7cb24cb111b5384abc29b1d"
+        }
+      ]
+    },
+    {
+      "group": "profile-future",
+      "file": "data/partitions/teaching/profile-future.js",
+      "bytes": 91853,
+      "sha256": "58c410a162942a9cbfdeb2059a2ea865c671a93a4a12c0bbcd16a1208a7d576e",
+      "collections": [
+        {
+          "key": "CLIMATE_RESILIENCE_DATA",
+          "entries": 13,
+          "sha256": "27c54c8f90a6c74c45adc9e1c97fa5dc4dc267574ea453fa9045cc259403d710"
+        },
+        {
+          "key": "HEALTH_SPAN_DATA",
+          "entries": 13,
+          "sha256": "115c18761d32c45eb4593576e0489ec360b22b78a728b44c6bef194bce7ae018"
+        },
+        {
+          "key": "SCIENCE_CAPITAL_DATA",
+          "entries": 13,
+          "sha256": "e54b3a3b0bbe3ae93119cdd49cfef6548dbbdba85ae19378e9c6c3be83436e4f"
+        },
+        {
+          "key": "SKILLS_MISMATCH_DATA",
+          "entries": 13,
+          "sha256": "a442aed552060d3f4035410e107bad2b6b31c5a8af8eef90304acd042d5c03c9"
+        },
+        {
+          "key": "GENDER_ECONOMY_DATA",
+          "entries": 13,
+          "sha256": "d9a8252334c0aaf01dbd0b4e678a43c2bb162ce011c38019de0d4d06150a6429"
+        },
+        {
+          "key": "URBAN_MOBILITY_DATA",
+          "entries": 13,
+          "sha256": "57a63fc0453465afb9aae02e4f11c0826cc8ccfac9bbb11693700fcf2e5f76b0"
+        },
+        {
+          "key": "SAVINGS_CONSUMPTION_DATA",
+          "entries": 13,
+          "sha256": "e63f6c0a0c7abb0693973306afd2c77e47826284345bbc2a947e7353fef3e0c4"
+        }
+      ]
+    },
+    {
+      "group": "monetary",
+      "file": "data/partitions/teaching/monetary.js",
+      "bytes": 13324,
+      "sha256": "6e6ff95d0a22afbd3bea652c0af31ad1446cf8fef9c7fb9c7e4980e3843eea39",
+      "collections": [
+        {
+          "key": "MONETARY_FX_DATA",
+          "entries": 13,
+          "sha256": "e00d93cb94d73200a59caeb6b2e6f4abd70e95f12eab769a89f07066d3383850"
+        }
+      ]
+    },
+    {
+      "group": "institutions",
+      "file": "data/partitions/teaching/institutions.js",
+      "bytes": 153776,
+      "sha256": "b89843a934936af4cb63b1ca567df5088d7343d505155a410d41803c8fc5a6e7",
+      "collections": [
+        {
+          "key": "COMPARABILITY_STATUS_META",
+          "entries": 6,
+          "sha256": "907a71e0974c7811ffe1e89c605a910ec08ccdcac20a75ef2b115688192d7f79"
+        },
+        {
+          "key": "INSTITUTION_DIMENSION_FILTERS",
+          "entries": 5,
+          "sha256": "f49280cc3bf76ae1ffa57ca1a0a41b4ec0c9e5a86a924bf1b39a369d883a1223"
+        },
+        {
+          "key": "M09_PLANNED_TOPICS",
+          "entries": 7,
+          "sha256": "e55991494dd8b91e69fe80a14eb85c1b3655dcc84a1ad04524844e9fab70b62c"
+        },
+        {
+          "key": "INSTITUTION_COMPARE",
+          "entries": 3,
+          "sha256": "4bd817db8125a99bf8b4d79e76e6ff7c5f7dc4080ff7eec218b4a076b15148d5"
+        }
+      ]
+    },
+    {
+      "group": "history",
+      "file": "data/partitions/teaching/history.js",
+      "bytes": 23734,
+      "sha256": "66e1f81a4459f5d644cab53bb03c861ff2c0bde495ef2c43005cdea9462b62f9",
+      "collections": [
+        {
+          "key": "HISTORY_TIMELINE_ERAS",
+          "entries": 4,
+          "sha256": "f01f64a0f7a26cf8f519262678189706198fe5ddccb6febf2a6e2a9403913f90"
+        },
+        {
+          "key": "HISTORY_TIMELINES",
+          "entries": 13,
+          "sha256": "8172c71f40fcb03111381a59b4ea52bf7097828942dca66c140aee194713634f"
+        }
+      ]
+    },
+    {
+      "group": "network",
+      "file": "data/partitions/teaching/network.js",
+      "bytes": 7776,
+      "sha256": "62a8d3ee1dd4e4b1da9b6ce19cb7eb73370466bce88a1734dce8f6b18c7220f3",
+      "collections": [
+        {
+          "key": "GLOBAL_NETWORK_LAYERS",
+          "entries": 4,
+          "sha256": "5d2ddee3cb912364afe85010fed560b9c6b760f899999ba5869785e38ce92dd1"
+        }
+      ]
+    },
+    {
+      "group": "issues",
+      "file": "data/partitions/teaching/issues.js",
+      "bytes": 5621,
+      "sha256": "39b7dedba0c3d9857f77b2f2bbe831568e34add1bb4d616a6f1af5f6b463e390",
+      "collections": [
+        {
+          "key": "GLOBAL_ISSUES",
+          "entries": 4,
+          "sha256": "c47189e04b73eadccf5af78803e197bce8eac4ad56b80a001c5e5c33279c9d40"
+        }
+      ]
+    },
+    {
+      "group": "graphs",
+      "file": "data/partitions/teaching/graphs.js",
+      "bytes": 163926,
+      "sha256": "50f4d172680cf4ba84ab55de1b64acdcf540aaab78c5d1791df8a284fe103cc9",
+      "collections": [
+        {
+          "key": "CAUSAL_GRAPHS",
+          "entries": 25,
+          "sha256": "6c6d1394da187e9dcae70f4acb61dd0e4fee77d532967d807701613c1104617b"
+        }
+      ]
+    },
+    {
+      "group": "stories",
+      "file": "data/partitions/teaching/stories.js",
+      "bytes": 36935,
+      "sha256": "d9e62f0c5a7620b6fad5657637f8d97f419f1b6dfd1aa127e02a6bb1de171597",
+      "collections": [
+        {
+          "key": "STORIES",
+          "entries": 3,
+          "sha256": "76308e8f26872df1ab652eed776291e7954b027df298d19995eb3507d2676356"
+        }
+      ]
+    },
+    {
+      "group": "resident",
+      "file": "data/partitions/teaching/resident.js",
+      "bytes": 16188,
+      "sha256": "4e159b4f5df8696eb0f3f8bbe7d6ba1dd2f0eddc7ed6c46977286e44f424a719",
+      "collections": [
+        {
+          "key": "RESIDENT_ROLES",
+          "entries": 8,
+          "sha256": "535c1b3b93af5e379dbebaf405641f193e83a6bcc430003f1fd3247ba073a960"
+        },
+        {
+          "key": "RESIDENT_MATRIX",
+          "entries": 4,
+          "sha256": "34e7e0af2eb8e5b4be4e269119cc937cda924507e90f4f761a2edcdae1fe001e"
+        }
+      ]
+    },
+    {
+      "group": "scenarios",
+      "file": "data/partitions/teaching/scenarios.js",
+      "bytes": 6912,
+      "sha256": "56a442f88ddd2624e8c4e6474a68dcef42ee31a440b9345f1b21f26f845cc6e5",
+      "collections": [
+        {
+          "key": "SCENARIOS",
+          "entries": 4,
+          "sha256": "75fea51ffa58341e19c43808d32c33a2e61ff70b7d0c32d2a8fc7fc0869f38b2"
+        }
+      ]
+    },
+    {
+      "group": "learning",
+      "file": "data/partitions/teaching/learning.js",
+      "bytes": 12430,
+      "sha256": "5e2ca6211ae4754321f981457acf74be91f6fc2a6079e91f603e6e259eca0273",
+      "collections": [
+        {
+          "key": "CONCEPTS",
+          "entries": 9,
+          "sha256": "68bb0f0dd7605595197f397a20299f9239bc4c0e2bf88240c65371d8758cd1c5"
+        },
+        {
+          "key": "QUIZ_ITEMS",
+          "entries": 6,
+          "sha256": "f4105a51df5d981ec169e83e07925d3d2b524ed17691ad5825ad03b87afa879f"
+        }
+      ]
+    }
+  ],
+  "canonicalTopicSeriesReferences": 559,
+  "publishedObservationPartitions": [
+    {
+      "mode": "reported",
+      "file": "data/partitions/published/reported.js",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "mode": "estimate",
+      "file": "data/partitions/published/estimate.js",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "mode": "forecast",
+      "file": "data/partitions/published/forecast.js",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ]
+}

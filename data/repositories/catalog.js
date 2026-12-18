@@ -7,6 +7,13 @@ function createCatalogRepository(read=readStaticCatalog){
   const snapshot=readonlySnapshot(read());
   const economies=snapshot.ECONOMY_IDENTITIES;
   const economyMap=Object.fromEntries(economies.map(e=>[e.id,e]));
+  const keyById=rows=>new Map(rows.map(row=>[row.id,row]));
+  const moduleIndex=keyById(snapshot.CONTENT_MODULES),perspectiveIndex=keyById(snapshot.PERSPECTIVES),angleIndex=keyById(snapshot.RESEARCH_ANGLE_CATALOG);
+  const byModule=new Map(),byGroup=new Map(),byDiscipline=new Map(),byPhase=new Map();
+  const add=(index,key,row)=>{if(!index.has(key))index.set(key,[]);index.get(key).push(row);};
+  for(const angle of snapshot.RESEARCH_ANGLE_CATALOG){add(byModule,angle.moduleId,angle);add(byGroup,angle.group,angle);add(byDiscipline,angle.discipline,angle);for(const phase of angle.phases)add(byPhase,phase,angle);}
+  for(const index of [byModule,byGroup,byDiscipline,byPhase])for(const rows of index.values())Object.freeze(rows);
+  const EMPTY=Object.freeze([]);
   return Object.freeze({
     listEconomies:()=>economies,
     getEconomy:id=>ownValue(economyMap,id),
@@ -15,8 +22,12 @@ function createCatalogRepository(read=readStaticCatalog){
     sourceDirectory:()=>snapshot.SOURCES,
     getSourceCandidate:id=>ownValue(snapshot.SOURCES,id),
     listModules:()=>snapshot.CONTENT_MODULES,
+    getModule:id=>moduleIndex.get(id),
     listPerspectives:()=>snapshot.PERSPECTIVES,
+    getPerspective:id=>perspectiveIndex.get(id),
     listResearchAngles:()=>snapshot.RESEARCH_ANGLE_CATALOG,
+    getResearchAngle:id=>angleIndex.get(id),
+    researchAnglesFor:(facet,key)=>({module:byModule,group:byGroup,discipline:byDiscipline,phase:byPhase})[facet]?.get?.(key)||EMPTY,
     claimTypes:()=>snapshot.CLAIM_TYPES,
     teachingYears:()=>snapshot.YEARS,
     basicReviewDate:()=>snapshot.BASIC_INFO_REVIEW_DATE

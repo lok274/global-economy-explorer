@@ -1,4 +1,4 @@
-import { workspaceTeaching } from "../../services/data-access.js";
+import { workspaceTeaching, workspaceTeachingItem } from "../../services/data-access.js";
 import { renderClaimBadge } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
@@ -12,7 +12,7 @@ function renderResidentExplorer() {
   const resRoleId = state.residentRoleId;
   const resData = workspaceTeaching('RESIDENT_MATRIX')[resEcId][resRoleId];
   const resEc = getEconomyById(resEcId);
-  const resRole = workspaceTeaching('RESIDENT_ROLES').find(r => r.id === resRoleId);
+  const resRole = workspaceTeachingItem('RESIDENT_ROLES',resRoleId);
 
   return `
         <!-- M11-A "If I Lived Here" Resident Role Explorer -->
@@ -84,7 +84,7 @@ function renderResidentExplorer() {
 }
 
 function renderGlobalIssues(){
-        const activeIssue = workspaceTeaching('GLOBAL_ISSUES').find(x => x.id === state.activeGlobalIssueId) || workspaceTeaching('GLOBAL_ISSUES')[0];
+        const activeIssue = workspaceTeachingItem('GLOBAL_ISSUES',state.activeGlobalIssueId) || workspaceTeaching('GLOBAL_ISSUES')[0];
         return `
           <!-- M11-B Global Issues Explorer (agent.md §13 Phase 3) -->
           <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">

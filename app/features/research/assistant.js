@@ -31,8 +31,8 @@ function renderM12RetrievalResult(ret){
 
 function renderM12Assistant(){
         const ret = runM12GroundedRetrieval(state.m12Query,state.compareDataMode);
-        const reportMd = buildM12MarkdownReport();
         const subMode = !isIllustrativeWorkspace() && state.m12SubMode==='teacher'?'qa':state.m12SubMode;
+        const reportMd = subMode==='report'?buildM12MarkdownReport():'';
         return `
           <!-- M12 Grounded Research Assistant, Report Builder & Teacher Task Designer (agent.md §13 Phase 5) -->
           <section class="w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">

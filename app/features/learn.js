@@ -1,4 +1,4 @@
-import { isIllustrativeWorkspace, workspaceTeaching } from "../services/data-access.js";
+import { isIllustrativeWorkspace, workspaceTeaching, workspaceTeachingItem } from "../services/data-access.js";
 import { researchRepository } from "../../data/repository.js";
 import { openInspector, workspaceDraftGate } from "../components/common.js";
 import { actionAttr } from "../core/action-markup.js";
@@ -14,7 +14,7 @@ import { renderPhaseAcceptance } from "../../data/research-progress.js";
 /* M06 glossary, quiz, source transparency, matrix entrance and notes. */
 function inspectConcept(conceptId) {
   if(!isIllustrativeWorkspace()){openInspector('教學內容隔離','此內容尚未逐項覆核',workspaceDraftGate('教學草稿','此入口只供教學示範。'));return; }
-  const c = workspaceTeaching('CONCEPTS').find(x => x.id === conceptId);
+  const c = workspaceTeachingItem('CONCEPTS',conceptId);
   if (!c) return;
   const jumpAction = c.relatedInstitutionTopic
     ? ['setView', 'compare', {compareSubTab:'institution',institutionTopic:c.relatedInstitutionTopic}]
@@ -22,7 +22,7 @@ function inspectConcept(conceptId) {
   const jumpLabel = c.relatedInstitutionTopic
     ? '前往 M09 世界制度比較查看實例對照 →'
     : '前往並排比較查看相關指標圖表 →';
-  const relatedStory = c.relatedStoryId ? workspaceTeaching('STORIES').find(s => s.id === c.relatedStoryId) : null;
+  const relatedStory = c.relatedStoryId ? workspaceTeachingItem('STORIES',c.relatedStoryId) : null;
 
   openInspector(
     '概念百科速查',
@@ -59,9 +59,9 @@ function renderLearnView() {
   const tab = state.learnSubTab;
   if(!isIllustrativeWorkspace()&&['glossary','quiz'].includes(tab))return workspaceDraftGate('Learn 學習中心','概念百科的數值例子及小測收錄教學材料。')+`<div class="mt-4"><button type="button" ${actionAttr(["setView",'learn',{learnSubTab:'sources'}])} class="border border-[var(--border)] rounded-lg px-4 py-2 text-[var(--link)]">來源、資料狀態及階段驗收 →</button></div>`;
   const gq = state.glossaryQuery.trim().toLowerCase();
-  const filteredConcepts = workspaceTeaching('CONCEPTS').filter(c =>
+  const filteredConcepts = tab==='glossary'?workspaceTeaching('CONCEPTS').filter(c =>
     !gq || c.term.toLowerCase().includes(gq) || c.en.toLowerCase().includes(gq) || c.summary.toLowerCase().includes(gq)
-  );
+  ):[];
 
   return `
     <div class="space-y-6">
@@ -268,7 +268,7 @@ function renderLearnView() {
 }
 
 function answerQuiz(qId, optIdx) {
-  const q=workspaceTeaching('QUIZ_ITEMS').find(item=>item.id===qId);
+  const q=workspaceTeachingItem('QUIZ_ITEMS',qId);
   if(!q||!Number.isInteger(optIdx)||optIdx<0||optIdx>=q.options.length)return false;
   if(!updateState({quizAnswers:{...state.quizAnswers,[qId]:optIdx}},'learn/quiz'))return false;
   saveLocalWorkspace();

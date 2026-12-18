@@ -12,13 +12,13 @@ import { M12_ROLES, m12Citations, m12ClaimFrame, m12ReportClaims } from "../../d
 /* M12 Markdown report, exact evidence index and download; uses M03 and publication projection. */
 function buildM12MarkdownReport() {
   const ids = state.compareIds;
-  const ecs = ids.map(getEconomyById).filter(Boolean);
+  const ecs = ids.map(id=>isIllustrativeWorkspace()?researchRepository.teaching.getById('ECONOMIES',id,'illustrative'):getEconomyById(id)).filter(Boolean);
   const ind = researchRepository.catalog.indicatorMap()[state.compareIndicator] || researchRepository.catalog.indicatorMap().gdp_growth;
   const aligned = getCurrentComparison();
   const publishedClaims=m12ReportClaims(ids,state.compareDataMode,state.reportTheme,aligned);
   const pub=researchRepository.evidence.publication();
   const reportRefs=isIllustrativeWorkspace()?[]:aligned.rows.flatMap(r=>{
-    const o=pub.observations[state.compareDataMode]?.find(o=>o.observationId===r.observationId);
+    const o=researchRepository.evidence.getObservation(state.compareDataMode,r.observationId);
     return o?m12Citations(o,'observation',pub)||[]:[];
   });
   const claimRefs=publishedClaims.flatMap(c=>m12Citations(c,'claim',pub)||[]);

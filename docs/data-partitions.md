@@ -1,0 +1,54 @@
+# 資料分區及索引（架構重構第六步）
+
+保留 GitHub Pages、原生 ESM、Repository、State Store、五個產品階段與証據契約。不新增後端或搜尋服務、不改變研究完成度、不自動發布待覆核資料。
+
+## 實體分區
+`data/partitions/teaching-manifest.js` 是集合 owner 及分區白名單。實體分區位於 `data/partitions/teaching/`：
+
+| 分區 | 內容 |
+| --- | --- |
+| overview | 13 個身份/示範觀測、解釋；數列與缺值原因的唯一基準 |
+| profile-text | 完整候選敘事 |
+| profile-economic / profile-living / profile-resilience / profile-future | 20 個跨學科專題，引用同一示範數列 |
+| monetary | 貨幣與匯率 |
+| institutions | 制度比較 |
+| history / network | 歷史時序與全球關係 |
+| issues / graphs / stories | 全球議題、因果圖、故事 |
+| resident / scenarios | 居民視角、情境 |
+| learning | 概念與小測 |
+
+舊 illustrative 原始檔及 static-teaching-profiles/research providers 僅供離線相容聚合；主站不能重新導入。16 個分區鍵固定，路由透過 prepareTeachingGroups 載入並共享 in-flight promise；正式查詢先判斷 mode，不下載示範集合。Coverage 只需 7 個分區，來源與階段驗收 audit 需全部。跨頁 action 也須先宣告依賴，再確認導覽 requestId。
+
+`data/partitions/published/` 的 reported / estimate / forecast 分別只收對應狀態的正式 Observation；透過 official-observations.js、evidence registry 及 compiler 整體驗證以保留跨檔引證完整性，三者仍同屬初始正式閉包。WDI staging (715 筆、712 有值、3 缺失) 不在主站圖中；三個發布檔目前仍為空。分檔不代表發佈，不是存取權限。
+
+## 查詢索引
+- publication-index：私有 Map，mode → economyId → indicatorId → year；另有 mode / observationId、Source / Citation / Claim ID、Claim 涵蓋對象及 mode。以已驗證不可變 publication 物件為 key 快取，無效投影封鎖；可變輸入重建。年份桶不補值、合格引證和多對象 scope 規則不變。
+- observation repository：一次分組，按 mode 建立 Economy ID 索引及 latest cache；比較引擎使用 Set 求共同年份。資料層不讀 UI state。
+- catalog/teaching repository：目錄 ID、研究角度及教學集合 ID；coverage：economy/angle、module、status 索引和正規化搜尋，交集保留原有次序。查詢回傳不可變快照，不公開可修改 Map。
+- M12、CSV 和比較報告重用同一正式發布索引，沒有繞過精確引用條件。
+
+## 首次進入頁面原始教學 JS bytes
+
+| 路由 | 改前 | 改後 |
+| --- | ---: | ---: |
+| 示範 Explore／M03 | 551143 | 143334 |
+| 概念／小測 | 427591 | 12430 |
+| 歷史時序 | 978734 | 23734 |
+| 全球關係 | 978734 | 7776 |
+| 因果圖 | 978734 | 163926 |
+| 故事 | 978734 | 49365 |
+| M12 問答 | 978734 | 192699 |
+| M12 報告 | 978734 | 390329 |
+| 正式 Profile／M06 coverage | 978734 | 576509 |
+| 完整候選 audit | 978734 | 1030006 |
+
+為未壓縮 UTF-8 資料檔、不含共用邏輯、HTML/CSS、網絡壓縮／等待時間；不是實測速度。正式 Explore/M03/M12 前後皆 0 教學 bytes。完整 audit 檔案總量增加約 5.2%，但日常查詢按需取用。現階段教學分區仍涵蓋 13 個對象，並非逐經濟體或逐年度下載；大型正式歷史序列可以日後再依規模按對象/指標/年份分檔、改用獨立 API Provider。
+
+## 驗收及維護
+`data/partition-inventory.json` 記錄各實體檔、資料集合、筆數、SHA-256 及正式狀態筆數。已逐集合確認重構前 38 個集合不變；新增 ECONOMY_OVERVIEWS，數列共享 559 個專題引用。修改資料時必須先檢視差異及正確性，再更新清單，禁止僅為讓 CI 通過而掩蓋意外變更。
+
+1. 同一資料集合只分配一個 owner；如需數列重用，引用 overview，禁止另維護副本。
+2. 更新 manifest、teaching repository 固定 loader、routePlan 和跨頁 actions；確認正式與示範隔離。
+3. `node scripts/partition-inventory.js --write`，檢查差異及所有記錄的 mode。
+4. `node scripts/acceptance-release.js --write`，`npm test`（Node 22+）。CI 自動檢查清單、22 個冷路由、索引與回歸。
+5. 正式資料仍須獨立覆核及通過 Source/Citation/Claim/Observation 契約，無自動升級。

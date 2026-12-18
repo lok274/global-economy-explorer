@@ -1,9 +1,8 @@
 # 正式與示範資料隔離（agent.md §6.6、§7.1、§7.3）
 ## 資料檔
 - `data/catalog.js`：經濟體共同識別、既有基本資料查核來源、候選指標契約與來源目錄；不含示範觀測值。候選來源不等於實際來源。
-- `data/official-observations.js`：reported / estimate / forecast 三個互斥分區；目前皆空，不補造或提升示範為正式。加入觀測須具 [比較契約](comparison-engine.md) 的期間、定義、單位、價格、範圍、方法、來源、系列、實際網址及版本日期，並登記已確認的 comparisonSeries 映射；需核對原始證據。狀態放錯分區即拒絕，不自動轉換。CI 會檢查分區契約。
-- `data/illustrative-profiles.js`：原有 13 個對象之示範時序、產業及人口圖、候選模組、專題資料與說明；不含正式觀測分區。
-- `data/illustrative-research.js`：候選制度、歷史事件、關係網絡、故事、居民案例、情境與學習內容；來源是查核線索，不能宣稱均已覆核。
+- `data/official-observations.js`：組裝 `data/partitions/published/{reported,estimate,forecast}.js` 三個互斥實體分區；目前皆空，不補造或提升示範為正式。加入觀測須具 [比較契約](comparison-engine.md) 的期間、定義、單位、價格、範圍、方法、來源、系列、實際網址及版本日期，並登記已確認的 comparisonSeries 映射；需核對原始證據。狀態放錯分區即拒絕，不自動轉換。CI 會檢查分區契約。
+- `data/partitions/teaching/*.js`：16 個按用途載入的教學實體分區；舊 illustrative-profiles/research 檔只供離線相容聚合。
 - `data/observation-repository.js`：狀態限定讀取、單體最新觀測、分區驗證；正式及估計／預測不取用示範資料，即使正式分區缺失，反向亦然。比較引擎進一步驗證觀測契約。
 ## 顯示與匯出
 1. 全站共用狀態，預設 reported；切換需明確操作。重新載入回到正式已公布模式。載入保存比較組合時使用其已記錄狀態；無狀態的舊記錄回到 reported。

@@ -1,4 +1,4 @@
-import { workspaceTeaching } from "../../services/data-access.js";
+import { workspaceTeaching, workspaceTeachingItem } from "../../services/data-access.js";
 import { researchRepository } from "../../../data/repository.js";
 import { renderClaimBadge, showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
@@ -81,7 +81,7 @@ function renderHistoryComparison() {
           </div>
 
           ${state.timelineViewMode === 'network' ? (() => {
-            const activeLayer = workspaceTeaching('GLOBAL_NETWORK_LAYERS').find(l => l.id === state.networkLayerId) || workspaceTeaching('GLOBAL_NETWORK_LAYERS')[0];
+            const activeLayer = workspaceTeachingItem('GLOBAL_NETWORK_LAYERS',state.networkLayerId) || workspaceTeaching('GLOBAL_NETWORK_LAYERS')[0];
             return `
               <div class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">

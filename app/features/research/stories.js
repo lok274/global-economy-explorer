@@ -1,4 +1,4 @@
-import { isIllustrativeWorkspace, workspaceTeaching } from "../../services/data-access.js";
+import { isIllustrativeWorkspace, workspaceTeaching, workspaceTeachingItem } from "../../services/data-access.js";
 import { openInspector, renderClaimBadge, workspaceDraftGate } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
@@ -11,20 +11,20 @@ import { getEconomyById } from "../../services/comparison.js";
 /* M04 thematic stories, role/step actions and illustrations. */
 /* M04 Thematic Story Navigation, Citations Drawer & Interactive Visuals (agent.md §5 M04 / §2 G25-G26 / V05-V06) */
 function openStory(storyId, stepIdx = 0) {
-  const target = workspaceTeaching('STORIES').find(s => s.id === storyId) || workspaceTeaching('STORIES')[0];
+  const target = workspaceTeachingItem('STORIES',storyId) || workspaceTeaching('STORIES')[0];
   if(!target)return false;
   return setView('research',{labSubTab:'stories',activeStoryId:target.id,activeStoryStep:Math.max(0,Math.min(stepIdx,target.steps.length-1)),activeStoryRole:0});
 }
 
 function selectStoryStep(idx) {
-  const story = workspaceTeaching('STORIES').find(s => s.id === state.activeStoryId) || workspaceTeaching('STORIES')[0];
+  const story = workspaceTeachingItem('STORIES',state.activeStoryId) || workspaceTeaching('STORIES')[0];
   if(!story)return false;
   if(!updateState({activeStoryStep:Math.max(0, Math.min(idx, story.steps.length - 1))},'stories/activeStoryStep'))return false;
   render();
 }
 
 function selectStoryRole(idx) {
-  const story = workspaceTeaching('STORIES').find(s => s.id === state.activeStoryId) || workspaceTeaching('STORIES')[0];
+  const story = workspaceTeachingItem('STORIES',state.activeStoryId) || workspaceTeaching('STORIES')[0];
   if(!story)return false;
   if(!updateState({activeStoryRole:Math.max(0, Math.min(idx, story.roles.length - 1))},'stories/activeStoryRole'))return false;
   render();
@@ -37,7 +37,7 @@ function setSmartphoneAccountingView(mode) {
 
 function inspectStoryCitations(storyId) {
   if(!isIllustrativeWorkspace()){openInspector('教學內容隔離','此內容尚未逐項覆核',workspaceDraftGate('教學草稿','此入口只供教學示範。'));return; }
-  const story = workspaceTeaching('STORIES').find(s => s.id === storyId) || workspaceTeaching('STORIES')[0];
+  const story = workspaceTeachingItem('STORIES',storyId) || workspaceTeaching('STORIES')[0];
   openInspector(
     `M04 主題故事來源、圖表性質與推論限制`,
     story.shortTitle,
@@ -84,7 +84,7 @@ function inspectStoryCitations(storyId) {
 
 function renderStoryWorkbench() {
   // M04 active story resolution
-  const activeStory = workspaceTeaching('STORIES').find(s => s.id === state.activeStoryId) || workspaceTeaching('STORIES')[0];
+  const activeStory = workspaceTeachingItem('STORIES',state.activeStoryId) || workspaceTeaching('STORIES')[0];
   const storyStepIdx = Math.max(0, Math.min(state.activeStoryStep || 0, activeStory.steps.length - 1));
   const activeStep = activeStory.steps[storyStepIdx];
   const storyRoleIdx = Math.max(0, Math.min(state.activeStoryRole || 0, activeStory.roles.length - 1));
@@ -289,7 +289,7 @@ function renderStoryWorkbench() {
               <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
                 <span class="text-[var(--muted-foreground)]">關聯概念百科：</span>
                 ${activeStory.linkedConcepts.map(cid => {
-                  const cObj = workspaceTeaching('CONCEPTS').find(x => x.id === cid);
+                  const cObj = workspaceTeachingItem('CONCEPTS',cid);
                   if (!cObj) return '';
                   return `
                     <button type="button" ${actionAttr(["inspectConcept",cid])} class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--foreground)] hover:text-[var(--primary)] font-medium cursor-pointer">

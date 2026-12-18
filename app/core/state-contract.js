@@ -9,15 +9,14 @@ const text=v=>typeof v==='string';
 const bool=v=>typeof v==='boolean';
 const integer=(min,max=Number.MAX_SAFE_INTEGER)=>v=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const id=v=>typeof v==='string'&&/^[A-Za-z0-9_.:-]{1,128}$/.test(v)&&!['__proto__','prototype','constructor'].includes(v);
-const exists=(v,list)=>id(v)&&list.some(x=>x.id===v);
 const economy=v=>id(v)&&!!researchRepository.catalog.getEconomy(v);
 const indicator=v=>id(v)&&!!researchRepository.catalog.getIndicator(v);
-const moduleId=v=>exists(v,researchRepository.catalog.listModules());
-const perspective=v=>exists(v,researchRepository.catalog.listPerspectives());
+const moduleId=v=>id(v)&&!!researchRepository.catalog.getModule(v);
+const perspective=v=>id(v)&&!!researchRepository.catalog.getPerspective(v);
 const identityList=(min,max)=>v=>Array.isArray(v)&&v.length>=min&&v.length<=max&&new Set(v).size===v.length&&v.every(economy);
 const fields=(value,allowed)=>isPlainStateRecord(value)&&Object.keys(value).every(k=>Object.hasOwn(allowed,k)&&allowed[k](value[k]));
 const quiz=v=>isPlainStateRecord(v)&&Object.entries(v).every(([k,choice])=>id(k)&&integer(0,99)(choice));
-const filterGroup=v=>v==='all'||researchRepository.catalog.listResearchAngles().some(a=>a.group===v);
+const filterGroup=v=>v==='all'||researchRepository.catalog.researchAnglesFor('group',v).length>0;
 const coverageRules={
   query:text,economy:v=>v==='all'||economy(v),group:filterGroup,discipline:oneOf('all','economic','cross'),
   module:v=>v==='all'||moduleId(v),phase:oneOf('all','1','2','3','4'),status:oneOf('all','not_started','overview','prototype','evidence_pending','reviewed','not_applicable')

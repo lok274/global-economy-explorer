@@ -7,31 +7,27 @@
     bootstrap -> router -> view-registry.routePlan(state)
                               ├─ feature-loader.loadFeature(fixedKey)
                               └─ prepareTeachingGroups(fixedGroups)
-                                      ├─ profiles provider
-                                      └─ research provider
+                                      └─ 16 個明確用途分區（依路由組合）
                  所有資源 ready -> renderRoute -> 選中功能的 binders
                                 失敗 -> 可重試的錯誤畫面
 
 ## 路由載入策略
 
-| 選擇 | 主要 feature | 大型教學資料 |
-| --- | --- | --- |
-| 正式 Explore | explore | 不載入 |
-| 示範 Explore | explore | profiles |
-| Profile（正式或示範） | profile + 共用展示 | profiles + research（研究角度及候選覆蓋盤點） |
-| 正式 M03 | compare + compareData + workspace | 不載入 |
-| 示範 M03 | compare + compareData + workspace | profiles |
-| 正式 M09／M10 | compare gate | 不載入 |
-| 示範 M09／M10 | compare + 對應 institutions/history | profiles + research |
-| 正式 M04／M05／M07／M11 | research gate | 不載入 |
-| 正式 M12 | research + assistant + report | 不載入 |
-| 示範研究 | research + 選中 stories/graph/residentIssues/scenario/assistant | profiles + research |
-| 正式 glossary/quiz | learn gate | 不載入 |
-| 示範 glossary/quiz | learn | research |
-| M06 sources／coverage | learn + coverage（選中 coverage 時） | profiles + research（候選盤點、階段驗收） |
-| WDI 待覆核 | 獨立 wdi-review.html | 不載入教學或正式登記冊；獨立抓取鎖定草稿快照 |
+| 選擇 | 大型教學資料 |
+| --- | --- |
+| 正式 Explore／M03／M12、正式未覆核功能 gate | 不載入 |
+| 示範 Explore／M03 | overview |
+| 正式 Profile／M06 coverage | coverage（7 個必要候選分區） |
+| 示範 Profile | coverage + 4 個專題分區 |
+| 示範 M09 | institutions、resident |
+| 示範 M10 | history 或 network |
+| 示範研究 | stories + learning / graphs / resident / issues / scenarios |
+| 示範 M12 | overview、learning、stories；報告另加 profile-text |
+| 示範 glossary/quiz | learning |
+| M06 sources／階段驗收 | audit（全 16 分區） |
+| WDI 待覆核 | 獨立入口及鎖定草稿快照 |
 
-正式 Profile 與 M06 仍需要候選教學資料來計算既有內容覆蓋及研究進度；這不是正式證據查詢，也不能發布或匯出為正式觀測。當前兩個 corpus 是整群載入，並非逐經濟體、逐指標、逐年下載；隨資料規模增長可再分區，並改寫候選索引生成流程。小型 mode-independent 提問提示、目錄及證據契約仍在初始閉包。
+正式 Profile 與 M06 仍需候選盤點，不得視為正式證據。分區依用途而非逐經濟體、逐年傳輸；共享 overview 由 native ESM 去重。詳細載入量及索引見 [資料分區及索引](data-partitions.md)。
 
 ## 載入生命週期
 
@@ -44,7 +40,7 @@
 
 ## 維護及驗收
 
-新增功能：在 feature-loader 的固定映射加入 module，再於 routePlan 聲明 renderer/binder/data groups，於 actions 的白名單宣告操作 owner。不要把其他全頁 renderer 靜態 import 到 core 或通用元件。跨功能輕量展示邏輯放 components。新增教學集合時同步更新 provider、鍵及群組白名單；不准正式模式讀取示範。
+新增功能：在 feature-loader 的固定映射加入 module，再於 routePlan 聲明 renderer/binder/data groups，於 actions 的白名單宣告操作 owner。不要把其他全頁 renderer 靜態 import 到 core 或通用元件。跨功能輕量展示邏輯放 components。新增教學集合時同步更新分區 manifest、鍵、白名單及 partition-inventory；不准正式模式讀取示範。
 
 scripts/site-manifest.js 分別建立 static graph 與 full reachable graph；每個靜態閉包驗證無循環，動態 targets 必須是 canonical literal path。驗收 token 含全部可達模組而非只含首屏，不會漏掉未開啟功能。WDI 仍為獨立圖。GitHub Actions 包含 lazy-loading.test.js、實際 VM 冷啟動及原有 729 個渲染狀態回歸。執行：
 

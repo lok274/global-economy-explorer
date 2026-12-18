@@ -1,6 +1,7 @@
 import { readStaticEvidence } from "../providers/static-evidence.js";
 import { compileEvidenceBundle, evidenceContext, evidencePublicationBundle } from "../evidence-contracts.js";
 import { readonlySnapshot } from "./readonly.js";
+import { publicationIndex } from "./publication-index.js";
 
 // Custom providers supply a raw bundle; compilation is mandatory before query.
 // Production compiles exactly once per static release; no publication write API.
@@ -11,15 +12,14 @@ function evidenceQueries(publication){
       const p=publication();
       return p.valid&&['reported','estimate','forecast'].includes(mode)?p.observations[mode]:Object.freeze([]);
     },
-    listClaims:(ids,mode)=>{
-      const p=publication();
-      return Object.freeze(!p.valid||!['reported','estimate','forecast'].includes(mode)?[]:p.claims.filter(c=>c.economyIds.every(id=>ids.includes(id))&&(!c.observationMode||c.observationMode===mode)));
-    },
+    findObservations:(mode,economyId,indicatorId,year)=>publicationIndex(publication()).observations(mode,economyId,indicatorId,year),
+    getObservation:(mode,id)=>publicationIndex(publication()).observation(mode,id),
+    listClaims:(ids,mode)=>publicationIndex(publication()).claims(mode,ids),
     resolveClaimCitations:claim=>{
       const p=publication();
-      const published=p.valid&&p.claims.find(c=>c.id===claim?.id);
+      const index=publicationIndex(p),published=index.claim(claim?.id);
       if(!published)return Object.freeze([]);
-      return Object.freeze(published.citationIds.map(id=>p.citations.find(c=>c.id===id)).filter(Boolean).map(c=>Object.freeze({citation:c,source:p.sources.find(s=>s.id===c.sourceRef)})).filter(x=>x.source));
+      return Object.freeze(published.citationIds.map(id=>index.citation(id)).filter(Boolean).map(c=>Object.freeze({citation:c,source:index.source(c.sourceRef)})).filter(x=>x.source));
     }
   });
 }

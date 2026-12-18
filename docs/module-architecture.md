@@ -76,3 +76,5 @@ Node 22+；本機啟動 python -m http.server 8000，瀏覽 http://localhost:800
 驗收版本包含主站和 WDI 覆核入口的實際依賴圖，排除衍生版本 token 與引用它的人工決定；新增模組無需手抄 script 清單。本次重構的自動驗證不等同人工內容覆核。715 筆原始 WDI 待覆核草稿（712 筆有值、3 筆缺失）保留原始逐筆引證，正式發布仍為 0。
 
 完整直接依賴清單：[module-dependencies.md](module-dependencies.md)。
+
+架構重構第六步：16 個教學分區、正式觀測三狀態分檔及唯讀發布／目錄／覆蓋索引，見 [資料分區與索引](data-partitions.md)。不改寫產品 Phase 1–5 的驗收規則。

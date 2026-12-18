@@ -1,6 +1,7 @@
 import { researchRepository } from "./repository.js";
 import { COMPARISON_DATA_MODES, COMPARISON_MEMBERSHIP_SETS, comparisonBuildSeries } from "./comparison-engine.js";
 import { evidenceClaimDetails, evidenceHttps } from "./evidence-contracts.js";
+import { publicationIndex } from "./repositories/publication-index.js";
 
 /* M12: deterministic, scope-constrained retrieval. Only the validated publication
  * projection can supply formal evidence; the directory and teaching corpus cannot. */
@@ -99,10 +100,12 @@ function m12Intent(raw){
 function m12Citations(record,kind,p){
  if(!p.valid||!record||record.publicationStatus!=='published'||!Array.isArray(record.citationIds)||!record.citationIds.length)return null;
  const id=kind==='observation'?record.observationId:record.id;
+ const index=publicationIndex(p);
  const refs=record.citationIds.map(cid=>{
-  const c=p.citations.find(c=>c.id===cid&&c.publicationStatus==='published');
+  const c=index.citation(cid);
   if(!c||c.target.kind!==kind||c.target.id!==id||!Object.hasOwn(M12_ROLES,c.role)||!c.locator?.reference)return null;
-  const s=p.sources.find(s=>s.id===c.sourceRef&&s.publicationStatus==='published'&&s.rights?.status==='permitted');
+  const s=index.source(c.sourceRef);
+  if(s?.rights?.status!=='permitted')return null;
   if(!s||!evidenceHttps(s.url)||!evidenceHttps(c.locator.url||s.url))return null;
   return {citation:c,source:s,url:c.locator.url||s.url,exactLink:!!c.locator.url};
  });
@@ -122,7 +125,7 @@ function m12ClaimFrame(c,p){
 }
 function m12ObservationFrame(o,p){
  const refs=m12Citations(o,'observation',p);if(!refs)return null;
- const ind=researchRepository.catalog.indicatorMap()[o.indicatorId],name=researchRepository.catalog.listEconomies().find(e=>e.id===o.economyId)?.name||o.economyId;
+ const ind=researchRepository.catalog.indicatorMap()[o.indicatorId],name=researchRepository.catalog.getEconomy(o.economyId)?.name||o.economyId;
  return {id:o.observationId,kind:'observation',claimType:'documented_fact',economyIds:[o.economyId],scope:o.geographyScope+'；'+o.scopeKey,
   text:name+' · '+ind.name+'：'+(o.value===null?'缺失（null）':String(o.value)+' '+o.unit),
   period:o.periodStart+' 至 '+o.periodEnd+'（'+o.periodBasis+'）',details:['資料狀態：'+COMPARISON_DATA_MODES[o.status]+'；'+o.seriesCode+'；'+o.methodologyId,'原始值：'+(o.rawValue===null?'null':o.rawValue)+' '+o.rawUnit+'；價格基準：'+o.priceBasis],
@@ -183,13 +186,14 @@ function runM12GroundedRetrieval(rawQuery,mode='reported'){
  let facts=[],extras=[];
  if(intent.numeric&&!intent.localNames.length){
   for(const eid of intent.economyIds)for(const iid of intent.indicatorIds){
-   const name=researchRepository.catalog.listEconomies().find(e=>e.id===eid)?.name||eid,ind=researchRepository.catalog.indicatorMap()[iid];
-   let rows=illustrative?comparisonBuildSeries(researchRepository.observations.listEconomies(mode).find(e=>e.id===eid),ind,researchRepository.catalog.teachingYears(),mode,researchRepository.catalog.sourceDirectory(),COMPARISON_MEMBERSHIP_SETS).all:
-    pub.observations[mode].filter(o=>o.status===mode&&o.economyId===eid&&o.indicatorId===iid);
+   const name=researchRepository.catalog.getEconomy(eid)?.name||eid,ind=researchRepository.catalog.indicatorMap()[iid];
+   let rows=illustrative?comparisonBuildSeries(researchRepository.observations.getEconomy(eid,mode),ind,researchRepository.catalog.teachingYears(),mode,researchRepository.catalog.sourceDirectory(),COMPARISON_MEMBERSHIP_SETS).all:
+    (intent.years.length?intent.years.flatMap(year=>researchRepository.evidence.findObservations(mode,eid,iid,year)):researchRepository.evidence.findObservations(mode,eid,iid));
    if(!illustrative)rows=rows.filter(o=>m12Citations(o,'observation',pub));
-   const years=intent.years.length?intent.years:rows.length?[Math.max(...rows.map(o=>o.year))]:[null];
+   const byYear=new Map();for(const row of rows){if(!byYear.has(row.year))byYear.set(row.year,[]);byYear.get(row.year).push(row);}
+   const years=intent.years.length?intent.years:rows.length?[Math.max(...byYear.keys())]:[null];
    for(const year of years){
-    const matched=rows.filter(o=>year!==null&&o.year===year).sort((a,b)=>String(b.periodEnd).localeCompare(String(a.periodEnd))||String(a.observationId||'').localeCompare(String(b.observationId||'')));
+    const matched=(year===null?[]:byYear.get(year)||[]).slice().sort((a,b)=>String(b.periodEnd).localeCompare(String(a.periodEnd))||String(a.observationId||'').localeCompare(String(b.observationId||'')));
     if(!matched.length){ret.gaps.push(name+' · '+ind.name+' · '+(year??'未有合資格年份')+'：未有符合範圍的'+(illustrative?'教學紀錄':'已發布觀測')+'，不補值或改用其他年份。');continue;}
     if(matched.length>1)note(name+' · '+ind.name+' '+year+' 有多筆紀錄；分別列示，不自動挑選版本或合併。');
     for(const o of matched){
@@ -202,7 +206,7 @@ function runM12GroundedRetrieval(rawQuery,mode='reported'){
  } else if(intent.numeric&&intent.localNames.length)ret.gaps.push('地方範圍沒有可直接替代的全國年度觀測。');
  if(illustrative){const demo=m12TeachingFacts(intent,query,mode);facts.push(...demo.facts);extras=demo.extra;}
  else if(!intent.numeric||intent.conceptual){
-  const claims=pub.claims.filter(c=>c.workspace==='formal'&&(!c.observationMode||c.observationMode===mode))
+  const claims=publicationIndex(pub).claims(mode,intent.economyIds.length?intent.economyIds:undefined).filter(c=>c.workspace==='formal')
    .map(c=>({c,score:m12ClaimScore(c,intent)})).filter(x=>x.score>0)
    .sort((a,b)=>b.score-a.score||a.c.id.localeCompare(b.c.id));
   facts.push(...claims.map(x=>m12ClaimFrame(x.c,pub)).filter(Boolean));

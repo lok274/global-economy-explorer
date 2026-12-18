@@ -25,6 +25,10 @@ jobs:
         run: node tests/state-store.test.js
       - name: Validate declarative actions across all primary views
         run: node tests/render-actions.test.js
+      - name: Validate partition inventory and canonical data references
+        run: node scripts/partition-inventory.js
+      - name: Validate data partitions, indexed lookups and cold-route boundaries
+        run: node --experimental-vm-modules tests/data-partitions.test.js
       - name: Validate scope version
         run: node scripts/acceptance-release.js
       - name: Validate research coverage

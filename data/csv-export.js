@@ -1,3 +1,4 @@
+import { publicationIndex } from "./repositories/publication-index.js";
 import { ACCEPTANCE_RELEASE_ID } from "./acceptance-release.js";
 import { COMPARISON_DATA_MODES, COMPARISON_ENGINE_VERSION, comparisonDate, comparisonExpectedExportKind, comparisonText, comparisonValidManualYear } from "./comparison-engine.js";
 
@@ -94,7 +95,7 @@ function validateComparisonCsv(result,publication){
         comparisonDate(row.releaseDate)&&comparisonDate(row.retrievedAt)&&comparisonDate(row.observationPublishedAt)&&comparisonDate(row.observationReviewedAt)&&
         (row.value===null||typeof row.rawValue==='number'&&Number.isFinite(row.rawValue)), '正式狀態觀測缺少發布、來源、原值、權限或精確引證。');
       if(publication!==undefined){
-        const actual=publication?.valid&&publication.observations?.[result.dataMode]?.find(o=>o.observationId===row.observationId);
+        const actual=publicationIndex(publication).observation(result.dataMode,row.observationId);
         require(Boolean(actual)&&['economyId','indicatorId','status','year','value','rawValue','periodStart','periodEnd','sourceRef','sourceId','sourceVersion','sourceOrg','sourceUrl','seriesCode','primaryCitationId','citationLocator','releaseDate','retrievedAt','sourceRightsStatus','sourceRightsTermsUrl','sourceEconomyCode','sourceTitle','sourceLandingUrl','sourceRightsNote','citationRole','citationLocatorKind','citationExactUrl','citationEvidenceNote','citationLimitation','unit','scale','priceBasis','frequency','rawUnit','rawScale','scopeKey','geographyScope','methodologyId','membershipSetId','currency','baseYear','seasonalAdjustment','annualized','populationScope','sectorScope','periodBasis','uncertainty','publicationStatus','publishedAt','periodNote'].every(k=>{
           const expected=k==='economyId'?row.economy.id:k==='indicatorId'?result.indicatorId:k==='status'?row.observationStatus:k==='publicationStatus'?row.observationPublicationStatus:k==='publishedAt'?row.observationPublishedAt:k==='periodNote'?row.observationPeriodNote:row[k];return actual[k]===expected;
         })&&JSON.stringify(actual.citationIds)===JSON.stringify(row.citationIds)&&JSON.stringify(actual.qualityNotes)===JSON.stringify(row.qualityNotes)&&JSON.stringify(actual.transformation)===JSON.stringify(row.transformation)&&actual.review?.reviewedAt===row.observationReviewedAt,'觀測與當前已發布登記冊不一致。');

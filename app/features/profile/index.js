@@ -10,14 +10,13 @@ import { renderProfileEconomicDemography } from "./panels-economic-demography.js
 import { renderProfileFutureCapabilities } from "./panels-future-capabilities.js";
 import { renderProfileLivingFinanceTax } from "./panels-living-finance-tax.js";
 import { renderProfileResilienceInstitutions } from "./panels-resilience-institutions.js";
-import { getEconomyById } from "../../services/comparison.js";
 import { COMPARISON_DATA_MODES } from "../../../data/comparison-engine.js";
 import { renderPublishedClaims } from "../../../data/evidence-ui.js";
 import { profileModuleLabel, profileModuleProgress, renderProfileResearchProgress } from "../../../data/research-progress.js";
 
 /* M02/M08 profile shell, formal/teaching gate, perspectives and routing. */
 function renderOfficialProfileView(){
-  const ec=researchRepository.catalog.listEconomies().find(e=>e.id===state.activeEconomyId)||researchRepository.catalog.listEconomies()[0];
+  const ec=researchRepository.catalog.getEconomy(state.activeEconomyId)||researchRepository.catalog.listEconomies()[0];
   const ind=researchRepository.catalog.indicatorMap()[state.profileTrendIndicator]||researchRepository.catalog.indicatorMap().gdp_growth;
   const r=researchRepository.observations.latest(ec.id,ind.id,state.compareDataMode);
   const rows=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'].map(id=>researchRepository.observations.latest(ec.id,id,state.compareDataMode));
@@ -42,7 +41,7 @@ function renderOfficialProfileView(){
 
 function renderProfileView() {
   if(!isIllustrativeWorkspace())return renderOfficialProfileView();
-  const ec = getEconomyById(state.activeEconomyId) || workspaceTeaching('ECONOMIES')[0];
+  const ec = researchRepository.teaching.getById('ECONOMIES',state.activeEconomyId,'illustrative') || workspaceTeaching('ECONOMIES')[0];
   const persp = researchRepository.catalog.listPerspectives().find(p => p.id === state.activePerspectiveId) || researchRepository.catalog.listPerspectives()[0];
   const orderedModules = persp.order.map(mid => researchRepository.catalog.listModules().find(m => m.id === mid)).filter(Boolean);
   const activeModMeta = researchRepository.catalog.listModules().find(m => m.id === state.activeModuleId) || researchRepository.catalog.listModules()[0];

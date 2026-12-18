@@ -15,13 +15,13 @@ const {siteScripts,moduleGraph,moduleImports,read,root}=require('../scripts/site
  const raw=new Set(['data/catalog.js','data/illustrative-profiles.js','data/illustrative-research.js','data/ui-presets.js','data/research-angles.js','data/evidence-registry.js','data/official-observations.js']);
  for(const f of [...new Set([...main,...review])]){
   for(const dep of moduleImports(f)){
-   ok(!raw.has(dep)||f.startsWith('data/providers/')||f==='data/illustrative-profiles.js'&&dep==='data/catalog.js','raw data only in providers/source assembly: '+f+' -> '+dep);
-   if(f.startsWith('app/')||['coverage-matrix.js','wdi-review.js'].includes(f))ok(!dep.startsWith('data/providers/')&&(!dep.includes('/repositories/teaching.js')||f==='app/core/view-registry.js'),'feature does not bypass repository: '+f);
+   ok((!raw.has(dep)&&!dep.startsWith('data/partitions/teaching/'))||f.startsWith('data/providers/')||f.startsWith('data/partitions/teaching/')&&(dep==='data/catalog.js'||dep==='data/partitions/teaching/overview.js'),'raw data only in providers/source assembly: '+f+' -> '+dep);
+   if(f.startsWith('app/')||['coverage-matrix.js','wdi-review.js'].includes(f))ok(!dep.startsWith('data/providers/')&&(!dep.includes('/repositories/teaching.js')||['app/core/view-registry.js','app/core/actions.js'].includes(f)),'feature does not bypass repository: '+f);
    if(f.startsWith('data/repositories/')||f.startsWith('data/providers/')||['data/repository.js','data/observation-repository.js','data/m12-retrieval.js','data/evidence-contracts.js'].includes(f))ok(!dep.startsWith('app/'),'data access independent from UI: '+f);
   }
  }
  ok(!main.some(f=>/wdi-staging|repositories\/staging|\/imports\//.test(f)),'main graph cannot import staging');
- ok(!review.some(f=>/illustrative-|static-teaching|repositories\/teaching|static-evidence|evidence-registry|official-observations|repositories\/evidence/.test(f)),'review graph imports neither teaching nor live publication');
+ ok(!review.some(f=>/partitions\/teaching|illustrative-|static-teaching|repositories\/teaching|static-evidence|evidence-registry|official-observations|repositories\/evidence/.test(f)),'review graph imports neither teaching nor live publication');
  const identities=r.catalog.listEconomies(),indicators=r.catalog.indicatorMap();
  eq(identities.length,13,'identity count');eq(Object.keys(indicators).length,50,'indicator count');eq(r.catalog.listResearchAngles().length,100,'angle count');
  ok(Object.isFrozen(identities)&&Object.isFrozen(identities[0])&&Object.isFrozen(indicators.gdp_growth),'nested immutable catalog');

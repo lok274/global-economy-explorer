@@ -1,4 +1,4 @@
-import { workspaceTeaching } from "../../services/data-access.js";
+import { workspaceTeaching, workspaceTeachingItem } from "../../services/data-access.js";
 import { renderClaimBadge } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
@@ -8,7 +8,7 @@ import { getEconomyById } from "../../services/comparison.js";
 
 /* M07 causal graph and selection actions. */
 function selectCausalGraph(graphId) {
-  const g = workspaceTeaching('CAUSAL_GRAPHS').find(x => x.id === graphId) || workspaceTeaching('CAUSAL_GRAPHS')[0];
+  const g = workspaceTeachingItem('CAUSAL_GRAPHS',graphId) || workspaceTeaching('CAUSAL_GRAPHS')[0];
   if(!g||!updateState({activeGraphId:g.id,selectedGraphItem:{kind:'node',id:g.nodes[0].id}},'research/graph'))return false;
   render();
 }
@@ -20,7 +20,7 @@ function selectGraphItem(kind, id) {
 
 function renderCausalGraph() {
   // M07 active graph & selected item details
-  const activeGraph = workspaceTeaching('CAUSAL_GRAPHS').find(g => g.id === state.activeGraphId) || workspaceTeaching('CAUSAL_GRAPHS')[0];
+  const activeGraph = workspaceTeachingItem('CAUSAL_GRAPHS',state.activeGraphId) || workspaceTeaching('CAUSAL_GRAPHS')[0];
   const selGraph = state.selectedGraphItem;
   const activeNode = selGraph.kind === 'node'
     ? (activeGraph.nodes.find(n => n.id === selGraph.id) || activeGraph.nodes[0])
