@@ -64,3 +64,7 @@ M01 探索卡、M02 檔案、M03 比較及 M12 報告共用狀態隔離讀取層
 ## CSV 資料匯出 v1.0.0
 
 [CSV 匯出規則與欄位字典](docs/csv-export.md)：M03 比較引擎 v2.3 保存原始／標準化值、來源版本、精確引證、指定與觀測年份、比較診斷及使用條款；M06 覆蓋匯出保留完整／篩選範圍及覆核等級。執行 `node tests/csv-export.test.js` 驗證格式、安全與模式隔離。
+
+## 首批官方統計：WDI 待覆核區
+
+開啟 [待覆核資料區](wdi-review.html)（GitHub Pages），或查閱 [匯入及覆核規則](docs/wdi-core-import.md)。2015–2025 年、13 個對象、5 指標的官方 API 原始快照及逐筆 Source/Citation/Observation 草稿已保存於 `data/imports/wdi-core-001/`；尚未獨立人工覆核，**不加入正式比較或正式匯出**。執行 `node scripts/validate-wdi-core.js` 檢查原始 SHA-256、數值、期間、資料契約、生成草稿及隔離。

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>首批官方統計待覆核資料區 | Global Economy Explorer</title>
+<link rel="stylesheet" href="wdi-review.css">
+<script defer src="data/catalog.js?v=20261217-isolation"></script>
+<script defer src="data/research-angles.js?v=20261217"></script>
+<script defer src="data/comparison-engine.js?v=2.3"></script>
+<script defer src="data/csv-export.js?v=1.0.0"></script>
+<script defer src="data/evidence-contracts.js?v=20261218-csv1"></script>
+<script defer src="data/wdi-core-staging.js?v=1"></script>
+<script defer src="wdi-review.js?v=1"></script>
+</head>
+<body>
+<header class="top"><div class="wrap top-inner"><a href="./index.html" class="brand">GLOBAL ECONOMY EXPLORER</a><a href="./index.html">← 返回研究平台</a></div></header>
+<main class="wrap">
+<div class="intro"><div><div class="eyebrow">資料治理 / 官方統計擷取</div><h1>首批官方統計待覆核資料區</h1><p>World Development Indicators（世界銀行）· 可追溯原始快照與逐筆證據</p></div><span class="status">未發布 · 待人工覆核</span></div>
+<div class="notice"><strong>僅供資料覆核，不是網站已發布統計。</strong><span>本批次保存官方來源數據，但不會進入正式比較、排名、研究報告或正式 CSV。擬定資料狀態及期間均須核准。</span></div>
+<div id="load-status" role="status" class="panel">正在驗證原始資料快照、SHA-256 及資料契約…</div>
+<section id="review-content" hidden>
+<section class="metrics" aria-label="匯入批次統計">
+ <div class="metric"><span>待覆核記錄</span><strong id="stat-total">—</strong><small id="stat-scope">—</small></div>
+ <div class="metric"><span>來源有值</span><strong id="stat-valid">—</strong><small id="stat-missing">—</small></div>
+ <div class="metric"><span>第二次 API 數值核對</span><strong id="stat-recheck">—</strong><small>機器核對，非人工覆核</small></div>
+ <div class="metric"><span>本批次正式發布</span><strong id="stat-published">0</strong><small>須先完成獨立人工覆核</small></div>
+</section>
+<section class="panel"><div class="section-head"><div><h2>批次及指標</h2><p id="source-version"></p></div><a id="manifest-link" download>批次 manifest JSON</a></div><div class="scroll"><table><thead><tr><th>指標</th><th>擬定資料模式</th><th>記錄</th><th>有值</th><th>缺失</th><th>機器複核</th><th>原始及契約</th></tr></thead><tbody id="series-summary"></tbody></table></div></section>
+<section class="panel"><div class="section-head"><div><h2>逐筆覆核</h2><p>顯示來源原值、標準化數值、擬定期間及精確引證。點選「詳情」核對每筆資料。</p></div></div>
+<div class="filters"><label>研究對象<select id="filter-economy"><option value="">全部研究對象</option></select></label><label>指標<select id="filter-series"><option value="">全部指標</option></select></label><label>年份<select id="filter-year"><option value="">全部年份</option></select></label><label>數值狀態<select id="filter-value"><option value="">全部</option><option value="missing">只看來源缺失</option><option value="available">只看有值</option></select></label><button class="outline" id="reset">重設篩選</button></div>
+<div class="toolbar"><strong id="result-count" aria-live="polite"></strong><div class="actions"><button id="csv-filter" class="outline">下載篩選待覆核 CSV</button><button id="csv-all" class="solid">下載全批待覆核 CSV</button><button id="json-all" class="outline">下載完整草稿證據 JSON</button></div></div>
+<div class="scroll"><table aria-label="待覆核觀測"><thead><tr><th>經濟體</th><th>指標</th><th>年份 / 擬定期間</th><th>原始數值</th><th>標準值</th><th>擬定模式</th><th>證據</th></tr></thead><tbody id="observations"></tbody></table></div><div class="pager"><button class="outline" id="prev">上一頁</button><span id="page-info" aria-live="polite"></span><button class="outline" id="next">下一頁</button></div><div id="export-feedback" role="status"></div>
+</section>
+<section class="panel" id="record-detail" hidden tabindex="-1"><div class="section-head"><h2>觀測及引證詳情</h2><button id="close-detail" class="outline">關閉詳情</button></div><dl id="detail-fields"></dl></section>
+<section class="panel"><h2>正式發布前的覆核要求</h2><ul id="limitations"></ul><p><strong>本頁沒有自動核准或正式發布按鈕。</strong> 在獨立人工覆核完成後，以版本化核准記錄及專案發布流程將合資格記錄移入正式登記冊，保留未通過者於待覆核區。</p><div class="links"><a id="terms-link" target="_blank" rel="noopener noreferrer">世界銀行資料使用條款</a><a id="period-link" target="_blank" rel="noopener noreferrer">WDI 年度口徑規則</a><a id="india-link" target="_blank" rel="noopener noreferrer">印度經濟體元資料</a><a id="eu-link" target="_blank" rel="noopener noreferrer">歐盟來源聚合及成員</a><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/wdi-core-import.md" target="_blank" rel="noopener noreferrer">完整匯入及驗收規則</a></div></section>
+</section>
+</main><footer class="wrap">Global Economy Explorer · 世界銀行 WDI 資料來源歸屬及 CC BY-4.0 條件詳見指標頁與使用條款。</footer>
+</body></html>

@@ -128,4 +128,4 @@ node tests/research-coverage.test.js
 node tests/research-progress.test.js
 ```
 
-JSON Schema 可用於外部匯入格式驗證；跨紀錄外鍵、發布門檻、版本衝突及比較映射需再用 compileEvidenceBundle()。目前所有正式契約記錄為空，新契約不冒充現有基本資料查核的逐筆引用、不從舊案例自動生成已核實記錄。合成測試及範例只存在測試/範例檔。GitHub Pages 為公開靜態部署；並非權限系統、簽署式覆核或資料庫交易。尚未建 API 下載、歷史快照同步、hash 驗證、真正覆核人帳戶系統；不得宣稱已完成這些能力。
+JSON Schema 可用於外部匯入格式驗證；跨紀錄外鍵、發布門檻、版本衝突及比較映射需再用 compileEvidenceBundle()。正式發布契約記錄目前仍為空；第一批 WDI 原始快照及 canonical 草稿已在獨立待覆核區，詳見 [WDI 首批匯入](wdi-core-import.md)。待覆核記錄不進入正式登記冊。新契約不冒充現有基本資料查核的逐筆引用、不從舊案例自動生成已核實記錄。合成測試及範例只存在測試/範例檔。GitHub Pages 為公開靜態部署；並非權限系統、簽署式覆核或資料庫交易。首批 WDI 已保存 API 擷取快照及 SHA-256 驗證；尚未建定時歷史快照同步、真正覆核人帳戶系統；不得宣稱已完成這些能力。

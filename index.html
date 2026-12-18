@@ -277,7 +277,7 @@
 <script src="./data/research-angles.js?v=20261217"></script>
 <script src="./data/research-coverage.js?v=20261218-csv1"></script>
 <script src="./coverage-matrix.js?v=20261218-csv1"></script>
-<script src="./data/acceptance-release.js?v=20261218-csv1"></script>
+<script src="./data/acceptance-release.js?v=20261218-wdi1"></script>
 <script src="./data/acceptance-reviews.js?v=20261217-progress"></script>
 <script src="./data/comparison-engine.js?v=2.3"></script>
 <script src="./data/research-progress.js?v=20261218-csv1"></script>
@@ -287,7 +287,7 @@
 <script src="./data/official-observations.js?v=20261218-contract"></script>
 <script src="./data/evidence-registry.js?v=20261218-contract"></script>
 <script src="./data/evidence-contracts.js?v=20261218-csv1"></script>
-<script src="./data/evidence-ui.js?v=20261218-contract"></script>
+<script src="./data/evidence-ui.js?v=20261218-wdi1"></script>
 <script src="./data/observation-repository.js?v=20261218-contract"></script>
 <script>
 /* ============================================================================
@@ -3545,7 +3545,7 @@ function renderCompareView() {
             </div>
             ${aligned.warnings.length?`<ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">${aligned.warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')}</ul>`:''}
             ${aligned.dataMode!=='illustrative'&&aligned.validCount===0?`<p>本次條件未有可用的正式狀態觀測。系統不會自動將示範數據填入正式比較。</p><button type="button" onclick="setView('compare',{compareDataMode:'illustrative'})" class="px-3 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">切換至教學示範數據</button>`:''}
-            <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="exportCompareCsv()" ${aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${escapeHtml(comparisonExportLabel(aligned))}</button><span class="text-[var(--muted-foreground)]">${aligned.rows.length} 筆 · ${escapeHtml(comparisonExportNotice(aligned))}</span></div><div class="flex flex-wrap gap-x-3 gap-y-1 text-[var(--muted-foreground)]"><span>CSV v${CSV_EXPORT_SCHEMA_VERSION} · 指定與觀測年份分欄；保留原值、引證、缺值與限制。</span><a class="text-[var(--link)] hover:underline" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" target="_blank" rel="noopener noreferrer">CSV 匯出規則與欄位字典 ↗</a></div>
+            <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="exportCompareCsv()" ${aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${escapeHtml(comparisonExportLabel(aligned))}</button><span class="text-[var(--muted-foreground)]">${aligned.rows.length} 筆 · ${escapeHtml(comparisonExportNotice(aligned))}</span></div><div class="flex flex-wrap gap-x-3 gap-y-1 text-[var(--muted-foreground)]"><span>CSV v${CSV_EXPORT_SCHEMA_VERSION} · 指定與觀測年份分欄；保留原值、引證、缺值與限制。</span><a class="text-[var(--link)] hover:underline" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" target="_blank" rel="noopener noreferrer">CSV 匯出規則與欄位字典 ↗</a><a class="text-[var(--link)] hover:underline" href="./wdi-review.html">首批官方統計待覆核資料區 ↗</a></div>
           </div>
           ${state.compareViewMode==='chart'&&aligned.comparisonAllowed?`
             <div class="space-y-2">
