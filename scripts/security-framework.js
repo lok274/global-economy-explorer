@@ -5,7 +5,7 @@ const {classify,mayPublish,validPath,PRIVATE_DIRS,CLASSIFICATIONS}=require('./se
 const {credentialSignals}=require('./security/credential-check');
 const {ACCESS_MATRIX}=require('./security/access');
 const POLICY='security-framework-1.0.0';
-const PAGES=['index.html','wdi-review.html','governance.html','monitoring.html','security.html','lineage.html','metadata.html','contracts.html','migration.html','regression.html','configuration.html','release.html','recovery.html'];
+const PAGES=['index.html','wdi-review.html','governance.html','monitoring.html','security.html','lineage.html','metadata.html','contracts.html','migration.html','regression.html','configuration.html','release.html','recovery.html','incidents.html'];
 // Verified v4 tag resolutions in their upstream repositories. Changing pins requires reviewed policy update.
 const ACTIONS=Object.freeze({'actions/checkout':'11d5960a326750d5838078e36cf38b85af677262','actions/setup-node':'49933ea5288caeca8642d1e84afbd3f7d6820020','actions/upload-artifact':'ea165f8d65b6e75b540449e92b4886f43607fa02'});
 const INTEGRITY='data/security-integrity.js',INDEX='data/security-index.js';

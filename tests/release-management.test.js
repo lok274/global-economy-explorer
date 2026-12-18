@@ -14,8 +14,8 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
  try{
   const plans=await Promise.all(TARGETS.map(t=>createPlan(t.id,{commit:null}))),[prod,preview,dev]=plans;
   eq(TARGETS.map(t=>t.port),[8122,8120,8121]);eq(prod.manifest.pages.length,PAGES.length);
-  const legacy=structuredClone(prod.manifest),recoveryPage=legacy.pages.find(p=>p.page==='recovery.html'),recoveryPrefix=recoveryPage.bootstrap.split('/').slice(0,2).join('/')+'/';
-  legacy.policyVersion='release-environment-v1';legacy.pages=legacy.pages.filter(p=>p.page!=='recovery.html');legacy.files=legacy.files.filter(r=>!['recovery.html','recovery.css'].includes(r.path)&&!r.path.startsWith(recoveryPrefix));
+  const legacy=structuredClone(prod.manifest),recoveryPage=legacy.pages.find(p=>p.page==='recovery.html'),recoveryPrefix=recoveryPage.bootstrap.split('/').slice(0,2).join('/')+'/',incidentPrefix=legacy.pages.find(p=>p.page==='incidents.html').bootstrap.split('/').slice(0,2).join('/')+'/';
+  legacy.policyVersion='release-environment-v1';legacy.pages=legacy.pages.filter(p=>!['recovery.html','incidents.html'].includes(p.page));legacy.files=legacy.files.filter(r=>!['recovery.html','recovery.css','incidents.html','incidents.css'].includes(r.path)&&!r.path.startsWith(recoveryPrefix)&&!r.path.startsWith(incidentPrefix));
   legacy.totalBytes=legacy.files.reduce((n,r)=>n+r.bytes,0);legacy.payloadSha256=hash(JSON.stringify(legacy.files));const {packageId:oldId,...oldBody}=legacy;legacy.packageId='release-'+hash(JSON.stringify(oldBody));eq(await validateManifest(legacy,{digest}),legacy);
 
   eq(prod.manifest, (await createPlan('production',{commit:null})).manifest);

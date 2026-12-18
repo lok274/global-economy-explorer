@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate incident lifecycle, problem RCA and evidence boundaries
+        run: |
+          node scripts/incident-management.js --verify-policy
+          node tests/incident-management.test.js
       - name: Validate disaster recovery policy and isolated restore
         run: |
           node scripts/disaster-recovery.js --verify-policy

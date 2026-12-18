@@ -55,3 +55,7 @@ release-output/
 
 # Continuity snapshot and isolated restore; never publish as site source.
 recovery-output/
+
+# Private local incident journals and operational notes; never publish in repository.
+incident-output/
+incident-workspace*.json

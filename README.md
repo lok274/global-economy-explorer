@@ -125,3 +125,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第二十步：[Release & Environment Management](docs/release-management.md)。[發布管理控制台](release.html) 支援獨立 production / preview / development 發布候選、完整 SHA-256 manifest、本機隔離服務、GitHub Actions artifact、固定正式網址的手動抽樣核驗及保留不可變資料的向前修復規劃；維持既有 GitHub Pages 部署方式，不自動發布。
 
 架構重構第二十一步：[Disaster Recovery & Business Continuity Management](docs/disaster-recovery.md)。[災難復原控制台](recovery.html) 提供快照清單與演練報告核對、復原目標和事件應變；完整已分類公開源碼快照及隔離復原可由 CLI 與既有 CI 執行，正式分支成功驗收後保存候選快照 30 日。私人 Git 歷史備份沿用本機機制；不會覆寫正式資料、部署站點或宣稱生產 RPO/RTO 已達標。
+
+架構重構第二十二步：[Incident & Problem Management](docs/incident-management.md)。[事故管理控制台](incidents.html) 提供本機私人事件日誌、影響與緊急度優先級、事故處理、根本原因及改善措施驗證、監控及復原報告參考；無遠端事故寫入、私人資料上傳或正式發布。維護者可按原有 GitHub Issues／私人事件系統流程管理正式事故。
