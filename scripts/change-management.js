@@ -1,16 +1,17 @@
 // Static dependency projection and read-only Git change analysis. No deploy/merge operations.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 const {root,read,htmlEntries,reachableModuleGraph,moduleImports,dynamicImports}=require('./site-manifest');
-const {repoFiles,isImmutable}=require('./security-framework');
+const {isImmutable}=require('./security-framework');
 const {classify,mayPublish}=require('./security/classification');
 const {credentialSignals}=require('./security/credential-check');
 const target='changes/impact-index.js',git=(args,cwd=root)=>execFileSync('git',args,{cwd,encoding:'utf8',maxBuffer:32*1024*1024});
 async function generateIndex(){
- const {PAGES}=await import('../release/policy.js'),owners=new Map(),edges=new Map();
+ const {PAGES,ROOT_FILES}=await import('../release/policy.js'),owners=new Map(),edges=new Map(),documents=new Set();
  const link=(p,owner)=>{if(!owners.has(p))owners.set(p,new Set());owners.get(p).add(owner)};
  const edge=(a,b)=>{if(!edges.has(a))edges.set(a,new Set());edges.get(a).add(b)};
  for(const page of PAGES){
   link(page,page);const html=read(page);
+  for(const [,doc] of html.matchAll(/href="\.\/(docs\/[A-Za-z0-9_./-]+\.md)"/g)){if(fs.existsSync(path.join(root,doc)))documents.add(doc)}
   for(const [,css] of html.matchAll(/<link\b[^>]*href="\.\/([A-Za-z0-9_./-]+\.css)(?:\?[^"]*)?"[^>]*>/g)){if(!fs.existsSync(path.join(root,css)))throw Error('Missing stylesheet');link(css,page);edge(page,css)}
   for(const entry of htmlEntries(html)){
    edge(page,entry.file);link(entry.file,page);
@@ -19,7 +20,9 @@ async function generateIndex(){
    }
   }
  }
- const files=repoFiles().filter(f=>!f.startsWith('runtime/')&&!f.startsWith('review-submissions/')&&mayPublish(f)).sort().map(f=>[f,classify(f),[...(owners.get(f)||[])].sort()]);
+ // Index actual page dependencies, declared release roots and linked docs only.
+ // Unrelated tracked/untracked files (including review packets) must not alter the graph.
+ const files=[...new Set([...owners.keys(),...ROOT_FILES,...documents])].filter(mayPublish).sort().map(f=>[f,classify(f),[...(owners.get(f)||[])].sort()]);
  return {pages:[...PAGES].sort(),files,edges:[...edges].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([f,deps])=>[f,[...deps].sort()])};
 }
 async function verifyIndex(write=false){

@@ -9,7 +9,7 @@ const {verifyIndex,gitRecords}=require('../scripts/change-management'),{classify
  const med=await createReport([rec('changes.css')]);eq(med.impact.risk,'medium');eq(med.impact.affectedPages,['changes.html']);
  const shared=await createReport([rec('incidents/journal.js')]);eq(shared.impact.risk,'high');ok(shared.impact.affectedPages.includes('changes.html'));ok(shared.impact.affectedPages.includes('incidents.html'));
  const high=await createReport([rec('data/acceptance-release.js')]);eq(high.impact.risk,'high');ok(high.impact.requiredChecks.includes('security'));ok(high.impact.requiredChecks.includes('data'));
- const unknown=await createReport([rec('app/unknown.js','D')]);eq(unknown.impact.affectedPages,index.pages);eq(unknown.impact.unknownPaths,['app/unknown.js']);
+ const unknown=await createReport([rec('app/unknown.js','D')]);eq(unknown.impact.affectedPages,index.pages);eq(unknown.impact.unknownPaths,['app/unknown.js']);ok(unknown.impact.requiredChecks.includes('data'));ok(unknown.impact.requiredChecks.includes('deployment'));
  const blocked=await createReport([rec('data/imports/example/manifest.json')]);eq(blocked.impact.protectedChanges,['data/imports/example/manifest.json']);await reject(()=>planReference(blocked),/受保護/);
  const runtime=await createReport([rec('runtime/changes-'+'a'.repeat(24)+'/changes/console.js','A')]);eq(runtime.impact.protectedChanges,[]);eq(runtime.impact.affectedPages,['changes.html']);
  for(const f of ['runtime/example/file.js','schemas/contracts/evidence-bundle/x.json','data/lineage/x.json','docs/change-management.md','data/configuration/releases/x.json'])eq(immutable(f),isImmutable(f));

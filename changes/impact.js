@@ -20,7 +20,7 @@ function computeImpact(records,index=IMPACT_INDEX){
   const runtime=p.match(/^runtime\/([^/]+)-[a-f0-9]{16,24}\//);
   if(runtime){const page=({scope:'index.html',asset:'index.html',review:'wdi-review.html'})[runtime[1]]||runtime[1]+'.html';if(index.pages.includes(page)){pages.add(page);mark(1,'deployment','affected-pages');continue}}
   const row=known.get(p);
-  if(!row||status==='D'){unknownPaths.push(p);index.pages.forEach(x=>pages.add(x));mark(2,'security','affected-pages');continue}
+  if(!row||status==='D'){unknownPaths.push(p);index.pages.forEach(x=>pages.add(x));mark(2,'security','data','deployment','affected-pages');continue}
   row.owners.forEach(x=>pages.add(x));
   if(/^(?:data|schemas|config|configuration|security|release|recovery|\.github)\//.test(p)||/^(?:scripts\/|package\.json$|\.gitignore$)/.test(p)||row.c!=='public-code'){mark(2,'security','data','deployment');if(row.owners.length===0)index.pages.forEach(x=>pages.add(x))}
   else if(/^(?:docs\/|README\.md$|agent\.md$|SECURITY\.md$)/.test(p)){if(p==='SECURITY.md')mark(2,'security')}
