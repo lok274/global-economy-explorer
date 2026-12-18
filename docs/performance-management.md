@@ -37,3 +37,6 @@ CI 從同一候選 checkout 建立及驗證三個環境的套件，核對 manife
 
 ## Stage 27 相容性
 追加 performance-capacity-v3 Stage 26 已驗證三環境本機套件基線（參考 commit 1c6bbbe358fb51b6ac06f4e5767f99220cde7106，scope-87bcb08c8c250c46，無 Git stamp）。原 v1/v2 報告依報告 policyVersion 重算；不覆寫舊基線、不放寬原絕對或相對門檻。
+
+## Stage 28 相容性
+追加 performance-capacity-v4 Stage 27 已驗證三環境本機套件基線（參考 commit 0c9a7afd56335d532df2573460b9bff6d07e02ee，scope-126d9cd1c6ee9cfa，無 Git stamp）。v1/v2/v3 依原 policyVersion 重算；不放寬絕對或相對容差，也不刪除已發布 runtime。

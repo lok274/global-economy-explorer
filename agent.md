@@ -1315,3 +1315,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ## Stage 27 — Accessibility & Browser Quality Assurance
 
 維持原有資料模式、發布隔離及 immutable 歷史；新增逐頁靜態品質閘門，主頁/WDI 跳至主要內容、原生導覽按鈕目前頁面、檢視抽屜鍵盤焦點隔離與還原。可用 Chromium 才實際執行隔離 preview smoke；未執行不可宣告通過。不等於完整 WCAG 認證。Stage 26 v3 效能基線追加並保留 v1/v2 舊報告；門檻不放寬。詳見 docs/accessibility-management.md。
+
+## Stage 28 — Hosting Portability & Firebase Hosting Readiness
+
+依 docs/hosting-readiness.md 只接受 Stage 20 已驗證 production 套件；由固定政策產生無 project/target/credential 的 Firebase Hosting 候選及完整性清單，公開目錄固定 release/site。所有資料仍為既有公開分類；任何套件外檔案、錯誤設定、缺少或多餘檔案、非正式環境或篡改均拒絕。候選及報告不提交。HTTP header、cache、根路徑與 GitHub Pages 子路徑僅本機演練，非 Firebase emulator 或真實雲端部署驗證。原有 GitHub Pages、source authority、正式資料與歷史 runtime 不改；任何 Firebase 專案、帳單、網域、預覽部署或正式切換均需另行授權。Stage 27 v4 效能基線追加，不改歷史或門檻。

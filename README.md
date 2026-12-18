@@ -144,3 +144,6 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 ### Stage 27 — Accessibility & Browser Quality Assurance
 [無障礙與瀏覽器驗收](docs/accessibility-management.md)：18 個頁面的靜態入口規則、鍵盤捷徑及焦點管理；已驗證 preview 的實際 Chromium smoke harness（如無可用瀏覽器明示未執行）。非完整無障礙合規認證。
+
+### Stage 28 — Hosting Portability & Firebase Hosting Readiness
+[託管可移植性與 Firebase 部署準備](docs/hosting-readiness.md)：已驗證 production 候選、獨立 Firebase 設定、雙路徑及 HTTP header 演練；不建立專案、不部署、不改正式網址。
