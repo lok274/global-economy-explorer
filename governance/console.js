@@ -136,7 +136,7 @@ function renderLineage(){
 }
 function renderPublication(){
  $('publication-state').replaceChildren(kv('目前版本',index.activeReleaseId?code(index.activeReleaseId):chip('尚無正式發布版本','amber')),kv('快照 SHA-256',code(index.snapshotSha256)),...Object.entries(index.counts).map(([k,n])=>kv(modes[k],num(n)+' 筆')),kv('正式 Source / Citation / Claim',Object.values({s:index.formal.sources,c:index.formal.citations,k:index.formal.claims}).join(' / ')),kv('比較映射',index.formal.mappings+' 組'),kv('GitHub 當前授權',chip('本頁未即時核驗','amber')),el('p','瀏覽器不保存 token 或執行發布。已授權候選的即時狀態請使用 GitHub 工作流；未批准資料仍保留待覆核區。'));
- $('release-list').replaceChildren(table(['版本／類型','日期','正式分區','差異','證明'],index.releases.slice().reverse().map(r=>[box(code(r.id),chip(r.id===index.activeReleaseId?'現行版本':r.kind==='rollback'?'回滾交易':'歷史版本',r.id===index.activeReleaseId?'green':'neutral')),r.date,Object.entries(r.counts).map(([k,n])=>modes[k]+' '+n).join(' / '),'+'+r.added+' / −'+r.removed+' · 修訂 '+r.revised,button('查閱版本',()=>loadRelease(r))]),'目前交易鏈沒有正式發布／回滾紀錄，不存在已批准的正式候選。'));
+ $('release-list').replaceChildren(table(['版本／類型','日期','正式分區','差異','證明'],index.releases.slice().reverse().map(r=>[box(code(r.id),chip(r.id===index.activeReleaseId?'現行版本':r.kind==='rollback'?'回滾交易':'歷史版本',r.id===index.activeReleaseId?'green':'neutral')),r.date,Object.entries(r.counts).map(([k,n])=>modes[k]+' '+n).join(' / '),'+'+r.added+' / −'+r.removed+' · 修訂 '+r.revised,button('查閱版本',()=>loadRelease(r))]),'目前交易鏈沒有正式發布／回滾紀錄；尚未部署的候選不在此列表。'));
 }
 async function loadRelease(r){
  const token=++releaseToken;const target=$('release-detail');target.replaceChildren(empty('正在驗證版本明細 SHA-256…'));

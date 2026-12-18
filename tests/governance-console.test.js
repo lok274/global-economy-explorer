@@ -56,6 +56,7 @@ let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=(a)=>{assert.ok(a);n++},r
  ok(!cold.includes('data/repositories/staging.js')&&graph.includes('data/repositories/staging.js'));
  ok(!main.some(f=>f.includes('governance/')||f.includes('governance-index')));
  ok(!graph.some(f=>/\/partitions\/(teaching|published)|evidence-registry|official-observations|publication-ledger/.test(f)));
+ ok(read('governance/console.js').includes('尚未部署的候選不在此列表。'));
  eq(htmlEntries(read('governance.html'))[0].file,'governance/console.js');
  for(const f of ['governance/console.js','governance/model.js','governance/batch-data.js'])ok(!/localStorage\.(?:setItem|removeItem|clear)|\bmethod\s*:\s*['"](?:POST|PUT|PATCH|DELETE)|innerHTML\s*=/.test(read(f)));
  ok(read('index.html').includes('href="./governance.html"'));ok(read('wdi-review.html').includes('href="./governance.html"'));
