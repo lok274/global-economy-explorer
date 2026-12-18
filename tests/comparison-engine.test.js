@@ -4,9 +4,13 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
 const html=read('index.html');
 if(/rankingAllowed:\s*true|state\.compareIds\.includes\('EUU'\)\s*&&\s*state\.compareIds\.includes\('DEU'\)/.test(html))throw Error('Legacy unsafe comparison gate remains');
 const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1].split('// Static shell bindings')[0];
-const code=["data/research-angles.js","data/research-coverage.js","coverage-matrix.js","data/acceptance-release.js","data/acceptance-reviews.js","data/comparison-engine.js","data/research-progress.js","data/catalog.js","data/illustrative-profiles.js","data/illustrative-research.js","data/official-observations.js","data/observation-repository.js"].map(read).join('\n')+'\n'+inline;
+const code=["data/research-angles.js","data/research-coverage.js","coverage-matrix.js","data/acceptance-release.js","data/acceptance-reviews.js","data/comparison-engine.js","data/research-progress.js","data/catalog.js","data/illustrative-profiles.js","data/illustrative-research.js","data/official-observations.js","data/evidence-registry.js","data/evidence-contracts.js","data/evidence-ui.js","data/observation-repository.js"].map(read).join('\n')+'\n'+inline;
 const output=new Function(code+`
 const ok=(condition,message)=>{if(!condition)throw Error(message);};
+const production=getEvidencePublication();
+ok(production.valid,'production canonical registry validation');
+// Run empty-store regression with explicit fixture, even after true observations are ingested.
+cachedEvidencePublication=compileEvidenceBundle({schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}},evidenceContext());
 const formal=alignComparisonSeries(['HKG','SGP'],'gdp_growth','common',2024);
 ok(formal.dataMode==='reported'&&formal.rows.length===2&&formal.rows.every(r=>r.value===null&&r.status==='missing'),'legacy snapshots not formal');
 ok(!formal.comparisonAllowed&&!formal.rankingAllowed&&formal.exportKind==='diagnostic'&&!formal.trendAllowed,'formal missing safe');

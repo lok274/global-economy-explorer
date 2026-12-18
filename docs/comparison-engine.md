@@ -1,4 +1,4 @@
-# M03 跨經濟體數據比較引擎 v2.0
+# M03 跨經濟體數據比較引擎 v2.1
 
 對齊 agent.md §6.1–6.5、§7。適用 M03 量化比較、CSV 及 M12 報告量化摘要。M09 制度比較與 M10 歷史時間軸保留原有獨立資料與規則。
 
@@ -20,7 +20,7 @@
 
 新增經核實的來源系列前，先於 INDICATORS[indicatorId].comparisonSeries 登記合法映射清單，每項包含 sourceId、seriesCode、methodologyId、scopeKey。sourcePriority 可明確排列來源優先順序。既有指標的 sourceId/seriesCode 是候選資料索引，不自動視作已批准映射。
 
-每個 ECONOMIES 記錄可增加 comparisonObservations[indicatorId] 陣列。正式、機構估計及預測記錄需填以下欄位：
+正式數據只存入 `data/official-observations.js` 的 canonical Observation 分區，來源及引證則存於 `data/evidence-registry.js`。詳見 [Source / Citation / Claim / Observation 契約](evidence-contracts.md)。只有已發布且通過完整契約的資料才由 repository 產生 `comparisonObservations[indicatorId]` 引擎投影，不直接修改教學 ECONOMIES。以下為引擎投影必需的欄位（來源中繼資料由版本化 Source/Citation 解析）：
 
 - economyId / indicatorId / definitionId（與該實體及指標相符）
 - value（有限數值；原始精度與來源已核對）
@@ -52,3 +52,5 @@ node tests/comparison-engine.test.js
 ```
 
 第三套測試含合成觀測（非官方數值）及現有原型資料，覆蓋異常輸入、零／負值、缺失、口徑／版本、不同期間、來源優先、不同資料狀態、聚合重疊、並列排名及 CSV 安全。GitHub Actions 實際執行。成功的測試不等同正式事實查核或完整階段驗收。
+
+引擎 v2.1 另外保留 Observation ID、Source release ID、Citation ID／定位、擷取日期、原值及轉換資料。正式比較群組加入 Source release ID（有 canonical 記錄時）、releaseDate、periodBasis、currency、baseYear、seasonalAdjustment 及 annualized。純引擎測試可使用合成低階投影；網站正式入口必須經完整證據契約。

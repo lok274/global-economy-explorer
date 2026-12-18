@@ -21,7 +21,7 @@ function isolateObservationEconomies({mode,identities,illustrativeEconomies,offi
   });
 }
 function observationEconomies(mode){
-  return isolateObservationEconomies({mode,identities:ECONOMY_IDENTITIES,illustrativeEconomies:ECONOMIES,officialObservations:OFFICIAL_OBSERVATIONS});
+  return isolateObservationEconomies({mode,identities:ECONOMY_IDENTITIES,illustrativeEconomies:ECONOMIES,officialObservations:getEvidencePublication().observations});
 }
 function latestObservation(economyId,indicatorId,mode='reported'){
   const ind=INDICATORS[indicatorId],ec=observationEconomies(mode).find(e=>e.id===economyId);
@@ -37,16 +37,5 @@ function workspaceIndicatorExplanation(ind,kind){
   return kind==='can'?'僅可解讀符合契約的實際觀測；未有資料時不推論。':'不同期間、統計範圍、方法和版本不得混用；候選來源並非觀測證據。';
 }
 function observationPartitionIssues(partitions=OFFICIAL_OBSERVATIONS){
-  const issues=[];
-  for(const mode of ['reported','estimate','forecast']){
-    if(!Array.isArray(partitions[mode])){issues.push(mode+': partition must be an array');continue;}
-    for(const record of partitions[mode]){
-      const ec=ECONOMY_IDENTITIES.find(e=>e.id===record?.economyId),ind=INDICATORS[record?.indicatorId];
-      if(!record||record.status!==mode||!ec||!ind){issues.push(mode+': misplaced/unknown observation');continue;}
-      const checked=comparisonNormalizeObservation(record,ec,ind,SOURCES,COMPARISON_MEMBERSHIP_SETS);
-      if(!checked.valid)issues.push(mode+': '+checked.reason);
-    }
-  }
-  for(const key of Object.keys(partitions))if(!['reported','estimate','forecast'].includes(key))issues.push('Unexpected partition: '+key);
-  return issues;
+  return compileEvidenceBundle(evidencePublicationBundle(EVIDENCE_REGISTRY,partitions),evidenceContext()).issues.map(x=>x.path+': '+x.message);
 }

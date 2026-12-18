@@ -56,3 +56,7 @@ M01 探索卡、M02 檔案、M03 比較及 M12 報告共用狀態隔離讀取層
 ## 量化比較引擎
 
 [比較演算法及正式觀測契約](docs/comparison-engine.md)；執行 `node tests/comparison-engine.test.js` 驗證來源、期間、口徑、版本、缺失、重疊、排名及匯出。正式資料仍待接入及人工查核，不會將舊示範快照當為實績。
+
+## 證據資料契約 v1.0.0
+
+[Source、Citation、Claim、Observation 資料契約](docs/evidence-contracts.md) · [JSON Schema](schemas/evidence-bundle.schema.json) · [合成草稿範例（非實績）](examples/evidence-bundle.synthetic.json)。正式 registry 及 observation 分區經欄位、雙向引證、來源版本、覆核發布與統計契約檢查後才供前台使用；不自動轉換舊候選資料。執行 `node tests/evidence-contracts.test.js` 驗證，Schema 維護執行 `node scripts/export-evidence-schema.js --write`。

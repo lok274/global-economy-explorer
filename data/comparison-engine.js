@@ -2,7 +2,7 @@
  * Legacy scalar snapshots are explicitly illustrative; target sources are not observation provenance.
  * No imputation, silent conversion, cross-status mixing, automatic aggregation or global ranking.
  */
-const COMPARISON_ENGINE_VERSION='2.0';
+const COMPARISON_ENGINE_VERSION='2.1';
 const COMPARISON_DATA_MODES=Object.freeze({
   reported:'正式已公布統計',estimate:'機構估計',forecast:'預測',illustrative:'教學示範'
 });
@@ -64,10 +64,10 @@ function comparisonNormalizeObservation(raw,ec,ind,sources,sets){
   // Use the exact reference period + strict harmonised contract and same source release.
   // The year label is not itself a proof of identical dates.
   const groupKey=JSON.stringify([raw.periodStart,raw.periodEnd,raw.definitionId,raw.unit,raw.scale,raw.priceBasis,
-    raw.frequency,raw.scopeKey,raw.methodologyId,raw.sourceId,raw.seriesCode,raw.sourceVersion,status]);
+    raw.frequency,raw.scopeKey,raw.methodologyId,raw.sourceId,raw.seriesCode,raw.sourceVersion,raw.sourceRef||null,raw.releaseDate,raw.periodBasis||null,raw.currency??null,raw.baseYear??null,raw.seasonalAdjustment||null,raw.annualized??null,status]);
   return {valid:true,observation:{...raw,periodLabel:raw.periodStart+' 至 '+raw.periodEnd,
     groupKey,sourcePriority:comparisonSourcePriority(ind,raw.sourceId),targetSourceId:ind.sourceId||null,targetSeriesCode:ind.seriesCode||null,
-    rawValue:raw.value,reason:null}};
+    rawValue:Object.hasOwn(raw,'rawValue')?raw.rawValue:raw.value,reason:null}};
 }
 function comparisonCandidateOrder(a,b){
   const cmp=(x,y)=>x<y?-1:x>y?1:0;
@@ -123,6 +123,7 @@ function comparisonRow(ec,observation,missingReason,year,latest,ind,mode){
     sourceId:o?.sourceId||null,sourceUrl:o?.sourceUrl||null,seriesCode:o?.seriesCode||null,
     sourceVersion:o?.sourceVersion||null,releaseDate:o?.releaseDate||null,membershipSetId:o?.membershipSetId||null,
     targetSourceId:ind.sourceId||null,targetSeriesCode:ind.seriesCode||null,dataMode:mode,
+    observationId:o?.observationId||null,sourceRef:o?.sourceRef||null,sourceOrg:o?.sourceOrg||null,primaryCitationId:o?.primaryCitationId||null,citationIds:o?.citationIds||[],citationLocator:o?.citationLocator||null,retrievedAt:o?.retrievedAt||null,contractVersion:o?.contractVersion||null,rawUnit:o?.rawUnit||null,rawScale:o?.rawScale||null,transformation:o?.transformation||null,periodBasis:o?.periodBasis||null,currency:o?.currency??null,baseYear:o?.baseYear??null,seasonalAdjustment:o?.seasonalAdjustment||null,annualized:o?.annualized??null,populationScope:o?.populationScope||null,sectorScope:o?.sectorScope||null,qualityNotes:o?.qualityNotes||[],uncertainty:o?.uncertainty||null,
     groupKey:o?.groupKey||null,rawValue:o?.rawValue??null};
 }
 function comparisonOverlap(economies,rows,sets,mode){
@@ -221,8 +222,8 @@ function compareEconomySeries({economyIds,indicatorId,mode='common',manualYear=n
 }
 function comparisonCsv(result,sources){
   // CSV has an explicit export kind, distinct source vs candidate columns, and same normalized rows as UI.
-  const header=['Economy_ID','Economy_Name','Entity_Type','Indicator_ID','Indicator_Name','Unit','Scale','Price_Basis','Frequency','Alignment_Mode','Data_Mode','Year_Label','Period_Start','Period_End','Period_Label','Value','Data_Status','Comparison_Status','Ranking_Allowed','Aggregation_Allowed','Source_ID','Source_Org','Source_URL','Series_Code','Source_Version','Release_Date','Candidate_Source_ID','Candidate_Series_Code','Scope_Key','Geography_Scope','Methodology_ID','Membership_Set','Missing_Reason','Warnings','Export_Kind','Engine_Version'];
-  const rows=result.rows.map(r=>[r.economy.id,r.economy.name,r.economy.entityTypeLabel||r.economy.entityType,result.indicatorId,result.indicator?.name,r.unit,r.scale,r.priceBasis,r.frequency,result.mode,result.dataMode,r.year,r.periodStart,r.periodEnd,r.periodLabel,r.value===null?'null':r.value,r.status,result.status,result.rankingAllowed,result.aggregationAllowed,r.sourceId,r.sourceId?sources[r.sourceId]?.org:null,r.sourceUrl,r.seriesCode,r.sourceVersion,r.releaseDate,r.targetSourceId,r.targetSeriesCode,r.scopeKey,r.geographyScope,r.methodologyId,r.membershipSetId,r.missingReason,result.warnings.join(' | '),result.exportKind,result.version]);
+  const header=['Economy_ID','Economy_Name','Entity_Type','Indicator_ID','Indicator_Name','Unit','Scale','Price_Basis','Frequency','Alignment_Mode','Data_Mode','Year_Label','Period_Start','Period_End','Period_Label','Value','Data_Status','Comparison_Status','Ranking_Allowed','Aggregation_Allowed','Source_ID','Source_Org','Source_URL','Series_Code','Source_Version','Release_Date','Candidate_Source_ID','Candidate_Series_Code','Scope_Key','Geography_Scope','Methodology_ID','Membership_Set','Missing_Reason','Warnings','Export_Kind','Engine_Version','Observation_ID','Source_Release_ID','Primary_Citation_ID','Citation_IDs','Citation_Locator','Retrieved_Date','Raw_Value','Raw_Unit','Raw_Scale','Transformation_Kind','Transformation_Factor','Transformation_Note','Period_Basis','Currency','Base_Year','Seasonal_Adjustment','Annualized','Population_Scope','Sector_Scope','Quality_Notes','Uncertainty','Contract_Version'];
+  const rows=result.rows.map(r=>[r.economy.id,r.economy.name,r.economy.entityTypeLabel||r.economy.entityType,result.indicatorId,result.indicator?.name,r.unit,r.scale,r.priceBasis,r.frequency,result.mode,result.dataMode,r.year,r.periodStart,r.periodEnd,r.periodLabel,r.value===null?'null':r.value,r.status,result.status,result.rankingAllowed,result.aggregationAllowed,r.sourceId,r.sourceOrg||(r.sourceId?sources[r.sourceId]?.org:null),r.sourceUrl,r.seriesCode,r.sourceVersion,r.releaseDate,r.targetSourceId,r.targetSeriesCode,r.scopeKey,r.geographyScope,r.methodologyId,r.membershipSetId,r.missingReason,result.warnings.join(' | '),result.exportKind,result.version,r.observationId,r.sourceRef,r.primaryCitationId,r.citationIds.join(' | '),r.citationLocator,r.retrievedAt,r.rawValue,r.rawUnit,r.rawScale,r.transformation?.kind,r.transformation?.factor,r.transformation?.note,r.periodBasis,r.currency,r.baseYear,r.seasonalAdjustment,r.annualized,r.populationScope,r.sectorScope,r.qualityNotes.join(' | '),r.uncertainty,r.contractVersion]);
   // Protect text fields against spreadsheet-formula injection while preserving numeric negatives.
   const esc=v=>{let t=String(v??'');if(typeof v!=='number'&&/^[\s]*[=+\-@]|^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
   return '\uFEFF'+[header,...rows].map(r=>r.map(esc).join(',')).join('\r\n');

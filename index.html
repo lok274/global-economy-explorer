@@ -276,15 +276,18 @@
 <script src="./data/research-angles.js?v=20261217"></script>
 <script src="./data/research-coverage.js?v=20261217"></script>
 <script src="./coverage-matrix.js?v=20261217-progress"></script>
-<script src="./data/acceptance-release.js?v=20261217-compare"></script>
+<script src="./data/acceptance-release.js?v=20261218-contract"></script>
 <script src="./data/acceptance-reviews.js?v=20261217-progress"></script>
-<script src="./data/comparison-engine.js?v=20261217-compare"></script>
+<script src="./data/comparison-engine.js?v=20261218-contract"></script>
 <script src="./data/research-progress.js?v=20261217-isolation"></script>
 <script src="./data/catalog.js?v=20261217-isolation"></script>
 <script src="./data/illustrative-profiles.js?v=20261217-isolation"></script>
 <script src="./data/illustrative-research.js?v=20261217-isolation"></script>
-<script src="./data/official-observations.js?v=20261217-isolation"></script>
-<script src="./data/observation-repository.js?v=20261217-isolation"></script>
+<script src="./data/official-observations.js?v=20261218-contract"></script>
+<script src="./data/evidence-registry.js?v=20261218-contract"></script>
+<script src="./data/evidence-contracts.js?v=20261218-contract"></script>
+<script src="./data/evidence-ui.js?v=20261218-contract"></script>
+<script src="./data/observation-repository.js?v=20261218-contract"></script>
 <script>
 /* ============================================================================
    1. STRUCTURED DATA LAYER (Separated from UI per agent.md 0.3(6) & Section 7)
@@ -317,7 +320,7 @@ function getCurrentComparison() {return alignComparisonSeries(state.compareIds,s
 function comparisonStatusLabel(status){return ({reported:'已公布統計',estimate:'機構估計',forecast:'預測',illustrative:'教學示範',missing:'null 缺失'})[status]||'未確認';}
 function comparisonExportLabel(result){return result.exportKind==='illustrative'?'匯出教學示範 CSV':result.exportKind==='reported_comparison'?'匯出已公布統計比較 CSV':'匯出資料／缺口診斷 CSV';}
 function comparisonRowSource(r){
-  if(r.sourceId&&r.sourceUrl)return `<a class="text-[var(--link)] hover:underline" href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(r.sourceId)}] ${escapeHtml(r.seriesCode||'')} ↗</a><div>${escapeHtml(r.sourceVersion||'')} · 發布 ${escapeHtml(r.releaseDate||'')}</div>`;
+  if(r.sourceId&&r.sourceUrl)return `<a class="text-[var(--link)] hover:underline" href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(r.sourceRef||r.sourceId)}] ${escapeHtml(r.sourceOrg||'')} ${escapeHtml(r.seriesCode||'')} ↗</a><div>${escapeHtml(r.sourceVersion||'')} · 發布 ${escapeHtml(r.releaseDate||'')}</div>${r.primaryCitationId?`<div class="mt-1">[${escapeHtml(r.primaryCitationId)}] ${escapeHtml(r.citationLocator||'')}</div><div>觀測 ID：${escapeHtml(r.observationId||'')} · 擷取 ${escapeHtml(r.retrievedAt||'')}</div>`:''}`;
   return r.targetSourceId?`<span>候選來源 [${escapeHtml(r.targetSourceId)}] · 非實際觀測來源</span>`:'<span>未有觀測來源</span>';
 }
 function renderComparisonResultTable(aligned,indicator){
@@ -600,6 +603,7 @@ function buildM12MarkdownReport() {
   const ecs = ids.map(getEconomyById).filter(Boolean);
   const ind = INDICATORS[state.compareIndicator] || INDICATORS.gdp_growth;
   const aligned = getCurrentComparison();
+  const publishedClaims=publishedClaimsFor(ids,state.compareDataMode);
   const themeLabel = state.reportTheme === 'institutions' ? '制度比較（M09 教育・醫療・住屋）' : state.reportTheme === 'future_aging' ? '高齡化、長照與未來轉型（D07 / D12 / M04）' : '宏觀結構與全球價值鏈（D06 / M03 / M04）';
   const lines = [
     `# ${isIllustrativeWorkspace()?'教學示範／非正式':state.compareDataMode==='reported'?'正式資料查閱／缺口':COMPARISON_DATA_MODES[state.compareDataMode]+'／缺口'}研究報告草稿`,
@@ -611,7 +615,7 @@ function buildM12MarkdownReport() {
     `- **資料狀態**：${COMPARISON_DATA_MODES[aligned.dataMode]}；輸出類型：${aligned.exportKind}；排名：${aligned.rankingAllowed?'僅限所選樣本':'停用'}`,
     `- **口徑與價格基準**：${ind.priceBasis}`,
     `- **年份對齊規則**：${aligned.ruleText}`,
-    ...aligned.rows.map(r => `  - ${r.economy.name}（${r.periodLabel}）：**${r.value === null ? '缺失 (null)' : formatMetricValue(r.value, ind)}**〔${comparisonStatusLabel(r.status)}〕${r.sourceId?'；來源 '+r.sourceId+' '+r.seriesCode+' '+r.sourceVersion+' '+r.sourceUrl:r.targetSourceId?'；候選來源 '+r.targetSourceId+'（非觀測來源）':''}${r.missingReason ? `（原因：${r.missingReason}）` : ''}`),
+    ...aligned.rows.map(r => `  - ${r.economy.name}（${r.periodLabel}）：**${r.value === null ? '缺失 (null)' : formatMetricValue(r.value, ind)}**〔${comparisonStatusLabel(r.status)}〕${r.sourceId?'；來源 '+(r.sourceRef||r.sourceId)+' '+r.seriesCode+' '+r.sourceVersion+' '+r.sourceUrl+(r.observationId?'；觀測 '+r.observationId+'；引證 '+r.citationIds.join('、')+' '+r.citationLocator+'；擷取 '+r.retrievedAt:''):r.targetSourceId?'；候選來源 '+r.targetSourceId+'（非觀測來源）':''}${r.missingReason ? `（原因：${r.missingReason}）` : ''}`),
     ``,
     `## 2. 跨學科重點發現與制度口徑`,
     ...(isIllustrativeWorkspace()?ecs.map(e => {
@@ -621,7 +625,7 @@ function buildM12MarkdownReport() {
 - **核心提問**：${mod?.question || ''}
 - **機制與規定**：${mod?.overview || ''}
 - **限制提醒**：${mod?.cannotExplain || ''}`;
-    }):['未有已覆核的跨學科敘事可供正式發布；不引用教學草稿。']),
+    }):publishedClaims.length?publishedClaims.map(evidenceClaimMarkdown):['未有已覆核的跨學科敘事可供正式發布；不引用教學草稿。']),
     ``,
     `## 3. 方法論假設與比較邊界`,
     ...aligned.warnings.map(w=>'- '+w),
@@ -629,7 +633,7 @@ function buildM12MarkdownReport() {
     `- 本報告草稿依據 [agent.md] 規範自動保留缺失原因與示範標註，正式引用前請核對下方官方原始來源。`,
     ``,
     `## 4. 參考來源索引`,
-    ...aligned.rows.filter(r=>r.sourceId&&r.sourceUrl).map(r=>`- [${r.sourceId}] ${r.seriesCode} · ${r.sourceVersion} · ${r.sourceUrl}`),
+    ...aligned.rows.filter(r=>r.sourceId&&r.sourceUrl).map(r=>`- [${r.sourceRef||r.sourceId}] ${r.seriesCode} · ${r.sourceVersion} · ${r.sourceUrl}${r.primaryCitationId?'；['+r.primaryCitationId+'] '+r.citationLocator:''}`),
     `- 候選資料目錄（不代表數值實際來源）：[${ind.sourceId}] ${SOURCES[ind.sourceId]?.org||''} — ${SOURCES[ind.sourceId]?.url||''}`
   ];
   return lines.join('\n');
@@ -2015,6 +2019,7 @@ function renderOfficialProfileView(){
       ${renderComparisonResultTable({rows:[r]},ind)}
       <p class="text-xs text-[var(--muted-foreground)]">統計觀測未接入時保留缺失；不顯示未核實的人口、產業或歷年圖表。正式時間序列另待逐筆驗證。</p>
     </section>
+    ${renderPublishedClaims(ec.id,state.compareDataMode)}
     <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="text-lg font-bold">模組原型入口及正式研究覆核</h2><p class="text-xs text-[var(--muted-foreground)]">候選內容覆蓋與正式研究覆核分開；未覆核的內容僅在教學工作區閱讀。</p><button type="button" onclick="openEconomyCoverage('${ec.id}')" class="text-[var(--link)] text-sm">查看 100 個角度獨立覆蓋 →</button><div class="grid grid-cols-2 md:grid-cols-4 gap-2">${CONTENT_MODULES.map(m=>`<button type="button" class="rounded border border-[var(--border)] p-2 text-left text-xs" onclick="setView('profile',{activeModuleId:'${m.id}',compareDataMode:'illustrative'})">${escapeHtml(m.id+' '+m.name)}<span class="block text-[var(--warning)]">教學工作區 →</span></button>`).join('')}</div></section>
   </div>`;
 }
@@ -4883,6 +4888,7 @@ function renderLearnView() {
             </div>
           </div>
 
+          ${renderEvidenceRegistryStatus()}
           ${renderPhaseAcceptance()}
 
            <!-- Phase 4 Local Learning Progress & Study Notes (agent.md §10.3 & §13) -->

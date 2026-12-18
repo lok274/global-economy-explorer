@@ -26,3 +26,8 @@ jobs:
 
       - name: Validate whole-site data isolation
         run: node tests/data-isolation.test.js
+
+      - name: Validate generated evidence schema
+        run: node scripts/export-evidence-schema.js
+      - name: Validate Source, Citation, Claim and Observation contracts
+        run: node tests/evidence-contracts.test.js

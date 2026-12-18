@@ -14,3 +14,5 @@
 6. 同一公開 GitHub Pages 網站的靜態資料檔仍可被網路訪客讀取，隔離是資料及使用流程的完整性規則，並非伺服器權限或秘密資料隔離。
 ## 測試
 `node tests/data-isolation.test.js` 及現有比較、研究覆蓋、完成度測試。合成測試值僅在測試檔，在正式分區保持空白時測試各狀態不互相補值、正式輸出不含教學內容及切換後的可用性。正式來源查證與逐頁人工驗收仍須獨立完成。
+
+Source、Citation、Claim、Observation 的 v1.0.0 契約現已成為正式分區讀取的前置發布門檻，詳見 [evidence-contracts.md](evidence-contracts.md)。候選來源及教學內容仍與正式 registry 分離；完整驗證失敗時不發布任何正式證據。
