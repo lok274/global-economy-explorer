@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate research receipt audit cross-check
+        run: node tests/audit-receipt-crosscheck.test.js
       - name: Validate research audit report review and comparison
         run: node tests/audit-report-review.test.js
       - name: Validate bounded batch research receipt audits
