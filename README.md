@@ -113,3 +113,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 開啟 [資料血緣控制台](https://lok274.github.io/global-economy-explorer/lineage.html)。由已驗證 WDI 批次、資料契約與本地重播 ledger 生成分區索引；提供搜尋、逐筆原始 JSON Pointer、SHA-256 核驗、版本差異、引用／正式交易關聯、可分享定位及非正式血緣 JSON 匯出。詳見 [資料血緣操作及驗證](docs/lineage-provenance.md)。沒有正式交易或 Claim 時明示空缺；教學數據不納入。本頁不取得 GitHub 登入身分或提交資料。
 
 架構重構第十五步：[Metadata Management & Data Catalog](docs/metadata-catalog.md)。[元資料目錄](https://lok274.github.io/global-economy-explorer/metadata.html) 提供分區查詢、資料集與來源、指標定義與實際版次、100 個角度的明確映射及覆蓋缺口、教學詞彙、四類現行契約與唯讀 metadata JSON 匯出。元資料由現有權威資料生成，不增加正式觀測或變更人工審核。
+
+架構重構第十六步：[Data Contract Lifecycle & Schema Evolution Management](docs/contract-lifecycle.md)。[資料契約管理](contracts.html) 直接登記現行 Evidence Bundle v1.0.0 與四類證據定義，以不可變 Schema 封存、版本事件、SHA-256、SemVer 雙向結構診斷、消費者依賴、CI 漂移／歷史閘門與唯讀監控管理變更。其他八類契約為依賴索引，尚未納入 Schema 版本比較。未新增正式資料、實際版本遷移、自動啟用或人工批准。

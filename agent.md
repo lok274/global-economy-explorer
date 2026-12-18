@@ -1252,3 +1252,9 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 - 指標建議來源與登記實際來源分欄；來源版本、口徑、統計周期、單位、乘數、方法、缺失、授權及原始定位須可追溯。研究角度只由明確 indicatorIds 建立結構化映射；候選與部分查核不等於完整覆核。
 - 保留正式／待覆核／候選／教學分離；不匯入示範統計值、不以 null 填零、不直接執行發布。詞彙及 Schema 來自已有定義與契約；編輯術語明示用途。
 - 分區按需載入、搜尋及狀態／分類篩選、關聯追蹤、metadata JSON 匯出（非正式統計匯出）、確定性版本生成、CSP／安全分類、CI、監控與內容版本部署。操作與更新見 docs/metadata-catalog.md。
+
+### Data Contract Lifecycle & Schema Evolution Management（架構重構第十六步）
+- 依 [資料契約版本規範](docs/contract-lifecycle.md) 維護 `schemas/contracts/registry.json` 與不可變版本 Schema；初始 Evidence Bundle v1.0.0 直接採用既有 Source/Citation/Claim/Observation 定義，未改寫正式或待覆核資料。
+- 現行 Schema 及 validator 指紋必須一致；registry 只可新增，不得倒寫或刪除舊版本及事件。先有獨立已提交 draft，再另行 PR 處理啟用、版本路由、遷移、回滾和各消費者回歸。不得偽裝簽章、批准或歷史驗證器已可執行。
+- 雙向結構診斷僅限保守子集；任一方向破壞要求 major，未知規則封鎖。所有 schemaVersion 變更均須明確版本分流，不能用結構相容代替真正歷史重播／統計語意。其他 code-defined 契約僅索引，沿用各自既有 gate。
+- contracts.html 公開唯讀，候選 JSON 在記憶體本機檢查，不上傳、不儲存、不執行遷移或正式發布。確定性索引、acceptance、不可變 runtime、security 分類、CI prior history 及監控驗證都必須保留。

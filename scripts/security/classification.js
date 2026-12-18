@@ -2,10 +2,10 @@
 const path=require('node:path');
 const PRIVATE_DIRS=new Set(['etl-output','review-results','publication-output','monitoring-output','security-output','security-backups','backups','private','secrets','credentials','.ssh','.aws','.gnupg','node_modules','__pycache__']);
 const PRIVATE_FILES=/^(?:\.env(?:\..*)?|\.npmrc|\.netrc|\.pypirc|id_rsa(?:\.pub)?|id_ed25519(?:\.pub)?|credentials(?:\..*)?|secrets?(?:\..*)?|.*\.(?:pem|key|pfx|p12|kdbx|jks|sqlite3?|db|bundle|backup|bak|zip|tar|tgz|gz|7z))$/i;
-const PUBLIC_ROOT=new Set(['README.md','agent.md','AGENTS.md','SECURITY.md','.gitignore','.nojekyll','package.json','index.html','styles.css','coverage-matrix.js','wdi-review.html','wdi-review.css','wdi-review.js','governance.html','governance.css','monitoring.html','monitoring.css','security.html','security.css','lineage.html','lineage.css','metadata.html','metadata.css']);
+const PUBLIC_ROOT=new Set(['README.md','agent.md','AGENTS.md','SECURITY.md','.gitignore','.nojekyll','package.json','index.html','styles.css','coverage-matrix.js','wdi-review.html','wdi-review.css','wdi-review.js','governance.html','governance.css','monitoring.html','monitoring.css','security.html','security.css','lineage.html','lineage.css','metadata.html','metadata.css','contracts.html','contracts.css']);
 const FORMAL=new Set(['data/publication-ledger.json','data/publication-state.js','data/evidence-registry.js','data/official-observations.js']);
 const CONTRACTS=new Set(['data/catalog.js','data/quality-review.js','data/evidence-contracts.js','data/evidence-ui.js','data/research-angles.js','data/research-coverage.js','data/research-progress.js','data/comparison-engine.js','data/csv-export.js','data/repository.js','data/observation-repository.js','data/partition-inventory.json','data/acceptance-release.js','data/acceptance-reviews.js','data/ui-presets.js','data/m12-retrieval.js']);
-const OPS=new Set(['data/governance-index.js','data/monitoring-baseline.js','data/security-index.js','data/security-integrity.js','data/lineage-index.js','data/metadata-index.js']);
+const OPS=new Set(['data/governance-index.js','data/monitoring-baseline.js','data/security-index.js','data/security-integrity.js','data/lineage-index.js','data/metadata-index.js','data/contract-index.js']);
 function validPath(p){return typeof p==='string'&&p.length<=320&&/^[A-Za-z0-9_.\/-]+$/.test(p)&&!p.startsWith('/')&&p.split('/').every(s=>s&&s!=='.'&&s!=='..')&&path.posix.normalize(p)===p}
 function classify(p){
  if(!validPath(p))return 'blocked-path';
@@ -17,7 +17,7 @@ function classify(p){
  if(p.startsWith('data/partitions/teaching/')||['data/illustrative-profiles.js','data/illustrative-research.js','examples/evidence-bundle.synthetic.json'].includes(p))return 'public-teaching';
  if(OPS.has(p)||p.startsWith('data/governance/')||p.startsWith('data/monitoring/')||p.startsWith('data/lineage/')||p.startsWith('data/metadata/'))return 'public-operations';
  if(CONTRACTS.has(p)||p.startsWith('data/repositories/')||p.startsWith('data/providers/')||p.startsWith('data/partitions/')||p.startsWith('schemas/'))return 'public-contract';
- if(PUBLIC_ROOT.has(p)||/^(?:app|scripts|tests|docs|governance|review|monitoring|security|lineage|metadata|runtime)\//.test(p)||/^\.github\/workflows\/[a-z0-9-]+\.yml$/.test(p))return 'public-code';
+ if(PUBLIC_ROOT.has(p)||/^(?:app|scripts|tests|docs|governance|review|monitoring|security|lineage|metadata|contracts|runtime)\//.test(p)||/^\.github\/workflows\/[a-z0-9-]+\.yml$/.test(p))return 'public-code';
  return 'unclassified';
 }
 function mayPublish(p){return classify(p).startsWith('public-')}

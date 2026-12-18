@@ -85,6 +85,15 @@ jobs:
         run: |
           node scripts/metadata-catalog.js --verify
           node tests/metadata-catalog.test.js
+      - name: Verify contract registry, structural compatibility and schema drift
+        run: |
+          node scripts/contract-lifecycle.js --verify
+          node tests/contract-lifecycle.test.js
+      - name: Prevent contract registry and archive history rewrites
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: node scripts/contract-lifecycle.js --verify-history "$PRIOR_SHA"
       - name: Verify observability baseline, rule contracts and isolation
         run: |
           node scripts/observability.js --verify-baseline

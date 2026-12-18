@@ -88,21 +88,21 @@ const SECURITY_INDEX = {
     ]
   ],
   "integrity": {
-    "manifestSha256": "e39fb707446ef75de0366ef5551c6dad4ffcc60f6f3d08e9094a598c84e6018e",
-    "total": 126,
-    "bytes": 8094662,
+    "manifestSha256": "9f2402e2956c74913df3cd998f0fca039c99eb2e23a7e0087e32434369323753",
+    "total": 129,
+    "bytes": 8171267,
     "groups": {
       "public-contract": {
-        "count": 31,
-        "bytes": 370012
+        "count": 33,
+        "bytes": 402077
+      },
+      "public-operations": {
+        "count": 20,
+        "bytes": 703477
       },
       "public-formal": {
         "count": 7,
         "bytes": 1788
-      },
-      "public-operations": {
-        "count": 19,
-        "bytes": 658937
       },
       "public-teaching": {
         "count": 18,
@@ -150,6 +150,10 @@ const SECURITY_INDEX = {
     },
     {
       "page": "metadata.html",
+      "policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'"
+    },
+    {
+      "page": "contracts.html",
       "policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'"
     }
   ],
