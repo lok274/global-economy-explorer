@@ -15,9 +15,11 @@ function verifyRuntime({main,html,kind,entryPattern}){
  if(matches?.length!==1)throw Error('Expected exactly one bootstrap for '+html);
  const newHtml=oldHtml.replace(entryPattern,'src="./'+entry+'"');
  for(const file of files){
-  if(kind!=='release'&&!(kind==='performance'&&file==='release/policy.js')&&file.startsWith('release/'))throw Error('Release console leaked into other runtime '+file);
+  if(kind!=='release'&&!(['performance','finops'].includes(kind)&&file==='release/policy.js')&&file.startsWith('release/'))throw Error('Release console leaked into other runtime '+file);
   if(kind==='release'&&!/^(?:release\/|data\/acceptance-release\.js$)/.test(file))throw Error('Unexpected release console dependency '+file);
-  if(kind!=='performance'&&file.startsWith('performance/'))throw Error('Performance tooling leaked into other runtime '+file);
+  if(!['performance','finops'].includes(kind)&&file.startsWith('performance/'))throw Error('Performance tooling leaked into other runtime '+file);
+  if(kind!=='finops'&&file.startsWith('finops/'))throw Error('FinOps tooling leaked into other runtime '+file);
+  if(kind==='finops'&&!/^(?:finops\/|performance\/|release\/policy\.js$|incidents\/)/.test(file))throw Error('Unexpected FinOps dependency '+file);
   if(kind==='performance'&&!/^(?:performance\/|release\/policy\.js$|incidents\/)/.test(file))throw Error('Unexpected performance runtime dependency '+file);
   if(kind!=='configuration'&&(file.startsWith('configuration/')||file==='data/configuration-index.js'))throw Error('Configuration console leaked into other runtime '+file);
   if(kind!=='asset'&&(file==='data/app-configuration.js'||file==='app/core/configuration.js'))throw Error('Application configuration leaked into other runtime '+file);
@@ -77,5 +79,6 @@ verifyRuntime({main:'incidents/console.js',html:'incidents.html',kind:'incidents
 
 verifyRuntime({main:'changes/console.js',html:'changes.html',kind:'changes',entryPattern:/src="\.\/(?:runtime\/changes-[0-9a-f]{24}\/)?changes\/console\.js"/g});
 
+verifyRuntime({main:'finops/console.js',html:'finops.html',kind:'finops',entryPattern:/src="\.\/(?:runtime\/finops-[0-9a-f]{24}\/)?finops\/console\.js"/g});
 verifyRuntime({main:'performance/console.js',html:'performance.html',kind:'performance',entryPattern:/src="\.\/(?:runtime\/performance-[0-9a-f]{24}\/)?performance\/console\.js"/g});
 verifyRuntime({main:'services/console.js',html:'services.html',kind:'services',entryPattern:/src="\.\/(?:runtime\/services-[0-9a-f]{24}\/)?services\/console\.js"/g});

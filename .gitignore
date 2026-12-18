@@ -71,3 +71,7 @@ slo-sample*.json
 
 performance-output/
 performance-assessment*.json
+
+finops-output/
+finops-assessment*.json
+finops-scenario*.json

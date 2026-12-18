@@ -7,8 +7,8 @@ const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const commit=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
 const need=(ok,msg)=>{if(!ok)throw Error(msg)};
 const exact=(o,k)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
-const safePath=p=>typeof p==='string'&&p.length<=320&&/^[A-Za-z0-9_.\/-]+$/.test(p)&&!p.startsWith('/')&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'&&!/^(?:private|secrets?|credentials|node_modules|[a-z-]+-output|\.git|\.env(?:\..*)?)$/i.test(s))&&!/(?:^|\/)(?:(?:incident|change)-workspace|service-level-assessment|slo-sample|performance-assessment)[^/]*\.json$|\.(?:pem|key|p12|pfx|db|sqlite|zip|backup)$/i.test(p);
-const immutable=p=>/^(?:runtime\/|schemas\/contracts\/evidence-bundle\/|data\/imports\/|data\/governance\/releases\/|data\/lineage\/|review-submissions\/[^/]+\.json$|data\/monitoring\/coverage-anchor\.json$|data\/regression\/baseline-[a-z0-9-]+\.json$|data\/configuration\/releases\/|performance\/baseline\.js$)/.test(p);
+const safePath=p=>typeof p==='string'&&p.length<=320&&/^[A-Za-z0-9_.\/-]+$/.test(p)&&!p.startsWith('/')&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'&&!/^(?:private|secrets?|credentials|node_modules|[a-z-]+-output|\.git|\.env(?:\..*)?)$/i.test(s))&&!/(?:^|\/)(?:(?:incident|change)-workspace|service-level-assessment|slo-sample|performance-assessment|finops-assessment|finops-scenario)[^/]*\.json$|\.(?:pem|key|p12|pfx|db|sqlite|zip|backup)$/i.test(p);
+const immutable=p=>/^(?:runtime\/|schemas\/contracts\/evidence-bundle\/|data\/imports\/|data\/governance\/releases\/|data\/lineage\/|review-submissions\/[^/]+\.json$|data\/monitoring\/coverage-anchor\.json$|data\/regression\/baseline-[a-z0-9-]+\.json$|data\/configuration\/releases\/|performance\/baseline(?:-v[0-9]+)?\.js$)/.test(p);
 const sort=a=>[...a].sort();
 function computeImpact(records,index=IMPACT_INDEX){
  need(Array.isArray(records)&&records.length>0&&records.length<=MAX_RECORDS,'變更清單數量不合法');
