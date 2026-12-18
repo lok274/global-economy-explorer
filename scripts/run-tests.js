@@ -9,4 +9,6 @@ for(const file of files){
 }
 const registered=spawnSync(process.execPath,['scripts/wdi-etl.js','verify-registered'],{cwd:root,stdio:'inherit'});
 if(registered.status!==0)process.exit(registered.status??1);
-console.log('\nAll '+(files.length+1)+' checks passed.');
+const submissions=spawnSync(process.execPath,['scripts/wdi-review.js','validate-submissions'],{cwd:root,stdio:'inherit'});
+if(submissions.status!==0)process.exit(submissions.status??1);
+console.log('\nAll '+(files.length+2)+' checks passed.');

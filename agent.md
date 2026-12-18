@@ -1228,3 +1228,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### 資料更新與 ETL 實作約束
 
 依 [ETL Pipeline](docs/etl-pipeline.md) 透過 CLI 或手動 GitHub Actions 擷取官方來源；先保留完整原始 bytes 與 SHA-256，檢查來源更新日期、欄位、完整格點及逐筆核對，再輸出獨立版本的草稿、品質與修訂差異。新批次不得覆寫舊批次，僅在明確 register 後列入待覆核頁 catalog。機器雙查詢並非獨立人工核准；ETL 無正式發布能力，不改寫正式狀態分區、研究覆蓋或教學資料。排程未確認，不自行啟用；新來源須有專屬 provider、定義及權利覆核。正式發布仍須依原有獨立人工覆核與驗收程序執行。
+
+### Data Quality & Review Workflow 約束
+
+依 [資料品質與人工覆核流程](docs/quality-review-workflow.md) 由已驗證原始快照計算互斥品質級別（A 有值且完成同源複查、B 有值待複查、C 明示缺失），不視為經濟體排名或人工評級。覆核事件必須綁定精確 manifest SHA-256、sourceVersion、政策版本及目標 ID；來源決定變更後舊確認須重新覆核。公開靜態頁輸入自述帳戶不代表核驗身分，封包一律 local_unattested；真實獨立 GitHub PR 審查只由可信 gh-pages 的 read-only 核驗工作流程重新確認，不 checkout PR 程式碼、不自動合併。不可假造人工覆核記錄、將缺失改為零、用機器核對替代人工證據、把估計改列實績，或把擬核准視為正式發布。正式映射及另行批准的 promotion 尚未完成；CI 阻止 WDI 進入正式登記冊。不得自行修改分支保護或增加協作者權限。

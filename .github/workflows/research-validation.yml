@@ -35,6 +35,10 @@ jobs:
         run: |
           node tests/etl-pipeline.test.js
           node scripts/wdi-etl.js verify-registered
+      - name: Validate data quality and review workflow, submissions and closed WDI publication gate
+        run: |
+          node tests/quality-review.test.js
+          node scripts/wdi-review.js validate-submissions
       - name: Validate scope version
         run: node scripts/acceptance-release.js
       - name: Validate immutable runtime release assets

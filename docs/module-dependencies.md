@@ -4,7 +4,7 @@
 
 - 主站完整可達：90 個 ESM；另有 1 個獨立 prepaint classic script。
 - 正式 Explore 冷啟動：43 個 ESM，293299 原始 JS bytes（完整可達 1780558 bytes；不等同實測網絡量）。
-- WDI 覆核：17 個 ESM；無教學或正式發布登記冊依賴。
+- WDI 覆核：19 個 ESM；無教學或正式發布登記冊依賴。
 - 每個靜態閉包循環依賴：0。動態回接由 loader / router 管理。
 
 | 模組 | 靜態依賴 | 動態入口 |
@@ -103,4 +103,6 @@
 | `data/ui-presets.js` | 無 | 無 |
 | `data/wdi-core-staging.js` | `data/csv-export.js` | 無 |
 | `data/wdi-batch-catalog.js` | 無 | 無 |
-| `wdi-review.js` | `data/csv-export.js`、`data/repositories/staging.js`、`data/wdi-core-staging.js` | 無 |
+| `data/quality-review.js` | `data/evidence-contracts.js` | 無 |
+| `review/workspace.js` | `data/quality-review.js` | 無 |
+| `wdi-review.js` | `data/csv-export.js`、`data/repositories/staging.js`、`data/quality-review.js`、`review/workspace.js`、`data/wdi-core-staging.js` | 無 |

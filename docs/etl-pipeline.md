@@ -80,3 +80,7 @@ npm test
 - [修訂差異](../data/imports/wdi-core-921e25bd81c51a40ec453299/changes.json)
 
 正式發布前仍需完成 [獨立人工覆核清單](wdi-core-import.md#獨立人工覆核清單)。正式資料發布、可授權審核介面／身分驗證、排程策略及其他 provider 屬下一步；不表示已完成 100 個研究角度或正式資料覆蓋。
+
+## 新增品質與覆核工作台
+
+登記後可在 WDI 頁查看逐筆 A/B/C 機器品質、來源覆核、逐筆決定及本機封包。正式映射閘門和 GitHub PR 獨立核驗詳見 [Data Quality & Review Workflow](quality-review-workflow.md)。ETL 不創建人工核准、不更動原始 bytes 或正式發布分區。

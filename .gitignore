@@ -1,2 +1,4 @@
 # Local unregistered ETL candidates; never include in a Pages deployment.
 etl-output/
+# Local review attestation outputs, not authoritative publication records.
+review-results/

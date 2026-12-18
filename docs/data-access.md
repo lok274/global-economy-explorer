@@ -73,3 +73,5 @@ const prompts = repo.teaching.sampleQuestions(); // 提問提示，不是證據
 統一快取政策、失效介面及生命週期見 [快取管理](cache-management.md)。Repository 資料查詢按不可變快照依賴重用，正式 publication 同一快取世代整體編譯，正式／示範失效分隔；不同 WDI 讀取不保留已完成的草稿快取。
 
 WDI 待覆核 provider 現限制於 ESM catalog 中的已登記批次（含 manifest SHA-256）；可透過批次 ID 明確選擇，未知 ID 封鎖讀取。ETL/CLI 不在主站或 WDI 瀏覽器依賴圖；只在建置端運作，產生 draft，無正式 Repository 寫入介面。詳見 [ETL](etl-pipeline.md)。
+
+品質/覆核工作台只依賴已由 Staging Repository 驗證的快照，評級及封包檢查為獨立 pure module；瀏覽器只寫本機 batch/manifest hash 分隔的未驗證事件，不連接 Evidence Repository 或寫入正式資料。GitHub 身分核驗在建置端 CLI 進行，見 [品質覆核工作流程](quality-review-workflow.md)。

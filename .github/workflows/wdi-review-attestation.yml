@@ -1,0 +1,51 @@
+name: WDI independent human review attestation
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Open same-repository review-only PR number'
+        required: true
+        type: string
+      packet_path:
+        description: 'review-submissions/<batch>_review_<github-login>.json'
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: wdi-review-attestation
+  cancel-in-progress: false
+jobs:
+  verify-review:
+    if: github.ref == 'refs/heads/gh-pages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify trusted registered snapshots and review workflow
+        run: |
+          node scripts/wdi-etl.js verify-registered
+          node scripts/validate-wdi-core.js
+          node tests/quality-review.test.js
+      - name: Verify genuine reviewer and exact PR packet (read only)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          PACKET_PATH: ${{ inputs.packet_path }}
+        run: |
+          node scripts/wdi-review-attest.js "$PR_NUMBER" "$PACKET_PATH" review-results/attestation.json
+          echo '### Reviewer account and exact packet verified — not a formal data release' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Review the downloadable attestation and mapping blockers. Re-verify before any separately authorized release.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wdi-review-attestation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: review-results/attestation.json
+          if-no-files-found: error
+          retention-days: 30
