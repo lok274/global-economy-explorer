@@ -68,3 +68,6 @@ change-workspace*.json
 service-output/
 service-level-assessment*.json
 slo-sample*.json
+
+performance-output/
+performance-assessment*.json

@@ -133,3 +133,7 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 ### Stage 24 — Service Level & Reliability Management
 [服務水平管理](services.html) · [服務目標與錯誤預算](docs/service-level-management.md)：根據匯入的 Stage 12 工作流監控證據，計算 7／30 個完整 UTC 日的保守取樣日 SLI、建議 SLO、缺口和錯誤預算；可信監控 job 附上單次 SHA-256 樣本，沒有自動歷史收集、全天 uptime、正式 SLA 或遠端變更。 
+
+### Stage 25 — Performance & Capacity Management
+
+效能管理控制台：`performance.html`；[政策與操作](docs/performance-management.md)。驗收 CI 檢查三環境真實套件及合成測試；瀏覽器體驗目標未量度。

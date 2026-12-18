@@ -1302,3 +1302,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 24 — Service Level & Reliability Management
 - Use fixed, versioned internal sample-day objectives and closed UTC windows; no contractual SLA or uptime claim. One day per denominator, warnings/failures adverse, missing/unknown/NA never successful; duplicate/conflicting run identities and future evidence rejected as appropriate.
 - Stage 12 workflow report references are structurally checked, not authenticated in the offline browser. CI emits compact per-run sample only and checks current run context; no fabricated history. Maintain SHA-256 binding, bounded local import, no remote writes, no auto incident/deployment or threshold weakening. Assessment and samples are local outputs, not research evidence. Preserve historical v1–v4 release manifest compatibility.
+
+## Stage 25 — Performance & Capacity Management
+
+使用固定 Stage 24 基線、三環境套件資源及回歸預算；`node scripts/performance-management.js --verify-policy`。候選套件完成後執行 `--collect release-output`；輸出 performance-output 不提交、不部署。詳見 docs/performance-management.md。

@@ -3,7 +3,7 @@ const {verifyIndex,gitRecords}=require('../scripts/change-management'),{classify
 (async()=>{
  let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=x=>{assert.ok(x);n++},throws=(f,p)=>{assert.throws(f,p);n++},reject=async(f,p)=>{await assert.rejects(f,p);n++};
  const {createReport,computeImpact,validateReport,immutable}=await import('../changes/impact.js'),{planReference,incidentReference,append,replay,seal,validateJournal,verifyPrefix,MAX_BYTES}=await import('../changes/journal.js'),{mountChangeConsole,loadJSON}=await import('../changes/console.js');
- const index=await verifyIndex();eq(index.pages.length,16);ok(index.edges.some(([from,ds])=>from==='changes/console.js'&&ds.includes('changes/journal.js')));
+ const index=await verifyIndex();eq(index.pages.length,17);ok(index.edges.some(([from,ds])=>from==='changes/console.js'&&ds.includes('changes/journal.js')));
  const rec=(path,status='M')=>({path,status});
  const low=await createReport([rec('docs/change-management.md')]);eq(low.impact.risk,'low');eq(low.impact.affectedPages,[]);
  const med=await createReport([rec('changes.css')]);eq(med.impact.risk,'medium');eq(med.impact.affectedPages,['changes.html']);

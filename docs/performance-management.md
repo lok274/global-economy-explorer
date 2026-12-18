@@ -1,0 +1,32 @@
+# Stage 25 — Performance & Capacity Management
+
+## 運作範圍
+
+獨立、唯讀的效能評估。Stage 24 固定基線取自本機實際驗證的三個發布套件（scope-8d710a0e67f5daf4，參考合併 commit 9d83252772a50baf70011f3cd99a8fe404db055c；原套件沒有 Git commit stamp）。基線 SHA-256 和 immutable CI 比較保護已封存內容；不能將其當作正式網站用戶體驗。不可改寫基線以使回歸通過，將來新政策以新版本保存。
+
+## 操作
+
+```sh
+node scripts/performance-management.js --verify-policy
+node tests/performance-management.test.js
+node scripts/release-management.js --package production release-output/production
+node scripts/release-management.js --package preview release-output/preview
+node scripts/release-management.js --package development release-output/development
+mkdir -p performance-output
+node scripts/performance-management.js --collect release-output > performance-output/performance-assessment.json
+```
+
+CI 從同一候選 checkout 建立及驗證三個環境的套件，核對 manifest payload bytes、hash、環境與 Git commit，再分析。預算超標會輸出失敗報告並以非零狀態結束；synthetic benchmark 計時超出提示值只警告。下載驗收 workflow 的 performance-assessment artifact（保留 30 天），於 performance.html 匯入並切換環境。匯入做完整性及重算，不是簽章或工作流查證。報告不應提交至 Git；沒有儲存、遠端上傳、部署、發佈或寫入正式資料。
+
+## 量度及門檻
+
+- 每頁原始 HTML、直接 CSS、classic JS、靜態 ESM 閉包與完整可達動態閉包。主頁初始量包含 Explore 預設路徑。逐檔 gzip level 6 加總只作近似；未含真實 request headers、連線、快取、重試或 runtime 條件執行。解析不支援的 import 語法或缺失資源會拒絕分析。
+- 主頁及新頁初始 JS ≤ 350,000 bytes。既有頁面初始／完整 JS、CSS、HTML：基線 + max(10%, 最低容差)，JS/CSS 4096 bytes、HTML 1024 bytes。各環境套件 bytes、檔案數：基線 +10% 與內部上限 256 MiB / 12,000 files 取較嚴者。非供應商配額。
+- 套件容量以 manifest payload 為準，不含 manifest 自身；區分 active runtime、歷史 runtime、資料、其他。相同 SHA-256 內容去重估算不是實際磁碟配額。正式候選可含歷史 runtime，開發和預覽不可含。
+- 比較引擎：4 個合成經濟體、50 年，預熱一次，20 批 × 10 次，核對值與狀態。分區隔離：20,000 合成 observation，預熱一次，20 批 × 1 次，核對只保留 16,000 reported 資料。不使用真實資料，不模擬併發流量。每批 p50/p95/max；計時會隨環境變化，p95 提示比較 150ms、分區 250ms。
+- 容量情境：以本次正式候選與固定基線的差值，假設正增量再重複三次；負增量不推算節省。距上限步數僅在增量為正時計算。不是時間序列或真實流量預測。
+- LCP ≤ 2.5s、INP ≤ 200ms、CLS ≤ 0.1 是建議體驗目標，不是本工具量度結果。使用本機 preview 及瀏覽器 Performance 面板按裝置、網絡、快取狀態採樣，並保留場景和版本；需要真實用戶樣本才談 field metrics。未量度不得宣稱通過。
+
+## 問題處理
+
+先查看超標頁面和 top 3 可達 JS 資源，再檢查靜態／動態依賴、重複模組、資料分區、ETL 及版本保留政策。以 Stage 22/23 登記問題和變更；回歸測試通過後才另行請求正式合併。禁止用刪除 immutable runtime 或直接改基線處理容量。
