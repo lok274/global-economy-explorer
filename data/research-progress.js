@@ -3,6 +3,8 @@ import { researchRepository } from "./repository.js";
 import { actionAttr } from "../app/core/action-markup.js";
 import { escapeHtml } from "../app/core/format.js";
 import { alignComparisonSeries } from "../app/services/comparison.js";
+import { dataCache } from "./repositories/cache-registry.js";
+import { isReadonlyData, readonlySnapshot } from "./repositories/readonly.js";
 import { ACCEPTANCE_RELEASE_ID } from "./acceptance-release.js";
 import { ACCEPTANCE_MANUAL_REVIEWS, PHASE1_PROFILE_REVIEWS } from "./acceptance-reviews.js";
 import { comparisonFinite } from "./comparison-engine.js";
@@ -73,7 +75,19 @@ function getReviewedPhase1Profiles(records=PHASE1_PROFILE_REVIEWS,releaseId=ACCE
   });
 }
 function sourceRefsPresent(value) {return coverageSourceIds(value).length>0;}
-function acceptanceDataAlignment() {
+const auditStore=dataCache.region('audit');
+const auditCompare=(ids,indicator,mode,year,dataMode)=>alignComparisonSeries(ids,indicator,mode,year,dataMode,{cache:false});
+function acceptanceDataAlignment(){
+  const r=researchRepository,c=r.catalog;
+  const deps=[candidateInventory.read('ECONOMIES'),c.indicatorMap(),c.sourceDirectory(),c.teachingYears(),
+    r.evidence.publication(),r.observations.listEconomies('reported'),r.observations.listEconomies('illustrative')];
+  const build=()=>readonlySnapshot(computeAcceptanceDataAlignment());
+  if(!deps.every(isReadonlyData))return build();
+  // Only the aggregate automatic check is retained; never cache thousands of
+  // one-use comparison results or manual review decisions.
+  return auditStore.read('alignment',deps,build,['derived','formal','illustrative']);
+}
+function computeAcceptanceDataAlignment() {
   // Exercise the actual production engine with the explicit legacy demo mode. Also reject
   // formal output or rankings from legacy observations. Every real result uses 2–4 objects.
   let missing=0,cases=0,problems=0;
@@ -82,22 +96,22 @@ function acceptanceDataAlignment() {
     const ids=[e.id,other(e).id];
     for(const year of researchRepository.catalog.teachingYears()) {
       const value=e.observations?.[id]?.[year];
-      const result=alignComparisonSeries(ids,id,'manual',year,'illustrative');
+      const result=auditCompare(ids,id,'manual',year,'illustrative');
       const row=result.rows[0];cases++;
       if(value===null||value===undefined){missing++;if(row?.value!==null||!row?.missingReason)problems++;}
       else if(!Number.isFinite(value)||row?.value!==value||row?.year!==year)problems++;
       if(result.rankingAllowed||result.aggregationAllowed)problems++;
     }
-    const latest=alignComparisonSeries(ids,id,'latest',researchRepository.catalog.teachingYears().at(-1),'illustrative');
+    const latest=auditCompare(ids,id,'latest',researchRepository.catalog.teachingYears().at(-1),'illustrative');
     if(latest.rankingAllowed||latest.comparisonAllowed)problems++;
-    const formal=alignComparisonSeries(ids,id,'common',researchRepository.catalog.teachingYears().at(-1),'reported');
+    const formal=auditCompare(ids,id,'common',researchRepository.catalog.teachingYears().at(-1),'reported');
     if(formal.rows.some(r=>r.status==='illustrative')||formal.dataMode!=='reported')problems++;
   }
   for(const sample of [candidateInventory.read('ECONOMIES').slice(0,2),candidateInventory.read('ECONOMIES').slice(0,4),candidateInventory.read('ECONOMIES').filter(e=>['EUU','DEU'].includes(e.id))]){
     if(sample.length<2)continue;
     for(const id of Object.keys(researchRepository.catalog.indicatorMap())){
       const expected=researchRepository.catalog.teachingYears().filter(y=>sample.every(e=>comparisonFinite(e.observations[id]?.[y],researchRepository.catalog.indicatorMap()[id]))).at(-1)??null;
-      const r=alignComparisonSeries(sample.map(e=>e.id),id,'common',researchRepository.catalog.teachingYears().at(-1),'illustrative');
+      const r=auditCompare(sample.map(e=>e.id),id,'common',researchRepository.catalog.teachingYears().at(-1),'illustrative');
       cases++;
       if(r.yearUsed!==expected||r.rows.length!==sample.length||r.rankingAllowed||(expected===null&&(r.comparisonAllowed||r.rows.some(row=>row.value!==null||!row.missingReason))))problems++;
     }
@@ -126,7 +140,7 @@ function acceptanceCsvMetadata(){
     const ids=candidateInventory.read('ECONOMIES').slice(0,2).map(e=>e.id), date=new Date('2026-01-01T00:00:00Z');
     const modes=['reported','estimate','forecast','illustrative'];
     const checks=modes.map(mode=>{
-      const result=alignComparisonSeries(ids,'gdp_growth','manual',2024,mode);
+      const result=auditCompare(ids,'gdp_growth','manual',2024,mode);
       const file=comparisonCsvDocument(result,researchRepository.catalog.sourceDirectory(),{date,publication:mode==='illustrative'?undefined:researchRepository.evidence.publication()});
       return file.rowCount===ids.length&&file.csv.startsWith('\uFEFF')&&file.kind===result.exportKind;
     });

@@ -57,7 +57,7 @@ function inspectConcept(conceptId) {
 
 function renderResearchCacheStatus(){
   const regions=researchRepository.cache.diagnostics();
-  const names={catalog:'基本資料目錄',publication:'正式證據發布投影',partitions:'教學分區',publicationIndex:'正式證據索引',teachingIndex:'教學條目索引',observations:'各模式觀測模型',latest:'最新觀測查詢',coverage:'研究覆蓋矩陣',comparisons:'跨經濟體比較'};
+  const names={catalog:'基本資料目錄',publication:'正式證據發布投影',partitions:'教學分區',publicationIndex:'正式證據索引',teachingIndex:'教學條目索引',observations:'各模式觀測模型',latest:'最新觀測查詢',coverage:'研究覆蓋矩陣',audit:'自動驗收摘要',comparisons:'跨經濟體比較'};
   return `<details id="data-cache-management" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
     <summary class="cursor-pointer font-semibold text-[var(--foreground)]">資料快取管理（本次頁面工作階段）</summary>
     <p class="text-xs text-[var(--muted-foreground)]">重新建立快取只會重新驗證本版資料及建立查詢索引，不會取得新統計、發布草稿或清除已儲存比較組合及筆記。載入新發布版本仍須重新整理網頁。</p>

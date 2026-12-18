@@ -3,7 +3,7 @@
 由實際 static import 與 literal dynamic import 生成；主站與 WDI 入口分開。
 
 - 主站完整可達：90 個 ESM；另有 1 個獨立 prepaint classic script。
-- 正式 Explore 冷啟動：43 個 ESM，293262 原始 JS bytes（完整可達 1779415 bytes；不等同實測網絡量）。
+- 正式 Explore 冷啟動：43 個 ESM，293299 原始 JS bytes（完整可達 1780558 bytes；不等同實測網絡量）。
 - WDI 覆核：16 個 ESM；無教學或正式發布登記冊依賴。
 - 每個靜態閉包循環依賴：0。動態回接由 loader / router 管理。
 
@@ -99,7 +99,7 @@
 | `data/repository.js` | `data/repositories/catalog.js`、`data/repositories/teaching.js`、`data/repositories/evidence.js`、`data/observation-repository.js`、`data/repositories/cache-registry.js` | 無 |
 | `data/research-angles.js` | 無 | 無 |
 | `data/research-coverage.js` | `data/repositories/readonly.js`、`data/repositories/cache-registry.js`、`data/repositories/teaching.js`、`data/repository.js`、`data/csv-export.js` | 無 |
-| `data/research-progress.js` | `data/repositories/teaching.js`、`data/repository.js`、`app/core/action-markup.js`、`app/core/format.js`、`app/services/comparison.js`、`data/acceptance-release.js`、`data/acceptance-reviews.js`、`data/comparison-engine.js`、`data/csv-export.js`、`data/research-coverage.js` | 無 |
+| `data/research-progress.js` | `data/repositories/teaching.js`、`data/repository.js`、`app/core/action-markup.js`、`app/core/format.js`、`app/services/comparison.js`、`data/repositories/cache-registry.js`、`data/repositories/readonly.js`、`data/acceptance-release.js`、`data/acceptance-reviews.js`、`data/comparison-engine.js`、`data/csv-export.js`、`data/research-coverage.js` | 無 |
 | `data/ui-presets.js` | 無 | 無 |
 | `data/wdi-core-staging.js` | `data/csv-export.js` | 無 |
 | `wdi-review.js` | `data/csv-export.js`、`data/repositories/staging.js`、`data/wdi-core-staging.js` | 無 |

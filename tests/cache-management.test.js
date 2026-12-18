@@ -116,6 +116,19 @@ const {createModuleHarness}=require('./esm-harness');
  eq(custom.listEconomies('illustrative')[0].observations.gdp_growth[2024],3,'custom mutable source');
  mutable[0].observations.gdp_growth[2024]=8;
  eq(custom.listEconomies('illustrative')[0].observations.gdp_growth[2024],8,'same array change rebuilds result');
+ // Thousands of one-use acceptance checks must never pollute interactive LRU.
+ await prepareTeachingGroups(['coverage']);
+ const {acceptanceDataAlignment}=await import('../data/research-progress.js');
+ const activeQuery=alignComparisonSeries(['HKG','SGP'],'gdp_growth','manual',2024,'reported');
+ const beforeAudit=r.cache.diagnostics().comparisons,summary=acceptanceDataAlignment();
+ ok(summary.status==='pass'&&Object.isFrozen(summary),'real automatic alignment summary');
+ eq(r.cache.diagnostics().comparisons.misses,beforeAudit.misses,'bulk audit does not admit one-use comparison entries');
+ ok(acceptanceDataAlignment()===summary,'warm audit summary reused only for identical source snapshots');
+ ok(alignComparisonSeries(['HKG','SGP'],'gdp_growth','manual',2024,'reported')===activeQuery,'interactive result survives full audit');
+ r.cache.invalidate('formal');
+ ok(r.cache.diagnostics().audit.ready===0,'formal invalidation also drops mixed-input audit');
+ const reAudited=acceptanceDataAlignment();ok(reAudited!==summary&&reAudited.status===summary.status,'audit recomputed with new verified generation');
+ r.cache.invalidate('illustrative');ok(r.cache.diagnostics().audit.ready===0,'illustrative invalidation also drops mixed-input audit');
  // Capacity: actual repeated comparisons drive LRU, no unbounded keys.
  for(let year=1950;year<2030;year++)alignComparisonSeries(['HKG','SGP'],'gdp_growth','manual',year,'reported');
  eq(r.cache.diagnostics().comparisons.entries,CACHE_POLICIES.comparisons.capacity,'real comparison capacity enforced');

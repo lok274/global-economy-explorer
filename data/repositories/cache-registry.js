@@ -11,6 +11,7 @@ const CACHE_POLICIES=Object.freeze({
   observations:Object.freeze({capacity:4}),
   latest:Object.freeze({capacity:256,ttlMs:300000}),
   coverage:Object.freeze({capacity:1}),
+  audit:Object.freeze({capacity:1}),
   comparisons:Object.freeze({capacity:64,ttlMs:300000})
 });
 function createDataCacheRegistry({now=Date.now}={}){
