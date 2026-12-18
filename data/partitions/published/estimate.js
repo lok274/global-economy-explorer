@@ -1,3 +1,3 @@
-/* Published estimate Observation records only; no drafts or teaching records. */
+// Generated from formal publication ledger. Do not edit manually.
 const ESTIMATE_OBSERVATIONS = Object.freeze([]);
 export { ESTIMATE_OBSERVATIONS };

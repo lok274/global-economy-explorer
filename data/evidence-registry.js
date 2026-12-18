@@ -1,10 +1,7 @@
-/* Versioned Source, Citation and Claim registry. Candidate SOURCES and legacy draft material
- * are intentionally NOT promoted. Populate only after exact source locating, licensing and review.
- * Observation records live separately in official-observations.js. */
+// Generated from formal publication ledger. Do not edit manually.
 const EVIDENCE_REGISTRY = Object.freeze({
-  sources: Object.freeze([]),
-  citations: Object.freeze([]),
-  claims: Object.freeze([])
+  "sources": [],
+  "citations": [],
+  "claims": []
 });
-
 export { EVIDENCE_REGISTRY };

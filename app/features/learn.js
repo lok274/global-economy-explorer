@@ -1,3 +1,4 @@
+import { PUBLICATION_STATE } from "../../data/publication-state.js";
 import { isIllustrativeWorkspace, workspaceTeaching, workspaceTeachingItem } from "../services/data-access.js";
 import { researchRepository } from "../../data/repository.js";
 import { openInspector, workspaceDraftGate } from "../components/common.js";
@@ -204,6 +205,12 @@ function renderLearnView() {
             </div>
           </div>
 
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-2">
+            <h2 class="font-editorial text-lg font-bold text-[var(--foreground)]">正式資料發布版本</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">${escapeHtml(PUBLICATION_STATE.activeReleaseId||'尚無正式發布版本')} · ${PUBLICATION_STATE.publicationDate||'待獨立覆核及發布授權'}</p>
+            <p class="text-sm">實績 ${PUBLICATION_STATE.counts.reported} 筆 · 估計 ${PUBLICATION_STATE.counts.estimate} 筆 · 預測 ${PUBLICATION_STATE.counts.forecast} 筆</p>
+            <a class="text-[var(--primary)] text-sm underline" target="_blank" rel="noopener noreferrer" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/publication-pipeline.md">正式發布、版本紀錄與回滾流程</a>
+          </div>
           ${renderEvidenceRegistryStatus()}
           ${renderPhaseAcceptance()}
           ${renderResearchCacheStatus()}

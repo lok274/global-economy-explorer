@@ -1,3 +1,4 @@
+import { PUBLICATION_STATE } from "./data/publication-state.js";
 import { csvFilename, downloadCsvFile } from "./data/csv-export.js";
 import { createStagingRepositoryForBatch, listWdiBatches } from "./data/repositories/staging.js";
 import { createQualityReviewModel } from "./data/quality-review.js";
@@ -33,7 +34,7 @@ function series(code){return manifest.series.find(s=>s.code===code);}
 function showDetail(o){
   const c=citationMap.get(o.primaryCitationId),s=bundle.sources[0],d=$('detail-fields');d.replaceChildren();
   const field=(name,value)=>{d.append(text('dt',name));const dd=text('dd','');if(value instanceof Node)dd.append(value);else dd.textContent=value;d.append(dd);};
-  field('Observation ID',o.id);field('Citation ID',c.id);field('發布狀態','draft · 未覆核／未發布');field('覆核者','未有經身分核驗的核准記錄');
+  field('Observation ID',o.id);field('Citation ID',c.id);field('快照狀態','draft · 原始待覆核快照（不代表目前正式版本）');field('覆核者','此原始快照不包含正式覆核結果');
   field('原始數值',fmt(o.rawValue)+' '+o.rawUnit);field('標準值',fmt(o.value)+' '+o.unit);field('轉換',o.transformation.note);
   field('期間（擬定）',dateSpan(o)+' · '+o.periodNote);field('口徑',o.geographyScope+'；'+o.populationScope+'；'+o.sectorScope);
   field('來源版本',s.version+' · 資料庫更新 '+s.releaseDate+' · 擷取 '+s.retrievedAt);
@@ -64,6 +65,8 @@ filtered=rows.filter(o=>(!e||e===o.economyId)&&(!s||s===o.seriesCode)&&(!y||Numb
 function downloadCSV(records,scope){try{const date=new Date();downloadCsvFile(wdiDraftCsv(bundle,manifest,records,date),csvFilename(['draft-review',manifest.batchId,scope],date));$('export-feedback').textContent='已觸發 '+records.length+' 筆待覆核 CSV 下載（非正式比較資料）。';}catch(e){$('export-feedback').textContent=e.message;}}
 function downloadBundle(){const blob=new Blob([JSON.stringify(bundle,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gese_'+manifest.batchId+'_draft-evidence.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$('export-feedback').textContent='已觸發完整草稿資料契約 JSON 下載。';}
 function initReview(){
+  $('stat-published').textContent=String(PUBLICATION_STATE.releasedByBatch[manifest.batchId]||0);
+  $('publication-release-id').textContent=PUBLICATION_STATE.activeReleaseId||'尚無正式發布版本';
   for(const grade of ['A','B','C'])$('quality-'+grade.toLowerCase()).textContent=String(qualityModel.counts[grade]);
   for(const q of qualityModel.series){const tr=document.createElement('tr');addCell(tr,series(q.code).label);for(const grade of ['A','B','C'])addCell(tr,String(q[grade]),'number');addCell(tr,q.crosschecked+' / '+q.total);addCell(tr,q.mappingMissing+' / '+q.total);$('quality-series').append(tr)}
   reviewWorkspace=createReviewWorkspace(qualityModel,()=>applyFilters(true));

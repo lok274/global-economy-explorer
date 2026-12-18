@@ -78,3 +78,7 @@ node scripts/wdi-review.js validate-submissions
 ## 驗證
 
 `node tests/quality-review.test.js` 使用真實凍結快照驗證品質統計；所有測試身份/核准事件及 GitHub API 回應均是合成 fixture，僅供離線測試，不寫入 GitHub/正式/本機使用者資料。含舊批次、空封包、跨批次、篡改、清單、缺失、來源重審、映射、GitHub review head、提交者、撤銷、權限、PR 檔案及審查競態。新增測試和正式 gate 納入常規 npm test/GitHub CI。真實 GitHub attestation 尚未執行：需使用者實際提交一個封包和獨立帳戶 Approve，不能由開發代理代替。
+
+## 正式發布的下一步
+
+已有 [正式發布與回滾 Pipeline](publication-pipeline.md)。review-only PR 的批准仍不直接發布；另由不同的 admin/maintain 帳戶審閱具體計劃、比較映射和同口徑修訂後發出精確 SHA-256 授權，才能建立正式候選及明確部署。未批准記錄保持原始 draft。

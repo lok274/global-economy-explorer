@@ -57,7 +57,7 @@ function makeGitHubReader({repo,token,fetcher=globalThis.fetch}){
     }
     throw Error('GitHub pagination exceeds safe limit');
   }
-  return {json,list,raw:async suffix=>(await request(suffix,'application/vnd.github.raw+json',packetLimit)).bytes};
+  return {json,list,raw:async suffix=>(await request(suffix,'application/vnd.github.raw+json',packetLimit)).bytes,rawLedger:async sha=>{requireOk(shaPattern.test(sha),'Invalid ledger base SHA');return (await request('/contents/data/publication-ledger.json?ref='+sha,'application/vnd.github.raw+json',32*1024*1024)).bytes}};
 }
 async function attestReview({repo,prNumber,packetPath,baseSha,reader,now=new Date(),validator=validatePacket}){
   requireOk(repoPattern.test(repo)&&Number.isSafeInteger(prNumber)&&prNumber>0&&packetPathPattern.test(packetPath)&&shaPattern.test(baseSha),'Invalid PR attestation inputs');

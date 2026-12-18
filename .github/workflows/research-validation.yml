@@ -7,6 +7,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read
+  issues: read
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -35,10 +37,22 @@ jobs:
         run: |
           node tests/etl-pipeline.test.js
           node scripts/wdi-etl.js verify-registered
-      - name: Validate data quality and review workflow, submissions and closed WDI publication gate
+      - name: Validate data quality and review workflow, submissions and formal WDI publication gate
         run: |
           node tests/quality-review.test.js
           node scripts/wdi-review.js validate-submissions
+      - name: Replay formal publication ledger and verify release provenance
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node tests/publication-pipeline.test.js
+          node scripts/wdi-publication.js verify-authority
+      - name: Prevent publication ledger history rewrites
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: node scripts/wdi-publication.js verify-chain "$PRIOR_SHA"
       - name: Validate scope version
         run: node scripts/acceptance-release.js
       - name: Validate immutable runtime release assets

@@ -2,3 +2,5 @@
 etl-output/
 # Local review attestation outputs, not authoritative publication records.
 review-results/
+# Publication previews, candidates, and local backup (not live data).
+publication-output/

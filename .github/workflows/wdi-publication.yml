@@ -1,0 +1,84 @@
+name: WDI formal publication and rollback preparation
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Preview or authorize a promotion / rollback (never deploys)'
+        required: true
+        type: choice
+        options: [preview, authorize, rollback-preview, rollback-authorize]
+      pr_number:
+        required: true
+        type: string
+        description: 'Review PR number; for rollback, authorization PR number'
+      packet_path:
+        required: false
+        type: string
+        description: 'Review packet path (promotion only)'
+      selection:
+        required: false
+        type: string
+        description: 'Comma-separated exact Observation IDs or ALL_APPROVED_CANDIDATES'
+      rollback_target:
+        required: false
+        type: string
+        description: 'Historic release ID or GENESIS (rollback only)'
+      reason:
+        required: true
+        type: string
+        description: 'Specific publication or rollback reason (8–500 characters)'
+      expected_digest:
+        required: false
+        type: string
+        description: 'Exact approved preview SHA-256 (authorize only)'
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+concurrency:
+  group: wdi-formal-publication
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/gh-pages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify current ledger and fixtures before preparing
+        run: |
+          node scripts/wdi-etl.js verify-registered
+          node tests/publication-pipeline.test.js
+          node scripts/wdi-publication.js verify
+      - name: Recheck real GitHub approval and release authorization
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPERATION: ${{ inputs.operation }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          PACKET_PATH: ${{ inputs.packet_path }}
+          SELECTION: ${{ inputs.selection }}
+          ROLLBACK_TARGET: ${{ inputs.rollback_target }}
+          REASON: ${{ inputs.reason }}
+          EXPECTED: ${{ inputs.expected_digest }}
+        run: |
+          case "$OPERATION" in
+            preview) node scripts/wdi-publication.js preview "$PR_NUMBER" "$PACKET_PATH" "$SELECTION" "$REASON";;
+            authorize) node scripts/wdi-publication.js authorize "$PR_NUMBER" "$PACKET_PATH" "$SELECTION" "$REASON" "$EXPECTED";;
+            rollback-preview) node scripts/wdi-publication.js rollback-preview "$PR_NUMBER" "$ROLLBACK_TARGET" "$REASON";;
+            rollback-authorize) node scripts/wdi-publication.js rollback-authorize "$PR_NUMBER" "$ROLLBACK_TARGET" "$REASON" "$EXPECTED";;
+            *) exit 1;;
+          esac
+          echo '### Read-only publication preparation — NOT deployed' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Review the artifact. Apply locally with fresh GitHub verification, regenerate runtime assets and deliberately deploy.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wdi-publication-${{ github.run_id }}-${{ github.run_attempt }}
+          path: publication-output/
+          if-no-files-found: error
+          retention-days: 30

@@ -33,15 +33,14 @@ async function validateSubmissions(dir=path.join(root,'review-submissions')){
   }
   return count;
 }
-// Until an explicitly authorized promotion path exists, no WDI Source/Citation/Observation
-// can be installed into the formal registry/partitions through normal validated releases.
+// Legacy helper for an unjournaled bundle: any WDI is rejected unless it goes through
+// the separate journal replay gate (validateReleaseGate).
 function assertWdiReleaseGate(bundle){
   const direct=r=>typeof r?.id==='string'&&/^(?:SRC|CIT|OBS)\.WDI-/.test(r.id)||typeof r?.sourceRef==='string'&&r.sourceRef.startsWith('SRC.WDI-');
   const rows=[...bundle.sources,...bundle.citations,...bundle.claims,...Object.values(bundle.observations).flat()];
   requireOk(!bundle.sources.some(s=>s.catalogId==='S1')&&!rows.some(direct),'WDI promotion blocked: no separately authorized reviewed publication workflow');
 }
 async function validateReleaseGate(){
-  const {registeredEvidenceBundle}=await import('../../data/repositories/evidence.js');
-  assertWdiReleaseGate(registeredEvidenceBundle());
+  return require('../publication/pipeline').verifyReleaseGate();
 }
 module.exports={root,packetLimit,sha256,gitBlobSha,requireOk,parsePacket,readModel,validatePacket,validateSubmissions,assertWdiReleaseGate,validateReleaseGate};
