@@ -163,3 +163,7 @@ Compare → 研究結果指紋與重現核對：採用既有比較 CSV 的穩定
 ### Stage 32 — Research Reproducibility Batch Audit
 
 Compare → 研究收據批量核對：選取 2–8 份 Stage 31 比較收據，先驗證完整性、環境及參考版本，經明確確認後按目前版本逐份重算。獨立記錄一致、版本不同、差異、未核對、無效與重複；下載本機 SHA-256 報告，不會套用查詢、保存私人資料或發布統計。詳見 [批量研究收據核對](docs/receipt-batch-audit.md)。
+
+### Stage 33 — Research Audit Report Review & Comparison
+
+Compare → 批量核對報告檢閱與差異比較：選取一或兩份 Stage 32 報告，核對格式、SHA-256、版本聲稱及內部總計，以相同收據指紋比對聲稱狀態和整表指紋。不重算、不套用、不保存或認證來源。詳見 [報告檢閱](docs/audit-report-review.md)。
