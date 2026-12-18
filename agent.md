@@ -1339,3 +1339,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ## Stage 33 — Research Audit Report Review & Comparison
 
 依 docs/audit-report-review.md 嚴格檢閱一至兩份 Stage 32 原始報告（每份 64 KiB），檢查 canonical JSON、SHA-256、公開查詢及來源參考、狀態與總計、同環境。只按完整有效收據指紋配對，拒絕矛盾聲稱，未重算不可比較指紋。僅展示未認證報告聲稱，不重新計算、套用、儲存、上傳、恢復歷史或發布。Stage 32 v9 效能基線追加，歷史與門檻不變。
+
+## Stage 34 — Research Receipt & Audit Cross-check
+
+依 docs/audit-receipt-crosscheck.md 使用一份原格式 Stage 32 報告（64 KiB）及 1–8 份原始 Stage 31 收據（每份 16 KiB），重用 Stage 31/33 嚴格契約、同環境核對完整收據指紋、來源／查詢／摘要及整表一致聲稱。矛盾、缺少、額外、重複或無效／跨環境分開記錄，不聲稱驗證實際重算、逐列差異、正式資料或身分。不重算、不套用、不讀寫私人工作區、不保存或發布。Stage 33 v10 效能基線追加，歷史和門檻不變。

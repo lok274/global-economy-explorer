@@ -167,3 +167,7 @@ Compare → 研究收據批量核對：選取 2–8 份 Stage 31 比較收據，
 ### Stage 33 — Research Audit Report Review & Comparison
 
 Compare → 批量核對報告檢閱與差異比較：選取一或兩份 Stage 32 報告，核對格式、SHA-256、版本聲稱及內部總計，以相同收據指紋比對聲稱狀態和整表指紋。不重算、不套用、不保存或認證來源。詳見 [報告檢閱](docs/audit-report-review.md)。
+
+### Stage 34 — Research Receipt & Audit Cross-check
+
+Compare → 研究收據與核對報告交叉核驗：一份 Stage 32 報告及 1–8 份 Stage 31 原始收據，以完整收據指紋核對報告聲稱、查詢、版本及摘要；分開顯示矛盾、缺少及排除項。不重算或驗證正式數據。詳見 [交叉核驗](docs/audit-receipt-crosscheck.md)。

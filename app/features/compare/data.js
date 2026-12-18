@@ -1,3 +1,4 @@
+import { renderAuditReceiptCrosscheck, bindAuditReceiptCrosscheck } from "./audit-receipt-crosscheck.js";
 import { renderAuditReportReview, bindAuditReportReview } from "./audit-report-review.js";
 import { renderReceiptBatchAudit, bindReceiptBatchAudit } from "./receipt-batch-audit.js";
 import { renderComparisonReceipt, bindComparisonReceipt } from "./comparison-receipt.js";
@@ -155,6 +156,7 @@ function renderDataComparison() {
         ${renderComparisonReceipt()}
         ${renderReceiptBatchAudit()}
         ${renderAuditReportReview()}
+        ${renderAuditReceiptCrosscheck()}
         <!-- Economy Picker (2–4 economies) -->
         <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -278,6 +280,7 @@ function bindCompareEvents(){
   bindComparisonReceipt();
   bindReceiptBatchAudit();
   bindAuditReportReview();
+  bindAuditReceiptCrosscheck();
   bindResearchLink();
   const cmpInd = document.getElementById('compare-indicator-select');
   if (cmpInd) cmpInd.addEventListener('change', e => { if(!updateState({compareIndicator:e.target.value},'data/compareIndicator'))return false; render(); });
