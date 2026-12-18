@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
-const files=['agent.md','index.html','styles.css','data/research-angles.js','data/research-coverage.js','coverage-matrix.js','data/research-progress.js','data/comparison-engine.js','data/catalog.js','data/illustrative-profiles.js','data/illustrative-research.js','data/official-observations.js','data/evidence-registry.js','data/evidence-contracts.js','data/evidence-ui.js','schemas/evidence-bundle.schema.json','scripts/export-evidence-schema.js','tests/evidence-contracts.test.js','data/observation-repository.js','tests/data-isolation.test.js','tests/research-coverage.test.js','tests/research-progress.test.js','tests/comparison-engine.test.js','scripts/acceptance-release.js'];
+const files=['agent.md','index.html','styles.css','data/research-angles.js','data/research-coverage.js','coverage-matrix.js','data/research-progress.js','data/comparison-engine.js','data/catalog.js','data/illustrative-profiles.js','data/illustrative-research.js','data/official-observations.js','data/evidence-registry.js','data/evidence-contracts.js','data/evidence-ui.js','schemas/evidence-bundle.schema.json','scripts/export-evidence-schema.js','tests/evidence-contracts.test.js','data/observation-repository.js','tests/data-isolation.test.js','tests/research-coverage.test.js','tests/research-progress.test.js','tests/comparison-engine.test.js','tests/comparison-workspace.test.js','scripts/acceptance-release.js'];
 function releaseToken(read) {
   let h=0xcbf29ce484222325n;
   for(const file of files){

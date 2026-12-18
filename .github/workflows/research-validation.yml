@@ -23,6 +23,8 @@ jobs:
         run: node tests/research-progress.test.js
       - name: Validate cross-economy comparison engine
         run: node tests/comparison-engine.test.js
+      - name: Validate saved comparison sets and manual year controls
+        run: node tests/comparison-workspace.test.js
 
       - name: Validate whole-site data isolation
         run: node tests/data-isolation.test.js

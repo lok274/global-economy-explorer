@@ -30,7 +30,9 @@ ok(alignComparisonSeries(['HKG'],'gdp_growth','common',2024,'illustrative').stat
 ok(!alignComparisonSeries(['HKG','HKG'],'gdp_growth','common',2024,'illustrative').rows.length,'duplicates refused');
 ok(!alignComparisonSeries(['HKG','ZZZ'],'gdp_growth','common',2024,'illustrative').rows.length,'unknown id refused');
 ok(!alignComparisonSeries(['HKG','SGP','DEU','USA','IND'],'gdp_growth','common',2024,'illustrative').rows.length,'maximum enforced');
-ok(!alignComparisonSeries(['HKG','SGP'],'gdp_growth','manual',1901,'illustrative').rows.length,'invalid year rejected');
+const gap=alignComparisonSeries(['HKG','SGP'],'gdp_growth','manual',1901,'illustrative');
+ok(gap.status==='no_data'&&gap.yearUsed===1901&&gap.rows.length===2&&gap.rows.every(r=>r.year===1901&&r.value===null&&r.missingReason),'valid year outside snapshot remains missing');
+for(const invalid of [null,0,10000,2024.5,'2024',NaN,Infinity])ok(!alignComparisonSeries(['HKG','SGP'],'gdp_growth','manual',invalid,'illustrative').rows.length,'invalid year rejected: '+String(invalid));
 ok(!alignComparisonSeries(['HKG','SGP'],'bad','common',2024,'illustrative').rows.length,'unknown indicator rejected');
 // All following observations are TEST-ONLY synthetic fixtures, not sourced data or published statistics.
 const ind={id:'test',name:'Synthetic test',unit:'%',scale:'%',priceBasis:'constant-price',frequency:'annual',allowNegative:true,sourceId:'SYN1',seriesCode:'T1',sourcePriority:['SYN1','SYN2'],comparisonSeries:[

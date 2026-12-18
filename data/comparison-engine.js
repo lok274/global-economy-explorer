@@ -2,7 +2,7 @@
  * Legacy scalar snapshots are explicitly illustrative; target sources are not observation provenance.
  * No imputation, silent conversion, cross-status mixing, automatic aggregation or global ranking.
  */
-const COMPARISON_ENGINE_VERSION='2.1';
+const COMPARISON_ENGINE_VERSION='2.2';
 const COMPARISON_DATA_MODES=Object.freeze({
   reported:'正式已公布統計',estimate:'機構估計',forecast:'預測',illustrative:'教學示範'
 });
@@ -14,6 +14,8 @@ const COMPARISON_MEMBERSHIP_SETS=Object.freeze({
 });
 const COMPARISON_NATIONAL_ACCOUNTS=new Set(['gdp_nominal','gdp_pc_ppp','gdp_growth','services_share','household_cons_gdp_pct','gross_savings_gdp_pct']);
 const COMPARISON_FISCAL_INDICATORS=new Set(['gov_debt_gdp_pct','tax_revenue_gdp_pct','indirect_tax_share_pct']);
+// ISO Gregorian year-label bounds; data availability is a separate question.
+function comparisonValidManualYear(year){return Number.isInteger(year)&&year>=1&&year<=9999;}
 function comparisonDate(s){
   if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
   const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.valueOf())&&d.toISOString().slice(0,10)===s;
@@ -156,7 +158,7 @@ function compareEconomySeries({economyIds,indicatorId,mode='common',manualYear=n
   if(!Array.isArray(economyIds)||economyIds.length<2||economyIds.length>4||new Set(economyIds).size!==economyIds.length||economyIds.some(id=>!economies.some(e=>e.id===id)))
     return {...base,ruleText:'請選擇 2–4 個有效且不重複的經濟體；不會忽略錯誤對象或補入其他對象。'};
   const ecs=economyIds.map(id=>economies.find(e=>e.id===id));
-  const ys=[...new Set(years.filter(Number.isInteger))].sort((a,b)=>a-b);
+  const ys=[...new Set(years.filter(comparisonValidManualYear))].sort((a,b)=>a-b);
   const series=ecs.map(ec=>comparisonBuildSeries(ec,ind,ys,dataMode,sources,membershipSets));
   const availableYears=[...new Set([...ys,...series.flatMap(s=>s.records.map(r=>r.year))])].sort((a,b)=>a-b);
   const latest=series.map(s=>s.records.slice().sort(comparisonLatestOrder)[0]||null);
@@ -186,8 +188,8 @@ function compareEconomySeries({economyIds,indicatorId,mode='common',manualYear=n
       ruleText+='不代入鄰近年份；可切換「各自最新」查閱個別數值。';
     }
   }else if(mode==='manual'){
-    if(!Number.isInteger(manualYear)||!availableYears.includes(manualYear)){
-      return {...base,availableYears,ruleText:'指定年份不在可選範圍。'};
+    if(!comparisonValidManualYear(manualYear)){
+      return {...base,availableYears,ruleText:'請輸入 1–9999 的整數年份。'};
     }
     yearUsed=manualYear;
     chosen=common.find(r=>r.year===manualYear&&series.every(s=>s.records.some(x=>x.groupKey===r.groupKey&&x.year===manualYear)))||null;
