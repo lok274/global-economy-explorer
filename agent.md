@@ -1319,3 +1319,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ## Stage 28 — Hosting Portability & Firebase Hosting Readiness
 
 依 docs/hosting-readiness.md 只接受 Stage 20 已驗證 production 套件；由固定政策產生無 project/target/credential 的 Firebase Hosting 候選及完整性清單，公開目錄固定 release/site。所有資料仍為既有公開分類；任何套件外檔案、錯誤設定、缺少或多餘檔案、非正式環境或篡改均拒絕。候選及報告不提交。HTTP header、cache、根路徑與 GitHub Pages 子路徑僅本機演練，非 Firebase emulator 或真實雲端部署驗證。原有 GitHub Pages、source authority、正式資料與歷史 runtime 不改；任何 Firebase 專案、帳單、網域、預覽部署或正式切換均需另行授權。Stage 27 v4 效能基線追加，不改歷史或門檻。
+
+## Stage 29 — Local Research Workspace Backup & Portability
+
+依 docs/workspace-portability.md，僅允許已有本機工作區的比較組合、明確選取的研究筆記及小測作答；不得讀取或搬移任意 localStorage、正式資料、審批記錄、設定或憑證。版本化 canonical JSON + SHA-256 只作完整性檢查。預覽無寫入、合併保留衝突、替換僅涵蓋已選欄位，確認後單鍵儲存並更新狀態；拒絕環境不符、容量超限、已知儲存錯誤或過時預覽。遵守 feature flag；未加密備份不提交、不上傳；同時跨分頁寫入仍可能競爭。Stage 28 效能基線追加 v5，不修改原有門檻或歷史基線。香港／其他地區正式資料、GitHub Pages 與 Firebase 專案配置不變。

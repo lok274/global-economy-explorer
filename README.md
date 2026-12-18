@@ -147,3 +147,7 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 ### Stage 28 — Hosting Portability & Firebase Hosting Readiness
 [託管可移植性與 Firebase 部署準備](docs/hosting-readiness.md)：已驗證 production 候選、獨立 Firebase 設定、雙路徑及 HTTP header 演練；不建立專案、不部署、不改正式網址。
+
+### Stage 29 — Local Research Workspace Backup & Portability
+
+Learn → 來源與資料狀態 → 備份與遷移本機工作區（Compare 儲存比較組合亦有入口）。以本機 JSON 手動備份、SHA-256 驗證、預覽、合併或明確替換；私人筆記及小測預設不匯出，隔離環境不可互相匯入。備份未加密、不得提交 GitHub、不會上傳或自動同步。詳見 [工作區備份與遷移指南](docs/workspace-portability.md)。
