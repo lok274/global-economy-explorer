@@ -1,3 +1,8 @@
+import { renderClaimBadge } from "../app/components/common.js";
+import { escapeHtml } from "../app/core/format.js";
+import { CLAIM_TYPES } from "./catalog.js";
+import { EVIDENCE_CONTRACT_VERSION, evidenceClaimDetails, evidenceLocatorText, getEvidencePublication, publishedClaimsFor, resolvedClaimCitations } from "./evidence-contracts.js";
+
 /* Published evidence displays. Candidate directory and teaching content remain separate. */
 function renderEvidenceRegistryStatus(){
   const p=getEvidencePublication();
@@ -8,12 +13,6 @@ function renderEvidenceRegistryStatus(){
     '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">'+counts.map(([label,n])=>'<div class="rounded-lg border border-[var(--border)] p-3"><div class="text-xs text-[var(--muted-foreground)]">'+escapeHtml(label)+'</div><div class="text-xl font-bold tabular-nums">'+n+'</div></div>').join('')+'</div>'+
     '<p class="text-xs text-[var(--muted-foreground)]">已公布統計 '+p.observations.reported.length+' 筆 · 機構估計 '+p.observations.estimate.length+' 筆 · 預測 '+p.observations.forecast.length+' 筆。自動化驗證不等於人工查核來源。</p>'+
     '<a class="text-xs text-[var(--link)] hover:underline" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/evidence-contracts.md" target="_blank" rel="noopener noreferrer">查看 Source、Citation、Claim、Observation 契約 ↗</a><div class="mt-3 rounded-lg border border-[var(--border)] p-3"><p class="font-semibold text-sm">首批官方統計待覆核資料區</p><p class="text-xs text-[var(--muted-foreground)]">世界銀行 WDI 已擷取的原始快照、逐筆引證及草稿資料契約；此區不計入上方已發布數量。</p><a href="./wdi-review.html" class="text-sm text-[var(--link)] font-semibold hover:underline">開啟待覆核資料區 ↗</a></div></section>';
-}
-function evidenceClaimDetails(c){
-  return [c.institution?'主管機關：'+c.institution.authority+'；適用人群：'+c.institution.applicablePopulation+'；生效：'+c.institution.effectiveFrom+' 至 '+(c.institution.effectiveTo||'未指定終止日期'):null,
-    c.survey?'調查：'+c.survey.population+'；'+c.survey.method+'；樣本：'+(c.survey.sampleSize??'未提供')+'；'+c.survey.representativenessNote:null,
-    c.attributedTo?'具名來源解讀：'+c.attributedTo:null,
-    c.observationIds.length?'相關觀測 ID（'+c.observationMode+'）：'+c.observationIds.join('、'):null].filter(Boolean);
 }
 function renderPublishedClaims(economyId,mode){
   const claims=publishedClaimsFor([economyId],mode);
@@ -32,3 +31,5 @@ function evidenceClaimMarkdown(c){
     ...evidenceClaimDetails(c).map(t=>'- '+t),'- 限制：'+c.limitations.join('；'),'- 覆核：'+c.review.reviewer+' / '+c.review.reviewedAt+'；發布 '+c.publishedAt,
     ...resolvedClaimCitations(c).map(({citation:x,source:s})=>'- ['+x.id+'] '+x.role+'；['+s.id+'] '+s.publisher+' — '+s.title+' · '+s.version+' · '+evidenceLocatorText(x)+' · '+(x.locator.url||s.url)+'；'+x.evidenceNote+'；限制：'+x.limitation)].join('\n');
 }
+
+export { renderEvidenceRegistryStatus, renderPublishedClaims };

@@ -1,3 +1,5 @@
+import { csvJson, csvNumericOrNull, csvSerialize, csvTimestamp } from "./csv-export.js";
+
 /* WDI read-only staging transformer. NO access to the published evidence registry.
  * The manifest pins raw and metadata bytes; only draft records are generated.
  * Source classification is proposed, not a statement that a human reviewed a cell. */
@@ -95,4 +97,5 @@ function wdiDraftCsv(bundle,manifest,records,date=new Date()){
     return [manifest.batchId,'draft',o.status,true,o.id,c.id,o.economyId,o.indicatorId,o.seriesCode,o.year,o.periodStart,o.periodEnd,o.periodBasis,csvNumericOrNull(o.rawValue),o.rawUnit,csvNumericOrNull(o.value),o.unit,o.transformation.factor,o.missingReason,source.version,source.releaseDate,source.retrievedAt,c.locator.url,c.locator.reference,csvJson(o.qualityNotes),source.rights.termsUrl,'pending_human_review',stamp];
   }));
 }
-if(typeof module!=='undefined'&&module.exports) module.exports={buildWdiCoreDraft,wdiCheckSnapshot,wdiStats,wdiDraftCsv,WDI_DRAFT_CSV_HEADER};
+
+export { WDI_DRAFT_CSV_HEADER, buildWdiCoreDraft, wdiCheckSnapshot, wdiDraftCsv, wdiStats };

@@ -15,3 +15,5 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+export { escapeHtml, formatMetricValue };

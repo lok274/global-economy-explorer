@@ -1,3 +1,11 @@
+import { state } from "../app/core/state.js";
+import { ECONOMY_IDENTITIES, INDICATORS, SOURCES, YEARS } from "./catalog.js";
+import { COMPARISON_DATA_MODES, COMPARISON_MEMBERSHIP_SETS, comparisonBuildSeries, comparisonLatestOrder, comparisonMissingReason, comparisonRow } from "./comparison-engine.js";
+import { compileEvidenceBundle, evidenceContext, evidencePublicationBundle, getEvidencePublication } from "./evidence-contracts.js";
+import { EVIDENCE_REGISTRY } from "./evidence-registry.js";
+import { ECONOMIES, ILLUSTRATIVE_INDICATOR_EXPLANATIONS } from "./illustrative-profiles.js";
+import { OFFICIAL_OBSERVATIONS } from "./official-observations.js";
+
 /* One status-scoped read boundary for every quantitative consumer.
  * This is data integrity isolation for public static assets, not access control. */
 function isolateObservationEconomies({mode,identities,illustrativeEconomies,officialObservations}) {
@@ -39,3 +47,5 @@ function workspaceIndicatorExplanation(ind,kind){
 function observationPartitionIssues(partitions=OFFICIAL_OBSERVATIONS){
   return compileEvidenceBundle(evidencePublicationBundle(EVIDENCE_REGISTRY,partitions),evidenceContext()).issues.map(x=>x.path+': '+x.message);
 }
+
+export { isIllustrativeWorkspace, isolateObservationEconomies, latestObservation, observationEconomies, observationPartitionIssues, workspaceIdentityEconomies, workspaceIndicatorExplanation };

@@ -1,3 +1,7 @@
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml } from "../../core/format.js";
+import { renderComparabilityBadge, resolveInstitutionEntity } from "./institution-model.js";
+
 /* M09 reusable education and healthcare visuals. */
 /* M09 Visual 1: Age-Aligned School Pathway & Compulsory Education Diagram (agent.md §2 S X33) */
 function renderEducationPathwayVisual(selectedKeys, topic) {
@@ -112,7 +116,7 @@ function renderHealthcareArchitectureVisual(selectedKeys, topic) {
           <h3 class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">醫療融資支柱與分流保障結構對照（X37 制度架構示意・不生成任意總分）</h3>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">同時對照「錢從哪裏來（融資支柱）」、「如何看病（門診守門）」與「生重病誰兜底（財務上限）」。</p>
         </div>
-        <button type="button" onclick="inspectConcept('statutory_vs_effective_coverage')" class="text-xs text-[var(--link)] hover:underline cursor-pointer">
+        <button type="button" ${actionAttr(["inspectConcept",'statutory_vs_effective_coverage'])} class="text-xs text-[var(--link)] hover:underline cursor-pointer">
           為何「法定全民覆蓋」不等於零自付？ →
         </button>
       </div>
@@ -155,3 +159,5 @@ function renderHealthcareArchitectureVisual(selectedKeys, topic) {
     </div>
   `;
 }
+
+export { renderEducationPathwayVisual, renderHealthcareArchitectureVisual };

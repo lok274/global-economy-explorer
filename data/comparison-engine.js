@@ -240,6 +240,12 @@ function compareEconomySeries({economyIds,indicatorId,mode='common',manualYear=n
   return {...base,mode,dataMode,indicator:ind,yearUsed,hasCommonYear,commonYears,comparisonAllowed,rankingAllowed,rankings,aggregationAllowed:false,
     exportKind,rows,warnings,overlaps,availableYears,trendAllowed,trendSeries,status,ruleText,validCount:validRows.length};
 }
-function comparisonCsv(result,sources,options={}){
-  return comparisonCsvDocument(result,sources,options).csv;
+
+function comparisonExpectedExportKind(result){
+  if(result.dataMode==='illustrative')return 'illustrative';
+  if(result.dataMode==='estimate'||result.dataMode==='forecast')return result.dataMode+'_diagnostic';
+  if(result.dataMode==='reported'&&result.comparisonAllowed&&result.hasCommonYear&&result.mode!=='latest'&&result.rows.every(r=>r.value!==null)&&result.overlaps.length===0)return 'reported_comparison';
+  return 'diagnostic';
 }
+
+export { COMPARISON_DATA_MODES, COMPARISON_ENGINE_VERSION, COMPARISON_MEMBERSHIP_SETS, compareEconomySeries, comparisonBuildSeries, comparisonDate, comparisonExpectedExportKind, comparisonFinite, comparisonLatestOrder, comparisonMissingReason, comparisonNormalizeObservation, comparisonRow, comparisonText, comparisonValidManualYear };

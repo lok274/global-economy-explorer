@@ -7,3 +7,5 @@ const OFFICIAL_OBSERVATIONS = Object.freeze({
   estimate: Object.freeze([]),
   forecast: Object.freeze([])
 });
+
+export { OFFICIAL_OBSERVATIONS };

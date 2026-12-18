@@ -1,39 +1,17 @@
+import { openInspector, renderClaimBadge, showToast, workspaceDraftGate } from "../../components/common.js";
+import { actionAttr, changeAttr } from "../../core/action-markup.js";
+import { escapeHtml } from "../../core/format.js";
+import { render, setView } from "../../core/router.js";
+import { state } from "../../core/state.js";
+import { renderComparabilityBadge, resolveInstitutionEntity } from "./institution-model.js";
+import { renderEducationPathwayVisual, renderHealthcareArchitectureVisual } from "./institution-visuals.js";
+import { getEconomyById } from "../../services/comparison.js";
+import { COMPARABILITY_STATUS_META, INSTITUTION_COMPARE, INSTITUTION_DIMENSION_FILTERS, M09_PLANNED_TOPICS, RESIDENT_MATRIX } from "../../../data/illustrative-research.js";
+import { isIllustrativeWorkspace } from "../../../data/observation-repository.js";
+
 /* M09 institution comparison, jurisdiction selections, inspector and visual matrices. */
 function formatRichInstitutionalText(str) {
   return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-[var(--foreground)]">$1</strong>');
-}
-
-function renderComparabilityBadge(statusKey) {
-  const meta = COMPARABILITY_STATUS_META[statusKey] || COMPARABILITY_STATUS_META.comparable;
-  const toneClass =
-    meta.tone === 'success' ? 'border-[var(--success)] text-[var(--success)]' :
-    meta.tone === 'warning' ? 'border-[var(--warning)] text-[var(--warning)]' :
-    meta.tone === 'error' ? 'border-[var(--error)] text-[var(--error)]' :
-    meta.tone === 'primary' ? 'border-[var(--primary)] text-[var(--primary)]' :
-    'border-[var(--border)] text-[var(--muted-foreground)]';
-  return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-[var(--background)] ${toneClass}" title="${escapeHtml(meta.desc)}">${escapeHtml(meta.shortLabel)}</span>`;
-}
-
-function resolveInstitutionEntity(topicId, entityKey) {
-  const topic = INSTITUTION_COMPARE[topicId];
-  if (!topic || !topic.entities[entityKey]) return null;
-  const base = topic.entities[entityKey];
-  const subs = base.subJurisdictions || [];
-  const activeSubId = state.institutionSubSelections[`${topicId}:${entityKey}`] || 'baseline';
-  const activeSub = subs.find(s => s.id === activeSubId) || subs[0] || null;
-  if (!activeSub || activeSub.id === 'baseline') {
-    return { ...base, activeSubId: 'baseline', activeSubLabel: activeSub ? activeSub.label : null };
-  }
-  return {
-    ...base,
-    ...activeSub,
-    economyId: base.economyId,
-    name: base.name,
-    comparabilityStatus: base.comparabilityStatus,
-    subJurisdictions: base.subJurisdictions,
-    activeSubId: activeSub.id,
-    activeSubLabel: activeSub.label
-  };
 }
 
 function selectInstitutionSubJurisdiction(topicId, entityKey, subId) {
@@ -154,11 +132,11 @@ function inspectInstitutionRecord(topicId, entityKey) {
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="closeInspector(); openEconomyProfile('${rec.economyId}', '${topic.profileModule}');" class="py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
+        <button type="button" ${actionAttr(["closeInspector"],["openEconomyProfile",rec.economyId,topic.profileModule])} class="py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
           開啟 ${escapeHtml(getEconomyById(rec.economyId)?.name || rec.name)} ${topic.profileModule} 檔案 →
         </button>
         ${hasResidentRole ? `
-          <button type="button" onclick="closeInspector(); setView('research', { labSubTab: 'resident', residentEconomyId: '${rec.economyId}', residentRoleId: '${defaultRole}' });" class="py-2 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+          <button type="button" ${actionAttr(["closeInspector"],["setView",'research',{labSubTab:'resident',residentEconomyId:rec.economyId,residentRoleId:defaultRole}])} class="py-2 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
             查看當地「${topicId === 'education' ? '學生' : '退休人士'}」日常視角 →
           </button>
         ` : ''}
@@ -191,12 +169,12 @@ function renderInstitutionComparison() {
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
               ${Object.values(INSTITUTION_COMPARE).map(tp => `
-                <button type="button" onclick="setView('compare', { institutionTopic: '${tp.id}' })" class="px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${state.institutionTopic === tp.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
+                <button type="button" ${actionAttr(["setView",'compare',{institutionTopic:tp.id}])} class="px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${state.institutionTopic === tp.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
                   ${escapeHtml(tp.shortTitle || tp.title)}
                 </button>
               `).join('')}
             </div>
-            <button type="button" onclick="state.showPlannedInstTopics = !state.showPlannedInstTopics; render();" class="text-xs text-[var(--link)] hover:underline cursor-pointer">
+            <button type="button" ${actionAttr(["patchUiState","showPlannedInstTopics",!state.showPlannedInstTopics],["render"])} class="text-xs text-[var(--link)] hover:underline cursor-pointer">
               ${state.showPlannedInstTopics ? '收起其餘 7 個規劃專題 ▲' : '查看 M09 其餘 7 個規劃專題契約 ▼'}
             </button>
           </div>
@@ -224,7 +202,7 @@ function renderInstitutionComparison() {
               <div class="text-xs font-semibold text-[var(--foreground)]">
                 1. 自選 2–4 個司法／行政管轄實體（已選 ${activeInstKeys.length} / 4 · 以制度實際管轄區為準，不硬套單一國別平均值）
               </div>
-              <button type="button" onclick="syncInstitutionFromDataCompare()" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+              <button type="button" ${actionAttr(["syncInstitutionFromDataCompare"])} class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
                 ⇄ 同步 M03 數據比較對象
               </button>
             </div>
@@ -240,7 +218,7 @@ function renderInstitutionComparison() {
                   rec.comparabilityStatus === 'definition_differs' ? ' · 分層/過渡' :
                   rec.comparabilityStatus === 'data_missing' ? ' · 細項待補' : '';
                 return `
-                  <button type="button" onclick="toggleInstitutionEntity('${k}')" class="px-3 py-1.5 rounded-full border text-xs transition-colors cursor-pointer ${active ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
+                  <button type="button" ${actionAttr(["toggleInstitutionEntity",k])} class="px-3 py-1.5 rounded-full border text-xs transition-colors cursor-pointer ${active ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
                     ${active ? '✓ ' : '+ '}${escapeHtml(getEconomyById(k)?.name || rec.name)}${escapeHtml(statusTag)}
                   </button>
                 `;
@@ -252,7 +230,7 @@ function renderInstitutionComparison() {
               <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
                 <span class="text-[var(--muted-foreground)] font-medium">快速研究對照組合：</span>
                 ${instTopic.presets.map((pr, pIdx) => `
-                  <button type="button" onclick="applyInstitutionPreset('${instTopic.id}', ${pIdx})" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer" title="${escapeHtml(pr.note)}">
+                  <button type="button" ${actionAttr(["applyInstitutionPreset",instTopic.id,pIdx])} class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer" title="${escapeHtml(pr.note)}">
                     ★ ${escapeHtml(pr.label)}
                   </button>
                 `).join('')}
@@ -301,7 +279,7 @@ function renderInstitutionComparison() {
               <h2 class="font-editorial text-xl sm:text-2xl font-bold text-[var(--foreground)]">${escapeHtml(instTopic.title)}</h2>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${escapeHtml(instTopic.subtitle)}</p>
             </div>
-            <button type="button" onclick="inspectConcept('jurisdiction_granularity')" class="shrink-0 self-start px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs text-[var(--link)] font-medium cursor-pointer">
+            <button type="button" ${actionAttr(["inspectConcept",'jurisdiction_granularity'])} class="shrink-0 self-start px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs text-[var(--link)] font-medium cursor-pointer">
               閱讀方法：如何正確比較跨國制度？
             </button>
           </div>
@@ -315,17 +293,17 @@ function renderInstitutionComparison() {
             <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 sm:pb-0">
               <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">聚焦維度：</span>
               ${INSTITUTION_DIMENSION_FILTERS.map(df => `
-                <button type="button" onclick="state.institutionDimFilter = '${df.id}'; render();" class="px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer ${state.institutionDimFilter === df.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
+                <button type="button" ${actionAttr(["patchUiState","institutionDimFilter",df.id],["render"])} class="px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer ${state.institutionDimFilter === df.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
                   ${escapeHtml(df.label)}
                 </button>
               `).join('')}
             </div>
 
             <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
-              <button type="button" onclick="state.institutionLayout = 'table'; render();" class="px-2.5 py-1 rounded-md font-medium cursor-pointer ${state.institutionLayout === 'table' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
+              <button type="button" ${actionAttr(["patchUiState","institutionLayout",'table'],["render"])} class="px-2.5 py-1 rounded-md font-medium cursor-pointer ${state.institutionLayout === 'table' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
                 並排矩陣表
               </button>
-              <button type="button" onclick="state.institutionLayout = 'cards'; render();" class="px-2.5 py-1 rounded-md font-medium cursor-pointer ${state.institutionLayout === 'cards' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
+              <button type="button" ${actionAttr(["patchUiState","institutionLayout",'cards'],["render"])} class="px-2.5 py-1 rounded-md font-medium cursor-pointer ${state.institutionLayout === 'cards' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
                 分維度卡片（手機友善）
               </button>
             </div>
@@ -348,7 +326,7 @@ function renderInstitutionComparison() {
                         <th class="py-3.5 px-3 align-top min-w-[225px]">
                           <div class="space-y-1.5">
                             <div class="flex items-start justify-between gap-1">
-                              <button type="button" onclick="openEconomyProfile('${rec.economyId}', '${instTopic.profileModule}')" class="font-editorial text-sm font-bold text-[var(--link)] hover:underline text-left cursor-pointer">
+                              <button type="button" ${actionAttr(["openEconomyProfile",rec.economyId,instTopic.profileModule])} class="font-editorial text-sm font-bold text-[var(--link)] hover:underline text-left cursor-pointer">
                                 ${escapeHtml(rec.name)}
                               </button>
                             </div>
@@ -356,7 +334,7 @@ function renderInstitutionComparison() {
                             ${subs.length > 1 ? `
                               <div class="pt-1">
                                 <label for="sub-jur-${instTopic.id}-${k}" class="block text-[11px] font-semibold text-[var(--primary)] mb-0.5">州／邦子管轄區切換：</label>
-                                <select id="sub-jur-${instTopic.id}-${k}" onchange="selectInstitutionSubJurisdiction('${instTopic.id}', '${k}', this.value)" class="w-full px-2 py-1 rounded border border-[var(--primary)]/50 bg-[var(--background)] text-xs font-medium text-[var(--foreground)] cursor-pointer">
+                                <select id="sub-jur-${instTopic.id}-${k}" ${changeAttr(["selectInstitutionSubJurisdiction",instTopic.id,k])} class="w-full px-2 py-1 rounded border border-[var(--primary)]/50 bg-[var(--background)] text-xs font-medium text-[var(--foreground)] cursor-pointer">
                                   ${subs.map(sb => `<option value="${escapeHtml(sb.id)}" ${sb.id === rec.activeSubId ? 'selected' : ''}>${escapeHtml(sb.label)}</option>`).join('')}
                                 </select>
                               </div>
@@ -368,7 +346,7 @@ function renderInstitutionComparison() {
                               <span class="font-medium text-[var(--foreground)]">生效期：</span>${escapeHtml(rec.effectivePeriod)}
                             </div>
                             <div class="pt-1">
-                              <button type="button" onclick="inspectInstitutionRecord('${instTopic.id}', '${k}')" class="w-full py-1.5 px-2.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-medium text-[var(--primary)] cursor-pointer">
+                              <button type="button" ${actionAttr(["inspectInstitutionRecord",instTopic.id,k])} class="w-full py-1.5 px-2.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-medium text-[var(--primary)] cursor-pointer">
                                 法源、有效期與引用 (${(rec.citations || []).length}) →
                               </button>
                             </div>
@@ -425,14 +403,14 @@ function renderInstitutionComparison() {
                             ${renderComparabilityBadge(rec.comparabilityStatus)}
                           </div>
                           ${subs.length > 1 ? `
-                            <select aria-label="${escapeHtml(rec.name)} 州／邦子管轄區切換" onchange="selectInstitutionSubJurisdiction('${instTopic.id}', '${k}', this.value)" class="w-full px-2 py-1 rounded border border-[var(--primary)]/40 bg-[var(--background)] text-xs font-medium text-[var(--foreground)] cursor-pointer">
+                            <select aria-label="${escapeHtml(rec.name)} 州／邦子管轄區切換" ${changeAttr(["selectInstitutionSubJurisdiction",instTopic.id,k])} class="w-full px-2 py-1 rounded border border-[var(--primary)]/40 bg-[var(--background)] text-xs font-medium text-[var(--foreground)] cursor-pointer">
                               ${subs.map(sb => `<option value="${escapeHtml(sb.id)}" ${sb.id === rec.activeSubId ? 'selected' : ''}>${escapeHtml(sb.label)}</option>`).join('')}
                             </select>
                           ` : ''}
                           <p class="text-[var(--foreground)] leading-relaxed">${formatRichInstitutionalText(rec[f.key] || '—')}</p>
                           <div class="pt-1.5 border-t border-[var(--border)] flex items-center justify-between text-[var(--muted-foreground)]">
                             <span class="truncate max-w-[65%]">${escapeHtml(rec.jurisdictionId)}</span>
-                            <button type="button" onclick="inspectInstitutionRecord('${instTopic.id}', '${k}')" class="text-[var(--link)] hover:underline shrink-0 cursor-pointer">法源與引用 →</button>
+                            <button type="button" ${actionAttr(["inspectInstitutionRecord",instTopic.id,k])} class="text-[var(--link)] hover:underline shrink-0 cursor-pointer">法源與引用 →</button>
                           </div>
                         </div>
                       `;
@@ -445,3 +423,5 @@ function renderInstitutionComparison() {
         </section>
       `;
 }
+
+export { applyInstitutionPreset, formatRichInstitutionalText, inspectInstitutionRecord, openInstitutionComparisonWith, renderInstitutionComparison, selectInstitutionSubJurisdiction, syncInstitutionFromDataCompare, toggleInstitutionEntity };

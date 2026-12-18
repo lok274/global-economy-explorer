@@ -1,9 +1,10 @@
+const {runSiteTest}=require('./esm-harness');
+(async()=>{
 // M12 regression: synthetic evidence only, plus production isolation.
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=read('index.html');
-const code=require('../scripts/site-manifest').siteTestSource();
-const result=new Function('schemaText',code+`
+const result=await runSiteTest(`
 const assert=(condition,label)=>{if(!condition)throw Error(label);};
 let checks=0;
 const ok=(condition,label)=>{assert(condition,label);checks++};
@@ -42,7 +43,7 @@ const indIds=(q)=>r(q).intent.indicatorIds.join(',');
 const prod=getEvidencePublication();
 ok(prod.valid&&prod.sources.every(s=>s.publicationStatus==='published')&&Object.values(prod.observations).flat().every(o=>o.publicationStatus==='published'),'production publication is valid and excludes drafts');
 const emptyPublication={valid:true,issues:[],sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}};
-cachedEvidencePublication=emptyPublication;
+testEvidenceCache.value=emptyPublication;
 ok(r('香港 2024 GDP growth').facts.length===0&&r('香港 2024 GDP growth').sources.length===0,'production cannot use staging or demo');
 ok(r('香港 2024 GDP growth').candidates.sources.length>0,'candidate separate from citation');
 ok(r('   ').status==='idle','empty input');
@@ -74,7 +75,7 @@ ok(r('為何出口總額不等於本地賺到的收入？','illustrative').facts
 ok(r('比較美國紐約州','illustrative').facts.every(f=>!f.text.includes('德國聯邦教育')),'old stray state match removed');
 const priorCache=prod,priorMapping=ind.comparisonSeries;
 SOURCES[sourceCode]=ctx.catalog[sourceCode];ind.comparisonSeries=syntheticIndicator.comparisonSeries;
-cachedEvidencePublication=result;
+testEvidenceCache.value=result;
 try{
  let x=r('香港 2024 GDP growth');
  ok(x.status==='matched'&&x.facts.length===1&&x.facts[0].id===a.id&&x.facts[0].text.includes('：0 '),'exact published observation incl zero');
@@ -108,15 +109,17 @@ try{
  // Separate synthetic null while preserving primary supporting citation.
  const nullBundle=clone(good);nullBundle.claims=[];nullBundle.citations=nullBundle.citations.filter(c=>c.target.kind!=='claim');
  Object.assign(nullBundle.observations.reported[0],{rawValue:null,value:null,missingReason:'Synthetic explicit null'});
- cachedEvidencePublication=compileEvidenceBundle(nullBundle,ctx);
+ testEvidenceCache.value=compileEvidenceBundle(nullBundle,ctx);
  x=r('香港 2024 GDP growth');
  ok(x.status==='partial'&&x.facts[0].text.includes('null')&&x.facts[0].citations.length===1&&x.gaps.length,'source-declared null retains citation, not zero');
  // Corrupt projection to exercise fail-closed guard independently of graph validator.
- cachedEvidencePublication={...result,citations:result.citations.filter(c=>c.id!=='CIT.'+a.id)};
+ testEvidenceCache.value={...result,citations:result.citations.filter(c=>c.id!=='CIT.'+a.id)};
  ok(r('香港 2024 GDP growth').facts.length===0,'missing exact citation withheld');
- cachedEvidencePublication={...result,valid:false};
+ testEvidenceCache.value={...result,valid:false};
  ok(r('香港 2024 GDP growth').status==='blocked'&&r('香港 2024 GDP growth').facts.length===0,'invalid batch fails closed');
-}finally{cachedEvidencePublication=priorCache;if(priorMapping===undefined)delete ind.comparisonSeries;else ind.comparisonSeries=priorMapping;delete SOURCES[sourceCode];}
+}finally{testEvidenceCache.value=priorCache;if(priorMapping===undefined)delete ind.comparisonSeries;else ind.comparisonSeries=priorMapping;delete SOURCES[sourceCode];}
 return {checks,version:M12_RETRIEVAL_VERSION,syntheticOnly:true,currentPublishedSources:prod.sources.length};
-`)(read('schemas/evidence-bundle.schema.json'));
+`,["schemaText"],[read('schemas/evidence-bundle.schema.json')]);
 console.log('M12 scoped retrieval & citation tests passed. '+JSON.stringify(result,null,2));
+
+})().catch(error=>{console.error(error);process.exitCode=1;});

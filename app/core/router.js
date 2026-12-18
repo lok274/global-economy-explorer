@@ -1,3 +1,9 @@
+import { closeInspector } from "../components/common.js";
+import { state } from "./state.js";
+import { getEconomyById } from "../services/comparison.js";
+import { COMPARISON_DATA_MODES } from "../../data/comparison-engine.js";
+import { isIllustrativeWorkspace } from "../../data/observation-repository.js";
+
 /* Navigation, workspace status, view dispatch and rebind lifecycle. */
 function updateHeaderBadges() {
   const badge = document.getElementById('compare-count-badge');
@@ -24,6 +30,13 @@ function setView(viewName, extra = {}) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+let viewRenderers = null;
+let afterRender = null;
+function configureRouter(renderers, bindEvents) {
+  if (viewRenderers) throw Error('Router already configured');
+  viewRenderers = Object.freeze({...renderers});
+  afterRender = bindEvents;
+}
 function render() {
   const workspaceSelect=document.getElementById('workspace-mode');
   if(workspaceSelect)workspaceSelect.value=state.compareDataMode;
@@ -34,10 +47,11 @@ function render() {
   const desc=document.getElementById('workspace-description');
   if(desc)desc.textContent=isIllustrativeWorkspace()?'原型示範數值及尚待覆核的研究草稿；禁止作正式排名或引用為實績。':'只讀取所選資料狀態的觀測；缺失不以示範填補。已查核基本資料與統計實績分開。';
   const main = document.getElementById('app-main');
-  if (state.view === 'explore') main.innerHTML = renderExploreView();
-  else if (state.view === 'profile') main.innerHTML = renderProfileView();
-  else if (state.view === 'compare') main.innerHTML = renderCompareView();
-  else if (state.view === 'research') main.innerHTML = renderResearchLabView();
-  else if (state.view === 'learn') main.innerHTML = renderLearnView();
-  bindViewEvents();
+  if (!viewRenderers || !afterRender) throw Error('Router not configured');
+  const renderer = viewRenderers[state.view];
+  if (!renderer) throw Error('Unknown application view: '+state.view);
+  main.innerHTML = renderer();
+  afterRender();
 }
+
+export { configureRouter, render, setView, updateHeaderBadges };

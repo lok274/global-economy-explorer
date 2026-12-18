@@ -1,18 +1,28 @@
-// Actual classic-script loading order + bootstrapping, not one synthetic concatenated scope.
+// Native module graph, independent scope, bootstrapping and real delegated action payloads.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const {root,read,siteScripts}=require('../scripts/site-manifest');
-const html=read('index.html'),scripts=siteScripts(html);
+const {root,read,siteScripts,htmlEntries,moduleGraph,moduleImports}=require('../scripts/site-manifest');
+const {createModuleHarness}=require('./esm-harness');
+(async()=>{
+const html=read('index.html'),scripts=siteScripts(html),entries=htmlEntries(html);
 let checks=0;const ok=(v,message)=>{assert.ok(v,message);checks++;};
-ok(scripts[0].role==='prepaint'&&scripts[0].file==='app/core/theme.js','theme before first paint');
-ok(scripts.at(-1).role==='bootstrap'&&scripts.at(-1).file==='app/core/bootstrap.js','single entry point, last');
-ok(scripts.filter(s=>s.role==='prepaint').length===1&&scripts.filter(s=>s.role==='bootstrap').length===1,'unique special roles');
+ok(entries.length===2&&entries[0].file==='app/core/theme-prepaint.js'&&entries[0].role==='prepaint'&&entries[0].type==='classic','isolated theme before first paint');
+ok(entries[1].file==='app/core/bootstrap.js'&&entries[1].type==='module','single native module entry');
+ok(scripts.at(-1).file==='app/core/bootstrap.js','dependency-first graph');
 ok(!/<style\b|<script\s*>/.test(html)&&html.includes('app/styles/theme.css'),'no inline style or script blocks');
-ok(!scripts.some(s=>s.file.includes('wdi-core-staging')||s.file.includes('/imports/')||s.file.includes('wdi-review')),'review staging cannot load into main application');
-ok(scripts.findIndex(s=>s.file==='data/ui-presets.js')<scripts.findIndex(s=>s.file==='app/core/state.js'),'presets before app');
+ok(!scripts.some(s=>/wdi-core-staging|\/imports\/|wdi-review/.test(s.file)),'review staging cannot load into main application');
 function walk(dir){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(dir+'/'+e.name):[dir+'/'+e.name]);}
 const appJs=walk('app').filter(p=>p.endsWith('.js'));
-ok(appJs.every(p=>scripts.some(s=>s.file===p)),'every application module loaded exactly once');
-ok(scripts.filter(s=>s.file.startsWith('app/')).length===appJs.length,'no dangling module references');
+ok(appJs.every(p=>scripts.some(s=>s.file===p)),'every application module reachable');
+ok(new Set(scripts.map(s=>s.file)).size===scripts.length,'single canonical instance per module');
+const reviewEntries=htmlEntries(read('wdi-review.html'));
+ok(reviewEntries.length===1&&reviewEntries[0].file==='wdi-review.js'&&reviewEntries[0].type==='module','independent native WDI entry');
+const reviewGraph=moduleGraph('wdi-review.js');
+ok(reviewGraph.includes('data/wdi-core-staging.js')&&!reviewGraph.some(f=>f.startsWith('app/features/')||f==='data/illustrative-profiles.js'||f==='data/illustrative-research.js'),'review graph remains separate');
+for(const {file} of scripts){
+ const source=read(file);
+ ok(!/\bon(?:click|change|keydown|input|submit)=["']/.test(source),'no inline handlers: '+file);
+ ok(!/\b(?:eval|new Function)\s*\(/.test(source),'no runtime code evaluation: '+file);
+}
 const storage=new Map([['gese_theme','dark'],['gese_phase4_workspace_v1',JSON.stringify({savedComparisons:[],quizAnswers:{},studyNotes:'Existing notes'})]]);
 const staticElements=new Map(),dynamicElements=new Map();
 function makeElement(id,dataset={}){
@@ -37,40 +47,73 @@ const doc={documentElement:makeElement('html'),events:{},
  querySelectorAll(q){return q==='.nav-tab'?tabs:q==='[data-jump-learn]'?jumps:[];},
  addEventListener(type,fn){(this.events[type]||=[]).push(fn);}
 };
-const context=vm.createContext({document:doc,window:{matchMedia:()=>({matches:false}),scrollTo(){}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},console,setTimeout:()=>1,clearTimeout(){}});
-const evaluate=code=>vm.runInContext(code,context);
-for(const script of scripts){
- vm.runInContext(read(script.file),context,{filename:script.file});
- if(script.role!=='bootstrap')ok(renderCount===0,'no premature rendering in '+script.file);
+const harness=createModuleHarness({document:doc,window:{matchMedia:()=>({matches:false}),scrollTo(){}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},setTimeout:()=>1,clearTimeout(){}});
+vm.runInContext(read(entries[0].file),harness.context,{filename:entries[0].file});
+for(const script of scripts.filter(s=>s.role==='runtime')){
+ await harness.load(script.file);
+ ok(renderCount===0,'no premature rendering in '+script.file);
 }
+const {state}=await harness.load('app/core/state.js');
+const {setView}=await harness.load('app/core/router.js');
+const {executeActions}=await harness.load('app/core/actions.js');
+await harness.load(entries[1].file);
+ok(!('state' in harness.context)&&!('setView' in harness.context)&&!('ECONOMIES' in harness.context),'no leaked global application bindings');
 ok(renderCount===1&&mainHtml.includes('世界探索目錄'),'actual bootstrap rendered Explore once');
-ok(evaluate('state.studyNotes')==='Existing notes'&&doc.documentElement.getAttribute('data-theme')==='dark','localStorage compatibility/theme restored');
+ok(state.studyNotes==='Existing notes'&&doc.documentElement.getAttribute('data-theme')==='dark','localStorage compatibility/theme restored');
 ok(staticElements.get('theme-toggle-btn').events.click.length===1&&tabs.every(t=>t.events.click.length===1),'one shell listener per control');
 staticElements.get('theme-toggle-btn').emit('click');
 ok(storage.get('gese_theme')==='light'&&doc.documentElement.getAttribute('data-theme')==='light','theme binding works');
-tabs[1].emit('click');ok(mainHtml.includes('data-profile-workspace=')&&evaluate("state.view==='profile'"),'profile routing');
+tabs[1].emit('click');ok(mainHtml.includes('data-profile-workspace=')&&(state.view==='profile'),'profile routing');
 tabs[2].emit('click');ok(mainHtml.includes('Compare 全球比較'),'compare routing');
 tabs[3].emit('click');ok(mainHtml.includes('M12 研究助手與報告'),'formal Lab routing');
-evaluate("setView('research',{labSubTab:'assistant',m12SubMode:'qa'})");
+setView('research',{labSubTab:'assistant',m12SubMode:'qa'});
 ok(mainHtml.includes('id="m12-query-input"'),'formal assistant subview available');
 let input=doc.getElementById('m12-query-input'),lastRender=renderCount;
 input.emit('compositionstart');input.value='香港 2024 年 GDP 增長率';input.emit('input');
 ok(renderCount===lastRender,'IME composition does not trigger premature rendering');
 input.emit('compositionend');input=doc.getElementById('m12-query-input');
-ok(renderCount===lastRender+1&&evaluate('state.m12Query')==='香港 2024 年 GDP 增長率'&&input.focusCount===1,'IME completion renders once and restores focus');
+ok(renderCount===lastRender+1&&state.m12Query==='香港 2024 年 GDP 增長率'&&input.focusCount===1,'IME completion renders once and restores focus');
 ok(input.events.input.length===1,'re-rendered field has one listener');
 input.value='印尼 2024 失業率';input.selectionStart=4;input.emit('input');
-ok(doc.getElementById('m12-query-input').selectionStart===4&&evaluate('state.m12Query')==='印尼 2024 失業率','caret survives rerender');
+ok(doc.getElementById('m12-query-input').selectionStart===4&&state.m12Query==='印尼 2024 失業率','caret survives rerender');
 staticElements.get('workspace-mode').value='illustrative';staticElements.get('workspace-mode').emit('change');
-ok(evaluate("state.compareDataMode==='illustrative'")&&mainHtml.includes('教學示範'),'mode switch and preserved question');
+ok((state.compareDataMode==='illustrative')&&mainHtml.includes('教學示範'),'mode switch and preserved question');
 for(const tab of ['stories','graph','resident','issues','scenario','assistant']){
- evaluate('setView("research",{labSubTab:'+JSON.stringify(tab)+'})');ok(mainHtml.length>1000,'render Lab '+tab);
+ setView("research",{labSubTab:tab});ok(mainHtml.length>1000,'render Lab '+tab);
 }
 for(const tab of ['data','institution','timeline']){
- evaluate('setView("compare",{compareSubTab:'+JSON.stringify(tab)+'})');ok(mainHtml.length>1000,'render Compare '+tab);
+ setView("compare",{compareSubTab:tab});ok(mainHtml.length>1000,'render Compare '+tab);
 }
 for(const tab of ['glossary','quiz','sources','coverage']){
- evaluate('setView("learn",{learnSubTab:'+JSON.stringify(tab)+'})');ok(mainHtml.length>1000,'render Learn '+tab);
+ setView("learn",{learnSubTab:tab});ok(mainHtml.length>1000,'render Learn '+tab);
 }
 ok(staticElements.get('theme-toggle-btn').events.click.length===1&&tabs.every(t=>t.events.click.length===1),'no duplicate global bindings after navigation');
-console.log('Module boundaries and actual bootstrap verified. '+JSON.stringify({checks,appModules:appJs.length,scriptFiles:scripts.length,renderCount,inlineScriptBlocks:0},null,2));
+// Dispatch the JSON actually rendered by the app, not a reconstructed handler string.
+function payloadContaining(action,html=mainHtml){
+ const attrs=[...html.matchAll(/data-action="([^"]+)"/g)].map(m=>m[1].replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
+ return attrs.find(p=>p.includes(action));
+}
+function delegated(type,payload,extra={}){
+ const target={value:extra.value,disabled:false,getAttribute:k=>k==='data-action-keyboard'?'true':payload,closest:()=>target};
+ for(const fn of doc.events[type]||[])fn({target,preventDefault(){},...extra});
+}
+setView('explore');
+const profilePayload=payloadContaining('openEconomyProfile');
+ok(Boolean(profilePayload),'rendered explore declarative action');
+delegated('click',profilePayload);
+ok(state.view==='profile','delegated click navigates to profile');
+setView('explore');delegated('keydown',profilePayload,{key:'Enter'});
+ok(state.view==='profile','SVG keyboard navigation preserved');
+setView('research',{labSubTab:'assistant',m12SubMode:'qa',compareDataMode:'reported'});
+const queryPayload=payloadContaining('香港 2024 年實質 GDP 增長率');
+ok(Boolean(queryPayload),'rendered M12 preset data');
+delegated('click',queryPayload);
+ok(state.m12Query==='香港 2024 年實質 GDP 增長率'&&mainHtml.includes('未有直接證據'),'preset click keeps evidence gap');
+const before=state.view;
+ok(!executeActions('[["setView","learn"],["unapprovedFunction"]]')&&state.view===before,'unknown action rejects entire sequence');
+ok(!executeActions('not JSON')&&!executeActions('[]'),'invalid payloads rejected');
+ok(!executeActions('[["selectInstitutionSubJurisdiction","education","DEU"]]',null,false),'change-only action cannot be dispatched as click');
+ok(doc.events.click.length===1&&doc.events.change.length===1&&doc.events.keydown.length===2,'delegates bound once (plus Escape listener)');
+for(const [file,m] of harness.cache)ok(m.status==='evaluated','module evaluated: '+file);
+console.log('Native module boundaries and actual bootstrap verified. '+JSON.stringify({checks,appModules:appJs.length,moduleFiles:scripts.length-1,classicPrepaint:1,reviewModules:reviewGraph.length,renderCount,inlineHandlers:0},null,2));
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,3 +1,7 @@
+import { csvFilename, downloadCsvFile } from "./data/csv-export.js";
+import { compileEvidenceBundle, evidenceContext } from "./data/evidence-contracts.js";
+import { buildWdiCoreDraft, wdiDraftCsv } from "./data/wdi-core-staging.js";
+
 /* Public read-only staging view; no write or publication capability. */
 (() => {
 const $=id=>document.getElementById(id);

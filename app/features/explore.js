@@ -1,3 +1,12 @@
+import { actionAttr } from "../core/action-markup.js";
+import { bindSearchInput } from "../core/events.js";
+import { escapeHtml, formatMetricValue } from "../core/format.js";
+import { render } from "../core/router.js";
+import { state } from "../core/state.js";
+import { comparisonStatusLabel } from "./compare/data.js";
+import { INDICATORS } from "../../data/catalog.js";
+import { isIllustrativeWorkspace, latestObservation, workspaceIdentityEconomies } from "../../data/observation-repository.js";
+
 /* M01 world explorer, filters and map entrance. */
 function renderExploreView() {
   const q = state.searchQuery.trim().toLowerCase();
@@ -31,22 +40,22 @@ function renderExploreView() {
 
         <!-- 4 Recommended Homepage Task Entrances (agent.md 5.2) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <button type="button" onclick="document.getElementById('explorer-search-input').focus();" class="text-left p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors cursor-pointer group">
+          <button type="button" ${actionAttr(["focusExplorerSearch"])} class="text-left p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors cursor-pointer group">
             <div class="text-xs font-semibold text-[var(--primary)] mb-1">01 · 探索經濟體</div>
             <div class="font-semibold text-sm text-[var(--foreground)] group-hover:text-[var(--primary)]">閱讀一個地方的立體檔案</div>
             <div class="text-xs text-[var(--muted-foreground)] mt-1">涵蓋地理、歷史、制度、經濟與生活 12 模組</div>
           </button>
-          <button type="button" onclick="setView('compare', { compareSubTab: 'data' })" class="text-left p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors cursor-pointer group">
+          <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data'}])} class="text-left p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors cursor-pointer group">
             <div class="text-xs font-semibold text-[var(--primary)] mb-1">02 · 並排比較</div>
             <div class="font-semibold text-sm text-[var(--foreground)] group-hover:text-[var(--primary)]">以共同年份對比 2–4 個地方</div>
             <div class="text-xs text-[var(--muted-foreground)] mt-1">自動對齊口徑、保留缺失狀態、防止重複加總</div>
           </button>
-          <button type="button" onclick="setView('compare', { compareSubTab: 'institution', institutionTopic: 'education' })" class="text-left p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors cursor-pointer group">
+          <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'institution',institutionTopic:'education'}])} class="text-left p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors cursor-pointer group">
             <div class="text-xs font-semibold text-[var(--primary)] mb-1">03 · 世界制度對照（M09 深化）</div>
             <div class="font-semibold text-sm text-[var(--foreground)] group-hover:text-[var(--primary)]">比較教育、醫療與住屋制度</div>
             <div class="text-xs text-[var(--muted-foreground)] mt-1">自選 2–4 管轄區，分離法源條文、資格與實際體驗</div>
           </button>
-          <button type="button" onclick="setView('research', { labSubTab: 'stories' })" class="text-left p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors cursor-pointer group">
+          <button type="button" ${actionAttr(["setView",'research',{labSubTab:'stories'}])} class="text-left p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors cursor-pointer group">
             <div class="text-xs font-semibold text-[var(--primary)] mb-1">04 · 主題故事與居民生活（M04 深化）</div>
             <div class="font-semibold text-sm text-[var(--foreground)] group-hover:text-[var(--primary)]">追蹤手機供應鏈、長照與一餐飯</div>
             <div class="text-xs text-[var(--muted-foreground)] mt-1">以跨國物品與人生處境串連增加值、制度與日常</div>
@@ -160,7 +169,7 @@ function renderExploreView() {
                 const isAgg = ec.entityType === 'regional_aggregate';
                 const opacity = visible ? 1 : 0.22;
                 return `
-                  <g class="map-pin" opacity="${opacity}" tabindex="${visible ? '0' : '-1'}" role="button" aria-label="開啟${escapeHtml(ec.name)}經濟體檔案" onclick="openEconomyProfile('${ec.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEconomyProfile('${ec.id}');}">
+                  <g class="map-pin" opacity="${opacity}" tabindex="${visible ? '0' : '-1'}" role="button" aria-label="開啟${escapeHtml(ec.name)}經濟體檔案" ${actionAttr(["openEconomyProfile",ec.id])} data-action-keyboard="true">
                     ${isAgg
                       ? `<rect x="${ec.mapPos.x - 8}" y="${ec.mapPos.y - 8}" width="16" height="16" rx="3" fill="var(${ec.colorVar})" stroke="var(--background)" stroke-width="2" />`
                       : `<circle cx="${ec.mapPos.x}" cy="${ec.mapPos.y}" r="${isSelected ? 8 : 6.5}" fill="var(${ec.colorVar})" stroke="var(--background)" stroke-width="2" />`
@@ -180,7 +189,7 @@ function renderExploreView() {
             <p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">
               目前搜尋字詞「${escapeHtml(state.searchQuery || '（無）')}」與篩選組合沒有對應結果。請嘗試清除條件，或改以英文代碼（如 HK、SG、DE、EU）搜尋。
             </p>
-            <button type="button" onclick="resetExploreFilters()" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
+            <button type="button" ${actionAttr(["resetExploreFilters"])} class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
               清除篩選條件
             </button>
           </div>
@@ -217,10 +226,10 @@ function renderExploreView() {
                   </div>
 
                   <div class="flex items-center gap-2 pt-2 border-t border-[var(--border)]">
-                    <button type="button" onclick="openEconomyProfile('${ec.id}')" class="flex-1 py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer">
+                    <button type="button" ${actionAttr(["openEconomyProfile",ec.id])} class="flex-1 py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer">
                       開啟檔案（12 模組）
                     </button>
-                    <button type="button" onclick="toggleCompareEconomy('${ec.id}')" class="py-2 px-3 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${inCompare ? 'border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]' : 'border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)]'}">
+                    <button type="button" ${actionAttr(["toggleCompareEconomy",ec.id])} class="py-2 px-3 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${inCompare ? 'border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]' : 'border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)]'}">
                       ${inCompare ? '✓ 已在比較' : '+ 加入比較'}
                     </button>
                   </div>
@@ -255,3 +264,5 @@ function bindExploreEvents(){
   const mobileToggle = document.getElementById('toggle-mobile-filters-btn');
   if (mobileToggle) mobileToggle.addEventListener('click', () => { state.showMobileFilters = !state.showMobileFilters; render(); });
 }
+
+export { bindExploreEvents, renderExploreView, resetExploreFilters };

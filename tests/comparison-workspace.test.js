@@ -1,9 +1,9 @@
+const {runSiteTest}=require('./esm-harness');
+(async()=>{
 // Node-only UI wiring + localStorage fixture; all numeric demo records remain illustrative.
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const code=require('../scripts/site-manifest').siteTestSource();
-const result=new Function(code+
-`
+const result=await runSiteTest(`
 let checks=0;
 const ok=(condition,message)=>{checks++;if(!condition)throw Error(message);};
 const memory=new Map();let failWrite=false,failRead=false,failRemove=false;
@@ -13,9 +13,10 @@ for(const id of ['compare-manual-year','compare-manual-year-form','compare-year-
 const document={getElementById:id=>elements[id]||null,querySelectorAll:()=>[]};
 const window={scrollTo(){}};
 let messages=[],html='';
-showToast=m=>messages.push(m);
-render=()=>{html=renderCompareView();elements['compare-manual-year'].value=String(state.compareManualYear);};
-cachedEvidencePublication=compileEvidenceBundle({schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}},evidenceContext());
+Object.assign(globalThis,{document,window,localStorage});
+testToast.value=m=>messages.push(m);
+testRender.value=()=>{html=renderCompareView();elements['compare-manual-year'].value=String(state.compareManualYear);};
+testEvidenceCache.value=compileEvidenceBundle({schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}},evidenceContext());
 state.view='compare';state.compareIds=['HKG','SGP'];state.compareIndicator='gdp_growth';state.compareYearMode='manual';
 state.compareManualYear=2023;state.compareDataMode='illustrative';state.compareViewMode='table';
 render();bindViewEvents();
@@ -81,5 +82,7 @@ failRemove=true;resetLocalWorkspace();ok(state.savedComparisons.length===1&&stat
 failRemove=false;resetLocalWorkspace();ok(!state.savedComparisons.length&&!memory.has(LOCAL_STORAGE_KEY),'reset clears actual storage');
 failRead=true;loadLocalWorkspace();ok(state.workspaceStorageError.includes('無法讀取'),'storage read failure surfaced');
 return {checks,manualYears:'1–9999; retain null on missing periods',savedSetLimit:SAVED_COMPARISON_LIMIT,storage:'mock only, no external data'};
-`)();
+`,[],[]);
 console.log('Comparison workspace regression tests passed. '+JSON.stringify(result,null,2));
+
+})().catch(error=>{console.error(error);process.exitCode=1;});

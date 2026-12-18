@@ -1,3 +1,11 @@
+import { renderTrendLineSvg } from "../../components/charts.js";
+import { renderClaimBadge } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml, formatMetricValue } from "../../core/format.js";
+import { state } from "../../core/state.js";
+import { INDICATORS, YEARS } from "../../../data/catalog.js";
+import { FIRM_ECOLOGY_DATA, INVISIBLE_LABOR_DATA } from "../../../data/illustrative-profiles.js";
+
 /* M02 illustrative profile panels only; called through the teaching-mode profile gate. */
 function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSeries) {
   return `            ${activeModMeta.id === 'D06' || activeModMeta.id === 'D01' ? `
@@ -10,7 +18,7 @@ function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSerie
                     </select>
                   </div>
                   <div class="flex items-center gap-2">
-                    <button type="button" onclick="inspectIndicator('${trendInd.id}', '${ec.id}')" class="text-xs text-[var(--link)] hover:underline cursor-pointer">口徑與來源</button>
+                    <button type="button" ${actionAttr(["inspectIndicator",trendInd.id,ec.id])} class="text-xs text-[var(--link)] hover:underline cursor-pointer">口徑與來源</button>
                     <button type="button" id="toggle-profile-table-btn" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs hover:bg-[var(--secondary)] cursor-pointer">
                       ${state.profileChartTableMode ? '切換回圖表' : '切換數據表（替代閱讀）'}
                     </button>
@@ -52,7 +60,7 @@ function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSerie
                 <div class="pt-3 border-t border-[var(--border)] space-y-2">
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-semibold text-[var(--foreground)]">三大產業增加值結構（C09 · 2023 示範）</span>
-                    <button type="button" onclick="inspectConcept('gross_vs_value_added')" class="text-[var(--link)] hover:underline cursor-pointer">甚麼是「增加值」？</button>
+                    <button type="button" ${actionAttr(["inspectConcept",'gross_vs_value_added'])} class="text-[var(--link)] hover:underline cursor-pointer">甚麼是「增加值」？</button>
                   </div>
                   <div class="w-full h-5 rounded-md overflow-hidden flex border border-[var(--border)]" role="img" aria-label="農業 ${ec.sectorMix.agriculture}%、工業 ${ec.sectorMix.industry}%、服務業 ${ec.sectorMix.services}%">
                     <div style="width:${ec.sectorMix.agriculture}%; background:var(--chart-3);" title="農業 ${ec.sectorMix.agriculture}%"></div>
@@ -73,7 +81,7 @@ function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSerie
               <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="text-xs font-semibold text-[var(--foreground)]">人口年齡分層結構（B06 / X17 · 示範快照 · 參考 S6）</div>
-                  <button type="button" onclick="setView('research', { labSubTab: 'graph' })" class="text-xs text-[var(--link)] hover:underline cursor-pointer">查看人口老化跨模組關聯圖 →</button>
+                  <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph'}])} class="text-xs text-[var(--link)] hover:underline cursor-pointer">查看人口老化跨模組關聯圖 →</button>
                 </div>
                 <div class="space-y-2">
                   ${ec.ageStructure.map(row => `
@@ -100,8 +108,8 @@ function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSerie
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">GDP 邊界以外的真實民生</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('research', { labSubTab: 'resident' })" class="text-[var(--link)] hover:underline cursor-pointer">切換零工／照顧者角色 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'invisible_labor' })" class="text-[var(--link)] hover:underline cursor-pointer">看因果關聯圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'resident'}])} class="text-[var(--link)] hover:underline cursor-pointer">切換零工／照顧者角色 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'invisible_labor'}])} class="text-[var(--link)] hover:underline cursor-pointer">看因果關聯圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -141,8 +149,8 @@ function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSerie
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">誰在主導生產與融資？</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('research', { labSubTab: 'resident', residentRoleId: 'founder' })" class="text-[var(--link)] hover:underline cursor-pointer">切換創業者／中小企主視角 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'firm_ecology' })" class="text-[var(--link)] hover:underline cursor-pointer">看因果關聯圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'resident',residentRoleId:'founder'}])} class="text-[var(--link)] hover:underline cursor-pointer">切換創業者／中小企主視角 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'firm_ecology'}])} class="text-[var(--link)] hover:underline cursor-pointer">看因果關聯圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -174,3 +182,5 @@ function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSerie
 
 `;
 }
+
+export { renderProfileEconomicDemography };

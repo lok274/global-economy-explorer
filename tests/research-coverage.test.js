@@ -1,11 +1,12 @@
+const {runSiteTest}=require('./esm-harness');
+(async()=>{
 // Run from any working directory: node tests/research-coverage.test.js
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 // Only compile the local published code and invoke pure data/rendering functions; no DOM writes/network.
-const code=require('../scripts/site-manifest').siteTestSource();
-const checks=new Function(code+`\n
+const checks=await runSiteTest(`\n
 const assert=(test,message)=>{if(!test)throw new Error(message);};
 const model=getResearchCoverage();
 assert(model.catalog.length===100,'100 stable angles');
@@ -35,7 +36,9 @@ state.coveragePageSize=20;assert((renderLearnView().match(/data-coverage-cell=/g
 state.coveragePageSize=100;assert((renderLearnView().match(/data-coverage-cell=/g)||[]).length===model.cells.length,'render entire matrix');
 state.coverageFilters={economy:'IDN',query:'X09'};assert((renderLearnView().match(/data-coverage-cell=/g)||[]).length===1,'single filtered cell');
 const csv=researchCoverageCSV(model.cells);assert(csv.split('\\r\\n').length===model.cells.length+1,'one CSV row per pair');
-state.activeEconomyId='IDN';state.activeModuleId='D01';assert(renderProfileView().includes("openEconomyCoverage('IDN')"),'profile entry');
+state.activeEconomyId='IDN';state.activeModuleId='D01';assert(renderProfileView().includes('data-action="[[&quot;openEconomyCoverage&quot;,&quot;IDN&quot;]]"'),'profile entry');
 return {angles:model.catalog.length,economies:ECONOMIES.length,cells:model.cells.length,counts:coverageCounts(model.cells)};
-`)();
+`,[],[]);
 process.stdout.write('Coverage tests passed. '+JSON.stringify(checks,null,2)+'\n');
+
+})().catch(error=>{console.error(error);process.exitCode=1;});

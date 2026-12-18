@@ -1,3 +1,19 @@
+import { renderComparisonBarSvg, renderTrendLineSvg } from "../../components/charts.js";
+import { openInspector, showToast } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml, formatMetricValue } from "../../core/format.js";
+import { render, setView, updateHeaderBadges } from "../../core/router.js";
+import { state } from "../../core/state.js";
+import { applyManualComparisonYear, comparisonYearEditPending } from "./workspace.js";
+import { getCurrentComparison, getEconomyById } from "../../services/comparison.js";
+import { SAVED_COMPARISON_LIMIT } from "../../services/saved-comparison.js";
+import { INDICATORS, SOURCES } from "../../../data/catalog.js";
+import { COMPARISON_DATA_MODES } from "../../../data/comparison-engine.js";
+import { CSV_EXPORT_SCHEMA_VERSION, comparisonCsvDocument, downloadCsvFile } from "../../../data/csv-export.js";
+import { getEvidencePublication } from "../../../data/evidence-contracts.js";
+import { ECONOMIES } from "../../../data/illustrative-profiles.js";
+import { isIllustrativeWorkspace, latestObservation, workspaceIndicatorExplanation } from "../../../data/observation-repository.js";
+
 /* M03 quantitative table, controls, exact citations, inspector and CSV export. */
 function comparisonStatusLabel(status){return ({reported:'已公布統計',estimate:'機構估計',forecast:'預測',illustrative:'教學示範',missing:'null 缺失'})[status]||'未確認';}
 function comparisonExportLabel(result){return ({illustrative:'匯出教學示範 CSV',reported_comparison:'匯出已公布統計比較 CSV',estimate_diagnostic:'匯出機構估計／診斷 CSV',forecast_diagnostic:'匯出預測／診斷 CSV',diagnostic:'匯出資料／缺口診斷 CSV'})[result.exportKind]||'CSV 匯出';}
@@ -12,7 +28,7 @@ function renderComparisonResultTable(aligned,indicator){
     <table class="w-full text-xs text-left border-collapse min-w-[850px]" aria-label="逐經濟體觀測與口徑">
       <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-2.5 pr-3" scope="col">經濟體／類型</th><th class="py-2.5 px-3" scope="col">觀測期間</th><th class="py-2.5 px-3" scope="col">數值（${escapeHtml(indicator.unit)}）</th><th class="py-2.5 px-3" scope="col">資料狀態</th><th class="py-2.5 px-3" scope="col">來源／版本</th><th class="py-2.5 pl-3" scope="col">口徑與缺失說明</th></tr></thead>
       <tbody class="divide-y divide-[var(--border)]">${aligned.rows.map(r=>`<tr data-comparison-row="${escapeHtml(r.economy.id)}">
-        <th scope="row" class="py-3 pr-3 text-left font-normal"><button type="button" onclick="openEconomyProfile('${r.economy.id}')" class="font-semibold text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(r.economy.name)}</button><div class="text-[var(--muted-foreground)]">${escapeHtml(r.economy.entityTypeLabel||r.economy.entityType)}</div></th>
+        <th scope="row" class="py-3 pr-3 text-left font-normal"><button type="button" ${actionAttr(["openEconomyProfile",r.economy.id])} class="font-semibold text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(r.economy.name)}</button><div class="text-[var(--muted-foreground)]">${escapeHtml(r.economy.entityTypeLabel||r.economy.entityType)}</div></th>
         <td class="py-3 px-3">${escapeHtml(r.periodLabel)}${r.missingReason&&r.latestHint?`<div class="text-[var(--muted-foreground)]">${escapeHtml(r.latestHint)}</div>`:''}</td>
         <td class="py-3 px-3 font-semibold tabular-nums ${r.value!==null&&r.value<0?'text-[var(--error)]':''}" data-comparison-value="${r.value===null?'null':r.value}">${escapeHtml(formatMetricValue(r.value,indicator))}</td>
         <td class="py-3 px-3"><span class="px-2 py-0.5 rounded border border-[var(--border)]">${escapeHtml(comparisonStatusLabel(r.status))}</span></td>
@@ -27,13 +43,13 @@ function renderSavedComparisonControls() {
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div><h2 class="text-sm font-semibold">已儲存比較組合（${state.savedComparisons.length} / ${SAVED_COMPARISON_LIMIT}）</h2>
       <p class="text-xs text-[var(--muted-foreground)]">保存經濟體、指標、資料模式、年份及檢視方式；只存於本機瀏覽器。</p></div>
-      <button type="button" id="save-comparison-btn" onclick="saveCurrentComparisonSet()" ${state.compareIds.length<2||state.compareIds.length>4?'disabled':''} class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer disabled:opacity-50">儲存目前比較組合</button>
+      <button type="button" id="save-comparison-btn" ${actionAttr(["saveCurrentComparisonSet"])} ${state.compareIds.length<2||state.compareIds.length>4?'disabled':''} class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer disabled:opacity-50">儲存目前比較組合</button>
     </div>
     ${state.workspaceStorageError?`<p class="text-xs text-[var(--error)]" role="alert">${escapeHtml(state.workspaceStorageError)}</p>`:''}
     ${state.savedComparisons.length?`<ul class="space-y-2">${state.savedComparisons.map(entry=>`<li class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-md border border-[var(--border)] bg-[var(--card)]">
       <span class="text-xs font-medium flex-1 min-w-0 break-words">${escapeHtml(entry.label)}</span>
-      <div class="flex gap-2"><button type="button" onclick="loadSavedComparisonSet('${entry.id}')" aria-label="載入 ${escapeHtml(entry.label)}" class="px-3 py-1.5 rounded border border-[var(--border)] text-[var(--link)] text-xs font-semibold cursor-pointer">載入</button>
-      <button type="button" onclick="deleteSavedComparisonSet('${entry.id}')" aria-label="刪除 ${escapeHtml(entry.label)}" class="px-3 py-1.5 rounded border border-[var(--border)] text-[var(--error)] text-xs cursor-pointer">刪除</button></div>
+      <div class="flex gap-2"><button type="button" ${actionAttr(["loadSavedComparisonSet",entry.id])} aria-label="載入 ${escapeHtml(entry.label)}" class="px-3 py-1.5 rounded border border-[var(--border)] text-[var(--link)] text-xs font-semibold cursor-pointer">載入</button>
+      <button type="button" ${actionAttr(["deleteSavedComparisonSet",entry.id])} aria-label="刪除 ${escapeHtml(entry.label)}" class="px-3 py-1.5 rounded border border-[var(--border)] text-[var(--error)] text-xs cursor-pointer">刪除</button></div>
     </li>`).join('')}</ul>`:'<p class="text-xs text-[var(--muted-foreground)]">暫未儲存任何比較組合。</p>'}
   </section>`;
 }
@@ -161,7 +177,7 @@ function renderDataComparison() {
               ${ECONOMIES.map(ec => {
                 const active = state.compareIds.includes(ec.id);
                 return `
-                  <button type="button" onclick="toggleCompareEconomy('${ec.id}')" class="px-2.5 py-1 rounded-full border text-xs transition-colors cursor-pointer ${active ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
+                  <button type="button" ${actionAttr(["toggleCompareEconomy",ec.id])} class="px-2.5 py-1 rounded-full border text-xs transition-colors cursor-pointer ${active ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
                     ${active ? '✓ ' : '+ '}${escapeHtml(ec.name)}${ec.entityType === 'regional_aggregate' ? ' [聚合]' : ''}
                   </button>
                 `;
@@ -214,14 +230,14 @@ function renderDataComparison() {
             <div>
               <span class="block text-xs font-semibold text-[var(--foreground)] mb-1">4. 檢視方式與口徑查核</span>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="setView('compare', { compareViewMode: 'chart' })" class="flex-1 py-2 px-3 rounded-lg border text-xs font-medium cursor-pointer ${state.compareViewMode === 'chart' ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">
+                <button type="button" ${actionAttr(["setView",'compare',{compareViewMode:'chart'}])} class="flex-1 py-2 px-3 rounded-lg border text-xs font-medium cursor-pointer ${state.compareViewMode === 'chart' ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">
                   圖表檢視
                 </button>
-                <button type="button" onclick="setView('compare', { compareViewMode: 'table' })" class="flex-1 py-2 px-3 rounded-lg border text-xs font-medium cursor-pointer ${state.compareViewMode === 'table' ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">
+                <button type="button" ${actionAttr(["setView",'compare',{compareViewMode:'table'}])} class="flex-1 py-2 px-3 rounded-lg border text-xs font-medium cursor-pointer ${state.compareViewMode === 'table' ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">
                   完整數據表
                 </button>
               </div>
-              <button type="button" onclick="inspectIndicator('${indicator.id}')" class="mt-2 text-xs text-[var(--link)] hover:underline cursor-pointer">
+              <button type="button" ${actionAttr(["inspectIndicator",indicator.id])} class="mt-2 text-xs text-[var(--link)] hover:underline cursor-pointer">
                 檢視「${escapeHtml(indicator.shortName)}」完整定義、限制與來源 →
               </button>
             </div>
@@ -242,8 +258,8 @@ function renderDataComparison() {
               <span>直接加總：禁止</span>
             </div>
             ${aligned.warnings.length?`<ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">${aligned.warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')}</ul>`:''}
-            ${aligned.dataMode!=='illustrative'&&aligned.validCount===0?`<p>本次條件未有可用的正式狀態觀測。系統不會自動將示範數據填入正式比較。</p><button type="button" onclick="setView('compare',{compareDataMode:'illustrative'})" class="px-3 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">切換至教學示範數據</button>`:''}
-            <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="exportCompareCsv()" ${aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${escapeHtml(comparisonExportLabel(aligned))}</button><span class="text-[var(--muted-foreground)]">${aligned.rows.length} 筆 · ${escapeHtml(comparisonExportNotice(aligned))}</span></div><div class="flex flex-wrap gap-x-3 gap-y-1 text-[var(--muted-foreground)]"><span>CSV v${CSV_EXPORT_SCHEMA_VERSION} · 指定與觀測年份分欄；保留原值、引證、缺值與限制。</span><a class="text-[var(--link)] hover:underline" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" target="_blank" rel="noopener noreferrer">CSV 匯出規則與欄位字典 ↗</a><a class="text-[var(--link)] hover:underline" href="./wdi-review.html">首批官方統計待覆核資料區 ↗</a></div>
+            ${aligned.dataMode!=='illustrative'&&aligned.validCount===0?`<p>本次條件未有可用的正式狀態觀測。系統不會自動將示範數據填入正式比較。</p><button type="button" ${actionAttr(["setView",'compare',{compareDataMode:'illustrative'}])} class="px-3 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">切換至教學示範數據</button>`:''}
+            <div class="flex flex-wrap items-center gap-2"><button type="button" ${actionAttr(["exportCompareCsv"])} ${aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${escapeHtml(comparisonExportLabel(aligned))}</button><span class="text-[var(--muted-foreground)]">${aligned.rows.length} 筆 · ${escapeHtml(comparisonExportNotice(aligned))}</span></div><div class="flex flex-wrap gap-x-3 gap-y-1 text-[var(--muted-foreground)]"><span>CSV v${CSV_EXPORT_SCHEMA_VERSION} · 指定與觀測年份分欄；保留原值、引證、缺值與限制。</span><a class="text-[var(--link)] hover:underline" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" target="_blank" rel="noopener noreferrer">CSV 匯出規則與欄位字典 ↗</a><a class="text-[var(--link)] hover:underline" href="./wdi-review.html">首批官方統計待覆核資料區 ↗</a></div>
           </div>
           ${state.compareViewMode==='chart'&&aligned.comparisonAllowed?`
             <div class="space-y-2">
@@ -285,3 +301,5 @@ function bindCompareEvents(){
     cmpYearForm.addEventListener('submit',e=>{e.preventDefault();applyManualComparisonYear(cmpManYear.value);});
   }
 }
+
+export { bindCompareEvents, comparisonRowSource, comparisonStatusLabel, exportCompareCsv, inspectIndicator, renderComparisonResultTable, renderDataComparison, toggleCompareEconomy };

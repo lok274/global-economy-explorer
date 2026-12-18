@@ -6,3 +6,5 @@ const EVIDENCE_REGISTRY = Object.freeze({
   citations: Object.freeze([]),
   claims: Object.freeze([])
 });
+
+export { EVIDENCE_REGISTRY };

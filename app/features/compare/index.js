@@ -1,3 +1,11 @@
+import { workspaceDraftGate } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { state } from "../../core/state.js";
+import { renderDataComparison } from "./data.js";
+import { renderHistoryComparison } from "./history.js";
+import { renderInstitutionComparison } from "./institutions.js";
+import { isIllustrativeWorkspace } from "../../../data/observation-repository.js";
+
 /* Compare tab navigation and formal-mode gate. */
 function renderCompareView() {
   const cmpTab = state.compareSubTab; // 'data' | 'institution' | 'timeline'
@@ -13,13 +21,13 @@ function renderCompareView() {
           </p>
         </div>
         <div class="flex flex-wrap rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 self-start gap-1">
-          <button type="button" onclick="setView('compare', { compareSubTab: 'data' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${cmpTab === 'data' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+          <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data'}])} class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${cmpTab === 'data' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
             M03 數據並排比較（2–4 個）
           </button>
-          <button type="button" onclick="setView('compare', { compareSubTab: 'institution' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${cmpTab === 'institution' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+          <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'institution'}])} class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${cmpTab === 'institution' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
             M09 世界制度比較（教育・醫療・住屋）
           </button>
-          <button type="button" onclick="setView('compare', { compareSubTab: 'timeline' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${cmpTab === 'timeline' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+          <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'timeline'}])} class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${cmpTab === 'timeline' ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
             M10 並排歷史時間軸
           </button>
         </div>
@@ -29,3 +37,5 @@ function renderCompareView() {
     </div>
   `;
 }
+
+export { renderCompareView };

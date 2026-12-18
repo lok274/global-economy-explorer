@@ -1,3 +1,17 @@
+import { actionAttr } from "../app/core/action-markup.js";
+import { escapeHtml } from "../app/core/format.js";
+import { alignComparisonSeries } from "../app/services/comparison.js";
+import { ACCEPTANCE_RELEASE_ID } from "./acceptance-release.js";
+import { ACCEPTANCE_MANUAL_REVIEWS, PHASE1_PROFILE_REVIEWS } from "./acceptance-reviews.js";
+import { CONTENT_MODULES, INDICATORS, PERSPECTIVES, SOURCES, YEARS } from "./catalog.js";
+import { comparisonFinite } from "./comparison-engine.js";
+import { COMPARISON_CSV_HEADER, CSV_EXPORT_SCHEMA_VERSION, comparisonCsvDocument } from "./csv-export.js";
+import { getEvidencePublication } from "./evidence-contracts.js";
+import { ECONOMIES } from "./illustrative-profiles.js";
+import { GLOBAL_ISSUES, GLOBAL_NETWORK_LAYERS, HISTORY_TIMELINES, INSTITUTION_COMPARE, RESIDENT_ROLES, SCENARIOS, STORIES } from "./illustrative-research.js";
+import { COVERAGE_CSV_HEADER, COVERAGE_STATUS, coverageCounts, coverageSourceIds, getResearchCoverage, researchCoverageCsvDocument } from "./research-coverage.js";
+import { M12_SAMPLE_QUESTIONS } from "./ui-presets.js";
+
 /* Runtime progress and acceptance calculations. Policy (criteria) is fixed; results are not.
  * Automatic checks measure only their stated scope. Human evidence is optional, release-bound,
  * and never inferred from a module, citation candidate, or successful deployment.
@@ -208,7 +222,7 @@ function renderProgressBar(n,d,label,color='var(--primary)') {
 function renderProfileResearchProgress(economyId) {
   const p=profileResearchProgress(economyId);
   return '<div class="space-y-2">'+renderProgressBar(p.moduleEntries,p.moduleTotal,'模組原型入口')+renderProgressBar(p.withContent,p.applicable,'候選內容覆蓋')+renderProgressBar(p.reviewed,p.applicable,'正式研究覆核','var(--success)')+
-    '<div class="text-[var(--muted-foreground)]">有入口／示範或部分證據不等於完整覆核；不適用 '+p.not_applicable+' 筆不計入研究分母。</div><button type="button" onclick="openEconomyCoverage(\''+economyId+'\')" class="w-full rounded border border-[var(--border)] bg-[var(--card)] p-2 text-left hover:border-[var(--primary)] cursor-pointer"><span class="font-semibold text-[var(--link)]">研究角度覆蓋 →</span></button></div>';
+    '<div class="text-[var(--muted-foreground)]">有入口／示範或部分證據不等於完整覆核；不適用 '+p.not_applicable+' 筆不計入研究分母。</div><button type="button" '+actionAttr(['openEconomyCoverage',economyId])+' class="w-full rounded border border-[var(--border)] bg-[var(--card)] p-2 text-left hover:border-[var(--primary)] cursor-pointer"><span class="font-semibold text-[var(--link)]">研究角度覆蓋 →</span></button></div>';
 }
 function profileModuleLabel(p) {
   if(p.applicable===0&&p.total>0)return '不適用';
@@ -229,3 +243,5 @@ function renderPhaseAcceptance() {
       '<div class="flex flex-wrap gap-3 text-xs">'+Object.entries(ACCEPTANCE_STATES).map(([k,m])=>'<span style="color:'+m.color+'">'+m.label+' '+p[k]+'</span>').join('')+'</div>'+
       '<div class="grid grid-cols-1 md:grid-cols-2 gap-2">'+p.rows.map(r=>'<div data-acceptance-id="'+r.id+'" data-acceptance-status="'+r.status+'" class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-1"><div class="flex items-start justify-between gap-2"><span class="font-semibold text-xs">'+escapeHtml(r.label)+'</span><span class="text-xs font-semibold whitespace-nowrap" style="color:'+ACCEPTANCE_STATES[r.status].color+'">'+ACCEPTANCE_STATES[r.status].label+'</span></div><p class="text-xs text-[var(--muted-foreground)]">'+escapeHtml(r.detail)+'</p><div class="text-xs text-[var(--muted-foreground)] font-mono">'+r.id+' · '+escapeHtml(r.kind)+'</div></div>').join('')+'</div></article>').join('')+'</section>';
 }
+
+export { acceptanceDataAlignment, acceptanceGate, acceptanceMatrixIntegrity, acceptancePending, acceptanceResult, angleProgress, evaluateAcceptanceCriterion, getPhaseAcceptance, phaseResearchProgress, profileModuleLabel, profileModuleProgress, profileResearchProgress, progressFormat, progressPercent, renderPhaseAcceptance, renderProfileResearchProgress, renderProgressBar, summarizeAcceptanceRows };

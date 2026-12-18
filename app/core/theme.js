@@ -1,12 +1,4 @@
-/* Theme preference before first paint; bindings invoked by bootstrap after DOM exists. */
-(function() {
-      try {
-        var saved = localStorage.getItem("gese_theme");
-        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-      } catch (e) {}
-    })();
-  
+/* Theme controls; prepaint is a separate, isolated script. */
 function updateThemeLabel() {
   const cur = document.documentElement.getAttribute("data-theme") || "light";
   const lbl = document.getElementById("theme-toggle-label");
@@ -25,3 +17,5 @@ function bindThemeControls(){
   }
   updateThemeLabel();
 }
+
+export { bindThemeControls };

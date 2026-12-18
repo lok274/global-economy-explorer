@@ -6,7 +6,7 @@
   <title>世界經濟體與社會發展研究平台｜互動網站原型</title>
   <meta name="description" content="跨學科世界經濟體與社會發展互動學習及研究平台原型，涵蓋世界探索、經濟體檔案、並排比較、制度對照、跨面向關聯與概念百科。" />
   <link rel="stylesheet" href="./styles.css" />
-  <script src="./app/core/theme.js?v=20261218-modules1" data-site-role="prepaint"></script>
+  <script src="./app/core/theme-prepaint.js?v=20261218-modules1" data-site-role="prepaint"></script>
   <link rel="stylesheet" href="./app/styles/theme.css?v=20261218-modules1" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
@@ -136,53 +136,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-40 hidden max-w-sm px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-lg text-sm text-[var(--foreground)]" role="status" aria-live="polite"></div>
 
-<script src="./data/csv-export.js?v=1.0.0"></script>
-<script src="./data/research-angles.js?v=20261217"></script>
-<script src="./data/research-coverage.js?v=20261218-csv1"></script>
-<script src="./coverage-matrix.js?v=20261218-csv1"></script>
-<script src="./data/acceptance-release.js?v=20261218-modules1"></script>
-<script src="./data/acceptance-reviews.js?v=20261217-progress"></script>
-<script src="./data/comparison-engine.js?v=2.3"></script>
-<script src="./data/research-progress.js?v=20261218-m12"></script>
-<script src="./data/catalog.js?v=20261217-isolation"></script>
-<script src="./data/illustrative-profiles.js?v=20261217-isolation"></script>
-<script src="./data/illustrative-research.js?v=20261217-isolation"></script>
-<script src="./data/official-observations.js?v=20261218-contract"></script>
-<script src="./data/evidence-registry.js?v=20261218-contract"></script>
-<script src="./data/evidence-contracts.js?v=20261218-csv1"></script>
-<script src="./data/evidence-ui.js?v=20261218-wdi1"></script>
-<script src="./data/observation-repository.js?v=20261218-contract"></script>
-<script src="./data/m12-retrieval.js?v=1.0.0"></script>
-<script src="./data/ui-presets.js?v=20261218-modules1"></script>
-<script src="./app/core/state.js?v=20261218-modules1"></script>
-<script src="./app/core/format.js?v=20261218-modules1"></script>
-<script src="./app/services/comparison.js?v=20261218-modules1"></script>
-<script src="./app/core/storage.js?v=20261218-modules1"></script>
-<script src="./app/components/common.js?v=20261218-modules1"></script>
-<script src="./app/components/charts.js?v=20261218-modules1"></script>
-<script src="./app/core/router.js?v=20261218-modules1"></script>
-<script src="./app/core/events.js?v=20261218-modules1"></script>
-<script src="./app/features/explore.js?v=20261218-modules1"></script>
-<script src="./app/features/profile/panels-economic-demography.js?v=20261218-modules1"></script>
-<script src="./app/features/profile/panels-living-finance-tax.js?v=20261218-modules1"></script>
-<script src="./app/features/profile/panels-resilience-institutions.js?v=20261218-modules1"></script>
-<script src="./app/features/profile/panels-future-capabilities.js?v=20261218-modules1"></script>
-<script src="./app/features/profile/index.js?v=20261218-modules1"></script>
-<script src="./app/features/compare/workspace.js?v=20261218-modules1"></script>
-<script src="./app/features/compare/data.js?v=20261218-modules1"></script>
-<script src="./app/features/compare/institution-visuals.js?v=20261218-modules1"></script>
-<script src="./app/features/compare/institutions.js?v=20261218-modules1"></script>
-<script src="./app/features/compare/history.js?v=20261218-modules1"></script>
-<script src="./app/features/compare/index.js?v=20261218-modules1"></script>
-<script src="./app/services/research-report.js?v=20261218-modules1"></script>
-<script src="./app/features/research/story-visuals.js?v=20261218-modules1"></script>
-<script src="./app/features/research/stories.js?v=20261218-modules1"></script>
-<script src="./app/features/research/causal-graph.js?v=20261218-modules1"></script>
-<script src="./app/features/research/resident-issues.js?v=20261218-modules1"></script>
-<script src="./app/features/research/scenario.js?v=20261218-modules1"></script>
-<script src="./app/features/research/assistant.js?v=20261218-modules1"></script>
-<script src="./app/features/research/index.js?v=20261218-modules1"></script>
-<script src="./app/features/learn.js?v=20261218-modules1"></script>
-<script src="./app/core/bootstrap.js?v=20261218-modules1" data-site-role="bootstrap"></script>
+<script type="module" src="./app/core/bootstrap.js" data-site-role="bootstrap"></script>
 </body>
 </html>

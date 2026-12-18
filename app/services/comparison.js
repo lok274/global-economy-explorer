@@ -1,3 +1,9 @@
+import { state } from "../core/state.js";
+import { INDICATORS, SOURCES, YEARS } from "../../data/catalog.js";
+import { compareEconomySeries } from "../../data/comparison-engine.js";
+import { getEvidencePublication } from "../../data/evidence-contracts.js";
+import { observationEconomies, workspaceIdentityEconomies } from "../../data/observation-repository.js";
+
 /* State-scoped adapter: all numerical data comes through the validated observation repository and M03 engine. */
 function getEconomyById(id) {
   return workspaceIdentityEconomies().find(e => e.id === id);
@@ -13,3 +19,5 @@ function alignComparisonSeries(economyIds,indicatorId,mode,manualYear,dataMode='
   return result;
 }
 function getCurrentComparison() {return alignComparisonSeries(state.compareIds,state.compareIndicator,state.compareYearMode,state.compareManualYear,state.compareDataMode);}
+
+export { alignComparisonSeries, getCurrentComparison, getEconomyById };

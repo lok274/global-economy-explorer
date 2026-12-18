@@ -64,3 +64,5 @@ const state = {
   coveragePage: 1,
   coveragePageSize: 20
 };
+
+export { state };

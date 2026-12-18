@@ -1,3 +1,8 @@
+import { showToast } from "../components/common.js";
+import { render } from "./router.js";
+import { state } from "./state.js";
+import { SAVED_COMPARISON_LIMIT, comparisonSetKey, normalizeSavedComparison } from "../services/saved-comparison.js";
+
 /* Shared local workspace persistence (original storage key and shape). */
 const LOCAL_STORAGE_KEY = 'gese_phase4_workspace_v1';
 
@@ -57,3 +62,5 @@ function resetLocalWorkspace() {
   showToast('已重設並清除本機儲存的比較組合、筆記與小測紀錄。');
   render();
 }
+
+export { LOCAL_STORAGE_KEY, loadLocalWorkspace, resetLocalWorkspace, saveLocalWorkspace, updateStudyNotes };

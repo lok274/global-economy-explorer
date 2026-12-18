@@ -956,8 +956,10 @@ PPP 的使用和限制參考 [S10]；國民帳支出分解參考 [S11]。
 - `data/` 維持已發布證據、示範資料、標準化契約及既有純分析引擎的獨立檔案；正式數值須經 `observation-repository.js` 與證據發布投影，不可從畫面硬編碼或混入待覆核資料。WDI 待覆核工作區為獨立入口。
 - `app/core/` 管理單一 state、相容本機儲存、導覽、主題、共用事件及唯一啟動入口；`app/services/` 將比較、研究報告與發布資料層接駁；`app/components/` 提供共用圖表、抽屜和狀態 UI。
 - `app/features/` 依 M01–M12 功能分割；profile 的研究面板分組，compare 分開數據／制度／歷史，research 分開故事／關聯／居民與議題／情境／助手。功能內的特定控制、渲染及事件放回其所屬檔案；避免功能間複製資料與比較規則。
-- 此次採用明確順序的原生 classic scripts，保留現有互動模板的全域函數及直接靜態部署相容性，尚非 ES Module、懶載入或完全封裝的元件框架。新增模組須在 `index.html` 單次登記，除首屏主題外不要在載入時執行 DOM 綁定，所有初始化由 bootstrap 統一執行。
-- 所有測試須共用 `scripts/site-manifest.js` 解析實際載入順序，獨立腳本執行測試驗證啟動、路由、事件與中文輸入。驗收版本雜湊須涵蓋載入的應用腳本；修改模組須更新快取版本及執行 `node scripts/acceptance-release.js --write`。自動程式測試及重構不得當作內容已覆核。
+- 原生 ES Modules：主站由 app/core/bootstrap.js 啟動；wdi-review.html 以 wdi-review.js 為獨立 ESM 入口。唯一 classic script 為不暴露應用全域變數的 theme-prepaint.js。禁止新增依賴 HTML 載入順序的 classic scripts、全域 UI 函數、window 掛載或隱式跨模組變數。以具名 import／export 及一致的相對 .js 路徑定義依賴，禁止循環依賴。
+- Composition Root：view-registry.js 註冊五個功能入口及局部事件綁定器；router 只讀取已配置的渲染器，不能反向 import 功能頁。比較儲存契約、共用焦點與制度模型獨立；純比較引擎不依賴 CSV serializer。除首屏主題及明確入口外，禁止載入時 DOM 綁定。
+- 互動事件禁止 inline onclick／onchange／onkeydown 及動態執行字串。用 actionAttr／changeAttr 生成 JSON 動作資料，於 actions.js 明確登記 handler；鍵盤 SVG 控制須保留 Enter／Space。局部搜尋及表單仍使用具名 bind 函數。
+- scripts/site-manifest.js 由 HTML ESM 入口遞迴解析實際具名 import，檢查遺漏、不安全路徑及循環依賴；測試必須實際執行 ESM，不把腳本拼成函數。驗收版本涵蓋主站及獨立覆核頁依賴圖、測試及設定。修改後執行 node scripts/acceptance-release.js --write 與 npm test（Node 22+，無須 npm install）。自動測試及重構不得當作內容已覆核。
 - 架構、依賴邊界與開發方式見 [模組架構說明](docs/module-architecture.md)。
 
 ### 10.3 維護與資料保護

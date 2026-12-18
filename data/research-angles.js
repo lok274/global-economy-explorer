@@ -2661,3 +2661,5 @@ const RESEARCH_ANGLE_CATALOG = [
     "nextStep": "不同經濟體與角色下的政策取捨、校驗規則"
   }
 ];
+
+export { RESEARCH_ANGLE_CATALOG };

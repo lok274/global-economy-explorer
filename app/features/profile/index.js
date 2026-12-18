@@ -1,3 +1,21 @@
+import { renderClaimBadge, showToast } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml, formatMetricValue } from "../../core/format.js";
+import { render, setView } from "../../core/router.js";
+import { state } from "../../core/state.js";
+import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../compare/data.js";
+import { renderProfileEconomicDemography } from "./panels-economic-demography.js";
+import { renderProfileFutureCapabilities } from "./panels-future-capabilities.js";
+import { renderProfileLivingFinanceTax } from "./panels-living-finance-tax.js";
+import { renderProfileResilienceInstitutions } from "./panels-resilience-institutions.js";
+import { getEconomyById } from "../../services/comparison.js";
+import { BASIC_INFO_REVIEW_DATE, CONTENT_MODULES, ECONOMY_IDENTITIES, INDICATORS, PERSPECTIVES, SOURCES, YEARS } from "../../../data/catalog.js";
+import { COMPARISON_DATA_MODES } from "../../../data/comparison-engine.js";
+import { renderPublishedClaims } from "../../../data/evidence-ui.js";
+import { ECONOMIES } from "../../../data/illustrative-profiles.js";
+import { isIllustrativeWorkspace, latestObservation } from "../../../data/observation-repository.js";
+import { profileModuleLabel, profileModuleProgress, renderProfileResearchProgress } from "../../../data/research-progress.js";
+
 /* M02/M08 profile shell, formal/teaching gate, perspectives and routing. */
 function renderOfficialProfileView(){
   const ec=ECONOMY_IDENTITIES.find(e=>e.id===state.activeEconomyId)||ECONOMY_IDENTITIES[0];
@@ -5,7 +23,7 @@ function renderOfficialProfileView(){
   const r=latestObservation(ec.id,ind.id,state.compareDataMode);
   const rows=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'].map(id=>latestObservation(ec.id,id,state.compareDataMode));
   return `<div class="space-y-5" data-profile-workspace="${escapeHtml(state.compareDataMode)}">
-    <div class="flex flex-wrap justify-between items-center gap-3"><button type="button" onclick="setView('explore')" class="text-sm text-[var(--link)]">← 返回世界探索</button><label class="text-xs" for="profile-economy-switch">切換經濟體：</label><select id="profile-economy-switch" class="rounded border border-[var(--border)] bg-[var(--card)] p-2">${ECONOMY_IDENTITIES.map(x=>`<option value="${x.id}" ${x.id===ec.id?'selected':''}>${escapeHtml(x.name)} (${x.id})</option>`).join('')}</select><button class="border border-[var(--border)] rounded p-2 text-xs" onclick="toggleCompareEconomy('${ec.id}')">${state.compareIds.includes(ec.id)?'✓ 已加入比較':'+ 加入比較'}</button></div>
+    <div class="flex flex-wrap justify-between items-center gap-3"><button type="button" ${actionAttr(["setView",'explore'])} class="text-sm text-[var(--link)]">← 返回世界探索</button><label class="text-xs" for="profile-economy-switch">切換經濟體：</label><select id="profile-economy-switch" class="rounded border border-[var(--border)] bg-[var(--card)] p-2">${ECONOMY_IDENTITIES.map(x=>`<option value="${x.id}" ${x.id===ec.id?'selected':''}>${escapeHtml(x.name)} (${x.id})</option>`).join('')}</select><button class="border border-[var(--border)] rounded p-2 text-xs" ${actionAttr(["toggleCompareEconomy",ec.id])}>${state.compareIds.includes(ec.id)?'✓ 已加入比較':'+ 加入比較'}</button></div>
     <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
       <div class="flex flex-wrap justify-between gap-3"><div><p class="text-xs text-[var(--muted-foreground)]">已查核基本資料（限來源所列範圍） · ${BASIC_INFO_REVIEW_DATE}</p><h1 class="font-editorial text-3xl font-bold">${escapeHtml(ec.name)} <span class="text-base font-normal">${escapeHtml(ec.enName)}</span></h1><p class="text-xs">${escapeHtml(ec.entityTypeLabel)} · ${escapeHtml(ec.region)}</p></div><div class="w-full sm:w-64">${renderProfileResearchProgress(ec.id)}</div></div>
       <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">${[['政治體制與治理',ec.politicalSystem],['統計涵蓋範圍',ec.scopeNote],['貨幣與匯率',ec.currency],['時間口徑',ec.fiscalNote],['世界銀行分類（FY2027）',ec.incomeGroup],['IMF WEO 分類（2026-10）',ec.imfGroup]].map(([l,v])=>`<div class="border border-[var(--border)] rounded-lg p-3"><dt class="text-xs text-[var(--muted-foreground)]">${l}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
@@ -13,13 +31,13 @@ function renderOfficialProfileView(){
     </section>
     <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
       <h2 class="font-editorial text-lg font-bold">${escapeHtml(COMPARISON_DATA_MODES[state.compareDataMode])} · 最新觀測</h2>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${rows.map((row,i)=>{const id=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'][i];const meta=INDICATORS[id];return `<article class="border border-[var(--border)] rounded-lg p-3 text-xs space-y-2" data-observation-status="${row.status}"><div>${escapeHtml(meta.shortName)}</div><strong class="text-lg">${escapeHtml(formatMetricValue(row.value,meta))}</strong><div>${escapeHtml(meta.unit)} · ${escapeHtml(row.periodLabel)} · ${escapeHtml(comparisonStatusLabel(row.status))}</div><button type="button" class="text-[var(--link)]" onclick="inspectIndicator('${id}','${ec.id}')">來源及口徑</button><div class="text-[var(--muted-foreground)]">${comparisonRowSource(row)}</div></article>`;}).join('')}</div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${rows.map((row,i)=>{const id=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'][i];const meta=INDICATORS[id];return `<article class="border border-[var(--border)] rounded-lg p-3 text-xs space-y-2" data-observation-status="${row.status}"><div>${escapeHtml(meta.shortName)}</div><strong class="text-lg">${escapeHtml(formatMetricValue(row.value,meta))}</strong><div>${escapeHtml(meta.unit)} · ${escapeHtml(row.periodLabel)} · ${escapeHtml(comparisonStatusLabel(row.status))}</div><button type="button" class="text-[var(--link)]" ${actionAttr(["inspectIndicator",id,ec.id])}>來源及口徑</button><div class="text-[var(--muted-foreground)]">${comparisonRowSource(row)}</div></article>`;}).join('')}</div>
       <label for="profile-trend-select" class="text-xs font-semibold">查閱其他指標：</label><select id="profile-trend-select" class="border border-[var(--border)] bg-[var(--card)] rounded p-2 text-xs">${Object.values(INDICATORS).map(x=>`<option value="${x.id}" ${x.id===ind.id?'selected':''}>${escapeHtml(x.name)}</option>`).join('')}</select>
       ${renderComparisonResultTable({rows:[r]},ind)}
       <p class="text-xs text-[var(--muted-foreground)]">統計觀測未接入時保留缺失；不顯示未核實的人口、產業或歷年圖表。正式時間序列另待逐筆驗證。</p>
     </section>
     ${renderPublishedClaims(ec.id,state.compareDataMode)}
-    <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="text-lg font-bold">模組原型入口及正式研究覆核</h2><p class="text-xs text-[var(--muted-foreground)]">候選內容覆蓋與正式研究覆核分開；未覆核的內容僅在教學工作區閱讀。</p><button type="button" onclick="openEconomyCoverage('${ec.id}')" class="text-[var(--link)] text-sm">查看 100 個角度獨立覆蓋 →</button><div class="grid grid-cols-2 md:grid-cols-4 gap-2">${CONTENT_MODULES.map(m=>`<button type="button" class="rounded border border-[var(--border)] p-2 text-left text-xs" onclick="setView('profile',{activeModuleId:'${m.id}',compareDataMode:'illustrative'})">${escapeHtml(m.id+' '+m.name)}<span class="block text-[var(--warning)]">教學工作區 →</span></button>`).join('')}</div></section>
+    <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="text-lg font-bold">模組原型入口及正式研究覆核</h2><p class="text-xs text-[var(--muted-foreground)]">候選內容覆蓋與正式研究覆核分開；未覆核的內容僅在教學工作區閱讀。</p><button type="button" ${actionAttr(["openEconomyCoverage",ec.id])} class="text-[var(--link)] text-sm">查看 100 個角度獨立覆蓋 →</button><div class="grid grid-cols-2 md:grid-cols-4 gap-2">${CONTENT_MODULES.map(m=>`<button type="button" class="rounded border border-[var(--border)] p-2 text-left text-xs" ${actionAttr(["setView",'profile',{activeModuleId:m.id,compareDataMode:'illustrative'}])}>${escapeHtml(m.id+' '+m.name)}<span class="block text-[var(--warning)]">教學工作區 →</span></button>`).join('')}</div></section>
   </div>`;
 }
 
@@ -46,7 +64,7 @@ function renderProfileView() {
       <!-- Breadcrumb & Quick Switcher -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
-          <button type="button" onclick="setView('explore')" class="text-[var(--link)] hover:underline cursor-pointer">← 返回世界探索（保留篩選）</button>
+          <button type="button" ${actionAttr(["setView",'explore'])} class="text-[var(--link)] hover:underline cursor-pointer">← 返回世界探索（保留篩選）</button>
           <span>/</span>
           <span class="text-[var(--foreground)] font-medium">${escapeHtml(ec.name)} 經濟體檔案</span>
         </div>
@@ -55,7 +73,7 @@ function renderProfileView() {
           <select id="profile-economy-switch" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)]">
             ${ECONOMIES.map(x => `<option value="${x.id}" ${x.id === ec.id ? 'selected' : ''}>${escapeHtml(x.name)} (${x.id})</option>`).join('')}
           </select>
-          <button type="button" onclick="toggleCompareEconomy('${ec.id}')" class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${inCompare ? 'border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]'}">
+          <button type="button" ${actionAttr(["toggleCompareEconomy",ec.id])} class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${inCompare ? 'border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]'}">
             ${inCompare ? '✓ 已加入比較' : '+ 加入比較'}
           </button>
         </div>
@@ -119,7 +137,7 @@ function renderProfileView() {
               <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between gap-2">
                 <div class="flex items-start justify-between gap-1">
                   <span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(ind.shortName)}</span>
-                  <button type="button" onclick="inspectIndicator('${indId}', '${ec.id}')" class="text-xs text-[var(--link)] hover:underline cursor-pointer shrink-0">來源與口徑</button>
+                  <button type="button" ${actionAttr(["inspectIndicator",indId,ec.id])} class="text-xs text-[var(--link)] hover:underline cursor-pointer shrink-0">來源與口徑</button>
                 </div>
                 <div class="font-editorial text-xl font-bold tabular-nums ${val !== null && val < 0 ? 'text-[var(--error)]' : 'text-[var(--foreground)]'}">
                   ${escapeHtml(formatMetricValue(val, ind))}
@@ -144,7 +162,7 @@ function renderProfileView() {
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1">
           ${PERSPECTIVES.map(p => `
-            <button type="button" onclick="switchPerspective('${p.id}')" class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${p.id === persp.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
+            <button type="button" ${actionAttr(["switchPerspective",p.id])} class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${p.id === persp.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
               ${escapeHtml(p.name)}
             </button>
           `).join('')}
@@ -168,7 +186,7 @@ function renderProfileView() {
               const mp = profileModuleProgress(ec.id,m.id);
               const isTopRecommended = persp.id !== 'default' && idx < 4;
               return `
-                <button type="button" onclick="selectProfileModule('${m.id}')" class="shrink-0 lg:shrink text-left px-3 py-2.5 rounded-lg border transition-colors cursor-pointer ${isAct ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-transparent hover:bg-[var(--background)]'}">
+                <button type="button" ${actionAttr(["selectProfileModule",m.id])} class="shrink-0 lg:shrink text-left px-3 py-2.5 rounded-lg border transition-colors cursor-pointer ${isAct ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-transparent hover:bg-[var(--background)]'}">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="text-xs font-mono font-semibold ${isAct ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${m.id}</span>
@@ -219,10 +237,10 @@ function renderProfileView() {
                 <div><strong class="text-[var(--foreground)]">主題說明：</strong>${escapeHtml(activeModMeta.short)}</div>
               </div>
               <div class="flex flex-wrap gap-2 pt-2">
-                <button type="button" onclick="setView('learn', { learnSubTab: 'coverage' })" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
+                <button type="button" ${actionAttr(["setView",'learn',{learnSubTab:'coverage'}])} class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
                   查看 100 個研究角度完整覆蓋表 →
                 </button>
-                <button type="button" onclick="selectProfileModule('D06')" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] cursor-pointer">
+                <button type="button" ${actionAttr(["selectProfileModule",'D06'])} class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] cursor-pointer">
                   改看「D06 經濟與金融」
                 </button>
               </div>
@@ -283,76 +301,76 @@ ${[
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 ${activeModMeta.id === 'D03' ? `
-                  <button type="button" onclick="openTimelineWith('${ec.id}')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["openTimelineWith",ec.id])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     M10 並排歷史時間軸對照 →
                   </button>
                 ` : ''}
                 ${activeModMeta.id === 'D04' ? `
-                  <button type="button" onclick="selectProfileModule('D05')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["selectProfileModule",'D05'])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     銜接 D05 法律與權利 →
                   </button>
                 ` : ''}
                 ${activeModMeta.id === 'D05' ? `
-                  <button type="button" onclick="selectProfileModule('D04')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["selectProfileModule",'D04'])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     對照 D04 政治與治理 →
                   </button>
                 ` : ''}
                 ${activeModMeta.id === 'D12' ? `
-                  <button type="button" onclick="setView('research', { labSubTab: 'scenario' })" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["setView",'research',{labSubTab:'scenario'}])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     前往 M05 定性情境實驗室 →
                   </button>
-                  <button type="button" onclick="setView('research', { labSubTab: 'graph' })" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph'}])} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
                     M07 跨面向關聯圖 →
                   </button>
                 ` : ''}
                 ${activeModMeta.id === 'D11' ? `
-                  <button type="button" onclick="openStory('smartphone_gvc')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["openStory",'smartphone_gvc'])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     M04 全球供應鏈故事 →
                   </button>
-                  <button type="button" onclick="setView('research', { labSubTab: 'scenario', scenarioId: 'energy_shock' })" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["setView",'research',{labSubTab:'scenario',scenarioId:'energy_shock'}])} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
                     M05 衝擊情境實驗室 →
                   </button>
                 ` : ''}
                 ${activeModMeta.id === 'D06' ? `
-                  <button type="button" onclick="openStory('smartphone_gvc')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["openStory",'smartphone_gvc'])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     M04 智能手機全球供應鏈故事 →
                   </button>
                 ` : ''}
                 ${activeModMeta.id === 'D07' ? `
-                  <button type="button" onclick="openStory('aging_care_systems')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["openStory",'aging_care_systems'])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     M04 四地長期照顧制度故事 →
                   </button>
                 ` : ''}
                 ${activeModMeta.id === 'D02' ? `
-                  <button type="button" onclick="openStory('daily_lunch_plate')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["openStory",'daily_lunch_plate'])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     M04 茶餐廳一餐飯與全球採購 →
                   </button>
                 ` : ''}
                 ${activeModMeta.id === 'D08' ? `
-                  <button type="button" onclick="selectProfileModule('D09')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["selectProfileModule",'D09'])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     銜接 D09 教育與科技 →
                   </button>
-                  <button type="button" onclick="setView('research', { labSubTab: 'resident' })" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["setView",'research',{labSubTab:'resident'}])} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
                     M11-A 居民日常視角 →
                   </button>
                 ` : ''}
                 ${activeModMeta.id === 'D09' ? `
-                  <button type="button" onclick="openInstitutionComparisonWith('${ec.id}', 'education')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["openInstitutionComparisonWith",ec.id,'education'])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     M09 對照教育制度 →
                   </button>
                 ` : ''}
                 ${activeModMeta.id === 'D10' ? `
-                  <button type="button" onclick="openStory('daily_lunch_plate')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["openStory",'daily_lunch_plate'])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--background)] cursor-pointer">
                     M04 一餐飯與生活成本故事 →
                   </button>
-                  <button type="button" onclick="openInstitutionComparisonWith('${ec.id}', 'healthcare')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["openInstitutionComparisonWith",ec.id,'healthcare'])} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
                     M09 對照醫療制度 →
                   </button>
-                  <button type="button" onclick="openInstitutionComparisonWith('${ec.id}', 'housing')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
+                  <button type="button" ${actionAttr(["openInstitutionComparisonWith",ec.id,'housing'])} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
                     M09 對照住屋制度 →
                   </button>
                 ` : ''}
-                <button type="button" onclick="setView('compare', { compareSubTab: 'data' })" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
+                <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data'}])} class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
                   M03 數據比較
                 </button>
               </div>
@@ -393,3 +411,5 @@ function bindProfileEvents(){
   const profTblBtn = document.getElementById('toggle-profile-table-btn');
   if (profTblBtn) profTblBtn.addEventListener('click', () => { state.profileChartTableMode = !state.profileChartTableMode; render(); });
 }
+
+export { bindProfileEvents, openEconomyProfile, renderProfileView, selectProfileModule, switchPerspective };

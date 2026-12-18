@@ -1,3 +1,9 @@
+import { restoreCoverageFocus } from "./inspector-focus.js";
+import { actionAttr } from "../core/action-markup.js";
+import { escapeHtml } from "../core/format.js";
+import { state } from "../core/state.js";
+import { CLAIM_TYPES } from "../../data/catalog.js";
+
 /* Shared feedback, claims, draft gate and inspector shell. */
 function showToast(msg) {
   const el = document.getElementById('toast');
@@ -23,15 +29,17 @@ function openInspector(kicker, title, htmlContent) {
 
 function closeInspector() {
   document.getElementById('inspector-backdrop').classList.add('hidden');
-  if (typeof restoreCoverageFocus === 'function') restoreCoverageFocus();
+  restoreCoverageFocus();
 }
 
 function workspaceDraftGate(title,description){
   return `<section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4" data-draft-gate="true">
     <h1 class="font-editorial text-xl font-bold">${escapeHtml(title)}</h1>
     <p class="text-sm text-[var(--muted-foreground)]">${escapeHtml(description)} 正式工作區不展示未逐項覆核的原型或研究草稿。</p>
-    <div class="flex flex-wrap gap-2"><button type="button" onclick="setView(state.view,{compareDataMode:'illustrative'})" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">切換至教學示範工作區</button>
-    <button type="button" onclick="setView('learn',{learnSubTab:'coverage'})" class="px-4 py-2 rounded-lg border border-[var(--border)] cursor-pointer">查看研究覆蓋與缺口</button>
-    <button type="button" onclick="setView('compare',{compareSubTab:'data'})" class="px-4 py-2 rounded-lg border border-[var(--border)] cursor-pointer">正式資料比較</button></div>
+    <div class="flex flex-wrap gap-2"><button type="button" ${actionAttr(["setView",state.view,{compareDataMode:'illustrative'}])} class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">切換至教學示範工作區</button>
+    <button type="button" ${actionAttr(["setView",'learn',{learnSubTab:'coverage'}])} class="px-4 py-2 rounded-lg border border-[var(--border)] cursor-pointer">查看研究覆蓋與缺口</button>
+    <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data'}])} class="px-4 py-2 rounded-lg border border-[var(--border)] cursor-pointer">正式資料比較</button></div>
   </section>`;
 }
+
+export { closeInspector, openInspector, renderClaimBadge, showToast, workspaceDraftGate };

@@ -1,3 +1,14 @@
+import { openInspector, renderClaimBadge, workspaceDraftGate } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml } from "../../core/format.js";
+import { render, setView } from "../../core/router.js";
+import { state } from "../../core/state.js";
+import { formatRichInstitutionalText } from "../compare/institutions.js";
+import { renderStoryVisual } from "./story-visuals.js";
+import { getEconomyById } from "../../services/comparison.js";
+import { CONCEPTS, STORIES } from "../../../data/illustrative-research.js";
+import { isIllustrativeWorkspace } from "../../../data/observation-repository.js";
+
 /* M04 thematic stories, role/step actions and illustrations. */
 /* M04 Thematic Story Navigation, Citations Drawer & Interactive Visuals (agent.md §5 M04 / §2 G25-G26 / V05-V06) */
 function openStory(storyId, stepIdx = 0) {
@@ -60,11 +71,11 @@ function inspectStoryCitations(storyId) {
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
         ${story.linkedM09Topic ? `
-          <button type="button" onclick="closeInspector(); setView('compare', { compareSubTab: 'institution', institutionTopic: '${story.linkedM09Topic}' });" class="py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
+          <button type="button" ${actionAttr(["closeInspector"],["setView",'compare',{compareSubTab:'institution',institutionTopic:story.linkedM09Topic}])} class="py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
             前往 M09 對照相關制度 →
           </button>
         ` : ''}
-        <button type="button" onclick="closeInspector(); setView('research', { labSubTab: 'graph' });" class="py-2 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+        <button type="button" ${actionAttr(["closeInspector"],["setView",'research',{labSubTab:'graph'}])} class="py-2 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
           前往 M07 跨面向關聯圖 →
         </button>
       </div>
@@ -90,7 +101,7 @@ function renderStoryWorkbench() {
               return `
                 <button
                   type="button"
-                  onclick="openStory('${st.id}', 0)"
+                  ${actionAttr(["openStory",st.id,0])}
                   class="text-left p-4 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between gap-2 ${isCurrent ? 'border-[var(--primary)] bg-[var(--card)] ring-1 ring-[var(--primary)]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}"
                 >
                   <div class="space-y-1.5">
@@ -118,7 +129,7 @@ function renderStoryWorkbench() {
                   <span class="px-2.5 py-1 rounded-md bg-[var(--secondary)] font-semibold text-[var(--primary)]">${escapeHtml(activeStory.categoryBadge)}</span>
                   <span class="px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">圖表標示：${escapeHtml(activeStory.visualNatureBadge)}</span>
                 </div>
-                <button type="button" onclick="inspectStoryCitations('${activeStory.id}')" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--secondary)] font-semibold cursor-pointer shrink-0">
+                <button type="button" ${actionAttr(["inspectStoryCitations",activeStory.id])} class="px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--secondary)] font-semibold cursor-pointer shrink-0">
                   檢視原始研究與官方來源 (${activeStory.citations.length}) →
                 </button>
               </div>
@@ -148,7 +159,7 @@ function renderStoryWorkbench() {
                 <div class="flex items-center gap-2 text-xs">
                   <button
                     type="button"
-                    onclick="selectStoryStep(${storyStepIdx - 1})"
+                    ${actionAttr(["selectStoryStep",storyStepIdx - 1])}
                     ${storyStepIdx === 0 ? 'disabled' : ''}
                     class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium ${storyStepIdx === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-[var(--primary)] cursor-pointer'}"
                   >
@@ -157,7 +168,7 @@ function renderStoryWorkbench() {
                   <span class="font-mono text-[var(--muted-foreground)] tabular-nums">${storyStepIdx + 1} / ${activeStory.steps.length}</span>
                   <button
                     type="button"
-                    onclick="selectStoryStep(${storyStepIdx + 1})"
+                    ${actionAttr(["selectStoryStep",storyStepIdx + 1])}
                     ${storyStepIdx >= activeStory.steps.length - 1 ? 'disabled' : ''}
                     class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium ${storyStepIdx >= activeStory.steps.length - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-[var(--primary)] cursor-pointer'}"
                   >
@@ -173,7 +184,7 @@ function renderStoryWorkbench() {
                   return `
                     <button
                       type="button"
-                      onclick="selectStoryStep(${idx})"
+                      ${actionAttr(["selectStoryStep",idx])}
                       class="text-left p-3 rounded-lg border text-xs transition-colors cursor-pointer ${isAct ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'}"
                     >
                       <div class="font-mono text-xs ${isAct ? 'opacity-90' : 'text-[var(--muted-foreground)]'}">步驟 0${idx + 1}</div>
@@ -209,12 +220,12 @@ function renderStoryWorkbench() {
 
                 <div class="flex flex-wrap items-center gap-2 pt-1">
                   ${activeStep.economyJump ? `
-                    <button type="button" onclick="openEconomyProfile('${activeStep.economyJump.id}', '${activeStep.economyJump.module}')" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
+                    <button type="button" ${actionAttr(["openEconomyProfile",activeStep.economyJump.id,activeStep.economyJump.module])} class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
                       ${escapeHtml(activeStep.economyJump.label)} →
                     </button>
                   ` : ''}
                   ${activeStep.conceptJump ? `
-                    <button type="button" onclick="inspectConcept('${activeStep.conceptJump.id}')" class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs font-medium text-[var(--foreground)] cursor-pointer">
+                    <button type="button" ${actionAttr(["inspectConcept",activeStep.conceptJump.id])} class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs font-medium text-[var(--foreground)] cursor-pointer">
                       ${escapeHtml(activeStep.conceptJump.label)} →
                     </button>
                   ` : ''}
@@ -233,7 +244,7 @@ function renderStoryWorkbench() {
                   ${activeStory.roles.map((r, rIdx) => `
                     <button
                       type="button"
-                      onclick="selectStoryRole(${rIdx})"
+                      ${actionAttr(["selectStoryRole",rIdx])}
                       class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${rIdx === storyRoleIdx ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}"
                     >
                       ${escapeHtml(r.name)}
@@ -267,7 +278,7 @@ function renderStoryWorkbench() {
                   return `
                     <button
                       type="button"
-                      onclick="openEconomyProfile('${le.id}', '${le.module}')"
+                      ${actionAttr(["openEconomyProfile",le.id,le.module])}
                       class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-left cursor-pointer transition-colors"
                     >
                       <span class="font-semibold text-[var(--link)]">${escapeHtml(ecObj ? ecObj.name : le.id)} (${le.module})</span>
@@ -282,7 +293,7 @@ function renderStoryWorkbench() {
                   const cObj = CONCEPTS.find(x => x.id === cid);
                   if (!cObj) return '';
                   return `
-                    <button type="button" onclick="inspectConcept('${cid}')" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--foreground)] hover:text-[var(--primary)] font-medium cursor-pointer">
+                    <button type="button" ${actionAttr(["inspectConcept",cid])} class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--foreground)] hover:text-[var(--primary)] font-medium cursor-pointer">
                       📖 ${escapeHtml(cObj.term)}
                     </button>
                   `;
@@ -304,7 +315,7 @@ function renderStoryWorkbench() {
                   <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(activeStory.limitations)}</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="inspectStoryCitations('${activeStory.id}')" class="text-[var(--link)] hover:underline font-medium cursor-pointer">
+                  <button type="button" ${actionAttr(["inspectStoryCitations",activeStory.id])} class="text-[var(--link)] hover:underline font-medium cursor-pointer">
                     開啟來源抽屜核對官方文獻網址 →
                   </button>
                 </div>
@@ -314,3 +325,5 @@ function renderStoryWorkbench() {
         </section>
       `;
 }
+
+export { inspectStoryCitations, openStory, renderStoryWorkbench, selectStoryRole, selectStoryStep, setSmartphoneAccountingView };

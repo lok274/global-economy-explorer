@@ -1,3 +1,14 @@
+import { showToast } from "../components/common.js";
+import { formatMetricValue } from "../core/format.js";
+import { state } from "../core/state.js";
+import { comparisonStatusLabel } from "../features/compare/data.js";
+import { getCurrentComparison, getEconomyById } from "./comparison.js";
+import { CLAIM_TYPES, INDICATORS, SOURCES } from "../../data/catalog.js";
+import { COMPARISON_DATA_MODES } from "../../data/comparison-engine.js";
+import { evidenceLocatorText, getEvidencePublication } from "../../data/evidence-contracts.js";
+import { M12_ROLES, m12Citations, m12ClaimFrame, m12ReportClaims } from "../../data/m12-retrieval.js";
+import { isIllustrativeWorkspace } from "../../data/observation-repository.js";
+
 /* M12 Markdown report, exact evidence index and download; uses M03 and publication projection. */
 function buildM12MarkdownReport() {
   const ids = state.compareIds;
@@ -74,3 +85,5 @@ function m12ClaimReportMarkdown(c,pub){
   if(!f)return '未有合資格引證，不納入主張。';
   return ['### '+f.id+' · '+CLAIM_TYPES[f.claimType].label,f.text,'- 範圍：'+f.scope+'；期間：'+f.period,...f.details.map(t=>'- '+t),'- 限制：'+f.limitations.join('；'),...f.citations.map(m12ReferenceMarkdown)].join('\n');
 }
+
+export { buildM12MarkdownReport, downloadM12Report };

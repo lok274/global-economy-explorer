@@ -1,5 +1,15 @@
+import { closeInspector } from "../components/common.js";
+import { bindActions } from "./actions.js";
+import { render, setView, updateHeaderBadges } from "./router.js";
+import { state } from "./state.js";
+import { loadLocalWorkspace } from "./storage.js";
+import { bindThemeControls } from "./theme.js";
+import { configureViews } from "./view-registry.js";
+
 /* Only entrypoint with DOM bootstrap side effects. All preceding modules are declarations. */
 function startApplication(){
+  configureViews();
+  bindActions();
   document.getElementById('workspace-mode').addEventListener('change',e=>setView(state.view,{compareDataMode:e.target.value}));
   document.querySelectorAll('.nav-tab').forEach(btn => {
     btn.addEventListener('click', () => setView(btn.dataset.nav));
@@ -24,3 +34,5 @@ function startApplication(){
   render();
 }
 startApplication();
+
+export { startApplication };

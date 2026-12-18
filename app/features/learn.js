@@ -1,11 +1,25 @@
+import { openInspector, workspaceDraftGate } from "../components/common.js";
+import { actionAttr } from "../core/action-markup.js";
+import { bindSearchInput } from "../core/events.js";
+import { escapeHtml } from "../core/format.js";
+import { render } from "../core/router.js";
+import { state } from "../core/state.js";
+import { saveLocalWorkspace, updateStudyNotes } from "../core/storage.js";
+import { renderCoverageMatrix } from "../../coverage-matrix.js";
+import { SOURCES } from "../../data/catalog.js";
+import { renderEvidenceRegistryStatus } from "../../data/evidence-ui.js";
+import { CONCEPTS, QUIZ_ITEMS, STORIES } from "../../data/illustrative-research.js";
+import { isIllustrativeWorkspace } from "../../data/observation-repository.js";
+import { renderPhaseAcceptance } from "../../data/research-progress.js";
+
 /* M06 glossary, quiz, source transparency, matrix entrance and notes. */
 function inspectConcept(conceptId) {
   if(!isIllustrativeWorkspace()){openInspector('教學內容隔離','此內容尚未逐項覆核',workspaceDraftGate('教學草稿','此入口只供教學示範。'));return; }
   const c = CONCEPTS.find(x => x.id === conceptId);
   if (!c) return;
   const jumpAction = c.relatedInstitutionTopic
-    ? `closeInspector(); setView('compare', { compareSubTab: 'institution', institutionTopic: '${c.relatedInstitutionTopic}' });`
-    : `closeInspector(); setView('compare', { compareSubTab: 'data', compareIndicator: '${c.relatedIndicator}' });`;
+    ? ['setView', 'compare', {compareSubTab:'institution',institutionTopic:c.relatedInstitutionTopic}]
+    : ['setView', 'compare', {compareSubTab:'data',compareIndicator:c.relatedIndicator}];
   const jumpLabel = c.relatedInstitutionTopic
     ? '前往 M09 世界制度比較查看實例對照 →'
     : '前往並排比較查看相關指標圖表 →';
@@ -30,11 +44,11 @@ function inspectConcept(conceptId) {
       </div>
       <div class="pt-2 space-y-2">
         ${relatedStory ? `
-          <button type="button" onclick="closeInspector(); openStory('${relatedStory.id}');" class="w-full py-2 px-3 rounded-lg border border-[var(--primary)] bg-[var(--background)] text-[var(--primary)] hover:bg-[var(--secondary)] text-xs font-semibold cursor-pointer">
+          <button type="button" ${actionAttr(["closeInspector"],["openStory",relatedStory.id])} class="w-full py-2 px-3 rounded-lg border border-[var(--primary)] bg-[var(--background)] text-[var(--primary)] hover:bg-[var(--secondary)] text-xs font-semibold cursor-pointer">
             閱讀相關 M04 主題故事：${escapeHtml(relatedStory.shortTitle)} →
           </button>
         ` : ''}
-        <button type="button" onclick="${jumpAction}" class="w-full py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
+        <button type="button" ${actionAttr(['closeInspector'],jumpAction)} class="w-full py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
           ${jumpLabel}
         </button>
       </div>
@@ -44,7 +58,7 @@ function inspectConcept(conceptId) {
 
 function renderLearnView() {
   const tab = state.learnSubTab;
-  if(!isIllustrativeWorkspace()&&['glossary','quiz'].includes(tab))return workspaceDraftGate('Learn 學習中心','概念百科的數值例子及小測收錄教學材料。')+`<div class="mt-4"><button type="button" onclick="setView('learn',{learnSubTab:'sources'})" class="border border-[var(--border)] rounded-lg px-4 py-2 text-[var(--link)]">來源、資料狀態及階段驗收 →</button></div>`;
+  if(!isIllustrativeWorkspace()&&['glossary','quiz'].includes(tab))return workspaceDraftGate('Learn 學習中心','概念百科的數值例子及小測收錄教學材料。')+`<div class="mt-4"><button type="button" ${actionAttr(["setView",'learn',{learnSubTab:'sources'}])} class="border border-[var(--border)] rounded-lg px-4 py-2 text-[var(--link)]">來源、資料狀態及階段驗收 →</button></div>`;
   const gq = state.glossaryQuery.trim().toLowerCase();
   const filteredConcepts = CONCEPTS.filter(c =>
     !gq || c.term.toLowerCase().includes(gq) || c.en.toLowerCase().includes(gq) || c.summary.toLowerCase().includes(gq)
@@ -61,16 +75,16 @@ function renderLearnView() {
         </div>
 
         <div class="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 overflow-x-auto whitespace-nowrap self-start">
-          <button type="button" onclick="setView('learn', { learnSubTab: 'glossary' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'glossary' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
+          <button type="button" ${actionAttr(["setView",'learn',{learnSubTab:'glossary'}])} class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'glossary' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
             概念百科
           </button>
-          <button type="button" onclick="setView('learn', { learnSubTab: 'quiz' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'quiz' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
+          <button type="button" ${actionAttr(["setView",'learn',{learnSubTab:'quiz'}])} class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'quiz' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
             概念小測（附解析）
           </button>
-          <button type="button" onclick="setView('learn', { learnSubTab: 'sources' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'sources' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
+          <button type="button" ${actionAttr(["setView",'learn',{learnSubTab:'sources'}])} class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'sources' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
             來源與資料狀態
           </button>
-          <button type="button" onclick="setView('learn', { learnSubTab: 'coverage' })" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'coverage' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
+          <button type="button" ${actionAttr(["setView",'learn',{learnSubTab:'coverage'}])} class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${tab === 'coverage' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
             100 角度獨立矩陣
           </button>
         </div>
@@ -91,10 +105,10 @@ function renderLearnView() {
                     <div class="text-xs font-mono text-[var(--muted-foreground)]">${escapeHtml(c.en)} · [${escapeHtml(c.source)}]</div>
                   </div>
                   <div class="flex flex-col items-end gap-1 shrink-0">
-                    ${c.relatedStoryId ? `<button type="button" onclick="openStory('${c.relatedStoryId}')" class="text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer">讀主題故事 →</button>` : ''}
+                    ${c.relatedStoryId ? `<button type="button" ${actionAttr(["openStory",c.relatedStoryId])} class="text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer">讀主題故事 →</button>` : ''}
                     ${c.relatedInstitutionTopic
-                      ? `<button type="button" onclick="setView('compare', { compareSubTab: 'institution', institutionTopic: '${c.relatedInstitutionTopic}' })" class="text-xs text-[var(--link)] hover:underline cursor-pointer">看制度對照 →</button>`
-                      : `<button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: '${c.relatedIndicator}' })" class="text-xs text-[var(--link)] hover:underline cursor-pointer">看相關圖表 →</button>`
+                      ? `<button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'institution',institutionTopic:c.relatedInstitutionTopic}])} class="text-xs text-[var(--link)] hover:underline cursor-pointer">看制度對照 →</button>`
+                      : `<button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:c.relatedIndicator}])} class="text-xs text-[var(--link)] hover:underline cursor-pointer">看相關圖表 →</button>`
                     }
                   </div>
                 </div>
@@ -132,7 +146,7 @@ function renderLearnView() {
                       else if (oIdx === picked && !correct) btnClass = 'border-[var(--error)] bg-[var(--secondary)]';
                     }
                     return `
-                      <button type="button" onclick="answerQuiz('${q.id}', ${oIdx})" class="w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer ${btnClass}">
+                      <button type="button" ${actionAttr(["answerQuiz",q.id,oIdx])} class="w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer ${btnClass}">
                         <span class="font-mono text-xs mr-2 text-[var(--muted-foreground)]">${String.fromCharCode(65 + oIdx)}.</span>${escapeHtml(opt)}
                       </button>
                     `;
@@ -144,7 +158,7 @@ function renderLearnView() {
                       ${correct ? '✓ 回答正確！' : `參考答案為 ${String.fromCharCode(65 + q.answer)}`}
                     </div>
                     <p class="text-[var(--foreground)] leading-relaxed">${escapeHtml(q.explanation)}</p>
-                    <button type="button" onclick="inspectConcept('${q.conceptId}')" class="text-[var(--link)] hover:underline cursor-pointer">
+                    <button type="button" ${actionAttr(["inspectConcept",q.conceptId])} class="text-[var(--link)] hover:underline cursor-pointer">
                       開啟相關概念百科詳解 →
                     </button>
                   </div>
@@ -190,7 +204,7 @@ function renderLearnView() {
                   依據 <code class="text-[var(--code-foreground)]">agent.md §10.3</code>：進度、已儲存比較組合與筆記僅儲存於你目前的裝置瀏覽器（不傳送至伺服器），清除瀏覽資料將遺失。
                 </p>
               </div>
-              <button type="button" onclick="resetLocalWorkspace()" class="px-3 py-1.5 rounded-lg border border-[var(--error)] text-[var(--error)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+              <button type="button" ${actionAttr(["resetLocalWorkspace"])} class="px-3 py-1.5 rounded-lg border border-[var(--error)] text-[var(--error)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
                 重設本機學習紀錄
               </button>
             </div>
@@ -203,7 +217,7 @@ function renderLearnView() {
               <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
                 <div class="text-[var(--muted-foreground)]">已儲存比較組合</div>
                 <div class="font-editorial text-lg font-bold text-[var(--foreground)] tabular-nums mt-0.5">${state.savedComparisons.length} 組</div>
-                <button type="button" onclick="setView('compare',{compareSubTab:'data'})" class="text-xs mt-1 text-[var(--link)] hover:underline cursor-pointer">管理比較組合 →</button>
+                <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data'}])} class="text-xs mt-1 text-[var(--link)] hover:underline cursor-pointer">管理比較組合 →</button>
               </div>
               <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
                 <div class="text-[var(--muted-foreground)]">探究筆記字數</div>
@@ -248,7 +262,7 @@ function renderLearnView() {
           </div>
         </section>
       ` : `
-        ${typeof renderCoverageMatrix==='function' ? renderCoverageMatrix() : '<section class="p-5 border border-[var(--border)] rounded-xl">覆蓋矩陣資源未能載入。請重新整理網站後再試；其他內容仍可閱讀。</section>'}
+        ${renderCoverageMatrix()}
       `}
     </div>
   `;
@@ -267,3 +281,5 @@ function bindLearnEvents(){
   }
   bindSearchInput('glossary-search','glossaryQuery');
 }
+
+export { answerQuiz, bindLearnEvents, inspectConcept, renderLearnView };

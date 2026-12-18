@@ -1,3 +1,10 @@
+import { showToast } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml } from "../../core/format.js";
+import { render } from "../../core/router.js";
+import { state } from "../../core/state.js";
+import { SCENARIOS } from "../../../data/illustrative-research.js";
+
 /* M05 scenario lab, intensity and reset controls. */
 function resetScenarioBaseline() {
   state.scenarioId = 'energy_shock';
@@ -25,7 +32,7 @@ function renderScenarioLab() {
                 依 agent.md §5 M05，第一版情境實驗室採可解釋的定性傳導規則，調整衝擊類型、強度與時間跨度，同時呈現受益群體、承擔成本群體與不確定性。
               </p>
             </div>
-            <button type="button" onclick="resetScenarioBaseline()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+            <button type="button" ${actionAttr(["resetScenarioBaseline"])} class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
               重設基準情境
             </button>
           </div>
@@ -37,7 +44,7 @@ function renderScenarioLab() {
                 <div class="text-xs font-semibold text-[var(--foreground)]">1. 選擇衝擊情境</div>
                 <div class="space-y-1.5">
                   ${SCENARIOS.map(s => `
-                    <button type="button" onclick="setView('research', { scenarioId: '${s.id}' })" class="w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors cursor-pointer ${s.id === scen.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}">
+                    <button type="button" ${actionAttr(["setView",'research',{scenarioId:s.id}])} class="w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors cursor-pointer ${s.id === scen.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}">
                       <div class="font-semibold">${escapeHtml(s.title)}</div>
                       <div class="opacity-80 mt-0.5">${escapeHtml(s.category)}</div>
                     </button>
@@ -64,7 +71,7 @@ function renderScenarioLab() {
                     { id: 'medium', label: '中期 (1–3年)' },
                     { id: 'long', label: '長期 (5年+)' }
                   ].map(h => `
-                    <button type="button" onclick="setView('research', { scenarioHorizon: '${h.id}' })" class="py-1.5 px-2 rounded border text-xs cursor-pointer ${state.scenarioHorizon === h.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">
+                    <button type="button" ${actionAttr(["setView",'research',{scenarioHorizon:h.id}])} class="py-1.5 px-2 rounded border text-xs cursor-pointer ${state.scenarioHorizon === h.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">
                       ${h.label}
                     </button>
                   `).join('')}
@@ -124,3 +131,5 @@ function bindScenarioEvents(){
   const scenSlider = document.getElementById('scenario-intensity');
   if (scenSlider) scenSlider.addEventListener('input', e => { state.scenarioIntensity = Number(e.target.value); render(); });
 }
+
+export { bindScenarioEvents, renderScenarioLab, resetScenarioBaseline };

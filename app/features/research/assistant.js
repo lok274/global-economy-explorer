@@ -1,3 +1,17 @@
+import { renderClaimBadge, showToast } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { bindSearchInput } from "../../core/events.js";
+import { escapeHtml } from "../../core/format.js";
+import { render, setView } from "../../core/router.js";
+import { state } from "../../core/state.js";
+import { buildM12MarkdownReport } from "../../services/research-report.js";
+import { ECONOMY_IDENTITIES, INDICATORS, PERSPECTIVES } from "../../../data/catalog.js";
+import { COMPARISON_DATA_MODES } from "../../../data/comparison-engine.js";
+import { evidenceHttps, evidenceLocatorText } from "../../../data/evidence-contracts.js";
+import { M12_RETRIEVAL_VERSION, M12_ROLES, runM12GroundedRetrieval } from "../../../data/m12-retrieval.js";
+import { isIllustrativeWorkspace } from "../../../data/observation-repository.js";
+import { M12_SAMPLE_QUESTIONS } from "../../../data/ui-presets.js";
+
 /* M12 assistant UI, query controls and teacher preview. */
 function renderM12RetrievalResult(ret){
   const e=escapeHtml, I=ret.intent;
@@ -34,9 +48,9 @@ function renderM12Assistant(){
                 </p>
               </div>
               <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 text-xs self-start shrink-0">
-                <button type="button" onclick="state.m12SubMode='qa'; render();" class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${subMode === 'qa' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">有來源知識問答</button>
-                <button type="button" onclick="state.m12SubMode='report'; render();" class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${subMode === 'report' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">研究報告草稿匯出</button>
-${isIllustrativeWorkspace()?`                <button type="button" onclick="state.m12SubMode='teacher'; render();" class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${subMode === 'teacher' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">教師探究任務設計</button>`:''}
+                <button type="button" ${actionAttr(["patchUiState","m12SubMode",'qa'],["render"])} class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${subMode === 'qa' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">有來源知識問答</button>
+                <button type="button" ${actionAttr(["patchUiState","m12SubMode",'report'],["render"])} class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${subMode === 'report' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">研究報告草稿匯出</button>
+${isIllustrativeWorkspace()?`                <button type="button" ${actionAttr(["patchUiState","m12SubMode",'teacher'],["render"])} class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${subMode === 'teacher' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">教師探究任務設計</button>`:''}
               </div>
             </div>
 
@@ -50,7 +64,7 @@ ${isIllustrativeWorkspace()?`                <button type="button" onclick="stat
                   <div class="flex flex-wrap items-center gap-1.5 text-xs pt-1">
                     <span class="text-[var(--muted-foreground)]">代表性驗證問題：</span>
                     ${M12_SAMPLE_QUESTIONS.map(sq => `
-                      <button type="button" onclick="state.m12Query='${escapeHtml(sq)}'; render();" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer">
+                      <button type="button" ${actionAttr(["patchUiState","m12Query",sq],["render"])} class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer">
                         ${escapeHtml(sq)}
                       </button>
                     `).join('')}
@@ -69,10 +83,10 @@ ${isIllustrativeWorkspace()?`                <button type="button" onclick="stat
                       { id: 'institutions', label: '制度與居住醫療' },
                       { id: 'future_aging', label: '高齡化與未來轉型' }
                     ].map(th => `
-                      <button type="button" onclick="state.reportTheme='${th.id}'; render();" class="px-3 py-1.5 rounded-lg border cursor-pointer ${state.reportTheme === th.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">${th.label}</button>
+                      <button type="button" ${actionAttr(["patchUiState","reportTheme",th.id],["render"])} class="px-3 py-1.5 rounded-lg border cursor-pointer ${state.reportTheme === th.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">${th.label}</button>
                     `).join('')}
                   </div>
-                  <button type="button" onclick="downloadM12Report()" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
+                  <button type="button" ${actionAttr(["downloadM12Report"])} class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
                     ⤓ 下載研究報告草稿 (.md)
                   </button>
                 </div>
@@ -116,7 +130,7 @@ ${isIllustrativeWorkspace()?`                <button type="button" onclick="stat
                       目前為本機端任務設計預覽；正式多班級分派、跨裝置作業繳交與教師權限隔離須待接入驗證伺服器及資料庫後方啟用。
                     </div>
                   </div>
-                  <button type="button" onclick="launchTeacherStudentPreview()" class="w-full py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
+                  <button type="button" ${actionAttr(["launchTeacherStudentPreview"])} class="w-full py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
                     以指定研究視角進入學生預覽 →
                   </button>
                 </div>
@@ -146,3 +160,5 @@ function bindM12Events(){
   const tPersp = document.getElementById('teacher-persp-select');
   if (tPersp) tPersp.addEventListener('change', e => { state.teacherTaskPerspective = e.target.value; render(); });
 }
+
+export { bindM12Events, launchTeacherStudentPreview, renderM12Assistant };

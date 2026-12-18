@@ -1,21 +1,50 @@
-// Use the real index.html script manifest in all tests. No duplicated script order.
+// Resolve the actual HTML entries and their static named imports.
+// Imports must be local, canonical, relative paths; no manually maintained runtime list.
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
-function siteScripts(html=read('index.html')){
- const seen=new Set();
- return [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].map(([,attrs,body])=>{
-  const m=attrs.match(/(?:^|\s)src="\.\/([a-zA-Z0-9_./-]+\.js)(?:\?v=[^"]+)?"(?=\s|$)/);
-  if(/(?:^|\s)(?:async|defer|type)(?=\s|=|$)/.test(attrs))throw Error('Main scripts must keep deterministic classic script order: '+attrs);
-  if(!m||body.trim()||m[1].split('/').includes('..'))throw Error('Unexpected non-local or inline script in main shell: '+attrs);
-  const file=m[1],role=attrs.match(/\bdata-site-role="([^"]+)"/)?.[1]||'runtime';
-  if(seen.has(file))throw Error('Duplicate script '+file);
-  if(!['runtime','prepaint','bootstrap'].includes(role))throw Error('Unknown script role '+role);
-  if(!fs.existsSync(path.join(root,file)))throw Error('Missing script '+file);
-  seen.add(file);return {file,role};
+function moduleImports(file){
+ const text=read(file);
+ const imports=[...text.matchAll(/^import\s+\{[^}]+\}\s+from\s+["']([^"']+)["'];\s*$/gm)].map(m=>m[1]);
+ const count=(text.match(/^import\b/gm)||[]).length;
+ if(count!==imports.length)throw Error('Unsupported import declaration in '+file+' (use explicit named imports)');
+ return imports.map(ref=>resolveImport(file,ref));
+}
+function resolveImport(file,ref){
+ if(!/^\.\.?\/[a-zA-Z0-9_./-]+\.js$/.test(ref)||ref.includes('//'))throw Error('Nonlocal or noncanonical import '+ref+' in '+file);
+ const resolved=path.posix.normalize(path.posix.join(path.posix.dirname(file),ref));
+ if(resolved.startsWith('../')||!fs.existsSync(path.join(root,resolved)))throw Error('Missing or out-of-root import '+ref+' in '+file);
+ let canonical=path.posix.relative(path.posix.dirname(file),resolved);
+ if(!canonical.startsWith('.'))canonical='./'+canonical;
+ if(ref!==canonical)throw Error('Noncanonical import '+ref+' in '+file);
+ return resolved;
+}
+function htmlEntries(html=read('index.html')){
+ const entries=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].map(([,attrs,body])=>{
+  const m=attrs.match(/(?:^|\s)src="(?:\.\/)?([a-zA-Z0-9_./-]+\.js)(?:\?v=[^"]+)?"(?=\s|$)/);
+  if(!m||body.trim()||m[1].split('/').includes('..')||/\b(?:defer|async)\b/.test(attrs))throw Error('Unexpected script: '+attrs);
+  const type=attrs.match(/\btype="([^"]+)"/)?.[1]||'classic';
+  const role=attrs.match(/\bdata-site-role="([^"]+)"/)?.[1]||(type==='module'?'bootstrap':'runtime');
+  if(!fs.existsSync(path.join(root,m[1])))throw Error('Missing script '+m[1]);
+  return {file:m[1],role,type};
  });
+ return entries;
 }
-function siteTestSource(){
- return siteScripts().filter(s=>s.role==='runtime').map(s=>read(s.file)).join('\n');
+function moduleGraph(entry){
+ const seen=new Set(),active=new Set(),files=[];
+ function walk(file){
+  if(active.has(file))throw Error('Circular dependency: '+[...active,file].join(' -> '));
+  if(seen.has(file))return;
+  active.add(file);for(const dep of moduleImports(file))walk(dep);
+  active.delete(file);seen.add(file);files.push(file);
+ }
+ walk(entry);return files;
 }
-module.exports={root,read,siteScripts,siteTestSource};
+function siteScripts(html=read('index.html')){
+ const entries=htmlEntries(html);
+ if(entries.length!==2||entries[0].type!=='classic'||entries[0].role!=='prepaint'||entries[1].type!=='module'||entries[1].role!=='bootstrap')throw Error('Expected isolated classic prepaint and one native module entry');
+ return [entries[0],...moduleGraph(entries[1].file).map(file=>({file,role:file===entries[1].file?'bootstrap':'runtime',type:'module'}))];
+}
+// Source-text aggregate for *static assertions only*, not executable concatenation.
+function siteTestSource(){return siteScripts().filter(s=>s.role==='runtime').map(s=>read(s.file)).join('\n');}
+module.exports={root,read,moduleImports,resolveImport,htmlEntries,moduleGraph,siteScripts,siteTestSource};

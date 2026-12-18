@@ -1,3 +1,9 @@
+import { renderClaimBadge } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml } from "../../core/format.js";
+import { state } from "../../core/state.js";
+import { STORY_CARE_MODELS } from "../../../data/ui-presets.js";
+
 /* M04 story-specific visual components; illustrative content remains non-formal. */
 function renderStoryVisual(story) {
   if (story.visualType === 'tiva_toggle') {
@@ -13,10 +19,10 @@ function renderStoryVisual(story) {
             <p class="text-xs text-[var(--muted-foreground)]">切換對比「OECD 貿易增加值（TiVA）」與「傳統海關雙邊總額」，看清為何出口總額不等於本地實得收入（G26）。</p>
           </div>
           <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 self-start shrink-0">
-            <button type="button" onclick="setSmartphoneAccountingView('tiva')" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${isTiva ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+            <button type="button" ${actionAttr(["setSmartphoneAccountingView",'tiva'])} class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${isTiva ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
               OECD TiVA 增加值視角
             </button>
-            <button type="button" onclick="setSmartphoneAccountingView('gross')" class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${!isTiva ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+            <button type="button" ${actionAttr(["setSmartphoneAccountingView",'gross'])} class="px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${!isTiva ? 'pill-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
               傳統海關總額與 GDP (−M)
             </button>
           </div>
@@ -31,7 +37,7 @@ function renderStoryVisual(story) {
               </div>
               <div class="font-semibold text-sm text-[var(--foreground)]">晶片架構、OS 生態與品牌</div>
               <p class="text-[var(--muted-foreground)] leading-relaxed">掌握處理器指令集、軟件生態、工業設計專利與全球定價權。WIPO 2017 研究指出此環節擷取最高比例的無形資本價值回報。</p>
-              <button type="button" onclick="selectStoryStep(0)" class="text-[var(--link)] hover:underline cursor-pointer">對應步驟 1 →</button>
+              <button type="button" ${actionAttr(["selectStoryStep",0])} class="text-[var(--link)] hover:underline cursor-pointer">對應步驟 1 →</button>
             </div>
 
             <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2 border-t-4" style="border-top-color:var(--chart-2)">
@@ -41,7 +47,7 @@ function renderStoryVisual(story) {
               </div>
               <div class="font-semibold text-sm text-[var(--foreground)]">光學感測器與高階晶圓封測</div>
               <p class="text-[var(--muted-foreground)] leading-relaxed">日本 CMOS 感測器、德國精密光學與 MEMS、新加坡晶圓封測作為中間品輸入組裝地，在 TiVA 中還原為上游國家的增加值貢獻（EXGR_FVA）。</p>
-              <button type="button" onclick="selectStoryStep(1)" class="text-[var(--link)] hover:underline cursor-pointer">對應步驟 2 →</button>
+              <button type="button" ${actionAttr(["selectStoryStep",1])} class="text-[var(--link)] hover:underline cursor-pointer">對應步驟 2 →</button>
             </div>
 
             <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2 border-t-4" style="border-top-color:var(--chart-4)">
@@ -51,7 +57,7 @@ function renderStoryVisual(story) {
               </div>
               <div class="font-semibold text-sm text-[var(--foreground)]">精密總裝集群與本地配套升級</div>
               <p class="text-[var(--muted-foreground)] leading-relaxed">扣除進口晶片零件後的本地工資、廠房折舊及本地電池／螢幕配套才計入國內增加值（EXGR_DVA）。中游配套越成熟，DVA 留存越高。</p>
-              <button type="button" onclick="selectStoryStep(2)" class="text-[var(--link)] hover:underline cursor-pointer">對應步驟 3 →</button>
+              <button type="button" ${actionAttr(["selectStoryStep",2])} class="text-[var(--link)] hover:underline cursor-pointer">對應步驟 3 →</button>
             </div>
 
             <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2 border-t-4" style="border-top-color:var(--chart-3)">
@@ -61,7 +67,7 @@ function renderStoryVisual(story) {
               </div>
               <div class="font-semibold text-sm text-[var(--foreground)]">自由港空運分揀與門市毛利</div>
               <p class="text-[var(--muted-foreground)] leading-relaxed">香港不計入整機製造貨價，而是將機場空運物流、貿易融資保險及商場門市零售毛利全數計入本地服務業 GDP。</p>
-              <button type="button" onclick="selectStoryStep(3)" class="text-[var(--link)] hover:underline cursor-pointer">對應步驟 4–5 →</button>
+              <button type="button" ${actionAttr(["selectStoryStep",3])} class="text-[var(--link)] hover:underline cursor-pointer">對應步驟 4–5 →</button>
             </div>
           </div>
         ` : `
@@ -122,9 +128,9 @@ function renderStoryVisual(story) {
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">聚焦急性醫院出院後的長期日常照護安排，不將不同文化與居住條件簡化為單一優劣分數。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <button type="button" onclick="setView('compare', { compareSubTab: 'institution', institutionTopic: 'healthcare' })" class="text-[var(--link)] hover:underline cursor-pointer">對照 M09 急性醫療制度 →</button>
+            <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'institution',institutionTopic:'healthcare'}])} class="text-[var(--link)] hover:underline cursor-pointer">對照 M09 急性醫療制度 →</button>
             <span class="text-[var(--muted-foreground)]">·</span>
-            <button type="button" onclick="setView('research', { labSubTab: 'graph' })" class="text-[var(--link)] hover:underline cursor-pointer">查看 M07 人口老化關聯圖 →</button>
+            <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph'}])} class="text-[var(--link)] hover:underline cursor-pointer">查看 M07 人口老化關聯圖 →</button>
           </div>
         </div>
 
@@ -134,7 +140,7 @@ function renderStoryVisual(story) {
               <div class="space-y-2">
                 <div class="flex items-center justify-between gap-1">
                   <span class="font-editorial font-bold text-sm text-[var(--foreground)]">${escapeHtml(m.name)}</span>
-                  <button type="button" onclick="openEconomyProfile('${m.code}', 'D10')" class="font-mono text-[var(--link)] hover:underline cursor-pointer">${m.code} 檔案</button>
+                  <button type="button" ${actionAttr(["openEconomyProfile",m.code,'D10'])} class="font-mono text-[var(--link)] hover:underline cursor-pointer">${m.code} 檔案</button>
                 </div>
                 <div class="px-2 py-1 rounded bg-[var(--secondary)] font-medium text-[var(--foreground)]">${escapeHtml(m.law)}</div>
                 <div class="space-y-1.5 pt-1">
@@ -166,9 +172,9 @@ function renderStoryVisual(story) {
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">嚴格區分「官方進口統計事實（逾九成食物進口）」與「門市可貿易食材 vs 本地非貿易服務成本教學示意」。</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button type="button" onclick="setView('research', { labSubTab: 'scenario', scenarioId: 'energy_shock' })" class="text-[var(--link)] hover:underline cursor-pointer">模擬 M05 能源價格衝擊 →</button>
+          <button type="button" ${actionAttr(["setView",'research',{labSubTab:'scenario',scenarioId:'energy_shock'}])} class="text-[var(--link)] hover:underline cursor-pointer">模擬 M05 能源價格衝擊 →</button>
           <span class="text-[var(--muted-foreground)]">·</span>
-          <button type="button" onclick="setView('compare', { compareSubTab: 'institution', institutionTopic: 'housing' })" class="text-[var(--link)] hover:underline cursor-pointer">對照 M09 土地住屋制度 →</button>
+          <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'institution',institutionTopic:'housing'}])} class="text-[var(--link)] hover:underline cursor-pointer">對照 M09 土地住屋制度 →</button>
         </div>
       </div>
 
@@ -212,3 +218,5 @@ function renderStoryVisual(story) {
     </div>
   `;
 }
+
+export { renderStoryVisual };

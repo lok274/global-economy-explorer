@@ -1,3 +1,9 @@
+import { CONTENT_MODULES, INDICATORS, SOURCES, YEARS } from "./catalog.js";
+import { CSV_EXPORT_SCHEMA_VERSION, csvFilename, csvJson, csvReleaseId, csvSerialize, csvTimestamp } from "./csv-export.js";
+import { ECONOMIES, MONETARY_FX_DATA } from "./illustrative-profiles.js";
+import { GLOBAL_NETWORK_LAYERS, HISTORY_TIMELINES, INSTITUTION_COMPARE, STORIES } from "./illustrative-research.js";
+import { RESEARCH_ANGLE_CATALOG } from "./research-angles.js";
+
 /* Coverage index for agent.md v2.0 §2 / §8.3. No observation values are duplicated.
  * Each angle/economy pair is constructed from the existing prototype and explicit review records.
  * A keyword match is a navigation suggestion, not evidence of a verified fact.
@@ -201,3 +207,5 @@ function researchCoverageCsvDocument(cells,{scope='all',filters={},date=new Date
   return {csv:csvSerialize(COVERAGE_CSV_HEADER,rows),filename:csvFilename(['coverage-index',scope,COVERAGE_INDEX_VERSION],date),rowCount:rows.length,kind:'coverage_index'};
 }
 function researchCoverageCSV(cells,options={}){return researchCoverageCsvDocument(cells,options).csv;}
+
+export { COVERAGE_CSV_HEADER, COVERAGE_INDEX_VERSION, COVERAGE_STATUS, coverageCounts, coverageSourceIds, filterResearchCoverage, getResearchCoverage, researchCoverageCSV, researchCoverageCsvDocument };

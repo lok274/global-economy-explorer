@@ -1,3 +1,8 @@
+import { renderClaimBadge } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml } from "../../core/format.js";
+import { DEBT_ANATOMY_DATA, MICRO_PPP_DATA, MIGRATION_TALENT_DATA, REGIONAL_DIVIDE_DATA, TAX_MIX_DATA } from "../../../data/illustrative-profiles.js";
+
 /* M02 illustrative profile panels only; called through the teaching-mode profile gate. */
 function renderProfileLivingFinanceTax(ec, activeModMeta) {
   return `            ${activeModMeta.id === 'D10' && MICRO_PPP_DATA[ec.id] ? (() => {
@@ -12,8 +17,8 @@ function renderProfileLivingFinanceTax(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--warning)]">示範基準籃子 · illustrative</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'electricity_price_kwh' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較電價 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'micro_ppp' })" class="text-[var(--link)] hover:underline cursor-pointer">看生活成本因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'electricity_price_kwh'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較電價 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'micro_ppp'}])} class="text-[var(--link)] hover:underline cursor-pointer">看生活成本因果圖 →</button>
                     </div>
                   </div>
                   <div class="text-xs text-[var(--muted-foreground)]">
@@ -73,9 +78,9 @@ function renderProfileLivingFinanceTax(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">不可單純相加判斷破產風險</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'gov_debt_gdp_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較債務率 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'debt_resilience' })" class="text-[var(--link)] hover:underline cursor-pointer">看債務因果圖 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'scenario', scenarioId: 'rate_hike' })" class="text-[var(--link)] hover:underline cursor-pointer">測試加息情境 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'gov_debt_gdp_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較債務率 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'debt_resilience'}])} class="text-[var(--link)] hover:underline cursor-pointer">看債務因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'scenario',scenarioId:'rate_hike'}])} class="text-[var(--link)] hover:underline cursor-pointer">測試加息情境 →</button>
                     </div>
                   </div>
                   <div class="space-y-2">
@@ -120,8 +125,8 @@ function renderProfileLivingFinanceTax(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">${gapLatest !== null ? '最富／最貧省邦人均產出約 ' + gapLatest.toFixed(1) + ' 倍' : '單一都會區／非省邦口徑'}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'urbanization_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較城鎮化率 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'regional_divide' })" class="text-[var(--link)] hover:underline cursor-pointer">看區域落差因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'urbanization_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較城鎮化率 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'regional_divide'}])} class="text-[var(--link)] hover:underline cursor-pointer">看區域落差因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -155,8 +160,8 @@ function renderProfileLivingFinanceTax(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">僑匯佔 GDP ${rem24 !== null ? rem24.toFixed(2) + '%' : 'null'}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'immigrant_share_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較移民佔比 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'migration_talent' })" class="text-[var(--link)] hover:underline cursor-pointer">看人才移民因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'immigrant_share_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較移民佔比 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'migration_talent'}])} class="text-[var(--link)] hover:underline cursor-pointer">看人才移民因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -200,8 +205,8 @@ function renderProfileLivingFinanceTax(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">間接消費稅佔總稅收 ${indLatest !== null ? indLatest.toFixed(1) + '%' : 'null'}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'tax_revenue_gdp_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較稅收佔比 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'tax_redistribution' })" class="text-[var(--link)] hover:underline cursor-pointer">看稅制因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'tax_revenue_gdp_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較稅收佔比 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'tax_redistribution'}])} class="text-[var(--link)] hover:underline cursor-pointer">看稅制因果圖 →</button>
                     </div>
                   </div>
                   <div class="space-y-1.5">
@@ -238,3 +243,5 @@ function renderProfileLivingFinanceTax(ec, activeModMeta) {
 
 `;
 }
+
+export { renderProfileLivingFinanceTax };

@@ -51,3 +51,5 @@ const STORY_CARE_MODELS = [
         accent: 'var(--chart-4)'
       }
     ];
+
+export { M12_SAMPLE_QUESTIONS, STORY_CARE_MODELS };

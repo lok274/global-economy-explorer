@@ -1,3 +1,12 @@
+import { renderClaimBadge, showToast } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml } from "../../core/format.js";
+import { render, setView } from "../../core/router.js";
+import { state } from "../../core/state.js";
+import { getEconomyById } from "../../services/comparison.js";
+import { ECONOMIES } from "../../../data/illustrative-profiles.js";
+import { GLOBAL_NETWORK_LAYERS, HISTORY_TIMELINES, HISTORY_TIMELINE_ERAS } from "../../../data/illustrative-research.js";
+
 /* M10 timeline and network layers. */
 function toggleTimelineEconomy(id) {
   const ec = getEconomyById(id);
@@ -57,15 +66,15 @@ function renderHistoryComparison() {
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 text-xs">
-                <button type="button" onclick="state.timelineViewMode='timeline'; render();" class="px-2.5 py-1 rounded-md font-medium cursor-pointer ${state.timelineViewMode !== 'network' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
+                <button type="button" ${actionAttr(["patchUiState","timelineViewMode",'timeline'],["render"])} class="px-2.5 py-1 rounded-md font-medium cursor-pointer ${state.timelineViewMode !== 'network' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
                   並排歷史時間軸
                 </button>
-                <button type="button" onclick="state.timelineViewMode='network'; render();" class="px-2.5 py-1 rounded-md font-medium cursor-pointer ${state.timelineViewMode === 'network' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
+                <button type="button" ${actionAttr(["patchUiState","timelineViewMode",'network'],["render"])} class="px-2.5 py-1 rounded-md font-medium cursor-pointer ${state.timelineViewMode === 'network' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">
                   全球關係網絡（4 圖層）
                 </button>
               </div>
               ${state.timelineViewMode !== 'network' ? `
-                <button type="button" onclick="syncTimelineFromDataCompare()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">
+                <button type="button" ${actionAttr(["syncTimelineFromDataCompare"])} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">
                   ⇄ 同步 M03 比較對象
                 </button>
               ` : ''}
@@ -79,7 +88,7 @@ function renderHistoryComparison() {
                 <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
                   <div class="flex flex-wrap gap-1.5">
                     ${GLOBAL_NETWORK_LAYERS.map(ly => `
-                      <button type="button" onclick="state.networkLayerId='${ly.id}'; render();" class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${ly.id === activeLayer.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}">
+                      <button type="button" ${actionAttr(["patchUiState","networkLayerId",ly.id],["render"])} class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${ly.id === activeLayer.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}">
                         ${escapeHtml(ly.name)}
                       </button>
                     `).join('')}
@@ -112,7 +121,7 @@ function renderHistoryComparison() {
                     ${ECONOMIES.map(ec => {
                       const involved = activeLayer.links.some(l => l.from === ec.id || l.to === ec.id);
                       return `
-                        <g class="map-pin" opacity="${involved ? 1 : 0.35}" tabindex="0" role="button" aria-label="開啟${escapeHtml(ec.name)}檔案" onclick="openEconomyProfile('${ec.id}', 'D11')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEconomyProfile('${ec.id}','D11');}">
+                        <g class="map-pin" opacity="${involved ? 1 : 0.35}" tabindex="0" role="button" aria-label="開啟${escapeHtml(ec.name)}檔案" ${actionAttr(["openEconomyProfile",ec.id,'D11'])} data-action-keyboard="true">
                           <circle cx="${ec.mapPos.x}" cy="${ec.mapPos.y}" r="${involved ? 7.5 : 5.5}" fill="var(${ec.colorVar})" stroke="var(--background)" stroke-width="2" />
                           <text x="${ec.mapPos.x + 10}" y="${ec.mapPos.y + 4}" font-size="12" font-weight="${involved ? '700' : '400'}" fill="var(--foreground)">${escapeHtml(ec.name)}</text>
                         </g>
@@ -137,8 +146,8 @@ function renderHistoryComparison() {
                         <div class="font-medium text-[var(--primary)]">${escapeHtml(lk.label)}</div>
                         <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(lk.note)}</p>
                         <div class="flex gap-3 pt-1">
-                          <button type="button" onclick="openEconomyProfile('${lk.from}', 'D11')" class="text-[var(--link)] hover:underline cursor-pointer">看 ${escapeHtml(e1 ? e1.name : lk.from)} D11 →</button>
-                          <button type="button" onclick="openEconomyProfile('${lk.to}', 'D11')" class="text-[var(--link)] hover:underline cursor-pointer">看 ${escapeHtml(e2 ? e2.name : lk.to)} D11 →</button>
+                          <button type="button" ${actionAttr(["openEconomyProfile",lk.from,'D11'])} class="text-[var(--link)] hover:underline cursor-pointer">看 ${escapeHtml(e1 ? e1.name : lk.from)} D11 →</button>
+                          <button type="button" ${actionAttr(["openEconomyProfile",lk.to,'D11'])} class="text-[var(--link)] hover:underline cursor-pointer">看 ${escapeHtml(e2 ? e2.name : lk.to)} D11 →</button>
                         </div>
                       </div>
                     `;
@@ -153,16 +162,16 @@ function renderHistoryComparison() {
               <span class="font-semibold text-[var(--foreground)]">選擇並排對照經濟體（${state.timelineIds.length} / 4，至少 2 個）</span>
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[var(--muted-foreground)]">快速對照組合：</span>
-                <button type="button" onclick="applyTimelinePreset(['HKG','SGP','JPN','CHN'])" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">★ 東亞四地轉型</button>
-                <button type="button" onclick="applyTimelinePreset(['USA','DEU','BRA','ZAF'])" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">★ 跨洲憲制與分配</button>
-                <button type="button" onclick="applyTimelinePreset(['IND','IDN','MEX','SAU'])" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">★ 新興工業與資源轉型</button>
+                <button type="button" ${actionAttr(["applyTimelinePreset",['HKG','SGP','JPN','CHN']])} class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">★ 東亞四地轉型</button>
+                <button type="button" ${actionAttr(["applyTimelinePreset",['USA','DEU','BRA','ZAF']])} class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">★ 跨洲憲制與分配</button>
+                <button type="button" ${actionAttr(["applyTimelinePreset",['IND','IDN','MEX','SAU']])} class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">★ 新興工業與資源轉型</button>
               </div>
             </div>
             <div class="flex flex-wrap gap-1.5">
               ${ECONOMIES.map(ec => {
                 const active = state.timelineIds.includes(ec.id);
                 return `
-                  <button type="button" onclick="toggleTimelineEconomy('${ec.id}')" class="px-2.5 py-1 rounded-full border text-xs transition-colors cursor-pointer ${active ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
+                  <button type="button" ${actionAttr(["toggleTimelineEconomy",ec.id])} class="px-2.5 py-1 rounded-full border text-xs transition-colors cursor-pointer ${active ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
                     ${active ? '✓ ' : '+ '}${escapeHtml(ec.name)}
                   </button>
                 `;
@@ -173,9 +182,9 @@ function renderHistoryComparison() {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[var(--border)] text-xs">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-semibold text-[var(--muted-foreground)] mr-1">時期篩選：</span>
-                <button type="button" onclick="state.timelineEra='all'; render();" class="px-2.5 py-1 rounded-md border cursor-pointer ${state.timelineEra === 'all' ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">全部時期</button>
+                <button type="button" ${actionAttr(["patchUiState","timelineEra",'all'],["render"])} class="px-2.5 py-1 rounded-md border cursor-pointer ${state.timelineEra === 'all' ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">全部時期</button>
                 ${HISTORY_TIMELINE_ERAS.map(er => `
-                  <button type="button" onclick="state.timelineEra='${er.id}'; render();" class="px-2.5 py-1 rounded-md border cursor-pointer ${state.timelineEra === er.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">
+                  <button type="button" ${actionAttr(["patchUiState","timelineEra",er.id],["render"])} class="px-2.5 py-1 rounded-md border cursor-pointer ${state.timelineEra === er.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">
                     ${escapeHtml(er.label.split('：')[0])}
                   </button>
                 `).join('')}
@@ -183,7 +192,7 @@ function renderHistoryComparison() {
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-semibold text-[var(--muted-foreground)] mr-1">事件類型：</span>
                 ${['all', '制度轉折', '產業貿易', '社會福利', '外部衝擊'].map(cat => `
-                  <button type="button" onclick="state.timelineCategory='${cat}'; render();" class="px-2.5 py-1 rounded-md border cursor-pointer ${state.timelineCategory === cat ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">
+                  <button type="button" ${actionAttr(["patchUiState","timelineCategory",cat],["render"])} class="px-2.5 py-1 rounded-md border cursor-pointer ${state.timelineCategory === cat ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">
                     ${cat === 'all' ? '全部類型' : escapeHtml(cat)}
                   </button>
                 `).join('')}
@@ -210,7 +219,7 @@ function renderHistoryComparison() {
                       return `
                         <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2.5">
                           <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--border)]">
-                            <button type="button" onclick="openEconomyProfile('${eid}', 'D03')" class="font-editorial font-bold text-sm text-[var(--link)] hover:underline cursor-pointer">
+                            <button type="button" ${actionAttr(["openEconomyProfile",eid,'D03'])} class="font-editorial font-bold text-sm text-[var(--link)] hover:underline cursor-pointer">
                               ${escapeHtml(ec ? ec.name : eid)}
                             </button>
                             <span class="text-xs text-[var(--muted-foreground)] font-mono">${escapeHtml(eid)}</span>
@@ -231,9 +240,9 @@ function renderHistoryComparison() {
                               <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/60">
                                 <span class="font-mono text-[var(--muted-foreground)]">[${escapeHtml(ev.source)}]</span>
                                 <div class="flex flex-wrap gap-2">
-                                  <button type="button" onclick="openEconomyProfile('${eid}', '${ev.module || 'D03'}')" class="text-[var(--link)] hover:underline cursor-pointer">看 ${escapeHtml(ev.module || 'D03')} →</button>
-                                  ${ev.relatedConceptId ? `<button type="button" onclick="inspectConcept('${ev.relatedConceptId}')" class="text-[var(--primary)] hover:underline cursor-pointer">概念 →</button>` : ''}
-                                  ${ev.relatedStoryId ? `<button type="button" onclick="openStory('${ev.relatedStoryId}')" class="text-[var(--primary)] hover:underline cursor-pointer">故事 →</button>` : ''}
+                                  <button type="button" ${actionAttr(["openEconomyProfile",eid,ev.module || 'D03'])} class="text-[var(--link)] hover:underline cursor-pointer">看 ${escapeHtml(ev.module || 'D03')} →</button>
+                                  ${ev.relatedConceptId ? `<button type="button" ${actionAttr(["inspectConcept",ev.relatedConceptId])} class="text-[var(--primary)] hover:underline cursor-pointer">概念 →</button>` : ''}
+                                  ${ev.relatedStoryId ? `<button type="button" ${actionAttr(["openStory",ev.relatedStoryId])} class="text-[var(--primary)] hover:underline cursor-pointer">故事 →</button>` : ''}
                                 </div>
                               </div>
                             </div>
@@ -250,3 +259,5 @@ function renderHistoryComparison() {
         </section>
       `;
 }
+
+export { applyTimelinePreset, openTimelineWith, renderHistoryComparison, syncTimelineFromDataCompare, toggleTimelineEconomy };

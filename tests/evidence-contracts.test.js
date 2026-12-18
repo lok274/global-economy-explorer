@@ -1,9 +1,10 @@
+const {runSiteTest}=require('./esm-harness');
+(async()=>{
 // node tests/evidence-contracts.test.js — shape, graph, publication & output (synthetic fixtures ONLY).
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=read('index.html');
-const code=require('../scripts/site-manifest').siteTestSource();
-const result=new Function('schemaText',code+`
+const result=await runSiteTest(`
 const assert=(condition,label)=>{if(!condition)throw Error(label);};
 let checks=0;
 const ok=(condition,label)=>{assert(condition,label);checks++};
@@ -91,9 +92,9 @@ const converted=clone(good);Object.assign(converted.observations.reported[1],{ra
 const cp=compileEvidenceBundle(converted,ctx);
 ok(cp.valid&&cp.observations.reported[1].rawValue===-5&&cp.observations.reported[1].value===-0.5,'transformation raw/normalized preserve');
 // Full frontend path with canonical synthetic publication, then restore the real registry.
-const priorCache=cachedEvidencePublication,priorMapping=ind.comparisonSeries;
+const priorCache=testEvidenceCache.value,priorMapping=ind.comparisonSeries;
 SOURCES[sourceCode]=ctx.catalog[sourceCode];ind.comparisonSeries=syntheticIndicator.comparisonSeries;
-cachedEvidencePublication=result;
+testEvidenceCache.value=result;
 try{
  state.compareIds=['HKG','SGP'];state.compareIndicator='gdp_growth';state.compareDataMode='reported';state.compareYearMode='common';
  ok(latestObservation('HKG','gdp_growth','reported').observationId===a.id,'repository integration selects published observation');
@@ -103,11 +104,13 @@ try{
  ok(getCurrentComparison().rankingAllowed,'actual frontend cross-economy adapter consumes publication');
  ok(renderPublishedClaims('HKG','reported').includes(claim.id)&&!renderPublishedClaims('HKG','estimate').includes(claim.id),'claim rendering bound to observation mode');
  ok(buildM12MarkdownReport().includes(claim.id)&&buildM12MarkdownReport().includes(claimCit.id)&&buildM12MarkdownReport().includes(a.id),'report includes exact claim and observation citations');
-}finally{cachedEvidencePublication=priorCache;if(priorMapping===undefined)delete ind.comparisonSeries;else ind.comparisonSeries=priorMapping;delete SOURCES[sourceCode];}
+}finally{testEvidenceCache.value=priorCache;if(priorMapping===undefined)delete ind.comparisonSeries;else ind.comparisonSeries=priorMapping;delete SOURCES[sourceCode];}
 const prod=getEvidencePublication();
 ok(prod.valid,'current production bundle structurally valid');
 ok(prod.claims.every(c=>c.workspace==='formal')&&Object.values(prod.observations).flat().every(o=>o.status!=='illustrative'),'production cannot publish teaching');
 ok(renderEvidenceRegistryStatus().includes('data-evidence-registry="valid"'),'publication registry status UI');
 return {checks,contractVersion:EVIDENCE_CONTRACT_VERSION,productionPublished:{sources:prod.sources.length,citations:prod.citations.length,claims:prod.claims.length,observations:Object.values(prod.observations).flat().length},syntheticOnly:true};
-`)(read('schemas/evidence-bundle.schema.json'));
+`,["schemaText"],[read('schemas/evidence-bundle.schema.json')]);
 console.log('Evidence contract tests passed. '+JSON.stringify(result,null,2));
+
+})().catch(error=>{console.error(error);process.exitCode=1;});

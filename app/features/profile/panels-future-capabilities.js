@@ -1,3 +1,7 @@
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml } from "../../core/format.js";
+import { CLIMATE_RESILIENCE_DATA, GENDER_ECONOMY_DATA, HEALTH_SPAN_DATA, MONETARY_FX_DATA, SAVINGS_CONSUMPTION_DATA, SCIENCE_CAPITAL_DATA, SKILLS_MISMATCH_DATA, URBAN_MOBILITY_DATA } from "../../../data/illustrative-profiles.js";
+
 /* M02 illustrative profile panels only; called through the teaching-mode profile gate. */
 function renderProfileFutureCapabilities(ec, activeModMeta) {
   return `            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D11') && MONETARY_FX_DATA[ec.id] ? (() => {
@@ -14,8 +18,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(mf.regimeBadge)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'policy_rate_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較政策利率 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'monetary_sovereignty' })" class="text-[var(--link)] hover:underline cursor-pointer">看貨幣主權因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'policy_rate_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較政策利率 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'monetary_sovereignty'}])} class="text-[var(--link)] hover:underline cursor-pointer">看貨幣主權因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -51,8 +55,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(cr.hazardBadge)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'natcat_protection_gap_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較天災保護缺口 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'climate_resilience' })" class="text-[var(--link)] hover:underline cursor-pointer">看氣候韌性因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'natcat_protection_gap_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較天災保護缺口 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'climate_resilience'}])} class="text-[var(--link)] hover:underline cursor-pointer">看氣候韌性因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -88,8 +92,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(hs.healthBadge)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'hale_years' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較健康壽命 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'health_span_burden' })" class="text-[var(--link)] hover:underline cursor-pointer">看健康壽命因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'hale_years'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較健康壽命 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'health_span_burden'}])} class="text-[var(--link)] hover:underline cursor-pointer">看健康壽命因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -126,8 +130,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(sc.capitalBadge)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'ip_net_receipts_gdp_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較知識產權淨收支 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'science_patient_capital' })" class="text-[var(--link)] hover:underline cursor-pointer">看基礎科研與耐心資本因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'ip_net_receipts_gdp_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較知識產權淨收支 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'science_patient_capital'}])} class="text-[var(--link)] hover:underline cursor-pointer">看基礎科研與耐心資本因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -163,8 +167,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(sm.skillsBadge)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'youth_neet_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較青年 NEET →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'skills_mismatch' })" class="text-[var(--link)] hover:underline cursor-pointer">看技能錯配因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'youth_neet_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較青年 NEET →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'skills_mismatch'}])} class="text-[var(--link)] hover:underline cursor-pointer">看技能錯配因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -200,8 +204,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(ge.genderBadge)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'female_management_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較女性管理層 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'gender_she_economy' })" class="text-[var(--link)] hover:underline cursor-pointer">看性別與她經濟因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'female_management_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較女性管理層 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'gender_she_economy'}])} class="text-[var(--link)] hover:underline cursor-pointer">看性別與她經濟因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -237,8 +241,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(um.mobilityBadge)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'ev_sales_share_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較新車 EV 佔比 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'urban_mobility_ev' })" class="text-[var(--link)] hover:underline cursor-pointer">看城市交通與電動化因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'ev_sales_share_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較新車 EV 佔比 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'urban_mobility_ev'}])} class="text-[var(--link)] hover:underline cursor-pointer">看城市交通與電動化因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -274,8 +278,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(sc.savingsBadge)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'household_cons_gdp_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較居民消費佔比 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'savings_consumption_imbalance' })" class="text-[var(--link)] hover:underline cursor-pointer">看消費與儲蓄失衡因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'household_cons_gdp_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較居民消費佔比 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'savings_consumption_imbalance'}])} class="text-[var(--link)] hover:underline cursor-pointer">看消費與儲蓄失衡因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -297,3 +301,5 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
             })() : ''}
 `;
 }
+
+export { renderProfileFutureCapabilities };

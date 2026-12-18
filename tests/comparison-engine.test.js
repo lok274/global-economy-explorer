@@ -1,17 +1,18 @@
+const {runSiteTest}=require('./esm-harness');
+(async()=>{
 // node tests/comparison-engine.test.js
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=read('index.html');
 const code=require('../scripts/site-manifest').siteTestSource();
 const version=read('data/comparison-engine.js').match(/COMPARISON_ENGINE_VERSION='([^']+)'/)[1];
-if(!html.includes('./data/comparison-engine.js?v='+version+'"'))throw Error('Comparison-engine browser cache version must match engine version');
 if(/rankingAllowed:\s*true|state\.compareIds\.includes\('EUU'\)\s*&&\s*state\.compareIds\.includes\('DEU'\)/.test(code))throw Error('Legacy unsafe comparison gate remains');
-const output=new Function(code+`
+const output=await runSiteTest(`
 const ok=(condition,message)=>{if(!condition)throw Error(message);};
 const production=getEvidencePublication();
 ok(production.valid,'production canonical registry validation');
 // Run empty-store regression with explicit fixture, even after true observations are ingested.
-cachedEvidencePublication=compileEvidenceBundle({schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}},evidenceContext());
+testEvidenceCache.value=compileEvidenceBundle({schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}},evidenceContext());
 const formal=alignComparisonSeries(['HKG','SGP'],'gdp_growth','common',2024);
 ok(formal.dataMode==='reported'&&formal.rows.length===2&&formal.rows.every(r=>r.value===null&&r.status==='missing'),'legacy snapshots not formal');
 ok(!formal.comparisonAllowed&&!formal.rankingAllowed&&formal.exportKind==='diagnostic'&&!formal.trendAllowed,'formal missing safe');
@@ -96,5 +97,7 @@ ok(buildM12MarkdownReport().includes('非觀測來源')&&buildM12MarkdownReport(
 state.compareYearMode='latest';page=renderCompareView();
 ok(!page.includes('教學示範長條圖（不可作正式比較或排名）')&&!page.includes('教學示範歷年趨勢'),'latest has no comparison chart');
 return {production:'legacy isolated; common/manual/latest tested',synthetic:'period, status, contract, metadata, conflict, source priority, ties, overlap and CSV safety verified',sampleRows:demo.rows.map(r=>({id:r.economy.id,value:r.value,year:r.year,status:r.status})),engineVersion:COMPARISON_ENGINE_VERSION};
-`)();
+`,[],[]);
 console.log('Comparison regression tests passed.\n'+JSON.stringify(output,null,2));
+
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,3 +1,6 @@
+import { render } from "./router.js";
+import { state } from "./state.js";
+
 /* Feature-local listeners rebound only to freshly rendered DOM; reusable IME-safe search. */
 function bindSearchInput(id,stateKey){
   const input=document.getElementById(id);
@@ -14,12 +17,5 @@ function bindSearchInput(id,stateKey){
   input.addEventListener('compositionend',e=>{composing=false;apply(e,true);});
   input.addEventListener('input',e=>{if(!composing)apply(e,false);});
 }
-function bindViewEvents(){
-  bindExploreEvents();
-  bindProfileEvents();
-  bindCompareEvents();
-  bindScenarioEvents();
-  bindM12Events();
-  if(typeof bindCoverageEvents==='function')bindCoverageEvents();
-  bindLearnEvents();
-}
+
+export { bindSearchInput };

@@ -1,3 +1,5 @@
+const {runSiteTest}=require('./esm-harness');
+(async()=>{
 // End-to-end contract tests, using a strict quote-aware parser and synthetic canonical evidence only.
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),html=read('index.html');
@@ -19,15 +21,14 @@ function parseCsv(text){
   if(!header||new Set(header).size!==header.length||rows.some(r=>r.length!==header.length))throw Error('Malformed table');
   return {header,rows,objects:rows.map(r=>Object.fromEntries(header.map((h,i)=>[h,r[i]])))};
 }
-const code=require('../scripts/site-manifest').siteTestSource();
-const report=new Function('parseCsv','html',code+String.raw`
+const report=await runSiteTest(String.raw`
 let checks=0;
 const ok=(pass,message)=>{checks++;if(!pass)throw Error(message);};
 const rejects=(fn,label)=>{let blocked=false;try{fn();}catch(e){blocked=true;}ok(blocked,label);};
 const copy=x=>JSON.parse(JSON.stringify(x)), date=new Date('2026-12-18T12:34:56.789Z');
 const opts={date};
-ok(html.includes('./data/csv-export.js?v='+CSV_EXPORT_SCHEMA_VERSION+'"'),'browser CSV helper cache version');
-ok(html.includes('./data/comparison-engine.js?v='+COMPARISON_ENGINE_VERSION+'"'),'browser engine cache version');
+ok(CSV_EXPORT_SCHEMA_VERSION==='1.0.0','CSV helper schema version');
+ok(COMPARISON_ENGINE_VERSION==='2.3','comparison engine version');
 const dangerous=['=1+1','+cmd','-1','@SUM(A1)','  =1','\tcmd','\rfoo','\nfoo','\u200B=1','\uFEFF+1','\u202E@SUM(1)','＝1','＋1','－1','＠x'];
 const escaped=parseCsv(csvSerialize(['Value'],dangerous.map(x=>[x]))).objects;
 ok(escaped.every((row,i)=>row.Value==="'"+dangerous[i]),'spreadsheet formula injection incl whitespace/control/fullwidth');
@@ -96,15 +97,15 @@ const badScope=copy(reported);badScope.rows[0].geographyScope='Forged';rejects((
 const noSource=copy(reported);noSource.rows[0].primaryCitationId=null;rejects(()=>parsed(noSource),'reject missing primary citation');
 rejects(()=>parsed(compare(['HKG','HKG'])),'reject blocked result');
 const empty=compileEvidenceBundle({schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}},ctx);
-cachedEvidencePublication=empty;
+testEvidenceCache.value=empty;
 let live=alignComparisonSeries(['HKG','SGP'],'gdp_growth','common',2024,'reported');
 out=parseCsv(comparisonCsvDocument(live,SOURCES,{date,publication:empty}).csv);
 ok(out.objects.every(r=>r.Value==='null'&&r.Export_Kind==='diagnostic'&&r.Candidate_Source_URL&&r.Source_URL===''),'candidate links remain candidate');
-cachedEvidencePublication={valid:false,issues:[{message:'synthetic failure'}],observations:{reported:[],estimate:[],forecast:[]},sources:[],citations:[],claims:[]};
+testEvidenceCache.value={valid:false,issues:[{message:'synthetic failure'}],observations:{reported:[],estimate:[],forecast:[]},sources:[],citations:[],claims:[]};
 live=alignComparisonSeries(['HKG','SGP'],'gdp_growth','manual',2024,'reported');
-out=parseCsv(comparisonCsvDocument(live,SOURCES,{date,publication:cachedEvidencePublication}).csv);
+out=parseCsv(comparisonCsvDocument(live,SOURCES,{date,publication:testEvidenceCache.value}).csv);
 ok(out.objects.every(r=>r.Evidence_Registry_Status==='registry_blocked'&&r.Missing_Kind==='registry_blocked'&&r.Value==='null'),'blocked registry exports diagnosis only');
-cachedEvidencePublication=empty;
+testEvidenceCache.value=empty;
 const all=getResearchCoverage().cells,complete=researchCoverageCsvDocument(all,{date}),full=parseCsv(complete.csv);
 ok(complete.rowCount===1300&&full.rows.length===all.length&&full.header.length===COVERAGE_CSV_HEADER.length&&full.objects.every(r=>r.Export_Kind==='coverage_index'&&r.Export_Scope==='all'&&r.Is_Statistical_Observation==='false'),'all coverage scope and row count');
 ok(full.objects.filter(r=>r.Full_Review_Completed==='true').length===coverageCounts(all).reviewed&&full.objects.some(r=>r.Review_Level==='partial'&&r.Reviewed_Source_Scope==='partial_basic_review'),'partial review not full evidence');
@@ -119,7 +120,8 @@ const Blob=class {constructor(parts,options){this.parts=parts;this.options=optio
 const URL={createObjectURL(blob){activeBlob=blob;return 'blob:test';},revokeObjectURL(){}};
 const document={getElementById:()=>null,body:{appendChild(){}},createElement:()=>{link={click(){downloaded.push({name:this.download,blob:activeBlob});},remove(){}};return link;}};
 const setTimeout=fn=>fn();
-showToast=text=>toasts.push(text);
+Object.assign(globalThis,{document,Blob,URL,setTimeout});
+testToast.value=text=>toasts.push(text);
 state.compareIds=['HKG','SGP'];state.compareIndicator='gdp_growth';state.compareYearMode='manual';state.compareManualYear=1995;state.compareDataMode='reported';
 ok(exportCompareCsv()&&downloaded.length===1&&downloaded[0].name.includes('diagnostic')&&downloaded[0].blob.options.type==='text/csv;charset=utf-8'&&parseCsv(downloaded[0].blob.parts[0]).objects.length===2&&toasts.at(-1).includes('已開始下載'),'comparison UI downloads exact result: '+toasts.at(-1)+' '+downloaded.length);
 state.coverageFilters={economy:'IDN',query:'X09'};
@@ -127,5 +129,7 @@ ok(downloadResearchCoverage('filtered')&&downloaded.length===2&&downloaded[1].na
 state.coverageFilters={query:'not-a-real-angle'};
 ok(downloadResearchCoverage('filtered')===null&&downloaded.length===2,'empty result cannot trigger a download');
 return {checks,comparisonColumns:COMPARISON_CSV_HEADER.length,coverageColumns:COVERAGE_CSV_HEADER.length,coverageRows:complete.rowCount,engine:COMPARISON_ENGINE_VERSION,csvVersion:CSV_EXPORT_SCHEMA_VERSION,syntheticOnly:true};
-`)(parseCsv,html);
+`,["parseCsv","html"],[parseCsv,html]);
 console.log('CSV export contract tests passed. '+JSON.stringify(report,null,2));
+
+})().catch(error=>{console.error(error);process.exitCode=1;});

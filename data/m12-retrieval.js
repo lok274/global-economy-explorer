@@ -1,3 +1,11 @@
+import { state } from "../app/core/state.js";
+import { ECONOMY_IDENTITIES, INDICATORS, SOURCES, YEARS } from "./catalog.js";
+import { COMPARISON_DATA_MODES, COMPARISON_MEMBERSHIP_SETS, comparisonBuildSeries } from "./comparison-engine.js";
+import { evidenceClaimDetails, evidenceHttps, getEvidencePublication, publishedClaimsFor } from "./evidence-contracts.js";
+import { CONCEPTS, STORIES } from "./illustrative-research.js";
+import { observationEconomies } from "./observation-repository.js";
+import { RESEARCH_ANGLE_CATALOG } from "./research-angles.js";
+
 /* M12: deterministic, scope-constrained retrieval. Only the validated publication
  * projection can supply formal evidence; the directory and teaching corpus cannot. */
 const M12_RETRIEVAL_VERSION='1.0.0';
@@ -228,3 +236,5 @@ function m12ReportClaims(ids,mode,theme,aligned){
  const years=state.compareYearMode==='manual'&&Number.isInteger(state.compareManualYear)?[state.compareManualYear]:m12Unique(aligned.rows.filter(r=>Number.isInteger(r.year)).map(r=>r.year));
  return publishedClaimsFor(ids,mode).filter(c=>modules.includes(c.moduleId)&&m12PeriodMatches(c,years)&&m12Citations(c,'claim',p));
 }
+
+export { M12_RETRIEVAL_VERSION, M12_ROLES, m12Citations, m12ClaimFrame, m12ReportClaims, runM12GroundedRetrieval };

@@ -1,3 +1,7 @@
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml } from "../../core/format.js";
+import { CARBON_RESOURCE_DATA, DIGITAL_INFRA_DATA, INSTITUTIONAL_TRUST_DATA, INTERGEN_WEALTH_DATA, STRATEGIC_CHOKEPOINTS_DATA, WORK_LIFE_SOLO_DATA } from "../../../data/illustrative-profiles.js";
+
 /* M02 illustrative profile panels only; called through the teaching-mode profile gate. */
 function renderProfileResilienceInstitutions(ec, activeModMeta) {
   return `            ${(activeModMeta.id === 'D02' || activeModMeta.id === 'D12') && CARBON_RESOURCE_DATA[ec.id] ? (() => {
@@ -15,8 +19,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--primary)]">${roleBadge}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'co2_cons_per_capita' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較消費端碳排 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'carbon_transition' })" class="text-[var(--link)] hover:underline cursor-pointer">看碳轉嫁因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'co2_cons_per_capita'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較消費端碳排 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'carbon_transition'}])} class="text-[var(--link)] hover:underline cursor-pointer">看碳轉嫁因果圖 →</button>
                     </div>
                   </div>
                   <div class="space-y-2">
@@ -66,8 +70,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">UN EGDI ${egov24 !== null ? egov24.toFixed(2) : '特別行政區不單獨列入'}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'financial_account_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較金融普惠 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'digital_dpi' })" class="text-[var(--link)] hover:underline cursor-pointer">看數碼基建因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'financial_account_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較金融普惠 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'digital_dpi'}])} class="text-[var(--link)] hover:underline cursor-pointer">看數碼基建因果圖 →</button>
                     </div>
                   </div>
                   <div class="flex flex-wrap gap-2 text-xs">
@@ -106,8 +110,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-medium ${eng24 !== null && eng24 < 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${engLabel}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'energy_import_dep_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較能源依賴 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'strategic_chokepoints' })" class="text-[var(--link)] hover:underline cursor-pointer">看供應鏈咽喉因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'energy_import_dep_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較能源依賴 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'strategic_chokepoints'}])} class="text-[var(--link)] hover:underline cursor-pointer">看供應鏈咽喉因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -142,8 +146,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(wl.statutoryLeave)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'annual_work_hours' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較年工時 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'work_life_solo' })" class="text-[var(--link)] hover:underline cursor-pointer">看工時與孤獨經濟因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'annual_work_hours'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較年工時 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'work_life_solo'}])} class="text-[var(--link)] hover:underline cursor-pointer">看工時與孤獨經濟因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -179,8 +183,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(it.legalLabel)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'cpi_score' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較清廉指數 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'rule_of_law_trust' })" class="text-[var(--link)] hover:underline cursor-pointer">看法治與制度信任因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'cpi_score'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較清廉指數 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'rule_of_law_trust'}])} class="text-[var(--link)] hover:underline cursor-pointer">看法治與制度信任因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -216,8 +220,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[11px] text-[var(--muted-foreground)]">${escapeHtml(iw.regimeBadge)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <button type="button" onclick="setView('compare', { compareSubTab: 'data', compareIndicator: 'pension_replacement_pct' })" class="text-[var(--link)] hover:underline cursor-pointer">並排比較退休金替代率 →</button>
-                      <button type="button" onclick="setView('research', { labSubTab: 'graph', activeGraphId: 'intergen_wealth' })" class="text-[var(--link)] hover:underline cursor-pointer">看代際財富因果圖 →</button>
+                      <button type="button" ${actionAttr(["setView",'compare',{compareSubTab:'data',compareIndicator:'pension_replacement_pct'}])} class="text-[var(--link)] hover:underline cursor-pointer">並排比較退休金替代率 →</button>
+                      <button type="button" ${actionAttr(["setView",'research',{labSubTab:'graph',activeGraphId:'intergen_wealth'}])} class="text-[var(--link)] hover:underline cursor-pointer">看代際財富因果圖 →</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -240,3 +244,5 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
 
 `;
 }
+
+export { renderProfileResilienceInstitutions };

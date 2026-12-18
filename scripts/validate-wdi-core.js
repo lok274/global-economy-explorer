@@ -17,8 +17,10 @@ for(const s of manifest.series){
   if(s.crosscheck)inputs.crosscheck[s.code]=readPinned(s.crosscheck.path,s.crosscheck.sha256);
 }
 assert(manifest.sourceVersion==='WDI-'+manifest.sourceLastUpdated+'-'+sha(manifest.series.map(s=>s.rawSha256).join('')).slice(0,16),'version hash mismatch');
-const scripts=['data/catalog.js','data/research-angles.js','data/comparison-engine.js','data/csv-export.js','data/evidence-contracts.js','data/official-observations.js','data/evidence-registry.js','data/wdi-core-staging.js'];
-const result=new Function('manifest','inputs','assert',scripts.map(read).join('\n')+`
+(async()=>{
+const {evidenceContext,compileEvidenceBundle,evidencePublicationBundle}=await import('../data/evidence-contracts.js');
+const {buildWdiCoreDraft,wdiDraftCsv}=await import('../data/wdi-core-staging.js');
+const result=(()=>{
 const ctx=evidenceContext(), stage=buildWdiCoreDraft(manifest,inputs,ctx), b=stage.bundle;
 const p=compileEvidenceBundle(b,ctx);
 assert(p.valid,JSON.stringify(p.issues.slice(0,12)));
@@ -42,7 +44,7 @@ let invalid=false;try{wdiDraftCsv(b,manifest,[{...rows[0],publicationStatus:'pub
 const tampered=JSON.parse(JSON.stringify(inputs));tampered.raw[manifest.series[0].code][1][0].date='1900';
 invalid=false;try{buildWdiCoreDraft(manifest,tampered,ctx)}catch{invalid=true}assert(invalid,'malformed raw snapshot rejected');
 return {stage,csv};
-`)(manifest,inputs,assert);
+})();
 const summary=result.stage.summary;
 // Persist distinct canonical files (same shared Source across self-contained bundles).
 const targets={};
@@ -58,3 +60,5 @@ for(const [file,data] of Object.entries(targets)){
   else assert(fs.existsSync(dest)&&fs.readFileSync(dest,'utf8')===data,'generated draft differs: '+file+' (run --write after a deliberately reviewed version change)');
 }
 console.log('WDI staging validation passed: '+JSON.stringify({batchId:manifest.batchId,sourceVersion:manifest.sourceVersion,...summary},null,2));
+
+})().catch(error=>{console.error(error);process.exitCode=1;});

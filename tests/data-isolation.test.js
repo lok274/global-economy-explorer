@@ -1,14 +1,15 @@
+const {runSiteTest}=require('./esm-harness');
+(async()=>{
 // node tests/data-isolation.test.js — status boundary, all primary renderers and exports.
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=read('index.html');
-const code=require('../scripts/site-manifest').siteTestSource();
-const result=new Function(code+`
+const result=await runSiteTest(`
 const assert=(condition,label)=>{if(!condition)throw Error(label);};
 const production=getEvidencePublication();
 assert(production.valid,'production canonical registry validation');
 // Run empty-store regression with explicit fixture, even after true observations are ingested.
-cachedEvidencePublication=compileEvidenceBundle({schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}},evidenceContext());
+testEvidenceCache.value=compileEvidenceBundle({schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}},evidenceContext());
 const statuses=['reported','estimate','forecast','illustrative'];
 assert(ECONOMY_IDENTITIES.length===13&&ECONOMIES.length===13,'all identities and drafts preserved');
 assert(Object.keys(INDICATORS).length===50,'all indicator definitions retained');
@@ -61,5 +62,7 @@ assert(observationPartitionIssues(partitions).length>=3,'invalid, missing metada
 assert(isolateObservationEconomies({...inputs,mode:'invalid'}).length===0,'unknown mode fails closed');
 assert(getResearchCoverage().cells.length===1300,'coverage intact');
 return {modes:statuses,economies:ECONOMY_IDENTITIES.length,indicators:Object.keys(INDICATORS).length,officialCounts:Object.fromEntries(Object.entries(OFFICIAL_OBSERVATIONS).map(([k,v])=>[k,v.length])),scope:'explore, all profiles, compare, research tabs, knowledge tabs, metadata, report, CSV and invalid partitions'};
-`)();
+`,[],[]);
 console.log('Whole-site data isolation tests passed. '+JSON.stringify(result,null,2));
+
+})().catch(error=>{console.error(error);process.exitCode=1;});

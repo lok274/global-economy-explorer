@@ -1,3 +1,6 @@
+import { escapeHtml, formatMetricValue } from "../core/format.js";
+import { YEARS } from "../../data/catalog.js";
+
 /* Reusable SVG observation charts (null, negative values and status rules unchanged). */
 /* SVG Chart 1: Multi-Year Trend Line Chart (Handles negative values & null gaps honestly) */
 function renderTrendLineSvg(seriesList, indicator) {
@@ -178,3 +181,5 @@ function renderComparisonBarSvg(aligned, indicator) {
     </div>
   `;
 }
+
+export { renderComparisonBarSvg, renderTrendLineSvg };

@@ -1,3 +1,5 @@
+const {runSiteTest}=require('./esm-harness');
+(async()=>{
 // node tests/research-progress.test.js — data integrity, formulas, status transitions and rendered output.
 const fs=require('node:fs');
 const path=require('node:path');
@@ -6,7 +8,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=read('index.html');
 const code=require('../scripts/site-manifest').siteTestSource();
 if(/coveragePct|overview_ready|11 \/ 11 項已達成|7 \/ 7 項已達成|Phase 3–4 核心已達成|本機原型驗收就緒|Phase 1 概覽已覆蓋/.test(code+'\n'+html))throw Error('Hardcoded completion claims remain');
-const result=new Function(code+`
+const result=await runSiteTest(`
 const assert=(condition,message)=>{if(!condition)throw Error(message);};
 const data=getResearchCoverage();
 const p=angleProgress(data.cells);
@@ -56,5 +58,7 @@ assert(!page.includes('11 / 11 項已達成'),'no fixed passing text');
 state.activeEconomyId='IDN';state.activeModuleId='D01';
 const profileHtml=renderProfileView();assert(profileHtml.includes('正式研究覆核')&&profileHtml.includes('候選內容覆蓋')&&profileHtml.includes('模組原型入口'),'profile separates metrics');
 return {release:ACCEPTANCE_RELEASE_ID,research:p,profile:{id:'IDN',entries:profile.moduleEntries,total:profile.moduleTotal,withContent:profile.withContent,reviewed:profile.reviewed,applicable:profile.applicable},phases:phases.map(p=>({phase:p.phase,pass:p.pass,pending:p.pending,fail:p.fail,na:p.na,total:p.total,complete:p.complete,detail:p.rows.filter(r=>r.status!=='pending').map(r=>[r.id,r.status,r.detail])}))};
-`)();
+`,[],[]);
 console.log('Acceptance regression tests passed.\n'+JSON.stringify(result,null,2));
+
+})().catch(error=>{console.error(error);process.exitCode=1;});

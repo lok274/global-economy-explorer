@@ -1682,15 +1682,15 @@ const GLOBAL_ISSUES = [
     "links": [
       {
         "label": "M04 長照主題故事",
-        "action": "openStory('aging_care_systems')"
+        "actions": [["openStory",'aging_care_systems']]
       },
       {
         "label": "M07 人口老化關聯圖",
-        "action": "selectCausalGraph('aging'); setView('research', { labSubTab: 'graph' })"
+        "actions": [["selectCausalGraph",'aging'],["setView",'research',{labSubTab:'graph'}]]
       },
       {
         "label": "M09 醫療融資比較",
-        "action": "setView('compare', { compareSubTab: 'institution', institutionTopic: 'healthcare' })"
+        "actions": [["setView",'compare',{compareSubTab:'institution',institutionTopic:'healthcare'}]]
       }
     ],
     "limit": "撒哈拉以南非洲（如南非）與南亞（如印度）仍面對「青年失業與基礎就業不足」而非高齡化赤字，不可把東亞歐洲議題誤當作全球唯一人口難題。"
@@ -1712,15 +1712,15 @@ const GLOBAL_ISSUES = [
     "links": [
       {
         "label": "M09 世界教育制度比較",
-        "action": "setView('compare', { compareSubTab: 'institution', institutionTopic: 'education' })"
+        "actions": [["setView",'compare',{compareSubTab:'institution',institutionTopic:'education'}]]
       },
       {
         "label": "M07 AI 轉型關聯圖",
-        "action": "selectCausalGraph('ai_labor_media'); setView('research', { labSubTab: 'graph' })"
+        "actions": [["selectCausalGraph",'ai_labor_media'],["setView",'research',{labSubTab:'graph'}]]
       },
       {
         "label": "查看南非 D09 檔案",
-        "action": "openEconomyProfile('ZAF', 'D09')"
+        "actions": [["openEconomyProfile",'ZAF','D09']]
       }
     ],
     "limit": "學業測試分數（如 PISA）無法單獨衡量學生的創造力、心理健康或職業專才就業滿意度。"
@@ -1742,15 +1742,15 @@ const GLOBAL_ISSUES = [
     "links": [
       {
         "label": "M07 能源與供應鏈關聯圖",
-        "action": "selectCausalGraph('energy_supply_chain'); setView('research', { labSubTab: 'graph' })"
+        "actions": [["selectCausalGraph",'energy_supply_chain'],["setView",'research',{labSubTab:'graph'}]]
       },
       {
         "label": "M05 能源價格衝擊實驗室",
-        "action": "setView('research', { labSubTab: 'scenario', scenarioId: 'energy_shock' })"
+        "actions": [["setView",'research',{labSubTab:'scenario',scenarioId:'energy_shock'}]]
       },
       {
         "label": "查看歐盟 D11 檔案",
-        "action": "openEconomyProfile('EUU', 'D11')"
+        "actions": [["openEconomyProfile",'EUU','D11']]
       }
     ],
     "limit": "各國淨零年份承諾（2045 / 2050 / 2060 / 2070）屬政策願景，實際減排軌跡視電網投資、技術成本與政治更替而定。"
@@ -1772,15 +1772,15 @@ const GLOBAL_ISSUES = [
     "links": [
       {
         "label": "M04 手機供應鏈故事",
-        "action": "openStory('smartphone_gvc')"
+        "actions": [["openStory",'smartphone_gvc']]
       },
       {
         "label": "M04 茶餐廳一餐飯故事",
-        "action": "openStory('daily_lunch_plate')"
+        "actions": [["openStory",'daily_lunch_plate']]
       },
       {
         "label": "M10 全球貿易網絡圖層",
-        "action": "setView('compare', { compareSubTab: 'timeline', timelineViewMode: 'network' })"
+        "actions": [["setView",'compare',{compareSubTab:'timeline',timelineViewMode:'network'}]]
       }
     ],
     "limit": "供應鏈分散初期往往拉長物流鏈路與雙重資本開支，短期未必降低對上游核心技術的依賴。"
@@ -3137,3 +3137,4 @@ const QUIZ_ITEMS = [
   }
 ];
 
+export { CAUSAL_GRAPHS, COMPARABILITY_STATUS_META, CONCEPTS, GLOBAL_ISSUES, GLOBAL_NETWORK_LAYERS, HISTORY_TIMELINES, HISTORY_TIMELINE_ERAS, INSTITUTION_COMPARE, INSTITUTION_DIMENSION_FILTERS, M09_PLANNED_TOPICS, QUIZ_ITEMS, RESIDENT_MATRIX, RESIDENT_ROLES, SCENARIOS, STORIES };

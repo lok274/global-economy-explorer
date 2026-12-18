@@ -1,3 +1,10 @@
+import { renderClaimBadge } from "../../components/common.js";
+import { actionAttr } from "../../core/action-markup.js";
+import { escapeHtml } from "../../core/format.js";
+import { state } from "../../core/state.js";
+import { getEconomyById } from "../../services/comparison.js";
+import { GLOBAL_ISSUES, RESIDENT_MATRIX, RESIDENT_ROLES } from "../../../data/illustrative-research.js";
+
 /* M11 resident perspectives and global issue explorer. */
 function renderResidentExplorer() {
   // M11-A resident data
@@ -23,7 +30,7 @@ function renderResidentExplorer() {
               <div class="flex flex-wrap gap-2">
                 ${['HKG', 'SGP', 'DEU', 'JPN'].map(eid => {
                   const eObj = getEconomyById(eid);
-                  return `<button type="button" onclick="setView('research', { residentEconomyId: '${eid}' })" class="px-3.5 py-2 rounded-lg border text-xs font-medium cursor-pointer ${eid === resEcId ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">${escapeHtml(eObj.name)}</button>`;
+                  return `<button type="button" ${actionAttr(["setView",'research',{residentEconomyId:eid}])} class="px-3.5 py-2 rounded-lg border text-xs font-medium cursor-pointer ${eid === resEcId ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">${escapeHtml(eObj.name)}</button>`;
                 }).join('')}
               </div>
             </div>
@@ -32,7 +39,7 @@ function renderResidentExplorer() {
               <div class="text-xs font-semibold text-[var(--foreground)]">2. 選擇居民角色</div>
               <div class="flex flex-wrap gap-2">
                 ${RESIDENT_ROLES.map(r => `
-                  <button type="button" onclick="setView('research', { residentRoleId: '${r.id}' })" class="px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer ${r.id === resRoleId ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">
+                  <button type="button" ${actionAttr(["setView",'research',{residentRoleId:r.id}])} class="px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer ${r.id === resRoleId ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">
                     ${escapeHtml(r.name)}
                   </button>
                 `).join('')}
@@ -49,7 +56,7 @@ function renderResidentExplorer() {
                   ${escapeHtml(resEc.name)} · ${escapeHtml(resRole.name)}視角
                 </h3>
               </div>
-              <button type="button" onclick="openEconomyProfile('${resEc.id}', 'D10')" class="text-xs text-[var(--link)] hover:underline cursor-pointer">
+              <button type="button" ${actionAttr(["openEconomyProfile",resEc.id,'D10'])} class="text-xs text-[var(--link)] hover:underline cursor-pointer">
                 前往 ${escapeHtml(resEc.name)} 完整檔案 →
               </button>
             </div>
@@ -95,7 +102,7 @@ function renderGlobalIssues(){
               ${GLOBAL_ISSUES.map(iss => {
                 const isAct = iss.id === activeIssue.id;
                 return `
-                  <button type="button" onclick="setView('research', { activeGlobalIssueId: '${iss.id}' })" class="text-left p-3.5 rounded-xl border text-xs transition-colors cursor-pointer ${isAct ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'}">
+                  <button type="button" ${actionAttr(["setView",'research',{activeGlobalIssueId:iss.id}])} class="text-left p-3.5 rounded-xl border text-xs transition-colors cursor-pointer ${isAct ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'}">
                     <div class="font-mono text-[11px] ${isAct ? 'opacity-90' : 'text-[var(--muted-foreground)]'}">${escapeHtml(iss.angles)}</div>
                     <div class="font-semibold text-sm mt-0.5 leading-snug">${escapeHtml(iss.title)}</div>
                   </button>
@@ -115,7 +122,7 @@ function renderGlobalIssues(){
                 <div class="flex flex-wrap gap-2">
                   ${activeIssue.affected.map(eid => {
                     const ec = getEconomyById(eid);
-                    return ec ? `<button type="button" onclick="openEconomyProfile('${eid}', 'D01')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium cursor-pointer">${escapeHtml(ec.name)} (${eid})</button>` : '';
+                    return ec ? `<button type="button" ${actionAttr(["openEconomyProfile",eid,'D01'])} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium cursor-pointer">${escapeHtml(ec.name)} (${eid})</button>` : '';
                   }).join('')}
                 </div>
               </div>
@@ -124,7 +131,7 @@ function renderGlobalIssues(){
                 <div class="font-semibold text-[var(--muted-foreground)]">跨模組探究入口：</div>
                 <div class="flex flex-wrap gap-2">
                   ${activeIssue.links.map(lk => `
-                    <button type="button" onclick="${lk.action}" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">
+                    <button type="button" ${actionAttr(...lk.actions)} class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">
                       ${escapeHtml(lk.label)} →
                     </button>
                   `).join('')}
@@ -138,3 +145,5 @@ function renderGlobalIssues(){
           </section>
         `;
 }
+
+export { renderGlobalIssues, renderResidentExplorer };

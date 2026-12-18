@@ -1,3 +1,6 @@
+import { ACCEPTANCE_RELEASE_ID } from "./acceptance-release.js";
+import { COMPARISON_DATA_MODES, COMPARISON_ENGINE_VERSION, comparisonDate, comparisonExpectedExportKind, comparisonText, comparisonValidManualYear } from "./comparison-engine.js";
+
 /* Shared CSV contract for M03 comparison and M06 coverage. No network, no external dependencies. */
 const CSV_EXPORT_SCHEMA_VERSION='1.0.0';
 function csvSafeCell(value){
@@ -49,12 +52,6 @@ const COMPARISON_CSV_HEADER=Object.freeze([
   'Economy_ID','Economy_Name','Entity_Type','Indicator_ID','Indicator_Name','Unit','Scale','Price_Basis','Frequency','Alignment_Mode','Data_Mode','Year_Label','Period_Start','Period_End','Period_Label','Value','Data_Status','Comparison_Status','Ranking_Allowed','Aggregation_Allowed','Source_ID','Source_Org','Source_URL','Series_Code','Source_Version','Release_Date','Candidate_Source_ID','Candidate_Series_Code','Scope_Key','Geography_Scope','Methodology_ID','Membership_Set','Missing_Reason','Warnings','Export_Kind','Engine_Version','Observation_ID','Source_Release_ID','Primary_Citation_ID','Citation_IDs','Citation_Locator','Retrieved_Date','Raw_Value','Raw_Unit','Raw_Scale','Transformation_Kind','Transformation_Factor','Transformation_Note','Period_Basis','Currency','Base_Year','Seasonal_Adjustment','Annualized','Population_Scope','Sector_Scope','Quality_Notes','Uncertainty','Contract_Version',
   'CSV_Schema_Version','Exported_At_UTC','App_Release_ID','Row_Number','Export_Row_Count','Selected_Economy_IDs_JSON','Requested_Year','Alignment_Year','Observation_Year','Common_Year_Labels_JSON','Has_Common_Compatible_Period','Comparison_Allowed','Valid_Value_Count','Missing_Value_Count','Row_Origin','Observation_Status','Missing_Kind','Metadata_Origin','Sample_Rank','Export_Use','Export_Rule','Overlap_Diagnostics_JSON','Warnings_JSON','Candidate_Source_URL','Candidate_Geography_Note','Evidence_Registry_Status','Citation_IDs_JSON','Quality_Notes_JSON','Observation_Period_Note','Observation_Publication_Status','Observation_Published_At','Observation_Reviewed_At','Source_Title','Source_Landing_URL','Source_Rights_Status','Source_Rights_Terms_URL','Source_Rights_Note','Citation_Role','Citation_Locator_Kind','Source_Economy_Code','Citation_Exact_URL','Citation_Evidence_Note','Citation_Limitation'
 ]);
-function comparisonExpectedExportKind(result){
-  if(result.dataMode==='illustrative')return 'illustrative';
-  if(result.dataMode==='estimate'||result.dataMode==='forecast')return result.dataMode+'_diagnostic';
-  if(result.dataMode==='reported'&&result.comparisonAllowed&&result.hasCommonYear&&result.mode!=='latest'&&result.rows.every(r=>r.value!==null)&&result.overlaps.length===0)return 'reported_comparison';
-  return 'diagnostic';
-}
 function comparisonExportUse(kind){
   return ({reported_comparison:'compatible_reported_comparison',diagnostic:'reported_context_or_gap_only',estimate_diagnostic:'estimate_only_not_reported',forecast_diagnostic:'forecast_only_not_reported',illustrative:'teaching_only_not_official'})[kind];
 }
@@ -123,3 +120,9 @@ function comparisonCsvDocument(result,sources,{date=new Date(),publication}={}){
   const period=result.mode==='manual'?'year-'+result.requestedYear:result.mode==='common'?(result.yearUsed?'aligned-'+result.yearUsed:'no-common'):'individual-latest';
   return {csv:csvSerialize(COMPARISON_CSV_HEADER,rows),filename:csvFilename([result.exportKind,result.indicatorId,mode,result.mode,period,selected.join('-')],date),rowCount:rows.length,kind:result.exportKind};
 }
+
+function comparisonCsv(result,sources,options={}){
+  return comparisonCsvDocument(result,sources,options).csv;
+}
+
+export { COMPARISON_CSV_HEADER, CSV_EXPORT_SCHEMA_VERSION, comparisonCsv, comparisonCsvDocument, csvFilename, csvJson, csvNumericOrNull, csvReleaseId, csvSerialize, csvTimestamp, downloadCsvFile };

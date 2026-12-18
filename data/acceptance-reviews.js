@@ -3,3 +3,5 @@
  */
 const PHASE1_PROFILE_REVIEWS = Object.freeze({});
 const ACCEPTANCE_MANUAL_REVIEWS = Object.freeze({});
+
+export { ACCEPTANCE_MANUAL_REVIEWS, PHASE1_PROFILE_REVIEWS };
