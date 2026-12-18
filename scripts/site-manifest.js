@@ -25,7 +25,7 @@ function htmlEntries(html=read('index.html')){
   if(!m||body.trim()||m[1].split('/').includes('..')||/\b(?:defer|async)\b/.test(attrs))throw Error('Unexpected script: '+attrs);
   const type=attrs.match(/\btype="([^"]+)"/)?.[1]||'classic';
   const role=attrs.match(/\bdata-site-role="([^"]+)"/)?.[1]||(type==='module'?'bootstrap':'runtime');
-  const file=role==='bootstrap'&&type==='module'?m[1].replace(/^runtime\/scope-[0-9a-f]{16}\/(?=app\/core\/bootstrap\.js$)/,''):m[1];
+  const file=role==='bootstrap'&&type==='module'?m[1].replace(/^runtime\/(?:scope-[0-9a-f]{16}|asset-[0-9a-f]{24})\/(?=app\/core\/bootstrap\.js$)/,''):m[1];
   if(!fs.existsSync(path.join(root,file)))throw Error('Missing script '+file);
   return {file,role,type};
  });
