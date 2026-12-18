@@ -4,7 +4,7 @@
 
 ## 實作控制
 
-- **分類**：`scripts/security/classification.js` 對公開正式、待覆核、候選教學、公開覆核、運營、契約、程式作明確分類；敏感路徑、未分類、未知格式、symlink 拒絕。所有已提交資料（包含待覆核、GitHub reviewer 帳戶及證據文字）均公開；不得把私人機密放在此 repo。登入畫面或 localStorage 自稱帳戶不提供保密。
+- **分類**：`scripts/security/classification.js` 對公開正式、待覆核、候選教學（含明確指定的合成證據範例）、公開覆核、運營、契約、程式作明確分類；敏感路徑、未分類、未知格式、symlink 拒絕。所有已提交資料（包含待覆核、GitHub reviewer 帳戶及證據文字）均公開；不得把私人機密放在此 repo。登入畫面或 localStorage 自稱帳戶不提供保密。
 - **可信授權**：`scripts/security/access.js` 為 Node attestation、publication 共用的 deny-default GitHub role 判斷。維持 reviewer write/maintain/admin；authorizer maintain/admin；同一 PR head、精確方案 digest、獨立 reviewer、authorizer 身分、遠端最新權限與交易鏈仍須既有核驗。公開 UI 顯示角色矩陣，不列出實際帳戶、權限或 token，亦不改 GitHub Settings。儲存庫維護者需人工核驗分支規則、2FA、協作者及 least privilege；本次不擅自啟用或變更。
 - **秘密預檢**：檢查当前檔案、已登記封包及 ledger 封存封包中高信心憑證形狀；輸出 rule/path 不輸出匹配值，遇到疑似憑證形狀檔名亦遮蔽路徑。CI 只能事後發現，因此務必本地先掃描及人工公開審查。既有 Git 歷史、混淆秘密、一般個資或未獲授權的文本不能保證偵測，不能取代 DLP。公開過的 token 需撤銷/輪換。
 - **CSP**：五個應用 HTML 入口 meta CSP 早於任何資產；script-src self（不允許 unsafe-inline/eval），style-src self unsafe-inline（圖表／版面需要），object/base/form/frame/worker/manifest none。只 monitoring 可額外 connect api.github.com，其他應用只同源。no-referrer。GitHub Pages 無法用 meta 提供 frame-ancestors、Report-Only、Permissions-Policy 或完整 HTTPS 強制標頭，亦無法靠 CSP 區分共用 origin 的 sibling repo。不能宣稱排除全部 XSS。

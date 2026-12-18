@@ -14,7 +14,7 @@ function classify(p){
  if(FORMAL.has(p)||p.startsWith('data/partitions/published/'))return 'public-formal';
  if(p.startsWith('data/imports/')||['data/wdi-batch-catalog.js','data/wdi-core-staging.js'].includes(p))return 'public-staging';
  if(p.startsWith('review-submissions/'))return 'public-review';
- if(p.startsWith('data/partitions/teaching/')||['data/illustrative-profiles.js','data/illustrative-research.js'].includes(p))return 'public-teaching';
+ if(p.startsWith('data/partitions/teaching/')||['data/illustrative-profiles.js','data/illustrative-research.js','examples/evidence-bundle.synthetic.json'].includes(p))return 'public-teaching';
  if(OPS.has(p)||p.startsWith('data/governance/')||p.startsWith('data/monitoring/'))return 'public-operations';
  if(CONTRACTS.has(p)||p.startsWith('data/repositories/')||p.startsWith('data/providers/')||p.startsWith('data/partitions/')||p.startsWith('schemas/'))return 'public-contract';
  if(PUBLIC_ROOT.has(p)||/^(?:app|scripts|tests|docs|governance|review|monitoring|security|runtime)\//.test(p)||/^\.github\/workflows\/[a-z0-9-]+\.yml$/.test(p))return 'public-code';
