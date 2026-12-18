@@ -1298,3 +1298,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 23 — Change & Impact Management
 - Maintain generated change dependency index with acceptance regeneration. Actual Git diff analysis runs read-only in research validation. Unknown/deleted sources conservatively affect all pages; immutable history rewrites fail.
 - Private change journals and impact outputs must not be committed. Approval, verification and implementation notes are self-reported, not authenticated deployment authorization. Emergency changes never bypass gates. Preserve v1–v3 release manifest verification.
+
+### Stage 24 — Service Level & Reliability Management
+- Use fixed, versioned internal sample-day objectives and closed UTC windows; no contractual SLA or uptime claim. One day per denominator, warnings/failures adverse, missing/unknown/NA never successful; duplicate/conflicting run identities and future evidence rejected as appropriate.
+- Stage 12 workflow report references are structurally checked, not authenticated in the offline browser. CI emits compact per-run sample only and checks current run context; no fabricated history. Maintain SHA-256 binding, bounded local import, no remote writes, no auto incident/deployment or threshold weakening. Assessment and samples are local outputs, not research evidence. Preserve historical v1–v4 release manifest compatibility.

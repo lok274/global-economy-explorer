@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate service level policy and reliability error budgets
+        run: |
+          node scripts/service-level-management.js --verify-policy
+          node tests/service-level-management.test.js
       - name: Validate change impact index and lifecycle
         run: |
           node scripts/change-management.js --verify-policy
