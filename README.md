@@ -16,7 +16,11 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 `index.html` 現為靜態頁殼；應用程式放在 `app/core/`、`app/services/`、`app/components/`、`app/features/` 及 `app/styles/`。配置、證據資料及既有純分析引擎仍在 `data/`。依功能分拆 M01–M12，保留 GitHub Pages 無建置流程、現有本機儲存鍵及資料模式隔離。
 
-開發及模組對照：[模組架構說明](docs/module-architecture.md)。主站採原生 ES Modules：index.html 只載入 bootstrap.js（ESM）及獨立首屏主題腳本；所有其他模組透過具名 import 載入。獨立 WDI 覆核頁也採 ESM。依賴圖由 scripts/site-manifest.js 解析並拒絕循環；各功能互動採 JSON 動作與委派事件，不使用 inline JS 或全域 UI 函數。
+開發及模組對照：[模組架構說明](docs/module-architecture.md)。主站採原生 ES Modules：index.html 只載入 bootstrap.js（ESM）及獨立首屏主題腳本；其餘依賴使用具名 import 或明確 literal dynamic import 按需載入。獨立 WDI 覆核頁也採 ESM。依賴圖由 scripts/site-manifest.js 解析並拒絕靜態循環；各功能互動採 JSON 動作與委派事件，不使用 inline JS 或全域 UI 函數。
+
+階段三：[統一資料存取層](docs/data-access.md)。`data/repository.js` 提供 catalog、teaching、evidence、observations 查詢；功能頁不直接載入原始資料集。資料快照唯讀、Provider 可替換，WDI 保持獨立 async staging repository，不自動發布。
+
+階段四：[按需載入資料及功能](docs/lazy-loading.md)。首屏正式 Explore 不下載大型教學語料或其他功能；各主頁、Compare／Research 子頁及教學群組按選定路由載入。錯誤封鎖、重試、在途去重、快速切頁防競態及全量 release scope 已納入 CI。
 
 本機須透過 HTTP（例如 python -m http.server 8000），不應直接雙擊 HTML 用 file:// 開啟；GitHub Pages 無需建置或 npm install。Node 22+ 執行 npm test 運行全部測試及發布範圍、Schema、WDI 驗證。
 

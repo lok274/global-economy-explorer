@@ -1,8 +1,8 @@
+import { workspaceTeaching } from "../../services/data-access.js";
 import { renderClaimBadge } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
 import { state } from "../../core/state.js";
-import { STORY_CARE_MODELS } from "../../../data/ui-presets.js";
 
 /* M04 story-specific visual components; illustrative content remains non-formal. */
 function renderStoryVisual(story) {
@@ -115,7 +115,7 @@ function renderStoryVisual(story) {
   }
 
   if (story.visualType === 'care_matrix') {
-    const models = STORY_CARE_MODELS;
+    const models = workspaceTeaching('STORY_CARE_MODELS');
 
     return `
       <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 sm:p-5 space-y-4">

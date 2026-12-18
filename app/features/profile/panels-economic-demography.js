@@ -1,10 +1,10 @@
+import { workspaceTeaching } from "../../services/data-access.js";
+import { researchRepository } from "../../../data/repository.js";
 import { renderTrendLineSvg } from "../../components/charts.js";
 import { renderClaimBadge } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml, formatMetricValue } from "../../core/format.js";
 import { state } from "../../core/state.js";
-import { INDICATORS, YEARS } from "../../../data/catalog.js";
-import { FIRM_ECOLOGY_DATA, INVISIBLE_LABOR_DATA } from "../../../data/illustrative-profiles.js";
 
 /* M02 illustrative profile panels only; called through the teaching-mode profile gate. */
 function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSeries) {
@@ -14,7 +14,7 @@ function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSerie
                   <div class="flex flex-wrap items-center gap-2">
                     <label for="profile-trend-select" class="text-xs font-semibold text-[var(--foreground)]">趨勢圖指標：</label>
                     <select id="profile-trend-select" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)]">
-                      ${Object.values(INDICATORS).map(ind => `<option value="${ind.id}" ${ind.id === trendInd.id ? 'selected' : ''}>${escapeHtml(ind.name)}</option>`).join('')}
+                      ${Object.values(researchRepository.catalog.indicatorMap()).map(ind => `<option value="${ind.id}" ${ind.id === trendInd.id ? 'selected' : ''}>${escapeHtml(ind.name)}</option>`).join('')}
                     </select>
                   </div>
                   <div class="flex items-center gap-2">
@@ -40,7 +40,7 @@ function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSerie
                         </tr>
                       </thead>
                       <tbody class="divide-y divide-[var(--border)]">
-                        ${YEARS.map(yr => {
+                        ${researchRepository.catalog.teachingYears().map(yr => {
                           const v = ec.observations[trendInd.id][yr];
                           const reason = ec.missingReasons[`${trendInd.id}:${yr}`];
                           return `
@@ -98,8 +98,8 @@ function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSerie
               </div>
             ` : ''}
 
-            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D07') && INVISIBLE_LABOR_DATA[ec.id] ? (() => {
-              const inv = INVISIBLE_LABOR_DATA[ec.id];
+            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D07') && workspaceTeaching('INVISIBLE_LABOR_DATA')[ec.id] ? (() => {
+              const inv = workspaceTeaching('INVISIBLE_LABOR_DATA')[ec.id];
               return `
                 <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -139,8 +139,8 @@ function renderProfileEconomicDemography(ec, activeModMeta, trendInd, trendSerie
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D05') && FIRM_ECOLOGY_DATA[ec.id] ? (() => {
-              const fe = FIRM_ECOLOGY_DATA[ec.id];
+            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D05') && workspaceTeaching('FIRM_ECOLOGY_DATA')[ec.id] ? (() => {
+              const fe = workspaceTeaching('FIRM_ECOLOGY_DATA')[ec.id];
               return `
                 <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">

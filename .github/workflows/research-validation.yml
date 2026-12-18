@@ -17,6 +17,10 @@ jobs:
           node-version: '22'
       - name: Validate acyclic native module graph and bootstrap
         run: node --experimental-vm-modules tests/module-boundaries.test.js
+      - name: Validate unified data access, immutable snapshots and scoped providers
+        run: node tests/repository.test.js
+      - name: Validate lazy route graph, cache, errors and navigation races
+        run: node tests/lazy-loading.test.js
       - name: Validate declarative actions across all primary views
         run: node tests/render-actions.test.js
       - name: Validate scope version

@@ -1,8 +1,8 @@
-# 前端模組架構 v2.0 — 原生 ES Modules
+# 前端模組架構 v2.0 — ES Modules、統一資料存取及按需載入
 
 ## 範圍
 
-階段一拆分頁殼、資料、分析、功能 UI；階段二改為原生 ESM，沒有換框架、加入 npm 依賴或建置工具。主站保留繁中介面、研究角度、比較模式、資料契約、儲存鍵和 GitHub Pages。WDI 草稿不因重構而正式發布。
+階段一拆分頁殼、資料、分析、功能 UI；階段二改為原生 ESM，階段三建立統一 Repository／Provider，階段四按需載入功能與資料，沒有換框架、加入 npm 依賴或建置工具。主站保留繁中介面、研究角度、比較模式、資料契約、儲存鍵和 GitHub Pages。WDI 草稿不因重構而正式發布。
 
 ## 入口及組裝
 
@@ -17,7 +17,7 @@
     wdi-review.html
      └─ wdi-review.js (module)             獨立待覆核入口；只引入所需契約與草稿工具
 
-所有其餘 JS 由具名 import 靜態載入。模組各自有 lexical scope，不需 UI 函數掛載到 window。state 仍是一個明確輸出的共享工作區物件，app/core/state.js 是唯一預設值來源；不是狀態完全不可變的設計。
+核心 JS 由具名 import 靜態載入，feature-loader 及 teaching repository 使用固定 literal dynamic imports。路由先準備選定功能／資料再渲染，不全量預載。模組各自有 lexical scope，不需 UI 函數掛載到 window。state 仍是一個明確輸出的共享工作區物件，app/core/state.js 是唯一預設值來源；不是狀態完全不可變的設計。
 
 ## 目錄及責任
 
@@ -25,7 +25,9 @@
 | --- | --- |
 | app/core/state.js | 工作區預設值 |
 | app/core/router.js | setView、頁頭更新及由 registry 配置的 renderer；不直接 import features |
-| app/core/view-registry.js | 五個功能入口的渲染、局部事件組裝 |
+| app/core/view-registry.js | 依頁面、子頁籤及資料模式規劃載入，組裝渲染與局部事件 |
+| app/core/feature-loader.js | 固定功能模組的 literal import、在途去重、成功快取 |
+| data/repositories/lazy-resource.js | 共用按需資源生命週期，失敗可重試 |
 | app/core/action-markup.js | 安全序列化動作 JSON 為 HTML data attribute |
 | app/core/actions.js | 具名 action 白名單、解析、click/change/keydown 委派；不 eval |
 | app/core/events.js | IME-safe 搜尋與焦點 |
@@ -33,6 +35,9 @@
 | app/core/storage.js | 本機筆記、小測、比較組合的相容儲存 |
 | app/core/format.js | HTML 逸出、數值格式 |
 | app/components/common.js / inspector-focus.js / charts.js | 共用抽屜、焦點、訊息與圖表 |
+| app/services/data-access.js | 由工作區狀態接駁範圍限定的教學查詢 |
+| data/repository.js | 主站查詢 facade：catalog、teaching、evidence、observations |
+| data/providers/、data/repositories/ | 原始來源適配、不可變快照、契約編譯與獨立 staging |
 | app/services/comparison.js | 比較引擎與觀測存取接駁 |
 | app/services/saved-comparison.js | 純比較組合格式規則、舊欄位遷移、穩定 key |
 | app/services/research-report.js | M12 報告及引證 |
@@ -47,13 +52,13 @@
 
 ## 依賴契約
 
-1. 只用明確具名 import/export，使用相對且帶 .js 的 canonical 路徑；禁止自行加入查詢字串造成同一模組多實例。不得透過 window/globalThis 曝露 UI 功能。
+1. 靜態使用明確具名 import/export，動態使用固定 literal import()，使用相對且帶 .js 的 canonical 路徑；禁止自行加入查詢字串造成同一模組多實例。不得透過 window/globalThis 曝露 UI 功能。
 2. bootstrap 組裝 view registry、動作委派、靜態導覽及主題，再復原本機工作區與首次 render；其他主站模組載入不可渲染或綁 DOM。
 3. Feature 可以依賴 core/services/components；core router 不可反向依賴 feature。Registry / actions 是明確的組裝層例外。比較引擎只計算 export kind，不依賴 CSV 格式化；CSV 依賴引擎。
-4. state、觀測 repository 及正式發布投影仍是同一工作區／實例；資料模式隔離與本機儲存鍵 gese_phase4_workspace_v1 不變。資料讀取層與 workspace adapters 尚可進一步分離（階段三）。
+4. state、觀測 repository 及正式發布投影仍是同一工作區／實例；資料模式隔離與本機儲存鍵 gese_phase4_workspace_v1 不變。資料存取層與 workspace adapter 已分離；見 [資料存取層](data-access.md)。
 5. 不在資料中保存可執行程式字串。全球議題的 links 改成 JSON action 序列。M12 主張描述從 UI 移入證據契約，檢索不需引用 UI renderer。
-6. 入口以外不要新增 script 標籤；新模組由消費者 import。保持無循環圖、單一 module URL、現有資料發布門檻。GitHub Pages 須以 HTTP(S) 載入（不支援直接 file:// 雙擊）；無需 bundler 或 npm install。模組使用標準 URL 及伺服器快取重新驗證，不使用每個 import 的版本查詢字串。
-7. 目前是 eager static import graph，尚未按需載入、建置或效能基準驗證。單一共享 state 尚未改成不可變 store；此階段不改變資料架構或研究發布狀態。
+6. 入口以外不要新增 script 標籤；新模組由消費者 import。保持無靜態循環圖、單一 module URL、現有資料發布門檻。GitHub Pages 須以 HTTP(S) 載入（不支援直接 file:// 雙擊）；無需 bundler 或 npm install。模組使用標準 URL 及伺服器快取重新驗證，不使用每個 import 的版本查詢字串。
+7. 現在使用按需載入，詳見 [按需載入](lazy-loading.md)。資源量比較以實際依賴檔案原始 bytes 計算，並非真實網速測量。單一共享 state 尚未改成不可變 store；本次改變資料存取架構，但不改動原始資料或研究發布狀態。
 
 ## 新增互動
 
@@ -66,7 +71,7 @@ Node 22+；本機啟動 python -m http.server 8000，瀏覽 http://localhost:800
     node scripts/acceptance-release.js --write
     npm test
 
-單個測試例如 node tests/module-boundaries.test.js。VM 模組測試自動以 --experimental-vm-modules 啟動；browser runtime 無需此旗標。測試使用獨立 VM native ESM 連結，只有既有合成 fixture 測試在隔離測試 VM 提供私人快取、render、toast 的 mock seam，不會把測試接口加到生產模組。全部 renderer/action 合同測試直接使用 Node 原生 ESM import。
+單個測試例如 node tests/module-boundaries.test.js。VM 模組測試自動以 --experimental-vm-modules 啟動；browser runtime 無需此旗標。測試使用獨立 VM native ESM 連結，只有既有合成 fixture 測試在隔離測試 VM 提供私人快取、provider snapshot、render、toast 的 mock seam，不會把測試接口加到生產模組。全部 renderer/action 合同測試直接使用 Node 原生 ESM import。
 
 驗收版本包含主站和 WDI 覆核入口的實際依賴圖，排除衍生版本 token 與引用它的人工決定；新增模組無需手抄 script 清單。本次重構的自動驗證不等同人工內容覆核。715 筆原始 WDI 待覆核草稿（712 筆有值、3 筆缺失）保留原始逐筆引證，正式發布仍為 0。
 

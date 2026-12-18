@@ -1,11 +1,11 @@
+import { isIllustrativeWorkspace, workspaceIdentityEconomies } from "../services/data-access.js";
+import { researchRepository } from "../../data/repository.js";
 import { actionAttr } from "../core/action-markup.js";
 import { bindSearchInput } from "../core/events.js";
 import { escapeHtml, formatMetricValue } from "../core/format.js";
 import { render } from "../core/router.js";
 import { state } from "../core/state.js";
-import { comparisonStatusLabel } from "./compare/data.js";
-import { INDICATORS } from "../../data/catalog.js";
-import { isIllustrativeWorkspace, latestObservation, workspaceIdentityEconomies } from "../../data/observation-repository.js";
+import { comparisonStatusLabel } from "../components/comparison-display.js";
 
 /* M01 world explorer, filters and map entrance. */
 function renderExploreView() {
@@ -217,7 +217,7 @@ function renderExploreView() {
                     <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(isIllustrativeWorkspace()?ec.tagline:ec.entityTypeLabel+' · '+ec.region)}</p>
 
                     <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border)] text-xs">
-                      ${metrics.map(id=>{const ind=INDICATORS[id],r=latestObservation(ec.id,id,state.compareDataMode);return `<div data-observation-status="${r?.status||'missing'}">
+                      ${metrics.map(id=>{const ind=researchRepository.catalog.indicatorMap()[id],r=researchRepository.observations.latest(ec.id,id,state.compareDataMode);return `<div data-observation-status="${r?.status||'missing'}">
                         <div class="text-[var(--muted-foreground)]">${escapeHtml(ind.shortName)}</div>
                         <div class="font-semibold tabular-nums text-[var(--foreground)]">${escapeHtml(formatMetricValue(r?.value,ind))}</div>
                         <div class="text-[var(--muted-foreground)]">${escapeHtml(r?.value===null||!r?'未有合資格觀測':r.periodLabel+' · '+comparisonStatusLabel(r.status))}</div>

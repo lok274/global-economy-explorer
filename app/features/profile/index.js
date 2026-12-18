@@ -1,62 +1,61 @@
+import { isIllustrativeWorkspace, workspaceTeaching } from "../../services/data-access.js";
+import { researchRepository } from "../../../data/repository.js";
 import { renderClaimBadge, showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml, formatMetricValue } from "../../core/format.js";
 import { render, setView } from "../../core/router.js";
 import { state } from "../../core/state.js";
-import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../compare/data.js";
+import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
 import { renderProfileEconomicDemography } from "./panels-economic-demography.js";
 import { renderProfileFutureCapabilities } from "./panels-future-capabilities.js";
 import { renderProfileLivingFinanceTax } from "./panels-living-finance-tax.js";
 import { renderProfileResilienceInstitutions } from "./panels-resilience-institutions.js";
 import { getEconomyById } from "../../services/comparison.js";
-import { BASIC_INFO_REVIEW_DATE, CONTENT_MODULES, ECONOMY_IDENTITIES, INDICATORS, PERSPECTIVES, SOURCES, YEARS } from "../../../data/catalog.js";
 import { COMPARISON_DATA_MODES } from "../../../data/comparison-engine.js";
 import { renderPublishedClaims } from "../../../data/evidence-ui.js";
-import { ECONOMIES } from "../../../data/illustrative-profiles.js";
-import { isIllustrativeWorkspace, latestObservation } from "../../../data/observation-repository.js";
 import { profileModuleLabel, profileModuleProgress, renderProfileResearchProgress } from "../../../data/research-progress.js";
 
 /* M02/M08 profile shell, formal/teaching gate, perspectives and routing. */
 function renderOfficialProfileView(){
-  const ec=ECONOMY_IDENTITIES.find(e=>e.id===state.activeEconomyId)||ECONOMY_IDENTITIES[0];
-  const ind=INDICATORS[state.profileTrendIndicator]||INDICATORS.gdp_growth;
-  const r=latestObservation(ec.id,ind.id,state.compareDataMode);
-  const rows=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'].map(id=>latestObservation(ec.id,id,state.compareDataMode));
+  const ec=researchRepository.catalog.listEconomies().find(e=>e.id===state.activeEconomyId)||researchRepository.catalog.listEconomies()[0];
+  const ind=researchRepository.catalog.indicatorMap()[state.profileTrendIndicator]||researchRepository.catalog.indicatorMap().gdp_growth;
+  const r=researchRepository.observations.latest(ec.id,ind.id,state.compareDataMode);
+  const rows=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'].map(id=>researchRepository.observations.latest(ec.id,id,state.compareDataMode));
   return `<div class="space-y-5" data-profile-workspace="${escapeHtml(state.compareDataMode)}">
-    <div class="flex flex-wrap justify-between items-center gap-3"><button type="button" ${actionAttr(["setView",'explore'])} class="text-sm text-[var(--link)]">← 返回世界探索</button><label class="text-xs" for="profile-economy-switch">切換經濟體：</label><select id="profile-economy-switch" class="rounded border border-[var(--border)] bg-[var(--card)] p-2">${ECONOMY_IDENTITIES.map(x=>`<option value="${x.id}" ${x.id===ec.id?'selected':''}>${escapeHtml(x.name)} (${x.id})</option>`).join('')}</select><button class="border border-[var(--border)] rounded p-2 text-xs" ${actionAttr(["toggleCompareEconomy",ec.id])}>${state.compareIds.includes(ec.id)?'✓ 已加入比較':'+ 加入比較'}</button></div>
+    <div class="flex flex-wrap justify-between items-center gap-3"><button type="button" ${actionAttr(["setView",'explore'])} class="text-sm text-[var(--link)]">← 返回世界探索</button><label class="text-xs" for="profile-economy-switch">切換經濟體：</label><select id="profile-economy-switch" class="rounded border border-[var(--border)] bg-[var(--card)] p-2">${researchRepository.catalog.listEconomies().map(x=>`<option value="${x.id}" ${x.id===ec.id?'selected':''}>${escapeHtml(x.name)} (${x.id})</option>`).join('')}</select><button class="border border-[var(--border)] rounded p-2 text-xs" ${actionAttr(["toggleCompareEconomy",ec.id])}>${state.compareIds.includes(ec.id)?'✓ 已加入比較':'+ 加入比較'}</button></div>
     <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
-      <div class="flex flex-wrap justify-between gap-3"><div><p class="text-xs text-[var(--muted-foreground)]">已查核基本資料（限來源所列範圍） · ${BASIC_INFO_REVIEW_DATE}</p><h1 class="font-editorial text-3xl font-bold">${escapeHtml(ec.name)} <span class="text-base font-normal">${escapeHtml(ec.enName)}</span></h1><p class="text-xs">${escapeHtml(ec.entityTypeLabel)} · ${escapeHtml(ec.region)}</p></div><div class="w-full sm:w-64">${renderProfileResearchProgress(ec.id)}</div></div>
+      <div class="flex flex-wrap justify-between gap-3"><div><p class="text-xs text-[var(--muted-foreground)]">已查核基本資料（限來源所列範圍） · ${researchRepository.catalog.basicReviewDate()}</p><h1 class="font-editorial text-3xl font-bold">${escapeHtml(ec.name)} <span class="text-base font-normal">${escapeHtml(ec.enName)}</span></h1><p class="text-xs">${escapeHtml(ec.entityTypeLabel)} · ${escapeHtml(ec.region)}</p></div><div class="w-full sm:w-64">${renderProfileResearchProgress(ec.id)}</div></div>
       <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">${[['政治體制與治理',ec.politicalSystem],['統計涵蓋範圍',ec.scopeNote],['貨幣與匯率',ec.currency],['時間口徑',ec.fiscalNote],['世界銀行分類（FY2027）',ec.incomeGroup],['IMF WEO 分類（2026-10）',ec.imfGroup]].map(([l,v])=>`<div class="border border-[var(--border)] rounded-lg p-3"><dt class="text-xs text-[var(--muted-foreground)]">${l}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
-      <details class="text-xs"><summary class="font-semibold cursor-pointer">基本資料查核來源（不代表統計觀測已核實）</summary><ul class="space-y-1 mt-2">${ec.basicSourceIds.map(id=>SOURCES[id]).filter(Boolean).map(src=>`<li><a class="text-[var(--link)]" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(src.id)}] ${escapeHtml(src.dataset)}</a></li>`).join('')}</ul></details>
+      <details class="text-xs"><summary class="font-semibold cursor-pointer">基本資料查核來源（不代表統計觀測已核實）</summary><ul class="space-y-1 mt-2">${ec.basicSourceIds.map(id=>researchRepository.catalog.sourceDirectory()[id]).filter(Boolean).map(src=>`<li><a class="text-[var(--link)]" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(src.id)}] ${escapeHtml(src.dataset)}</a></li>`).join('')}</ul></details>
     </section>
     <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
       <h2 class="font-editorial text-lg font-bold">${escapeHtml(COMPARISON_DATA_MODES[state.compareDataMode])} · 最新觀測</h2>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${rows.map((row,i)=>{const id=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'][i];const meta=INDICATORS[id];return `<article class="border border-[var(--border)] rounded-lg p-3 text-xs space-y-2" data-observation-status="${row.status}"><div>${escapeHtml(meta.shortName)}</div><strong class="text-lg">${escapeHtml(formatMetricValue(row.value,meta))}</strong><div>${escapeHtml(meta.unit)} · ${escapeHtml(row.periodLabel)} · ${escapeHtml(comparisonStatusLabel(row.status))}</div><button type="button" class="text-[var(--link)]" ${actionAttr(["inspectIndicator",id,ec.id])}>來源及口徑</button><div class="text-[var(--muted-foreground)]">${comparisonRowSource(row)}</div></article>`;}).join('')}</div>
-      <label for="profile-trend-select" class="text-xs font-semibold">查閱其他指標：</label><select id="profile-trend-select" class="border border-[var(--border)] bg-[var(--card)] rounded p-2 text-xs">${Object.values(INDICATORS).map(x=>`<option value="${x.id}" ${x.id===ind.id?'selected':''}>${escapeHtml(x.name)}</option>`).join('')}</select>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${rows.map((row,i)=>{const id=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'][i];const meta=researchRepository.catalog.indicatorMap()[id];return `<article class="border border-[var(--border)] rounded-lg p-3 text-xs space-y-2" data-observation-status="${row.status}"><div>${escapeHtml(meta.shortName)}</div><strong class="text-lg">${escapeHtml(formatMetricValue(row.value,meta))}</strong><div>${escapeHtml(meta.unit)} · ${escapeHtml(row.periodLabel)} · ${escapeHtml(comparisonStatusLabel(row.status))}</div><button type="button" class="text-[var(--link)]" ${actionAttr(["inspectIndicator",id,ec.id])}>來源及口徑</button><div class="text-[var(--muted-foreground)]">${comparisonRowSource(row)}</div></article>`;}).join('')}</div>
+      <label for="profile-trend-select" class="text-xs font-semibold">查閱其他指標：</label><select id="profile-trend-select" class="border border-[var(--border)] bg-[var(--card)] rounded p-2 text-xs">${Object.values(researchRepository.catalog.indicatorMap()).map(x=>`<option value="${x.id}" ${x.id===ind.id?'selected':''}>${escapeHtml(x.name)}</option>`).join('')}</select>
       ${renderComparisonResultTable({rows:[r]},ind)}
       <p class="text-xs text-[var(--muted-foreground)]">統計觀測未接入時保留缺失；不顯示未核實的人口、產業或歷年圖表。正式時間序列另待逐筆驗證。</p>
     </section>
     ${renderPublishedClaims(ec.id,state.compareDataMode)}
-    <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="text-lg font-bold">模組原型入口及正式研究覆核</h2><p class="text-xs text-[var(--muted-foreground)]">候選內容覆蓋與正式研究覆核分開；未覆核的內容僅在教學工作區閱讀。</p><button type="button" ${actionAttr(["openEconomyCoverage",ec.id])} class="text-[var(--link)] text-sm">查看 100 個角度獨立覆蓋 →</button><div class="grid grid-cols-2 md:grid-cols-4 gap-2">${CONTENT_MODULES.map(m=>`<button type="button" class="rounded border border-[var(--border)] p-2 text-left text-xs" ${actionAttr(["setView",'profile',{activeModuleId:m.id,compareDataMode:'illustrative'}])}>${escapeHtml(m.id+' '+m.name)}<span class="block text-[var(--warning)]">教學工作區 →</span></button>`).join('')}</div></section>
+    <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="text-lg font-bold">模組原型入口及正式研究覆核</h2><p class="text-xs text-[var(--muted-foreground)]">候選內容覆蓋與正式研究覆核分開；未覆核的內容僅在教學工作區閱讀。</p><button type="button" ${actionAttr(["openEconomyCoverage",ec.id])} class="text-[var(--link)] text-sm">查看 100 個角度獨立覆蓋 →</button><div class="grid grid-cols-2 md:grid-cols-4 gap-2">${researchRepository.catalog.listModules().map(m=>`<button type="button" class="rounded border border-[var(--border)] p-2 text-left text-xs" ${actionAttr(["setView",'profile',{activeModuleId:m.id,compareDataMode:'illustrative'}])}>${escapeHtml(m.id+' '+m.name)}<span class="block text-[var(--warning)]">教學工作區 →</span></button>`).join('')}</div></section>
   </div>`;
 }
 
 function renderProfileView() {
   if(!isIllustrativeWorkspace())return renderOfficialProfileView();
-  const ec = getEconomyById(state.activeEconomyId) || ECONOMIES[0];
-  const persp = PERSPECTIVES.find(p => p.id === state.activePerspectiveId) || PERSPECTIVES[0];
-  const orderedModules = persp.order.map(mid => CONTENT_MODULES.find(m => m.id === mid)).filter(Boolean);
-  const activeModMeta = CONTENT_MODULES.find(m => m.id === state.activeModuleId) || CONTENT_MODULES[0];
+  const ec = getEconomyById(state.activeEconomyId) || workspaceTeaching('ECONOMIES')[0];
+  const persp = researchRepository.catalog.listPerspectives().find(p => p.id === state.activePerspectiveId) || researchRepository.catalog.listPerspectives()[0];
+  const orderedModules = persp.order.map(mid => researchRepository.catalog.listModules().find(m => m.id === mid)).filter(Boolean);
+  const activeModMeta = researchRepository.catalog.listModules().find(m => m.id === state.activeModuleId) || researchRepository.catalog.listModules()[0];
   const modContent = ec.modules[activeModMeta.id] || null;
   const activeProgress=profileModuleProgress(ec.id,activeModMeta.id);
   const inCompare = state.compareIds.includes(ec.id);
 
   // Selected trend indicator for D06 / D01 chart
-  const trendInd = INDICATORS[state.profileTrendIndicator] || INDICATORS.gdp_growth;
+  const trendInd = researchRepository.catalog.indicatorMap()[state.profileTrendIndicator] || researchRepository.catalog.indicatorMap().gdp_growth;
   const trendSeries = [{
     economy: ec,
     colorVar: ec.colorVar,
-    points: YEARS.map(yr => ({ year: yr, value: ec.observations[trendInd.id][yr] }))
+    points: researchRepository.catalog.teachingYears().map(yr => ({ year: yr, value: ec.observations[trendInd.id][yr] }))
   }];
 
   return `
@@ -71,7 +70,7 @@ function renderProfileView() {
         <div class="flex items-center gap-2">
           <label for="profile-economy-switch" class="text-xs text-[var(--muted-foreground)]">切換經濟體：</label>
           <select id="profile-economy-switch" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)]">
-            ${ECONOMIES.map(x => `<option value="${x.id}" ${x.id === ec.id ? 'selected' : ''}>${escapeHtml(x.name)} (${x.id})</option>`).join('')}
+            ${workspaceTeaching('ECONOMIES').map(x => `<option value="${x.id}" ${x.id === ec.id ? 'selected' : ''}>${escapeHtml(x.name)} (${x.id})</option>`).join('')}
           </select>
           <button type="button" ${actionAttr(["toggleCompareEconomy",ec.id])} class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${inCompare ? 'border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]'}">
             ${inCompare ? '✓ 已加入比較' : '+ 加入比較'}
@@ -121,17 +120,17 @@ function renderProfileView() {
         </div>
 
         <details class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs">
-          <summary class="cursor-pointer font-semibold text-[var(--foreground)]">基本資料查核來源（${BASIC_INFO_REVIEW_DATE}）</summary>
+          <summary class="cursor-pointer font-semibold text-[var(--foreground)]">基本資料查核來源（${researchRepository.catalog.basicReviewDate()}）</summary>
           <p class="mt-2 text-[var(--muted-foreground)]">世界銀行 FY2027 採 2025 年 Atlas 人均 GNI；IMF 採 WEO 2026 年 10 月分類。區域聚合不套用單一經濟體分類。此處覆核憲制、分類與主要統計口徑；下方 2019–2024 年數據仍為原型示範，並非已核實實績。</p>
           <ul class="mt-2 space-y-1">
-            ${ec.basicSourceIds.map(id => SOURCES[id]).filter(Boolean).map(src => `<li><a class="text-[var(--link)] hover:underline" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(src.id)}] ${escapeHtml(src.dataset)}</a> · ${escapeHtml(src.scope)}</li>`).join('')}
+            ${ec.basicSourceIds.map(id => researchRepository.catalog.sourceDirectory()[id]).filter(Boolean).map(src => `<li><a class="text-[var(--link)] hover:underline" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(src.id)}] ${escapeHtml(src.dataset)}</a> · ${escapeHtml(src.scope)}</li>`).join('')}
           </ul>
         </details>
 
         <!-- Core 4 KPI Cards with Source Inspector & Compare Links (agent.md M02) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
           ${['gdp_nominal', 'gdp_pc_ppp', 'gdp_growth', 'unemployment'].map(indId => {
-            const ind = INDICATORS[indId];
+            const ind = researchRepository.catalog.indicatorMap()[indId];
             const val = ec.observations[indId][2024];
             return `
               <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between gap-2">
@@ -161,7 +160,7 @@ function renderProfileView() {
           <span class="text-xs text-[var(--muted-foreground)]">目前視角：<strong class="text-[var(--primary)]">${escapeHtml(persp.name)}</strong></span>
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1">
-          ${PERSPECTIVES.map(p => `
+          ${researchRepository.catalog.listPerspectives().map(p => `
             <button type="button" ${actionAttr(["switchPerspective",p.id])} class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${p.id === persp.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
               ${escapeHtml(p.name)}
             </button>
@@ -385,7 +384,7 @@ ${[
 function openEconomyProfile(id, moduleId = 'D01') {
   state.activeEconomyId = id;
   state.activeModuleId = moduleId;
-  setView('profile');
+  return setView('profile');
 }
 
 function selectProfileModule(moduleId) {
@@ -395,7 +394,7 @@ function selectProfileModule(moduleId) {
 
 function switchPerspective(perspId) {
   state.activePerspectiveId = perspId;
-  const p = PERSPECTIVES.find(x => x.id === perspId);
+  const p = researchRepository.catalog.listPerspectives().find(x => x.id === perspId);
   if (p && p.order.length) {
     state.activeModuleId = p.order[0];
   }

@@ -94,7 +94,7 @@ ok(cp.valid&&cp.observations.reported[1].rawValue===-5&&cp.observations.reported
 // Full frontend path with canonical synthetic publication, then restore the real registry.
 const priorCache=testEvidenceCache.value,priorMapping=ind.comparisonSeries;
 SOURCES[sourceCode]=ctx.catalog[sourceCode];ind.comparisonSeries=syntheticIndicator.comparisonSeries;
-testEvidenceCache.value=result;
+testCatalogRefresh();testEvidenceCache.value=result;
 try{
  state.compareIds=['HKG','SGP'];state.compareIndicator='gdp_growth';state.compareDataMode='reported';state.compareYearMode='common';
  ok(latestObservation('HKG','gdp_growth','reported').observationId===a.id,'repository integration selects published observation');
@@ -104,7 +104,7 @@ try{
  ok(getCurrentComparison().rankingAllowed,'actual frontend cross-economy adapter consumes publication');
  ok(renderPublishedClaims('HKG','reported').includes(claim.id)&&!renderPublishedClaims('HKG','estimate').includes(claim.id),'claim rendering bound to observation mode');
  ok(buildM12MarkdownReport().includes(claim.id)&&buildM12MarkdownReport().includes(claimCit.id)&&buildM12MarkdownReport().includes(a.id),'report includes exact claim and observation citations');
-}finally{testEvidenceCache.value=priorCache;if(priorMapping===undefined)delete ind.comparisonSeries;else ind.comparisonSeries=priorMapping;delete SOURCES[sourceCode];}
+}finally{testEvidenceCache.value=priorCache;if(priorMapping===undefined)delete ind.comparisonSeries;else ind.comparisonSeries=priorMapping;delete SOURCES[sourceCode];testCatalogRefresh();}
 const prod=getEvidencePublication();
 ok(prod.valid,'current production bundle structurally valid');
 ok(prod.claims.every(c=>c.workspace==='formal')&&Object.values(prod.observations).flat().every(o=>o.status!=='illustrative'),'production cannot publish teaching');

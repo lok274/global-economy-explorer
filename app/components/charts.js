@@ -1,5 +1,5 @@
+import { researchRepository } from "../../data/repository.js";
 import { escapeHtml, formatMetricValue } from "../core/format.js";
-import { YEARS } from "../../data/catalog.js";
 
 /* Reusable SVG observation charts (null, negative values and status rules unchanged). */
 /* SVG Chart 1: Multi-Year Trend Line Chart (Handles negative values & null gaps honestly) */
@@ -28,7 +28,7 @@ function renderTrendLineSvg(seriesList, indicator) {
   maxV = maxV + span * 0.12;
   const totalSpan = (maxV - minV) || 1;
 
-  const xPos = idx => pad.left + (idx / (YEARS.length - 1)) * plotW;
+  const xPos = idx => pad.left + (idx / (researchRepository.catalog.teachingYears().length - 1)) * plotW;
   const yPos = val => pad.top + ((maxV - val) / totalSpan) * plotH;
 
   // Gridlines (4 steps)
@@ -58,7 +58,7 @@ function renderTrendLineSvg(seriesList, indicator) {
   `;
 
   // X axis labels
-  const xLabels = YEARS.map((yr, i) => `
+  const xLabels = researchRepository.catalog.teachingYears().map((yr, i) => `
     <text x="${xPos(i)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" class="tabular-nums">${yr}</text>
   `).join('');
 

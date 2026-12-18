@@ -1,10 +1,8 @@
+import { loadedFeature } from "../../core/feature-loader.js";
+import { isIllustrativeWorkspace } from "../../services/data-access.js";
 import { workspaceDraftGate } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { state } from "../../core/state.js";
-import { renderDataComparison } from "./data.js";
-import { renderHistoryComparison } from "./history.js";
-import { renderInstitutionComparison } from "./institutions.js";
-import { isIllustrativeWorkspace } from "../../../data/observation-repository.js";
 
 /* Compare tab navigation and formal-mode gate. */
 function renderCompareView() {
@@ -33,7 +31,7 @@ function renderCompareView() {
         </div>
       </div>
 
-      ${cmpTab === 'data' ? renderDataComparison() : cmpTab === 'institution' ? renderInstitutionComparison() : renderHistoryComparison()}
+      ${cmpTab === 'data' ? loadedFeature('compareData').renderDataComparison() : cmpTab === 'institution' ? loadedFeature('compareInstitutions').renderInstitutionComparison() : loadedFeature('compareHistory').renderHistoryComparison()}
     </div>
   `;
 }

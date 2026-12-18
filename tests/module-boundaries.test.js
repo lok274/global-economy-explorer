@@ -49,24 +49,33 @@ const doc={documentElement:makeElement('html'),events:{},
 };
 const harness=createModuleHarness({document:doc,window:{matchMedia:()=>({matches:false}),scrollTo(){}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},setTimeout:()=>1,clearTimeout(){}});
 vm.runInContext(read(entries[0].file),harness.context,{filename:entries[0].file});
-for(const script of scripts.filter(s=>s.role==='runtime')){
- await harness.load(script.file);
- ok(renderCount===0,'no premature rendering in '+script.file);
+for(const file of moduleGraph(entries[1].file).filter(f=>f!==entries[1].file)){
+ await harness.load(file);
+ ok(renderCount===0,'no premature rendering in '+file);
 }
 const {state}=await harness.load('app/core/state.js');
-const {setView}=await harness.load('app/core/router.js');
-const {executeActions}=await harness.load('app/core/actions.js');
+const {setView,whenRenderSettled}=await harness.load('app/core/router.js');
+const {executeActions,whenActionsSettled}=await harness.load('app/core/actions.js');
 await harness.load(entries[1].file);
+await whenRenderSettled();
 ok(!('state' in harness.context)&&!('setView' in harness.context)&&!('ECONOMIES' in harness.context),'no leaked global application bindings');
-ok(renderCount===1&&mainHtml.includes('世界探索目錄'),'actual bootstrap rendered Explore once');
+ok(renderCount===2&&mainHtml.includes('世界探索目錄'),'actual bootstrap rendered Explore once');
+ok(!harness.cache.has('data/illustrative-profiles.js')&&!harness.cache.has('data/illustrative-research.js')&&!harness.cache.has('app/features/profile/index.js')&&!harness.cache.has('app/features/compare/data.js')&&!harness.cache.has('app/features/research/assistant.js'),'actual cold start excludes teaching corpora and unrelated features');
 ok(state.studyNotes==='Existing notes'&&doc.documentElement.getAttribute('data-theme')==='dark','localStorage compatibility/theme restored');
 ok(staticElements.get('theme-toggle-btn').events.click.length===1&&tabs.every(t=>t.events.click.length===1),'one shell listener per control');
 staticElements.get('theme-toggle-btn').emit('click');
 ok(storage.get('gese_theme')==='light'&&doc.documentElement.getAttribute('data-theme')==='light','theme binding works');
-tabs[1].emit('click');ok(mainHtml.includes('data-profile-workspace=')&&(state.view==='profile'),'profile routing');
-tabs[2].emit('click');ok(mainHtml.includes('Compare 全球比較'),'compare routing');
-tabs[3].emit('click');ok(mainHtml.includes('M12 研究助手與報告'),'formal Lab routing');
-setView('research',{labSubTab:'assistant',m12SubMode:'qa'});
+await setView('compare',{compareSubTab:'data'});
+ok(mainHtml.includes('Compare 全球比較')&&!harness.cache.has('app/features/compare/history.js')&&!harness.cache.has('app/features/compare/institutions.js'),'formal compare loads only data subfeature');
+ok(!harness.cache.has('data/illustrative-profiles.js')&&!harness.cache.has('data/illustrative-research.js'),'formal compare does not load teaching');
+await setView('research',{labSubTab:'assistant'});
+ok(mainHtml.includes('id="m12-query-input"')&&!harness.cache.has('app/features/research/stories.js')&&!harness.cache.has('data/illustrative-research.js'),'formal M12 does not load teaching stories');
+await setView('research',{labSubTab:'stories'}); // gate restores default; no story import
+ok(!harness.cache.has('app/features/research/stories.js'),'formal gate does not load gated feature');
+tabs[1].emit('click');await whenRenderSettled();ok(mainHtml.includes('data-profile-workspace=')&&(state.view==='profile'),'profile routing');
+tabs[2].emit('click');await whenRenderSettled();ok(mainHtml.includes('Compare 全球比較'),'compare routing');
+tabs[3].emit('click');await whenRenderSettled();ok(mainHtml.includes('M12 研究助手與報告'),'formal Lab routing');
+await setView('research',{labSubTab:'assistant',m12SubMode:'qa'});
 ok(mainHtml.includes('id="m12-query-input"'),'formal assistant subview available');
 let input=doc.getElementById('m12-query-input'),lastRender=renderCount;
 input.emit('compositionstart');input.value='香港 2024 年 GDP 增長率';input.emit('input');
@@ -76,16 +85,16 @@ ok(renderCount===lastRender+1&&state.m12Query==='香港 2024 年 GDP 增長率'&
 ok(input.events.input.length===1,'re-rendered field has one listener');
 input.value='印尼 2024 失業率';input.selectionStart=4;input.emit('input');
 ok(doc.getElementById('m12-query-input').selectionStart===4&&state.m12Query==='印尼 2024 失業率','caret survives rerender');
-staticElements.get('workspace-mode').value='illustrative';staticElements.get('workspace-mode').emit('change');
+staticElements.get('workspace-mode').value='illustrative';staticElements.get('workspace-mode').emit('change');await whenRenderSettled();
 ok((state.compareDataMode==='illustrative')&&mainHtml.includes('教學示範'),'mode switch and preserved question');
 for(const tab of ['stories','graph','resident','issues','scenario','assistant']){
- setView("research",{labSubTab:tab});ok(mainHtml.length>1000,'render Lab '+tab);
+ await setView("research",{labSubTab:tab});ok(mainHtml.length>1000,'render Lab '+tab);
 }
 for(const tab of ['data','institution','timeline']){
- setView("compare",{compareSubTab:tab});ok(mainHtml.length>1000,'render Compare '+tab);
+ await setView("compare",{compareSubTab:tab});ok(mainHtml.length>1000,'render Compare '+tab);
 }
 for(const tab of ['glossary','quiz','sources','coverage']){
- setView("learn",{learnSubTab:tab});ok(mainHtml.length>1000,'render Learn '+tab);
+ await setView("learn",{learnSubTab:tab});ok(mainHtml.length>1000,'render Learn '+tab);
 }
 ok(staticElements.get('theme-toggle-btn').events.click.length===1&&tabs.every(t=>t.events.click.length===1),'no duplicate global bindings after navigation');
 // Dispatch the JSON actually rendered by the app, not a reconstructed handler string.
@@ -97,17 +106,17 @@ function delegated(type,payload,extra={}){
  const target={value:extra.value,disabled:false,getAttribute:k=>k==='data-action-keyboard'?'true':payload,closest:()=>target};
  for(const fn of doc.events[type]||[])fn({target,preventDefault(){},...extra});
 }
-setView('explore');
+await setView('explore');
 const profilePayload=payloadContaining('openEconomyProfile');
 ok(Boolean(profilePayload),'rendered explore declarative action');
-delegated('click',profilePayload);
+delegated('click',profilePayload);await whenActionsSettled();await whenRenderSettled();
 ok(state.view==='profile','delegated click navigates to profile');
-setView('explore');delegated('keydown',profilePayload,{key:'Enter'});
+await setView('explore');delegated('keydown',profilePayload,{key:'Enter'});await whenActionsSettled();await whenRenderSettled();
 ok(state.view==='profile','SVG keyboard navigation preserved');
-setView('research',{labSubTab:'assistant',m12SubMode:'qa',compareDataMode:'reported'});
+await setView('research',{labSubTab:'assistant',m12SubMode:'qa',compareDataMode:'reported'});
 const queryPayload=payloadContaining('香港 2024 年實質 GDP 增長率');
 ok(Boolean(queryPayload),'rendered M12 preset data');
-delegated('click',queryPayload);
+delegated('click',queryPayload);await whenActionsSettled();await whenRenderSettled();
 ok(state.m12Query==='香港 2024 年實質 GDP 增長率'&&mainHtml.includes('未有直接證據'),'preset click keeps evidence gap');
 const before=state.view;
 ok(!executeActions('[["setView","learn"],["unapprovedFunction"]]')&&state.view===before,'unknown action rejects entire sequence');

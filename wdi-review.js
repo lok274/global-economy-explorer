@@ -1,11 +1,11 @@
 import { csvFilename, downloadCsvFile } from "./data/csv-export.js";
-import { compileEvidenceBundle, evidenceContext } from "./data/evidence-contracts.js";
-import { buildWdiCoreDraft, wdiDraftCsv } from "./data/wdi-core-staging.js";
+import { createStagingRepository } from "./data/repositories/staging.js";
+import { wdiDraftCsv } from "./data/wdi-core-staging.js";
 
 /* Public read-only staging view; no write or publication capability. */
 (() => {
 const $=id=>document.getElementById(id);
-const base='data/imports/wdi-core-001/';
+const stagingRepository=createStagingRepository(),base=stagingRepository.assetBase;
 let manifest,stage,bundle,rows=[],filtered=[],page=0,context,citationMap;
 const pageSize=25;
 const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
@@ -14,14 +14,6 @@ const sep=()=>document.createTextNode(' · ');
 const dateSpan=o=>o.periodStart+' 至 '+o.periodEnd;
 const statusLabel=s=>s==='estimate'?'擬：機構估計':'擬：已公布歷史';
 const fmt=v=>v===null?'null':String(v);
-async function pinned(file,expected){
-  if(!/^(?:(?:metadata|crosscheck)\/)?[A-Za-z0-9.]+\.json$/.test(file)||file.includes('..'))throw Error('來源快照路徑不合法。');
-  const res=await fetch(base+file,{cache:'no-store'});if(!res.ok)throw Error('不能讀取 '+file);
-  const bytes=await res.arrayBuffer();
-  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
-  if(hash!==expected)throw Error('SHA-256 不符：'+file);
-  return JSON.parse(new TextDecoder().decode(bytes));
-}
 function setOptions(id,options){for(const [value,label] of options){const e=text('option',label);e.value=value;$(id).appendChild(e);}}
 function addCell(tr,value,cls){const cell=text('td',value,cls);tr.appendChild(cell);return cell;}
 function econ(id){return context.economies.find(e=>e.id===id)?.name||id;}
@@ -75,12 +67,7 @@ function initReview(){
 }
 async function main(){
   try{
-    if(!globalThis.crypto?.subtle)throw Error('需要 HTTPS 安全環境驗證 SHA-256。');
-    const res=await fetch(base+'manifest.json',{cache:'no-store'});if(!res.ok)throw Error('不能讀取待覆核批次 manifest。');manifest=await res.json();
-    const inputs={source:await pinned(manifest.sourceMetadataPath,manifest.sourceMetadataSha256),raw:{},metadata:{},crosscheck:{}};
-    await Promise.all(manifest.series.map(async s=>{const [raw,meta,cross]=await Promise.all([pinned(s.rawPath,s.rawSha256),pinned(s.metadataPath,s.metadataSha256),s.crosscheck?pinned(s.crosscheck.path,s.crosscheck.sha256):Promise.resolve(null)]);inputs.raw[s.code]=raw;inputs.metadata[s.code]=meta;if(cross)inputs.crosscheck[s.code]=cross;}));
-    context=evidenceContext();stage=buildWdiCoreDraft(manifest,inputs,context);bundle=stage.bundle;
-    const validation=compileEvidenceBundle(bundle,context);if(!validation.valid||Object.values(validation.observations).flat().length)throw Error('草稿資料契約不合格或誤進發布投影。');
+    ({manifest,stage,context}=await stagingRepository.readWdiBatch());bundle=stage.bundle;
     rows=Object.values(bundle.observations).flat();citationMap=new Map(bundle.citations.map(c=>[c.id,c]));initReview();
   }catch(err){$('load-status').textContent='待覆核資料已封鎖：'+String(err.message||err);$('review-content').hidden=true;}
 }

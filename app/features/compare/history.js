@@ -1,11 +1,11 @@
+import { workspaceTeaching } from "../../services/data-access.js";
+import { researchRepository } from "../../../data/repository.js";
 import { renderClaimBadge, showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
 import { render, setView } from "../../core/router.js";
 import { state } from "../../core/state.js";
 import { getEconomyById } from "../../services/comparison.js";
-import { ECONOMIES } from "../../../data/illustrative-profiles.js";
-import { GLOBAL_NETWORK_LAYERS, HISTORY_TIMELINES, HISTORY_TIMELINE_ERAS } from "../../../data/illustrative-research.js";
 
 /* M10 timeline and network layers. */
 function toggleTimelineEconomy(id) {
@@ -47,7 +47,7 @@ function openTimelineWith(economyId) {
   if (!state.timelineIds.includes(economyId)) {
     state.timelineIds = [economyId, ...state.timelineIds.slice(0, 3)];
   }
-  setView('compare', { compareSubTab: 'timeline' });
+  return setView('compare', { compareSubTab: 'timeline' });
 }
 
 function renderHistoryComparison() {
@@ -82,12 +82,12 @@ function renderHistoryComparison() {
           </div>
 
           ${state.timelineViewMode === 'network' ? (() => {
-            const activeLayer = GLOBAL_NETWORK_LAYERS.find(l => l.id === state.networkLayerId) || GLOBAL_NETWORK_LAYERS[0];
+            const activeLayer = workspaceTeaching('GLOBAL_NETWORK_LAYERS').find(l => l.id === state.networkLayerId) || workspaceTeaching('GLOBAL_NETWORK_LAYERS')[0];
             return `
               <div class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
                   <div class="flex flex-wrap gap-1.5">
-                    ${GLOBAL_NETWORK_LAYERS.map(ly => `
+                    ${workspaceTeaching('GLOBAL_NETWORK_LAYERS').map(ly => `
                       <button type="button" ${actionAttr(["patchUiState","networkLayerId",ly.id],["render"])} class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${ly.id === activeLayer.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}">
                         ${escapeHtml(ly.name)}
                       </button>
@@ -118,7 +118,7 @@ function renderHistoryComparison() {
                         </g>
                       `;
                     }).join('')}
-                    ${ECONOMIES.map(ec => {
+                    ${researchRepository.catalog.listEconomies().map(ec => {
                       const involved = activeLayer.links.some(l => l.from === ec.id || l.to === ec.id);
                       return `
                         <g class="map-pin" opacity="${involved ? 1 : 0.35}" tabindex="0" role="button" aria-label="開啟${escapeHtml(ec.name)}檔案" ${actionAttr(["openEconomyProfile",ec.id,'D11'])} data-action-keyboard="true">
@@ -168,7 +168,7 @@ function renderHistoryComparison() {
               </div>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              ${ECONOMIES.map(ec => {
+              ${researchRepository.catalog.listEconomies().map(ec => {
                 const active = state.timelineIds.includes(ec.id);
                 return `
                   <button type="button" ${actionAttr(["toggleTimelineEconomy",ec.id])} class="px-2.5 py-1 rounded-full border text-xs transition-colors cursor-pointer ${active ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
@@ -183,7 +183,7 @@ function renderHistoryComparison() {
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-semibold text-[var(--muted-foreground)] mr-1">時期篩選：</span>
                 <button type="button" ${actionAttr(["patchUiState","timelineEra",'all'],["render"])} class="px-2.5 py-1 rounded-md border cursor-pointer ${state.timelineEra === 'all' ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">全部時期</button>
-                ${HISTORY_TIMELINE_ERAS.map(er => `
+                ${workspaceTeaching('HISTORY_TIMELINE_ERAS').map(er => `
                   <button type="button" ${actionAttr(["patchUiState","timelineEra",er.id],["render"])} class="px-2.5 py-1 rounded-md border cursor-pointer ${state.timelineEra === er.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">
                     ${escapeHtml(er.label.split('：')[0])}
                   </button>
@@ -202,7 +202,7 @@ function renderHistoryComparison() {
 
           <!-- Era-by-Era Synchronized Side-by-Side Columns -->
           <div class="space-y-5">
-            ${HISTORY_TIMELINE_ERAS.filter(er => state.timelineEra === 'all' || state.timelineEra === er.id).map(er => {
+            ${workspaceTeaching('HISTORY_TIMELINE_ERAS').filter(er => state.timelineEra === 'all' || state.timelineEra === er.id).map(er => {
               const tlColsClass = state.timelineIds.length === 2 ? 'md:grid-cols-2' : state.timelineIds.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2 xl:grid-cols-4';
               return `
                 <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
@@ -213,7 +213,7 @@ function renderHistoryComparison() {
                   <div class="grid grid-cols-1 ${tlColsClass} gap-3">
                     ${state.timelineIds.map(eid => {
                       const ec = getEconomyById(eid);
-                      const evs = (HISTORY_TIMELINES[eid] || []).filter(ev =>
+                      const evs = (workspaceTeaching('HISTORY_TIMELINES')[eid] || []).filter(ev =>
                         ev.era === er.id && (state.timelineCategory === 'all' || ev.category === state.timelineCategory)
                       );
                       return `

@@ -1,3 +1,5 @@
+import { isIllustrativeWorkspace, workspaceTeaching } from "../services/data-access.js";
+import { researchRepository } from "../../data/repository.js";
 import { openInspector, workspaceDraftGate } from "../components/common.js";
 import { actionAttr } from "../core/action-markup.js";
 import { bindSearchInput } from "../core/events.js";
@@ -5,17 +7,14 @@ import { escapeHtml } from "../core/format.js";
 import { render } from "../core/router.js";
 import { state } from "../core/state.js";
 import { saveLocalWorkspace, updateStudyNotes } from "../core/storage.js";
-import { renderCoverageMatrix } from "../../coverage-matrix.js";
-import { SOURCES } from "../../data/catalog.js";
+import { loadedFeature } from "../core/feature-loader.js";
 import { renderEvidenceRegistryStatus } from "../../data/evidence-ui.js";
-import { CONCEPTS, QUIZ_ITEMS, STORIES } from "../../data/illustrative-research.js";
-import { isIllustrativeWorkspace } from "../../data/observation-repository.js";
 import { renderPhaseAcceptance } from "../../data/research-progress.js";
 
 /* M06 glossary, quiz, source transparency, matrix entrance and notes. */
 function inspectConcept(conceptId) {
   if(!isIllustrativeWorkspace()){openInspector('教學內容隔離','此內容尚未逐項覆核',workspaceDraftGate('教學草稿','此入口只供教學示範。'));return; }
-  const c = CONCEPTS.find(x => x.id === conceptId);
+  const c = workspaceTeaching('CONCEPTS').find(x => x.id === conceptId);
   if (!c) return;
   const jumpAction = c.relatedInstitutionTopic
     ? ['setView', 'compare', {compareSubTab:'institution',institutionTopic:c.relatedInstitutionTopic}]
@@ -23,7 +22,7 @@ function inspectConcept(conceptId) {
   const jumpLabel = c.relatedInstitutionTopic
     ? '前往 M09 世界制度比較查看實例對照 →'
     : '前往並排比較查看相關指標圖表 →';
-  const relatedStory = c.relatedStoryId ? STORIES.find(s => s.id === c.relatedStoryId) : null;
+  const relatedStory = c.relatedStoryId ? workspaceTeaching('STORIES').find(s => s.id === c.relatedStoryId) : null;
 
   openInspector(
     '概念百科速查',
@@ -60,7 +59,7 @@ function renderLearnView() {
   const tab = state.learnSubTab;
   if(!isIllustrativeWorkspace()&&['glossary','quiz'].includes(tab))return workspaceDraftGate('Learn 學習中心','概念百科的數值例子及小測收錄教學材料。')+`<div class="mt-4"><button type="button" ${actionAttr(["setView",'learn',{learnSubTab:'sources'}])} class="border border-[var(--border)] rounded-lg px-4 py-2 text-[var(--link)]">來源、資料狀態及階段驗收 →</button></div>`;
   const gq = state.glossaryQuery.trim().toLowerCase();
-  const filteredConcepts = CONCEPTS.filter(c =>
+  const filteredConcepts = workspaceTeaching('CONCEPTS').filter(c =>
     !gq || c.term.toLowerCase().includes(gq) || c.en.toLowerCase().includes(gq) || c.summary.toLowerCase().includes(gq)
   );
 
@@ -129,7 +128,7 @@ function renderLearnView() {
           <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)]">
             每題作答後均提供完整解析及相關概念入口，幫助分辨統計定義與常見誤讀（不記錄個人成績至伺服器）。
           </div>
-          ${QUIZ_ITEMS.map((q, qIdx) => {
+          ${workspaceTeaching('QUIZ_ITEMS').map((q, qIdx) => {
             const picked = state.quizAnswers[q.id];
             const answered = picked !== undefined;
             const correct = picked === q.answer;
@@ -212,7 +211,7 @@ function renderLearnView() {
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
                 <div class="text-[var(--muted-foreground)]">概念小測作答進度</div>
-                <div class="font-editorial text-lg font-bold text-[var(--foreground)] tabular-nums mt-0.5">${Object.keys(state.quizAnswers).length} / ${QUIZ_ITEMS.length} 題</div>
+                <div class="font-editorial text-lg font-bold text-[var(--foreground)] tabular-nums mt-0.5">${Object.keys(state.quizAnswers).length} / ${researchRepository.teaching.quizItemCount()} 題</div>
               </div>
               <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
                 <div class="text-[var(--muted-foreground)]">已儲存比較組合</div>
@@ -245,7 +244,7 @@ function renderLearnView() {
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-[var(--border)]">
-                  ${Object.values(SOURCES).map(s => `
+                  ${Object.values(researchRepository.catalog.sourceDirectory()).map(s => `
                     <tr>
                       <td class="py-2.5 pr-3 font-mono font-semibold text-[var(--primary)]">${escapeHtml(s.id)}</td>
                       <td class="py-2.5 px-3">
@@ -262,7 +261,7 @@ function renderLearnView() {
           </div>
         </section>
       ` : `
-        ${renderCoverageMatrix()}
+        ${loadedFeature('coverage').renderCoverageMatrix()}
       `}
     </div>
   `;

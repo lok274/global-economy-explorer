@@ -75,7 +75,7 @@ ok(r('為何出口總額不等於本地賺到的收入？','illustrative').facts
 ok(r('比較美國紐約州','illustrative').facts.every(f=>!f.text.includes('德國聯邦教育')),'old stray state match removed');
 const priorCache=prod,priorMapping=ind.comparisonSeries;
 SOURCES[sourceCode]=ctx.catalog[sourceCode];ind.comparisonSeries=syntheticIndicator.comparisonSeries;
-testEvidenceCache.value=result;
+testCatalogRefresh();testEvidenceCache.value=result;
 try{
  let x=r('香港 2024 GDP growth');
  ok(x.status==='matched'&&x.facts.length===1&&x.facts[0].id===a.id&&x.facts[0].text.includes('：0 '),'exact published observation incl zero');
@@ -117,7 +117,7 @@ try{
  ok(r('香港 2024 GDP growth').facts.length===0,'missing exact citation withheld');
  testEvidenceCache.value={...result,valid:false};
  ok(r('香港 2024 GDP growth').status==='blocked'&&r('香港 2024 GDP growth').facts.length===0,'invalid batch fails closed');
-}finally{testEvidenceCache.value=priorCache;if(priorMapping===undefined)delete ind.comparisonSeries;else ind.comparisonSeries=priorMapping;delete SOURCES[sourceCode];}
+}finally{testEvidenceCache.value=priorCache;if(priorMapping===undefined)delete ind.comparisonSeries;else ind.comparisonSeries=priorMapping;delete SOURCES[sourceCode];testCatalogRefresh();}
 return {checks,version:M12_RETRIEVAL_VERSION,syntheticOnly:true,currentPublishedSources:prod.sources.length};
 `,["schemaText"],[read('schemas/evidence-bundle.schema.json')]);
 console.log('M12 scoped retrieval & citation tests passed. '+JSON.stringify(result,null,2));

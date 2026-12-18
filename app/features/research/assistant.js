@@ -1,3 +1,5 @@
+import { isIllustrativeWorkspace } from "../../services/data-access.js";
+import { researchRepository } from "../../../data/repository.js";
 import { renderClaimBadge, showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { bindSearchInput } from "../../core/events.js";
@@ -5,21 +7,18 @@ import { escapeHtml } from "../../core/format.js";
 import { render, setView } from "../../core/router.js";
 import { state } from "../../core/state.js";
 import { buildM12MarkdownReport } from "../../services/research-report.js";
-import { ECONOMY_IDENTITIES, INDICATORS, PERSPECTIVES } from "../../../data/catalog.js";
 import { COMPARISON_DATA_MODES } from "../../../data/comparison-engine.js";
 import { evidenceHttps, evidenceLocatorText } from "../../../data/evidence-contracts.js";
 import { M12_RETRIEVAL_VERSION, M12_ROLES, runM12GroundedRetrieval } from "../../../data/m12-retrieval.js";
-import { isIllustrativeWorkspace } from "../../../data/observation-repository.js";
-import { M12_SAMPLE_QUESTIONS } from "../../../data/ui-presets.js";
 
 /* M12 assistant UI, query controls and teacher preview. */
 function renderM12RetrievalResult(ret){
   const e=escapeHtml, I=ret.intent;
-  const names=ids=>ids.map(id=>ECONOMY_IDENTITIES.find(x=>x.id===id)?.name||id).join('、')||'未指定';
+  const names=ids=>ids.map(id=>researchRepository.catalog.listEconomies().find(x=>x.id===id)?.name||id).join('、')||'未指定';
   const status={idle:'等待查詢',clarify:'需要釐清',matched:'找到符合條目',partial:'部分符合／仍有缺口',empty:'未有直接證據',blocked:'驗證未通過'}[ret.status];
   return `<div data-m12-status="${e(ret.status)}" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 sm:p-5 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]"><h3 class="font-semibold text-sm">${e(status)}</h3><span class="text-xs font-mono text-[var(--muted-foreground)]">顯示 ${ret.facts.length} / ${ret.totalMatches} 條 · ${ret.sources.length} 個實際來源版本</span></div>
-    ${ret.status==='idle'?'':`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[var(--muted-foreground)]"><div>經濟體：<strong>${e(names(I.economyIds))}</strong></div><div>指標：<strong>${e(I.indicatorIds.map(id=>INDICATORS[id].name).join('、')||'未指定／概念研究')}</strong></div><div>期間：<strong>${e(I.years.join('、')||(I.numeric?'未指定（資料庫最新／待釐清）':'未指定'))}</strong></div><div>地方範圍：<strong>${e(I.localNames.join('、')||'未指定')}</strong></div><div class="sm:col-span-2">相關研究角度（檢索標籤，非證據）：${e(I.angleIds.join('、')||'未識別')}</div></div>`}
+    ${ret.status==='idle'?'':`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[var(--muted-foreground)]"><div>經濟體：<strong>${e(names(I.economyIds))}</strong></div><div>指標：<strong>${e(I.indicatorIds.map(id=>researchRepository.catalog.indicatorMap()[id].name).join('、')||'未指定／概念研究')}</strong></div><div>期間：<strong>${e(I.years.join('、')||(I.numeric?'未指定（資料庫最新／待釐清）':'未指定'))}</strong></div><div>地方範圍：<strong>${e(I.localNames.join('、')||'未指定')}</strong></div><div class="sm:col-span-2">相關研究角度（檢索標籤，非證據）：${e(I.angleIds.join('、')||'未識別')}</div></div>`}
     ${ret.facts.map(f=>`<article class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-2 break-words" data-m12-result="${e(f.id)}"><div class="flex flex-wrap items-center gap-2 text-xs">${f.kind==='observation'?'<span class="font-semibold">已發布觀測紀錄</span>':renderClaimBadge(f.claimType)}<span class="font-mono text-[var(--muted-foreground)]">${e(f.id)}</span></div><p class="text-sm leading-relaxed">${e(f.text)}</p><p class="text-xs text-[var(--muted-foreground)]">${e(names(f.economyIds))} · ${e(f.scope)} · ${e(f.period)}</p>${f.details.map(d=>`<p class="text-xs">${e(d)}</p>`).join('')}${f.limitations.length?`<p class="text-xs text-[var(--warning)]">限制：${e(f.limitations.join('；'))}</p>`:''}
       ${f.citations.length?`<div class="border-t border-[var(--border)] pt-2 space-y-2 text-xs"><strong>逐筆精確引證</strong>${f.citations.map(({citation:c,source:s,url,exactLink})=>`<div class="rounded border border-[var(--border)] p-2 space-y-1"><div class="font-medium">${e(M12_ROLES[c.role])} · [${e(c.id)}] · [${e(s.id)}]</div><a href="${e(url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">${e(s.publisher+' — '+s.title)}（${exactLink?'定位連結':'原始文件，須按定位欄查找'}）↗</a><div>${e(evidenceLocatorText(c))}</div><div class="text-[var(--muted-foreground)]">${e('版本 '+s.version+' · 發布 '+(s.releaseDate||('未指定：'+s.releaseDateReason))+' · 擷取 '+s.retrievedAt)}</div><div>${e(c.evidenceNote+'；引證限制：'+c.limitation)}</div></div>`).join('')}</div>`: '<p class="text-xs text-[var(--warning)]">無正式引證（教學示範）</p>'}
     </article>`).join('')}
@@ -31,7 +30,7 @@ function renderM12RetrievalResult(ret){
 }
 
 function renderM12Assistant(){
-        const ret = runM12GroundedRetrieval(state.m12Query);
+        const ret = runM12GroundedRetrieval(state.m12Query,state.compareDataMode);
         const reportMd = buildM12MarkdownReport();
         const subMode = !isIllustrativeWorkspace() && state.m12SubMode==='teacher'?'qa':state.m12SubMode;
         return `
@@ -63,7 +62,7 @@ ${isIllustrativeWorkspace()?`                <button type="button" ${actionAttr(
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 text-xs pt-1">
                     <span class="text-[var(--muted-foreground)]">代表性驗證問題：</span>
-                    ${M12_SAMPLE_QUESTIONS.map(sq => `
+                    ${researchRepository.teaching.sampleQuestions().map(sq => `
                       <button type="button" ${actionAttr(["patchUiState","m12Query",sq],["render"])} class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer">
                         ${escapeHtml(sq)}
                       </button>
@@ -112,7 +111,7 @@ ${isIllustrativeWorkspace()?`                <button type="button" ${actionAttr(
                   <div class="w-full min-w-0">
                     <label for="teacher-persp-select" class="block font-semibold text-[var(--foreground)] mb-1">指定 M08 研究視角</label>
                     <select id="teacher-persp-select" class="w-full min-w-0 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
-                      ${PERSPECTIVES.map(p => `<option value="${p.id}" ${p.id === state.teacherTaskPerspective ? 'selected' : ''}>${escapeHtml(p.name)} — ${escapeHtml(p.question)}</option>`).join('')}
+                      ${researchRepository.catalog.listPerspectives().map(p => `<option value="${p.id}" ${p.id === state.teacherTaskPerspective ? 'selected' : ''}>${escapeHtml(p.name)} — ${escapeHtml(p.question)}</option>`).join('')}
                     </select>
                   </div>
                 </div>
@@ -121,7 +120,7 @@ ${isIllustrativeWorkspace()?`                <button type="button" ${actionAttr(
                   <div class="space-y-3 min-w-0">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="px-2 py-0.5 rounded bg-[var(--secondary)] font-semibold text-[var(--primary)]">學生任務卡預覽</span>
-                      <span class="font-mono text-[var(--muted-foreground)]">視角：${escapeHtml(PERSPECTIVES.find(p => p.id === state.teacherTaskPerspective)?.name || '預設')}</span>
+                      <span class="font-mono text-[var(--muted-foreground)]">視角：${escapeHtml(researchRepository.catalog.listPerspectives().find(p => p.id === state.teacherTaskPerspective)?.name || '預設')}</span>
                     </div>
                     <h3 class="font-editorial text-lg font-bold text-[var(--foreground)] break-words">${escapeHtml(state.teacherTaskTitle)}</h3>
                     <p class="text-sm text-[var(--foreground)] leading-relaxed break-words">${escapeHtml(state.teacherTaskPrompt)}</p>
@@ -145,10 +144,10 @@ function launchTeacherStudentPreview() {
   const ecId = state.teacherTaskEconomies[0] || 'HKG';
   state.activeEconomyId = ecId;
   state.activePerspectiveId = state.teacherTaskPerspective || 'default';
-  const p = PERSPECTIVES.find(x => x.id === state.activePerspectiveId);
+  const p = researchRepository.catalog.listPerspectives().find(x => x.id === state.activePerspectiveId);
   if (p && p.order.length) state.activeModuleId = p.order[0];
   showToast(`已進入學生視角預覽：「${state.teacherTaskTitle}」`);
-  setView('profile');
+  return setView('profile');
 }
 
 function bindM12Events(){

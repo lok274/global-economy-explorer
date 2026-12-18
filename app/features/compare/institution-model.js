@@ -1,10 +1,10 @@
+import { workspaceTeaching } from "../../services/data-access.js";
 import { escapeHtml } from "../../core/format.js";
 import { state } from "../../core/state.js";
-import { COMPARABILITY_STATUS_META, INSTITUTION_COMPARE } from "../../../data/illustrative-research.js";
 
 /* Shared jurisdiction resolution and comparability badges. */
 function renderComparabilityBadge(statusKey) {
-  const meta = COMPARABILITY_STATUS_META[statusKey] || COMPARABILITY_STATUS_META.comparable;
+  const meta = workspaceTeaching('COMPARABILITY_STATUS_META')[statusKey] || workspaceTeaching('COMPARABILITY_STATUS_META').comparable;
   const toneClass =
     meta.tone === 'success' ? 'border-[var(--success)] text-[var(--success)]' :
     meta.tone === 'warning' ? 'border-[var(--warning)] text-[var(--warning)]' :
@@ -15,7 +15,7 @@ function renderComparabilityBadge(statusKey) {
 }
 
 function resolveInstitutionEntity(topicId, entityKey) {
-  const topic = INSTITUTION_COMPARE[topicId];
+  const topic = workspaceTeaching('INSTITUTION_COMPARE')[topicId];
   if (!topic || !topic.entities[entityKey]) return null;
   const base = topic.entities[entityKey];
   const subs = base.subJurisdictions || [];

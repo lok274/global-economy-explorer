@@ -1,8 +1,6 @@
-import { CONTENT_MODULES, INDICATORS, SOURCES, YEARS } from "./catalog.js";
+import { candidateInventory } from "./repositories/teaching.js";
+import { researchRepository } from "./repository.js";
 import { CSV_EXPORT_SCHEMA_VERSION, csvFilename, csvJson, csvReleaseId, csvSerialize, csvTimestamp } from "./csv-export.js";
-import { ECONOMIES, MONETARY_FX_DATA } from "./illustrative-profiles.js";
-import { GLOBAL_NETWORK_LAYERS, HISTORY_TIMELINES, INSTITUTION_COMPARE, STORIES } from "./illustrative-research.js";
-import { RESEARCH_ANGLE_CATALOG } from "./research-angles.js";
 
 /* Coverage index for agent.md v2.0 §2 / §8.3. No observation values are duplicated.
  * Each angle/economy pair is constructed from the existing prototype and explicit review records.
@@ -54,7 +52,7 @@ function coveragePartialReview(angleId, economyId) {
 const COVERAGE_EXPLICIT_DECISIONS = Object.freeze({});
 
 function coverageSourceIds(source) {
-  return [...new Set((String(source || '').match(/\b(?:S|B)\d{1,2}\b/g) || []).filter(id => Boolean(SOURCES[id])))];
+  return [...new Set((String(source || '').match(/\b(?:S|B)\d{1,2}\b/g) || []).filter(id => Boolean(researchRepository.catalog.sourceDirectory()[id])))];
 }
 
 function coverageCompact(text, max = 128) {
@@ -75,12 +73,12 @@ function coverageEvidenceFor(angle, ec) {
 
   // All numeric series in the original prototype are labelled illustrative. Blank/null is missing, not zero.
   angle.indicatorIds.forEach(indId => {
-    const ind = INDICATORS[indId]; if (!ind) return;
+    const ind = researchRepository.catalog.indicatorMap()[indId]; if (!ind) return;
     const values = ec.observations?.[indId] || {};
-    const available = YEARS.filter(y => typeof values[y] === 'number' && Number.isFinite(values[y]));
-    const missing = YEARS.filter(y => !available.includes(y));
+    const available = researchRepository.catalog.teachingYears().filter(y => typeof values[y] === 'number' && Number.isFinite(values[y]));
+    const missing = researchRepository.catalog.teachingYears().filter(y => !available.includes(y));
     add(available.length ? 'prototype' : 'missing', ind.shortName || ind.name,
-      `示範期間：${YEARS[0]}–${YEARS[YEARS.length-1]}；可用 ${available.length}/${YEARS.length} 年${missing.length ? '；缺失 '+missing.join('、') : ''}。`, ind.sourceId,
+      `示範期間：${researchRepository.catalog.teachingYears()[0]}–${researchRepository.catalog.teachingYears()[researchRepository.catalog.teachingYears().length-1]}；可用 ${available.length}/${researchRepository.catalog.teachingYears().length} 年${missing.length ? '；缺失 '+missing.join('、') : ''}。`, ind.sourceId,
       { indicatorId: indId, availableYears: available, missingYears: missing, dataStatus: 'illustrative' });
   });
 
@@ -91,22 +89,22 @@ function coverageEvidenceFor(angle, ec) {
   if (angle.id === 'C09' && ec.sectorMix && Object.values(ec.sectorMix).some(v => typeof v === 'number')) {
     add('prototype','三大產業增加值結構','檔案現有產業示範圖；非逐筆已查核的實績。','S1');
   }
-  if (angle.id === 'E17' && MONETARY_FX_DATA[ec.id]) {
+  if (angle.id === 'E17' && candidateInventory.read('MONETARY_FX_DATA')[ec.id]) {
     add('prototype','貨幣制度與匯率專題卡','有國別貨幣機制原型；未接入正式匯率時序。','S3');
   }
   if (['A04','J37','X05','X06','X07','X08','X55'].includes(angle.id)) {
-    const allEvents = HISTORY_TIMELINES[ec.id] || [];
+    const allEvents = candidateInventory.read('HISTORY_TIMELINES')[ec.id] || [];
     const events = angle.id === 'A04' ? allEvents : allEvents.filter(ev => coverageKeywordsMatch(`${ev.title} ${ev.summary}`,angle));
     if (events.length) add('prototype','歷史時間軸',`${events.length} 筆與此角度相關的原型事件；事件日期及史料仍待核。`,events.map(e => e.source).join(' / '));
   }
   const topicMatches = {
     B07:'education', X33:'education',X34:'education',X35:'education',X37:'healthcare',X42:'housing',H30:'housing',H31:'healthcare'
   };
-  const topic = INSTITUTION_COMPARE[topicMatches[angle.id]];
+  const topic = candidateInventory.read('INSTITUTION_COMPARE')[topicMatches[angle.id]];
   if (topic?.entities?.[ec.id]) add('prototype',topic.shortTitle || topic.title,'此經濟體有專屬制度比較原型；不表示資格、法源與有效期已全部查核。', topic.source);
 
   const layerIds = {G25:'trade',G26:'trade',G27:'trade',J38:'diplomacy',X19:'migration',X49:'diplomacy',X50:'diplomacy',X51:'diplomacy',X52:'education_culture'};
-  const layers = GLOBAL_NETWORK_LAYERS.filter(layer => layer.id === layerIds[angle.id]);
+  const layers = candidateInventory.read('GLOBAL_NETWORK_LAYERS').filter(layer => layer.id === layerIds[angle.id]);
   layers.forEach(layer => {
     let links = layer.links.filter(link => link.from === ec.id || link.to === ec.id);
     // G27 needs specifically investment or capital-flow related entries, not mere trade links.
@@ -114,13 +112,13 @@ function coverageEvidenceFor(angle, ec) {
     if (links.length) add('prototype',layer.name,`${links.length} 筆涉及此經濟體的關係圖原型；連線並非經核實流量。`,layer.source);
   });
   const storyIds = {G26:'smartphone_gvc',H30:'daily_lunch_plate',H31:'aging_care_systems',X37:'aging_care_systems',X38:'aging_care_systems',I36:'daily_lunch_plate'};
-  const story = STORIES.find(s => s.id === storyIds[angle.id] && s.linkedEconomies?.some(link => link.id === ec.id));
+  const story = candidateInventory.read('STORIES').find(s => s.id === storyIds[angle.id] && s.linkedEconomies?.some(link => link.id === ec.id));
   if (story) add('prototype',story.shortTitle,'已有明確經濟體連結的教學故事；結構示意與真實數據需分辨。', '');
 
   // Keyword index of actual text in the angle’s mapped content module(s). No invented content or source.
   [angle.moduleId,...angle.relatedModuleIds].forEach(moduleId => {
     const mod = ec.modules?.[moduleId]; if (!mod) return;
-    const modName = CONTENT_MODULES.find(m=>m.id===moduleId)?.name || moduleId;
+    const modName = researchRepository.catalog.listModules().find(m=>m.id===moduleId)?.name || moduleId;
     const claims = (mod.claims || []).filter(c=>coverageKeywordsMatch(`${c.text} ${c.scope}`,angle));
     if (claims.length) add('overview',`${moduleId} ${modName} · 候選主張`,coverageCompact(claims[0].text), claims.map(c=>c.source).join(' / '), {moduleId,matchCount:claims.length});
     else if (coverageKeywordsMatch(`${mod.question} ${mod.overview}`,angle)) add('overview',`${moduleId} ${modName} · 候選概覽`,coverageCompact(mod.overview || mod.question), '', {moduleId});
@@ -138,10 +136,10 @@ function buildCoverageCell(angle, ec) {
   let citationIds = partial?.citationIds || [], latestReviewedAt = null, reviewer = null;
   let sourceVersion = partial?.sourceVersion || (hasProto ? '原型快照（指標 2019–2024；其他內容視個別入口）' : hasOverview ? '既有概覽，未見已查核版本' : '未建立角度專屬來源版本');
   let missingReason = angle.nextStep;
-  if (explicit?.status === 'reviewed' && explicit.latestReviewedAt && explicit.reviewer && explicit.sourceVersion && explicit.citationIds?.length && explicit.citationIds.every(id=>SOURCES[id])) {
+  if (explicit?.status === 'reviewed' && explicit.latestReviewedAt && explicit.reviewer && explicit.sourceVersion && explicit.citationIds?.length && explicit.citationIds.every(id=>researchRepository.catalog.sourceDirectory()[id])) {
     status='reviewed'; citationIds=[...explicit.citationIds]; latestReviewedAt=explicit.latestReviewedAt; reviewer=explicit.reviewer; sourceVersion=explicit.sourceVersion; missingReason=explicit.missingReason || '';
   } else if (explicit?.status === 'not_applicable' && explicit.missingReason && explicit.latestReviewedAt && explicit.reviewer) {
-    status='not_applicable'; citationIds=(explicit.citationIds||[]).filter(id=>SOURCES[id]); latestReviewedAt=explicit.latestReviewedAt; reviewer=explicit.reviewer; sourceVersion=explicit.sourceVersion||'適用性查核'; missingReason=explicit.missingReason;
+    status='not_applicable'; citationIds=(explicit.citationIds||[]).filter(id=>researchRepository.catalog.sourceDirectory()[id]); latestReviewedAt=explicit.latestReviewedAt; reviewer=explicit.reviewer; sourceVersion=explicit.sourceVersion||'適用性查核'; missingReason=explicit.missingReason;
   }
   const candidateSourceIds = [...new Set(contentRefs.flatMap(ref=>ref.sourceIds))].filter(id=>!citationIds.includes(id));
   return {angleId:angle.id,economyId:ec.id,status,latestReviewedAt,citationIds,candidateSourceIds,sourceVersion,missingReason,reviewer,partialReviewedAt:partial?.partialReviewedAt||null,partialReviewer:partial?.reviewer||null,partialScope:partial?.scope||null,contentRefs};
@@ -150,8 +148,8 @@ function buildCoverageCell(angle, ec) {
 let cachedResearchCoverage;
 function getResearchCoverage() {
   if (!cachedResearchCoverage) {
-    const catalog=RESEARCH_ANGLE_CATALOG;
-    const cells=catalog.flatMap(angle=>ECONOMIES.map(ec=>buildCoverageCell(angle,ec)));
+    const catalog=researchRepository.catalog.listResearchAngles();
+    const cells=catalog.flatMap(angle=>candidateInventory.read('ECONOMIES').map(ec=>buildCoverageCell(angle,ec)));
     const byKey=new Map(cells.map(cell=>[`${cell.angleId}:${cell.economyId}`,cell]));
     cachedResearchCoverage={catalog,cells,byKey};
   }
@@ -172,7 +170,7 @@ function coverageSummaryForEconomy(economyId) {
 function filterResearchCoverage(filters) {
   const {catalog,byKey}=getResearchCoverage();
   const q=String(filters.query||'').trim().toLowerCase();
-  const economies=ECONOMIES.filter(e=>!filters.economy || filters.economy==='all'||e.id===filters.economy);
+  const economies=candidateInventory.read('ECONOMIES').filter(e=>!filters.economy || filters.economy==='all'||e.id===filters.economy);
   const selectedAngles=catalog.filter(a=>
     (!q||`${a.id} ${a.name} ${a.groupName} ${a.question} ${a.candidates}`.toLowerCase().includes(q)) &&
     (!filters.discipline||filters.discipline==='all'||a.discipline===filters.discipline) &&
@@ -198,8 +196,8 @@ function researchCoverageCsvDocument(cells,{scope='all',filters={},date=new Date
   const timestamp=csvTimestamp(date);
   // Export canonical matrix cells, not editable caller payloads; full review scope is distinct from partial catalogue references.
   const rows=expected.map((c,i)=>{
-    const a=byAngle.get(c.angleId),ec=ECONOMIES.find(e=>e.id===c.economyId);
-    const urls=ids=>ids.map(id=>SOURCES[id]?.url||'').filter(Boolean).join(' | ');
+    const a=byAngle.get(c.angleId),ec=candidateInventory.read('ECONOMIES').find(e=>e.id===c.economyId);
+    const urls=ids=>ids.map(id=>researchRepository.catalog.sourceDirectory()[id]?.url||'').filter(Boolean).join(' | ');
     const reviewLevel=c.status==='reviewed'?'full':c.status==='not_applicable'?'applicability_decision':c.partialReviewedAt?'partial':'unreviewed';
     return [a.id,a.name,a.group,a.discipline,a.moduleId,a.relatedModuleIds.join(' / '),a.phaseLabel,ec.id,ec.name,c.status,COVERAGE_STATUS[c.status].label,a.question,a.candidates,c.contentRefs.map(r=>`${r.label}：${r.detail}`).join(' | '),c.contentRefs.filter(r=>r.missingYears?.length).map(r=>`${r.indicatorId}: ${r.missingYears.join(' ')}`).join(' | '),c.citationIds.join(' / '),c.candidateSourceIds.join(' / '),urls(c.citationIds),urls(c.candidateSourceIds),c.sourceVersion,c.partialReviewedAt,c.partialScope,c.partialReviewer,c.latestReviewedAt,c.reviewer,c.missingReason,COVERAGE_INDEX_VERSION,
       CSV_EXPORT_SCHEMA_VERSION,timestamp,csvReleaseId(),'coverage_index',scope,csvJson(snapshot),i+1,expected.length,key(c),c.status!=='not_applicable',c.status==='reviewed',reviewLevel,c.citationIds.length?reviewLevel==='full'?'full_angle_catalogue_review':reviewLevel==='applicability_decision'?'applicability_only':'partial_basic_review':'no_reviewed_source',csvJson(c.citationIds),csvJson(c.candidateSourceIds),c.contentRefs.some(r=>r.dataStatus==='illustrative'),false,'coverage_tracking_not_observation_or_economy_score'];

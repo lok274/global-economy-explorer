@@ -1,17 +1,13 @@
+import { loadedFeature } from "../../core/feature-loader.js";
+import { isIllustrativeWorkspace } from "../../services/data-access.js";
 import { workspaceDraftGate } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { state } from "../../core/state.js";
-import { renderM12Assistant } from "./assistant.js";
-import { renderCausalGraph } from "./causal-graph.js";
-import { renderGlobalIssues, renderResidentExplorer } from "./resident-issues.js";
-import { renderScenarioLab } from "./scenario.js";
-import { renderStoryWorkbench } from "./stories.js";
-import { isIllustrativeWorkspace } from "../../../data/observation-repository.js";
 
 /* Research & Lab navigation and formal/teaching gate. */
 function renderResearchLabView() {
   if(!isIllustrativeWorkspace()){
-    if(state.labSubTab==='assistant')return renderM12Assistant();
+    if(state.labSubTab==='assistant')return loadedFeature('assistant').renderM12Assistant();
     return `<div class="space-y-4"><section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="font-editorial text-xl font-bold">M12 研究助手與報告</h2><p class="text-xs text-[var(--muted-foreground)]">檢索所選模式的已發布 Claim、Observation 及逐筆引證，並保留無證據的缺口。</p><button type="button" ${actionAttr(["setView",'research',{labSubTab:'assistant'}])} class="rounded border border-[var(--border)] px-3 py-2 text-[var(--link)]">開啟 M12 研究助手</button><button type="button" ${actionAttr(["patchUiState","m12SubMode",'report'],["setView",'research',{labSubTab:'assistant'}])} class="rounded border border-[var(--border)] px-3 py-2 text-[var(--link)]">研究報告草稿</button></section>${workspaceDraftGate('其他研究與實驗室功能','主題故事、關聯圖、角色情境及全球議題未完成逐項覆核。')}</div>`;
   }
   const tab = state.labSubTab;
@@ -51,7 +47,7 @@ function renderResearchLabView() {
         </div>
       </div>
 
-      ${tab === 'stories' ? renderStoryWorkbench() : tab === 'graph' ? renderCausalGraph() : tab === 'resident' ? renderResidentExplorer() : tab === 'issues' ? renderGlobalIssues() : tab === 'assistant' ? renderM12Assistant() : renderScenarioLab()}
+      ${tab === 'stories' ? loadedFeature('stories').renderStoryWorkbench() : tab === 'graph' ? loadedFeature('graph').renderCausalGraph() : tab === 'resident' ? loadedFeature('residentIssues').renderResidentExplorer() : tab === 'issues' ? loadedFeature('residentIssues').renderGlobalIssues() : tab === 'assistant' ? loadedFeature('assistant').renderM12Assistant() : loadedFeature('scenario').renderScenarioLab()}
     </div>
   `;
 }

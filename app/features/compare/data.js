@@ -1,3 +1,6 @@
+import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
+import { isIllustrativeWorkspace, workspaceIndicatorExplanation } from "../../services/data-access.js";
+import { researchRepository } from "../../../data/repository.js";
 import { renderComparisonBarSvg, renderTrendLineSvg } from "../../components/charts.js";
 import { openInspector, showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
@@ -7,37 +10,12 @@ import { state } from "../../core/state.js";
 import { applyManualComparisonYear, comparisonYearEditPending } from "./workspace.js";
 import { getCurrentComparison, getEconomyById } from "../../services/comparison.js";
 import { SAVED_COMPARISON_LIMIT } from "../../services/saved-comparison.js";
-import { INDICATORS, SOURCES } from "../../../data/catalog.js";
 import { COMPARISON_DATA_MODES } from "../../../data/comparison-engine.js";
 import { CSV_EXPORT_SCHEMA_VERSION, comparisonCsvDocument, downloadCsvFile } from "../../../data/csv-export.js";
-import { getEvidencePublication } from "../../../data/evidence-contracts.js";
-import { ECONOMIES } from "../../../data/illustrative-profiles.js";
-import { isIllustrativeWorkspace, latestObservation, workspaceIndicatorExplanation } from "../../../data/observation-repository.js";
 
 /* M03 quantitative table, controls, exact citations, inspector and CSV export. */
-function comparisonStatusLabel(status){return ({reported:'已公布統計',estimate:'機構估計',forecast:'預測',illustrative:'教學示範',missing:'null 缺失'})[status]||'未確認';}
 function comparisonExportLabel(result){return ({illustrative:'匯出教學示範 CSV',reported_comparison:'匯出已公布統計比較 CSV',estimate_diagnostic:'匯出機構估計／診斷 CSV',forecast_diagnostic:'匯出預測／診斷 CSV',diagnostic:'匯出資料／缺口診斷 CSV'})[result.exportKind]||'CSV 匯出';}
 function comparisonExportNotice(result){return ({illustrative:'獨立教學檔案，禁止當成正式統計。',reported_comparison:'同期間、同契約的已公布統計；禁止加總。',estimate_diagnostic:'只含機構估計或缺值，不是已公布實績。',forecast_diagnostic:'只含預測或缺值，不是已公布實績。',diagnostic:'只作個別資料查閱或缺口診斷，不得冒稱可比實績。'})[result.exportKind]||'未有合法匯出結果。';}
-function comparisonRowSource(r){
-  if(r.sourceId&&r.sourceUrl)return `${r.rowOrigin==='explicit_source_null'?'<div>來源明示缺失（非數值觀測）</div>':''}<a class="text-[var(--link)] hover:underline" href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(r.sourceRef||r.sourceId)}] ${escapeHtml(r.sourceOrg||'')} ${escapeHtml(r.seriesCode||'')} ↗</a><div>${escapeHtml(r.sourceVersion||'')} · 發布 ${escapeHtml(r.releaseDate||'')}</div>${r.primaryCitationId?`<div class="mt-1">[${escapeHtml(r.primaryCitationId)}] ${escapeHtml(r.citationLocator||'')}</div><div>觀測 ID：${escapeHtml(r.observationId||'')} · 擷取 ${escapeHtml(r.retrievedAt||'')}</div>`:''}`;
-  return r.targetSourceId?`<span>候選來源 [${escapeHtml(r.targetSourceId)}] · 非實際觀測來源</span>`:'<span>未有觀測來源</span>';
-}
-function renderComparisonResultTable(aligned,indicator){
-  if(!aligned.rows.length)return '<div class="p-4 text-sm text-[var(--muted-foreground)] border border-[var(--border)] rounded-lg">請先選擇有效的比較對象。</div>';
-  return `<div class="overflow-x-auto" role="region" aria-label="逐經濟體比較資料，可水平捲動" tabindex="0">
-    <table class="w-full text-xs text-left border-collapse min-w-[850px]" aria-label="逐經濟體觀測與口徑">
-      <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-2.5 pr-3" scope="col">經濟體／類型</th><th class="py-2.5 px-3" scope="col">觀測期間</th><th class="py-2.5 px-3" scope="col">數值（${escapeHtml(indicator.unit)}）</th><th class="py-2.5 px-3" scope="col">資料狀態</th><th class="py-2.5 px-3" scope="col">來源／版本</th><th class="py-2.5 pl-3" scope="col">口徑與缺失說明</th></tr></thead>
-      <tbody class="divide-y divide-[var(--border)]">${aligned.rows.map(r=>`<tr data-comparison-row="${escapeHtml(r.economy.id)}">
-        <th scope="row" class="py-3 pr-3 text-left font-normal"><button type="button" ${actionAttr(["openEconomyProfile",r.economy.id])} class="font-semibold text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(r.economy.name)}</button><div class="text-[var(--muted-foreground)]">${escapeHtml(r.economy.entityTypeLabel||r.economy.entityType)}</div></th>
-        <td class="py-3 px-3">${escapeHtml(r.periodLabel)}${r.missingReason&&r.latestHint?`<div class="text-[var(--muted-foreground)]">${escapeHtml(r.latestHint)}</div>`:''}</td>
-        <td class="py-3 px-3 font-semibold tabular-nums ${r.value!==null&&r.value<0?'text-[var(--error)]':''}" data-comparison-value="${r.value===null?'null':r.value}">${escapeHtml(formatMetricValue(r.value,indicator))}</td>
-        <td class="py-3 px-3"><span class="px-2 py-0.5 rounded border border-[var(--border)]">${escapeHtml(comparisonStatusLabel(r.status))}</span></td>
-        <td class="py-3 px-3 text-[var(--muted-foreground)]">${comparisonRowSource(r)}</td>
-        <td class="py-3 pl-3 text-[var(--muted-foreground)]">${escapeHtml(r.missingReason||[r.scopeKey,r.geographyScope,r.status==='illustrative'?r.economy.fiscalNote:null].filter(Boolean).join('；'))}</td>
-        </tr>`).join('')}</tbody>
-    </table></div>`;
-}
-
 function renderSavedComparisonControls() {
   return `<section class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-3" aria-label="儲存比較組合">
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -59,7 +37,7 @@ function exportCompareCsv() {
   try{
     const aligned=getCurrentComparison();
     if(!aligned.rows.length){showToast('請選擇 2–4 個有效經濟體。');return null;}
-    const file=comparisonCsvDocument(aligned,SOURCES,{publication:aligned.dataMode==='illustrative'?undefined:getEvidencePublication()});
+    const file=comparisonCsvDocument(aligned,researchRepository.catalog.sourceDirectory(),{publication:aligned.dataMode==='illustrative'?undefined:researchRepository.evidence.publication()});
     downloadCsvFile(file.csv,file.filename);
     showToast(`已開始下載 ${file.rowCount} 筆（${comparisonExportLabel(aligned)}）；請查看瀏覽器下載紀錄。`);
     return file.csv;
@@ -90,9 +68,9 @@ function toggleCompareEconomy(id) {
 }
 
 function inspectIndicator(indicatorId, economyId = null) {
-  const ind = INDICATORS[indicatorId];
+  const ind = researchRepository.catalog.indicatorMap()[indicatorId];
   if (!ind) return;
-  const src = SOURCES[ind.sourceId];
+  const src = researchRepository.catalog.sourceDirectory()[ind.sourceId];
   const ec = economyId ? getEconomyById(economyId) : null;
 
   openInspector(
@@ -142,7 +120,7 @@ function inspectIndicator(indicatorId, economyId = null) {
         </div>
       </div>
 
-      ${!isIllustrativeWorkspace()&&ec?renderComparisonResultTable({rows:[latestObservation(ec.id,ind.id,state.compareDataMode)]},ind):''}
+      ${!isIllustrativeWorkspace()&&ec?renderComparisonResultTable({rows:[researchRepository.observations.latest(ec.id,ind.id,state.compareDataMode)]},ind):''}
       ${ec ? `
         <div class="p-3.5 rounded-lg border border-[var(--border)] space-y-1.5">
           <div class="text-xs font-semibold text-[var(--foreground)]">經濟體口徑備註：${escapeHtml(ec.name)}</div>
@@ -162,7 +140,7 @@ function inspectIndicator(indicatorId, economyId = null) {
 }
 
 function renderDataComparison() {
-  const indicator = INDICATORS[state.compareIndicator] || INDICATORS.gdp_growth;
+  const indicator = researchRepository.catalog.indicatorMap()[state.compareIndicator] || researchRepository.catalog.indicatorMap().gdp_growth;
   const aligned = getCurrentComparison();
   const trendSeries = aligned.trendSeries;
 
@@ -174,7 +152,7 @@ function renderDataComparison() {
               已選取比較對象（${state.compareIds.length} / 4，至少 2 個）
             </div>
             <div class="flex flex-wrap gap-1.5">
-              ${ECONOMIES.map(ec => {
+              ${researchRepository.catalog.listEconomies().map(ec => {
                 const active = state.compareIds.includes(ec.id);
                 return `
                   <button type="button" ${actionAttr(["toggleCompareEconomy",ec.id])} class="px-2.5 py-1 rounded-full border text-xs transition-colors cursor-pointer ${active ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
@@ -201,7 +179,7 @@ function renderDataComparison() {
             <div>
               <label for="compare-indicator-select" class="block text-xs font-semibold text-[var(--foreground)] mb-1">2. 選擇指標</label>
               <select id="compare-indicator-select" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)]">
-                ${Object.values(INDICATORS).map(ind => `<option value="${ind.id}" ${ind.id === indicator.id ? 'selected' : ''}>${escapeHtml(ind.name)} (${escapeHtml(ind.unit)})</option>`).join('')}
+                ${Object.values(researchRepository.catalog.indicatorMap()).map(ind => `<option value="${ind.id}" ${ind.id === indicator.id ? 'selected' : ''}>${escapeHtml(ind.name)} (${escapeHtml(ind.unit)})</option>`).join('')}
               </select>
               <div class="mt-1 text-xs text-[var(--muted-foreground)]">提示：試試切換「基尼系數」觀察缺失年份與共同年份演算法！</div>
             </div>
@@ -302,4 +280,4 @@ function bindCompareEvents(){
   }
 }
 
-export { bindCompareEvents, comparisonRowSource, comparisonStatusLabel, exportCompareCsv, inspectIndicator, renderComparisonResultTable, renderDataComparison, toggleCompareEconomy };
+export { bindCompareEvents, exportCompareCsv, inspectIndicator, renderDataComparison, toggleCompareEconomy };

@@ -1,11 +1,11 @@
+import { workspaceTeaching } from "../../services/data-access.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
-import { CLIMATE_RESILIENCE_DATA, GENDER_ECONOMY_DATA, HEALTH_SPAN_DATA, MONETARY_FX_DATA, SAVINGS_CONSUMPTION_DATA, SCIENCE_CAPITAL_DATA, SKILLS_MISMATCH_DATA, URBAN_MOBILITY_DATA } from "../../../data/illustrative-profiles.js";
 
 /* M02 illustrative profile panels only; called through the teaching-mode profile gate. */
 function renderProfileFutureCapabilities(ec, activeModMeta) {
-  return `            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D11') && MONETARY_FX_DATA[ec.id] ? (() => {
-              const mf = MONETARY_FX_DATA[ec.id];
+  return `            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D11') && workspaceTeaching('MONETARY_FX_DATA')[ec.id] ? (() => {
+              const mf = workspaceTeaching('MONETARY_FX_DATA')[ec.id];
               const rate24 = mf.policy_rate_pct[2024];
               const res24 = mf.fx_reserves_gdp_pct[2024];
               return `
@@ -40,8 +40,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D02' || activeModMeta.id === 'D10') && CLIMATE_RESILIENCE_DATA[ec.id] ? (() => {
-              const cr = CLIMATE_RESILIENCE_DATA[ec.id];
+            ${(activeModMeta.id === 'D02' || activeModMeta.id === 'D10') && workspaceTeaching('CLIMATE_RESILIENCE_DATA')[ec.id] ? (() => {
+              const cr = workspaceTeaching('CLIMATE_RESILIENCE_DATA')[ec.id];
               const nonlife24 = cr.nonlife_insurance_gdp_pct[2024];
               const gap24 = cr.natcat_protection_gap_pct[2024];
               const gapColor = gap24 !== null && gap24 <= 50 ? 'text-[var(--success)]' : gap24 !== null && gap24 <= 75 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
@@ -77,8 +77,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D10' || activeModMeta.id === 'D07') && HEALTH_SPAN_DATA[ec.id] ? (() => {
-              const hs = HEALTH_SPAN_DATA[ec.id];
+            ${(activeModMeta.id === 'D10' || activeModMeta.id === 'D07') && workspaceTeaching('HEALTH_SPAN_DATA')[ec.id] ? (() => {
+              const hs = workspaceTeaching('HEALTH_SPAN_DATA')[ec.id];
               const hale24 = hs.hale_years[2024];
               const gap24 = hs.unhealthy_years_gap[2024];
               const haleColor = hale24 !== null && hale24 >= 71 ? 'text-[var(--success)]' : hale24 !== null && hale24 >= 64 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
@@ -114,8 +114,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D09' || activeModMeta.id === 'D11') && SCIENCE_CAPITAL_DATA[ec.id] ? (() => {
-              const sc = SCIENCE_CAPITAL_DATA[ec.id];
+            ${(activeModMeta.id === 'D09' || activeModMeta.id === 'D11') && workspaceTeaching('SCIENCE_CAPITAL_DATA')[ec.id] ? (() => {
+              const sc = workspaceTeaching('SCIENCE_CAPITAL_DATA')[ec.id];
               const basic24 = sc.basic_research_share_pct[2024];
               const ip24 = sc.ip_net_receipts_gdp_pct[2024];
               const ipLabel = ip24 === null || ip24 === undefined ? '缺值' : (ip24 >= 0 ? '+' : '') + ip24.toFixed(2) + '% GDP';
@@ -152,8 +152,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D09' || activeModMeta.id === 'D07') && SKILLS_MISMATCH_DATA[ec.id] ? (() => {
-              const sm = SKILLS_MISMATCH_DATA[ec.id];
+            ${(activeModMeta.id === 'D09' || activeModMeta.id === 'D07') && workspaceTeaching('SKILLS_MISMATCH_DATA')[ec.id] ? (() => {
+              const sm = workspaceTeaching('SKILLS_MISMATCH_DATA')[ec.id];
               const tert24 = sm.tertiary_attainment_25_34_pct[2024];
               const neet24 = sm.youth_neet_pct[2024];
               const neetColor = neet24 !== null && neet24 <= 8 ? 'text-[var(--success)]' : neet24 !== null && neet24 <= 15 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
@@ -189,8 +189,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D07' || activeModMeta.id === 'D08') && GENDER_ECONOMY_DATA[ec.id] ? (() => {
-              const ge = GENDER_ECONOMY_DATA[ec.id];
+            ${(activeModMeta.id === 'D07' || activeModMeta.id === 'D08') && workspaceTeaching('GENDER_ECONOMY_DATA')[ec.id] ? (() => {
+              const ge = workspaceTeaching('GENDER_ECONOMY_DATA')[ec.id];
               const lfp24 = ge.female_lfp_pct[2024];
               const mgmt24 = ge.female_management_pct[2024];
               const lfpColor = lfp24 !== null && lfp24 >= 55 ? 'text-[var(--success)]' : lfp24 !== null && lfp24 >= 45 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
@@ -226,8 +226,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D10' || activeModMeta.id === 'D02') && URBAN_MOBILITY_DATA[ec.id] ? (() => {
-              const um = URBAN_MOBILITY_DATA[ec.id];
+            ${(activeModMeta.id === 'D10' || activeModMeta.id === 'D02') && workspaceTeaching('URBAN_MOBILITY_DATA')[ec.id] ? (() => {
+              const um = workspaceTeaching('URBAN_MOBILITY_DATA')[ec.id];
               const veh24 = um.vehicles_per_1000[2024];
               const ev24 = um.ev_sales_share_pct[2024];
               const evColor = ev24 !== null && ev24 >= 25 ? 'text-[var(--success)]' : ev24 !== null && ev24 >= 8 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
@@ -263,8 +263,8 @@ function renderProfileFutureCapabilities(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D07') && SAVINGS_CONSUMPTION_DATA[ec.id] ? (() => {
-              const sc = SAVINGS_CONSUMPTION_DATA[ec.id];
+            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D07') && workspaceTeaching('SAVINGS_CONSUMPTION_DATA')[ec.id] ? (() => {
+              const sc = workspaceTeaching('SAVINGS_CONSUMPTION_DATA')[ec.id];
               const cons24 = sc.household_cons_gdp_pct[2024];
               const sav24 = sc.gross_savings_gdp_pct[2024];
               const savColor = sav24 !== null && sav24 >= 30 ? 'text-[var(--success)]' : sav24 !== null && sav24 >= 20 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';

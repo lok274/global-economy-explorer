@@ -1,11 +1,11 @@
+import { workspaceTeaching } from "../../services/data-access.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
-import { CARBON_RESOURCE_DATA, DIGITAL_INFRA_DATA, INSTITUTIONAL_TRUST_DATA, INTERGEN_WEALTH_DATA, STRATEGIC_CHOKEPOINTS_DATA, WORK_LIFE_SOLO_DATA } from "../../../data/illustrative-profiles.js";
 
 /* M02 illustrative profile panels only; called through the teaching-mode profile gate. */
 function renderProfileResilienceInstitutions(ec, activeModMeta) {
-  return `            ${(activeModMeta.id === 'D02' || activeModMeta.id === 'D12') && CARBON_RESOURCE_DATA[ec.id] ? (() => {
-              const cr = CARBON_RESOURCE_DATA[ec.id];
+  return `            ${(activeModMeta.id === 'D02' || activeModMeta.id === 'D12') && workspaceTeaching('CARBON_RESOURCE_DATA')[ec.id] ? (() => {
+              const cr = workspaceTeaching('CARBON_RESOURCE_DATA')[ec.id];
               const p22 = cr.co2_prod_per_capita[2022];
               const c22 = cr.co2_cons_per_capita[2022];
               const isImporter = p22 !== null && c22 !== null && c22 > p22 + 0.3;
@@ -57,8 +57,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D09' || activeModMeta.id === 'D04') && DIGITAL_INFRA_DATA[ec.id] ? (() => {
-              const di = DIGITAL_INFRA_DATA[ec.id];
+            ${(activeModMeta.id === 'D09' || activeModMeta.id === 'D04') && workspaceTeaching('DIGITAL_INFRA_DATA')[ec.id] ? (() => {
+              const di = workspaceTeaching('DIGITAL_INFRA_DATA')[ec.id];
               const fin24 = di.financial_account_pct[2024];
               const egov24 = di.egov_index[2024];
               return `
@@ -96,8 +96,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D11' || activeModMeta.id === 'D02') && STRATEGIC_CHOKEPOINTS_DATA[ec.id] ? (() => {
-              const sc = STRATEGIC_CHOKEPOINTS_DATA[ec.id];
+            ${(activeModMeta.id === 'D11' || activeModMeta.id === 'D02') && workspaceTeaching('STRATEGIC_CHOKEPOINTS_DATA')[ec.id] ? (() => {
+              const sc = workspaceTeaching('STRATEGIC_CHOKEPOINTS_DATA')[ec.id];
               const food24 = sc.food_self_sufficiency_pct[2024];
               const eng24 = sc.energy_import_dep_pct[2024];
               const engLabel = eng24 === null ? 'null' : eng24 < 0 ? `能源淨出口 ${Math.abs(eng24).toFixed(1)}%` : `能源淨進口 ${eng24.toFixed(1)}%`;
@@ -132,8 +132,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D10' || activeModMeta.id === 'D08') && WORK_LIFE_SOLO_DATA[ec.id] ? (() => {
-              const wl = WORK_LIFE_SOLO_DATA[ec.id];
+            ${(activeModMeta.id === 'D10' || activeModMeta.id === 'D08') && workspaceTeaching('WORK_LIFE_SOLO_DATA')[ec.id] ? (() => {
+              const wl = workspaceTeaching('WORK_LIFE_SOLO_DATA')[ec.id];
               const hrs24 = wl.annual_work_hours[2024];
               const solo24 = wl.solo_household_pct[2024];
               return `
@@ -168,8 +168,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D05' || activeModMeta.id === 'D04') && INSTITUTIONAL_TRUST_DATA[ec.id] ? (() => {
-              const it = INSTITUTIONAL_TRUST_DATA[ec.id];
+            ${(activeModMeta.id === 'D05' || activeModMeta.id === 'D04') && workspaceTeaching('INSTITUTIONAL_TRUST_DATA')[ec.id] ? (() => {
+              const it = workspaceTeaching('INSTITUTIONAL_TRUST_DATA')[ec.id];
               const cpi24 = it.cpi_score[2024];
               const wjp24 = it.wjp_rule_of_law[2024];
               const cpiColor = cpi24 !== null && cpi24 >= 70 ? 'text-[var(--success)]' : cpi24 !== null && cpi24 >= 50 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';
@@ -205,8 +205,8 @@ function renderProfileResilienceInstitutions(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D07' || activeModMeta.id === 'D12') && INTERGEN_WEALTH_DATA[ec.id] ? (() => {
-              const iw = INTERGEN_WEALTH_DATA[ec.id];
+            ${(activeModMeta.id === 'D07' || activeModMeta.id === 'D12') && workspaceTeaching('INTERGEN_WEALTH_DATA')[ec.id] ? (() => {
+              const iw = workspaceTeaching('INTERGEN_WEALTH_DATA')[ec.id];
               const rep24 = iw.pension_replacement_pct[2024];
               const cov24 = iw.elderly_pension_coverage_pct[2024];
               const repColor = rep24 !== null && rep24 >= 55 ? 'text-[var(--success)]' : rep24 !== null && rep24 >= 42 ? 'text-[var(--primary)]' : 'text-[var(--warning)]';

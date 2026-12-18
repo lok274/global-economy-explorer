@@ -40,11 +40,31 @@ function moduleGraph(entry){
  }
  walk(entry);return files;
 }
+function dynamicImports(file){
+ const src=read(file);
+ const refs=[...src.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)].map(m=>m[1]);
+ const count=(src.match(/\bimport\s*\(/g)||[]).length;
+ if(refs.length!==count)throw Error('Only literal dynamic import paths are allowed in '+file);
+ return refs.map(ref=>resolveImport(file,ref));
+}
+function reachableModuleGraph(entry){
+ // Dynamic back-edges are legal (e.g. router -> lazy feature -> router).
+ // Each static closure must independently be acyclic.
+ const seen=new Set();
+ function visit(start){
+  for(const file of moduleGraph(start)){
+   if(seen.has(file))continue;
+   seen.add(file);
+   for(const dep of dynamicImports(file))visit(dep);
+  }
+ }
+ visit(entry);return [...seen].filter(f=>f!==entry).concat(entry);
+}
 function siteScripts(html=read('index.html')){
  const entries=htmlEntries(html);
  if(entries.length!==2||entries[0].type!=='classic'||entries[0].role!=='prepaint'||entries[1].type!=='module'||entries[1].role!=='bootstrap')throw Error('Expected isolated classic prepaint and one native module entry');
- return [entries[0],...moduleGraph(entries[1].file).map(file=>({file,role:file===entries[1].file?'bootstrap':'runtime',type:'module'}))];
+ return [entries[0],...reachableModuleGraph(entries[1].file).map(file=>({file,role:file===entries[1].file?'bootstrap':'runtime',type:'module'}))];
 }
 // Source-text aggregate for *static assertions only*, not executable concatenation.
 function siteTestSource(){return siteScripts().filter(s=>s.role==='runtime').map(s=>read(s.file)).join('\n');}
-module.exports={root,read,moduleImports,resolveImport,htmlEntries,moduleGraph,siteScripts,siteTestSource};
+module.exports={root,read,moduleImports,resolveImport,htmlEntries,moduleGraph,dynamicImports,reachableModuleGraph,siteScripts,siteTestSource};

@@ -1,3 +1,4 @@
+import { isIllustrativeWorkspace, workspaceTeaching } from "../../services/data-access.js";
 import { openInspector, renderClaimBadge, showToast, workspaceDraftGate } from "../../components/common.js";
 import { actionAttr, changeAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
@@ -6,8 +7,6 @@ import { state } from "../../core/state.js";
 import { renderComparabilityBadge, resolveInstitutionEntity } from "./institution-model.js";
 import { renderEducationPathwayVisual, renderHealthcareArchitectureVisual } from "./institution-visuals.js";
 import { getEconomyById } from "../../services/comparison.js";
-import { COMPARABILITY_STATUS_META, INSTITUTION_COMPARE, INSTITUTION_DIMENSION_FILTERS, M09_PLANNED_TOPICS, RESIDENT_MATRIX } from "../../../data/illustrative-research.js";
-import { isIllustrativeWorkspace } from "../../../data/observation-repository.js";
 
 /* M09 institution comparison, jurisdiction selections, inspector and visual matrices. */
 function formatRichInstitutionalText(str) {
@@ -25,7 +24,7 @@ function selectInstitutionSubJurisdiction(topicId, entityKey, subId) {
 }
 
 function toggleInstitutionEntity(id) {
-  const topic = INSTITUTION_COMPARE[state.institutionTopic] || INSTITUTION_COMPARE.education;
+  const topic = workspaceTeaching('INSTITUTION_COMPARE')[state.institutionTopic] || workspaceTeaching('INSTITUTION_COMPARE').education;
   const rec = topic.entities[id];
   const ec = getEconomyById(id);
   const label = rec ? rec.name : (ec ? ec.name : id);
@@ -49,7 +48,7 @@ function toggleInstitutionEntity(id) {
 }
 
 function applyInstitutionPreset(topicId, presetIdx) {
-  const topic = INSTITUTION_COMPARE[topicId];
+  const topic = workspaceTeaching('INSTITUTION_COMPARE')[topicId];
   if (!topic || !topic.presets || !topic.presets[presetIdx]) return;
   const preset = topic.presets[presetIdx];
   state.institutionTopic = topicId;
@@ -74,16 +73,16 @@ function openInstitutionComparisonWith(economyId, topicId) {
       state.institutionIds = [economyId, ...state.institutionIds];
     }
   }
-  setView('compare', { compareSubTab: 'institution', institutionTopic: topicId });
+  return setView('compare', { compareSubTab: 'institution', institutionTopic: topicId });
 }
 
 function inspectInstitutionRecord(topicId, entityKey) {
   if(!isIllustrativeWorkspace()){openInspector('教學內容隔離','此內容尚未逐項覆核',workspaceDraftGate('教學草稿','此入口只供教學示範。'));return; }
-  const topic = INSTITUTION_COMPARE[topicId];
+  const topic = workspaceTeaching('INSTITUTION_COMPARE')[topicId];
   if (!topic || !topic.entities[entityKey]) return;
   const rec = resolveInstitutionEntity(topicId, entityKey);
-  const statusMeta = COMPARABILITY_STATUS_META[rec.comparabilityStatus] || COMPARABILITY_STATUS_META.comparable;
-  const hasResidentRole = Boolean(RESIDENT_MATRIX[rec.economyId]);
+  const statusMeta = workspaceTeaching('COMPARABILITY_STATUS_META')[rec.comparabilityStatus] || workspaceTeaching('COMPARABILITY_STATUS_META').comparable;
+  const hasResidentRole = Boolean(workspaceTeaching('RESIDENT_MATRIX')[rec.economyId]);
   const defaultRole = topicId === 'education' ? 'student' : 'retiree';
 
   openInspector(
@@ -147,7 +146,7 @@ function inspectInstitutionRecord(topicId, entityKey) {
 
 function renderInstitutionComparison() {
   // M09 Institutional Comparison state resolution
-  const instTopic = INSTITUTION_COMPARE[state.institutionTopic] || INSTITUTION_COMPARE.education;
+  const instTopic = workspaceTeaching('INSTITUTION_COMPARE')[state.institutionTopic] || workspaceTeaching('INSTITUTION_COMPARE').education;
   const allInstKeys = Object.keys(instTopic.entities);
   const selectedInstKeys = state.institutionIds.filter(k => Boolean(instTopic.entities[k]));
   const activeInstKeys = selectedInstKeys.length >= 2 ? selectedInstKeys : allInstKeys.slice(0, 3);
@@ -168,7 +167,7 @@ function renderInstitutionComparison() {
         <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              ${Object.values(INSTITUTION_COMPARE).map(tp => `
+              ${Object.values(workspaceTeaching('INSTITUTION_COMPARE')).map(tp => `
                 <button type="button" ${actionAttr(["setView",'compare',{institutionTopic:tp.id}])} class="px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${state.institutionTopic === tp.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
                   ${escapeHtml(tp.shortTitle || tp.title)}
                 </button>
@@ -183,7 +182,7 @@ function renderInstitutionComparison() {
             <div class="p-3.5 rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)] space-y-2 text-xs">
               <div class="font-semibold text-[var(--foreground)]">M09 後續擴展專題路線圖（依 agent.md §5 M09，未核實前不開放偽裝控制項）：</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                ${M09_PLANNED_TOPICS.map(pt => `
+                ${workspaceTeaching('M09_PLANNED_TOPICS').map(pt => `
                   <div class="p-2.5 rounded border border-[var(--border)] bg-[var(--card)] space-y-1">
                     <div class="flex items-center justify-between">
                       <span class="font-semibold text-[var(--foreground)]">${escapeHtml(pt.title)}</span>
@@ -292,7 +291,7 @@ function renderInstitutionComparison() {
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 sm:pb-0">
               <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">聚焦維度：</span>
-              ${INSTITUTION_DIMENSION_FILTERS.map(df => `
+              ${workspaceTeaching('INSTITUTION_DIMENSION_FILTERS').map(df => `
                 <button type="button" ${actionAttr(["patchUiState","institutionDimFilter",df.id],["render"])} class="px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer ${state.institutionDimFilter === df.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
                   ${escapeHtml(df.label)}
                 </button>

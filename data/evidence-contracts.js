@@ -1,8 +1,5 @@
-import { CONTENT_MODULES, ECONOMY_IDENTITIES, INDICATORS, SOURCES } from "./catalog.js";
+import { catalogRepository } from "./repositories/catalog.js";
 import { COMPARISON_MEMBERSHIP_SETS, comparisonFinite, comparisonNormalizeObservation } from "./comparison-engine.js";
-import { EVIDENCE_REGISTRY } from "./evidence-registry.js";
-import { OFFICIAL_OBSERVATIONS } from "./official-observations.js";
-import { RESEARCH_ANGLE_CATALOG } from "./research-angles.js";
 
 /* Evidence contracts v1.0.0 — canonical, JSON-compatible, no external runtime dependencies.
  * Shape definitions are the single source for exported JSON Schema and runtime shape validation.
@@ -126,10 +123,10 @@ function validateEvidenceRecord(kind,record){
 function evidenceIsPublished(r){return r?.publicationStatus==='published';}
 function evidenceIsReviewed(r){return ['reviewed','published'].includes(r?.publicationStatus);}
 function evidenceContext(){
-  return {catalog:SOURCES,economies:ECONOMY_IDENTITIES,indicators:INDICATORS,modules:CONTENT_MODULES,
-    angles:RESEARCH_ANGLE_CATALOG,membershipSets:COMPARISON_MEMBERSHIP_SETS};
+  return {catalog:catalogRepository.sourceDirectory(),economies:catalogRepository.listEconomies(),indicators:catalogRepository.indicatorMap(),modules:catalogRepository.listModules(),
+    angles:catalogRepository.listResearchAngles(),membershipSets:COMPARISON_MEMBERSHIP_SETS};
 }
-function evidencePublicationBundle(registry=EVIDENCE_REGISTRY,observations=OFFICIAL_OBSERVATIONS){
+function evidencePublicationBundle(registry,observations){
   return {schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:registry.sources,citations:registry.citations,claims:registry.claims,observations};
 }
 function evidenceLocatorText(c){
@@ -266,21 +263,6 @@ function compileEvidenceBundle(bundle,context){
   return {valid:true,issues,observations:projections,claims:bundle.claims.filter(evidenceIsPublished),
     sources:bundle.sources.filter(evidenceIsPublished),citations:bundle.citations.filter(evidenceIsPublished)};
 }
-let cachedEvidencePublication;
-function getEvidencePublication(){
-  // Static snapshots are immutable during a page load. Failed bundle is withheld as a unit.
-  if(!cachedEvidencePublication)cachedEvidencePublication=compileEvidenceBundle(evidencePublicationBundle(),evidenceContext());
-  return cachedEvidencePublication;
-}
-function publishedClaimsFor(economyIds,mode){
-  if(!['reported','estimate','forecast'].includes(mode))return [];
-  return getEvidencePublication().claims.filter(c=>c.economyIds.every(id=>economyIds.includes(id))&&(!c.observationMode||c.observationMode===mode));
-}
-function resolvedClaimCitations(claim){
-  const published=getEvidencePublication();
-  return claim.citationIds.map(id=>published.citations.find(c=>c.id===id)).filter(Boolean).map(c=>({citation:c,source:published.sources.find(s=>s.id===c.sourceRef)})).filter(x=>x.source);
-}
-
 function evidenceClaimDetails(c){
   return [c.institution?'主管機關：'+c.institution.authority+'；適用人群：'+c.institution.applicablePopulation+'；生效：'+c.institution.effectiveFrom+' 至 '+(c.institution.effectiveTo||'未指定終止日期'):null,
     c.survey?'調查：'+c.survey.population+'；'+c.survey.method+'；樣本：'+(c.survey.sampleSize??'未提供')+'；'+c.survey.representativenessNote:null,
@@ -288,4 +270,4 @@ function evidenceClaimDetails(c){
     c.observationIds.length?'相關觀測 ID（'+c.observationMode+'）：'+c.observationIds.join('、'):null].filter(Boolean);
 }
 
-export { EVIDENCE_CONTRACT_VERSION, compileEvidenceBundle, evidenceClaimDetails, evidenceContext, evidenceHttps, evidenceJsonSchema, evidenceLocatorText, evidencePublicationBundle, getEvidencePublication, publishedClaimsFor, resolvedClaimCitations };
+export { EVIDENCE_CONTRACT_VERSION, compileEvidenceBundle, evidenceClaimDetails, evidenceContext, evidenceHttps, evidenceJsonSchema, evidenceLocatorText, evidencePublicationBundle };

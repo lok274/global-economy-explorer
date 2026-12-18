@@ -956,10 +956,16 @@ PPP 的使用和限制參考 [S10]；國民帳支出分解參考 [S11]。
 - `data/` 維持已發布證據、示範資料、標準化契約及既有純分析引擎的獨立檔案；正式數值須經 `observation-repository.js` 與證據發布投影，不可從畫面硬編碼或混入待覆核資料。WDI 待覆核工作區為獨立入口。
 - `app/core/` 管理單一 state、相容本機儲存、導覽、主題、共用事件及唯一啟動入口；`app/services/` 將比較、研究報告與發布資料層接駁；`app/components/` 提供共用圖表、抽屜和狀態 UI。
 - `app/features/` 依 M01–M12 功能分割；profile 的研究面板分組，compare 分開數據／制度／歷史，research 分開故事／關聯／居民與議題／情境／助手。功能內的特定控制、渲染及事件放回其所屬檔案；避免功能間複製資料與比較規則。
-- 原生 ES Modules：主站由 app/core/bootstrap.js 啟動；wdi-review.html 以 wdi-review.js 為獨立 ESM 入口。唯一 classic script 為不暴露應用全域變數的 theme-prepaint.js。禁止新增依賴 HTML 載入順序的 classic scripts、全域 UI 函數、window 掛載或隱式跨模組變數。以具名 import／export 及一致的相對 .js 路徑定義依賴，禁止循環依賴。
+- 原生 ES Modules：主站由 app/core/bootstrap.js 啟動；wdi-review.html 以 wdi-review.js 為獨立 ESM 入口。唯一 classic script 為不暴露應用全域變數的 theme-prepaint.js。禁止新增依賴 HTML 載入順序的 classic scripts、全域 UI 函數、window 掛載或隱式跨模組變數。以具名 import／export 及一致的相對 .js 路徑定義依賴，禁止靜態循環依賴。
 - Composition Root：view-registry.js 註冊五個功能入口及局部事件綁定器；router 只讀取已配置的渲染器，不能反向 import 功能頁。比較儲存契約、共用焦點與制度模型獨立；純比較引擎不依賴 CSV serializer。除首屏主題及明確入口外，禁止載入時 DOM 綁定。
+- 統一資料存取層：功能頁、共用元件及 services 只能透過 `data/repository.js` 的 catalog / teaching / evidence / observations 查詢，或 `app/services/data-access.js` 將當前工作區顯式轉成 mode；不可直接 import 原始資料集或自行 fetch。原始資料僅由 `data/providers/` 及原始資料組裝檔載入；Repository 查詢快照不可變，資料層不依賴 UI state。
+- 正式 Evidence Repository 必須編譯契約再供查詢，無效整批封鎖；示範 Repository 只接受 illustrative，其他／未知狀態不得讀示範。候選內容盤點只准供覆蓋與階段驗收，不得作證據。WDI 待覆核經獨立 Staging Repository 驗證原始快照與草稿契約，主站不得依賴 staging。
+- Provider 可替換，維持同步靜態主站、獨立異步 WDI；沒有自動發布或寫入功能。公開靜態資料隔離不等同權限控制。查詢、擴充與測試規則見 [資料存取層](docs/data-access.md)。
+- 按需載入（階段四）：首屏靜態閉包只含核心、目錄及正式契約；`feature-loader.js` 使用固定白名單 literal dynamic import，禁止以使用者輸入／URL 組合模組路徑。view-registry.js 依頁面、子頁籤及模式指定載入功能與資料群組；已載入頁面保持同步渲染，首次載入有無障礙 loading、錯誤、重試和重新整理入口。導覽版本號阻止較舊請求覆蓋新畫面；延遲動作在畫面已變更時取消。
+- 教學大型資料拆為 profiles / research 兩個 lazy provider 群組，正式 Explore、數據比較及 M12 不載入示範語料。Profile、M06 覆蓋／驗收因候選盤點需讀兩組資料，仍只作候選內容、不發布證據。Repository 必須先 prepare 再查詢；未載入不是 null 或未覆核統計，不得把錯誤當資料缺失。
+- 共享 in-flight 請求、頁面生命週期快照、失敗不作成功快取；不保證瀏覽器原生 module fetch 失敗後同 URL 可重試，提供重新整理。WDI 保留獨立異步入口。release 及 CI 遞迴覆蓋所有 literal dynamic targets，而非僅首屏靜態圖。見 [按需載入](docs/lazy-loading.md)。
 - 互動事件禁止 inline onclick／onchange／onkeydown 及動態執行字串。用 actionAttr／changeAttr 生成 JSON 動作資料，於 actions.js 明確登記 handler；鍵盤 SVG 控制須保留 Enter／Space。局部搜尋及表單仍使用具名 bind 函數。
-- scripts/site-manifest.js 由 HTML ESM 入口遞迴解析實際具名 import，檢查遺漏、不安全路徑及循環依賴；測試必須實際執行 ESM，不把腳本拼成函數。驗收版本涵蓋主站及獨立覆核頁依賴圖、測試及設定。修改後執行 node scripts/acceptance-release.js --write 與 npm test（Node 22+，無須 npm install）。自動測試及重構不得當作內容已覆核。
+- scripts/site-manifest.js 由 HTML ESM 入口遞迴解析實際具名 import 與 literal dynamic import，檢查遺漏、不安全路徑及靜態循環依賴；測試必須實際執行 ESM，不把腳本拼成函數。驗收版本涵蓋主站及獨立覆核頁依賴圖、測試及設定。修改後執行 node scripts/acceptance-release.js --write 與 npm test（Node 22+，無須 npm install）。自動測試及重構不得當作內容已覆核。
 - 架構、依賴邊界與開發方式見 [模組架構說明](docs/module-architecture.md)。
 
 ### 10.3 維護與資料保護

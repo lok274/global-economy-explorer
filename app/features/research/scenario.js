@@ -1,9 +1,9 @@
+import { workspaceTeaching } from "../../services/data-access.js";
 import { showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
 import { render } from "../../core/router.js";
 import { state } from "../../core/state.js";
-import { SCENARIOS } from "../../../data/illustrative-research.js";
 
 /* M05 scenario lab, intensity and reset controls. */
 function resetScenarioBaseline() {
@@ -16,7 +16,7 @@ function resetScenarioBaseline() {
 
 function renderScenarioLab() {
   // M05 scenario data
-  const scen = SCENARIOS.find(s => s.id === state.scenarioId) || SCENARIOS[0];
+  const scen = workspaceTeaching('SCENARIOS').find(s => s.id === state.scenarioId) || workspaceTeaching('SCENARIOS')[0];
   const intensityLabel = ['', '溫和衝擊（局部調整）', '顯著衝擊（跨部門傳導）', '劇烈衝擊（政策與結構重塑）'][state.scenarioIntensity];
 
   return `
@@ -43,7 +43,7 @@ function renderScenarioLab() {
               <div class="space-y-1.5">
                 <div class="text-xs font-semibold text-[var(--foreground)]">1. 選擇衝擊情境</div>
                 <div class="space-y-1.5">
-                  ${SCENARIOS.map(s => `
+                  ${workspaceTeaching('SCENARIOS').map(s => `
                     <button type="button" ${actionAttr(["setView",'research',{scenarioId:s.id}])} class="w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors cursor-pointer ${s.id === scen.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}">
                       <div class="font-semibold">${escapeHtml(s.title)}</div>
                       <div class="opacity-80 mt-0.5">${escapeHtml(s.category)}</div>

@@ -1,18 +1,18 @@
+import { workspaceTeaching } from "../../services/data-access.js";
 import { renderClaimBadge } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
 import { state } from "../../core/state.js";
 import { getEconomyById } from "../../services/comparison.js";
-import { GLOBAL_ISSUES, RESIDENT_MATRIX, RESIDENT_ROLES } from "../../../data/illustrative-research.js";
 
 /* M11 resident perspectives and global issue explorer. */
 function renderResidentExplorer() {
   // M11-A resident data
   const resEcId = state.residentEconomyId;
   const resRoleId = state.residentRoleId;
-  const resData = RESIDENT_MATRIX[resEcId][resRoleId];
+  const resData = workspaceTeaching('RESIDENT_MATRIX')[resEcId][resRoleId];
   const resEc = getEconomyById(resEcId);
-  const resRole = RESIDENT_ROLES.find(r => r.id === resRoleId);
+  const resRole = workspaceTeaching('RESIDENT_ROLES').find(r => r.id === resRoleId);
 
   return `
         <!-- M11-A "If I Lived Here" Resident Role Explorer -->
@@ -38,7 +38,7 @@ function renderResidentExplorer() {
             <div class="space-y-1.5">
               <div class="text-xs font-semibold text-[var(--foreground)]">2. 選擇居民角色</div>
               <div class="flex flex-wrap gap-2">
-                ${RESIDENT_ROLES.map(r => `
+                ${workspaceTeaching('RESIDENT_ROLES').map(r => `
                   <button type="button" ${actionAttr(["setView",'research',{residentRoleId:r.id}])} class="px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer ${r.id === resRoleId ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)]'}">
                     ${escapeHtml(r.name)}
                   </button>
@@ -84,7 +84,7 @@ function renderResidentExplorer() {
 }
 
 function renderGlobalIssues(){
-        const activeIssue = GLOBAL_ISSUES.find(x => x.id === state.activeGlobalIssueId) || GLOBAL_ISSUES[0];
+        const activeIssue = workspaceTeaching('GLOBAL_ISSUES').find(x => x.id === state.activeGlobalIssueId) || workspaceTeaching('GLOBAL_ISSUES')[0];
         return `
           <!-- M11-B Global Issues Explorer (agent.md §13 Phase 3) -->
           <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
@@ -99,7 +99,7 @@ function renderGlobalIssues(){
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              ${GLOBAL_ISSUES.map(iss => {
+              ${workspaceTeaching('GLOBAL_ISSUES').map(iss => {
                 const isAct = iss.id === activeIssue.id;
                 return `
                   <button type="button" ${actionAttr(["setView",'research',{activeGlobalIssueId:iss.id}])} class="text-left p-3.5 rounded-xl border text-xs transition-colors cursor-pointer ${isAct ? 'pill-active' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'}">

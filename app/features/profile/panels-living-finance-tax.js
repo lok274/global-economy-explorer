@@ -1,12 +1,12 @@
+import { workspaceTeaching } from "../../services/data-access.js";
 import { renderClaimBadge } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml } from "../../core/format.js";
-import { DEBT_ANATOMY_DATA, MICRO_PPP_DATA, MIGRATION_TALENT_DATA, REGIONAL_DIVIDE_DATA, TAX_MIX_DATA } from "../../../data/illustrative-profiles.js";
 
 /* M02 illustrative profile panels only; called through the teaching-mode profile gate. */
 function renderProfileLivingFinanceTax(ec, activeModMeta) {
-  return `            ${activeModMeta.id === 'D10' && MICRO_PPP_DATA[ec.id] ? (() => {
-              const mp = MICRO_PPP_DATA[ec.id];
+  return `            ${activeModMeta.id === 'D10' && workspaceTeaching('MICRO_PPP_DATA')[ec.id] ? (() => {
+              const mp = workspaceTeaching('MICRO_PPP_DATA')[ec.id];
               const elec24 = ec.observations.electricity_price_kwh ? ec.observations.electricity_price_kwh[2024] : null;
               const rent24 = ec.observations.rent_to_median_wage_pct ? ec.observations.rent_to_median_wage_pct[2024] : null;
               return `
@@ -60,8 +60,8 @@ function renderProfileLivingFinanceTax(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D04') && DEBT_ANATOMY_DATA[ec.id] ? (() => {
-              const da = DEBT_ANATOMY_DATA[ec.id];
+            ${(activeModMeta.id === 'D06' || activeModMeta.id === 'D04') && workspaceTeaching('DEBT_ANATOMY_DATA')[ec.id] ? (() => {
+              const da = workspaceTeaching('DEBT_ANATOMY_DATA')[ec.id];
               const g24 = da.gov_debt_gdp_pct[2024];
               const h24 = da.household_debt_gdp_pct[2024];
               const c24 = da.corporate_debt_gdp_pct[2024];
@@ -112,8 +112,8 @@ function renderProfileLivingFinanceTax(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D02' || activeModMeta.id === 'D07') && REGIONAL_DIVIDE_DATA[ec.id] ? (() => {
-              const rd = REGIONAL_DIVIDE_DATA[ec.id];
+            ${(activeModMeta.id === 'D02' || activeModMeta.id === 'D07') && workspaceTeaching('REGIONAL_DIVIDE_DATA')[ec.id] ? (() => {
+              const rd = workspaceTeaching('REGIONAL_DIVIDE_DATA')[ec.id];
               const urb24 = rd.urbanization_pct[2024];
               const gapLatest = rd.regional_gap_ratio[2024] ?? rd.regional_gap_ratio[2023] ?? rd.regional_gap_ratio[2022];
               return `
@@ -147,8 +147,8 @@ function renderProfileLivingFinanceTax(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D07' || activeModMeta.id === 'D05') && MIGRATION_TALENT_DATA[ec.id] ? (() => {
-              const mt = MIGRATION_TALENT_DATA[ec.id];
+            ${(activeModMeta.id === 'D07' || activeModMeta.id === 'D05') && workspaceTeaching('MIGRATION_TALENT_DATA')[ec.id] ? (() => {
+              const mt = workspaceTeaching('MIGRATION_TALENT_DATA')[ec.id];
               const imm24 = mt.immigrant_share_pct[2024];
               const rem24 = mt.remittances_gdp_pct[2024];
               return `
@@ -191,8 +191,8 @@ function renderProfileLivingFinanceTax(ec, activeModMeta) {
               `;
             })() : ''}
 
-            ${(activeModMeta.id === 'D04' || activeModMeta.id === 'D06') && TAX_MIX_DATA[ec.id] ? (() => {
-              const tx = TAX_MIX_DATA[ec.id];
+            ${(activeModMeta.id === 'D04' || activeModMeta.id === 'D06') && workspaceTeaching('TAX_MIX_DATA')[ec.id] ? (() => {
+              const tx = workspaceTeaching('TAX_MIX_DATA')[ec.id];
               const taxLatest = tx.tax_revenue_gdp_pct[2024] ?? tx.tax_revenue_gdp_pct[2023];
               const indLatest = tx.indirect_tax_share_pct[2024] ?? tx.indirect_tax_share_pct[2023];
               const p = tx.pillars;

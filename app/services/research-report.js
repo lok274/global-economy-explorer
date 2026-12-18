@@ -1,22 +1,22 @@
+import { isIllustrativeWorkspace } from "./data-access.js";
+import { researchRepository } from "../../data/repository.js";
 import { showToast } from "../components/common.js";
 import { formatMetricValue } from "../core/format.js";
 import { state } from "../core/state.js";
-import { comparisonStatusLabel } from "../features/compare/data.js";
+import { comparisonStatusLabel } from "../components/comparison-display.js";
 import { getCurrentComparison, getEconomyById } from "./comparison.js";
-import { CLAIM_TYPES, INDICATORS, SOURCES } from "../../data/catalog.js";
 import { COMPARISON_DATA_MODES } from "../../data/comparison-engine.js";
-import { evidenceLocatorText, getEvidencePublication } from "../../data/evidence-contracts.js";
+import { evidenceLocatorText } from "../../data/evidence-contracts.js";
 import { M12_ROLES, m12Citations, m12ClaimFrame, m12ReportClaims } from "../../data/m12-retrieval.js";
-import { isIllustrativeWorkspace } from "../../data/observation-repository.js";
 
 /* M12 Markdown report, exact evidence index and download; uses M03 and publication projection. */
 function buildM12MarkdownReport() {
   const ids = state.compareIds;
   const ecs = ids.map(getEconomyById).filter(Boolean);
-  const ind = INDICATORS[state.compareIndicator] || INDICATORS.gdp_growth;
+  const ind = researchRepository.catalog.indicatorMap()[state.compareIndicator] || researchRepository.catalog.indicatorMap().gdp_growth;
   const aligned = getCurrentComparison();
   const publishedClaims=m12ReportClaims(ids,state.compareDataMode,state.reportTheme,aligned);
-  const pub=getEvidencePublication();
+  const pub=researchRepository.evidence.publication();
   const reportRefs=isIllustrativeWorkspace()?[]:aligned.rows.flatMap(r=>{
     const o=pub.observations[state.compareDataMode]?.find(o=>o.observationId===r.observationId);
     return o?m12Citations(o,'observation',pub)||[]:[];
@@ -55,7 +55,7 @@ function buildM12MarkdownReport() {
     ...(!reportRefs.length&&!claimRefs.length?['- 未有已發布引證；候選目錄不作證據。']:[]),
     '',
     '## 5. 候選研究來源（非本報告引證）',
-    `- [${ind.sourceId}] ${SOURCES[ind.sourceId]?.org||''} — ${SOURCES[ind.sourceId]?.url||''}`
+    `- [${ind.sourceId}] ${researchRepository.catalog.sourceDirectory()[ind.sourceId]?.org||''} — ${researchRepository.catalog.sourceDirectory()[ind.sourceId]?.url||''}`
   ];
   return lines.join('\n');
 }
@@ -83,7 +83,7 @@ function m12ReferenceMarkdown({citation:c,source:s,url,exactLink}){
 function m12ClaimReportMarkdown(c,pub){
   const f=m12ClaimFrame(c,pub);
   if(!f)return '未有合資格引證，不納入主張。';
-  return ['### '+f.id+' · '+CLAIM_TYPES[f.claimType].label,f.text,'- 範圍：'+f.scope+'；期間：'+f.period,...f.details.map(t=>'- '+t),'- 限制：'+f.limitations.join('；'),...f.citations.map(m12ReferenceMarkdown)].join('\n');
+  return ['### '+f.id+' · '+researchRepository.catalog.claimTypes()[f.claimType].label,f.text,'- 範圍：'+f.scope+'；期間：'+f.period,...f.details.map(t=>'- '+t),'- 限制：'+f.limitations.join('；'),...f.citations.map(m12ReferenceMarkdown)].join('\n');
 }
 
 export { buildM12MarkdownReport, downloadM12Report };

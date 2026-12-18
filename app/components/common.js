@@ -1,8 +1,8 @@
+import { researchRepository } from "../../data/repository.js";
 import { restoreCoverageFocus } from "./inspector-focus.js";
 import { actionAttr } from "../core/action-markup.js";
 import { escapeHtml } from "../core/format.js";
 import { state } from "../core/state.js";
-import { CLAIM_TYPES } from "../../data/catalog.js";
 
 /* Shared feedback, claims, draft gate and inspector shell. */
 function showToast(msg) {
@@ -14,7 +14,7 @@ function showToast(msg) {
 }
 
 function renderClaimBadge(typeKey) {
-  const ct = CLAIM_TYPES[typeKey] || CLAIM_TYPES.documented_fact;
+  const ct = researchRepository.catalog.claimTypes()[typeKey] || researchRepository.catalog.claimTypes().documented_fact;
   return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)]" title="${escapeHtml(ct.desc)}">${escapeHtml(ct.label)}</span>`;
 }
 

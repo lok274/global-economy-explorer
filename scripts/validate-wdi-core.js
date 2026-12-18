@@ -18,14 +18,15 @@ for(const s of manifest.series){
 }
 assert(manifest.sourceVersion==='WDI-'+manifest.sourceLastUpdated+'-'+sha(manifest.series.map(s=>s.rawSha256).join('')).slice(0,16),'version hash mismatch');
 (async()=>{
-const {evidenceContext,compileEvidenceBundle,evidencePublicationBundle}=await import('../data/evidence-contracts.js');
+const {evidenceContext,compileEvidenceBundle}=await import('../data/evidence-contracts.js');
+const {registeredEvidenceBundle}=await import('../data/repositories/evidence.js');
 const {buildWdiCoreDraft,wdiDraftCsv}=await import('../data/wdi-core-staging.js');
 const result=(()=>{
 const ctx=evidenceContext(), stage=buildWdiCoreDraft(manifest,inputs,ctx), b=stage.bundle;
 const p=compileEvidenceBundle(b,ctx);
 assert(p.valid,JSON.stringify(p.issues.slice(0,12)));
 assert(p.sources.length===0&&p.citations.length===0&&p.claims.length===0&&Object.values(p.observations).flat().length===0,'draft must not project as published');
-const registered=evidencePublicationBundle(),live=compileEvidenceBundle(registered,ctx);
+const registered=registeredEvidenceBundle(),live=compileEvidenceBundle(registered,ctx);
 assert(live.valid&&![...registered.sources,...registered.citations,...registered.claims,...Object.values(registered.observations).flat()].some(x=>x.id.includes(manifest.sourceVersion)),'staged records leaked into production registry');
 const rows=Object.values(b.observations).flat(),citations=new Map(b.citations.map(c=>[c.id,c]));
 const unique=new Set(rows.map(o=>o.id));assert(unique.size===rows.length&&b.citations.length===rows.length,'one-to-one citation');

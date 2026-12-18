@@ -1,16 +1,13 @@
+import { candidateInventory } from "./repositories/teaching.js";
+import { researchRepository } from "./repository.js";
 import { actionAttr } from "../app/core/action-markup.js";
 import { escapeHtml } from "../app/core/format.js";
 import { alignComparisonSeries } from "../app/services/comparison.js";
 import { ACCEPTANCE_RELEASE_ID } from "./acceptance-release.js";
 import { ACCEPTANCE_MANUAL_REVIEWS, PHASE1_PROFILE_REVIEWS } from "./acceptance-reviews.js";
-import { CONTENT_MODULES, INDICATORS, PERSPECTIVES, SOURCES, YEARS } from "./catalog.js";
 import { comparisonFinite } from "./comparison-engine.js";
 import { COMPARISON_CSV_HEADER, CSV_EXPORT_SCHEMA_VERSION, comparisonCsvDocument } from "./csv-export.js";
-import { getEvidencePublication } from "./evidence-contracts.js";
-import { ECONOMIES } from "./illustrative-profiles.js";
-import { GLOBAL_ISSUES, GLOBAL_NETWORK_LAYERS, HISTORY_TIMELINES, INSTITUTION_COMPARE, RESIDENT_ROLES, SCENARIOS, STORIES } from "./illustrative-research.js";
 import { COVERAGE_CSV_HEADER, COVERAGE_STATUS, coverageCounts, coverageSourceIds, getResearchCoverage, researchCoverageCsvDocument } from "./research-coverage.js";
-import { M12_SAMPLE_QUESTIONS } from "./ui-presets.js";
 
 /* Runtime progress and acceptance calculations. Policy (criteria) is fixed; results are not.
  * Automatic checks measure only their stated scope. Human evidence is optional, release-bound,
@@ -33,13 +30,13 @@ function angleProgress(cells) {
 function profileModuleProgress(economyId,moduleId) {
   const {catalog,cells}=getResearchCoverage();
   const ids=new Set(catalog.filter(a=>a.moduleId===moduleId).map(a=>a.id));
-  const e=ECONOMIES.find(e=>e.id===economyId);
+  const e=candidateInventory.read('ECONOMIES').find(e=>e.id===economyId);
   const module=e?.modules?.[moduleId];
   const entry=Boolean(module && (module.overview?.trim() || module.question?.trim() || module.claims?.length));
   return {...angleProgress(cells.filter(c=>c.economyId===economyId&&ids.has(c.angleId))),entry};
 }
 function profileResearchProgress(economyId) {
-  const modules=CONTENT_MODULES.map(m=>({id:m.id,...profileModuleProgress(economyId,m.id)}));
+  const modules=researchRepository.catalog.listModules().map(m=>({id:m.id,...profileModuleProgress(economyId,m.id)}));
   return {...angleProgress(getResearchCoverage().cells.filter(c=>c.economyId===economyId)),
     modules,moduleEntries:modules.filter(m=>m.entry).length,moduleTotal:modules.length};
 }
@@ -64,7 +61,7 @@ function validAcceptanceReview(record,releaseId) {
 function getReviewedPhase1Profiles(records=PHASE1_PROFILE_REVIEWS,releaseId=ACCEPTANCE_RELEASE_ID) {
   // Phase 1 permits an explicitly reviewed overview, not necessarily a full in-depth angle.
   // A regional aggregate does not satisfy the minimum of eight individual economies.
-  return ECONOMIES.filter(e=>{
+  return candidateInventory.read('ECONOMIES').filter(e=>{
     if(e.entityType!=='economy')return false;
     const r=records[e.id];
     if(!validAcceptanceReview(r,releaseId)||r.status!=='pass'||!Array.isArray(r.angleIds)||!PHASE1_CORE_ANGLES.every(id=>r.angleIds.includes(id)))return false;
@@ -72,7 +69,7 @@ function getReviewedPhase1Profiles(records=PHASE1_PROFILE_REVIEWS,releaseId=ACCE
       const cell=getResearchCoverage().byKey.get(id+':'+e.id);
       const evidence=r.angleEvidence?.[id];
       return !!cell && (cell.status==='not_applicable' || (cell.status!=='not_started'&&
-        typeof evidence?.scope==='string'&&evidence.scope.trim()&&Array.isArray(evidence.citationIds)&&evidence.citationIds.length>0&&evidence.citationIds.every(sourceId=>SOURCES[sourceId])));
+        typeof evidence?.scope==='string'&&evidence.scope.trim()&&Array.isArray(evidence.citationIds)&&evidence.citationIds.length>0&&evidence.citationIds.every(sourceId=>researchRepository.catalog.sourceDirectory()[sourceId])));
     });
   });
 }
@@ -81,10 +78,10 @@ function acceptanceDataAlignment() {
   // Exercise the actual production engine with the explicit legacy demo mode. Also reject
   // formal output or rankings from legacy observations. Every real result uses 2–4 objects.
   let missing=0,cases=0,problems=0;
-  const other=e=>ECONOMIES.find(x=>x.id!==e.id);
-  for(const e of ECONOMIES) for(const id of Object.keys(INDICATORS)) {
+  const other=e=>candidateInventory.read('ECONOMIES').find(x=>x.id!==e.id);
+  for(const e of candidateInventory.read('ECONOMIES')) for(const id of Object.keys(researchRepository.catalog.indicatorMap())) {
     const ids=[e.id,other(e).id];
-    for(const year of YEARS) {
+    for(const year of researchRepository.catalog.teachingYears()) {
       const value=e.observations?.[id]?.[year];
       const result=alignComparisonSeries(ids,id,'manual',year,'illustrative');
       const row=result.rows[0];cases++;
@@ -92,16 +89,16 @@ function acceptanceDataAlignment() {
       else if(!Number.isFinite(value)||row?.value!==value||row?.year!==year)problems++;
       if(result.rankingAllowed||result.aggregationAllowed)problems++;
     }
-    const latest=alignComparisonSeries(ids,id,'latest',YEARS.at(-1),'illustrative');
+    const latest=alignComparisonSeries(ids,id,'latest',researchRepository.catalog.teachingYears().at(-1),'illustrative');
     if(latest.rankingAllowed||latest.comparisonAllowed)problems++;
-    const formal=alignComparisonSeries(ids,id,'common',YEARS.at(-1),'reported');
+    const formal=alignComparisonSeries(ids,id,'common',researchRepository.catalog.teachingYears().at(-1),'reported');
     if(formal.rows.some(r=>r.status==='illustrative')||formal.dataMode!=='reported')problems++;
   }
-  for(const sample of [ECONOMIES.slice(0,2),ECONOMIES.slice(0,4),ECONOMIES.filter(e=>['EUU','DEU'].includes(e.id))]){
+  for(const sample of [candidateInventory.read('ECONOMIES').slice(0,2),candidateInventory.read('ECONOMIES').slice(0,4),candidateInventory.read('ECONOMIES').filter(e=>['EUU','DEU'].includes(e.id))]){
     if(sample.length<2)continue;
-    for(const id of Object.keys(INDICATORS)){
-      const expected=YEARS.filter(y=>sample.every(e=>comparisonFinite(e.observations[id]?.[y],INDICATORS[id]))).at(-1)??null;
-      const r=alignComparisonSeries(sample.map(e=>e.id),id,'common',YEARS.at(-1),'illustrative');
+    for(const id of Object.keys(researchRepository.catalog.indicatorMap())){
+      const expected=researchRepository.catalog.teachingYears().filter(y=>sample.every(e=>comparisonFinite(e.observations[id]?.[y],researchRepository.catalog.indicatorMap()[id]))).at(-1)??null;
+      const r=alignComparisonSeries(sample.map(e=>e.id),id,'common',researchRepository.catalog.teachingYears().at(-1),'illustrative');
       cases++;
       if(r.yearUsed!==expected||r.rows.length!==sample.length||r.rankingAllowed||(expected===null&&(r.comparisonAllowed||r.rows.some(row=>row.value!==null||!row.missingReason))))problems++;
     }
@@ -112,26 +109,26 @@ function acceptanceDataAlignment() {
 }
 function acceptanceMatrixIntegrity() {
   const {catalog,cells,byKey}=getResearchCoverage();
-  const modules=new Set(CONTENT_MODULES.map(m=>m.id));
-  const ok=modules.size===CONTENT_MODULES.length&&catalog.length===100&&new Set(catalog.map(a=>a.id)).size===catalog.length&&
-    catalog.every(a=>modules.has(a.moduleId))&&cells.length===catalog.length*ECONOMIES.length&&byKey.size===cells.length&&
+  const modules=new Set(researchRepository.catalog.listModules().map(m=>m.id));
+  const ok=modules.size===researchRepository.catalog.listModules().length&&catalog.length===100&&new Set(catalog.map(a=>a.id)).size===catalog.length&&
+    catalog.every(a=>modules.has(a.moduleId))&&cells.length===catalog.length*candidateInventory.read('ECONOMIES').length&&byKey.size===cells.length&&
     cells.every(c=>COVERAGE_STATUS[c.status]&&(!['reviewed','not_applicable'].includes(c.status)||(c.latestReviewedAt&&c.reviewer&&(c.status==='not_applicable'?c.missingReason:c.citationIds.length&&c.sourceVersion))));
   return acceptanceCheck(ok,modules.size+' 個模組、'+catalog.length+' 個唯一角度、'+cells.length+' 筆獨立記錄對應有效；未覆核不算完成。','矩陣或研究決策資料完整性不符。');
 }
 function acceptanceStoryCandidates() {
-  return STORIES.filter(s=>s.steps?.length>=2&&s.limitations&&s.steps.every(p=>p.narrative&&sourceRefsPresent(p.sourceCode)));
+  return candidateInventory.read('STORIES').filter(s=>s.steps?.length>=2&&s.limitations&&s.steps.every(p=>p.narrative&&sourceRefsPresent(p.sourceCode)));
 }
 function acceptanceInstitutionCandidates() {
-  return Object.values(INSTITUTION_COMPARE).filter(t=>Object.values(t.entities||{}).length>=2&&['design','eligibility','outcomes'].every(g=>t.fields?.some(f=>f.group===g)));
+  return Object.values(candidateInventory.read('INSTITUTION_COMPARE')).filter(t=>Object.values(t.entities||{}).length>=2&&['design','eligibility','outcomes'].every(g=>t.fields?.some(f=>f.group===g)));
 }
 function acceptanceGate(id,label,check,manual=false,optional=false) {return {id,label,check,manual,optional};}
 function acceptanceCsvMetadata(){
   try{
-    const ids=ECONOMIES.slice(0,2).map(e=>e.id), date=new Date('2026-01-01T00:00:00Z');
+    const ids=candidateInventory.read('ECONOMIES').slice(0,2).map(e=>e.id), date=new Date('2026-01-01T00:00:00Z');
     const modes=['reported','estimate','forecast','illustrative'];
     const checks=modes.map(mode=>{
       const result=alignComparisonSeries(ids,'gdp_growth','manual',2024,mode);
-      const file=comparisonCsvDocument(result,SOURCES,{date,publication:mode==='illustrative'?undefined:getEvidencePublication()});
+      const file=comparisonCsvDocument(result,researchRepository.catalog.sourceDirectory(),{date,publication:mode==='illustrative'?undefined:researchRepository.evidence.publication()});
       return file.rowCount===ids.length&&file.csv.startsWith('\uFEFF')&&file.kind===result.exportKind;
     });
     const cells=getResearchCoverage().cells,coverage=researchCoverageCsvDocument(cells,{date});
@@ -144,8 +141,8 @@ function acceptanceCsvMetadata(){
 const ACCEPTANCE_PHASES = [
   {phase:1,title:'基礎探索及核心比較',criteria:[
     acceptanceGate('P1-01','至少 8 個已覆核的經濟體檔案',()=>{const r=getReviewedPhase1Profiles();return acceptanceCheck(r.length>=8,r.length+' 個經濟體已有涵蓋核心概覽的有效覆核紀錄。',r.length+' / 8 個；部分查核、候選文字及示範資料不能當作正式檔案覆核。');}),
-    acceptanceGate('P1-02','搜尋、篩選及查看檔案',()=>acceptanceCandidate(ECONOMIES.length>0,ECONOMIES.length+' 個研究對象可供檢索；須驗證中文／英文／別名搜尋、篩選與返回狀態。','沒有經濟體資料。'),true),
-    acceptanceGate('P1-03','可選取 2–4 個經濟體比較',()=>acceptanceCandidate(ECONOMIES.length>=4,'需測試新增、移除、2–4 個上限、比較結果及返回。','研究對象不足 4 個。'),true),
+    acceptanceGate('P1-02','搜尋、篩選及查看檔案',()=>acceptanceCandidate(candidateInventory.read('ECONOMIES').length>0,candidateInventory.read('ECONOMIES').length+' 個研究對象可供檢索；須驗證中文／英文／別名搜尋、篩選與返回狀態。','沒有經濟體資料。'),true),
+    acceptanceGate('P1-03','可選取 2–4 個經濟體比較',()=>acceptanceCandidate(candidateInventory.read('ECONOMIES').length>=4,'需測試新增、移除、2–4 個上限、比較結果及返回。','研究對象不足 4 個。'),true),
     acceptanceGate('P1-04','核心數據及居民生活有可用內容',()=>{const ids=new Set(PHASE1_CORE_ANGLES),c=angleProgress(getResearchCoverage().cells.filter(c=>ids.has(c.angleId)));return acceptancePending('核心範圍有 '+c.withContent+' / '+c.applicable+' 個候選入口、'+c.reviewed+' 個深入覆核；須證明核心資料真實可用，不能以示範代替。');},true),
     acceptanceGate('P1-05','已覆核檔案有地理、歷史、政治、社會文化及生活背景',()=>{const n=getReviewedPhase1Profiles().length;return acceptanceCheck(n>=8,n+' 個個別經濟體已有核心概覽覆核。','尚無足夠的正式核心概覽覆核（'+n+' / 8）。');}),
     acceptanceGate('P1-06','D01–D12 目錄與獨立覆蓋資料完整',acceptanceMatrixIntegrity),
@@ -158,27 +155,27 @@ const ACCEPTANCE_PHASES = [
   {phase:2,title:'深入內容與制度比較',criteria:[
     acceptanceGate('P2-01','至少一條有來源的社會／制度或歷史故事',()=>{const n=acceptanceStoryCandidates().filter(s=>s.id!=='smartphone_gvc').length;return acceptanceCandidate(n>=1,n+' 篇有來源索引的候選故事；須查對逐項證據、內容及限制。','未找到具備步驟、來源及限制的候選故事。');},true),
     acceptanceGate('P2-02','至少兩個可操作的制度比較專題（含教育）',()=>{const t=acceptanceInstitutionCandidates();return acceptanceCandidate(t.length>=2&&t.some(x=>x.id==='education'),t.length+' 個具資料欄位的專題；須驗證操作、比較口徑及引用。','不足兩個具基本欄位的專題或缺教育專題。');},true),
-    acceptanceGate('P2-03','可切換並排歷史時間軸',()=>{const n=Object.values(HISTORY_TIMELINES).filter(a=>a.length).length;return acceptanceCandidate(n>=2,n+' 個對象具時間軸；須測試並排、事件篩選、來源與日期。','不足兩個對象具時間軸。');},true),
+    acceptanceGate('P2-03','可切換並排歷史時間軸',()=>{const n=Object.values(candidateInventory.read('HISTORY_TIMELINES')).filter(a=>a.length).length;return acceptanceCandidate(n>=2,n+' 個對象具時間軸；須測試並排、事件篩選、來源與日期。','不足兩個對象具時間軸。');},true),
     acceptanceGate('P2-04','制度規定、適用人群、有效時間及實際成效分開',()=>{const t=acceptanceInstitutionCandidates();return acceptanceCandidate(t.length>=2,t.length+' 個專題具分類欄位；仍須逐筆查對法源、日期、成效及適用性。','制度資料分類不足。');},true),
     acceptanceGate('P2-05','事件、概念、圖表及經濟體檔案互相連結',()=>acceptancePending('須逐條驗證雙向導覽連結及返回閱讀狀態。'),true),
     acceptanceGate('P2-06','CSV 匯出保留關鍵中繼資料（已提供）',acceptanceCsvMetadata,true)
   ]},
   {phase:3,title:'全球連繫與議題研究',criteria:[
     acceptanceGate('P3-01','完整全球供應鏈故事',()=>acceptanceCandidate(acceptanceStoryCandidates().some(s=>s.id==='smartphone_gvc'),'智能手機故事有步驟、來源索引及限制；仍須查證內容與互動。','缺全球供應鏈候選故事。'),true),
-    acceptanceGate('P3-02','全球關係網絡有可查閱來源及年份',()=>{const n=GLOBAL_NETWORK_LAYERS.filter(l=>l.links?.length&&sourceRefsPresent(l.source)).length;return acceptanceCandidate(n>0,n+' 個具來源索引的圖層；須查核每條連線的資料年份、來源與證據類型。','未找到有來源的網絡圖層。');},true),
-    acceptanceGate('P3-03','至少兩個跨地區全球議題',()=>{const n=GLOBAL_ISSUES.filter(i=>new Set(i.affected||[]).size>=2&&i.limit).length;return acceptanceCandidate(n>=2,n+' 個跨對象議題有內容及限制；待查證跨地區證據。','不足兩個跨地區議題。');},true),
-    acceptanceGate('P3-04','貿易、外交及移民關係類型的資料層分離',()=>{const ids=new Set(GLOBAL_NETWORK_LAYERS.map(l=>l.id)),es=new Set(ECONOMIES.map(e=>e.id));return acceptanceCheck(['trade','diplomacy','migration'].every(id=>ids.has(id))&&ids.size===GLOBAL_NETWORK_LAYERS.length&&GLOBAL_NETWORK_LAYERS.every(l=>l.links?.length&&l.links.every(e=>es.has(e.from)&&es.has(e.to)&&e.label&&e.type)),ids.size+' 個不同圖層 ID，貿易、外交、移民有各自資料層且連線指向有效經濟體。','所需類型、連線、資料 ID 不符。');}),
+    acceptanceGate('P3-02','全球關係網絡有可查閱來源及年份',()=>{const n=candidateInventory.read('GLOBAL_NETWORK_LAYERS').filter(l=>l.links?.length&&sourceRefsPresent(l.source)).length;return acceptanceCandidate(n>0,n+' 個具來源索引的圖層；須查核每條連線的資料年份、來源與證據類型。','未找到有來源的網絡圖層。');},true),
+    acceptanceGate('P3-03','至少兩個跨地區全球議題',()=>{const n=candidateInventory.read('GLOBAL_ISSUES').filter(i=>new Set(i.affected||[]).size>=2&&i.limit).length;return acceptanceCandidate(n>=2,n+' 個跨對象議題有內容及限制；待查證跨地區證據。','不足兩個跨地區議題。');},true),
+    acceptanceGate('P3-04','貿易、外交及移民關係類型的資料層分離',()=>{const ids=new Set(candidateInventory.read('GLOBAL_NETWORK_LAYERS').map(l=>l.id)),es=new Set(candidateInventory.read('ECONOMIES').map(e=>e.id));return acceptanceCheck(['trade','diplomacy','migration'].every(id=>ids.has(id))&&ids.size===candidateInventory.read('GLOBAL_NETWORK_LAYERS').length&&candidateInventory.read('GLOBAL_NETWORK_LAYERS').every(l=>l.links?.length&&l.links.every(e=>es.has(e.from)&&es.has(e.to)&&e.label&&e.type)),ids.size+' 個不同圖層 ID，貿易、外交、移民有各自資料層且連線指向有效經濟體。','所需類型、連線、資料 ID 不符。');}),
     acceptanceGate('P3-05','區域與成員沒有重複加總',()=>acceptancePending('須以 EU-27／德國及其他聚合情境測試圖表、比較、故事與報告。'),true)
   ]},
   {phase:4,title:'互動關聯及探究學習',criteria:[
-    acceptanceGate('P4-01','情境控制項改變結果，輸出可追溯至規則及假設',()=>{const n=SCENARIOS.filter(s=>s.assumptions?.length&&s.channels?.length&&s.limits&&['short','medium','long'].every(h=>s.horizonNote?.[h])).length;return acceptanceCandidate(n>0,n+' 個定性情境具前提、傳導及限制；須驗證強度與時間控制實際改變輸出。','沒有具足夠前提的情境。');},true),
-    acceptanceGate('P4-02','六種研究視角與居民角色切換改變閱讀及案例',()=>{const n=PERSPECTIVES.filter(p=>p.id!=='default').length;return acceptanceCandidate(n>=6&&RESIDENT_ROLES.length>=2,n+' 種研究視角、'+RESIDENT_ROLES.length+' 種居民角色已定義；須逐一驗證與居民個案限制。','研究視角或居民角色不足。');},true),
+    acceptanceGate('P4-01','情境控制項改變結果，輸出可追溯至規則及假設',()=>{const n=candidateInventory.read('SCENARIOS').filter(s=>s.assumptions?.length&&s.channels?.length&&s.limits&&['short','medium','long'].every(h=>s.horizonNote?.[h])).length;return acceptanceCandidate(n>0,n+' 個定性情境具前提、傳導及限制；須驗證強度與時間控制實際改變輸出。','沒有具足夠前提的情境。');},true),
+    acceptanceGate('P4-02','六種研究視角與居民角色切換改變閱讀及案例',()=>{const n=researchRepository.catalog.listPerspectives().filter(p=>p.id!=='default').length;return acceptanceCandidate(n>=6&&candidateInventory.read('RESIDENT_ROLES').length>=2,n+' 種研究視角、'+candidateInventory.read('RESIDENT_ROLES').length+' 種居民角色已定義；須逐一驗證與居民個案限制。','研究視角或居民角色不足。');},true),
     acceptanceGate('P4-03','共用資料在各視角一致',()=>acceptancePending('須對照視角切換前後同經濟體、指標、年份及來源，並確認關聯圖的假設標示。'),true),
     acceptanceGate('P4-04','學習進度保存方式明確並可恢復',()=>acceptancePending('現有 localStorage 原型；須測試重新載入、重設及不可用時的處理。'),true),
     acceptanceGate('P4-05','帳戶／教師功能權限及存取驗證（如適用）',()=>acceptancePending('網站為本機原型；正式帳戶、分享及權限未驗證。若明確限定不提供此類功能，需記錄範圍決策。'),true,true)
   ]},
   {phase:5,title:'智能及個人化學習（後期選項）',criteria:[
-    acceptanceGate('P5-01','代表問題的主要事實與引用可追查',()=>{const n=M12_SAMPLE_QUESTIONS.length;return acceptancePending(n+' 個代表性問題；已接駁正式發布投影及逐筆引證；合成測試非真實查證，須逐問人工驗證。');},true),
+    acceptanceGate('P5-01','代表問題的主要事實與引用可追查',()=>{const n=researchRepository.teaching.sampleQuestions().length;return acceptancePending(n+' 個代表性問題；已接駁正式發布投影及逐筆引證；合成測試非真實查證，須逐問人工驗證。');},true),
     acceptanceGate('P5-02','答案如實處理缺失、版本及比較限制',()=>acceptancePending('已設範圍／年份／資料狀態及缺口規則，須用真實發布資料人工核對；不以來源索引存在作通過。'),true),
     acceptanceGate('P5-03','研究報告保留來源、年份、推論及假設',()=>acceptancePending('已按比較範圍、主題及期間過濾並保留引證角色；須核對真實 Markdown 及每項主張來源。'),true),
     acceptanceGate('P5-04','資料隔離、帳戶及教師功能權限（如適用）',()=>acceptancePending('教師任務目前為本機預覽；尚無正式權限驗收，需確認 Phase 5 交付範圍。'),true,true)

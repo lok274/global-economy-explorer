@@ -19,7 +19,7 @@ testRender.value=()=>{html=renderCompareView();elements['compare-manual-year'].v
 testEvidenceCache.value=compileEvidenceBundle({schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}},evidenceContext());
 state.view='compare';state.compareIds=['HKG','SGP'];state.compareIndicator='gdp_growth';state.compareYearMode='manual';
 state.compareManualYear=2023;state.compareDataMode='illustrative';state.compareViewMode='table';
-render();bindViewEvents();
+render();bindViewEvents(routePlan(state));
 ok(html.includes('id="save-comparison-btn"')&&html.includes('id="compare-manual-year-form"')&&html.includes('value="2023"'),'controls reachable');
 ok(getCurrentComparison().yearUsed===2023,'initial manual selection agrees with UI');
 elements['compare-manual-year'].value='2022';elements['compare-manual-year'].events.input();

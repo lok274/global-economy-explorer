@@ -1,20 +1,8 @@
-import { closeInspector } from "../components/common.js";
-import { render, setView } from "./router.js";
+import { featureReady, loadedFeature, loadFeature } from "./feature-loader.js";
+import { closeInspector, showToast } from "../components/common.js";
+import { navigationRevision, render, setView } from "./router.js";
 import { state } from "./state.js";
 import { resetLocalWorkspace } from "./storage.js";
-import { exportCompareCsv, inspectIndicator, toggleCompareEconomy } from "../features/compare/data.js";
-import { applyTimelinePreset, openTimelineWith, syncTimelineFromDataCompare, toggleTimelineEconomy } from "../features/compare/history.js";
-import { applyInstitutionPreset, inspectInstitutionRecord, openInstitutionComparisonWith, selectInstitutionSubJurisdiction, syncInstitutionFromDataCompare, toggleInstitutionEntity } from "../features/compare/institutions.js";
-import { deleteSavedComparisonSet, loadSavedComparisonSet, saveCurrentComparisonSet } from "../features/compare/workspace.js";
-import { resetExploreFilters } from "../features/explore.js";
-import { answerQuiz, inspectConcept } from "../features/learn.js";
-import { openEconomyProfile, selectProfileModule, switchPerspective } from "../features/profile/index.js";
-import { launchTeacherStudentPreview } from "../features/research/assistant.js";
-import { selectCausalGraph, selectGraphItem } from "../features/research/causal-graph.js";
-import { resetScenarioBaseline } from "../features/research/scenario.js";
-import { inspectStoryCitations, openStory, selectStoryRole, selectStoryStep, setSmartphoneAccountingView } from "../features/research/stories.js";
-import { downloadM12Report } from "../services/research-report.js";
-import { coverageChooseGroup, coverageOpenProfile, downloadResearchCoverage, inspectCoverageAngle, inspectCoverageCell, openEconomyCoverage, resetCoverageFilters, setCoveragePage } from "../../coverage-matrix.js";
 
 /* Event delegation. Only explicit actions can run; payloads are JSON, not code. */
 const UI_PATCH_KEYS = new Set([
@@ -30,60 +18,56 @@ function focusExplorerSearch() {
   document.getElementById('explorer-search-input')?.focus();
 }
 
-const actionHandlers = new Map(Object.entries({
-  answerQuiz,
-  applyInstitutionPreset,
-  applyTimelinePreset,
-  closeInspector,
-  coverageChooseGroup,
-  coverageOpenProfile,
-  deleteSavedComparisonSet,
-  downloadM12Report,
-  downloadResearchCoverage,
-  exportCompareCsv,
-  focusExplorerSearch,
-  inspectConcept,
-  inspectCoverageAngle,
-  inspectCoverageCell,
-  inspectIndicator,
-  inspectInstitutionRecord,
-  inspectStoryCitations,
-  launchTeacherStudentPreview,
-  loadSavedComparisonSet,
-  openEconomyCoverage,
-  openEconomyProfile,
-  openInstitutionComparisonWith,
-  openStory,
-  openTimelineWith,
-  patchUiState,
-  render,
-  resetCoverageFilters,
-  resetExploreFilters,
-  resetLocalWorkspace,
-  resetScenarioBaseline,
-  saveCurrentComparisonSet,
-  selectCausalGraph,
-  selectGraphItem,
-  selectInstitutionSubJurisdiction,
-  selectProfileModule,
-  selectStoryRole,
-  selectStoryStep,
-  setCoveragePage,
-  setSmartphoneAccountingView,
-  setView,
-  switchPerspective,
-  syncInstitutionFromDataCompare,
-  syncTimelineFromDataCompare,
-  toggleCompareEconomy,
-  toggleInstitutionEntity,
-  toggleTimelineEconomy
-}));
+const directActions=Object.freeze({closeInspector, focusExplorerSearch, patchUiState, render, resetLocalWorkspace, setView});
+const lazyActions=Object.freeze({
+  answerQuiz:"learn",
+  applyInstitutionPreset:"compareInstitutions",
+  applyTimelinePreset:"compareHistory",
+  coverageChooseGroup:"coverage",
+  coverageOpenProfile:"coverage",
+  deleteSavedComparisonSet:"compareWorkspace",
+  downloadM12Report:"report",
+  downloadResearchCoverage:"coverage",
+  exportCompareCsv:"compareData",
+  inspectConcept:"learn",
+  inspectCoverageAngle:"coverage",
+  inspectCoverageCell:"coverage",
+  inspectIndicator:"compareData",
+  inspectInstitutionRecord:"compareInstitutions",
+  inspectStoryCitations:"stories",
+  launchTeacherStudentPreview:"assistant",
+  loadSavedComparisonSet:"compareWorkspace",
+  openEconomyCoverage:"coverage",
+  openEconomyProfile:"profile",
+  openInstitutionComparisonWith:"compareInstitutions",
+  openStory:"stories",
+  openTimelineWith:"compareHistory",
+  resetCoverageFilters:"coverage",
+  resetExploreFilters:"explore",
+  resetScenarioBaseline:"scenario",
+  saveCurrentComparisonSet:"compareWorkspace",
+  selectCausalGraph:"graph",
+  selectGraphItem:"graph",
+  selectInstitutionSubJurisdiction:"compareInstitutions",
+  selectProfileModule:"profile",
+  selectStoryRole:"stories",
+  selectStoryStep:"stories",
+  setCoveragePage:"coverage",
+  setSmartphoneAccountingView:"stories",
+  switchPerspective:"profile",
+  syncInstitutionFromDataCompare:"compareInstitutions",
+  syncTimelineFromDataCompare:"compareHistory",
+  toggleCompareEconomy:"compareData",
+  toggleInstitutionEntity:"compareInstitutions",
+  toggleTimelineEconomy:"compareHistory",
+});
+function knownAction(name){return Object.hasOwn(directActions,name)||Object.hasOwn(lazyActions,name);}
 function parseActionPayload(payload,isChange=false) {
   let commands;
   try { commands=JSON.parse(payload); } catch { return null; }
   // Validate the entire sequence before running any action.
   if (!Array.isArray(commands)||!commands.length||commands.some(cmd=>
-    !Array.isArray(cmd)||!actionHandlers.has(cmd[0])||
+    !Array.isArray(cmd)||!knownAction(cmd[0])||
     (isChange ? cmd[0]!=='selectInstitutionSubJurisdiction' : cmd[0]==='selectInstitutionSubJurisdiction')||
     (cmd[0]==='patchUiState'&&!UI_PATCH_KEYS.has(cmd[1]))
   )) return null;
@@ -92,11 +76,29 @@ function parseActionPayload(payload,isChange=false) {
 function executeActions(payload, eventValue, isChange=false) {
   const commands=parseActionPayload(payload,isChange);
   if (!commands) return false;
-  for (const [name,...args] of commands) {
-    actionHandlers.get(name)(...args,...(isChange?[eventValue]:[]));
+  // Loaded actions remain synchronous for ordinary UI interactions. A first-use
+  // action loads its fixed owner; a newer navigation cancels that delayed action.
+  function run(index){
+    if(index>=commands.length)return true;
+    const [name,...args]=commands[index],params=[...args,...(isChange?[eventValue]:[])];
+    const owner=lazyActions[name],direct=directActions[name];
+    const invoke=fn=>{
+      const result=fn(...params);
+      return result&&typeof result.then==='function'?result.then(ok=>ok===false?false:run(index+1)):run(index+1);
+    };
+    if(direct)return invoke(direct);
+    if(featureReady(owner))return invoke(loadedFeature(owner)[name]);
+    const token=navigationRevision();
+    showToast('正在載入所需功能…');
+    return loadFeature(owner).then(module=>{
+      if(token!==navigationRevision())return false;
+      return invoke(module[name]);
+    }).catch(error=>{console.error('Action load failed',error);showToast('功能未成功載入，請再試一次；若仍失敗請重新整理網頁。');return false;});
   }
-  return true;
+  return run(0);
 }
+let lastAction=Promise.resolve(true);
+function whenActionsSettled(){return lastAction;}
 function bindActions() {
   function delegated(event, attribute, keyboard=false) {
     const target=event.target?.closest?.('['+attribute+']');
@@ -105,11 +107,11 @@ function bindActions() {
       if (target.getAttribute('data-action-keyboard')!=='true'||!['Enter',' '].includes(event.key)) return;
       event.preventDefault();
     }
-    executeActions(target.getAttribute(attribute),target.value,attribute==='data-change-action');
+    lastAction=Promise.resolve(executeActions(target.getAttribute(attribute),target.value,attribute==='data-change-action'));
   }
   document.addEventListener('click', event=>delegated(event,'data-action'));
   document.addEventListener('change', event=>delegated(event,'data-change-action'));
   document.addEventListener('keydown', event=>delegated(event,'data-action',true));
 }
 
-export { bindActions, executeActions, parseActionPayload };
+export { bindActions, executeActions, parseActionPayload, whenActionsSettled };

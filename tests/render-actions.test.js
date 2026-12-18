@@ -6,6 +6,10 @@ const assert=require('node:assert/strict');
   import('../app/core/state.js'),import('../data/catalog.js'),import('../data/illustrative-research.js'),import('../app/core/actions.js'),
   import('../app/features/explore.js'),import('../app/features/profile/index.js'),import('../app/features/compare/index.js'),import('../app/features/research/index.js'),import('../app/features/learn.js')
  ]);
+ const {loadFeature}=await import('../app/core/feature-loader.js');
+ const {prepareTeachingGroups}=await import('../data/repositories/teaching.js');
+ await prepareTeachingGroups(['profiles','research']);
+ await Promise.all(['explore','profile','compare','compareData','compareHistory','compareInstitutions','compareWorkspace','research','assistant','graph','residentIssues','scenario','stories','report','learn','coverage'].map(loadFeature));
  const renderers={explore:renderExploreView,profile:renderProfileView,compare:renderCompareView,research:renderResearchLabView,learn:renderLearnView};
  const cases=[];
  for(const mode of ['reported','estimate','forecast','illustrative']){

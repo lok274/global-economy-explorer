@@ -1,10 +1,6 @@
-import { state } from "../app/core/state.js";
-import { ECONOMY_IDENTITIES, INDICATORS, SOURCES, YEARS } from "./catalog.js";
+import { researchRepository } from "./repository.js";
 import { COMPARISON_DATA_MODES, COMPARISON_MEMBERSHIP_SETS, comparisonBuildSeries } from "./comparison-engine.js";
-import { evidenceClaimDetails, evidenceHttps, getEvidencePublication, publishedClaimsFor } from "./evidence-contracts.js";
-import { CONCEPTS, STORIES } from "./illustrative-research.js";
-import { observationEconomies } from "./observation-repository.js";
-import { RESEARCH_ANGLE_CATALOG } from "./research-angles.js";
+import { evidenceClaimDetails, evidenceHttps } from "./evidence-contracts.js";
 
 /* M12: deterministic, scope-constrained retrieval. Only the validated publication
  * projection can supply formal evidence; the directory and teaching corpus cannot. */
@@ -60,15 +56,15 @@ const m12Unique=xs=>[...new Set(xs)];
 const m12Contains=(text,aliases)=>aliases.some(x=>m12Spans(text,x).length);
 function m12Intent(raw){
  const q=m12Norm(raw),problems=[];
- const econMatches=m12Resolve(raw,ECONOMY_IDENTITIES.flatMap(e=>[
+ const econMatches=m12Resolve(raw,researchRepository.catalog.listEconomies().flatMap(e=>[
   {id:e.id,aliases:[e.id,e.name,e.enName,...e.aliases.filter(a=>!m12Contains(a,M12_LOCAL_NAMES[e.id]||[])),...(M12_ECONOMY_ALIASES[e.id]||[])]},
   {id:e.id,aliases:M12_LOCAL_NAMES[e.id]||[],local:true}
  ]),true);
  const economyIds=m12Unique(econMatches.map(x=>x.id));
  const localNames=m12Unique(econMatches.filter(x=>x.local).map(x=>x.alias));
- const indMatches=m12Resolve(raw,Object.values(INDICATORS).map(i=>({id:i.id,aliases:[i.id,i.name,i.shortName,i.seriesCode,...(M12_INDICATOR_ALIASES[i.id]||[])]})));
+ const indMatches=m12Resolve(raw,Object.values(researchRepository.catalog.indicatorMap()).map(i=>({id:i.id,aliases:[i.id,i.name,i.shortName,i.seriesCode,...(M12_INDICATOR_ALIASES[i.id]||[])]})));
  const indicatorIds=m12Unique(indMatches.map(x=>x.id));
- const angleIds=RESEARCH_ANGLE_CATALOG.filter(a=>m12Contains(raw,[a.id,a.name,...a.keywords])||a.indicatorIds.some(i=>indicatorIds.includes(i))).map(a=>a.id);
+ const angleIds=researchRepository.catalog.listResearchAngles().filter(a=>m12Contains(raw,[a.id,a.name,...a.keywords])||a.indicatorIds.some(i=>indicatorIds.includes(i))).map(a=>a.id);
  const years=m12Unique([...q.matchAll(/(?<!\d)(?:18|19|20|21)\d{2}(?!\d)/g)].map(m=>Number(m[0])));
  for(const m of q.matchAll(/((?:18|19|20|21)\d{2})\s*年?\s*(?:至|到|[-–—~～]|to)\s*((?:18|19|20|21)\d{2})/g)){
   const from=+m[1],to=+m[2];
@@ -126,7 +122,7 @@ function m12ClaimFrame(c,p){
 }
 function m12ObservationFrame(o,p){
  const refs=m12Citations(o,'observation',p);if(!refs)return null;
- const ind=INDICATORS[o.indicatorId],name=ECONOMY_IDENTITIES.find(e=>e.id===o.economyId)?.name||o.economyId;
+ const ind=researchRepository.catalog.indicatorMap()[o.indicatorId],name=researchRepository.catalog.listEconomies().find(e=>e.id===o.economyId)?.name||o.economyId;
  return {id:o.observationId,kind:'observation',claimType:'documented_fact',economyIds:[o.economyId],scope:o.geographyScope+'；'+o.scopeKey,
   text:name+' · '+ind.name+'：'+(o.value===null?'缺失（null）':String(o.value)+' '+o.unit),
   period:o.periodStart+' 至 '+o.periodEnd+'（'+o.periodBasis+'）',details:['資料狀態：'+COMPARISON_DATA_MODES[o.status]+'；'+o.seriesCode+'；'+o.methodologyId,'原始值：'+(o.rawValue===null?'null':o.rawValue)+' '+o.rawUnit+'；價格基準：'+o.priceBasis],
@@ -142,20 +138,20 @@ function m12ClaimScore(c,intent){
  return matches*3+phrase*5;
 }
 function m12Candidates(intent,extra=[]){
- return {sources:m12Unique([...intent.indicatorIds.map(id=>INDICATORS[id].sourceId),...extra]).map(id=>SOURCES[id]).filter(Boolean),
-  angles:RESEARCH_ANGLE_CATALOG.filter(a=>intent.angleIds.includes(a.id)).map(a=>({id:a.id,name:a.name,direction:a.candidates}))};
+ return {sources:m12Unique([...intent.indicatorIds.map(id=>researchRepository.catalog.indicatorMap()[id].sourceId),...extra]).map(id=>researchRepository.catalog.sourceDirectory()[id]).filter(Boolean),
+  angles:researchRepository.catalog.listResearchAngles().filter(a=>intent.angleIds.includes(a.id)).map(a=>({id:a.id,name:a.name,direction:a.candidates}))};
 }
-function m12TeachingFacts(intent,raw){
+function m12TeachingFacts(intent,raw,mode){
  const facts=[],extra=[];
  // A teaching narrative without an explicit period/scope cannot answer a dated/local question.
  if(!intent.years.length&&!intent.localNames.length){
-  for(const c of CONCEPTS){
+  for(const c of researchRepository.teaching.read('CONCEPTS',mode)){
    if(!m12Contains(raw,[c.term,c.en,...(M12_CONCEPT_ALIASES[c.id]||[])]))continue;
    if(intent.economyIds.length)continue; // general methodology is not a country-specific answer
    facts.push({id:c.id,kind:'teaching',claimType:'illustrative_case',text:c.term+'：'+c.summary,economyIds:[],scope:'一般概念教學，並非特定經濟體證據',period:'未指定',details:[],limitations:[c.misconception],citations:[]});
    extra.push(...c.source.split('/').map(s=>s.trim()));
   }
-  for(const st of STORIES){
+  for(const st of researchRepository.teaching.read('STORIES',mode)){
    if(!m12Contains(raw,[st.title,st.shortTitle,...(M12_STORY_ALIASES[st.id]||[])]))continue;
    if(intent.economyIds.length)continue; // cross-country teaching story cannot serve as a scoped fact
    facts.push({id:st.id,kind:'teaching',claimType:'illustrative_case',text:st.shortTitle+'：'+st.summary,economyIds:[],scope:'跨地區教學故事，非正式觀測',period:'未指定',details:[],limitations:[st.limitations],citations:[]});
@@ -164,10 +160,10 @@ function m12TeachingFacts(intent,raw){
  }
  return {facts,extra};
 }
-function runM12GroundedRetrieval(rawQuery,mode=state.compareDataMode){
+function runM12GroundedRetrieval(rawQuery,mode='reported'){
  const query=String(rawQuery??'').trim(),intent=m12Intent(query.slice(0,400)),illustrative=mode==='illustrative';
  const ret={query,mode,intent,status:'empty',facts:[],sources:[],candidates:{sources:[],angles:[]},gaps:[],caveats:[],totalMatches:0,
-  matchedEconomies:ECONOMY_IDENTITIES.filter(e=>intent.economyIds.includes(e.id)),matchedConcepts:[],matchedStories:[]};
+  matchedEconomies:researchRepository.catalog.listEconomies().filter(e=>intent.economyIds.includes(e.id)),matchedConcepts:[],matchedStories:[]};
  const note=x=>ret.caveats.push(x);
  if(!query){ret.status='idle';note('輸入經濟體、指標口徑及年份，或具體研究概念。');return ret;}
  if(query.length>400)intent.problems.push('問題最多 400 字；請縮短或分拆。');
@@ -182,13 +178,13 @@ function runM12GroundedRetrieval(rawQuery,mode=state.compareDataMode){
  if(intent.economyIds.includes('EUU')&&intent.economyIds.includes('DEU'))note('歐盟聚合與德國成員存在重疊，不可加總。');
  if(illustrative)note('教學示範／非正式：任何示例數字、敘事及候選目錄均不是已發布證據。');
  else note('只檢索所選模式的已發布證據；不引用教學草稿、基本資料候選目錄或待覆核 WDI。');
- const pub=illustrative?null:getEvidencePublication();
+ const pub=illustrative?null:researchRepository.evidence.publication();
  if(!illustrative&&!pub.valid){ret.status='blocked';note('正式證據契約未通過驗證；整批停止檢索。');return ret;}
  let facts=[],extras=[];
  if(intent.numeric&&!intent.localNames.length){
   for(const eid of intent.economyIds)for(const iid of intent.indicatorIds){
-   const name=ECONOMY_IDENTITIES.find(e=>e.id===eid)?.name||eid,ind=INDICATORS[iid];
-   let rows=illustrative?comparisonBuildSeries(observationEconomies(mode).find(e=>e.id===eid),ind,YEARS,mode,SOURCES,COMPARISON_MEMBERSHIP_SETS).all:
+   const name=researchRepository.catalog.listEconomies().find(e=>e.id===eid)?.name||eid,ind=researchRepository.catalog.indicatorMap()[iid];
+   let rows=illustrative?comparisonBuildSeries(researchRepository.observations.listEconomies(mode).find(e=>e.id===eid),ind,researchRepository.catalog.teachingYears(),mode,researchRepository.catalog.sourceDirectory(),COMPARISON_MEMBERSHIP_SETS).all:
     pub.observations[mode].filter(o=>o.status===mode&&o.economyId===eid&&o.indicatorId===iid);
    if(!illustrative)rows=rows.filter(o=>m12Citations(o,'observation',pub));
    const years=intent.years.length?intent.years:rows.length?[Math.max(...rows.map(o=>o.year))]:[null];
@@ -204,7 +200,7 @@ function runM12GroundedRetrieval(rawQuery,mode=state.compareDataMode){
   }
   if(intent.economyIds.length>1)note('以下逐筆列出觀測，不作排名或因果判斷；若期間、地理、方法或版本不同，請使用 M03 比較規則核對可比性。');
  } else if(intent.numeric&&intent.localNames.length)ret.gaps.push('地方範圍沒有可直接替代的全國年度觀測。');
- if(illustrative){const demo=m12TeachingFacts(intent,query);facts.push(...demo.facts);extras=demo.extra;}
+ if(illustrative){const demo=m12TeachingFacts(intent,query,mode);facts.push(...demo.facts);extras=demo.extra;}
  else if(!intent.numeric||intent.conceptual){
   const claims=pub.claims.filter(c=>c.workspace==='formal'&&(!c.observationMode||c.observationMode===mode))
    .map(c=>({c,score:m12ClaimScore(c,intent)})).filter(x=>x.score>0)
@@ -231,10 +227,10 @@ function runM12GroundedRetrieval(rawQuery,mode=state.compareDataMode){
  return ret;
 }
 function m12ReportClaims(ids,mode,theme,aligned){
- const p=getEvidencePublication();if(!p.valid)return [];
+ const p=researchRepository.evidence.publication();if(!p.valid)return [];
  const modules={macro_gvc:['D01','D06','D11'],institutions:['D04','D09','D10'],future_aging:['D07','D12']}[theme]||[];
- const years=state.compareYearMode==='manual'&&Number.isInteger(state.compareManualYear)?[state.compareManualYear]:m12Unique(aligned.rows.filter(r=>Number.isInteger(r.year)).map(r=>r.year));
- return publishedClaimsFor(ids,mode).filter(c=>modules.includes(c.moduleId)&&m12PeriodMatches(c,years)&&m12Citations(c,'claim',p));
+ const years=aligned.mode==='manual'&&Number.isInteger(aligned.requestedYear)?[aligned.requestedYear]:m12Unique(aligned.rows.filter(r=>Number.isInteger(r.year)).map(r=>r.year));
+ return researchRepository.evidence.listClaims(ids,mode).filter(c=>modules.includes(c.moduleId)&&m12PeriodMatches(c,years)&&m12Citations(c,'claim',p));
 }
 
 export { M12_RETRIEVAL_VERSION, M12_ROLES, m12Citations, m12ClaimFrame, m12ReportClaims, runM12GroundedRetrieval };
