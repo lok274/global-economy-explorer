@@ -130,3 +130,6 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 ### Stage 23 — Change & Impact Management
 [變更與影響管理](changes.html) · [操作及政策](docs/change-management.md)：從實際依賴圖及 Git 差異產生影響報告；以私人追加式日誌記錄低風險標準、一般及緊急變更、覆核、前後驗證、回滾與結案。GitHub Actions 附上候選影響報告，並保留既有部署／正式資料授權。
+
+### Stage 24 — Service Level & Reliability Management
+[服務水平管理](services.html) · [服務目標與錯誤預算](docs/service-level-management.md)：根據匯入的 Stage 12 工作流監控證據，計算 7／30 個完整 UTC 日的保守取樣日 SLI、建議 SLO、缺口和錯誤預算；可信監控 job 附上單次 SHA-256 樣本，沒有自動歷史收集、全天 uptime、正式 SLA 或遠端變更。 

@@ -63,3 +63,8 @@ incident-workspace*.json
 # Private change management outputs
 change-output/
 change-workspace*.json
+
+# Local reliability assessment and sample files
+service-output/
+service-level-assessment*.json
+slo-sample*.json

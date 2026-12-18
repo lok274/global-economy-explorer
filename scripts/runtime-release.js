@@ -74,3 +74,5 @@ verifyRuntime({main:'recovery/console.js',html:'recovery.html',kind:'recovery',e
 verifyRuntime({main:'incidents/console.js',html:'incidents.html',kind:'incidents',entryPattern:/src="\.\/(?:runtime\/incidents-[0-9a-f]{24}\/)?incidents\/console\.js"/g});
 
 verifyRuntime({main:'changes/console.js',html:'changes.html',kind:'changes',entryPattern:/src="\.\/(?:runtime\/changes-[0-9a-f]{24}\/)?changes\/console\.js"/g});
+
+verifyRuntime({main:'services/console.js',html:'services.html',kind:'services',entryPattern:/src="\.\/(?:runtime\/services-[0-9a-f]{24}\/)?services\/console\.js"/g});
