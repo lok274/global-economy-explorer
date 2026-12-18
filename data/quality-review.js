@@ -1,7 +1,7 @@
 /* WDI machine quality and review-packet policy. No publication or identity authority.
  * All quality grades are derived from a validated and pinned staging snapshot.
  * Keep policy version immutable when changing decision semantics. */
-import { compileEvidenceBundle } from "./evidence-contracts.js";
+import { compileVersionedEvidence } from "./evidence-version-router.js";
 
 const REVIEW_SCHEMA_VERSION='1.0.0',QUALITY_POLICY_VERSION='wdi-quality-review-1';
 const SOURCE_CHECKS=Object.freeze([
@@ -31,7 +31,7 @@ const eventKeys=['sequence','targetType','targetId','decision','checks','note','
 const MAX_EVENTS=4000,MAX_PACKET_BYTES=4*1024*1024;
 function createQualityReviewModel({manifest,stage,context},entry){
   required(entry&&manifest.batchId===entry.id&&/^[a-f0-9]{64}$/.test(entry.manifestSha256),'待覆核批次或 manifest hash 不符');
-  const b=stage.bundle,p=compileEvidenceBundle(b,context);
+  const b=stage.bundle,p=compileVersionedEvidence(b,context);
   required(p.valid&&!p.sources.length&&!p.citations.length&&!p.claims.length&&!Object.values(p.observations).flat().length,'品質評級只接受已驗證且未發布的契約');
   required(b.sources.length===1&&[...b.sources,...b.citations,...Object.values(b.observations).flat()].every(r=>r.publicationStatus==='draft'&&r.review===null&&r.publishedAt===null),'不接受已覆核或已發布資料');
   const source=b.sources[0];required(source.version===manifest.sourceVersion&&source.id==='SRC.'+manifest.sourceVersion,'來源及批次版本不符');

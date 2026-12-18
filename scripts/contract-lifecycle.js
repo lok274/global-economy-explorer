@@ -22,6 +22,7 @@ const REFERENCES=[
  {id:'monitoring',label:'監控報告',kind:'code-defined',authority:['monitoring/rules.js','docs/observability-monitoring.md'],consumers:['監控控制台']}
 ];
 const CONSUMERS=[
+ {label:'版本分流與遷移演練',path:'data/evidence-version-router.js',test:'tests/evidence-migration.test.js'},
  {label:'正式證據與資料讀取',path:'data/evidence-contracts.js',test:'tests/evidence-contracts.test.js'},
  {label:'WDI 待覆核及 ETL',path:'data/wdi-core-staging.js',test:'tests/etl-pipeline.test.js'},
  {label:'人工覆核封包及原始證據',path:'data/quality-review.js',test:'tests/quality-review.test.js'},

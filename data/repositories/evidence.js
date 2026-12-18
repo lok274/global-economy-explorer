@@ -1,5 +1,6 @@
 import { readStaticEvidence } from "../providers/static-evidence.js";
-import { compileEvidenceBundle, evidenceContext, evidencePublicationBundle } from "../evidence-contracts.js";
+import { evidenceContext, evidencePublicationBundle } from "../evidence-contracts.js";
+import { compileVersionedEvidence } from "../evidence-version-router.js";
 import { readonlySnapshot } from "./readonly.js";
 import { publicationIndex } from "./publication-index.js";
 import { dataCache } from "./cache-registry.js";
@@ -26,7 +27,7 @@ function evidenceQueries(publication){
   });
 }
 function createEvidenceRepository(readBundle,context=evidenceContext()){
-  const snapshot=readonlySnapshot(compileEvidenceBundle(readBundle(),context));
+  const snapshot=readonlySnapshot(compileVersionedEvidence(readBundle(),context));
   return evidenceQueries(()=>snapshot);
 }
 function registeredEvidenceBundle(partitions=readStaticEvidence().observations){
@@ -34,7 +35,7 @@ function registeredEvidenceBundle(partitions=readStaticEvidence().observations){
 }
 const evidenceStore=dataCache.region('publication');
 function getEvidencePublication(){
-  return evidenceStore.read('static',[],()=>readonlySnapshot(compileEvidenceBundle(registeredEvidenceBundle(),evidenceContext())),['formal']);
+  return evidenceStore.read('static',[],()=>readonlySnapshot(compileVersionedEvidence(registeredEvidenceBundle(),evidenceContext())),['formal']);
 }
 const evidenceRepository=evidenceQueries(getEvidencePublication);
 export { createEvidenceRepository, evidenceRepository, getEvidencePublication, registeredEvidenceBundle };

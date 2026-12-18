@@ -94,6 +94,10 @@ jobs:
         env:
           PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
         run: node scripts/contract-lifecycle.js --verify-history "$PRIOR_SHA"
+      - name: Verify registered version readers and isolated migration rehearsal
+        run: |
+          node scripts/evidence-migration.js --verify
+          node tests/evidence-migration.test.js
       - name: Verify observability baseline, rule contracts and isolation
         run: |
           node scripts/observability.js --verify-baseline

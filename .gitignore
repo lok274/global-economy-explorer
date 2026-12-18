@@ -37,3 +37,8 @@ security-output/
 *.tgz
 *.gz
 *.7z
+
+# Local migration artifacts are private and must be created outside this repo.
+migration-output/
+migration-lab-run/
+migration-lab-restore/

@@ -1360,6 +1360,11 @@ const CONTRACT_INDEX = {
   ],
   "consumers": [
     {
+      "label": "版本分流與遷移演練",
+      "path": "data/evidence-version-router.js",
+      "test": "tests/evidence-migration.test.js"
+    },
+    {
       "label": "正式證據與資料讀取",
       "path": "data/evidence-contracts.js",
       "test": "tests/evidence-contracts.test.js"

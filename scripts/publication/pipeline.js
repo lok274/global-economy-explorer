@@ -29,10 +29,11 @@ function mappings(bundle){
  return [...map.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([,m])=>m);
 }
 async function validateBundle(bundle){
- const {compileEvidenceBundle,evidenceContext}=await import('../../data/evidence-contracts.js');
+ const {evidenceContext}=await import('../../data/evidence-contracts.js');
+ const {compileVersionedEvidence}=await import('../../data/evidence-version-router.js');
  const c=evidenceContext(),indicators=Object.fromEntries(Object.entries(c.indicators).map(([id,v])=>[id,{...v,comparisonSeries:[]}]));
  for(const {indicatorId,...m} of mappings(bundle)){ok(indicators[indicatorId],'Unknown indicator');indicators[indicatorId].comparisonSeries.push(m)}
- const p=compileEvidenceBundle(bundle,{...c,indicators});
+ const p=compileVersionedEvidence(bundle,{...c,indicators});
  ok(p.valid,'Formal evidence contract rejected: '+JSON.stringify(p.issues.slice(0,5)));
  ok(rows(p).length===rows(bundle).length&&p.sources.length===bundle.sources.length&&p.citations.length===bundle.citations.length&&p.claims.length===bundle.claims.length,'Nonpublished evidence in active snapshot');
  ok(bundle.claims.length===0&&bundle.sources.every(s=>s.catalogId==='S1'),'v1 supports only WDI observations, not claims or other providers');

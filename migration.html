@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-HK"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>資料遷移與多版本相容 | Global Economy Explorer</title>
+<link rel="stylesheet" href="./governance.css"><link rel="stylesheet" href="./migration.css">
+<script type="module" src="./runtime/migration-afea77f2654a23d96bdc2b13/migration/console.js"></script>
+</head><body>
+<a class="skip" href="#main">跳至主要內容</a>
+<div class="shell"><aside class="sidebar">
+<a class="brand" href="./index.html"><span class="brand-icon">G</span><span><b>GLOBAL ECONOMY</b><small>EXPLORER</small></span></a>
+<p class="nav-label">DATA MIGRATION</p>
+<nav aria-label="資料遷移工作台"><a href="#routes">版本讀取</a><a href="#inspection">本機資料檢查</a><a href="#rehearsal">遷移預演</a><a href="#recovery">備份與復原</a></nav>
+<div class="side-bottom">只讀取或預演，不寫入正式資料<small>實際執行與復原僅限 CLI 合成演練</small><a href="./contracts.html">← 資料契約</a></div>
+</aside><div class="main-col"><header class="topbar"><div><span class="breadcrumb">研究平台 / 資料治理 / 遷移</span><strong>Data Migration &amp; Multi-Version Compatibility</strong></div><div class="header-links"><a href="./contracts.html">資料契約</a><a href="./governance.html">治理</a><a href="./lineage.html">資料血緣</a><a href="./monitoring.html">監控</a></div></header>
+<main id="main" tabindex="-1">
+<div class="page-head"><div><h1>資料遷移與多版本相容</h1><p>版本路由、完整性檢查、可重現的合成遷移演練及精確復原。</p></div><span class="chip neutral">evidence-migration-1</span></div>
+<div class="notice">正式資料只接受已登記且有實際驗證器的版本。2.0.0 僅是隔離合成演練版本，並未登記或啟用。遷移預演不構成覆核、授權或正式發布。</div>
+<section id="routes" class="panel">
+<h2>目前版本路由</h2><p>正式 Evidence Bundle 使用原有驗證器及資料來源、引證、發布檢查。未知版本及混合版本整批拒絕，不自動轉換。</p>
+<div class="migration-metrics"><div><small>正式可讀版本</small><strong id="active-version">—</strong></div><div><small>正式路由數</small><strong id="route-count">—</strong></div><div><small>合成演練</small><strong>1.0.0 ↔ 2.0.0</strong></div></div>
+<div class="table-wrap"><table><thead><tr><th>版本</th><th>環境</th><th>讀取政策</th></tr></thead><tbody id="route-list"></tbody></table></div>
+</section>
+<section id="inspection" class="panel">
+<h2>本機 Evidence Bundle 檢查</h2><p>選擇 UTF-8 JSON（最多 4 MiB），透過已登記的版本讀者檢查。只在目前頁面記憶體處理，不上傳、不儲存或改寫；報告只包含版本、摘要、問題代碼及指紋。</p>
+<div class="migration-controls"><label for="bundle-file">資料封包<input id="bundle-file" type="file" accept="application/json,.json"></label><button id="inspect" class="btn primary" type="button">檢查資料</button></div>
+<p class="feedback" role="status" id="inspect-status"></p><div id="inspect-result" hidden></div>
+<button id="export-inspection" class="btn secondary" type="button" hidden>下載檢查報告</button>
+</section>
+<section id="rehearsal" class="panel">
+<h2>合成遷移預演</h2><p>只有內建測試資料參與演練。模擬新版重新命名語言及品質附註欄位，保留全部統計內容、ID、引證與編輯狀態。可反向轉換，運算 SHA-256 後比較語意。</p>
+<div class="migration-controls"><label for="scenario">測試情境<select id="scenario"><option value="upgrade">向上遷移：1.0.0 → 測試 2.0.0</option><option value="downgrade">向下遷移：測試 2.0.0 → 1.0.0</option><option value="identity">同版：不轉換</option><option value="mixed-version">封鎖：混合版本</option><option value="broken-reference">封鎖：斷裂引用</option></select></label><button id="dry-run" class="btn primary" type="button">執行 Dry Run</button><button id="reset-run" class="btn secondary" type="button">清除結果</button></div>
+<p id="run-status" class="feedback" role="status"></p><div id="run-result" hidden></div>
+<button id="export-rehearsal" class="btn secondary" type="button" hidden>下載預演報告</button>
+</section>
+<section id="recovery" class="panel">
+<h2>隔離執行與復原</h2><p>CLI 只可執行內建合成情境。輸出必須在儲存庫外的全新目錄，保留原始封包、候選、報告及完整性 manifest；完成後才寫入 READY。復原會重算全部證據，任何差異皆封鎖，再將原始 bytes 複製至另一全新目錄。</p>
+<div class="command-block"><div><h3>執行合成演練</h3><pre>node scripts/evidence-migration.js --execute-demo upgrade ../migration-lab-run</pre></div><div><h3>驗證並還原原始封包</h3><pre>node scripts/evidence-migration.js --restore-demo ../migration-lab-run ../migration-lab-restore</pre></div></div>
+<p>這不是對正式網站、資料庫或 ledger 的回滾。未來真正版本改動仍須依資料契約生命週期於獨立 PR 審查、驗證並明確發布。</p><a href="./docs/data-migration.md">開發及操作手冊</a>
+</section>
+</main></div></div></body></html>

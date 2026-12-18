@@ -124,14 +124,15 @@ function diffRows(m,inputs,old,oldInputs){
   return {baseline:old.batchId,counts:count,metadataChanges,changes};
 }
 async function derive(m,snapshots,previous){
-  const {evidenceContext,compileEvidenceBundle}=await import('../../data/evidence-contracts.js');
+  const {evidenceContext}=await import('../../data/evidence-contracts.js');
+  const {compileVersionedEvidence}=await import('../../data/evidence-version-router.js');
   const {buildWdiCoreDraft,wdiDraftCsv}=await import('../../data/wdi-core-staging.js');
   const ctx=evidenceContext(),inputs=inputsFrom(m,f=>snapshots.get(f));
   for(const s of m.series){
     for(const response of [inputs.raw[s.code],inputs.crosscheck[s.code]])requireOk(Number(response?.[0]?.page)===1,'API page index must be 1');
   }
   const stage=buildWdiCoreDraft(m,inputs,ctx),b=stage.bundle,rows=Object.values(b.observations).flat();
-  const projection=compileEvidenceBundle(b,ctx);
+  const projection=compileVersionedEvidence(b,ctx);
   requireOk(projection.valid&&projection.sources.length===0&&projection.citations.length===0&&projection.claims.length===0&&Object.values(projection.observations).flat().length===0,'Draft contract or publication isolation failed: '+JSON.stringify(projection.issues.slice(0,5)));
   requireOk(stage.summary.machineRechecked===rows.length,'All rows must pass same-provider second query');
   requireOk(rows.every(o=>o.publicationStatus==='draft'&&o.review===null&&o.publishedAt===null),'Non-draft observation');
