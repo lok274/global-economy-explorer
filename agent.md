@@ -1258,3 +1258,9 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 - 現行 Schema 及 validator 指紋必須一致；registry 只可新增，不得倒寫或刪除舊版本及事件。先有獨立已提交 draft，再另行 PR 處理啟用、版本路由、遷移、回滾和各消費者回歸。不得偽裝簽章、批准或歷史驗證器已可執行。
 - 雙向結構診斷僅限保守子集；任一方向破壞要求 major，未知規則封鎖。所有 schemaVersion 變更均須明確版本分流，不能用結構相容代替真正歷史重播／統計語意。其他 code-defined 契約僅索引，沿用各自既有 gate。
 - contracts.html 公開唯讀，候選 JSON 在記憶體本機檢查，不上傳、不儲存、不執行遷移或正式發布。確定性索引、acceptance、不可變 runtime、security 分類、CI prior history 及監控驗證都必須保留。
+
+### Data Migration & Multi-Version Compatibility Engine（架構重構第十七步）
+- 依 [資料遷移規範](docs/data-migration.md) 維持 code-owned 版本讀者；現行 1.0.0 validator、canonical/archived schema 及 registry bytes 不變，未知／混合 version 整批失敗，正式資料皆經原有發布及資料契約檢查。
+- 遷移計劃由受信程式碼定義 validator、adapter、semantic projection；逐步驗證前後全部內容與統計語意、ID、來源、引證、null／0 和模式。無任意 JSON patch、任意函數、未知版本自動路由或自動批准。結構診斷不可代替統計語意或事實覆核。
+- 合成演練版本 2.0.0 僅在獨立 migration runtime／CLI；不得載入其他正式或 staging runtime，亦不得登記為實際資料版本。migration.html 只讀本機封包及演練，不上傳、不持久化、不寫正式資料。CLI 實際執行與 recover 限內建 draft 合成 fixture、新建 repo 外目錄、manifest 指紋及 READY，復原須重新執行並比對所有 bytes，不覆寫原 artifact。
+- 新的正式 schema/validator、歷史依賴可執行快照、真實多版本讀者、遷移及回滾須另行 PR 覆核與授權，prefix ledger、原始 WDI、覆核封包及既有 runtime 不可改寫。CI、監控及安全保持原信任邊界，無新增定時任務或自動 deploy。

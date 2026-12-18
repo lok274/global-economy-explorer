@@ -1,5 +1,6 @@
 import { COMPARISON_DATA_MODES, COMPARISON_MEMBERSHIP_SETS, comparisonBuildSeries, comparisonLatestOrder, comparisonMissingReason, comparisonRow } from "./comparison-engine.js";
-import { compileEvidenceBundle, evidenceContext } from "./evidence-contracts.js";
+import { evidenceContext } from "./evidence-contracts.js";
+import { compileVersionedEvidence } from "./evidence-version-router.js";
 import { catalogRepository } from "./repositories/catalog.js";
 import { evidenceRepository, registeredEvidenceBundle } from "./repositories/evidence.js";
 import { teachingRepository } from "./repositories/teaching.js";
@@ -81,7 +82,7 @@ const observationRepository=Object.freeze({
 function observationEconomies(mode){return observationRepository.listEconomies(mode);}
 function latestObservation(id,indicator,mode='reported'){return observationRepository.latest(id,indicator,mode);}
 function observationPartitionIssues(partitions){
-  return compileEvidenceBundle(registeredEvidenceBundle(partitions),evidenceContext()).issues.map(x=>x.path+': '+x.message);
+  return compileVersionedEvidence(registeredEvidenceBundle(partitions),evidenceContext()).issues.map(x=>x.path+': '+x.message);
 }
 
 export { createObservationRepository, isolateObservationEconomies, latestObservation, observationEconomies, observationPartitionIssues, observationRepository };

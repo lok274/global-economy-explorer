@@ -18,8 +18,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/contract-index.js",
       "group": "public-operations",
-      "sha256": "9d542874b9dc9378d48dc2accfe5ce9b9e552098fdbfd60069776e615f330a78",
-      "bytes": 44540
+      "sha256": "2628a1e825bbb7463fa60b30c9fa36e671ca1a846e8693b071dca5b1eb942500",
+      "bytes": 44697
     },
     {
       "path": "data/csv-export.js",
@@ -44,6 +44,12 @@ const SECURITY_INTEGRITY = {
       "group": "public-contract",
       "sha256": "23efc69abfb5cbd9f87a84125e2016ffe752e6201b229165b872e9854c635d57",
       "bytes": 5311
+    },
+    {
+      "path": "data/evidence-version-router.js",
+      "group": "public-contract",
+      "sha256": "1743e29b59cff2524879735ee97e85a3960e3e6629629212779612a01c0173e2",
+      "bytes": 1523
     },
     {
       "path": "data/governance-index.js",
@@ -474,8 +480,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/observation-repository.js",
       "group": "public-contract",
-      "sha256": "8e602e68d8854addc75558422839900feb13003dda21370706cb3073c5c52967",
-      "bytes": 5637
+      "sha256": "1ea164b06a2faae40222411a42a675e790764d758223c66c4be2f8905ba105cb",
+      "bytes": 5690
     },
     {
       "path": "data/official-observations.js",
@@ -660,8 +666,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/quality-review.js",
       "group": "public-contract",
-      "sha256": "8aa8740b9a609681ac6f7c285b6609f33753d4a9e1ff5507c0b9070e394a506f",
-      "bytes": 11829
+      "sha256": "355ef1183de900488f1a547cf262fba5acd180fa57813a2062ace7fac37c844d",
+      "bytes": 11840
     },
     {
       "path": "data/repositories/cache-registry.js",
@@ -684,8 +690,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/repositories/evidence.js",
       "group": "public-contract",
-      "sha256": "1f59764ff649bda75ba5de919e10c8fe00223ece6080d4d18a57f32a5ae84a39",
-      "bytes": 2236
+      "sha256": "093a5894190b7c6bf8974756ee1e853861be67b4b1dfa7ad0ce326bb8d7a2555",
+      "bytes": 2293
     },
     {
       "path": "data/repositories/lazy-resource.js",
@@ -708,8 +714,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/repositories/staging.js",
       "group": "public-contract",
-      "sha256": "3383b0b4ee1db4205e8e98b47b1a7fbdd6c9e6d5bc3a99be85c4e3fbbbd357f2",
-      "bytes": 1479
+      "sha256": "4bbcb149a03e73afa6d2160560cba9de4cdb92bb0a19c7bd3456e7d6e3b177c4",
+      "bytes": 1533
     },
     {
       "path": "data/repositories/teaching.js",
