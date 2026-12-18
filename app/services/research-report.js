@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "../core/configuration.js";
 import { isIllustrativeWorkspace } from "./data-access.js";
 import { researchRepository } from "../../data/repository.js";
 import { showToast } from "../components/common.js";
@@ -61,6 +62,7 @@ function buildM12MarkdownReport() {
 }
 
 function downloadM12Report() {
+  if(!isFeatureEnabled("m12ReportDownload")){showToast("目前設定已暫停研究報告下載。");return false;}
   const md = buildM12MarkdownReport();
   if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
     const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });

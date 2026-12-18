@@ -1,0 +1,14 @@
+#main{display:grid;gap:18px}
+.configuration-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.configuration-metrics small{color:var(--muted);font-weight:600}
+.config-controls{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:14px 0}
+.config-controls label{flex:1 1 230px;min-width:0;font-size:12px;font-weight:600}
+.config-controls input,.config-controls select{display:block;margin-top:5px}
+#preview h3{margin:18px 0 8px}
+#flag-list small{display:block;color:var(--muted);max-width:480px;margin-top:4px}
+#flag-list input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--accent-deep)}
+#history-list td:last-child{min-width:200px;word-break:break-all;font-family:monospace;font-size:11px}
+.config-commands{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.config-commands>div{min-width:0;border:1px solid var(--line);padding:12px;border-radius:8px;background:#f5f8f7}
+.config-commands pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+@media(max-width:750px){.config-commands{grid-template-columns:1fr}}

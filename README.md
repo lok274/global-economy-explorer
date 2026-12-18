@@ -119,3 +119,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第十七步：[Data Migration & Multi-Version Compatibility Engine](docs/data-migration.md)。[資料遷移控制台](migration.html) 具備實際版本分流、本機唯讀封包檢查、隔離的合成雙向遷移與 SHA-256 完整性／語意驗證、CLI 私有演練執行及精確復原。現行正式契約仍為 v1.0.0，測試 v2.0.0 未登記，沒有正式資料遷移或發布。
 
 架構重構第十八步：[Data Testing & Regression Framework](docs/data-regression.md)。[資料測試控制台](regression.html) 提供不可變歷史基線、15 組跨模組回歸測試清單及本機版本匹配 JSON 報告；CI 產生運營 artifact，測試失敗回傳非零，不自動發布資料。
+
+架構重構第十九步：[Configuration & Feature Flag Management](docs/configuration-management.md)。[設定管理控制台](configuration.html) 顯示正式修訂、三環境設定、本機候選預演及下載；四個選用功能開關接入實際介面及 handler，兩項型別初始設定，Git 追加式修訂、CLI 驗證與回復候選，正式設定及資料規則保持現有預設。

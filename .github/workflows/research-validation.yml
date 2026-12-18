@@ -20,6 +20,15 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate configuration profiles, runtime gating and candidate rollback
+        run: |
+          node scripts/configuration-management.js --verify
+          node --experimental-vm-modules tests/configuration-management.test.js
+      - name: Prevent configuration revision history rewrites
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: node scripts/configuration-management.js --verify-history "$PRIOR_SHA"
       - name: Execute fixed historical and cross-module data regression profile
         run: |
           mkdir -p regression-output

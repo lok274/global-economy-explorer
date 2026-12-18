@@ -1,3 +1,4 @@
+import { appConfiguration } from "./configuration.js";
 import { closeInspector } from "../components/common.js";
 import { bindActions } from "./actions.js";
 import { render, setView, updateHeaderBadges } from "./router.js";
@@ -8,6 +9,8 @@ import { configureViews } from "./view-registry.js";
 
 /* Only entrypoint with DOM bootstrap side effects. All preceding modules are declarations. */
 function startApplication(){
+  const warning=document.getElementById('configuration-warning');
+  if(warning)warning.hidden=appConfiguration.status!=='fallback';
   configureViews();
   bindActions();
   document.getElementById('workspace-mode').addEventListener('change',e=>setView(state.view,{compareDataMode:e.target.value}));

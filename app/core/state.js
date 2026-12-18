@@ -1,3 +1,4 @@
+import { appConfiguration } from "./configuration.js";
 import { createStateStore, isPlainStateRecord } from "./state-store.js";
 import { validateStateFields } from "./state-contract.js";
 
@@ -24,7 +25,7 @@ const initialState = {
   compareDataMode: 'reported', // explicit illustrative / estimate / forecast opt-ins
   compareManualYearDraft: null, // unsubmitted input; never used for analysis
   compareManualYear: 2023, // Applied year; edits require explicit submit.
-  compareViewMode: 'chart', // 'chart' | 'table'
+  compareViewMode: appConfiguration.settings.comparisonView, // 'chart' | 'table'
   institutionTopic: 'education', // 'education' | 'healthcare' | 'housing'
   institutionIds: ['HKG', 'SGP', 'DEU', 'JPN'], // 2–4 selectable jurisdictions in M09
   institutionDimFilter: 'all', // 'all' | 'design' | 'eligibility' | 'operation' | 'outcomes'
@@ -66,7 +67,7 @@ const initialState = {
   quizAnswers: {},
   coverageFilters: { query: '', economy: 'all', group: 'all', discipline: 'all', module: 'all', phase: 'all', status: 'all' },
   coveragePage: 1,
-  coveragePageSize: 20,
+  coveragePageSize: appConfiguration.settings.coveragePageSize,
   theme: 'light',
   routeLoad: {status:'idle',requestId:0,error:null}
 };

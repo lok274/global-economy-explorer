@@ -1270,3 +1270,9 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 - 歷史 baseline-v1.json 只讀；acceptance 重建索引並重新執行歷史重播，不可重寫 golden 基線或改寫舊 runtime。合法新基線須另行版本化、說明及覆核。
 - 固定 code-owned 專項清單、受限子程序、非零失敗、逾時及錯誤均失敗；報告不含子程序原始內容、憑證、私人資料或授權主張。完整 npm test、CI 與既有 gate 不得減少。
 - regression.html 僅顯示靜態基線與本機記憶體匯入報告，嚴格核對驗收 scope/基線及所有 suite 順序、結果；不得偽裝即時 GitHub 核驗、身分簽章或正式發布。沒有新增排程、權限、ETL 或資料自動修復。
+
+### Configuration & Feature Flag Management（架構重構第十九步）
+- 依 [設定與功能開關規範](docs/configuration-management.md) 使用 code-owned allowlist、完整 boolean flags、型別化 settings，環境 production / preview / development 分離；只有生成的 production 快照可進入 main runtime。禁止從 hostname、URL、localStorage、自由表達式、外部服務或任意全域覆蓋設定。無效設定物件採用可逆安全預設。
+- 可控功能僅限比較／覆蓋 CSV、M12 報告下載及新增本機比較組合；gate 同時作用於 UI、完整 declarative action 序列及實際 handler，不隱藏或刪除既有組合。比較初始檢視與覆蓋初始頁大小可配置；既有正式模式、來源、統計及發布/安全 gate 不得配置或跳過。
+- 公開 registry 的 revision 及 digest 只能追加；舊 revisions archive 保持 immutable。回復是另建新修訂精確恢復早期 profiles，禁止直接改 active pointer、覆寫歷史或自動發布。所有候選經 CLI、acceptance、CI 歷史及全量回歸測試。
+- configuration.html 的環境切換及控制只修改本機記憶體候選，可下載 JSON 交由審查，不含秘密、角色、個資或私人端點；不宣稱具備私人 ACL、即時 remote flags、用戶分群或已部署 preview/development。與資料發布權限分離；無新增排程、資料寫入或 deploy。

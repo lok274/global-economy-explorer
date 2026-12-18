@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "../../core/configuration.js";
 import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
 import { isIllustrativeWorkspace, workspaceIndicatorExplanation } from "../../services/data-access.js";
 import { researchRepository } from "../../../data/repository.js";
@@ -21,7 +22,7 @@ function renderSavedComparisonControls() {
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div><h2 class="text-sm font-semibold">已儲存比較組合（${state.savedComparisons.length} / ${SAVED_COMPARISON_LIMIT}）</h2>
       <p class="text-xs text-[var(--muted-foreground)]">保存經濟體、指標、資料模式、年份及檢視方式；只存於本機瀏覽器。</p></div>
-      <button type="button" id="save-comparison-btn" ${actionAttr(["saveCurrentComparisonSet"])} ${state.compareIds.length<2||state.compareIds.length>4?'disabled':''} class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer disabled:opacity-50">儲存目前比較組合</button>
+      <button type="button" id="save-comparison-btn" ${isFeatureEnabled("savedComparisonCreate")?actionAttr(["saveCurrentComparisonSet"]):""} ${!isFeatureEnabled("savedComparisonCreate")||state.compareIds.length<2||state.compareIds.length>4?'disabled':''} class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer disabled:opacity-50">${isFeatureEnabled("savedComparisonCreate")?"儲存目前比較組合":"暫停新增比較組合"}</button>
     </div>
     ${state.workspaceStorageError?`<p class="text-xs text-[var(--error)]" role="alert">${escapeHtml(state.workspaceStorageError)}</p>`:''}
     ${state.savedComparisons.length?`<ul class="space-y-2">${state.savedComparisons.map(entry=>`<li class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-md border border-[var(--border)] bg-[var(--card)]">
@@ -33,6 +34,7 @@ function renderSavedComparisonControls() {
 }
 
 function exportCompareCsv() {
+  if(!isFeatureEnabled("comparisonCsv")){showToast("目前設定已暫停比較 CSV 匯出。");return false;}
   if(comparisonYearEditPending()){showToast('請先套用指定年份，再匯出 CSV。');return null;}
   try{
     const aligned=getCurrentComparison();
@@ -236,7 +238,7 @@ function renderDataComparison() {
             </div>
             ${aligned.warnings.length?`<ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">${aligned.warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')}</ul>`:''}
             ${aligned.dataMode!=='illustrative'&&aligned.validCount===0?`<p>本次條件未有可用的正式狀態觀測。系統不會自動將示範數據填入正式比較。</p><button type="button" ${actionAttr(["setView",'compare',{compareDataMode:'illustrative'}])} class="px-3 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">切換至教學示範數據</button>`:''}
-            <div class="flex flex-wrap items-center gap-2"><button type="button" ${actionAttr(["exportCompareCsv"])} ${aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${escapeHtml(comparisonExportLabel(aligned))}</button><span class="text-[var(--muted-foreground)]">${aligned.rows.length} 筆 · ${escapeHtml(comparisonExportNotice(aligned))}</span></div><div class="flex flex-wrap gap-x-3 gap-y-1 text-[var(--muted-foreground)]"><span>CSV v${CSV_EXPORT_SCHEMA_VERSION} · 指定與觀測年份分欄；保留原值、引證、缺值與限制。</span><a class="text-[var(--link)] hover:underline" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" target="_blank" rel="noopener noreferrer">CSV 匯出規則與欄位字典 ↗</a><a class="text-[var(--link)] hover:underline" href="./wdi-review.html">首批官方統計待覆核資料區 ↗</a></div>
+            <div class="flex flex-wrap items-center gap-2"><button type="button" ${isFeatureEnabled("comparisonCsv")?actionAttr(["exportCompareCsv"]):""} ${isFeatureEnabled("comparisonCsv")&&aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${isFeatureEnabled("comparisonCsv")?escapeHtml(comparisonExportLabel(aligned)):"比較 CSV 匯出已暫停"}</button><span class="text-[var(--muted-foreground)]">${aligned.rows.length} 筆 · ${escapeHtml(comparisonExportNotice(aligned))}</span></div><div class="flex flex-wrap gap-x-3 gap-y-1 text-[var(--muted-foreground)]"><span>CSV v${CSV_EXPORT_SCHEMA_VERSION} · 指定與觀測年份分欄；保留原值、引證、缺值與限制。</span><a class="text-[var(--link)] hover:underline" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" target="_blank" rel="noopener noreferrer">CSV 匯出規則與欄位字典 ↗</a><a class="text-[var(--link)] hover:underline" href="./wdi-review.html">首批官方統計待覆核資料區 ↗</a></div>
           </div>
           ${state.compareViewMode==='chart'&&aligned.comparisonAllowed?`
             <div class="space-y-2">

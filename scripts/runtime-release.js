@@ -15,6 +15,9 @@ function verifyRuntime({main,html,kind,entryPattern}){
  if(matches?.length!==1)throw Error('Expected exactly one bootstrap for '+html);
  const newHtml=oldHtml.replace(entryPattern,'src="./'+entry+'"');
  for(const file of files){
+  if(kind!=='configuration'&&(file.startsWith('configuration/')||file==='data/configuration-index.js'))throw Error('Configuration console leaked into other runtime '+file);
+  if(kind!=='asset'&&(file==='data/app-configuration.js'||file==='app/core/configuration.js'))throw Error('Application configuration leaked into other runtime '+file);
+  if(kind==='configuration'&&!/^(?:configuration\/|config\/contract\.js$|data\/(?:configuration-index|acceptance-release)\.js$)/.test(file))throw Error('Unexpected configuration console dependency '+file);
   if(kind!=='regression'&&(file.startsWith('regression/')||file==='data/regression-index.js'))throw Error('Regression tooling leaked into other runtime '+file);
   if(kind==='regression'&&!/^(?:regression\/|data\/(?:regression-index|acceptance-release)\.js$)/.test(file))throw Error('Unexpected regression runtime dependency '+file);
   if(kind!=='migration'&&file.startsWith('migration/'))throw Error('Migration rehearsal leaked into other runtime '+file);
@@ -59,3 +62,5 @@ verifyRuntime({main:'contracts/console.js',html:'contracts.html',kind:'contracts
 verifyRuntime({main:'migration/console.js',html:'migration.html',kind:'migration',entryPattern:/src="\.\/(?:runtime\/migration-[0-9a-f]{24}\/)?migration\/console\.js"/g});
 
 verifyRuntime({main:'regression/console.js',html:'regression.html',kind:'regression',entryPattern:/src="\.\/(?:runtime\/regression-[0-9a-f]{24}\/)?regression\/console\.js"/g});
+
+verifyRuntime({main:'configuration/console.js',html:'configuration.html',kind:'configuration',entryPattern:/src="\.\/(?:runtime\/configuration-[0-9a-f]{24}\/)?configuration\/console\.js"/g});

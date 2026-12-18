@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0.0",
+  "revision": 1,
+  "previousRevision": null,
+  "rollbackTo": null,
+  "reason": "Initial Stage 19 adoption; preserve existing production functionality.",
+  "profiles": {
+    "production": {
+      "flags": {
+        "comparisonCsv": true,
+        "coverageCsv": true,
+        "m12ReportDownload": true,
+        "savedComparisonCreate": true
+      },
+      "settings": {
+        "coveragePageSize": 20,
+        "comparisonView": "chart"
+      }
+    },
+    "preview": {
+      "flags": {
+        "comparisonCsv": false,
+        "coverageCsv": false,
+        "m12ReportDownload": false,
+        "savedComparisonCreate": false
+      },
+      "settings": {
+        "coveragePageSize": 50,
+        "comparisonView": "table"
+      }
+    },
+    "development": {
+      "flags": {
+        "comparisonCsv": true,
+        "coverageCsv": true,
+        "m12ReportDownload": true,
+        "savedComparisonCreate": true
+      },
+      "settings": {
+        "coveragePageSize": 100,
+        "comparisonView": "table"
+      }
+    }
+  }
+}
