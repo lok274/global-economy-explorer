@@ -90,7 +90,10 @@ const {siteScripts,moduleGraph,moduleImports,read,root}=require('../scripts/site
  eq(Object.values(registeredEvidenceBundle().observations).flat().length,Object.values(live.observations).flat().length,'registered data unchanged');
  const fetched=requested.length;
  tamper=true;await rejects(()=>repo.readWdiBatch(),/SHA-256 不符/);tamper=false;
- badPath=true;await rejects(()=>repo.readWdiBatch(),/路徑不合法/);
+ badPath=true;await rejects(()=>repo.readWdiBatch(),/SHA-256 不符/);
+ const {listWdiBatches,createStagingRepositoryForBatch}=await import('../data/repositories/staging.js');
+ ok(listWdiBatches().length>=1&&Object.isFrozen(listWdiBatches()),'registered catalogue is read-only');
+ assert.throws(()=>createStagingRepositoryForBatch('../catalog.js'),/未知待覆核批次/);checks++;
  await rejects(()=>createStagingRepository(createWdiStagingProvider({fetcher,digest:null})).readWdiBatch(),/HTTPS/);
  console.log('Unified repository tests passed. '+JSON.stringify({checks,staticModules:main.length-1,reviewModules:review.length,stagingRequests:fetched,draftRecords:715,officialRecords:Object.values(live.observations).flat().length},null,2));
 })().catch(err=>{console.error(err);process.exitCode=1;});

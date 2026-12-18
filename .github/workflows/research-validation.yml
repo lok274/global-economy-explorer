@@ -31,6 +31,10 @@ jobs:
         run: node --experimental-vm-modules tests/data-partitions.test.js
       - name: Validate unified cache lifecycle, isolation, eviction and invalidation
         run: node --experimental-vm-modules tests/cache-management.test.js
+      - name: Validate offline ETL, registered drafts and publication isolation
+        run: |
+          node tests/etl-pipeline.test.js
+          node scripts/wdi-etl.js verify-registered
       - name: Validate scope version
         run: node scripts/acceptance-release.js
       - name: Validate immutable runtime release assets

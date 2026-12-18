@@ -1224,3 +1224,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 主站採用版本化 ESM 發布目錄。修改原始碼後先執行 node scripts/acceptance-release.js --write，再執行 node scripts/runtime-release.js --write、npm test；不要直接改動 runtime/ 內已發布的快照。詳見 [資料分區](docs/data-partitions.md)。
 
 自動驗收的批量對齊檢查繞過互動比較快取，只保留與來源快照綁定的驗收摘要；不快取人工覆核決策。
+
+### 資料更新與 ETL 實作約束
+
+依 [ETL Pipeline](docs/etl-pipeline.md) 透過 CLI 或手動 GitHub Actions 擷取官方來源；先保留完整原始 bytes 與 SHA-256，檢查來源更新日期、欄位、完整格點及逐筆核對，再輸出獨立版本的草稿、品質與修訂差異。新批次不得覆寫舊批次，僅在明確 register 後列入待覆核頁 catalog。機器雙查詢並非獨立人工核准；ETL 無正式發布能力，不改寫正式狀態分區、研究覆蓋或教學資料。排程未確認，不自行啟用；新來源須有專屬 provider、定義及權利覆核。正式發布仍須依原有獨立人工覆核與驗收程序執行。

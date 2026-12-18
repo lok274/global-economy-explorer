@@ -45,3 +45,5 @@
 改動政策、實體資料或模組後，檢查分區 inventory，必要時重新生成。然後執行 node scripts/acceptance-release.js --write，node scripts/runtime-release.js --write，npm test。禁止手動修改 runtime/ 的不可變檔案。CI 專門執行 tests/cache-management.test.js，驗證 TTL、LRU、single-flight、競態失效、模式隔離、唯讀、自訂 provider、真實比較及 WDI 重新驗證；module-boundaries 測試會操作實際重建按鈕並確認持久化研究狀態不變。舊 runtime 目錄保留供未重整頁面使用，將來須制定保留及清理策略。
 
 大量自動驗收檢查明確繞過日常比較結果快取，僅快取自動年份對齊摘要，依賴正式發布投影及正式、示範觀測和候選及目錄快照；兩種範圍或衍生失效均清除摘要。原有檢查條件、獨立人工複核及驗收統計不變。
+
+ETL 新候選只經明確登記後加入 WDI 的版本化 batch catalog；每個覆核頁選擇一個批次，獨立驗證 catalog pin、原始 SHA-256，切換批次重新載入頁面，不混用不同來源版本。新 WDI 版本不失效或填充主站正式觀測；另經人工批准的正式發布才會生成新的 immutable 主站資源與快取世代。詳見 [ETL Pipeline](etl-pipeline.md)。

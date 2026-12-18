@@ -1,0 +1,90 @@
+{
+  "batchId": "WDI-CORE-921E25BD81C51A40EC453299",
+  "sourceVersion": "WDI-2026-12-16-921e25bd81c51a40ec453299",
+  "publicationStatus": "draft",
+  "review": null,
+  "records": 715,
+  "values": 712,
+  "missing": 3,
+  "proposedReported": 572,
+  "proposedEstimate": 143,
+  "proposedForecast": 0,
+  "sources": 1,
+  "citations": 715,
+  "claims": 0,
+  "machineRechecked": 715,
+  "series": [
+    {
+      "code": "NY.GDP.MKTP.CD",
+      "indicatorId": "gdp_nominal",
+      "label": "名義 GDP 總量",
+      "proposedStatus": "reported",
+      "records": 143,
+      "values": 143,
+      "missing": 0,
+      "machineRechecked": 143
+    },
+    {
+      "code": "NY.GDP.MKTP.KD.ZG",
+      "indicatorId": "gdp_growth",
+      "label": "實質 GDP 增長率",
+      "proposedStatus": "reported",
+      "records": 143,
+      "values": 143,
+      "missing": 0,
+      "machineRechecked": 143
+    },
+    {
+      "code": "FP.CPI.TOTL.ZG",
+      "indicatorId": "cpi_inflation",
+      "label": "消費物價通脹率",
+      "proposedStatus": "reported",
+      "records": 143,
+      "values": 142,
+      "missing": 1,
+      "machineRechecked": 143
+    },
+    {
+      "code": "NV.SRV.TOTL.ZS",
+      "indicatorId": "services_share",
+      "label": "服務業佔 GDP 比重",
+      "proposedStatus": "reported",
+      "records": 143,
+      "values": 141,
+      "missing": 2,
+      "machineRechecked": 143
+    },
+    {
+      "code": "SL.UEM.TOTL.ZS",
+      "indicatorId": "unemployment",
+      "label": "失業率（ILO 模型估計）",
+      "proposedStatus": "estimate",
+      "records": 143,
+      "values": 143,
+      "missing": 0,
+      "machineRechecked": 143
+    }
+  ],
+  "drafts": [
+    {
+      "path": "drafts/NY.GDP.MKTP.CD.json",
+      "sha256": "c6b4d9d3e22e0dc3fff5113158090d56061f8463ababe599ce03c727355ea1cc"
+    },
+    {
+      "path": "drafts/NY.GDP.MKTP.KD.ZG.json",
+      "sha256": "5b71b08000c20eeb58b212282072540cb6526efc4a4efe08628b2d00d16bcc70"
+    },
+    {
+      "path": "drafts/FP.CPI.TOTL.ZG.json",
+      "sha256": "4530af7f0a8465952bfd6909164e65f9b5a1938247febb68941eaf25459ec51f"
+    },
+    {
+      "path": "drafts/NV.SRV.TOTL.ZS.json",
+      "sha256": "9fa73023e282fe440bd9541a31fd904767c4304962a0eddfb5ef93b7011ebd6f"
+    },
+    {
+      "path": "drafts/SL.UEM.TOTL.ZS.json",
+      "sha256": "9beb4a6e6e3e76404b9d4a92b2fc096f72c37561874d49b25531a00591091ec6"
+    }
+  ]
+}

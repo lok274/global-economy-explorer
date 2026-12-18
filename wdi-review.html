@@ -2,15 +2,16 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>首批官方統計待覆核資料區 | Global Economy Explorer</title>
+<title>官方統計待覆核資料區 | Global Economy Explorer</title>
 <link rel="stylesheet" href="wdi-review.css">
-<script type="module" src="./runtime/review-57ef05489b1216244d24b475/wdi-review.js"></script>
+<script type="module" src="./runtime/review-9596579b5570d235b3f0951e/wdi-review.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap top-inner"><a href="./index.html" class="brand">GLOBAL ECONOMY EXPLORER</a><a href="./index.html">← 返回研究平台</a></div></header>
 <main class="wrap">
-<div class="intro"><div><div class="eyebrow">資料治理 / 官方統計擷取</div><h1>首批官方統計待覆核資料區</h1><p>World Development Indicators（世界銀行）· 可追溯原始快照與逐筆證據</p></div><span class="status">未發布 · 待人工覆核</span></div>
+<div class="intro"><div><div class="eyebrow">資料治理 / 官方統計擷取</div><h1>官方統計待覆核資料區</h1><p>World Development Indicators（世界銀行）· 可追溯原始快照與逐筆證據</p></div><span class="status">未發布 · 待人工覆核</span></div>
 <div class="notice"><strong>僅供資料覆核，不是網站已發布統計。</strong><span>本批次保存官方來源數據，但不會進入正式比較、排名、研究報告或正式 CSV。擬定資料狀態及期間均須核准。</span></div>
+<section class="panel"><div class="section-head"><div><h2>資料更新與待覆核批次</h2><p>選擇已登記的凍結批次。新更新由 GitHub Actions 或本機 ETL 產生，須另外登記才能在此檢視。</p></div><a href="https://github.com/lok274/global-economy-explorer/actions" target="_blank" rel="noopener noreferrer">執行及查看更新 →</a></div><label>待覆核批次 <select id="batch-select"></select></label><p><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/etl-pipeline.md" target="_blank" rel="noopener noreferrer">資料更新、失敗處理及人工覆核指引 ↗</a></p></section>
 <div id="load-status" role="status" class="panel">正在驗證原始資料快照、SHA-256 及資料契約…</div>
 <section id="review-content" hidden>
 <section class="metrics" aria-label="匯入批次統計">
@@ -20,6 +21,7 @@
  <div class="metric"><span>本批次正式發布</span><strong id="stat-published">0</strong><small>須先完成獨立人工覆核</small></div>
 </section>
 <section class="panel"><div class="section-head"><div><h2>批次及指標</h2><p id="source-version"></p></div><a id="manifest-link" download>批次 manifest JSON</a></div><div class="scroll"><table><thead><tr><th>指標</th><th>擬定資料模式</th><th>記錄</th><th>有值</th><th>缺失</th><th>機器複核</th><th>原始及契約</th></tr></thead><tbody id="series-summary"></tbody></table></div></section>
+<section class="panel" id="etl-details" hidden><h2>更新及品質報告</h2><div class="links"><a id="changes-link" download>逐筆差異 JSON</a><a id="quality-link" download>品質檢查 JSON</a></div></section>
 <section class="panel"><div class="section-head"><div><h2>逐筆覆核</h2><p>顯示來源原值、標準化數值、擬定期間及精確引證。點選「詳情」核對每筆資料。</p></div></div>
 <div class="filters"><label>研究對象<select id="filter-economy"><option value="">全部研究對象</option></select></label><label>指標<select id="filter-series"><option value="">全部指標</option></select></label><label>年份<select id="filter-year"><option value="">全部年份</option></select></label><label>數值狀態<select id="filter-value"><option value="">全部</option><option value="missing">只看來源缺失</option><option value="available">只看有值</option></select></label><button class="outline" id="reset">重設篩選</button></div>
 <div class="toolbar"><strong id="result-count" aria-live="polite"></strong><div class="actions"><button id="csv-filter" class="outline">下載篩選待覆核 CSV</button><button id="csv-all" class="solid">下載全批待覆核 CSV</button><button id="json-all" class="outline">下載完整草稿證據 JSON</button></div></div>

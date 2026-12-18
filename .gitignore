@@ -1,0 +1,2 @@
+# Local unregistered ETL candidates; never include in a Pages deployment.
+etl-output/

@@ -33,9 +33,9 @@ function buildWdiCoreDraft(manifest,inputs,context){
   wdiRequire(manifest.economyIds.every(id=>ids.has(id)),'未知經濟體');
   const editorial=id=>({schemaVersion:'1.0.0',id,publicationStatus:'draft',supersedesId:null,editor:manifest.editor,editedAt:manifest.retrievedAt,review:null,publishedAt:null});
   const source={...editorial('SRC.'+manifest.sourceVersion),catalogId:'S1',publisher:'世界銀行 World Bank',
-    title:'World Development Indicators — 首批核心統計 '+manifest.batchId,kind:'dataset',url:manifest.sourceMetadataUrl,
+    title:'World Development Indicators — '+(manifest.etlVersion?'核心統計更新 ':'首批核心統計 ')+manifest.batchId,kind:'dataset',url:manifest.sourceMetadataUrl,
     version:manifest.sourceVersion,releaseDate:manifest.sourceLastUpdated,releaseDateReason:null,retrievedAt:manifest.retrievedAt,
-    scope:'2015–2025 WDI API dataset 2；13 個研究對象、5 系列；來源資料庫最後更新日期，不代表每筆原始統計發布日期；原始回應及 SHA-256 保存於 '+manifest.batchId,
+    scope:manifest.firstYear+'–'+manifest.lastYear+' WDI API dataset 2；'+manifest.economyIds.length+' 個研究對象、'+manifest.series.length+' 系列；來源資料庫最後更新日期，不代表每筆原始統計發布日期；原始回應及 SHA-256 保存於 '+manifest.batchId,
     language:'en',seriesCodes:manifest.series.map(x=>x.code),
     rights:{status:'permitted',termsUrl:manifest.sourceTermsUrl,note:manifest.license+'；原始來源歸屬見各引證；匯出標準化 GDP 尺度由美元改為十億美元；正式發布仍待人工核對。'}};
   const bundle={schemaVersion:'1.0.0',sources:[source],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}};

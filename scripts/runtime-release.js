@@ -15,7 +15,7 @@ function verifyRuntime({main,html,kind,entryPattern}){
  if(matches?.length!==1)throw Error('Expected exactly one bootstrap for '+html);
  const newHtml=oldHtml.replace(entryPattern,'src="./'+entry+'"');
  for(const file of files){
-  if(kind==='asset'&&/wdi-review|wdi-core-staging|repositories\/staging|providers\/wdi-staging|\/imports\//.test(file))throw Error('Staging leaked into main runtime '+file);
+  if(kind==='asset'&&/wdi-review|wdi-core-staging|wdi-batch-catalog|repositories\/staging|providers\/wdi-staging|\/imports\//.test(file))throw Error('Staging leaked into main runtime '+file);
   if(kind==='review'&&/partitions\/(?:teaching|published)|repositories\/evidence\.js|evidence-registry|official-observations|\/imports\//.test(file))throw Error('Publication or teaching data leaked into review runtime '+file);
   const source=fs.readFileSync(path.join(root,file)),dest=path.join(root,prefix,file);
   if(!fs.existsSync(dest)){

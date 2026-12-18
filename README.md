@@ -95,3 +95,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第七步：[統一資料快取及失效管理](docs/cache-management.md)。10 個有界資料區域、LRU、TTL、不可變快照依賴、single-flight 與標籤失效；Learn 來源頁可安全重建。主站與 WDI 分別生成不可變 ESM 資源版本，WDI 後續讀取仍重新核驗資料，不發布待覆核證據。
 
 自動驗收的批量對齊檢查繞過互動比較快取，只保留與來源快照綁定的驗收摘要；不快取人工覆核決策。
+
+架構重構第八步：[統一資料更新與 ETL Pipeline](docs/etl-pipeline.md)。手動 GitHub Actions 或 Node CLI 擷取 World Bank API、凍結原始 bytes、驗證完整格點、精確引證、同源雙查詢、修訂差異及安全草稿 CSV；候選經明確 register 後才出現在多批次 WDI 待覆核頁。首批保留，新批 715 筆均完成同源機器核對，正式發布仍零；不啟用 cron 或自動發布。

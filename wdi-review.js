@@ -1,11 +1,21 @@
 import { csvFilename, downloadCsvFile } from "./data/csv-export.js";
-import { createStagingRepository } from "./data/repositories/staging.js";
+import { createStagingRepositoryForBatch, listWdiBatches } from "./data/repositories/staging.js";
 import { wdiDraftCsv } from "./data/wdi-core-staging.js";
 
 /* Public read-only staging view; no write or publication capability. */
 (() => {
 const $=id=>document.getElementById(id);
-const stagingRepository=createStagingRepository(),base=stagingRepository.assetBase;
+const WDI_BATCHES=listWdiBatches();
+const requested=new URLSearchParams(location.search).get('batch');
+const selected=requested||WDI_BATCHES.at(-1).id;
+let stagingRepository,base;
+for(const batch of WDI_BATCHES.slice().reverse()){
+  const opt=document.createElement('option');opt.value=batch.id;opt.textContent=batch.id;$('batch-select').append(opt);
+}
+$('batch-select').value=selected;
+$('batch-select').addEventListener('change',()=>{
+  const url=new URL(location.href);url.searchParams.set('batch',$('batch-select').value);location.assign(url.href);
+});
 let manifest,stage,bundle,rows=[],filtered=[],page=0,context,citationMap;
 const pageSize=25;
 const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
@@ -54,6 +64,7 @@ function initReview(){
   $('stat-scope').textContent=manifest.economyIds.length+' 個對象 · '+manifest.series.length+' 指標 · '+manifest.firstYear+'–'+manifest.lastYear;
   $('source-version').textContent=manifest.batchId+' · '+manifest.sourceVersion+' · WDI 更新 '+manifest.sourceLastUpdated+' · 擷取 '+manifest.retrievedAt;
   $('manifest-link').href=base+'manifest.json';
+  if(manifest.etlVersion){$('etl-details').hidden=false;$('changes-link').href=base+'changes.json';$('quality-link').href=base+'quality.json';}
   for(const s of stage.summary.series){const tr=document.createElement('tr'),conf=series(s.code);const i=addCell(tr,s.label);i.append(text('small',s.code));addCell(tr,statusLabel(s.proposedStatus));addCell(tr,String(s.records),'number');addCell(tr,String(s.values),'number');addCell(tr,String(s.missing),'number');addCell(tr,s.machineRechecked?s.machineRechecked+' 筆吻合':'待第二次查詢');
     const l=addCell(tr,'');l.append(link('官方指標',conf.indicatorUrl),sep(),link('原始 JSON',base+conf.rawPath,true),sep(),link('契約草稿',base+'drafts/'+conf.code+'.json',true),sep(),link('元資料',base+conf.metadataPath,true));$('series-summary').append(tr);}
   setOptions('filter-economy',manifest.economyIds.map(id=>[id,econ(id)+' ('+id+')']));setOptions('filter-series',manifest.series.map(s=>[s.code,s.label]));setOptions('filter-year',Array.from({length:manifest.lastYear-manifest.firstYear+1},(_,i)=>{const y=String(manifest.lastYear-i);return [y,y]}));
@@ -63,10 +74,11 @@ function initReview(){
   $('reset').addEventListener('click',()=>{for(const id of ['filter-economy','filter-series','filter-year','filter-value'])$(id).value='';applyFilters();});
   $('prev').addEventListener('click',()=>{page--;renderRows();});$('next').addEventListener('click',()=>{page++;renderRows();});
   $('csv-filter').addEventListener('click',()=>downloadCSV(filtered,'filtered'));$('csv-all').addEventListener('click',()=>downloadCSV(rows,'all'));$('json-all').addEventListener('click',downloadBundle);$('close-detail').addEventListener('click',()=>{$('record-detail').hidden=true;$('result-count').scrollIntoView({block:'nearest'});});
-  $('review-content').hidden=false;$('load-status').textContent='原始快照、SHA-256、資料契約及可取得的第二次 API 數值檢查均通過。未完成的獨立人工覆核及 ILO 第二次查詢仍列為待辦。';applyFilters();
+  $('review-content').hidden=false;$('load-status').textContent='原始快照、SHA-256、資料契約及可取得的第二次 API 數值檢查均通過。'+(stage.summary.machineRechecked===stage.summary.records?'全部記錄完成同來源第二次查詢；仍須獨立人工覆核。':'未完成的獨立人工覆核及未完成的第二次查詢仍列為待辦。');applyFilters();
 }
 async function main(){
   try{
+    stagingRepository=createStagingRepositoryForBatch(selected);base=stagingRepository.assetBase;
     ({manifest,stage,context}=await stagingRepository.readWdiBatch());bundle=stage.bundle;
     rows=Object.values(bundle.observations).flat();citationMap=new Map(bundle.citations.map(c=>[c.id,c]));initReview();
   }catch(err){$('load-status').textContent='待覆核資料已封鎖：'+String(err.message||err);$('review-content').hidden=true;}

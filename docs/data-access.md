@@ -71,3 +71,5 @@ const prompts = repo.teaching.sampleQuestions(); // 提問提示，不是證據
 查詢索引與分區清單、冷啟動範圍及維護規則見 [資料分區與索引](data-partitions.md)。正式索引只從契約發布投影建立，不直接讀取 raw/staging；分區與索引不是後端權限。
 
 統一快取政策、失效介面及生命週期見 [快取管理](cache-management.md)。Repository 資料查詢按不可變快照依賴重用，正式 publication 同一快取世代整體編譯，正式／示範失效分隔；不同 WDI 讀取不保留已完成的草稿快取。
+
+WDI 待覆核 provider 現限制於 ESM catalog 中的已登記批次（含 manifest SHA-256）；可透過批次 ID 明確選擇，未知 ID 封鎖讀取。ETL/CLI 不在主站或 WDI 瀏覽器依賴圖；只在建置端運作，產生 draft，無正式 Repository 寫入介面。詳見 [ETL](etl-pipeline.md)。

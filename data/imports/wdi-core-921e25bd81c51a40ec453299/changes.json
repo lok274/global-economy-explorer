@@ -1,0 +1,14 @@
+{
+  "baseline": "WDI-CORE-001",
+  "counts": {
+    "unchanged": 715,
+    "added": 0,
+    "removed": 0,
+    "valueChanged": 0,
+    "missingToValue": 0,
+    "valueToMissing": 0,
+    "statusOrFootnoteChanged": 0
+  },
+  "metadataChanges": [],
+  "changes": []
+}

@@ -1,5 +1,6 @@
 import { compileEvidenceBundle, evidenceContext } from "../evidence-contracts.js";
 import { createWdiStagingProvider, WDI_STAGING_BASE } from "../providers/wdi-staging.js";
+import { WDI_BATCHES } from "../wdi-batch-catalog.js";
 import { buildWdiCoreDraft } from "../wdi-core-staging.js";
 import { readonlySnapshot } from "./readonly.js";
 import { createCacheStore } from "./cache-store.js";
@@ -7,7 +8,7 @@ import { createCacheStore } from "./cache-store.js";
 // Independent asynchronous read API; validates but never publishes.
 function createStagingRepository(provider=createWdiStagingProvider()){
   const inFlight=createCacheStore({capacity:1,retain:false});
-  return Object.freeze({assetBase:WDI_STAGING_BASE,readWdiBatch(){return inFlight.load('batch',[],async()=>{
+  return Object.freeze({assetBase:provider.assetBase||WDI_STAGING_BASE,readWdiBatch(){return inFlight.load('batch',[],async()=>{
     const {manifest,inputs}=await provider.readBatch();
     const context=evidenceContext(),stage=buildWdiCoreDraft(manifest,inputs,context);
     const projection=compileEvidenceBundle(stage.bundle,context);
@@ -15,4 +16,6 @@ function createStagingRepository(provider=createWdiStagingProvider()){
     return readonlySnapshot({manifest,stage,context});
   });}});
 }
-export { createStagingRepository };
+function listWdiBatches(){return WDI_BATCHES;}
+function createStagingRepositoryForBatch(batchId){return createStagingRepository(createWdiStagingProvider({batchId}));}
+export { createStagingRepository, createStagingRepositoryForBatch, listWdiBatches };

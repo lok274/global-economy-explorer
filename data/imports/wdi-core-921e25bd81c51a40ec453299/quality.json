@@ -1,0 +1,28 @@
+{
+  "etlVersion": "wdi-etl-1.0.0",
+  "batchId": "WDI-CORE-921E25BD81C51A40EC453299",
+  "snapshotVersion": "921e25bd81c51a40ec45329963d88cb60d1d2d65bd1ccfe5468836c7996b060e",
+  "publicationStatus": "draft",
+  "review": null,
+  "readyForHumanReview": true,
+  "approvedForFormalUse": false,
+  "records": 715,
+  "machineRechecked": 715,
+  "missing": 3,
+  "checks": [
+    "complete-grid",
+    "unique-records",
+    "pinned-raw-and-metadata",
+    "same-source-version-before-and-after",
+    "second-query-value-and-status",
+    "evidence-contract",
+    "zero-publication-projection",
+    "numeric-domain",
+    "revision-diff"
+  ],
+  "warnings": [
+    "Same-provider repeat query is not independent verification.",
+    "Review status, methodology, precise period, license and missing values independently.",
+    "Metadata and values may revise; proposed modes cannot be published automatically."
+  ]
+}

@@ -7,4 +7,6 @@ for(const file of files){
  const result=spawnSync(process.execPath,[...(file.startsWith('tests/')?['--experimental-vm-modules']:[]),file],{cwd:root,stdio:'inherit'});
  if(result.status!==0)process.exit(result.status??1);
 }
-console.log('\nAll '+files.length+' checks passed.');
+const registered=spawnSync(process.execPath,['scripts/wdi-etl.js','verify-registered'],{cwd:root,stdio:'inherit'});
+if(registered.status!==0)process.exit(registered.status??1);
+console.log('\nAll '+(files.length+1)+' checks passed.');

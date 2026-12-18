@@ -1,0 +1,48 @@
+name: WDI draft data update (ETL)
+on:
+  workflow_dispatch:
+    inputs:
+      last_year:
+        description: 'Last completed UTC calendar year (blank = previous year)'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: wdi-draft-etl
+  cancel-in-progress: false
+jobs:
+  extract-transform-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify baseline and run offline ETL tests
+        run: |
+          node scripts/wdi-etl.js verify-registered
+          node scripts/validate-wdi-core.js
+          node tests/etl-pipeline.test.js
+      - name: Extract official World Bank API into immutable draft artifact
+        env:
+          LAST_YEAR: ${{ inputs.last_year }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p etl-output
+          args=(run --out etl-output)
+          if [[ -n "$LAST_YEAR" ]]; then
+            args+=(--last-year "$LAST_YEAR")
+          fi
+          node scripts/wdi-etl.js "${args[@]}" | tee etl-output/run-log.txt
+          echo '### WDI update finished — DRAFT ONLY' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Download the artifact and review quality.json, changes.json, raw snapshots and draft-review.csv. No repository data or formal publications were changed.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Store draft artifact (no publication)
+        uses: actions/upload-artifact@v4
+        with:
+          name: wdi-draft-${{ github.run_id }}-${{ github.run_attempt }}
+          path: etl-output/
+          if-no-files-found: error
+          retention-days: 30
