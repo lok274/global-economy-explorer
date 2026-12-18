@@ -8,7 +8,7 @@
 <title>資料安全與存取控制 | Global Economy Explorer</title>
 <link rel="stylesheet" href="./governance.css">
 <link rel="stylesheet" href="./security.css">
-<script type="module" src="./runtime/security-8319f488c564f5105ed0c283/security/console.js"></script>
+<script type="module" src="./runtime/security-a1d255a35941ecb8e5eacaef/security/console.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">跳至主要內容</a>
@@ -28,7 +28,7 @@
   <div class="side-bottom">唯讀安全資訊<small>公開頁不驗證登入或授權</small><a href="./governance.html">← 治理控制台</a></div>
  </aside>
  <div class="main-col">
-  <header class="topbar"><div><span class="breadcrumb">研究平台 / 資料安全</span><strong>Data Security &amp; Access Control Framework</strong></div><div class="header-links"><a href="./monitoring.html">監控控制台</a><a href="./lineage.html">資料血緣 ↗</a><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/SECURITY.md" target="_blank" rel="noopener noreferrer" class="btn secondary">Security Policy ↗</a></div></header>
+  <header class="topbar"><div><span class="breadcrumb">研究平台 / 資料安全</span><strong>Data Security &amp; Access Control Framework</strong></div><div class="header-links"><a href="./monitoring.html">監控控制台</a><a href="./metadata.html">資料目錄 ↗</a><a href="./lineage.html">資料血緣 ↗</a><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/SECURITY.md" target="_blank" rel="noopener noreferrer" class="btn secondary">Security Policy ↗</a></div></header>
   <main id="main" tabindex="-1">
    <div class="page-head"><div><h1 id="page-title">資料安全總覽</h1><p id="page-description">查閱資料分類、實際權限邊界及完整性驗證。</p></div><span class="chip neutral" id="version"></span></div>
    <div class="notice error" role="status">重要：本網站、公開儲存庫、原始快照及已提交覆核封包均可公開閱讀。待覆核不等於私人資料，不要在本頁或提交封包中輸入密碼、Token 或私人資料。</div>
@@ -56,7 +56,7 @@
     <section class="panel"><h2>工作流最小權限與固定版本</h2><div id="workflow-details"></div><p>所有目前核准 Actions 均固定到已核實上游完整 commit SHA，而非可移動標籤；checkout 不保留 token。固定版本不代表已完成第三方完整代碼審計或永遠沒有漏洞。</p><a class="btn secondary" href="https://github.com/lok274/global-economy-explorer/actions" target="_blank" rel="noopener noreferrer">查閱 CI 與監控執行 ↗</a></section>
    </section>
    <section id="browser" class="view" hidden>
-    <section class="panel"><h2>Content Security Policy（CSP）</h2><p>六個應用入口以 meta CSP 強制限制載入與網路來源。圖表的行內 CSS 仍需保留；行內 JavaScript、eval、外部 JavaScript、object 及 iframe 資源載入受限制。meta CSP 不能提供完整 HTTP 安全標頭，例如 frame-ancestors、HSTS 或 report-only。</p><div id="csp-list"></div></section>
+    <section class="panel"><h2>Content Security Policy（CSP）</h2><p>七個應用入口以 meta CSP 強制限制載入與網路來源。圖表的行內 CSS 仍需保留；行內 JavaScript、eval、外部 JavaScript、object 及 iframe 資源載入受限制。meta CSP 不能提供完整 HTTP 安全標頭，例如 frame-ancestors、HSTS 或 report-only。</p><div id="csp-list"></div></section>
     <section class="panel"><div class="panel-head"><div><h2>本機工作區清單</h2><p>只統計本研究平台目前儲存在瀏覽器內的指定鍵與大小；不呈現內容、不上傳、不自動刪除。localStorage 不是加密私人保險庫，且同 origin 項目可能共享。</p></div><button class="btn secondary" id="storage-check">讀取本機儲存概況</button></div><div id="storage-result" role="status">尚未查閱。</div><p>使用主站及覆核工作台原有重設功能；先自行匯出需要的資料。</p><div class="link-list"><a class="btn secondary" href="./index.html">研究工作區 ↗</a><a class="btn secondary" href="./wdi-review.html">覆核工作區 ↗</a></div></section>
    </section>
    <section id="recovery" class="view" hidden>

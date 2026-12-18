@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {root,read,htmlEntries,moduleGraph,reachableModuleGraph}=require('../scripts/site-manifest');
+const {build}=require('../scripts/metadata-catalog'),{classify}=require('../scripts/security/classification');
+const {PAGES}=require('../scripts/security-framework');
+(async()=>{
+ let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=x=>{assert.ok(x);n++};
+ const m=await import('../metadata/model.js'),i=m.METADATA_INDEX,c=i.counts,p=await build();
+ eq(i,p.index);for(const [file,body] of Object.entries(p.files))eq(read(file),body);
+ const repo=m.createCatalogRepository(),[ds,dict,angles,ref,all]=await Promise.all(['datasets','dictionary','angles','reference','search'].map(k=>repo.section(k)));
+ eq(all.length,c.datasets+c.sources+c.indicators+c.angles+c.terms+c.schemas);eq(new Set(all.map(r=>r.kind+':'+r.id)).size,all.length);
+ eq(dict.length,c.indicators);eq(angles.length,100);eq(ds.filter(x=>x.kind==='source').length,c.sources);
+ const {INDICATORS,SOURCES,ECONOMY_IDENTITIES}=await import('../data/catalog.js'),{RESEARCH_ANGLE_CATALOG:a}=await import('../data/research-angles.js'),{LINEAGE_INDEX:l}=await import('../data/lineage-index.js'),{PUBLICATION_MAPPINGS}=await import('../data/publication-state.js');
+ const {prepareTeachingGroups}=await import('../data/repositories/teaching.js');await prepareTeachingGroups(['profiles','research']);
+ const {getResearchCoverage,coverageCounts}=await import('../data/research-coverage.js'),cells=getResearchCoverage().cells;
+ eq(c.coverage,coverageCounts(cells));eq(c.formal,l.totals.active);eq(c.versionedObservations,l.totals.observations);eq(c.missing,l.totals.missing);eq(c.approvedMappings,PUBLICATION_MAPPINGS.length);
+ for(const r of angles){const a0=a.find(x=>x.id===r.id),cc=cells.filter(x=>x.angleId===r.id);eq(r.indicatorIds,a0.indicatorIds);eq(r.counts,coverageCounts(cc));eq(cc.length,ECONOMY_IDENTITIES.length);ok(r.partialSourceIds.every(id=>cc.some(x=>x.partialReviewedAt&&x.citationIds.includes(id))));ok(r.candidateSourceIds.every(id=>Object.hasOwn(SOURCES,id)));eq(r.registeredVersionCount,l.batches.flatMap(b=>b.series).filter(s=>r.indicatorIds.includes(s.indicatorId)).length);if(r.status==='reviewed')eq(r.counts.reviewed,r.counts.applicable)}
+ for(const r of dict){const orig=INDICATORS[r.id];eq(r.directorySourceId,orig.sourceId);eq(r.definition,orig.definition);eq(r.unit,orig.unit);eq(r.angleIds,angles.filter(a=>a.indicatorIds.includes(r.id)).map(a=>a.id));eq(r.approvedMappings,PUBLICATION_MAPPINGS.filter(x=>x.indicatorId===r.id));for(const v of r.versions){const batch=l.batches.find(b=>b.id===v.batchId),s=batch.series.find(s=>s.code===v.code);eq(v.providerCatalogId,batch.source.catalogId);eq(v.sourceId,batch.source.id);eq(v.factor,s.factor);eq(v.rawUnit,s.rawUnit);eq(v.counts,s.counts);eq(v.metadata,s.metadata);ok(!Object.hasOwn(v,'rows'));ok(!Object.hasOwn(v,'value'));}if(!r.versions.length)eq(r.stagedVersionRows,0)}
+ const gdp=dict.find(r=>r.id==='gdp_nominal');ok(gdp.versions.every(v=>v.factor===1e-9));eq(m.findRecords(all,{query:'A01'})[0].id,'A01');eq(m.findRecords(all,{query:'gdp_nominal'})[0].id,'gdp_nominal');ok(m.findRecords(all,{query:'NY.GDP.MKTP.CD',kind:'indicator'}).some(r=>r.id==='gdp_nominal'));eq(m.findRecords(all,{query:'zzzz-not-a-record'}),[]);ok(m.findRecords(all,{kind:'dataset',status:'teaching'}).every(r=>r.status==='teaching'));ok(m.findRecords(angles,{group:'A'}).every(r=>r.group==='A'));eq(m.catalogExport(dict).notFormalStatisticalExport,true);
+ const schema=JSON.parse(read('schemas/evidence-bundle.schema.json'));for(const s of ref.filter(r=>r.kind==='schema')){eq(s.required,schema.$defs[s.id].required);eq(s.properties,schema.$defs[s.id].properties);}
+ eq(htmlEntries(read('metadata.html'))[0].file,'metadata/console.js');ok(PAGES.includes('metadata.html'));eq(classify('data/metadata/dictionary.js'),'public-operations');
+ const full=reachableModuleGraph('metadata/console.js'),initial=moduleGraph('metadata/console.js');ok(full.every(f=>! /partitions\/(?:teaching|published)|evidence-registry|official-observations|wdi-core-staging|\/imports\//.test(f)));eq(initial.filter(f=>f.startsWith('data/metadata/')).length,0);eq(full.filter(f=>f.startsWith('data/metadata/')).length,4);ok(!reachableModuleGraph('app/core/bootstrap.js').some(f=>f.startsWith('metadata/')||f.includes('metadata-index')));
+ console.log('Metadata catalog: '+n+' assertions passed; '+all.length+' directory records; no observation values in catalog.');
+})().catch(e=>{console.error(e.stack);process.exitCode=1});

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>元資料管理與資料目錄 | Global Economy Explorer</title>
+<link rel="stylesheet" href="./governance.css"><link rel="stylesheet" href="./metadata.css">
+<script type="module" src="./runtime/metadata-dfde0bb816493b3dc24e2822/metadata/console.js"></script>
+</head><body>
+<a class="skip" href="#main">跳至主要內容</a>
+<div class="shell"><aside class="sidebar">
+<a class="brand" href="./index.html"><span class="brand-icon">G</span><span><b>GLOBAL ECONOMY</b><small>EXPLORER</small></span></a>
+<p class="nav-label">DATA CATALOG</p>
+<nav aria-label="資料目錄功能">
+<a href="#overview" data-view="overview"><span class="nav-icon">▦</span>目錄總覽</a>
+<a href="#search" data-view="search"><span class="nav-icon">⌕</span>全目錄搜尋</a>
+<a href="#datasets" data-view="datasets"><span class="nav-icon">◫</span>資料集與來源</a>
+<a href="#dictionary" data-view="dictionary"><span class="nav-icon">≡</span>指標資料字典</a>
+<a href="#angles" data-view="angles"><span class="nav-icon">◎</span>100 個研究角度</a>
+<a href="#reference" data-view="reference"><span class="nav-icon">◇</span>詞彙與資料契約</a>
+</nav><div class="side-bottom">唯讀資料目錄<small>元資料不等於正式統計或已覆核證據</small><a href="./governance.html">← 資料治理控制台</a></div>
+</aside><div class="main-col">
+<header class="topbar"><div><span class="breadcrumb">研究平台 / 元資料管理</span><strong>Metadata Management &amp; Data Catalog</strong></div><div class="header-links"><a href="./lineage.html">資料血緣</a><a href="./governance.html">治理</a><a href="./monitoring.html">監控</a><a href="./security.html">安全</a><a href="./wdi-review.html">覆核</a></div></header>
+<main id="main" tabindex="-1"><div class="page-head"><div><h1 id="title">元資料與資料目錄</h1><p id="description">查找資料集、口徑、來源及研究關聯。</p></div><span id="version" class="chip neutral"></span></div>
+<div class="notice">此目錄為現有資料契約、已登記來源及覆蓋矩陣的唯讀索引。候選來源、教學示範、部分查核、待覆核及正式發布互相獨立；不驗證外部連結的即時狀態。</div>
+<section id="overview" class="view">
+<form id="quick-search" class="panel catalog-search"><label for="quick-query"><h2>探索資料目錄</h2></label><div class="search-row"><input id="quick-query" type="search" placeholder="搜尋 GDP、WDI、A01、Source、指標代碼…" maxlength="200"><button class="btn primary" type="submit">搜尋目錄</button></div><p>支援中文、英文、研究角度 ID、指標 ID 及系列代碼。</p></form>
+<div id="metrics" class="metrics"></div>
+<div class="dashboard-grid"><section class="panel"><h2>資料接入與發布</h2><div id="readiness"></div><a class="btn secondary" href="#datasets">探索來源及資料集</a></section><section class="panel"><h2>研究角度與映射缺口</h2><div id="gaps"></div><a class="btn secondary" href="#angles">檢查全部研究角度</a></section></div>
+<section class="panel"><h2>獨立覆蓋矩陣</h2><p>以下由每個角度 × 研究對象的現有覆蓋紀錄計算；資料接入不會增加完整覆核數目。</p><div id="coverage"></div></section>
+<section class="panel"><h2>元資料生成依據</h2><div id="inputs"></div></section>
+</section>
+<section id="browser" class="view" hidden>
+<section class="panel"><div class="panel-head"><div><h2 id="results-title">搜尋結果</h2><p id="hint"></p></div><button id="export" class="btn secondary" disabled>匯出篩選目錄 JSON</button></div>
+<div class="filters"><label>關鍵詞<input id="query" type="search" maxlength="200" placeholder="名稱、ID、定義、來源…"></label><label>類別<select id="kind"></select></label><label>接入／目錄狀態<select id="status"></select></label><label id="group-label" hidden>研究分類<select id="group"></select></label></div>
+<p id="feedback" class="feedback" role="status"></p><div id="records"></div><div class="pager"><span id="page-count"></span><div><button id="prev" class="btn secondary" disabled>上一頁</button> <button id="next" class="btn secondary" disabled>下一頁</button></div></div></section>
+<section id="detail" class="panel" tabindex="-1" hidden><div class="panel-head"><div><h2 id="detail-title"></h2><p id="detail-id"></p></div><button id="close" class="btn secondary">關閉詳細資料</button></div><div id="detail-body"></div></section>
+</section><footer>Global Economy Explorer · Metadata Catalog <span>公開元資料索引；並非獨立來源證據或正式統計匯出。</span></footer></main></div></div></body></html>

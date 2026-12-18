@@ -424,6 +424,36 @@ const SECURITY_INTEGRITY = {
       "bytes": 23346
     },
     {
+      "path": "data/metadata-index.js",
+      "group": "public-operations",
+      "sha256": "5d7a09e98058a582a3ba251b41b6eb5e3fa997d88a35ff8f15b04c7458964331",
+      "bytes": 3105
+    },
+    {
+      "path": "data/metadata/angles.js",
+      "group": "public-operations",
+      "sha256": "90b8fde3f4ce4dae3a8d72e466c6ec7dbcd449b6f10a23472f3eccac0f09dba0",
+      "bytes": 117538
+    },
+    {
+      "path": "data/metadata/datasets.js",
+      "group": "public-operations",
+      "sha256": "bb6bdd6589c522c0fee225b59d23933f8fba6b6d0de051861537d0fc748379c8",
+      "bytes": 48403
+    },
+    {
+      "path": "data/metadata/dictionary.js",
+      "group": "public-operations",
+      "sha256": "e9954ffb739bf0461b887d4392f966023a4c4eaf8efc81f64261d759ac215214",
+      "bytes": 64181
+    },
+    {
+      "path": "data/metadata/reference.js",
+      "group": "public-operations",
+      "sha256": "92e3b361ce6bddc5959d585f6e74b4dd56c04e0093cf00d655f22f08dee3a70e",
+      "bytes": 34517
+    },
+    {
       "path": "data/monitoring-baseline.js",
       "group": "public-operations",
       "sha256": "fddd48598abae77482455381e8e3d8f0b28853bbf4ffffa0df85dd2552925267",
