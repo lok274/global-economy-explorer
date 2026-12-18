@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資料血緣與來源追溯 | Global Economy Explorer</title>
+<link rel="stylesheet" href="./governance.css">
+<link rel="stylesheet" href="./lineage.css">
+<script type="module" src="./runtime/lineage-859ebc275b5e30e650cb0e27/lineage/console.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至主要內容</a>
+<div class="shell">
+<aside class="sidebar">
+ <a class="brand" href="./index.html"><span class="brand-icon">G</span><span><b>GLOBAL ECONOMY</b><small>EXPLORER</small></span></a>
+ <p class="nav-label">DATA LINEAGE</p>
+ <nav aria-label="資料血緣功能">
+  <a href="#overview" data-view="overview"><span class="nav-icon">▦</span>血緣總覽</a>
+  <a href="#explore" data-view="explore"><span class="nav-icon">↳</span>逐筆證據追溯</a>
+  <a href="#versions" data-view="versions"><span class="nav-icon">⇄</span>版本及修訂</a>
+  <a href="#impact" data-view="impact"><span class="nav-icon">◎</span>下游影響範圍</a>
+  <a href="#publication" data-view="publication"><span class="nav-icon">⇧</span>正式發布血緣</a>
+ </nav>
+ <div class="side-bottom">唯讀研究工具<small>不會發布或修改來源資料</small><a href="./governance.html">← 資料治理控制台</a></div>
+</aside>
+<div class="main-col">
+<header class="topbar"><div><span class="breadcrumb">研究平台 / 資料血緣</span><strong>Data Lineage &amp; Provenance Explorer</strong></div><div class="header-links"><a href="./governance.html">治理</a><a href="./monitoring.html">監控</a><a href="./security.html">安全</a><a href="./wdi-review.html">覆核</a></div></header>
+<main id="main" tabindex="-1">
+ <div class="page-head"><div><h1 id="page-title">資料血緣總覽</h1><p id="page-description">逐筆追溯資料從官方來源到研究使用的證據。</p></div><span id="version" class="chip neutral"></span></div>
+ <div class="notice" role="status">已登記 WDI 快照與正式交易鏈分開。草稿與機器複查不是人工覆核；教學示範及未登記候選不納入此血緣索引。所有現有快照皆公開。</div>
+ <section id="overview" class="view">
+  <div id="metrics" class="metrics"></div>
+  <div class="dashboard-grid"><section class="panel"><h2>已登記來源與版本</h2><div id="sources"></div></section><section class="panel"><h2>證據鏈完整性與缺口</h2><div id="coverage"></div><a class="btn primary" href="#explore">開始逐筆追溯 →</a></section></div>
+  <section class="panel"><h2>從原始資料到研究主張</h2><div id="pipeline" class="lineage-flow"></div></section>
+ </section>
+ <section id="explore" class="view" hidden>
+  <section class="panel">
+   <div class="panel-head"><div><h2>選擇版本及指標</h2><p>只讀取所選分區；SHA-256 不符時拒絕顯示。</p></div><button class="btn secondary" id="clear-cache">清除追溯快取</button></div>
+   <div class="filters"><label>批次<select id="batch"></select></label><label>指標<select id="series"></select></label><button class="btn primary" id="load">載入分區</button></div>
+   <div class="filters"><label>研究對象<select id="economy"></select></label><label>年份<select id="year"></select></label><label>狀態<select id="filter-status"><option value="">全部</option><option value="missing">來源缺失</option><option value="values">有值</option><option value="draft">待覆核</option><option value="active">現行正式</option><option value="historical">歷史正式</option></select></label><label>精確 ID 或搜尋<input id="search" type="search" maxlength="220" placeholder="Observation / Citation ID"></label></div>
+   <p id="load-status" class="feedback" role="status">尚未讀取觀測分區。</p><div id="records"></div><div class="pager"><span id="page-count"></span><div><button id="prev" class="btn secondary" disabled>上一頁</button> <button id="next" class="btn secondary" disabled>下一頁</button></div></div>
+  </section>
+  <section class="panel" id="detail" hidden tabindex="-1"><div class="panel-head"><div><h2 id="detail-title">逐筆血緣</h2><p id="detail-status"></p></div><div class="link-list"><button id="export" class="btn secondary">匯出血緣 JSON</button><button id="verify" class="btn primary">核驗原始記錄</button></div></div><div id="record-summary"></div><p id="verify-result" role="status" class="feedback">尚未獨立取得此筆的原始回應。</p><div id="graph" class="lineage-flow"></div><div id="links"></div><div id="relations"></div><div id="record-revision"></div><div id="downstream"></div></section>
+ </section>
+ <section id="versions" class="view" hidden><section class="panel"><h2>ETL 指定基線及版本變動</h2><p>只展示已驗證 ETL changes.json 的關係，不把同一指標的所有版本當成正式替換。</p><div id="revisions"></div></section></section>
+ <section id="impact" class="view" hidden><section class="panel"><h2>來源與系列的下游影響</h2><p>計算已登記版本的觀測、逐筆引證及實際正式／歷史使用範圍；不是預測其他系統的依賴關係。</p><div id="impact-table"></div></section></section>
+ <section id="publication" class="view" hidden><section class="panel"><h2>正式發布與授權存證</h2><p>本地重播已提交交易鏈；本頁不即時查驗 GitHub 身分或批准，不執行發布。</p><div id="release-list"></div><div id="release-meta"></div></section></section>
+ <footer>Global Economy Explorer · Data Lineage <span>索引不是獨立來源證據或電子簽章。</span></footer>
+</main>
+</div></div>
+</body></html>

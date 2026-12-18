@@ -131,7 +131,7 @@ function renderLineage(){
  block('Raw snapshot · 已驗證鎖定檔案',[['原始記錄',link(series.rawPath,'./data/imports/'+b.folder+'/'+series.rawPath,true)],['原始 SHA-256',code(series.rawSha256)],['Manifest SHA-256',code(b.manifestSha256)],['元資料',link(series.metadataPath,'./data/imports/'+b.folder+'/'+series.metadataPath,true)],['正式發布版本',b.activeIds.includes(o.id)?index.activeReleaseId:'不在目前正式快照']]));
  const trail=b.releaseTrail[o.id]||[];
  if(trail.length){a.append(block('Release trail · 歷史正式交易',[['發布／撤回紀錄',box(...trail.map(t=>button((t.action==='added'?'納入':'移除')+' · '+t.id,()=>openRelease(t.id))))]]));}
- a.append(elGroup('link-list',link('前往指定觀測覆核 →',reviewUrl(b.id,o.id),false,'btn primary'),link('查閱 manifest ↗','./data/imports/'+b.folder+'/manifest.json',true,'btn secondary')));
+ a.append(elGroup('link-list',link('前往指定觀測覆核 →',reviewUrl(b.id,o.id),false,'btn primary'),link('獨立血緣控制台 →','./lineage.html?batch='+encodeURIComponent(b.id)+'&observation='+encodeURIComponent(o.id)+'#explore',false,'btn secondary'),link('查閱 manifest ↗','./data/imports/'+b.folder+'/manifest.json',true,'btn secondary')));
  $('lineage-detail').replaceChildren(a);
 }
 function renderPublication(){

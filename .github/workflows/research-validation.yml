@@ -77,6 +77,10 @@ jobs:
             node scripts/governance-index.js
           fi
           node tests/governance-console.test.js
+      - name: Verify registered data lineage, pinned shards and evidence graph
+        run: |
+          node scripts/lineage-index.js --verify
+          node tests/lineage.test.js
       - name: Verify observability baseline, rule contracts and isolation
         run: |
           node scripts/observability.js --verify-baseline

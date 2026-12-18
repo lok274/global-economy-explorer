@@ -107,3 +107,7 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第十二步：[Data Observability & Monitoring](docs/observability-monitoring.md)：獨立唯讀監控、固定覆蓋錨點、統計異常、工作流歷史、官方來源與結構探測、SLO 及 per-run 告警。每日監控只讀，工作流 report artifact 與正式資料完全隔離。
 
 架構重構第十三步：[Data Security & Access Control Framework](docs/security-framework.md)：獨立公開唯讀安全控制台、資料分類與秘密預檢、共用真實 GitHub 角色規則、應用入口 CSP、固定 Action SHA、不可變資料歷史檢查、按需資料雜湊驗證、離線 Git bundle 備份／隔離復原；公開 Pages 非私有 ACL，未修改 GitHub 帳戶或分支保護。
+
+### Data Lineage & Provenance Explorer
+
+開啟 [資料血緣控制台](https://lok274.github.io/global-economy-explorer/lineage.html)。由已驗證 WDI 批次、資料契約與本地重播 ledger 生成分區索引；提供搜尋、逐筆原始 JSON Pointer、SHA-256 核驗、版本差異、引用／正式交易關聯、可分享定位及非正式血緣 JSON 匯出。詳見 [資料血緣操作及驗證](docs/lineage-provenance.md)。沒有正式交易或 Claim 時明示空缺；教學數據不納入。本頁不取得 GitHub 登入身分或提交資料。

@@ -36,8 +36,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/evidence-ui.js",
       "group": "public-contract",
-      "sha256": "83b23cdedabbc4e8d6cac769bf74be53bc20fb20945906b74ad91a0789a0115c",
-      "bytes": 5191
+      "sha256": "23efc69abfb5cbd9f87a84125e2016ffe752e6201b229165b872e9854c635d57",
+      "bytes": 5311
     },
     {
       "path": "data/governance-index.js",
@@ -350,6 +350,72 @@ const SECURITY_INTEGRITY = {
       "group": "public-staging",
       "sha256": "9127ffd88b5955dc0fddeb6107b365e06b2ffacea4b9efeafafecf2ff61584f8",
       "bytes": 2377
+    },
+    {
+      "path": "data/lineage-index.js",
+      "group": "public-operations",
+      "sha256": "681c9659bbe5e167cdd7e76fd2318e8774c6fb717eacde5ebe958706b6274d0f",
+      "bytes": 29699
+    },
+    {
+      "path": "data/lineage/wdi-core-001-FP.CPI.TOTL.ZG-76247ac568086678.json",
+      "group": "public-operations",
+      "sha256": "76247ac568086678a7b6b3b478c90c64dfeddd71626a374d393e06f2848b5e64",
+      "bytes": 16789
+    },
+    {
+      "path": "data/lineage/wdi-core-001-NV.SRV.TOTL.ZS-88225322e72750fc.json",
+      "group": "public-operations",
+      "sha256": "88225322e72750fc1ee02445a84a38d39e49a6c2b80bd16d7563b781d5adc503",
+      "bytes": 16649
+    },
+    {
+      "path": "data/lineage/wdi-core-001-NY.GDP.MKTP.CD-6a5e8af4024066ae.json",
+      "group": "public-operations",
+      "sha256": "6a5e8af4024066ae11d90e769328ce8cbd2312bcb537f34e1f75eb01425cd0df",
+      "bytes": 16703
+    },
+    {
+      "path": "data/lineage/wdi-core-001-NY.GDP.MKTP.KD.ZG-15a864aba5c432e5.json",
+      "group": "public-operations",
+      "sha256": "15a864aba5c432e5d7a4070dc33b1410b83251b9c39ad88fb900b36f5297599a",
+      "bytes": 16764
+    },
+    {
+      "path": "data/lineage/wdi-core-001-SL.UEM.TOTL.ZS-ec19e7cf6a3342e1.json",
+      "group": "public-operations",
+      "sha256": "ec19e7cf6a3342e1b72fc9597612d296b256f19cbd8d77cdcbb2228970c7e722",
+      "bytes": 14062
+    },
+    {
+      "path": "data/lineage/wdi-core-921e25bd81c51a40ec453299-FP.CPI.TOTL.ZG-23b20776b628b28a.json",
+      "group": "public-operations",
+      "sha256": "23b20776b628b28af6da05b3b9204dc25b6157f72b87cb387f2893e6f741f168",
+      "bytes": 38578
+    },
+    {
+      "path": "data/lineage/wdi-core-921e25bd81c51a40ec453299-NV.SRV.TOTL.ZS-875355af3999e8c8.json",
+      "group": "public-operations",
+      "sha256": "875355af3999e8c8027caaee5cbb48edff02949208ecd384e117b636dc5af33d",
+      "bytes": 38320
+    },
+    {
+      "path": "data/lineage/wdi-core-921e25bd81c51a40ec453299-NY.GDP.MKTP.CD-b5921c96015058dc.json",
+      "group": "public-operations",
+      "sha256": "b5921c96015058dcd1c1b7c454896d98894fa9db55da863c32061c13d88a3142",
+      "bytes": 38428
+    },
+    {
+      "path": "data/lineage/wdi-core-921e25bd81c51a40ec453299-NY.GDP.MKTP.KD.ZG-fcc52b99a1b578af.json",
+      "group": "public-operations",
+      "sha256": "fcc52b99a1b578af4ce51d8baa272e2ebaedc184cca1b6e5cde3d3cd23c2504e",
+      "bytes": 38976
+    },
+    {
+      "path": "data/lineage/wdi-core-921e25bd81c51a40ec453299-SL.UEM.TOTL.ZS-df4d3c0f7fcde094.json",
+      "group": "public-operations",
+      "sha256": "df4d3c0f7fcde094f21e68b9363ff47cdd56d9181cd2e9f7d50ac099e9dada1a",
+      "bytes": 32618
     },
     {
       "path": "data/m12-retrieval.js",

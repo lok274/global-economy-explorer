@@ -1242,3 +1242,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Data Security & Access Control Framework（架構第十三步）
 
 依根 [SECURITY.md](SECURITY.md) 及 [資料安全框架](docs/security-framework.md) 保持 public GitHub Pages 與資料用途分類的區別；待覆核／正式／示範均公開可讀。禁止提交私有材料、秘密、憑證、個人資料及未獲授權內容。未知檔案預設拒絕，CI 機器掃描只是公開前輔助，不可宣稱完整 DLP。Node 真實 GitHub reviewer/authorizer 角色規則共用，不可放寬獨立身分、同一 head 及同一方案證據限制；明確最低 workflow 權限、固定核實上游 Action SHA、checkout 不保留 token，PR 不執行有額外權限的遠端核驗。應用入口以 meta CSP 限制 script、connect、object、frame 等；為既有圖表保留行內 CSS，不採用 unsafe-inline JavaScript；不得假裝有 HTTP frame-ancestors、真正私人 ACL 或 MFA 驗證。CI 不容許改寫或刪除既有 runtime、原始快照、封存版本、已提交覆核封包及固定覆蓋錨點；正式 ledger 維持追加式。security baseline 及唯一清單自動生成，SHA-256 是完整性檢查，非簽章或授權。離線 Git bundle 備份只到私人儲存庫外新路徑，隔離復原後另行授權部署；禁止上傳備份或自動 restore/push。既有分支保護、collaborator、Secrets、ETL 排程不自行變更。
+
+### Data Lineage & Provenance Explorer（架構第十四步）
+
+依 [資料血緣與來源追溯](docs/lineage-provenance.md) 建立獨立唯讀 lineage.html；沿已驗證 WDI manifest、版本化 Source、原始 JSON Pointer、精確 Citation、轉換因子、Observation、同來源第二次查詢、ETL 指定基線及既有治理／發布交易鏈建立可重現關係。不得以同系列標籤推定正式替換、以同源查詢冒充獨立覆核或把未登記、教學、機器候選變為正式證據。唯有契約明確 observationIds 的現行正式 Claim 可顯示為下游關係；空缺明示，不作推論。分區以 SHA-256 固定檔案、按需讀取及有限記憶體快取，原始檔案按需重新核驗；拒絕版本或 byte 不符，JSON 匯出標明非正式統計匯出。不可改寫歷史分區、原始資料、發布交易鏈或覆核封包；由 acceptance generator、CI、每日監控重建與驗證。維持原先的人工作業、獨立 GitHub 授權及保密邊界；不自行新增資料、角色、排程或改動正式映射。

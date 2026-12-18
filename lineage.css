@@ -1,0 +1,8 @@
+.lineage-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}
+.lineage-node{border:1px solid var(--line);border-top:3px solid #27866e;border-radius:9px;padding:12px;min-width:0;background:#f7faf9;overflow-wrap:anywhere}
+.lineage-node.draft{border-top-color:#ce963f;background:#fffaf0}.lineage-node.unknown{border-top-color:#8c9da3;background:#f5f7f8}
+.lineage-node h3{font-size:12px;color:var(--accent-deep);margin:0 0 6px}.lineage-node strong{font-size:13px}.lineage-node small{display:block;margin-top:7px}
+.proof-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.proof-grid .stage{min-width:0}.proof-grid dd{overflow-wrap:anywhere}.trace-table{margin-top:16px}.lineage-flow .chip{white-space:normal}.lineage-value{font-size:24px;font-weight:720;font-variant-numeric:tabular-nums}
+#detail{scroll-margin-top:16px}#detail .panel-head .link-list{margin:0}
+@media(max-width:700px){.proof-grid{grid-template-columns:1fr}.lineage-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
