@@ -84,3 +84,5 @@ npm test
 ## 新增品質與覆核工作台
 
 登記後可在 WDI 頁查看逐筆 A/B/C 機器品質、來源覆核、逐筆決定及本機封包。正式映射閘門和 GitHub PR 獨立核驗詳見 [Data Quality & Review Workflow](quality-review-workflow.md)。ETL 不創建人工核准、不更動原始 bytes 或正式發布分區。
+
+治理控制台： [Data Governance & Audit Console](governance-console.md) 顯示已登記批次、擷取檢查、修訂差異及逐筆血緣。現有 acceptance-release --write 會先重建可驗證治理投影。

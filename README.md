@@ -101,3 +101,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第九步：[資料品質及人工覆核工作流程](docs/quality-review-workflow.md)。A/B/C 機器品質評級、逐筆本機覆核事件、版本綁定 JSON 匯出／匯入、來源與資料清單、正式映射缺口、獨立 GitHub PR 精確 head 的只讀身分核驗工作流。核驗及候選狀態不等於正式發布；新增 CI WDI 正式發布封鎖，兩批原始資料不變。
 
 架構重構第十步：[Data Publication & Promotion Pipeline](docs/publication-pipeline.md)：獨立 GitHub 審查、精確發布計劃 SHA-256、另一位維護者的實際授權、版本交易鏈、正式分區、精確映射、歷史回滾及 CI 重播。初始 ledger 為空，未替代真正人工審核；工作流只準備候選，不自動部署。
+
+架構重構第十一步：[Data Governance & Audit Console](docs/governance-console.md)：獨立唯讀治理入口、可重建摘要、按需覆核佇列與血緣追蹤、正式版本及回滾證明、修訂、事件審計、擷取檢查及異常政策；不替代 GitHub 實際身分與發布授權。

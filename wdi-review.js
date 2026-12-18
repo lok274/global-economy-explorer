@@ -92,6 +92,8 @@ async function main(){
     ({manifest,stage,context}=await stagingRepository.readWdiBatch());bundle=stage.bundle;
     qualityModel=createQualityReviewModel({manifest,stage,context},WDI_BATCHES.find(b=>b.id===selected));
     rows=Object.values(bundle.observations).flat();citationMap=new Map(bundle.citations.map(c=>[c.id,c]));initReview();
+    const requestedObservation=new URLSearchParams(location.search).get('observation');
+    if(requestedObservation){const record=rows.find(o=>o.id===requestedObservation);if(record){$('filter-economy').value=record.economyId;$('filter-series').value=record.seriesCode;$('filter-year').value=String(record.year);applyFilters();showDetail(record)}else $('load-status').textContent+=' 指定觀測不屬於此批次。';}
   }catch(err){$('load-status').textContent='待覆核資料已封鎖：'+String(err.message||err);$('review-content').hidden=true;}
 }
 main();

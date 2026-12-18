@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>資料治理及審計管理控制台 | Global Economy Explorer</title>
+<link rel="stylesheet" href="./governance.css">
+<script type="module" src="./runtime/governance-894181bfb9a0fe0d6eaf186d/governance/console.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">跳至主要內容</a>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="./index.html"><span class="brand-icon">G</span><span><b>GLOBAL ECONOMY</b><small>EXPLORER</small></span></a>
+    <p class="nav-label">DATA GOVERNANCE</p>
+    <nav aria-label="資料治理功能" id="navigation">
+      <a href="#overview" data-view="overview" aria-current="page"><span class="nav-icon">▦</span>治理總覽</a>
+      <a href="#sources" data-view="sources"><span class="nav-icon">▤</span>來源與批次</a>
+      <a href="#queue" data-view="queue"><span class="nav-icon">☷</span>人工覆核佇列</a>
+      <a href="#lineage" data-view="lineage"><span class="nav-icon">↳</span>資料血緣追蹤</a>
+      <a href="#publication" data-view="publication"><span class="nav-icon">⇧</span>正式發布與回滾</a>
+      <a href="#revisions" data-view="revisions"><span class="nav-icon">⇄</span>修訂差異</a>
+      <a href="#audit" data-view="audit"><span class="nav-icon">◷</span>審計紀錄</a>
+      <a href="#exceptions" data-view="exceptions"><span class="nav-icon">!</span>異常管理與政策</a>
+    </nav>
+    <div class="side-bottom"><span class="status-dot"></span>唯讀治理控制台<small>不會修改資料或發布權限</small><a href="./index.html">← 返回研究平台</a></div>
+  </aside>
+  <div class="main-col">
+    <header class="topbar"><div><span class="breadcrumb">研究平台 / 資料治理</span><strong>Data Governance & Audit Console</strong></div><div class="header-links"><a href="./wdi-review.html">覆核工作台</a><a class="btn secondary" href="https://github.com/lok274/global-economy-explorer/actions" target="_blank" rel="noopener noreferrer">GitHub 工作流 ↗</a></div></header>
+    <main id="main" tabindex="-1">
+      <div class="page-head"><div><h1 id="page-title">資料治理總覽</h1><p id="page-description">掌握官方資料批次、機器品質、人工覆核及正式發布狀態。</p></div><span class="chip neutral" id="console-version">唯讀 · 版本化快照</span></div>
+      <div class="notice" id="global-notice" role="status">正在載入驗證過的治理索引…</div>
+      <section class="view" id="overview" aria-labelledby="page-title">
+        <div class="metrics" id="metrics"></div>
+        <div class="dashboard-grid">
+          <section class="panel"><div class="panel-head"><div><h2>最新批次品質</h2><p id="quality-subtitle"></p></div><span class="chip neutral">非人工批准</span></div><div id="quality-overview"></div></section>
+          <section class="panel"><div class="panel-head"><div><h2>發布閘門</h2><p>目前來源及正式資料版本</p></div></div><div id="gate-overview"></div><a class="btn primary" href="#publication">查閱發布紀錄 →</a></section>
+        </div>
+        <section class="panel"><div class="panel-head"><div><h2>批次與待辦</h2><p>每個凍結批次獨立統計，不能相加成獨立觀測數。</p></div><a href="#sources">所有批次 →</a></div><div id="overview-batches"></div></section>
+        <section class="panel"><div class="panel-head"><div><h2>近期有據可查事件</h2><p>只列已登記快照、已提交封包及交易鏈記錄。</p></div><a href="#audit">審計紀錄 →</a></div><div id="recent-events"></div></section>
+      </section>
+      <section id="sources" class="view" hidden><section class="panel"><div class="panel-head"><div><h2>資料來源 / 已登記批次</h2><p>更新檢查按擷取日計算，不等於統計本身過期；歷史快照保留不變。</p></div><a class="btn secondary" href="https://github.com/lok274/global-economy-explorer/actions/workflows/wdi-etl.yml" target="_blank" rel="noopener noreferrer">ETL 工作流 ↗</a></div><div id="source-batches"></div></section></section>
+      <section id="queue" class="view" hidden>
+        <section class="panel"><div class="panel-head"><div><h2>逐筆覆核佇列</h2><p>按指定批次重新驗證原始 SHA-256、證據契約及機器品質；只讀取本機草稿狀態。</p></div><button id="queue-reload" class="btn secondary">重新驗證批次</button></div>
+        <div class="filters"><label>資料批次<select id="queue-batch"></select></label><label>搜尋觀測 ID／經濟體／指標<input id="queue-search" type="search" placeholder="HKG、GDP、2025"></label><label>研究對象<select id="queue-economy"></select></label><label>統計系列<select id="queue-series"></select></label><label>年份<select id="queue-year"></select></label><label>品質<select id="queue-grade"><option value="">全部</option><option>A</option><option>B</option><option>C</option></select></label><label>覆核／發布狀態<select id="queue-state"></select></label><label>異常類型<select id="queue-exception"></select></label><button id="queue-clear" class="btn secondary">清除篩選</button></div>
+        <p class="feedback" id="queue-status" role="status"></p><div id="queue-table"></div><div class="pager"><button id="queue-prev" class="btn secondary">上一頁</button><span id="queue-page"></span><button id="queue-next" class="btn secondary">下一頁</button></div>
+        <a id="queue-review-link" class="btn primary" href="./wdi-review.html">前往現有覆核工作台 ↗</a></section>
+        <section class="panel"><h2>已登記覆核封包</h2><p>此列表不包含尚未合併的 PR 或其他裝置本機封包；不能作為 GitHub 身分證明。</p><div id="packet-list"></div></section>
+      </section>
+      <section id="lineage" class="view" hidden><section class="panel"><div class="panel-head"><div><h2>Observation → Citation → Source → Raw</h2><p>從已驗證的批次還原原始記錄，查看正式版本是否包含該觀測。</p></div></div><div class="filters"><label>批次<select id="lineage-batch"></select></label><label>研究對象<select id="lineage-economy"></select></label><label>系列<select id="lineage-series"></select></label><label>年份<select id="lineage-year"></select></label><button id="lineage-find" class="btn primary">查閱血緣</button></div><p id="lineage-status" class="feedback" role="status"></p><div id="lineage-detail"></div></section></section>
+      <section id="publication" class="view" hidden>
+        <section class="panel"><div class="panel-head"><div><h2>目前正式發布</h2><p>只顯示重播驗證的正式交易鏈，不等於即時 GitHub 授權檢查。</p></div><a class="btn primary" href="https://github.com/lok274/global-economy-explorer/actions/workflows/wdi-publication.yml" target="_blank" rel="noopener noreferrer">發布／回滾工作流 ↗</a></div><div id="publication-state"></div></section>
+        <section class="panel"><div class="panel-head"><div><h2>歷史正式版本</h2><p>回滾新增交易，不刪除歷史。按版本查閱差異、映射及覆核證明。</p></div><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/publication-pipeline.md" target="_blank" rel="noopener noreferrer">發布操作指南 ↗</a></div><div id="release-list"></div><div id="release-detail" aria-live="polite"></div></section>
+      </section>
+      <section id="revisions" class="view" hidden><section class="panel"><div class="panel-head"><div><h2>待覆核批次修訂差異</h2><p>與前一次已登記原始快照比較，並非正式統計修訂的授權。</p></div></div><div class="filters"><label>資料批次<select id="revision-batch"></select></label><label>修訂種類<select id="revision-kind"><option value="">全部修訂</option></select></label></div><p id="revision-status" class="feedback" role="status"></p><div id="revision-summary"></div><div id="revision-table"></div><div class="pager"><button id="revision-prev" class="btn secondary">上一頁</button><span id="revision-page"></span><button id="revision-next" class="btn secondary">下一頁</button></div></section><section class="panel"><h2>正式版本修訂</h2><p>實際替換或回滾的 Observation 由正式交易鏈記錄。</p><a class="btn secondary" href="#publication">查閱正式發布紀錄 →</a></section></section>
+      <section id="audit" class="view" hidden><section class="panel"><div class="panel-head"><div><h2>資料治理事件</h2><p>依事件日期排序；擷取日期、封包時間及授權時間各有不同含義。不包含即時 GitHub 活動。</p></div><button id="audit-export" class="btn secondary">匯出篩選結果 JSON</button></div><div class="filters"><label>事件種類<select id="audit-type"></select></label><label>證據層級<select id="audit-trust"></select></label><label>搜尋參考編號／帳戶<input id="audit-search" type="search"></label></div><p class="feedback" id="audit-status" role="status"></p><div id="audit-table"></div><div class="pager"><button id="audit-prev" class="btn secondary">上一頁</button><span id="audit-page"></span><button id="audit-next" class="btn secondary">下一頁</button></div></section></section>
+      <section id="exceptions" class="view" hidden><section class="panel"><div class="panel-head"><div><h2>異常與待辦</h2><p>同一筆觀測可以有多個問題，分類不能相加成獨立觀測數。</p></div><label>資料批次<select id="exception-batch"></select></label></div><div id="exception-list"></div></section><section class="panel"><h2>治理政策和驗證界線</h2><div id="policy-list"></div></section></section>
+      <footer>Global Economy Explorer · Data Governance Console <span>本介面僅作監察與審計；不能執行發布、修改權限或儲存憑證。</span></footer>
+    </main>
+  </div>
+</div>
+</body>
+</html>

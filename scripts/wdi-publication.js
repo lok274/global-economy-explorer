@@ -77,6 +77,6 @@ async function main(){
   for(const [f,v] of Object.entries(files))fs.writeFileSync(path.join(p.root,f),v);
   await p.verifyReleaseGate();
  }catch(e){for(const f of Object.keys(files))fs.copyFileSync(path.join(out,'backup',f),path.join(p.root,f));throw e}
- console.log('Local formal snapshot installed (NOT deployed): '+next.activeId+'\nRegenerate partition, acceptance and runtime assets; npm test; inspect git diff; create and merge a release PR or push explicitly.');
+ console.log('Local formal snapshot installed (NOT deployed): '+next.activeId+'\nRegenerate partition, acceptance (including governance projection) and runtime assets; npm test; inspect git diff; create and merge a release PR or push explicitly.');
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});

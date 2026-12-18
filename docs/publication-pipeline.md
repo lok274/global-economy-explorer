@@ -80,3 +80,5 @@ node scripts/wdi-publication.js verify-authority
 - 目前未改 repo branch protection；擁有直接寫入權者仍可繞過工作流或修改程式，所以必須由管理者保護 gh-pages、要求 CI 通過才合併、限制直接 push。CI push 後檢查本身不保證網站尚未部署。
 - 首次正式晉升及正式回滾仍待真實帳戶操作。測試使用假身分／本機 fixture，不是官方發布或真實 reviewer；目前沒有任何已授權交易。備註和 PR 都是公開資料。
 - 目前 ledger 上限 32 MiB／1000 筆交易，達上限須升級至分區歷史登記冊，不會靜默截斷。無自動調度、自動上線或自動回滾；每次必須明確授權。未來擴大非 WDI provider、主張與證據遷移需新政策和獨立驗收。
+
+管理介面： [治理及審計控制台](governance-console.md) 提供只讀發布紀錄、正式版本明細及回滾追蹤；既有 acceptance-release --write 會先更新治理投影，不會改變批准或授權。
