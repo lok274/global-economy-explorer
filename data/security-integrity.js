@@ -54,8 +54,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/csv-export.js",
       "group": "public-contract",
-      "sha256": "d3680477a81c19efbdcb4411ebea7809ffbaf2d0b23f7eeedfa67377c6d81f3e",
-      "bytes": 15528
+      "sha256": "8aa22901a4bb3265d6f0355844867c1b3de0922ec9d9d5aeb4bbb1ec1f56a63b",
+      "bytes": 16516
     },
     {
       "path": "data/evidence-contracts.js",
@@ -768,8 +768,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/repository.js",
       "group": "public-contract",
-      "sha256": "5da23e868c8f7457bea61366b92c53e7c960b6e103debe94629f1a76844e37ae",
-      "bytes": 764
+      "sha256": "51c492e89a1bfc064a7a9765373a5252ad3b6913e5f9f9285453681ac79095f9",
+      "bytes": 1100
     },
     {
       "path": "data/research-angles.js",

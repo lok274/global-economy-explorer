@@ -21,8 +21,13 @@ const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-mani
  const graph=reachableModuleGraph('security/console.js');ok(!graph.some(f=>/partitions\/(teaching|published)|evidence-registry|official-observations|wdi-core-staging|\/imports\//.test(f)));
  ok(!reachableModuleGraph('app/core/bootstrap.js').some(f=>f.startsWith('security/')||f.includes('security-index')));
  eq(htmlEntries(read('security.html'))[0].file,'security/console.js');
- const {SECURITY_INDEX}=await import('../data/security-index.js'),{SECURITY_INTEGRITY}=await import('../data/security-integrity.js');
+ const {SECURITY_INDEX}=await import('../security/current-index.js'),{SECURITY_INTEGRITY}=await import('../data/security-integrity.js');
  const {verifyInventory,verifyRecord}=await import('../security/integrity.js');
+ const {SECURITY_INDEX:baseline}=await import('../data/security-index.js'),{INTEGRITY_SUMMARY}=await import('../security/integrity-summary.js');
+ eq(SECURITY_INDEX.integrity,INTEGRITY_SUMMARY);eq(SECURITY_INDEX,JSON.parse(JSON.stringify(proj.index)));
+ const {integrity:baseMetrics,...basePolicy}=baseline,{integrity:liveMetrics,...livePolicy}=SECURITY_INDEX;
+ eq(livePolicy,basePolicy);eq(Object.keys(INTEGRITY_SUMMARY).sort(),['bytes','groups','manifestSha256','total']);
+ ok(!Object.hasOwn(proj.files,'data/security-index.js'));ok(Object.hasOwn(proj.files,'security/integrity-summary.js'));
  const records=await verifyInventory(SECURITY_INTEGRITY,SECURITY_INDEX,{digest:webcrypto.subtle});eq(records.length,SECURITY_INDEX.integrity.total);
  await assert.rejects(()=>verifyInventory({...SECURITY_INTEGRITY,records:SECURITY_INTEGRITY.records.map((r,i)=>i? r:{...r,path:'data/../other.js'})},SECURITY_INDEX,{digest:webcrypto.subtle}),/不合法/);n++;
  await assert.rejects(()=>verifyInventory(SECURITY_INTEGRITY,{...SECURITY_INDEX,integrity:{...SECURITY_INDEX.integrity,manifestSha256:'0'.repeat(64)}},{digest:webcrypto.subtle}),/SHA-256/);n++;

@@ -1,3 +1,4 @@
+import { renderComparisonReceipt, bindComparisonReceipt } from "./comparison-receipt.js";
 import { renderResearchLink, bindResearchLink } from "./research-link.js";
 import { isFeatureEnabled } from "../../core/configuration.js";
 import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
@@ -149,6 +150,7 @@ function renderDataComparison() {
 
   return `
         ${renderResearchLink()}
+        ${renderComparisonReceipt()}
         <!-- Economy Picker (2–4 economies) -->
         <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -269,6 +271,7 @@ function renderDataComparison() {
       `;
 }
 function bindCompareEvents(){
+  bindComparisonReceipt();
   bindResearchLink();
   const cmpInd = document.getElementById('compare-indicator-select');
   if (cmpInd) cmpInd.addEventListener('change', e => { if(!updateState({compareIndicator:e.target.value},'data/compareIndicator'))return false; render(); });
