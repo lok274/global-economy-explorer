@@ -6,7 +6,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>官方統計待覆核資料區 | Global Economy Explorer</title>
 <link rel="stylesheet" href="wdi-review.css">
-<script type="module" src="./runtime/review-1556683bbd2b4bee1cfb1c32/wdi-review.js"></script>
+<script type="module" src="./runtime/review-d4fa9f6d7d77969e6d76d6fe/wdi-review.js"></script>
 </head>
 <body>
 <a class="skip" href="#review-main">跳至主要內容</a>
@@ -29,6 +29,7 @@
  <div class="scroll"><table aria-label="分指標品質評級"><thead><tr><th>指標</th><th>A</th><th>B</th><th>C</th><th>機器核對</th><th>待核准比較映射</th></tr></thead><tbody id="quality-series"></tbody></table></div>
 </section>
 <section class="panel" id="release-readiness"></section>
+<section class="panel" id="review-plan" tabindex="-1"></section>
 <section class="panel" id="review-workspace">
  <div class="section-head"><div><h2>人工覆核工作台</h2><p id="review-session-state"></p></div><span class="status">本機記錄 · 未驗證身分</span></div>
  <div class="notice"><strong>此工作台不會直接核准或發布資料。</strong><span>瀏覽器自行輸入的 GitHub 帳戶名稱不是登入驗證。完成逐筆覆核後，匯出 JSON，由獨立覆核者透過 GitHub PR 核驗指定提交。此網站是公開的，不要將秘密或個人敏感資料寫入證據備註。</span></div>
@@ -48,10 +49,10 @@
 <section class="panel" id="etl-details" hidden><h2>更新及品質報告</h2><div class="links"><a id="changes-link" download>逐筆差異 JSON</a><a id="quality-link" download>品質檢查 JSON</a></div></section>
 <section class="panel" id="review-queue" tabindex="-1"><div class="section-head"><div><h2>逐筆覆核</h2><p>顯示來源原值、標準化數值、擬定期間及精確引證。點選「詳情」核對每筆資料。</p></div></div>
 <div class="filters"><label>研究對象<select id="filter-economy"><option value="">全部研究對象</option></select></label><label>指標<select id="filter-series"><option value="">全部指標</option></select></label><label>年份<select id="filter-year"><option value="">全部年份</option></select></label><label>數值狀態<select id="filter-value"><option value="">全部</option><option value="missing">只看來源缺失</option><option value="available">只看有值</option></select></label><label>品質等級<select id="filter-quality"><option value="">全部</option><option value="A">A · 複查通過</option><option value="B">B · 待複查</option><option value="C">C · 缺失</option></select></label><label>本機覆核狀態<select id="filter-review"><option value="">全部</option><option value="pending">尚未覆核</option><option value="candidate">擬核准候選</option><option value="confirmedMissing">已記錄缺失</option><option value="needsCorrection">待修正</option><option value="rejected">不建議發布</option><option value="stale">須重新覆核</option></select></label><label>發布準備問題<select id="filter-readiness"><option value="">全部問題</option></select></label><button class="outline" id="reset">重設篩選</button></div>
-<div class="toolbar"><strong id="result-count" aria-live="polite"></strong><div class="actions"><button id="csv-filter" class="outline">下載篩選待覆核 CSV</button><button id="csv-all" class="solid">下載全批待覆核 CSV</button><button id="json-all" class="outline">下載完整草稿證據 JSON</button></div></div>
+<div class="toolbar"><strong id="result-count" aria-live="polite"></strong><div class="actions"><a href="#review-plan">返回工作清單</a><button id="csv-filter" class="outline">下載篩選待覆核 CSV</button><button id="csv-all" class="solid">下載全批待覆核 CSV</button><button id="json-all" class="outline">下載完整草稿證據 JSON</button></div></div>
 <div class="scroll"><table aria-label="待覆核觀測"><thead><tr><th>經濟體</th><th>指標</th><th>年份 / 擬定期間</th><th>原始數值</th><th>標準值</th><th>擬定模式</th><th>品質</th><th>本機覆核</th><th>證據</th></tr></thead><tbody id="observations"></tbody></table></div><div class="pager"><button class="outline" id="prev">上一頁</button><span id="page-info" aria-live="polite"></span><button class="outline" id="next">下一頁</button></div><div id="export-feedback" role="status"></div>
 </section>
-<section class="panel" id="record-detail" hidden tabindex="-1"><div class="section-head"><h2>觀測及引證詳情</h2><button id="close-detail" class="outline">關閉詳情</button></div><dl id="detail-fields"></dl><div class="review-record"><h3>逐筆人工覆核決定</h3><div id="review-row-form"></div></div></section>
+<section class="panel" id="record-detail" hidden tabindex="-1"><div class="section-head"><h2>觀測及引證詳情</h2><div class="review-controls"><button id="plan-add-detail" class="outline" type="button">加入工作清單</button><button id="close-detail" class="outline">關閉詳情</button></div></div><dl id="detail-fields"></dl><div class="review-record"><h3>逐筆人工覆核決定</h3><div id="review-row-form"></div></div></section>
 <section class="panel"><h2>正式發布前的覆核要求</h2><ul id="limitations"></ul><p><strong>本頁只記錄未驗證的人工覆核封包，沒有正式發布按鈕。</strong> 獨立人工覆核後，須建立精確發布計劃，由另一位有權限的維護者授權計劃 SHA-256，才可準備正式版本。原始草稿永遠保留。 <a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/publication-pipeline.md" target="_blank" rel="noopener noreferrer">正式發布及回滾操作指南</a> · <a href="https://github.com/lok274/global-economy-explorer/actions/workflows/wdi-publication.yml" target="_blank" rel="noopener noreferrer">GitHub 發布工作流</a></p><div class="links"><a id="terms-link" target="_blank" rel="noopener noreferrer">世界銀行資料使用條款</a><a id="period-link" target="_blank" rel="noopener noreferrer">WDI 年度口徑規則</a><a id="india-link" target="_blank" rel="noopener noreferrer">印度經濟體元資料</a><a id="eu-link" target="_blank" rel="noopener noreferrer">歐盟來源聚合及成員</a><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/wdi-core-import.md" target="_blank" rel="noopener noreferrer">完整匯入及驗收規則</a></div></section>
 </section>
 </main><footer class="wrap">Global Economy Explorer · 世界銀行 WDI 資料來源歸屬及 CC BY-4.0 條件詳見指標頁與使用條款。</footer>

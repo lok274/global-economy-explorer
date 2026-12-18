@@ -1,4 +1,5 @@
 import { ISSUE_LABELS,matchesReadinessIssue } from "./review/readiness-model.js";
+import { createReviewPlanPanel } from "./review/plan-panel.js";
 import { createReadinessPanel } from "./review/release-readiness.js";
 import { PUBLICATION_STATE } from "./data/publication-state.js";
 import { csvFilename, downloadCsvFile } from "./data/csv-export.js";
@@ -21,7 +22,7 @@ $('batch-select').value=selected;
 $('batch-select').addEventListener('change',()=>{
   const url=new URL(location.href);url.searchParams.set('batch',$('batch-select').value);location.assign(url.href);
 });
-let manifest,stage,bundle,rows=[],filtered=[],page=0,context,citationMap,qualityModel,reviewWorkspace,readinessPanel;
+let manifest,stage,bundle,rows=[],filtered=[],page=0,context,citationMap,qualityModel,reviewWorkspace,readinessPanel,planPanel,selectedDetailId;
 const pageSize=25;
 const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
 const link=(label,url,download=false)=>{const a=text('a',label);a.href=url;if(download)a.download='';else{a.target='_blank';a.rel='noopener noreferrer';}return a;};
@@ -34,6 +35,7 @@ function addCell(tr,value,cls){const cell=text('td',value,cls);tr.appendChild(ce
 function econ(id){return context.economies.find(e=>e.id===id)?.name||id;}
 function series(code){return manifest.series.find(s=>s.code===code);}
 function showDetail(o){
+  selectedDetailId=o.id;
   const c=citationMap.get(o.primaryCitationId),s=bundle.sources[0],d=$('detail-fields');d.replaceChildren();
   const field=(name,value)=>{d.append(text('dt',name));const dd=text('dd','');if(value instanceof Node)dd.append(value);else dd.textContent=value;d.append(dd);};
   field('Observation ID',o.id);field('Citation ID',c.id);field('資料血緣',link('開啟指定觀測的完整血緣 ↗','./lineage.html?batch='+encodeURIComponent(manifest.batchId)+'&observation='+encodeURIComponent(o.id)+'#explore'));field('快照狀態','draft · 原始待覆核快照（不代表目前正式版本）');field('覆核者','此原始快照不包含正式覆核結果');
@@ -63,7 +65,7 @@ function renderRows(){
   $('prev').disabled=page===0;$('next').disabled=page>=pages-1;$('csv-filter').disabled=count===0;
 }
 function applyFilters(keepDetail=false){const e=$('filter-economy').value,s=$('filter-series').value,y=$('filter-year').value,v=$('filter-value').value,q=$('filter-quality').value,r=$('filter-review').value,problem=$('filter-readiness').value;
-filtered=rows.filter(o=>(!e||e===o.economyId)&&(!s||s===o.seriesCode)&&(!y||Number(y)===o.year)&&(!v||(v==='missing')===(o.value===null))&&(!q||qualityModel.quality(o.id).grade===q)&&(!r||reviewWorkspace.status(o.id)===r)&&matchesReadinessIssue(qualityModel,o,reviewWorkspace.status(o.id),problem));if(!keepDetail){page=0;$('record-detail').hidden=true;reviewWorkspace.closeRow()}renderRows();}
+filtered=rows.filter(o=>(!e||e===o.economyId)&&(!s||s===o.seriesCode)&&(!y||Number(y)===o.year)&&(!v||(v==='missing')===(o.value===null))&&(!q||qualityModel.quality(o.id).grade===q)&&(!r||reviewWorkspace.status(o.id)===r)&&matchesReadinessIssue(qualityModel,o,reviewWorkspace.status(o.id),problem));if(!keepDetail){page=0;$('record-detail').hidden=true;reviewWorkspace.closeRow();selectedDetailId=null}renderRows();planPanel?.setFiltered(filtered);}
 function downloadCSV(records,scope){try{const date=new Date();downloadCsvFile(wdiDraftCsv(bundle,manifest,records,date),csvFilename(['draft-review',manifest.batchId,scope],date));$('export-feedback').textContent='已觸發 '+records.length+' 筆待覆核 CSV 下載（非正式比較資料）。';}catch(e){$('export-feedback').textContent=e.message;}}
 function downloadBundle(){const blob=new Blob([JSON.stringify(bundle,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gese_'+manifest.batchId+'_draft-evidence.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$('export-feedback').textContent='已觸發完整草稿資料契約 JSON 下載。';}
 function initReview(){
@@ -87,10 +89,12 @@ function initReview(){
     for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review','filter-readiness'])$(id).value='';
     $('filter-series').value=code;$('filter-year').value=y;$('filter-readiness').value=issue;applyFilters();$('review-queue').focus();
   });readinessPanel.refresh();
+  planPanel=createReviewPlanPanel(qualityModel,manifest,id=>reviewWorkspace.status(id),id=>{const o=qualityModel.quality(id)?.observation;if(o)showDetail(o)});
+  $('plan-add-detail').addEventListener('click',()=>{if(selectedDetailId)planPanel.addRow(selectedDetailId)});
   for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review','filter-readiness'])$(id).addEventListener('change',()=>applyFilters());
   $('reset').addEventListener('click',()=>{for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review','filter-readiness'])$(id).value='';applyFilters();});
   $('prev').addEventListener('click',()=>{page--;renderRows();});$('next').addEventListener('click',()=>{page++;renderRows();});
-  $('csv-filter').addEventListener('click',()=>downloadCSV(filtered,'filtered'));$('csv-all').addEventListener('click',()=>downloadCSV(rows,'all'));$('json-all').addEventListener('click',downloadBundle);$('close-detail').addEventListener('click',()=>{$('record-detail').hidden=true;reviewWorkspace.closeRow();$('result-count').scrollIntoView({block:'nearest'});});
+  $('csv-filter').addEventListener('click',()=>downloadCSV(filtered,'filtered'));$('csv-all').addEventListener('click',()=>downloadCSV(rows,'all'));$('json-all').addEventListener('click',downloadBundle);$('close-detail').addEventListener('click',()=>{$('record-detail').hidden=true;reviewWorkspace.closeRow();selectedDetailId=null;$('result-count').scrollIntoView({block:'nearest'});});
   $('review-content').hidden=false;$('load-status').textContent='原始快照、SHA-256、資料契約及可取得的第二次 API 數值檢查均通過。'+(stage.summary.machineRechecked===stage.summary.records?'全部記錄完成同來源第二次查詢；仍須獨立人工覆核。':'未完成的獨立人工覆核及未完成的第二次查詢仍列為待辦。');applyFilters();
 }
 async function main(){

@@ -1347,3 +1347,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 35 — Official Data Release Readiness & Research Activation
 
 依 docs/release-readiness.md，準備度僅由已驗證的單一 WDI 品質模型、現有本機未認證狀態及既有正式發布唯讀 metadata 計算；不得跨版本加總、推論已核准、顯示候選值或寫入正式資料。同契約預覽只採 A 級擬定契約，沿用 M03 精確分組鍵，財政年、估計、聚合重疊及缺正式映射明示。跨模組 rehearsal 只用記憶體中的測試 fixture，正式 ledger、既有映射與正式資料分區保持不變。Stage 34 效能基線 v11 追加，歷史及門檻不變。
+
+### Stage 36 — Evidence Review Planning & Handoff
+
+依 docs/review-plan.md，新增同批次 1–30 筆精確觀測工作清單；明確從既有篩選或詳情加入、去重、不默默截取、按現有未認證本機狀態重算進度及下一筆。交接檔只含固定契約、環境、精確批次／manifest SHA-256／來源版本、排序唯一 IDs 與 SHA-256，嚴格大小／格式驗證及匯入預覽明確取代；不同環境／批次拒絕，無私人備註、數值、覆核決定或授權。清單只在目前頁面記憶體，不改寫 review workspace 事件或正式資料；既有發布閘門及資料分區不變。Stage 35 效能基線 v12 追加，歷史及門檻不變。
