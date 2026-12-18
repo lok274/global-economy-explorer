@@ -15,6 +15,8 @@ function verifyRuntime({main,html,kind,entryPattern}){
  if(matches?.length!==1)throw Error('Expected exactly one bootstrap for '+html);
  const newHtml=oldHtml.replace(entryPattern,'src="./'+entry+'"');
  for(const file of files){
+  if(kind!=='regression'&&(file.startsWith('regression/')||file==='data/regression-index.js'))throw Error('Regression tooling leaked into other runtime '+file);
+  if(kind==='regression'&&!/^(?:regression\/|data\/(?:regression-index|acceptance-release)\.js$)/.test(file))throw Error('Unexpected regression runtime dependency '+file);
   if(kind!=='migration'&&file.startsWith('migration/'))throw Error('Migration rehearsal leaked into other runtime '+file);
   if(kind==='asset'&&/wdi-review|wdi-core-staging|wdi-batch-catalog|quality-review|review\/workspace|repositories\/staging|providers\/wdi-staging|\/imports\//.test(file))throw Error('Staging leaked into main runtime '+file);
   if((kind==='review'||kind==='governance'||kind==='monitoring'||kind==='security'||kind==='lineage'||kind==='metadata'||kind==='contracts'||kind==='migration')&&/partitions\/(?:teaching|published)|repositories\/evidence\.js|evidence-registry|official-observations|\/imports\//.test(file))throw Error('Publication or teaching data leaked into review runtime '+file);
@@ -55,3 +57,5 @@ verifyRuntime({main:'metadata/console.js',html:'metadata.html',kind:'metadata',e
 verifyRuntime({main:'contracts/console.js',html:'contracts.html',kind:'contracts',entryPattern:/src="\.\/(?:runtime\/contracts-[0-9a-f]{24}\/)?contracts\/console\.js"/g});
 
 verifyRuntime({main:'migration/console.js',html:'migration.html',kind:'migration',entryPattern:/src="\.\/(?:runtime\/migration-[0-9a-f]{24}\/)?migration\/console\.js"/g});
+
+verifyRuntime({main:'regression/console.js',html:'regression.html',kind:'regression',entryPattern:/src="\.\/(?:runtime\/regression-[0-9a-f]{24}\/)?regression\/console\.js"/g});

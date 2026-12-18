@@ -117,3 +117,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第十六步：[Data Contract Lifecycle & Schema Evolution Management](docs/contract-lifecycle.md)。[資料契約管理](contracts.html) 直接登記現行 Evidence Bundle v1.0.0 與四類證據定義，以不可變 Schema 封存、版本事件、SHA-256、SemVer 雙向結構診斷、消費者依賴、CI 漂移／歷史閘門與唯讀監控管理變更。其他八類契約為依賴索引，尚未納入 Schema 版本比較。未新增正式資料、實際版本遷移、自動啟用或人工批准。
 
 架構重構第十七步：[Data Migration & Multi-Version Compatibility Engine](docs/data-migration.md)。[資料遷移控制台](migration.html) 具備實際版本分流、本機唯讀封包檢查、隔離的合成雙向遷移與 SHA-256 完整性／語意驗證、CLI 私有演練執行及精確復原。現行正式契約仍為 v1.0.0，測試 v2.0.0 未登記，沒有正式資料遷移或發布。
+
+架構重構第十八步：[Data Testing & Regression Framework](docs/data-regression.md)。[資料測試控制台](regression.html) 提供不可變歷史基線、15 組跨模組回歸測試清單及本機版本匹配 JSON 報告；CI 產生運營 artifact，測試失敗回傳非零，不自動發布資料。

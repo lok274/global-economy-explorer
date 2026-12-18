@@ -42,3 +42,6 @@ security-output/
 migration-output/
 migration-lab-run/
 migration-lab-restore/
+
+# Local regression reports; never published as data.
+regression-output/
