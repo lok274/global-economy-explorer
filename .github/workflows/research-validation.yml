@@ -27,7 +27,7 @@ jobs:
       - name: Analyze actual Git change impact
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
-          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           mkdir -p change-output
           node scripts/change-management.js --analyze-git "$PRIOR_SHA" "$GITHUB_SHA" > change-output/impact.json
@@ -58,7 +58,7 @@ jobs:
       - name: Prevent configuration revision history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
-          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/configuration-management.js --verify-history "$PRIOR_SHA"
       - name: Execute fixed historical and cross-module data regression profile
         run: |
@@ -110,7 +110,7 @@ jobs:
       - name: Prevent publication ledger history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
-          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/wdi-publication.js verify-chain "$PRIOR_SHA"
       - name: Verify security classification, CSP, action pins and integrity
         run: |
@@ -119,7 +119,7 @@ jobs:
       - name: Prevent immutable data and runtime history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
-          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/security-framework.js --verify-history "$PRIOR_SHA"
       - name: Verify governance projection, boundaries and console rules
         env:
@@ -146,7 +146,7 @@ jobs:
       - name: Prevent contract registry and archive history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
-          PRIOR_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/contract-lifecycle.js --verify-history "$PRIOR_SHA"
       - name: Verify registered version readers and isolated migration rehearsal
         run: |
