@@ -1282,3 +1282,9 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 - 先執行原設定、acceptance、runtime、security gate，再從明確靜態清單收集 public payload（不含測試、CLI、工作流程與機密）。production 保留全部既有 runtime；非正式只含當前活躍閉合版本。確定性 manifest 綁定乾淨 commit（無則 null）、驗收 scope、設定修訂、頁面入口、全量檔案 SHA-256、package ID 與 READY。verify-package 重新比對所有實際 bytes、拒絕多餘、缺漏、異環境、路徑或 symlink。SHA-256 非簽章或部署授權。
 - CI 只生成已驗證候選 artifacts（30 日），不改 Pages/分支/部署權限；現有 trusted 手動 workflow_dispatch 才抽樣 GET 正式固定端點，無額外排程、token、redirect 或任意目標。失敗／尚未部署明示未驗證；抽樣成功亦非全站驗收。
 - release.html 僅在記憶體核對 manifest 結構、版本與清單 digest／差異，不宣稱已檢查實際 payload 或 GitHub 身分。回復以經驗證舊／新 production 套件比較、另行向前修復 PR，禁止 reset branch、回改 ledger、歷史配置、runtime 或自動部署舊套件。
+
+### Disaster Recovery & Business Continuity Management（架構重構第二十一步）
+- 依 [災難復原操作手冊](docs/disaster-recovery.md) 捕捉已分類公開源碼完整 Git tree（含已公開歷史 runtime，不含 .git、未追蹤檔、私人資料及 CI outputs）；乾淨 Git checkout 綁 commit 和每一 Git blob，非 Git scratch 僅未綁定演練。SHA-256 manifest、READY、完整 bytes 核驗和新隔離目錄復原；不執行恢復的程式、不寫正式源碼、不新增遠端。
+- 既有驗收 CI 完成後建立快照和實際隔離復原；PR 僅上傳演練記錄；受信 gh-pages push／手動才保存公開快照 30 日；無新增排程，無 Git 歷史自動上傳。完整歷史由既有私人 Git bundle 機制保存至獨立私人媒體，定期下載與外部留存由維護者管理。
+- RPO 24 小時／RTO 60 分鐘為建議演練目標，只量度快照年齡及技術隔離復原時間，非生產 SLA 或實際資料損失；未知時點和失敗不得視為達標。記錄實際事故、下載、審核、部署、服務核驗後才可評估真實 RPO/RTO。控制台只檢查本機記憶體 JSON，不宣稱核驗真實備份或 GitHub 身分。
+- 恢復需保留不可變資料、合約、設定、ledger 及 runtime；只經另行向前修復 PR 及原有授權。Stage 20 v1 歷史發布 manifest 仍可驗證；v2 加入 recovery 頁面。禁止自動改寫、停站、切換託管或部署。

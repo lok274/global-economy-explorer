@@ -68,3 +68,5 @@ verifyRuntime({main:'regression/console.js',html:'regression.html',kind:'regress
 verifyRuntime({main:'configuration/console.js',html:'configuration.html',kind:'configuration',entryPattern:/src="\.\/(?:runtime\/configuration-[0-9a-f]{24}\/)?configuration\/console\.js"/g});
 
 verifyRuntime({main:'release/console.js',html:'release.html',kind:'release',entryPattern:/src="\.\/(?:runtime\/release-[0-9a-f]{24}\/)?release\/console\.js"/g});
+
+verifyRuntime({main:'recovery/console.js',html:'recovery.html',kind:'recovery',entryPattern:/src="\.\/(?:runtime\/recovery-[0-9a-f]{24}\/)?recovery\/console\.js"/g});

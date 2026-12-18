@@ -52,3 +52,6 @@ configuration-candidate-*.json
 
 # Verified isolated release packages and deployment probes: artifacts only, never commit.
 release-output/
+
+# Continuity snapshot and isolated restore; never publish as site source.
+recovery-output/

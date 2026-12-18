@@ -123,3 +123,5 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 架構重構第十九步：[Configuration & Feature Flag Management](docs/configuration-management.md)。[設定管理控制台](configuration.html) 顯示正式修訂、三環境設定、本機候選預演及下載；四個選用功能開關接入實際介面及 handler，兩項型別初始設定，Git 追加式修訂、CLI 驗證與回復候選，正式設定及資料規則保持現有預設。
 
 架構重構第二十步：[Release & Environment Management](docs/release-management.md)。[發布管理控制台](release.html) 支援獨立 production / preview / development 發布候選、完整 SHA-256 manifest、本機隔離服務、GitHub Actions artifact、固定正式網址的手動抽樣核驗及保留不可變資料的向前修復規劃；維持既有 GitHub Pages 部署方式，不自動發布。
+
+架構重構第二十一步：[Disaster Recovery & Business Continuity Management](docs/disaster-recovery.md)。[災難復原控制台](recovery.html) 提供快照清單與演練報告核對、復原目標和事件應變；完整已分類公開源碼快照及隔離復原可由 CLI 與既有 CI 執行，正式分支成功驗收後保存候選快照 30 日。私人 Git 歷史備份沿用本機機制；不會覆寫正式資料、部署站點或宣稱生產 RPO/RTO 已達標。

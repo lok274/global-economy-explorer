@@ -1,16 +1,17 @@
 // Fixed environments. Only a production artifact is a deployment candidate, never an authorization.
-const RELEASE_POLICY='release-environment-v1';
+const LEGACY_RELEASE_POLICY='release-environment-v1';
+const RELEASE_POLICY='release-environment-v2';
 const PRODUCTION_URL='https://lok274.github.io/global-economy-explorer/';
 const TARGETS=Object.freeze([
  {id:'production',label:'正式 Production',port:8122,purpose:'可審查正式套件；不會自動部署',historicalRuntime:true},
  {id:'preview',label:'預覽 Preview',port:8120,purpose:'本機隔離預覽；禁止正式發布',historicalRuntime:false},
  {id:'development',label:'開發 Development',port:8121,purpose:'本機隔離開發；禁止正式發布',historicalRuntime:false}
 ].map(Object.freeze));
-const PAGES=Object.freeze(['index.html','wdi-review.html','governance.html','monitoring.html','security.html','lineage.html','metadata.html','contracts.html','migration.html','regression.html','configuration.html','release.html']);
-const PAGE_MAIN=Object.freeze({'index.html':'app/core/bootstrap.js','wdi-review.html':'wdi-review.js','governance.html':'governance/console.js','monitoring.html':'monitoring/console.js','security.html':'security/console.js','lineage.html':'lineage/console.js','metadata.html':'metadata/console.js','contracts.html':'contracts/console.js','migration.html':'migration/console.js','regression.html':'regression/console.js','configuration.html':'configuration/console.js','release.html':'release/console.js'});
-const ROOT_FILES=Object.freeze([...PAGES,'styles.css','governance.css','wdi-review.css','monitoring.css','security.css','lineage.css','metadata.css','contracts.css','migration.css','regression.css','configuration.css','release.css','app/core/theme-prepaint.js','app/styles/theme.css','README.md','SECURITY.md','agent.md','package.json']);
+const PAGES=Object.freeze(['index.html','wdi-review.html','governance.html','monitoring.html','security.html','lineage.html','metadata.html','contracts.html','migration.html','regression.html','configuration.html','release.html','recovery.html']);
+const PAGE_MAIN=Object.freeze({'index.html':'app/core/bootstrap.js','wdi-review.html':'wdi-review.js','governance.html':'governance/console.js','monitoring.html':'monitoring/console.js','security.html':'security/console.js','lineage.html':'lineage/console.js','metadata.html':'metadata/console.js','contracts.html':'contracts/console.js','migration.html':'migration/console.js','regression.html':'regression/console.js','configuration.html':'configuration/console.js','release.html':'release/console.js','recovery.html':'recovery/console.js'});
+const ROOT_FILES=Object.freeze([...PAGES,'styles.css','governance.css','wdi-review.css','monitoring.css','security.css','lineage.css','metadata.css','contracts.css','migration.css','regression.css','configuration.css','release.css','recovery.css','app/core/theme-prepaint.js','app/styles/theme.css','README.md','SECURITY.md','agent.md','package.json']);
 const safePath=p=>typeof p==='string'&&p.length<=320&&/^[A-Za-z0-9_.\/-]+$/.test(p)&&!p.startsWith('/')&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'&&!s.startsWith('.'));
 function payloadPath(p){
- return safePath(p)&&(ROOT_FILES.includes(p)||/^(?:data|schemas|docs|examples|review-submissions|runtime)\//.test(p))&&/\.(?:js|json|md|html|css|csv|txt)$/.test(p)&&!p.split('/').some(s=>/^(?:private|secrets|credentials|node_modules|release-output)$/i.test(s));
+ return safePath(p)&&(ROOT_FILES.includes(p)||/^(?:data|schemas|docs|examples|review-submissions|runtime)\//.test(p))&&/\.(?:js|json|md|html|css|csv|txt)$/.test(p)&&!p.split('/').some(s=>/^(?:private|secrets|credentials|node_modules|release-output|recovery-output)$/i.test(s));
 }
-export { RELEASE_POLICY, PRODUCTION_URL, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, safePath, payloadPath };
+export { RELEASE_POLICY, LEGACY_RELEASE_POLICY, PRODUCTION_URL, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, safePath, payloadPath };

@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate disaster recovery policy and isolated restore
+        run: |
+          node scripts/disaster-recovery.js --verify-policy
+          node tests/disaster-recovery.test.js
       - name: Validate release environment isolation, package and recovery contracts
         run: |
           node scripts/release-management.js --verify
@@ -171,6 +175,30 @@ jobs:
         with:
           name: release-candidates-${{ github.run_id }}-${{ github.run_attempt }}
           path: release-output/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Create verified source snapshot and rehearse isolated restoration
+        run: |
+          mkdir -p recovery-output
+          node scripts/disaster-recovery.js --backup recovery-output/snapshot
+          node scripts/disaster-recovery.js --verify recovery-output/snapshot
+          node scripts/disaster-recovery.js --drill recovery-output/snapshot recovery-output/restored
+      - name: Store recovery rehearsal evidence (not deployment)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
+        with:
+          name: recovery-rehearsal-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            recovery-output/snapshot/manifest.json
+            recovery-output/restored/report.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain classified public source snapshot on trusted branch only
+        if: github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
+        with:
+          name: continuity-source-${{ github.run_id }}-${{ github.run_attempt }}
+          path: recovery-output/snapshot/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
       - name: Manually probe deployed production bytes on trusted branch
