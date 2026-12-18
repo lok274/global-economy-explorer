@@ -670,6 +670,18 @@ const SECURITY_INTEGRITY = {
       "bytes": 11840
     },
     {
+      "path": "data/regression-index.js",
+      "group": "public-operations",
+      "sha256": "7b1164d7c75e33aff9a1238414d4ccb32ca7638954463a3149feaf755070ae58",
+      "bytes": 2478
+    },
+    {
+      "path": "data/regression/baseline-v1.json",
+      "group": "public-operations",
+      "sha256": "f258219708178e1f410b80d620b5fa20a708b54b2057783bb3b48b26200a47e2",
+      "bytes": 1009
+    },
+    {
       "path": "data/repositories/cache-registry.js",
       "group": "public-contract",
       "sha256": "0c1b504212337452f48890f060663c8491c00ad0a02e3cf0e1fc44d1a795c0fb",

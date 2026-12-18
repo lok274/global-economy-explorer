@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "baselineId": "stage18-wdi-history-v1",
+  "batches": [
+    {
+      "id": "WDI-CORE-001",
+      "manifestSha256": "a5418722f1bab5781b6fc4f9e4d5b14302fce005138518a3e5f4a705f403a83f",
+      "sourceVersion": "WDI-2026-12-16-f9decc75f4436997",
+      "rows": 715,
+      "missing": 3,
+      "zero": 1,
+      "crosschecked": 572,
+      "grades": {
+        "A": 569,
+        "B": 143,
+        "C": 3
+      },
+      "normalizedSha256": "eda0697796205f09e474beec481d8b306f3e3a1db40095856f98d36817834e04"
+    },
+    {
+      "id": "WDI-CORE-921E25BD81C51A40EC453299",
+      "manifestSha256": "9ad18e3beba9a5fa63fe8194349bef064e7eae1af96e125e1508300cf5a0fcbd",
+      "sourceVersion": "WDI-2026-12-16-921e25bd81c51a40ec453299",
+      "rows": 715,
+      "missing": 3,
+      "zero": 1,
+      "crosschecked": 715,
+      "grades": {
+        "A": 712,
+        "B": 0,
+        "C": 3
+      },
+      "normalizedSha256": "0a3d514802cb51236417cedc432b3c9dfa212a577730c40ede8f7bbac99660e0"
+    }
+  ]
+}

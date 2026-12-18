@@ -20,6 +20,20 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Execute fixed historical and cross-module data regression profile
+        run: |
+          mkdir -p regression-output
+          node scripts/regression-framework.js --run > regression-output/report.json
+      - name: Store data regression report even when checks fail
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
+        with:
+          name: regression-${{ github.run_id }}-${{ github.run_attempt }}
+          path: regression-output/report.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Verify regression framework and report rejection
+        run: node tests/regression-framework.test.js
       - name: Validate acyclic native module graph and bootstrap
         run: node --experimental-vm-modules tests/module-boundaries.test.js
       - name: Validate unified data access, immutable snapshots and scoped providers

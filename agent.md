@@ -1264,3 +1264,9 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 - 遷移計劃由受信程式碼定義 validator、adapter、semantic projection；逐步驗證前後全部內容與統計語意、ID、來源、引證、null／0 和模式。無任意 JSON patch、任意函數、未知版本自動路由或自動批准。結構診斷不可代替統計語意或事實覆核。
 - 合成演練版本 2.0.0 僅在獨立 migration runtime／CLI；不得載入其他正式或 staging runtime，亦不得登記為實際資料版本。migration.html 只讀本機封包及演練，不上傳、不持久化、不寫正式資料。CLI 實際執行與 recover 限內建 draft 合成 fixture、新建 repo 外目錄、manifest 指紋及 READY，復原須重新執行並比對所有 bytes，不覆寫原 artifact。
 - 新的正式 schema/validator、歷史依賴可執行快照、真實多版本讀者、遷移及回滾須另行 PR 覆核與授權，prefix ledger、原始 WDI、覆核封包及既有 runtime 不可改寫。CI、監控及安全保持原信任邊界，無新增定時任務或自動 deploy。
+
+### Data Testing & Regression Framework（架構重構第十八步）
+- 依 [資料測試及回歸規範](docs/data-regression.md) 維護固定歷史批次及正規化 SHA-256；保留原始快照、完整觀測值、來源、引證、統計分類、零與 null，品質等級與同源複查。現行正式比較映射非歷史常數。
+- 歷史 baseline-v1.json 只讀；acceptance 重建索引並重新執行歷史重播，不可重寫 golden 基線或改寫舊 runtime。合法新基線須另行版本化、說明及覆核。
+- 固定 code-owned 專項清單、受限子程序、非零失敗、逾時及錯誤均失敗；報告不含子程序原始內容、憑證、私人資料或授權主張。完整 npm test、CI 與既有 gate 不得減少。
+- regression.html 僅顯示靜態基線與本機記憶體匯入報告，嚴格核對驗收 scope/基線及所有 suite 順序、結果；不得偽裝即時 GitHub 核驗、身分簽章或正式發布。沒有新增排程、權限、ETL 或資料自動修復。
