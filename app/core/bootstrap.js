@@ -1,5 +1,6 @@
 import { appConfiguration } from "./configuration.js";
 import { closeInspector } from "../components/common.js";
+import { inspectorKey } from "../components/inspector-focus.js";
 import { bindActions } from "./actions.js";
 import { render, setView, updateHeaderBadges } from "./router.js";
 import { state, subscribeState } from "./state.js";
@@ -27,7 +28,7 @@ function startApplication(){
   document.getElementById('inspector-return-btn').addEventListener('click', closeInspector);
   document.getElementById('inspector-dismiss-area').addEventListener('click', closeInspector);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeInspector();
+    if(inspectorKey(e,document)==='close')closeInspector();
   });
 
 

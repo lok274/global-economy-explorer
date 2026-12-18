@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate frontend accessibility shell and focus semantics
+        run: |
+          node scripts/accessibility-management.js --verify-static
+          node tests/accessibility-management.test.js
       - name: Validate technology cost and FinOps scenarios
         run: |
           node scripts/finops-management.js --verify-policy
@@ -211,6 +215,18 @@ jobs:
           name: release-candidates-${{ github.run_id }}-${{ github.run_attempt }}
           path: release-output/
           if-no-files-found: error
+          retention-days: 30
+      - name: Assess verified preview accessibility and available real browser
+        run: |
+          mkdir -p accessibility-output
+          node scripts/accessibility-management.js --assess release-output/preview > accessibility-output/frontend-quality.json
+      - name: Store frontend quality evidence (browser may explicitly be not-run)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
+        with:
+          name: frontend-quality-${{ github.run_id }}-${{ github.run_attempt }}
+          path: accessibility-output/frontend-quality.json
+          if-no-files-found: warn
           retention-days: 30
       - name: Measure verified candidate packages and enforce performance budgets
         run: |

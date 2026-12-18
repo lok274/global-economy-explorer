@@ -65,7 +65,7 @@
     body {
       background-color: var(--background);
       color: var(--foreground);
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1.65;
       margin: 0;
       padding: 0;
@@ -93,11 +93,14 @@
     a:focus-visible,
     input:focus-visible,
     select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    [tabindex="-1"]:focus-visible,
     [tabindex="0"]:focus-visible {
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
-    .nav-tab[aria-selected="true"] {
+    .nav-tab[aria-current="page"] {
       color: var(--primary);
       border-bottom-color: var(--primary);
       font-weight: 600;
@@ -127,3 +130,9 @@
     .map-pin:hover {
       transform: scale(1.22);
     }
+
+/* Stage 27: keyboard bypass and narrow-screen header. */
+.skip{position:fixed;left:12px;top:8px;transform:translateY(-150%);padding:12px;background:var(--card);color:var(--foreground);z-index:100;outline:2px solid var(--primary);border-radius:6px}.skip:focus{transform:none}
+#app-main{scroll-margin-top:12rem;min-width:0}#prototype-banner .min-w-0{flex-wrap:wrap;overflow-wrap:anywhere}
+@media(max-width:1000px),(max-height:650px){body>header.sticky{position:static}#app-main{scroll-margin-top:0}}
+@media(max-width:480px){body>header .h-16{height:auto;min-height:4rem;flex-wrap:wrap;padding-block:8px}body>header .h-16>div{flex-wrap:wrap;min-width:0}#inspector-body{overflow-wrap:anywhere}}

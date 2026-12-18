@@ -1,5 +1,5 @@
 import { researchRepository } from "../../data/repository.js";
-import { restoreCoverageFocus } from "./inspector-focus.js";
+import { beginInspectorFocus,endInspectorFocus } from "./inspector-focus.js";
 import { actionAttr } from "../core/action-markup.js";
 import { escapeHtml } from "../core/format.js";
 import { state } from "../core/state.js";
@@ -24,12 +24,12 @@ function openInspector(kicker, title, htmlContent) {
   document.getElementById('inspector-title').textContent = title;
   document.getElementById('inspector-body').innerHTML = htmlContent;
   document.getElementById('inspector-backdrop').classList.remove('hidden');
-  document.getElementById('inspector-close-btn').focus();
+  beginInspectorFocus(document,document.getElementById('inspector-backdrop'));
 }
 
 function closeInspector() {
   document.getElementById('inspector-backdrop').classList.add('hidden');
-  restoreCoverageFocus();
+  endInspectorFocus(document);
 }
 
 function workspaceDraftGate(title,description){
