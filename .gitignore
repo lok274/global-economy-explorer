@@ -45,3 +45,7 @@ migration-lab-restore/
 
 # Local regression reports; never published as data.
 regression-output/
+
+# Candidate configuration drafts; keep outside published source.
+configuration-output/
+configuration-candidate-*.json

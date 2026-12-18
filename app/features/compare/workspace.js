@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "../../core/configuration.js";
 import { showToast } from "../../components/common.js";
 import { render, setView } from "../../core/router.js";
 import { state, updateState } from "../../core/state.js";
@@ -19,6 +20,7 @@ function applyManualComparisonYear(raw) {
 }
 
 function saveCurrentComparisonSet() {
+  if(!isFeatureEnabled("savedComparisonCreate")){showToast("目前設定已暫停新增比較組合；既有組合不受影響。");return false;}
   if (comparisonYearEditPending()) {
     showToast('請先套用指定年份，再儲存比較組合。');
     document.getElementById('compare-manual-year')?.focus();

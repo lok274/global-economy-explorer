@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "../../core/configuration.js";
 import { isIllustrativeWorkspace } from "../../services/data-access.js";
 import { researchRepository } from "../../../data/repository.js";
 import { renderClaimBadge, showToast } from "../../components/common.js";
@@ -85,8 +86,8 @@ ${isIllustrativeWorkspace()?`                <button type="button" ${actionAttr(
                       <button type="button" ${actionAttr(["patchUiState","reportTheme",th.id],["render"])} class="px-3 py-1.5 rounded-lg border cursor-pointer ${state.reportTheme === th.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">${th.label}</button>
                     `).join('')}
                   </div>
-                  <button type="button" ${actionAttr(["downloadM12Report"])} class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
-                    ⤓ 下載研究報告草稿 (.md)
+                  <button type="button" ${isFeatureEnabled("m12ReportDownload")?actionAttr(["downloadM12Report"]):"disabled"} class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
+                    ${isFeatureEnabled("m12ReportDownload")?"⤓ 下載研究報告草稿 (.md)":"研究報告下載已暫停"}
                   </button>
                 </div>
 

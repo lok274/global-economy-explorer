@@ -4,6 +4,12 @@ const SECURITY_INTEGRITY = {
   "policyVersion": "security-framework-1.0.0",
   "records": [
     {
+      "path": "data/app-configuration.js",
+      "group": "public-operations",
+      "sha256": "81099801b022df87c6da3cea117b71d62092faff08da3fc4f53b0e93d17aae10",
+      "bytes": 523
+    },
+    {
       "path": "data/catalog.js",
       "group": "public-contract",
       "sha256": "4cde2a648b441700dc0fe27f141ccbeb1f4406c650dc216e2c893fa0d485363a",
@@ -14,6 +20,24 @@ const SECURITY_INTEGRITY = {
       "group": "public-contract",
       "sha256": "9071a0c247d44890b6ca8da2ee8e028f64cd2322f947e74a8f1aebd8ee13e3b9",
       "bytes": 22545
+    },
+    {
+      "path": "data/configuration-index.js",
+      "group": "public-operations",
+      "sha256": "542f3811599ba3b97ff677757a86ce0df14557d2efaa3427562d435fb26776fe",
+      "bytes": 1510
+    },
+    {
+      "path": "data/configuration/registry.json",
+      "group": "public-operations",
+      "sha256": "76f7dc464e0bd0935c15c365ee0fc33ec193d25f30cba7317c9d716e742cace5",
+      "bytes": 192
+    },
+    {
+      "path": "data/configuration/releases/0001.json",
+      "group": "public-operations",
+      "sha256": "1055907a4c3fb89c9e30cc643b0c49d5e7c0c0baa0f1808969aac586cdc69486",
+      "bytes": 1047
     },
     {
       "path": "data/contract-index.js",

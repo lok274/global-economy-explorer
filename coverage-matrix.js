@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "./app/core/configuration.js";
 import { researchRepository } from "./data/repository.js";
 import { closeInspector, openInspector, showToast } from "./app/components/common.js";
 import { rememberCoverageFocus } from "./app/components/inspector-focus.js";
@@ -66,7 +67,7 @@ function renderCoverageMatrix() {
       </div>
       <div class="flex flex-wrap items-center gap-2 justify-between text-xs">
         <button type="button" ${actionAttr(["resetCoverageFilters"])} class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--background)] cursor-pointer">清除所有篩選</button>
-        <div class="flex flex-wrap gap-2"><button type="button" ${actionAttr(["downloadResearchCoverage",'filtered'])} ${result.matchingCells.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--background)] disabled:opacity-50 cursor-pointer">匯出篩選覆蓋 CSV（${result.matchingCells.length}）</button><button type="button" ${actionAttr(["downloadResearchCoverage",'all'])} class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">匯出完整覆蓋 CSV（${all.cells.length}）</button></div>
+        ${isFeatureEnabled("coverageCsv")?'<div class="flex flex-wrap gap-2">':'<p class="text-xs text-[var(--muted-foreground)]">研究覆蓋 CSV 匯出已暫停。</p>'}${isFeatureEnabled("coverageCsv")?`<button type="button" ${actionAttr(["downloadResearchCoverage",'filtered'])} ${result.matchingCells.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--background)] disabled:opacity-50 cursor-pointer">匯出篩選覆蓋 CSV（${result.matchingCells.length}）</button><button type="button" ${actionAttr(["downloadResearchCoverage",'all'])} class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">匯出完整覆蓋 CSV（${all.cells.length}）</button></div>`:""}
       </div>
       <p class="text-xs text-[var(--muted-foreground)]">CSV v${CSV_EXPORT_SCHEMA_VERSION} · 篩選匯出包含所有相符頁面，僅供覆蓋治理，不是正式統計。<a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" class="text-[var(--link)] hover:underline" target="_blank" rel="noopener noreferrer"> 匯出規則 ↗</a></p>
       <div class="space-y-1.5"><p class="text-xs text-[var(--muted-foreground)]">按其他篩選條件計算各狀態筆數；點選狀態卡可篩選。</p><div aria-label="其他條件下各狀態記錄數" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">${stats}</div></div>
@@ -118,6 +119,7 @@ function inspectCoverageCell(angleId,economyId) {
 }
 
 function downloadResearchCoverage(scope) {
+  if(!isFeatureEnabled("coverageCsv")){showToast("目前設定已暫停研究覆蓋 CSV 匯出。");return false;}
   try{
     if(!['all','filtered'].includes(scope))throw Error('無效覆蓋匯出範圍。');
     const filters=currentCoverageFilters(),cells=scope==='all'?getResearchCoverage().cells:filterResearchCoverage(filters).matchingCells;

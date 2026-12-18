@@ -1,3 +1,4 @@
+import { isActionEnabled } from "./configuration.js";
 import { featureReady, loadedFeature, loadFeature } from "./feature-loader.js";
 import { closeInspector, showToast } from "../components/common.js";
 import { navigationRevision, render, setView } from "./router.js";
@@ -87,7 +88,7 @@ function parseActionPayload(payload,isChange=false) {
   try { commands=JSON.parse(payload); } catch { return null; }
   // Validate the entire sequence before running any action.
   if (!Array.isArray(commands)||!commands.length||commands.some(cmd=>
-    !Array.isArray(cmd)||!knownAction(cmd[0])||
+    !Array.isArray(cmd)||!knownAction(cmd[0])||!isActionEnabled(cmd[0])||
     (isChange ? cmd[0]!=='selectInstitutionSubJurisdiction' : cmd[0]==='selectInstitutionSubJurisdiction')||
     (cmd[0]==='patchUiState'&&(cmd.length!==3||!UI_PATCH_KEYS.has(cmd[1])||checkStatePatch({[cmd[1]]:cmd[2]})))||
     (cmd[0]==='setView'&&(cmd.length<2||cmd.length>3||!navigationStatePatch(cmd[1],cmd[2])||checkStatePatch(navigationStatePatch(cmd[1],cmd[2]))))
