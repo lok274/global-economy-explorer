@@ -1398,3 +1398,6 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 
 ### Stage 53B — AI-only review candidate
 See [AI agent review policy](docs/ai-agent-review.md). Never label a signed AI response as a human review, authenticated model identity or independent source. AI lane requires the registered independent signer, exact 13/13 evidence, trusted genesis, exact single-file PR, reproducible signature and machine policy authorization. Preserve historical v1, no automatic deploy, no real keys or decisions in this candidate.
+
+## Stage 53C — HTTPS AI agent automation
+Use the existing enabled registry key when present; independent agent owns its key and conducts actual review. See docs/ai-agent-automation.md. New registration is a draft PR only. Never auto-merge, deploy, rotate trust, substitute synthetic judgments, or send private evidence or credentials to the agent. Do not weaken Stage 53B all-13, exact-base, signed packet and GENESIS gates.
