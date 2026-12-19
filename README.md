@@ -203,3 +203,7 @@ WDI 待覆核頁 → 逐筆研究覆核結果：載入並重驗 Stage 40 集合�
 ### Stage 42 — Multi-Report Review Reconciliation & Conflict Analysis
 
 WDI 待覆核頁 → 多份覆核報告交叉核對：同一 Stage 40 集合內 2–8 份 Stage 41 結果逐份驗證，完全重複報告及聲稱去重、保留來源次序與所有相異聲稱；區分單一／一致／部分一致／狀態衝突／未見聲稱，獨立標記證據不足，按四項篩選及分頁檢查。至少兩份不同有效且沒有無效輸入才明確下載 2 MiB 內完整核對摘要。無身份或正式發布聲稱，其他覆核工作台、數值及發布機制保持不變。[交叉核對契約](docs/findings-reconciliation.md)。
+
+### Stage 43 — Verified Conflict Follow-up & Evidence Re-review Handoff
+
+WDI 待覆核頁 → 多份覆核報告交叉核對 → 衝突核驗及證據再覆核交接：重演同一 Stage 40 集合及原 Stage 41 報告（保留原次序），逐欄核驗先前 Stage 42 摘要；只有完全一致才可把狀態衝突、部分一致及需要證據的觀測去重，規劃 10／20／30 筆分組及逐份匯出 Stage 36 相容交接清單。不視為身份認證、證據真實性、裁決或發布授權。[核驗及交接契約](docs/conflict-followup.md)。
