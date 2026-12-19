@@ -1,6 +1,7 @@
 import {appEnvironment} from '../config/environment.js';
 import {CLASSES,findingsReconciliationEligibility} from './findings-reconciliation.js';
 import {GROUP_SIZES,MODES,verifyReconciliationReplay,createConflictFollowupPlan,createConflictHandoff} from './conflict-followup.js';
+import {createFollowupManifestPanel} from "./followup-manifest-panel.js";
 function createConflictFollowupPanel(model,root,openRow){
  const $=id=>document.getElementById('followup-'+id),el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
  const option=(v,t)=>{const e=el('option',t);e.value=String(v);return e};
@@ -11,12 +12,13 @@ function createConflictFollowupPanel(model,root,openRow){
  <div id="followup-work" hidden><p id="followup-summary" role="status"></p>
  <div class="review-controls"><label>再覆核類別<select id="followup-mode"></select></label><label>每組上限<select id="followup-size"></select></label><button id="followup-generate" type="button" class="outline">生成再覆核分組</button></div>
  <div id="followup-results" hidden><p id="followup-plan" role="status"></p><div class="review-controls"><label>預覽分組<select id="followup-group"></select></label><button id="followup-download" type="button" class="outline" disabled>下載此組交接 JSON</button></div>
- <p id="followup-group-status" role="status"></p><div class="scroll"><table aria-label="再覆核工作清單"><thead><tr><th>經濟體／年份</th><th>指標</th><th>分類／證據</th><th>識別碼</th><th>操作</th></tr></thead><tbody id="followup-rows"></tbody></table></div></div>
+ <p id="followup-group-status" role="status"></p><div class="scroll"><table aria-label="再覆核工作清單"><thead><tr><th>經濟體／年份</th><th>指標</th><th>分類／證據</th><th>識別碼</th><th>操作</th></tr></thead><tbody id="followup-rows"></tbody></table></div><section id="followup-manifest-panel" hidden></section></div>
  <p>只規劃本次聲稱差異或證據不足的觀測；重疊只計一筆。Stage 36 交接檔不含覆核決定、身份或摘要指紋，須自行保留原件。下載不代表分配、已完成覆核或發布。</p></div>`;
+ const manifestPanel=createFollowupManifestPanel(model,$('manifest-panel'));
  $('mode').replaceChildren(...Object.entries(MODES).map(([k,v])=>option(k,v)));$('size').replaceChildren(...GROUP_SIZES.map(n=>option(n,n+' 筆')));$('size').value='30';
  let scope=null,result=null,file=null,proof=null,plan=null,epoch=0,busy=false,controller=null,available=false;
  const note=t=>$('status').textContent=t;
- function controls(){root.hidden=!available;$('file').disabled=!available;$('verify').disabled=!available||!file||busy;$('clear').disabled=!file&&!proof&&!busy;$('work').hidden=!proof;$('generate').disabled=!proof||busy;$('results').hidden=!plan;$('download').disabled=busy||!plan?.groups[Number($('group').value)-1];$('group').disabled=!plan?.groups.length}
+ function controls(){root.hidden=!available;$('file').disabled=!available;$('verify').disabled=!available||!file||busy;$('clear').disabled=!file&&!proof&&!busy;$('work').hidden=!proof;$('generate').disabled=!proof||busy;$('results').hidden=!plan;$('download').disabled=busy||!plan?.groups[Number($('group').value)-1];$('group').disabled=!plan?.groups.length;manifestPanel.setSource(scope,result,proof,plan,available)}
  function abort(){controller?.abort();controller=null;epoch++;busy=false}
  function clearPlan(){abort();plan=null;$('group').replaceChildren();$('rows').replaceChildren();$('plan').textContent='';$('group-status').textContent='';controls()}
  function clearProof(){proof=null;$('summary').textContent='';$('mode').value='all';$('size').value='30';clearPlan()}

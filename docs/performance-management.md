@@ -40,3 +40,7 @@ CI 從同一候選 checkout 建立及驗證三個環境的套件，核對 manife
 
 ## Stage 28 相容性
 追加 performance-capacity-v4 Stage 27 已驗證三環境本機套件基線（參考 commit 0c9a7afd56335d532df2573460b9bff6d07e02ee，scope-126d9cd1c6ee9cfa，無 Git stamp）。v1/v2/v3 依原 policyVersion 重算；不放寬絕對或相對容差，也不刪除已發布 runtime。
+
+### Stage 44 逐階段基線
+
+保留 v1–v18 原始不可變基線，新增 v19（Stage 42）及 v20（Stage 43 合併前已驗證的本機三環境套件實測報告），以無損 delta 保存及重算 SHA-256。預設評估與最近完成的 Stage 43 比較；既有相對 10% 及整體固定上限、舊報告驗證契約維持不變。這並非實際使用者網絡效能或正式站點測量。
