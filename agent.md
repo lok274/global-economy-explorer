@@ -1363,3 +1363,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 39 — Full-Batch Coverage Reconciliation & Staged Collection
 
 依 docs/worklist-collection.md，Stage 37 核對擴至 2–80 份、每次取代 2–8／追加 1–8 份、每份 16 KiB／最多 30 筆、逐份驗證前不讀取內容。超限整次拒絕，保留原收集；按次序移除，重新編號，變更作廢舊核對及 Stage 38 規劃／下載，取消後續讀取。輸入結果按狀態篩選每頁 20 份；至少兩份不同有效、無無效且未列入零筆才確認完整選取覆蓋，不能推定實際分配／覆核完成。當頁記憶體、無上傳及正式資料或事件改寫。Stage 38 效能基線 v15 追加、歷史及門檻不變。
+
+### Stage 40 — Portable Worklist Collection Snapshot & Verified Restore
+
+依 docs/collection-snapshot.md，只有目前實際核對至少兩份不同有效且無無效輸入可匯出 2 MiB 內 canonical 集合快照；2–80 份成員保留次序與完全重複，固定環境／批次／manifest／sourceVersion／政策，成員及外層 SHA-256，無原始檔名、數值、身份、覆核決定、統計聲稱或發布授權。匯入先限制大小及 UTF-8、固定欄位並重驗每份成員、外層指紋及重算預覽，明確確認才取代 Stage 39 收集並要求重新核對，取消／失敗不改變原收集。成功收集變更／重核作廢舊匯入預覽及下載；當頁記憶體、使用者明確下載保存，不自動上傳、復原、修改事件或發布資料。Stage 39 效能基線 v16 追加、歷史及門檻不變。
