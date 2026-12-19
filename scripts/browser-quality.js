@@ -120,6 +120,32 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('review-plan-remove',await evalJS("document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1"));
        await evalJS("document.getElementById('plan-clear').click()");
        add('review-plan-clear',await evalJS("document.querySelectorAll('#plan-rows tr[data-plan-id]').length===0&&document.getElementById('review-count-pending').textContent==='715'"));
+       add('worklist-audit-initial',await evalJS("document.getElementById('audit-run').disabled&&document.getElementById('audit-results').hidden"));
+       const ids=model.rows.filter(o=>o.value!==null).slice(0,3).map(o=>o.id);
+       const aa=await createReviewPlan(model,'preview',ids.slice(0,2)),bb=await createReviewPlan(model,'preview',ids.slice(1,3));
+       const injectAudit=async values=>evalJS("(()=>{const t=new DataTransfer();const values="+JSON.stringify(values)+";values.forEach((x,i)=>t.items.add(new File([JSON.stringify(x)],'selection-'+i+'.json',{type:'application/json'})));const f=document.getElementById('audit-files');f.files=t.files;f.dispatchEvent(new Event('change'));return true})()");
+       await injectAudit(Array.from({length:9},()=>aa));
+       add('worklist-audit-file-limit',await evalJS("document.getElementById('audit-run').disabled&&document.getElementById('audit-results').hidden&&document.getElementById('audit-feedback').textContent.includes('2–8')"));
+       await injectAudit([aa,bb,aa,{...bb,sha256:'0'.repeat(64)}]);
+       add('worklist-audit-explicit-start',await evalJS("!document.getElementById('audit-run').disabled&&document.getElementById('audit-results').hidden"));
+       await evalJS("document.getElementById('audit-run').focus()");await key('Enter');
+       add('worklist-audit-partial-totals',await wait("!document.getElementById('audit-results').hidden&&document.getElementById('audit-summary').textContent.includes('不同有效 2 · 完全重複 1 · 無效 1 · 去重列入 3 / 715 筆 · 重疊 1 筆 · 重複列入次數 1 · 未列入 712 筆')&&document.getElementById('audit-summary').textContent.includes('部分檔案未通過')"));
+       add('worklist-audit-input-statuses',await evalJS("[...document.querySelectorAll('#audit-inputs tr')].map(x=>x.dataset.auditStatus).join(',')==='verified,verified,duplicate,invalid'&&document.querySelectorAll('#audit-series tr').length===8"));
+       add('worklist-audit-exact-overlap',await evalJS("document.querySelectorAll('#audit-rows tr[data-audit-id]').length===1&&document.querySelector('#audit-rows tr[data-audit-id]').dataset.auditId==="+JSON.stringify(ids[1])+"&&document.querySelector('#audit-rows tr[data-audit-id]').textContent.includes('#1、#2')"));
+       await evalJS("document.querySelector('#audit-rows button').focus()");await key('Enter');
+       add('worklist-audit-detail-navigation',await evalJS("document.activeElement.id==='record-detail'&&document.getElementById('detail-fields').textContent.includes("+JSON.stringify(ids[1])+")"));
+       await evalJS("document.getElementById('plan-add-detail').click();document.getElementById('audit-status').value='unlisted';document.getElementById('audit-status').dispatchEvent(new Event('change'))");
+       add('worklist-audit-unlisted-pagination',await evalJS("document.querySelectorAll('#audit-rows tr[data-audit-id]').length===25&&document.getElementById('audit-page').textContent.includes('1–25 / 712')"));
+       await evalJS("document.getElementById('audit-next').focus()");await key('Enter');
+       add('worklist-audit-next-page',await evalJS("document.getElementById('audit-page').textContent.includes('26–50 / 712')"));
+       await evalJS("document.getElementById('audit-series-filter').value="+JSON.stringify(model.rows.find(o=>o.id===ids[0]).seriesCode)+";document.getElementById('audit-series-filter').dispatchEvent(new Event('change'))");
+       add('worklist-audit-series-filter',await evalJS("document.getElementById('audit-page').textContent.includes('1–25 / 140')"));
+       await injectAudit([aa,aa]);
+       add('worklist-audit-reselection-clears',await evalJS("document.getElementById('audit-results').hidden&&document.querySelectorAll('#audit-rows tr').length===0"));
+       await evalJS("document.getElementById('audit-run').click()");
+       add('worklist-audit-single-distinct-warning',await wait("!document.getElementById('audit-results').hidden&&document.getElementById('audit-summary').textContent.includes('有效且不同的清單不足兩份')&&document.getElementById('audit-summary').textContent.includes('重疊 0 筆')"));
+       await evalJS("document.getElementById('audit-clear').click()");
+       add('worklist-audit-clear-preserves-workspace',await evalJS("document.getElementById('audit-results').hidden&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1&&document.getElementById('review-count-pending').textContent==='715'"));
       }
       if(page==='index.html'){
        add('compare-button-focus',await evalJS("document.querySelector('[data-nav=compare]').focus();document.activeElement===document.querySelector('[data-nav=compare]')"));await key('Enter');
