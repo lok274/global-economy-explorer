@@ -1,7 +1,7 @@
 // No git writes, data promotion, issue mutation or remote credential storage.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync,spawnSync}=require('node:child_process');
 const {root,readModel,sha256}=require('./review/packet'),etl=require('./etl/wdi'),publisher=require('./publication/pipeline');
-const {probe}=require('./monitoring/source');
+const {probeWithDiagnostics}=require('./monitoring/source');
 const anchorPath=path.join(root,'data/monitoring/coverage-anchor.json'),baselinePath=path.join(root,'data/monitoring-baseline.js');
 const json=x=>JSON.stringify(x,null,2)+'\n';
 const read=p=>fs.readFileSync(p,'utf8');
@@ -44,7 +44,7 @@ function step(script,args=[],env=process.env){
  const r=spawnSync(process.execPath,[script,...args],{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:2*1024*1024,env});
  return r.status===0;
 }
-async function run({offline=false}={}){
+async function run({offline=false,onDiagnostic=()=>{}}={}){
  const {POLICY,check,snapshotChecks,validateReport}=await import('../monitoring/rules.js');
  const startedAt=new Date().toISOString(),checks=[];
  const isWorkflow=process.env.GITHUB_ACTIONS==='true';
@@ -96,7 +96,10 @@ async function run({offline=false}={}){
  }else{
   try{
    const entries=await etl.catalog(),{manifest}=etl.getRegistered(entries.at(-1));
-   checks.push(...await probe(manifest));
+   const context={origin:isWorkflow?'workflow':'local',commit,runId:isWorkflow?Number(process.env.GITHUB_RUN_ID):null,attempt:isWorkflow?Number(process.env.GITHUB_RUN_ATTEMPT):null};
+   const {checks:sourceChecks,diagnostic}=await probeWithDiagnostics(manifest,{context});
+   onDiagnostic(diagnostic);
+   checks.push(...sourceChecks);
   }catch{
    for(const [id,group,label] of [['source.availability','source','WDI API 取得並解析回應'],['schema.live','schema','WDI 即時資料結構'],['freshness.upstream','freshness','WDI 來源版本']])checks.push(check(id,group,label,'unknown','無法執行固定端點監控；未驗證'));
   }
@@ -125,7 +128,7 @@ async function main(){
  }
  if(args[0]!=='--run')throw Error('Unknown observability command');
  const dir=path.join(root,'monitoring-output');fs.mkdirSync(dir,{recursive:false});
- const r=await run({offline:args[1]==='--offline'});fs.writeFileSync(path.join(dir,'report.json'),json(r),{flag:'wx'});fs.writeFileSync(path.join(dir,'summary.md'),summary(r),{flag:'wx'});
+ const r=await run({offline:args[1]==='--offline',onDiagnostic:d=>fs.writeFileSync(path.join(dir,'source-diagnostic.json'),JSON.stringify(d)+'\n',{flag:'wx',mode:0o600})});fs.writeFileSync(path.join(dir,'report.json'),json(r),{flag:'wx'});fs.writeFileSync(path.join(dir,'summary.md'),summary(r),{flag:'wx'});
  if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary(r));
  for(const a of r.alerts)if(process.env.GITHUB_ACTIONS==='true')console.log('::'+(a.severity==='critical'?'error':'warning')+' title='+a.id+'::'+a.label);
  console.log('Monitoring report: '+r.status+'; '+r.alerts.length+' signals; monitoring-output/report.json');

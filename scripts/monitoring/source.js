@@ -1,49 +1,47 @@
-// Live monitoring probe; fixed World Bank WDI URLs only, bounded and read-only.
-const etl=require('../etl/wdi');
-const {performance}=require('node:perf_hooks');
-async function probe(manifest,{fetcher=globalThis.fetch,timeoutMs=15000,attempts=2,wait=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+// WDI monitoring only. Preserve the original three v1 monitoring check IDs and statuses.
+const {runEndpoints}=require('./probe-engine');
+const {createDiagnostic,date}=require('./diagnostic-replay');
+async function probeWithDiagnostics(manifest,opts={}){
  const {check}=await import('../../monitoring/rules.js');
  const {wdiCheckSnapshot}=await import('../../data/wdi-core-staging.js');
- const inputs=etl.requests(manifest.firstYear,manifest.lastYear).filter(r=>!r.file.startsWith('crosscheck/'));
- const results=new Map(),started=performance.now();
- // Sequential source-before/source-after checks detect a mid-probe update; no snapshots persisted.
- for(const req of inputs){
-  const start=performance.now();
-  try{
-   const raw=await etl.fetchBytes(req.url,{fetcher,timeoutMs,attempts,wait});
-   results.set(req.file,{body:JSON.parse(raw),ms:Math.round(performance.now()-start)});
-  }catch(e){results.set(req.file,{error:true,ms:Math.round(performance.now()-start),invalidJson:/Invalid JSON/.test(e.message)})}
- }
- const reachable=Array.from(results.values()).filter(x=>!x.error).length,unavailable=inputs.length-reachable;
- const errors=[],unverified=[];
- const before=results.get('metadata/source.json')?.body?.[1]?.[0],after=results.get('metadata/source-after.json')?.body?.[1]?.[0];
- const validSource=x=>x?.id==='2'&&typeof x.lastupdated==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.lastupdated)&&Number.isFinite(Date.parse(x.lastupdated))&&new Date(x.lastupdated).toISOString().slice(0,10)===x.lastupdated;
- for(const name of ['metadata/source.json','metadata/source-after.json']){
-  const r=results.get(name);if(r.error){if(r.invalidJson)errors.push(name);else unverified.push(name)}
-  else if(!validSource(r.body?.[1]?.[0]))errors.push(name);
- }
- const stable=validSource(before)&&validSource(after)&&before.lastupdated===after.lastupdated;
- for(const s of manifest.series){
-  const m=results.get('metadata/'+s.code+'.json'),d=results.get(s.code+'.json');
-  if(m.error){if(m.invalidJson)errors.push('metadata/'+s.code);else unverified.push('metadata/'+s.code)}
-  else {const x=m.body?.[1]?.[0];if(x?.id!==s.code||x.source?.id!=='2'||typeof x.sourceOrganization!=='string')errors.push('metadata/'+s.code)}
-  if(d.error){if(d.invalidJson)errors.push(s.code);else unverified.push(s.code)}
-  else {
+ const startedAt=new Date().toISOString(),r=await runEndpoints(manifest,opts);
+ // Only transient in-memory bodies are inspected. No raw bytes, raw data or URLs in diagnostics.
+ const series=new Map(manifest.series.map(s=>[s.code,s]));
+ const rows=r.results.map(({id,attempts,transport,body},i)=>{
+  let contract=transport==='INVALID_JSON'?'INVALID_JSON':'UNKNOWN',sourceDate=null;
+  if(transport==='OK'){
    try{
-    const liveDate=d.body?.[0]?.lastupdated;
-    if(typeof liveDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(liveDate)||!Number.isFinite(Date.parse(liveDate)))throw Error('version');
-    wdiCheckSnapshot(d.body,s,{...manifest,sourceLastUpdated:liveDate});
-    if(d.body[1].some(r=>typeof r.unit!=='string'||!Number.isInteger(r.decimal)||typeof r.footnote!=='string'))throw Error('required raw fields');
-    // An update during the probe is not concluded as a schema drift.
-    if(stable&&liveDate!==before.lastupdated)unverified.push(s.code+' (版本不同)');
-   }catch{errors.push(s.code)}
+    if(i===0||i===r.results.length-1){
+     const x=body?.[1]?.[0];if(x?.id!=='2'||!date(x.lastupdated))throw Error('source');
+     sourceDate=x.lastupdated;
+    }else if(id.startsWith('metadata/')){
+     const s=series.get(id.slice(9,-5)),x=body?.[1]?.[0];
+     if(!s||x?.id!==s.code||x.source?.id!=='2'||typeof x.sourceOrganization!=='string')throw Error('metadata');
+    }else{
+     const s=series.get(id.slice(0,-5)),liveDate=body?.[0]?.lastupdated;
+     if(!s||!date(liveDate))throw Error('date');
+     wdiCheckSnapshot(body,s,{...manifest,sourceLastUpdated:liveDate});
+     if(body[1].some(x=>typeof x.unit!=='string'||!Number.isInteger(x.decimal)||typeof x.footnote!=='string'))throw Error('raw fields');
+     sourceDate=liveDate;
+    }
+    contract='OK';
+   }catch{contract='SCHEMA_MISMATCH';sourceDate=null}
   }
+  return {id,attempts,transport,contract,sourceDate};
+ });
+ const first=rows[0],last=rows.at(-1),both=date(first.sourceDate)&&date(last.sourceDate),stable=both&&first.sourceDate===last.sourceDate;
+ if(both&&!stable)last.contract='SOURCE_VERSION_DRIFT';
+ for(const row of rows.slice(1,-1).filter(x=>!x.id.startsWith('metadata/')&&date(x.sourceDate))){
+  row.contract=stable?(row.sourceDate===first.sourceDate?'OK':'SOURCE_VERSION_DRIFT'):(both?'SOURCE_VERSION_DRIFT':'UNKNOWN');
  }
+ const diagnostic=createDiagnostic(manifest,{policy:r.policy,elapsedMs:r.elapsedMs,rows,startedAt,completedAt:new Date().toISOString(),context:opts.context});
+ const s=diagnostic.summary;
  const checks=[
-  check('source.availability','source','WDI API 取得並解析回應',unavailable?'fail':'pass',reachable+'/'+inputs.length+' 個固定端點成功；耗時 '+Math.round((performance.now()-started)/1000)+' 秒',reachable,inputs.length),
-  check('schema.live','schema','WDI 即時資料結構',errors.length?'fail':unverified.length?'unknown':'pass',errors.length?'契約不符：'+errors.join(', '):unverified.length?'未能檢查：'+unverified.join(', '):'5 系列資料格點、元資料及必要欄位符合目前契約',errors.length,0),
-  check('freshness.upstream','freshness','WDI 來源版本',!stable?'unknown':before.lastupdated<manifest.sourceLastUpdated?'fail':before.lastupdated>manifest.sourceLastUpdated?'warn':'pass',!stable?'未取得一致來源日期；不可假定來源未更新':'已登記 '+manifest.sourceLastUpdated+'；來源 '+before.lastupdated+(before.lastupdated>manifest.sourceLastUpdated?'；請安排 ETL 擷取及人工覆核':'')),
+  check('source.availability','source','WDI API 取得並解析回應',s.availability,s.reachable+'/'+s.expected+' 個固定端點成功；耗時 '+Math.round(s.elapsedMs/1000)+' 秒',s.reachable,s.expected),
+  check('schema.live','schema','WDI 即時資料結構',s.schema,s.failures.length?'契約不符：'+s.failures.join(', '):s.unverified.length?'未能檢查：'+s.unverified.join(', '):'5 系列資料格點、元資料及必要欄位符合目前契約',s.failures.length,0),
+  check('freshness.upstream','freshness','WDI 來源版本',s.freshness,!s.stable?'未取得一致來源日期；不可假定來源未更新':'已登記 '+manifest.sourceLastUpdated+'；來源 '+s.before+(s.freshness==='warn'?'；請安排 ETL 擷取及人工覆核':''))
  ];
- return checks;
+ return {checks,diagnostic};
 }
-module.exports={probe};
+async function probe(manifest,opts){return (await probeWithDiagnostics(manifest,opts)).checks}
+module.exports={probe,probeWithDiagnostics};

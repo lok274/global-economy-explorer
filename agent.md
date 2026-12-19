@@ -1379,3 +1379,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 48 — Portable Review Closure Evidence Bundle & Independent Replay
 
 依 docs/closure-bundle.md，新增本機 Node.js 專用 pack/verify；只接受固定原件角色、連續編號與既有大小上限，整包 24 MiB，使用登記批次重新重演 Stage 40–46（包含順序、重複份數、修補前後收據及 progress），拒絕跨環境、失效版本、虛假結案及重新計算指紋的篡改。封裝為固定 canonical JSON .bundle，僅於 Git 工作樹外私有目錄以不覆寫方式建立，只輸出摘要，不上傳、不讀取 JSON 路徑、不修改原件、研究狀態或正式發布，不新增瀏覽器 runtime 依賴。完整選取覆蓋不得解讀為身份認證、人工覆核完成或批准。Stage 47 v21 效能門檻與容量基線沿用，不放寬。
+
+### Stage 49 — Upstream Data Resilience & Incident Diagnostics
+
+依 docs/source-resilience.md，沿用已登記 WDI 批次及固定 ETL 請求，12 個角色序列唯讀探測；每端點最多 3 嘗試、15 秒／次、整輪 180 秒、8 MiB／回應，限流與暫態網絡故障有限重試，過長 Retry-After 不提前重試。傳輸與結構／版本分開，未核實不可當成功；保留 v1 監控報告與失敗退出。獨立 128 KiB canonical 診斷 JSON 與 SHA-256，離線重算元資料、固定順序、重試證據及狀態；無原始 API 值、認證簽署、研究證據或發布授權。人工 recover 全輪重新探測、與前次同批次報告比較，非自動發布；CI 只在可信既有監控工作流程保存操作診斷，PR 只做合成 fixture。Stage 47 v21 效能與容量門檻不變，無新瀏覽器依賴。

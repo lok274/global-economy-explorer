@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate bounded WDI source resilience and diagnostic replay
+        run: node tests/source-resilience.test.js
       - name: Validate private closure evidence bundle and independent replay
         run: node tests/closure-bundle.test.js
       - name: Validate modular review tools and cold-load boundaries

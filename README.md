@@ -227,3 +227,9 @@ WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆�
 ### Stage 48 — Portable Review Closure Evidence Bundle & Independent Replay
 
 本機 Node.js 工具將 Stage 40–46 原件整理為 24 MiB 內私人的 canonical JSON 證據包（.bundle）；重讀已登記批次、重演每階段及修補前後收據，保留輸入順序及重複份數，區分完整與部分選取覆蓋。獨立驗證須明確環境；無上傳、持久化工作台、身份驗證或正式發布。證據包只可置於 Git 工作樹外、不可覆寫、不加密；不增加網頁 JS。[本機操作及核驗契約](docs/closure-bundle.md)。
+
+### Stage 49 — Upstream Data Resilience & Incident Diagnostics
+
+- 本機唯讀 WDI 探測及有界重試；12 個固定角色，端點級 HTTP／錯誤／契約診斷，保留既有監控失敗判定。
+- 版本化 128 KiB 診斷報告及離線元資料重演核驗，無原始 API 數值、研究證據、身份或正式發布證明。
+- 參閱 [上游來源韌性及診斷](docs/source-resilience.md)；不增加前端 JavaScript、不放寬既有效能上限。
