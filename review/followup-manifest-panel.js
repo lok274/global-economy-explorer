@@ -1,5 +1,6 @@
 import {appEnvironment} from '../config/environment.js';
 import {createFollowupManifest,verifyFollowupManifest,checkHandoffSelection,auditFollowupHandoffs,MAX_FILES} from './followup-manifest.js';
+import {createHandoffAuditReceiptPanel} from "./handoff-audit-receipt-panel.js";
 function createFollowupManifestPanel(model,root){
  const $=id=>document.getElementById('handoff-audit-'+id),el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
  root.innerHTML=`<h3>再覆核計劃憑證及交接覆蓋審計</h3>
@@ -10,11 +11,12 @@ function createFollowupManifestPanel(model,root){
  <div class="review-controls"><label>選取 1–80 份 Stage 36 交接檔（每份 16 KiB）<input id="handoff-audit-files" type="file" multiple accept=".json,application/json"></label><button id="handoff-audit-run" type="button" class="solid" disabled>執行覆蓋審計</button><button id="handoff-audit-clear-files" type="button" class="outline" disabled>清除交接選取</button></div>
  <p id="handoff-audit-selected" role="status"></p><div id="handoff-audit-result" hidden><p id="handoff-audit-summary" role="status" aria-live="polite"></p>
  <div class="scroll"><table aria-label="預期交接分組覆蓋"><thead><tr><th>分組</th><th>筆數</th><th>狀態</th><th>配對輸入</th></tr></thead><tbody id="handoff-audit-groups"></tbody></table></div>
- <div class="scroll"><table aria-label="所選交接檔核對"><thead><tr><th>輸入次序</th><th>狀態</th><th>分組</th><th>筆數</th><th>重複來源</th></tr></thead><tbody id="handoff-audit-inputs"></tbody></table></div></div></div>`;
+ <div class="scroll"><table aria-label="所選交接檔核對"><thead><tr><th>輸入次序</th><th>狀態</th><th>分組</th><th>筆數</th><th>重複來源</th></tr></thead><tbody id="handoff-audit-inputs"></tbody></table></div><section id="handoff-receipt-panel" hidden></section></div></div>`;
+ const receiptPanel=createHandoffAuditReceiptPanel(model,document.getElementById('handoff-receipt-panel'));
  const labels={matched:'配對',missing:'缺漏',unexpected:'不符分組',invalid:'無效',duplicate:'重複'};
  let source=null,chosen=null,certificate=null,files=Object.freeze([]),audit=null,busy=false,epoch=0,controller=null;
  const note=t=>$('status').textContent=t,valid=()=>Boolean(source?.plan?.groups.length);
- function controls(){root.hidden=!valid();$('export').disabled=!valid()||busy;$('manifest').disabled=!valid();$('verify').disabled=!valid()||!chosen||busy;$('clear').disabled=!chosen&&!certificate&&!busy;$('work').hidden=!certificate;$('run').disabled=!certificate||!files.length||busy;$('clear-files').disabled=!files.length;$('selected').textContent='已選取 '+files.length+' / '+MAX_FILES+' 份；執行審計前不讀取。';$('result').hidden=!audit}
+ function controls(){root.hidden=!valid();$('export').disabled=!valid()||busy;$('manifest').disabled=!valid();$('verify').disabled=!valid()||!chosen||busy;$('clear').disabled=!chosen&&!certificate&&!busy;$('work').hidden=!certificate;$('run').disabled=!certificate||!files.length||busy;$('clear-files').disabled=!files.length;$('selected').textContent='已選取 '+files.length+' / '+MAX_FILES+' 份；執行審計前不讀取。';$('result').hidden=!audit;receiptPanel.setSource(source?.scope,source?.result,source?.proof,source?.plan,certificate,audit)}
  function abort(){controller?.abort();controller=null;epoch++;busy=false}
  function resetAudit(){abort();audit=null;$('summary').textContent='';$('groups').replaceChildren();$('inputs').replaceChildren();controls()}
  function resetProof(){certificate=null;files=Object.freeze([]);$('binding').textContent='';$('files').value='';resetAudit()}
