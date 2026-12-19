@@ -2,6 +2,7 @@ import { appEnvironment } from "../config/environment.js";
 import { ROW_CHECKS } from "../data/quality-review.js";
 import { openFindingsScope,STATES,REASON_LABELS } from "./findings-model.js";
 import { CLASSES,MIN_FILES,MAX_FILES,PAGE_SIZE,checkSelection,reconcileFindingsReports,reconciliationRows,findingsReconciliationEligibility,createReconciliationReport } from "./findings-reconciliation.js";
+import {createConflictFollowupPanel} from "./conflict-followup-panel.js";
 function createFindingsReconciliationPanel(model,root,openRow){
  const $=id=>document.getElementById('reconcile-'+id),el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
  const option=(v,t)=>{const e=el('option',t);e.value=v;return e},button=(t,fn)=>{const e=el('button',t);e.type='button';e.className='outline';e.addEventListener('click',fn);return e};
@@ -24,13 +25,15 @@ function createFindingsReconciliationPanel(model,root,openRow){
  <div id="reconcile-detail" tabindex="-1" hidden><h3>逐筆聲稱差異</h3><p id="reconcile-detail-info"></p><ul id="reconcile-claims"></ul><button id="reconcile-origin" type="button" class="outline">查看原始觀測及引證</button></div>
  <div class="review-controls"><button id="reconcile-export" class="outline" type="button" disabled>下載交叉核對摘要 JSON</button></div>
  <p id="reconcile-export-state"></p><p>下載只包含所選集合的重新計算摘要、識別碼、分類及指紋；須保留原 Stage 41 報告才可重演確切逐項差異。無自動存取工作台、上傳、決定勝出聲稱或發布功能。</p>
+ <section id="reconcile-followup" hidden></section>
  </div></div>`;
+ const followup=createConflictFollowupPanel(model,$('followup'),openRow);
  let scope=null,files=Object.freeze([]),result=null,candidate=null,selected=null,offset=0,epoch=0,busy=false,controller=null;
  const note=t=>$('feedback').textContent=t,hideDetail=()=>{selected=null;$('detail').hidden=true;$('detail-info').textContent='';$('claims').replaceChildren()};
  function controls(){
   $('work').hidden=!scope;$('clear').disabled=!scope&&!busy&&!candidate;$('run').disabled=busy||files.length<MIN_FILES||files.length>MAX_FILES;$('clear-files').disabled=!files.length;
   const state=findingsReconciliationEligibility(scope,result);$('export').disabled=busy||!state.eligible;$('export-state').textContent=state.reason;
-  $('staged').textContent='已選取 '+files.length+' / '+MAX_FILES+' 份；執行核對前不讀取檔案。';$('results').hidden=!result;
+  $('staged').textContent='已選取 '+files.length+' / '+MAX_FILES+' 份；執行核對前不讀取檔案。';$('results').hidden=!result;followup.setSource(scope,result,!busy&&!candidate);
  }
  function interrupt(){controller?.abort();controller=null;epoch++;busy=false;candidate=null;$('preview').hidden=true;$('preview-text').textContent=''}
  function resetResult(){result=null;offset=0;hideDetail();$('summary').textContent='';$('inputs').replaceChildren();$('rows').replaceChildren();$('page').textContent='';controls()}
