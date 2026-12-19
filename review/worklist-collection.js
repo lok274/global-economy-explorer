@@ -1,6 +1,6 @@
+import {need} from "./portable-json.js";
 // Stage 39: bounded staged input collection; no file reads, persistence or implicit truncation.
 const MIN_AUDIT_FILES=2,MAX_AUDIT_FILES=80,MAX_SELECTION_FILES=8,INPUT_PAGE_SIZE=20;
-const need=(ok,message)=>{if(!ok)throw Error(message)};
 function stageFiles(current,selected,mode){
   need(Array.isArray(current)&&current.length<=MAX_AUDIT_FILES&&Array.isArray(selected)&&['append','replace'].includes(mode),'無效交接檔收集');
   const min=mode==='replace'?MIN_AUDIT_FILES:1;

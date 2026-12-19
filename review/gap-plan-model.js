@@ -1,8 +1,8 @@
+import {need} from "./portable-json.js";
 // Stage 38: partition only the gaps of an authentic in-memory Stage 37 selection audit.
 import { isVerifiedAuditFor } from "./worklist-audit-model.js";
 import { createReviewPlan,MAX_PLAN_ROWS } from "./plan-model.js";
 const GROUP_SIZES=Object.freeze([10,20,MAX_PLAN_ROWS]),GRADES=Object.freeze(['A','B','C']);
-const need=(ok,msg)=>{if(!ok)throw Error(msg)};
 const plans=new WeakMap();
 function gapEligibility(model,environment,audit){
   if(!isVerifiedAuditFor(model,environment,audit))return {eligible:false,reason:'請先核對目前批次及環境的交接清單。'};

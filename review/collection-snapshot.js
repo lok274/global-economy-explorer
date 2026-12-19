@@ -1,12 +1,10 @@
+import {need, exact, sha, digest} from "./portable-json.js";
 // Stage 40: portable canonical collection of validated selections, not a report or authority.
 import { QUALITY_POLICY_VERSION } from "../data/quality-review.js";
 import { validateReviewPlan,MAX_PLAN_BYTES } from "./plan-model.js";
 import { isVerifiedAuditFor,verifiedAuditWorklists,reconcileWorklists,MIN_AUDIT_FILES,MAX_AUDIT_FILES } from "./worklist-audit-model.js";
 const SNAPSHOT_KIND='gese-wdi-worklist-collection',SNAPSHOT_VERSION='1.0.0',MAX_SNAPSHOT_BYTES=2*1024*1024;
 const keys=['kind','schemaVersion','qualityPolicyVersion','environment','batchId','manifestSha256','sourceVersion','worklists','sha256'];
-const need=(ok,message)=>{if(!ok)throw Error(message)};
-const exact=(v,ks)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype&&Object.keys(v).length===ks.length&&ks.every(k=>Object.hasOwn(v,k));
-const sha=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const bytes=v=>new TextEncoder().encode(JSON.stringify(v)).byteLength;
 const checkCancelled=signal=>{if(signal?.aborted)throw Error('快照操作已取消；收集已變更。')};
 function snapshotEligibility(model,environment,audit){
@@ -20,12 +18,8 @@ function body(model,environment,worklists){
   need(new Set(worklists.map(w=>w.sha256)).size>=2,'集合須包含至少兩份不同有效清單');
   return {kind:SNAPSHOT_KIND,schemaVersion:SNAPSHOT_VERSION,qualityPolicyVersion:QUALITY_POLICY_VERSION,environment,...model.key,worklists};
 }
-async function digest(value){
-  need(globalThis.crypto?.subtle,'SHA-256 不可用；請使用 HTTPS 或 localhost。');
-  return Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)))),n=>n.toString(16).padStart(2,'0')).join('');
-}
 async function seal(model,environment,worklists){
-  const b=body(model,environment,worklists),value={...b,sha256:await digest(b)};
+  const b=body(model,environment,worklists),value={...b,sha256:await digest(b,'SHA-256 不可用；請使用 HTTPS 或 localhost。')};
   need(bytes(value)+1<=MAX_SNAPSHOT_BYTES,'集合快照超過 2 MiB');return value;
 }
 async function createCollectionSnapshot(model,environment,audit){

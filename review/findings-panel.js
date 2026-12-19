@@ -1,3 +1,4 @@
+import {downloadJson} from "./download-json.js";
 import { appEnvironment } from "../config/environment.js";
 import { ROW_CHECKS } from "../data/quality-review.js";
 import { STATES,REASONS,REASON_LABELS,CHECK_KEYS,openFindingsScope,createFinding,mergeFindings,summarizeFindings,createFindingsReport,readFindingsReport } from "./findings-model.js";
@@ -58,7 +59,7 @@ function createFindingsPanel(model,root,openRow){
  $('cancel').addEventListener('click',()=>{invalidate();actions();note('已取消；目前範圍及聲稱不變。');$('scope').focus()});
  $('apply').addEventListener('click',()=>{if(!candidate)return;const {type,next}=candidate;invalidate();if(type==='scope'){scope=next;claims=Object.freeze([]);$('filter').value=''}else claims=next;render();note(type==='scope'?'已確認載入集合範圍。':'已明確合併未認證結果，未批准或發布。');$('row').focus()});
  $('clear').addEventListener('click',()=>{invalidate();scope=null;claims=Object.freeze([]);render();note('已清除本機範圍及聲稱。');$('scope').focus()});
- $('export').addEventListener('click',async()=>{if(!scope||!claims.length||busy)return;invalidate();const token=epoch;busy=true;actions();try{const report=await createFindingsReport(scope,claims);if(token!==epoch)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report)+'\n'],{type:'application/json'})),a=el('a','');try{a.href=url;a.download='gese-wdi-review-findings-'+report.environment+'-'+report.sha256.slice(0,12)+'.json';document.body.append(a);a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}note('已觸發覆核結果下載；非正式覆核封包。')}catch(e){if(token===epoch)note(e.message)}finally{if(token===epoch){busy=false;actions()}}});
+ $('export').addEventListener('click',async()=>{if(!scope||!claims.length||busy)return;invalidate();const token=epoch;busy=true;actions();try{const report=await createFindingsReport(scope,claims);if(token!==epoch)return;downloadJson(report,'gese-wdi-review-findings-'+report.environment+'-'+report.sha256.slice(0,12)+'.json');note('已觸發覆核結果下載；非正式覆核封包。')}catch(e){if(token===epoch)note(e.message)}finally{if(token===epoch){busy=false;actions()}}});
  render();
 }
 export {createFindingsPanel};

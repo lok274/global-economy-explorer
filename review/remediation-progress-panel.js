@@ -1,3 +1,4 @@
+import {downloadJson} from "./download-json.js";
 import {appEnvironment} from '../config/environment.js';
 import {receiptEligibility} from './handoff-audit-receipt.js';
 import {createRemediationProgress,verifyRemediationProgress} from './remediation-progress.js';
@@ -23,7 +24,7 @@ function createRemediationProgressPanel(model,root){
  $('prior').addEventListener('change',()=>{const f=$('prior').files[0];$('prior').value='';if(!f||!eligible())return;resetReport();prior=f;controls();note('已選取原收據，尚未核驗。')});
  $('clear').addEventListener('click',()=>{reset();$('prior').focus()});
  $('run').addEventListener('click',async()=>{if($('run').disabled)return;resetReport();const {id,signal}=start();try{const v=await createRemediationProgress(...args(),prior,{signal});if(id!==epoch)return;report=v;render();note('前後原件核驗一致；可下載進度報告。')}catch(e){if(id===epoch)note(e.message)}finally{finish(id)}});
- $('export').addEventListener('click',()=>{if($('export').disabled)return;const v=report,url=URL.createObjectURL(new Blob([JSON.stringify(v)+'\n'],{type:'application/json'})),a=el('a','');try{a.href=url;a.download='gese-wdi-remediation-progress-'+v.environment+'-'+v.sha256.slice(0,12)+'.json';document.body.append(a);a.click();note('已觸發進度報告下載。')}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}});
+ $('export').addEventListener('click',()=>{if($('export').disabled)return;const v=report;downloadJson(v,'gese-wdi-remediation-progress-'+v.environment+'-'+v.sha256.slice(0,12)+'.json');note('已觸發進度報告下載。');});
  $('report').addEventListener('change',()=>{const f=$('report').files[0];$('report').value='';if(!f||!report)return;abort();reportFile=f;controls();note('已選取進度報告，尚未重驗。')});
  $('verify').addEventListener('click',async()=>{if($('verify').disabled)return;const {id,signal}=start();try{await verifyRemediationProgress(...args(),prior,reportFile,{signal});if(id!==epoch)return;note('進度報告與前後原件重演完全一致。')}catch(e){if(id===epoch)note(e.message)}finally{finish(id)}});
  reset();return Object.freeze({setSource});

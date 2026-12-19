@@ -1,6 +1,6 @@
 // Native module graph, independent scope, bootstrapping and real delegated action payloads.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const {root,read,siteScripts,htmlEntries,moduleGraph,moduleImports}=require('../scripts/site-manifest');
+const {root,read,siteScripts,htmlEntries,moduleGraph,reachableModuleGraph,moduleImports}=require('../scripts/site-manifest');
 const {createModuleHarness}=require('./esm-harness');
 (async()=>{
 const html=read('index.html'),scripts=siteScripts(html),entries=htmlEntries(html);
@@ -16,7 +16,7 @@ ok(appJs.every(p=>scripts.some(s=>s.file===p)),'every application module reachab
 ok(new Set(scripts.map(s=>s.file)).size===scripts.length,'single canonical instance per module');
 const reviewEntries=htmlEntries(read('wdi-review.html'));
 ok(reviewEntries.length===1&&reviewEntries[0].file==='wdi-review.js'&&reviewEntries[0].type==='module','independent native WDI entry');
-const reviewGraph=moduleGraph('wdi-review.js');
+const reviewGraph=reachableModuleGraph('wdi-review.js');
 ok(reviewGraph.includes('data/wdi-core-staging.js')&&!reviewGraph.some(f=>f.startsWith('app/features/')||f==='data/illustrative-profiles.js'||f==='data/illustrative-research.js'||f.startsWith('data/partitions/teaching/')||f.startsWith('data/partitions/published/')),'review graph remains separate');
 for(const {file} of scripts){
  const source=read(file);

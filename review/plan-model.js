@@ -1,12 +1,10 @@
+import {need, exact, sha, digest} from "./portable-json.js";
 // Stage 36: portable work selection only. No observation values, review decisions or authority.
 import { QUALITY_POLICY_VERSION } from "../data/quality-review.js";
 const PLAN_KIND='gese-wdi-review-worklist',PLAN_VERSION='1.0.0',MAX_PLAN_ROWS=30,MAX_PLAN_BYTES=16*1024;
 const ENVIRONMENTS=['production','preview','development'];
 const STATUSES=['pending','stale','candidate','confirmedMissing','needsCorrection','rejected'];
 const keys=['kind','schemaVersion','qualityPolicyVersion','environment','batchId','manifestSha256','sourceVersion','observationIds','sha256'];
-const need=(ok,message)=>{if(!ok)throw Error(message)};
-const exact=(v,ks)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype&&Object.keys(v).length===ks.length&&ks.every(k=>Object.hasOwn(v,k));
-const sha=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 function checkedIds(model,ids,{allowEmpty=false}={}){
   need(Array.isArray(ids)&&ids.length<=(MAX_PLAN_ROWS)&&(allowEmpty||ids.length>0)&&new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&model.quality(id)),'清單必須包含同一批次的唯一觀測識別碼（最多 30 筆）');
   return [...ids].sort();
@@ -33,12 +31,8 @@ function body(model,environment,ids){
   need(ENVIRONMENTS.includes(environment),'無效工作清單環境');
   return {kind:PLAN_KIND,schemaVersion:PLAN_VERSION,qualityPolicyVersion:QUALITY_POLICY_VERSION,environment,...model.key,observationIds:checkedIds(model,ids)};
 }
-async function digest(body){
-  need(globalThis.crypto?.subtle,'SHA-256 不可用；請使用 HTTPS 或 localhost。');
-  return Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)))),n=>n.toString(16).padStart(2,'0')).join('');
-}
 async function createReviewPlan(model,environment,ids){
-  const b=body(model,environment,ids);return {...b,sha256:await digest(b)};
+  const b=body(model,environment,ids);return {...b,sha256:await digest(b,'SHA-256 不可用；請使用 HTTPS 或 localhost。')};
 }
 async function validateReviewPlan(model,environment,value){
   need(exact(value,keys)&&value.kind===PLAN_KIND&&value.schemaVersion===PLAN_VERSION&&value.qualityPolicyVersion===QUALITY_POLICY_VERSION&&sha(value.sha256),'無效工作清單格式或政策版本（不是覆核封包）');

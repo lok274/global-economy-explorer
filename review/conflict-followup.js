@@ -1,18 +1,12 @@
+import {need, same} from "./portable-json.js";
 // Stage 43: verify a historical summary against the exact current Stage 42 replay.
 // Only an authenticated in-memory replay can supply follow-up observations.
 import { createReconciliationReport,findingsReconciliationEligibility,MAX_EXPORT_BYTES } from './findings-reconciliation.js';
 import { createReviewPlan,MAX_PLAN_ROWS } from './plan-model.js';
 const GROUP_SIZES=Object.freeze([10,20,MAX_PLAN_ROWS]);
 const MODES=Object.freeze({all:'全部建議再覆核',conflict:'狀態衝突',partial:'部分一致',evidence:'需要證據'});
-const proofs=new WeakMap(),plans=new WeakMap(),need=(ok,msg)=>{if(!ok)throw Error(msg)};
+const proofs=new WeakMap(),plans=new WeakMap();
 const cancelled=signal=>need(!signal?.aborted,'摘要核驗已取消');
-// Compare only along the bounded, locally generated expected structure. Object key order
-// and whitespace are irrelevant; array order, types, fields and all digests are exact.
-function same(expected,actual){
- if(expected===null||typeof expected!=='object')return expected===actual;
- if(Array.isArray(expected))return Array.isArray(actual)&&expected.length===actual.length&&expected.every((v,i)=>same(v,actual[i]));
- return actual!==null&&typeof actual==='object'&&!Array.isArray(actual)&&Object.getPrototypeOf(actual)===Object.prototype&&Object.keys(expected).length===Object.keys(actual).length&&Object.keys(expected).every(k=>Object.hasOwn(actual,k)&&same(expected[k],actual[k]));
-}
 const needsFollowup=r=>r.classification==='conflict'||r.classification==='partial'||r.needsEvidence;
 const matches=(r,mode)=>mode==='all'||(mode==='evidence'?r.needsEvidence:r.classification===mode);
 async function verifyReconciliationReplay(scope,result,file,{signal}={}){

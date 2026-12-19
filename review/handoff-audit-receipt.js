@@ -1,9 +1,10 @@
+import {need, digest as hashAuditValue, same, freeze} from "./portable-json.js";
 // Stage 45: a receipt describes a verified selection, never delivery or human review.
 import {QUALITY_POLICY_VERSION} from '../data/quality-review.js';
-import {isCurrentFollowupAudit,hashAuditValue,sameAuditValue as same,freezeAuditValue as freeze} from './followup-manifest.js';
+import {isCurrentFollowupAudit} from './followup-manifest.js';
 import {createConflictHandoff} from './conflict-followup.js';
 const KIND='gese-wdi-handoff-audit-receipt',VERSION='1.0.0',MAX_RECEIPT_BYTES=128*1024;
-const verified=new WeakMap(),need=(ok,msg)=>{if(!ok)throw Error(msg)},cancelled=signal=>need(!signal?.aborted,'審計收據操作已取消');
+const verified=new WeakMap(),cancelled=signal=>need(!signal?.aborted,'審計收據操作已取消');
 function receiptEligibility(model,environment,scope,result,proof,plan,certificate,audit){
  if(!isCurrentFollowupAudit(model,environment,scope,result,proof,plan,certificate,audit))return {eligible:false,reason:'須先執行當次已核驗計劃的交接覆蓋審計。'};
  if(audit.invalid||audit.unexpected||!audit.matched)return {eligible:false,reason:'須至少一個精確配對，且無無效或不符清單，才可核發收據或修補缺漏。'};

@@ -1,3 +1,4 @@
+import {downloadJson} from "./download-json.js";
 import { appEnvironment } from "../config/environment.js";
 import { addPlanRows,planProgress,createReviewPlan,readReviewPlan,MAX_PLAN_ROWS } from "./plan-model.js";
 import { ISSUE_LABELS } from "./readiness-model.js";
@@ -39,8 +40,7 @@ function createReviewPlanPanel(model,manifest,statusOf,openRow){
   $('plan-clear').addEventListener('click',()=>{replace([]);feedback('已清空工作清單；原有覆核決定不變。')});
   $('plan-export').addEventListener('click',async()=>{
     try{
-      const file=await createReviewPlan(model,appEnvironment,ids),blob=new Blob([JSON.stringify(file,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a','');
-      a.href=url;a.download='gese-wdi-review-worklist-'+appEnvironment+'-'+file.sha256.slice(0,12)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      const file=await createReviewPlan(model,appEnvironment,ids);downloadJson(file,'gese-wdi-review-worklist-'+appEnvironment+'-'+file.sha256.slice(0,12)+'.json',2);
       feedback('已觸發 '+file.observationIds.length+' 筆交接清單下載；SHA-256 只檢查內容完整性。');
     }catch(e){feedback(e.message)}
   });

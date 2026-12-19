@@ -147,6 +147,6 @@ const {createModuleHarness}=require('./esm-harness');
  const w=await w1;eq(w.stage.summary.records,715,'validated WDI count');
  const firstFetches=fetches;await staging.readWdiBatch();eq(fetches,firstFetches*2,'later WDI read rehashes all raw snapshots');
  ok(r.evidence.publication()===mainBefore,'WDI cache cannot alter formal generation');
- ok(!moduleGraph('wdi-review.js').some(f=>/repositories\/evidence\.js|official-observations|evidence-registry|partitions\/teaching/.test(f))&&!reachableModuleGraph('app/core/bootstrap.js').includes('data/repositories/staging.js'),'one-way staging isolation; shared catalog/cache utilities contain no publication data');
+ ok(!reachableModuleGraph('wdi-review.js').some(f=>/repositories\/evidence\.js|official-observations|evidence-registry|partitions\/teaching/.test(f))&&!reachableModuleGraph('app/core/bootstrap.js').includes('data/repositories/staging.js'),'one-way staging isolation; shared catalog/cache utilities contain no publication data');
  const diagnostics=r.cache.diagnostics();console.log('Unified cache lifecycle verified. '+JSON.stringify({checks,regions:Object.keys(diagnostics).length,capacity:Object.values(CACHE_POLICIES).reduce((n,p)=>n+p.capacity,0),comparisonEvictions:diagnostics.comparisons.evictions,comparisonHits:diagnostics.comparisons.hits,stagingFetchesPerRead:firstFetches},null,2));
 })().catch(error=>{console.error(error);process.exitCode=1;});

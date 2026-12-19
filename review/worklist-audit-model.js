@@ -1,8 +1,8 @@
+import {need} from "./portable-json.js";
 // Stage 37: reconcile selected Stage 36 worklists only. This is not reviewer assignment or approval.
 import { readReviewPlan,MAX_PLAN_BYTES } from "./plan-model.js";
 import { MIN_AUDIT_FILES,MAX_AUDIT_FILES } from "./worklist-collection.js";
 const AUDIT_PAGE_SIZE=25;
-const need=(ok,msg)=>{if(!ok)throw Error(msg)};
 // An audit is a frozen in-memory result of actual validated inputs, not an importable report.
 const verifiedAudits=new WeakMap();
 function freezeAudit(value){if(value&&typeof value==='object'){for(const child of Object.values(value))freezeAudit(child);Object.freeze(value)}return value}
