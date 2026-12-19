@@ -52,21 +52,23 @@ function requests(first,last){
   list.push({file:'metadata/source-after.json',url:c.sourceMetadataUrl});
   return list;
 }
-async function fetchBytes(url,{fetcher=globalThis.fetch,timeoutMs=30000,wait=ms=>new Promise(r=>setTimeout(r,ms)),attempts=3}={}){
+async function fetchBytes(url,{fetcher=globalThis.fetch,timeoutMs=30000,wait=ms=>new Promise(r=>setTimeout(r,ms)),attempts=3,signal}={}){
   requireOk(new URL(url).origin==='https://api.worldbank.org','Only World Bank API is allowed');
   let last;
   for(let i=0;i<attempts;i++){
     try{
-      const res=await fetcher(url,{signal:AbortSignal.timeout(timeoutMs),redirect:'error',headers:{Accept:'application/json'}});
+      const res=await fetcher(url,{signal:signal?AbortSignal.any([signal,AbortSignal.timeout(timeoutMs)]):AbortSignal.timeout(timeoutMs),redirect:'error',headers:{Accept:'application/json'}});
       if(!res.ok){const err=Error('HTTP '+res.status);err.permanent=res.status!==429&&res.status<500;throw err}
       requireOk(res.body,'Empty HTTP response');
       const reader=res.body.getReader(),parts=[];let size=0;
+      const cancel=()=>{void reader.cancel().catch(()=>{})};
+      if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});
       try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>8*1024*1024){const e=Error('API response exceeded 8 MiB');e.permanent=true;throw e}parts.push(Buffer.from(value))}}
-      finally{await reader.cancel().catch(()=>{})}
+      finally{signal?.removeEventListener('abort',cancel);await reader.cancel().catch(()=>{})}
       const b=Buffer.concat(parts);parse(b,url);return b;
     }catch(e){last=e;if(e.permanent||i===attempts-1)break;await wait(1000*2**i)}
   }
-  throw Error('WDI extract failed: '+url+' — '+last.message);
+  throw Error('WDI extract failed: '+url+' — '+last.message,{cause:last});
 }
 async function extract(first,last,options={}){
   const snapshots=new Map();

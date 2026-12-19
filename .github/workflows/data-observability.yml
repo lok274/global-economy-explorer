@@ -80,6 +80,7 @@ jobs:
       - name: Validate monitoring rules offline
         run: |
           node tests/observability.test.js
+          node tests/source-resilience.test.js
           node tests/service-level-management.test.js
       - name: Run live source and read-only repository checks
         env:
