@@ -48,6 +48,8 @@ jobs:
         run: node tests/worklist-audit.test.js
       - name: Validate bounded evidence review worklist and handoff
         run: node tests/review-plan.test.js
+      - name: Validate asynchronous AI queue and signature replay
+        run: node tests/ai-queue.test.js
       - name: Validate configured independent signed AI evidence and automatic candidate policy
         run: node tests/ai-review.test.js
       - name: Validate isolated official-data release readiness and research activation
