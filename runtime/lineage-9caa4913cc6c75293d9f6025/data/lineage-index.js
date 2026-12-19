@@ -1,0 +1,720 @@
+// Generated lineage index; read-only. No live authority claim.
+const LINEAGE_INDEX = {
+  "schemaVersion": "1.0.0",
+  "policyVersion": "lineage-explorer-1",
+  "scope": "registered WDI snapshots and locally replayed publication ledger; teaching excluded",
+  "totals": {
+    "batches": 2,
+    "series": 10,
+    "observations": 1430,
+    "citations": 1430,
+    "sources": 2,
+    "missing": 6,
+    "crosschecked": 1287,
+    "active": 0,
+    "claims": 0,
+    "transactions": 0,
+    "submissions": 0
+  },
+  "activeReleaseId": null,
+  "ledger": {
+    "path": "data/publication-ledger.json",
+    "sha256": "978a8d889a9bf6e46d0992b850db1d96acc6bc1cfb697b1aefc8e215dc25bbb3",
+    "bytes": 53
+  },
+  "releases": [],
+  "batches": [
+    {
+      "id": "WDI-CORE-001",
+      "folder": "wdi-core-001",
+      "source": {
+        "schemaVersion": "1.0.0",
+        "id": "SRC.WDI-2026-12-16-f9decc75f4436997",
+        "publicationStatus": "draft",
+        "supersedesId": null,
+        "editor": "ChatGPT — WDI 擷取與資料轉換",
+        "editedAt": "2026-12-18",
+        "review": null,
+        "publishedAt": null,
+        "catalogId": "S1",
+        "publisher": "世界銀行 World Bank",
+        "title": "World Development Indicators — 首批核心統計 WDI-CORE-001",
+        "kind": "dataset",
+        "url": "https://api.worldbank.org/v2/sources/2?format=json",
+        "version": "WDI-2026-12-16-f9decc75f4436997",
+        "releaseDate": "2026-12-16",
+        "releaseDateReason": null,
+        "retrievedAt": "2026-12-18",
+        "scope": "2015–2025 WDI API dataset 2；13 個研究對象、5 系列；來源資料庫最後更新日期，不代表每筆原始統計發布日期；原始回應及 SHA-256 保存於 WDI-CORE-001",
+        "language": "en",
+        "seriesCodes": [
+          "NY.GDP.MKTP.CD",
+          "NY.GDP.MKTP.KD.ZG",
+          "FP.CPI.TOTL.ZG",
+          "NV.SRV.TOTL.ZS",
+          "SL.UEM.TOTL.ZS"
+        ],
+        "rights": {
+          "status": "permitted",
+          "termsUrl": "https://data.worldbank.org/summary-terms-of-use",
+          "note": "CC BY-4.0（各系列指標頁標示；附世界銀行資料使用條款；原始發行機構須歸屬）；原始來源歸屬見各引證；匯出標準化 GDP 尺度由美元改為十億美元；正式發布仍待人工核對。"
+        }
+      },
+      "manifest": {
+        "path": "data/imports/wdi-core-001/manifest.json",
+        "sha256": "a5418722f1bab5781b6fc4f9e4d5b14302fce005138518a3e5f4a705f403a83f",
+        "bytes": 9651
+      },
+      "sourceMetadata": {
+        "path": "data/imports/wdi-core-001/metadata/source.json",
+        "sha256": "85360ca589e3b5e26b8c9d0032484bf0ac400dbd0140728e4f3ddf9fdd93c8a2",
+        "bytes": 236
+      },
+      "retrievedAtUtc": "2026-12-18T00:00:00.000Z",
+      "economies": [
+        "HKG",
+        "SGP",
+        "JPN",
+        "USA",
+        "CHN",
+        "DEU",
+        "IND",
+        "BRA",
+        "EUU",
+        "IDN",
+        "MEX",
+        "SAU",
+        "ZAF"
+      ],
+      "firstYear": 2015,
+      "lastYear": 2025,
+      "counts": {
+        "A": 569,
+        "B": 143,
+        "C": 3,
+        "missing": 3,
+        "crosschecked": 572,
+        "mappingMissing": 715,
+        "total": 715
+      },
+      "series": [
+        {
+          "code": "NY.GDP.MKTP.CD",
+          "indicatorId": "gdp_nominal",
+          "label": "名義 GDP 總量",
+          "unit": "十億美元",
+          "rawUnit": "美元",
+          "factor": 1e-9,
+          "mode": "reported",
+          "methodologyId": "wdi_na_current_usd",
+          "scopeKey": "wdi_domestic_gdp_current_usd",
+          "priceBasis": "現價・市場匯率換算",
+          "populationScope": "境內整體經濟產出；依 WDI 國民帳口徑",
+          "sectorScope": "整體經濟",
+          "sourceOrganization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+          "indicatorUrl": "https://data.worldbank.org/indicator/NY.GDP.MKTP.CD",
+          "raw": {
+            "path": "data/imports/wdi-core-001/NY.GDP.MKTP.CD.json",
+            "sha256": "97885f88b299a4cda77ffa0976d10489a01a2b9fce2f3a090bef25aba682e632",
+            "bytes": 31993
+          },
+          "metadata": {
+            "path": "data/imports/wdi-core-001/metadata/NY.GDP.MKTP.CD.json",
+            "sha256": "51cec1e144a5bad8d92238630c0a305e20116e86d34ad95c7c315ed166255b28",
+            "bytes": 938
+          },
+          "crosscheck": {
+            "path": "data/imports/wdi-core-001/crosscheck/NY.GDP.MKTP.CD.json",
+            "sha256": "c8077f6d5afbba7e2869dc8dedc518fd9abd448717875be183cdd7bb9ee3dd14",
+            "bytes": 29990
+          },
+          "draft": {
+            "path": "data/imports/wdi-core-001/drafts/NY.GDP.MKTP.CD.json",
+            "sha256": "f078878defe033caf6a2b0e4757ac27778859a7345b7db5b6c2af7f85c95a891",
+            "bytes": 481864
+          },
+          "counts": {
+            "code": "NY.GDP.MKTP.CD",
+            "A": 143,
+            "B": 0,
+            "C": 0,
+            "missing": 0,
+            "crosschecked": 143,
+            "mappingMissing": 143,
+            "total": 143
+          },
+          "shard": {
+            "path": "data/lineage/wdi-core-001-NY.GDP.MKTP.CD-6a5e8af4024066ae.json",
+            "sha256": "6a5e8af4024066ae11d90e769328ce8cbd2312bcb537f34e1f75eb01425cd0df",
+            "bytes": 16703
+          },
+          "lifecycle": {}
+        },
+        {
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "indicatorId": "gdp_growth",
+          "label": "實質 GDP 增長率",
+          "unit": "%",
+          "rawUnit": "%",
+          "factor": 1,
+          "mode": "reported",
+          "methodologyId": "wdi_na_growth_2015",
+          "scopeKey": "wdi_domestic_real_gdp_growth",
+          "priceBasis": "不變價格・按年實質變動",
+          "populationScope": "境內整體經濟產出；不變價格（2015 基準美元）變動",
+          "sectorScope": "整體經濟",
+          "sourceOrganization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+          "indicatorUrl": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG",
+          "raw": {
+            "path": "data/imports/wdi-core-001/NY.GDP.MKTP.KD.ZG.json",
+            "sha256": "78ea0d12325a2a6880b7adc56529f1b44e11f606b3eb886287aa5f8c139f7674",
+            "bytes": 33059
+          },
+          "metadata": {
+            "path": "data/imports/wdi-core-001/metadata/NY.GDP.MKTP.KD.ZG.json",
+            "sha256": "ed7703d841d4dde2d1cb858f0dd53229fe3e841f72abb17dbc8c950ad20c88ce",
+            "bytes": 909
+          },
+          "crosscheck": {
+            "path": "data/imports/wdi-core-001/crosscheck/NY.GDP.MKTP.KD.ZG.json",
+            "sha256": "9f2a11e715b08e5969c3f67f61a3a1843acdd922b99b41bcb0f4e053c1c1a3df",
+            "bytes": 31056
+          },
+          "draft": {
+            "path": "data/imports/wdi-core-001/drafts/NY.GDP.MKTP.KD.ZG.json",
+            "sha256": "0394a0ca2bf4fac5da4f3b30c017f0a15997246256350e8469947bc670ee4624",
+            "bytes": 482845
+          },
+          "counts": {
+            "code": "NY.GDP.MKTP.KD.ZG",
+            "A": 143,
+            "B": 0,
+            "C": 0,
+            "missing": 0,
+            "crosschecked": 143,
+            "mappingMissing": 143,
+            "total": 143
+          },
+          "shard": {
+            "path": "data/lineage/wdi-core-001-NY.GDP.MKTP.KD.ZG-15a864aba5c432e5.json",
+            "sha256": "15a864aba5c432e5d7a4070dc33b1410b83251b9c39ad88fb900b36f5297599a",
+            "bytes": 16764
+          },
+          "lifecycle": {}
+        },
+        {
+          "code": "FP.CPI.TOTL.ZG",
+          "indicatorId": "cpi_inflation",
+          "label": "消費物價通脹率",
+          "unit": "%",
+          "rawUnit": "%",
+          "factor": 1,
+          "mode": "reported",
+          "methodologyId": "wdi_ifs_cpi_annual",
+          "scopeKey": "wdi_cpi_annual_change",
+          "priceBasis": "消費物價指數按年變動",
+          "populationScope": "WDI 轉載 IMF IFS 消費籃子；各地籃子與涵蓋人群可能不同",
+          "sectorScope": "家庭消費",
+          "sourceOrganization": "International Financial Statistics database, International Monetary Fund (IMF)",
+          "indicatorUrl": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
+          "raw": {
+            "path": "data/imports/wdi-core-001/FP.CPI.TOTL.ZG.json",
+            "sha256": "11e9ed6223d7a197449f6195221d8afcccaa6dea92907835cb287177f618844a",
+            "bytes": 34921
+          },
+          "metadata": {
+            "path": "data/imports/wdi-core-001/metadata/FP.CPI.TOTL.ZG.json",
+            "sha256": "df9371a3b6c01e55a3f28991e62e1b1ebbe0cd2a7da94456be9938c7a2962233",
+            "bytes": 632
+          },
+          "crosscheck": {
+            "path": "data/imports/wdi-core-001/crosscheck/FP.CPI.TOTL.ZG.json",
+            "sha256": "020910919d7e18e0e965f8600c0a9f64877d75dbaea4e972df8b6ba76bb48981",
+            "bytes": 32918
+          },
+          "draft": {
+            "path": "data/imports/wdi-core-001/drafts/FP.CPI.TOTL.ZG.json",
+            "sha256": "65ab27b1af9c416828361c69193ce276088fdaee4964c66629933e1d31483ee0",
+            "bytes": 412422
+          },
+          "counts": {
+            "code": "FP.CPI.TOTL.ZG",
+            "A": 142,
+            "B": 0,
+            "C": 1,
+            "missing": 1,
+            "crosschecked": 143,
+            "mappingMissing": 143,
+            "total": 143
+          },
+          "shard": {
+            "path": "data/lineage/wdi-core-001-FP.CPI.TOTL.ZG-76247ac568086678.json",
+            "sha256": "76247ac568086678a7b6b3b478c90c64dfeddd71626a374d393e06f2848b5e64",
+            "bytes": 16789
+          },
+          "lifecycle": {}
+        },
+        {
+          "code": "NV.SRV.TOTL.ZS",
+          "indicatorId": "services_share",
+          "label": "服務業佔 GDP 比重",
+          "unit": "%",
+          "rawUnit": "%",
+          "factor": 1,
+          "mode": "reported",
+          "methodologyId": "wdi_na_services_share",
+          "scopeKey": "wdi_domestic_services_share",
+          "priceBasis": "產業增加值佔 GDP 比率",
+          "populationScope": "服務產業增加值佔 GDP（ISIC Rev.4 範圍；各地分類調整待核）",
+          "sectorScope": "服務業",
+          "sourceOrganization": "Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+          "indicatorUrl": "https://data.worldbank.org/indicator/NV.SRV.TOTL.ZS",
+          "raw": {
+            "path": "data/imports/wdi-core-001/NV.SRV.TOTL.ZS.json",
+            "sha256": "d38359cfb45cd3c4f933ad23e8cc723130588d4c7d600d6dd5ae7e40d1451c32",
+            "bytes": 34147
+          },
+          "metadata": {
+            "path": "data/imports/wdi-core-001/metadata/NV.SRV.TOTL.ZS.json",
+            "sha256": "55d203ff83eb44bd8a39d3fd48042f3473c75f3ce2c6364cfb44da0454661fb6",
+            "bytes": 1414
+          },
+          "crosscheck": {
+            "path": "data/imports/wdi-core-001/crosscheck/NV.SRV.TOTL.ZS.json",
+            "sha256": "8d9b3c2ea7e533bda8780dd82004355c3e7f64fb01af7ab25f89ebc1f18001b2",
+            "bytes": 32144
+          },
+          "draft": {
+            "path": "data/imports/wdi-core-001/drafts/NV.SRV.TOTL.ZS.json",
+            "sha256": "4af85d548888b4b8f39bcac686ec467007c86a3981b035a05531ff49daae89c2",
+            "bytes": 470678
+          },
+          "counts": {
+            "code": "NV.SRV.TOTL.ZS",
+            "A": 141,
+            "B": 0,
+            "C": 2,
+            "missing": 2,
+            "crosschecked": 143,
+            "mappingMissing": 143,
+            "total": 143
+          },
+          "shard": {
+            "path": "data/lineage/wdi-core-001-NV.SRV.TOTL.ZS-88225322e72750fc.json",
+            "sha256": "88225322e72750fc1ee02445a84a38d39e49a6c2b80bd16d7563b781d5adc503",
+            "bytes": 16649
+          },
+          "lifecycle": {}
+        },
+        {
+          "code": "SL.UEM.TOTL.ZS",
+          "indicatorId": "unemployment",
+          "label": "失業率（ILO 模型估計）",
+          "unit": "%",
+          "rawUnit": "%",
+          "factor": 1,
+          "mode": "estimate",
+          "methodologyId": "wdi_iloest_unemployment",
+          "scopeKey": "wdi_iloest_total_labor_force",
+          "priceBasis": "佔總勞動人口百分比",
+          "populationScope": "ILOEST 勞動人口；國家調查、模型及年齡涵蓋可能不同",
+          "sectorScope": "全部勞動力",
+          "sourceOrganization": "ILO Modelled Estimates database (ILOEST), International Labour Organization (ILO), uri: https://ilostat.ilo.org/data/bulk/, publisher: ILOSTAT, type: external database, date accessed: January 17, 2026",
+          "indicatorUrl": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS",
+          "raw": {
+            "path": "data/imports/wdi-core-001/SL.UEM.TOTL.ZS.json",
+            "sha256": "98900a17121ba237c3654f57fcf2af220b9ac29744f928f56f0483c8ce73810d",
+            "bytes": 37721
+          },
+          "metadata": {
+            "path": "data/imports/wdi-core-001/metadata/SL.UEM.TOTL.ZS.json",
+            "sha256": "3ae370ed4bebba092338e94334c35add71490324ee57f1dfe81885dade51f52f",
+            "bytes": 670
+          },
+          "crosscheck": null,
+          "draft": {
+            "path": "data/imports/wdi-core-001/drafts/SL.UEM.TOTL.ZS.json",
+            "sha256": "b328982e7bd67bdfce3098b74829ddcc45660ce10bbb8c82a58cd6cd19fe0593",
+            "bytes": 471652
+          },
+          "counts": {
+            "code": "SL.UEM.TOTL.ZS",
+            "A": 0,
+            "B": 143,
+            "C": 0,
+            "missing": 0,
+            "crosschecked": 0,
+            "mappingMissing": 143,
+            "total": 143
+          },
+          "shard": {
+            "path": "data/lineage/wdi-core-001-SL.UEM.TOTL.ZS-ec19e7cf6a3342e1.json",
+            "sha256": "ec19e7cf6a3342e1b72fc9597612d296b256f19cbd8d77cdcbb2228970c7e722",
+            "bytes": 14062
+          },
+          "lifecycle": {}
+        }
+      ],
+      "revision": null,
+      "activeCount": 0,
+      "historicalCount": 0
+    },
+    {
+      "id": "WDI-CORE-921E25BD81C51A40EC453299",
+      "folder": "wdi-core-921e25bd81c51a40ec453299",
+      "source": {
+        "schemaVersion": "1.0.0",
+        "id": "SRC.WDI-2026-12-16-921e25bd81c51a40ec453299",
+        "publicationStatus": "draft",
+        "supersedesId": null,
+        "editor": "WDI ETL Pipeline",
+        "editedAt": "2026-12-18",
+        "review": null,
+        "publishedAt": null,
+        "catalogId": "S1",
+        "publisher": "世界銀行 World Bank",
+        "title": "World Development Indicators — 核心統計更新 WDI-CORE-921E25BD81C51A40EC453299",
+        "kind": "dataset",
+        "url": "https://api.worldbank.org/v2/sources/2?format=json",
+        "version": "WDI-2026-12-16-921e25bd81c51a40ec453299",
+        "releaseDate": "2026-12-16",
+        "releaseDateReason": null,
+        "retrievedAt": "2026-12-18",
+        "scope": "2015–2025 WDI API dataset 2；13 個研究對象、5 系列；來源資料庫最後更新日期，不代表每筆原始統計發布日期；原始回應及 SHA-256 保存於 WDI-CORE-921E25BD81C51A40EC453299",
+        "language": "en",
+        "seriesCodes": [
+          "NY.GDP.MKTP.CD",
+          "NY.GDP.MKTP.KD.ZG",
+          "FP.CPI.TOTL.ZG",
+          "NV.SRV.TOTL.ZS",
+          "SL.UEM.TOTL.ZS"
+        ],
+        "rights": {
+          "status": "permitted",
+          "termsUrl": "https://data.worldbank.org/summary-terms-of-use",
+          "note": "CC BY-4.0（各系列指標頁標示；附世界銀行資料使用條款；原始發行機構須歸屬）；原始來源歸屬見各引證；匯出標準化 GDP 尺度由美元改為十億美元；正式發布仍待人工核對。"
+        }
+      },
+      "manifest": {
+        "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/manifest.json",
+        "sha256": "9ad18e3beba9a5fa63fe8194349bef064e7eae1af96e125e1508300cf5a0fcbd",
+        "bytes": 10417
+      },
+      "sourceMetadata": {
+        "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/metadata/source.json",
+        "sha256": "85360ca589e3b5e26b8c9d0032484bf0ac400dbd0140728e4f3ddf9fdd93c8a2",
+        "bytes": 236
+      },
+      "retrievedAtUtc": "2026-12-18T05:03:41.726Z",
+      "economies": [
+        "HKG",
+        "SGP",
+        "JPN",
+        "USA",
+        "CHN",
+        "DEU",
+        "IND",
+        "BRA",
+        "EUU",
+        "IDN",
+        "MEX",
+        "SAU",
+        "ZAF"
+      ],
+      "firstYear": 2015,
+      "lastYear": 2025,
+      "counts": {
+        "A": 712,
+        "B": 0,
+        "C": 3,
+        "missing": 3,
+        "crosschecked": 715,
+        "mappingMissing": 715,
+        "total": 715
+      },
+      "series": [
+        {
+          "code": "NY.GDP.MKTP.CD",
+          "indicatorId": "gdp_nominal",
+          "label": "名義 GDP 總量",
+          "unit": "十億美元",
+          "rawUnit": "美元",
+          "factor": 1e-9,
+          "mode": "reported",
+          "methodologyId": "wdi_na_current_usd",
+          "scopeKey": "wdi_domestic_gdp_current_usd",
+          "priceBasis": "現價・市場匯率換算",
+          "populationScope": "境內整體經濟產出；依 WDI 國民帳口徑",
+          "sectorScope": "整體經濟",
+          "sourceOrganization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+          "indicatorUrl": "https://data.worldbank.org/indicator/NY.GDP.MKTP.CD",
+          "raw": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/NY.GDP.MKTP.CD.json",
+            "sha256": "97885f88b299a4cda77ffa0976d10489a01a2b9fce2f3a090bef25aba682e632",
+            "bytes": 31993
+          },
+          "metadata": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/metadata/NY.GDP.MKTP.CD.json",
+            "sha256": "51cec1e144a5bad8d92238630c0a305e20116e86d34ad95c7c315ed166255b28",
+            "bytes": 938
+          },
+          "crosscheck": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/crosscheck/NY.GDP.MKTP.CD.json",
+            "sha256": "c8077f6d5afbba7e2869dc8dedc518fd9abd448717875be183cdd7bb9ee3dd14",
+            "bytes": 29990
+          },
+          "draft": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/drafts/NY.GDP.MKTP.CD.json",
+            "sha256": "c6b4d9d3e22e0dc3fff5113158090d56061f8463ababe599ce03c727355ea1cc",
+            "bytes": 486906
+          },
+          "counts": {
+            "code": "NY.GDP.MKTP.CD",
+            "A": 143,
+            "B": 0,
+            "C": 0,
+            "missing": 0,
+            "crosschecked": 143,
+            "mappingMissing": 143,
+            "total": 143
+          },
+          "shard": {
+            "path": "data/lineage/wdi-core-921e25bd81c51a40ec453299-NY.GDP.MKTP.CD-b5921c96015058dc.json",
+            "sha256": "b5921c96015058dcd1c1b7c454896d98894fa9db55da863c32061c13d88a3142",
+            "bytes": 38428
+          },
+          "lifecycle": {}
+        },
+        {
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "indicatorId": "gdp_growth",
+          "label": "實質 GDP 增長率",
+          "unit": "%",
+          "rawUnit": "%",
+          "factor": 1,
+          "mode": "reported",
+          "methodologyId": "wdi_na_growth_2015",
+          "scopeKey": "wdi_domestic_real_gdp_growth",
+          "priceBasis": "不變價格・按年實質變動",
+          "populationScope": "境內整體經濟產出；不變價格（2015 基準美元）變動",
+          "sectorScope": "整體經濟",
+          "sourceOrganization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+          "indicatorUrl": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG",
+          "raw": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/NY.GDP.MKTP.KD.ZG.json",
+            "sha256": "78ea0d12325a2a6880b7adc56529f1b44e11f606b3eb886287aa5f8c139f7674",
+            "bytes": 33059
+          },
+          "metadata": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/metadata/NY.GDP.MKTP.KD.ZG.json",
+            "sha256": "ed7703d841d4dde2d1cb858f0dd53229fe3e841f72abb17dbc8c950ad20c88ce",
+            "bytes": 909
+          },
+          "crosscheck": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/crosscheck/NY.GDP.MKTP.KD.ZG.json",
+            "sha256": "9f2a11e715b08e5969c3f67f61a3a1843acdd922b99b41bcb0f4e053c1c1a3df",
+            "bytes": 31056
+          },
+          "draft": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/drafts/NY.GDP.MKTP.KD.ZG.json",
+            "sha256": "5b71b08000c20eeb58b212282072540cb6526efc4a4efe08628b2d00d16bcc70",
+            "bytes": 487887
+          },
+          "counts": {
+            "code": "NY.GDP.MKTP.KD.ZG",
+            "A": 143,
+            "B": 0,
+            "C": 0,
+            "missing": 0,
+            "crosschecked": 143,
+            "mappingMissing": 143,
+            "total": 143
+          },
+          "shard": {
+            "path": "data/lineage/wdi-core-921e25bd81c51a40ec453299-NY.GDP.MKTP.KD.ZG-fcc52b99a1b578af.json",
+            "sha256": "fcc52b99a1b578af4ce51d8baa272e2ebaedc184cca1b6e5cde3d3cd23c2504e",
+            "bytes": 38976
+          },
+          "lifecycle": {}
+        },
+        {
+          "code": "FP.CPI.TOTL.ZG",
+          "indicatorId": "cpi_inflation",
+          "label": "消費物價通脹率",
+          "unit": "%",
+          "rawUnit": "%",
+          "factor": 1,
+          "mode": "reported",
+          "methodologyId": "wdi_ifs_cpi_annual",
+          "scopeKey": "wdi_cpi_annual_change",
+          "priceBasis": "消費物價指數按年變動",
+          "populationScope": "WDI 轉載 IMF IFS 消費籃子；各地籃子與涵蓋人群可能不同",
+          "sectorScope": "家庭消費",
+          "sourceOrganization": "International Financial Statistics database, International Monetary Fund (IMF)",
+          "indicatorUrl": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
+          "raw": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/FP.CPI.TOTL.ZG.json",
+            "sha256": "11e9ed6223d7a197449f6195221d8afcccaa6dea92907835cb287177f618844a",
+            "bytes": 34921
+          },
+          "metadata": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/metadata/FP.CPI.TOTL.ZG.json",
+            "sha256": "df9371a3b6c01e55a3f28991e62e1b1ebbe0cd2a7da94456be9938c7a2962233",
+            "bytes": 632
+          },
+          "crosscheck": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/crosscheck/FP.CPI.TOTL.ZG.json",
+            "sha256": "020910919d7e18e0e965f8600c0a9f64877d75dbaea4e972df8b6ba76bb48981",
+            "bytes": 32918
+          },
+          "draft": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/drafts/FP.CPI.TOTL.ZG.json",
+            "sha256": "4530af7f0a8465952bfd6909164e65f9b5a1938247febb68941eaf25459ec51f",
+            "bytes": 417464
+          },
+          "counts": {
+            "code": "FP.CPI.TOTL.ZG",
+            "A": 142,
+            "B": 0,
+            "C": 1,
+            "missing": 1,
+            "crosschecked": 143,
+            "mappingMissing": 143,
+            "total": 143
+          },
+          "shard": {
+            "path": "data/lineage/wdi-core-921e25bd81c51a40ec453299-FP.CPI.TOTL.ZG-23b20776b628b28a.json",
+            "sha256": "23b20776b628b28af6da05b3b9204dc25b6157f72b87cb387f2893e6f741f168",
+            "bytes": 38578
+          },
+          "lifecycle": {}
+        },
+        {
+          "code": "NV.SRV.TOTL.ZS",
+          "indicatorId": "services_share",
+          "label": "服務業佔 GDP 比重",
+          "unit": "%",
+          "rawUnit": "%",
+          "factor": 1,
+          "mode": "reported",
+          "methodologyId": "wdi_na_services_share",
+          "scopeKey": "wdi_domestic_services_share",
+          "priceBasis": "產業增加值佔 GDP 比率",
+          "populationScope": "服務產業增加值佔 GDP（ISIC Rev.4 範圍；各地分類調整待核）",
+          "sectorScope": "服務業",
+          "sourceOrganization": "Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+          "indicatorUrl": "https://data.worldbank.org/indicator/NV.SRV.TOTL.ZS",
+          "raw": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/NV.SRV.TOTL.ZS.json",
+            "sha256": "d38359cfb45cd3c4f933ad23e8cc723130588d4c7d600d6dd5ae7e40d1451c32",
+            "bytes": 34147
+          },
+          "metadata": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/metadata/NV.SRV.TOTL.ZS.json",
+            "sha256": "55d203ff83eb44bd8a39d3fd48042f3473c75f3ce2c6364cfb44da0454661fb6",
+            "bytes": 1414
+          },
+          "crosscheck": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/crosscheck/NV.SRV.TOTL.ZS.json",
+            "sha256": "8d9b3c2ea7e533bda8780dd82004355c3e7f64fb01af7ab25f89ebc1f18001b2",
+            "bytes": 32144
+          },
+          "draft": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/drafts/NV.SRV.TOTL.ZS.json",
+            "sha256": "9fa73023e282fe440bd9541a31fd904767c4304962a0eddfb5ef93b7011ebd6f",
+            "bytes": 475720
+          },
+          "counts": {
+            "code": "NV.SRV.TOTL.ZS",
+            "A": 141,
+            "B": 0,
+            "C": 2,
+            "missing": 2,
+            "crosschecked": 143,
+            "mappingMissing": 143,
+            "total": 143
+          },
+          "shard": {
+            "path": "data/lineage/wdi-core-921e25bd81c51a40ec453299-NV.SRV.TOTL.ZS-875355af3999e8c8.json",
+            "sha256": "875355af3999e8c8027caaee5cbb48edff02949208ecd384e117b636dc5af33d",
+            "bytes": 38320
+          },
+          "lifecycle": {}
+        },
+        {
+          "code": "SL.UEM.TOTL.ZS",
+          "indicatorId": "unemployment",
+          "label": "失業率（ILO 模型估計）",
+          "unit": "%",
+          "rawUnit": "%",
+          "factor": 1,
+          "mode": "estimate",
+          "methodologyId": "wdi_iloest_unemployment",
+          "scopeKey": "wdi_iloest_total_labor_force",
+          "priceBasis": "佔總勞動人口百分比",
+          "populationScope": "ILOEST 勞動人口；國家調查、模型及年齡涵蓋可能不同",
+          "sectorScope": "全部勞動力",
+          "sourceOrganization": "ILO Modelled Estimates database (ILOEST), International Labour Organization (ILO), uri: https://ilostat.ilo.org/data/bulk/, publisher: ILOSTAT, type: external database, date accessed: January 17, 2026",
+          "indicatorUrl": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS",
+          "raw": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/SL.UEM.TOTL.ZS.json",
+            "sha256": "98900a17121ba237c3654f57fcf2af220b9ac29744f928f56f0483c8ce73810d",
+            "bytes": 37721
+          },
+          "metadata": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/metadata/SL.UEM.TOTL.ZS.json",
+            "sha256": "3ae370ed4bebba092338e94334c35add71490324ee57f1dfe81885dade51f52f",
+            "bytes": 670
+          },
+          "crosscheck": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/crosscheck/SL.UEM.TOTL.ZS.json",
+            "sha256": "c7a3a5a85fc525f5c3ca64be573b9fd00e768f0f3e57e83b2ea985936fb06b11",
+            "bytes": 35718
+          },
+          "draft": {
+            "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/drafts/SL.UEM.TOTL.ZS.json",
+            "sha256": "9beb4a6e6e3e76404b9d4a92b2fc096f72c37561874d49b25531a00591091ec6",
+            "bytes": 457532
+          },
+          "counts": {
+            "code": "SL.UEM.TOTL.ZS",
+            "A": 143,
+            "B": 0,
+            "C": 0,
+            "missing": 0,
+            "crosschecked": 143,
+            "mappingMissing": 143,
+            "total": 143
+          },
+          "shard": {
+            "path": "data/lineage/wdi-core-921e25bd81c51a40ec453299-SL.UEM.TOTL.ZS-df4d3c0f7fcde094.json",
+            "sha256": "df4d3c0f7fcde094f21e68b9363ff47cdd56d9181cd2e9f7d50ac099e9dada1a",
+            "bytes": 32618
+          },
+          "lifecycle": {}
+        }
+      ],
+      "revision": {
+        "baseline": "WDI-CORE-001",
+        "counts": {
+          "unchanged": 715,
+          "added": 0,
+          "removed": 0,
+          "valueChanged": 0,
+          "missingToValue": 0,
+          "valueToMissing": 0,
+          "statusOrFootnoteChanged": 0
+        },
+        "metadataChanges": 0,
+        "file": {
+          "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/changes.json",
+          "sha256": "1cb2f8524b4188692c8cf4c068630c5c21737c06f27e4bc576464ef9b71deba6",
+          "bytes": 256
+        }
+      },
+      "activeCount": 0,
+      "historicalCount": 0
+    }
+  ]
+};
+export { LINEAGE_INDEX };

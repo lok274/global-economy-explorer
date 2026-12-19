@@ -233,3 +233,11 @@ WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆�
 - 本機唯讀 WDI 探測及有界重試；12 個固定角色，端點級 HTTP／錯誤／契約診斷，保留既有監控失敗判定。
 - 版本化 128 KiB 診斷報告及離線元資料重演核驗，無原始 API 數值、研究證據、身份或正式發布證明。
 - 參閱 [上游來源韌性及診斷](docs/source-resilience.md)；不增加前端 JavaScript、不放寬既有效能上限。
+
+### Stage 50 — Runtime Lifecycle & Capacity Governance
+
+正式候選套件只含現行及 Stage 48–49 指定 runtime；歷史來源原件保留，完整相容模式獨立選擇。參閱 [runtime 生命週期治理](docs/runtime-lifecycle.md)。
+
+### Stage 51 — Official Research Data Release Rehearsal
+
+首批 WDI 發布前本機演練：明確 cohort／最多 40 個 ID、逐筆原始引證及品質限制、未認證本機覆核狀態、擬定映射和可獨立重演私人報告；不新增正式資料、身分、授權或部署。參閱 [正式研究數據發布演練](docs/first-release-rehearsal.md)。
