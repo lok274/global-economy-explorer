@@ -175,3 +175,7 @@ Compare → 研究收據與核對報告交叉核驗：一份 Stage 32 報告及 
 ### Stage 35 — Official Data Release Readiness & Research Activation
 
 WDI 待覆核頁 → 正式數據發布準備度：分批摘要、缺口篩選及待覆核同契約分組預覽；未認證本機候選不等於正式可用。隔離測試驗證 M01／M02／M03、CSV、M12 及回復，不新增正式數據或授權。[準備度及驗收](docs/release-readiness.md)。
+
+### Stage 36 — Evidence Review Planning & Handoff
+
+WDI 待覆核頁 → 證據覆核工作清單：從現有篩選或單筆詳情建立最多 30 筆同批次觀測工作範圍，顯示本機進度並直接開啟精確觀測。下載只含識別碼與版本指紋的交接清單，匯入須先核對同環境、同批次及 SHA-256，再明確確認取代；不攜帶覆核決定、帳戶、備註或正式數據。[工作清單契約](docs/review-plan.md)。

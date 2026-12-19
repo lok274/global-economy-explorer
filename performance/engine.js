@@ -10,6 +10,7 @@ import { STAGE31_BASELINE } from "./baseline-v8.js";
 import { STAGE32_BASELINE } from "./baseline-v9.js";
 import { STAGE33_BASELINE } from "./baseline-v10.js";
 import { STAGE34_BASELINE } from "./baseline-v11.js";
+import { STAGE35_BASELINE } from "./baseline-v12.js";
 import { PAGES } from "../release/policy.js";
 import { POLICY,BASELINE_REF,BASELINE_SCOPE,ENVIRONMENTS,LIMITS,SCENARIOS,MAX_REPORT_BYTES,need,exact,hash,int,utc } from "./policy.js";
 const capacityKeys=['packageBytes','packageFiles','activeRuntimeBytes','activeRuntimeFiles','historicalRuntimeBytes','historicalRuntimeFiles','dataBytes','dataFiles','otherBytes','otherFiles','uniqueContentBytes'];
@@ -35,10 +36,10 @@ function validatePackages(packages,pages){
 }
 const stage25Pages=PAGES.filter(x=>x!=='finops.html');
 async function validateBaseline({digest,version=POLICY}={}){
- const versions=[POLICY,'performance-capacity-v2','performance-capacity-v3','performance-capacity-v4','performance-capacity-v5','performance-capacity-v6','performance-capacity-v7','performance-capacity-v8','performance-capacity-v9','performance-capacity-v10','performance-capacity-v11'],i=versions.indexOf(version);need(i>=0,'未知效能政策');
- const b=[BASELINE,STAGE25_BASELINE,STAGE26_BASELINE,STAGE27_BASELINE,STAGE28_BASELINE,STAGE29_BASELINE,STAGE30_BASELINE,STAGE31_BASELINE,STAGE32_BASELINE,STAGE33_BASELINE,STAGE34_BASELINE][i],refs=[BASELINE_REF,'dd27f17bf3598dd7ad7017bc9268740fcdf5e75b','1c6bbbe358fb51b6ac06f4e5767f99220cde7106','0c9a7afd56335d532df2573460b9bff6d07e02ee','492807b2e944a591130c89865093f2ed8f5f63fb','664e3187d050616d00796f9edbfaa78b6aa7fb32','fb948b2c785b9493a420f7d6ff86dc5661cfb721','513e23a98fed766ddfa5b28f56af09c6f47ebe12','7a2b953f9291f3e92c10ca2ab9d7c4fdcdfe41bf','210f91e681aa3431de21cf9e34501c48cd928183','d3a0d310f10b73e5b2abf4de6c312a738149627e'],scopes=[BASELINE_SCOPE,'scope-c5b07f37193b286b','scope-87bcb08c8c250c46','scope-126d9cd1c6ee9cfa','scope-58656aaf243f2682','scope-092f925dfba87aa2','scope-6b4379f2cdf32c5d','scope-b66f8c25d948b32a','scope-ca304424ef310a6a','scope-04bbddc7e3727402','scope-e0b90cfce6df5c93'];
+ const versions=[POLICY,'performance-capacity-v2','performance-capacity-v3','performance-capacity-v4','performance-capacity-v5','performance-capacity-v6','performance-capacity-v7','performance-capacity-v8','performance-capacity-v9','performance-capacity-v10','performance-capacity-v11','performance-capacity-v12'],i=versions.indexOf(version);need(i>=0,'未知效能政策');
+ const b=[BASELINE,STAGE25_BASELINE,STAGE26_BASELINE,STAGE27_BASELINE,STAGE28_BASELINE,STAGE29_BASELINE,STAGE30_BASELINE,STAGE31_BASELINE,STAGE32_BASELINE,STAGE33_BASELINE,STAGE34_BASELINE,STAGE35_BASELINE][i],refs=[BASELINE_REF,'dd27f17bf3598dd7ad7017bc9268740fcdf5e75b','1c6bbbe358fb51b6ac06f4e5767f99220cde7106','0c9a7afd56335d532df2573460b9bff6d07e02ee','492807b2e944a591130c89865093f2ed8f5f63fb','664e3187d050616d00796f9edbfaa78b6aa7fb32','fb948b2c785b9493a420f7d6ff86dc5661cfb721','513e23a98fed766ddfa5b28f56af09c6f47ebe12','7a2b953f9291f3e92c10ca2ab9d7c4fdcdfe41bf','210f91e681aa3431de21cf9e34501c48cd928183','d3a0d310f10b73e5b2abf4de6c312a738149627e','9e06a645e8be604e008ca58a3088452d512872b8'],scopes=[BASELINE_SCOPE,'scope-c5b07f37193b286b','scope-87bcb08c8c250c46','scope-126d9cd1c6ee9cfa','scope-58656aaf243f2682','scope-092f925dfba87aa2','scope-6b4379f2cdf32c5d','scope-b66f8c25d948b32a','scope-ca304424ef310a6a','scope-04bbddc7e3727402','scope-e0b90cfce6df5c93','scope-9c5ca887006f2438'];
  need(exact(b,['schemaVersion','policyVersion','referenceCommit','sourceKind','packages','sha256'])&&b.schemaVersion==='1.0.0'&&b.policyVersion===version&&b.referenceCommit===refs[i]&&b.sourceKind==='verified-local-stage'+(24+i)+'-packages'&&hash(b.sha256),'基線識別無效');
- validatePackages(b.packages,[stage25Pages.filter(x=>x!=='performance.html'),stage25Pages,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES][i]);need(b.packages.every(p=>p.sourceScope===scopes[i]&&p.sourceCommit===null),'基線與本機套件不符');
+ validatePackages(b.packages,[stage25Pages.filter(x=>x!=='performance.html'),stage25Pages,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES][i]);need(b.packages.every(p=>p.sourceScope===scopes[i]&&p.sourceCommit===null),'基線與本機套件不符');
  const {sha256,...body}=b;need(sha256===await digestText(JSON.stringify(body),digest),'固定基線 SHA-256 不一致');return b;
 }
 function comparePackages(packages,baseline){
@@ -66,7 +67,7 @@ function validateWorkloads(w){
  return {...r};
  });
 }
-async function createReport(packages,workloads,{digest,version=packages?.[0]?.pages?.length===stage25Pages.length?POLICY:'performance-capacity-v11'}={}){
+async function createReport(packages,workloads,{digest,version=packages?.[0]?.pages?.length===stage25Pages.length?POLICY:'performance-capacity-v12'}={}){
  const historical=version===POLICY;
  const base=await validateBaseline({digest,version});validatePackages(packages,historical?stage25Pages:PAGES);const timings=validateWorkloads(workloads);
  const checks=comparePackages(packages,base),forecast=capacityForecast(packages,base);

@@ -96,6 +96,30 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        await key('Enter');
        add('readiness-explicit-preview',await wait("document.getElementById('readiness-preview-status').textContent.includes('2 個可能同契約組別')&&document.getElementById('readiness-preview').textContent.includes('EUU 與 DEU 重疊')&&document.getElementById('readiness-preview').textContent.includes('只有單一經濟體：IND')"));
        add('readiness-preview-invalidates',await evalJS("document.getElementById('readiness-year').value='2023';document.getElementById('readiness-year').dispatchEvent(new Event('change'));document.getElementById('readiness-preview').children.length===0"));
+       add('review-plan-all-filter-blocked',await evalJS("document.getElementById('plan-add-filtered').disabled&&document.getElementById('plan-progress').textContent.includes('清單 0 / 30')"));
+       await evalJS("document.getElementById('filter-readiness').value='missing';document.getElementById('filter-readiness').dispatchEvent(new Event('change'));document.getElementById('plan-add-filtered').focus()");
+       await key('Enter');
+       add('review-plan-add-filter',await evalJS("document.querySelectorAll('#plan-rows tr[data-plan-id]').length===3&&document.getElementById('plan-progress').textContent.includes('尚未覆核 3')&&document.getElementById('plan-add-filtered').disabled"));
+       await evalJS("document.getElementById('plan-next').focus()");await key('Enter');
+       add('review-plan-open-exact-detail',await evalJS("!document.getElementById('record-detail').hidden&&document.activeElement.id==='record-detail'&&document.getElementById('detail-fields').textContent.includes(document.querySelector('#plan-rows tr[data-plan-id]').dataset.planId)"));
+       await evalJS("document.getElementById('plan-add-detail').click()");
+       add('review-plan-deduplicate',await evalJS("document.querySelectorAll('#plan-rows tr[data-plan-id]').length===3&&document.getElementById('plan-feedback').textContent.includes('已加入 0 筆')"));
+       const model=await require('./review/packet').readModel('WDI-CORE-921E25BD81C51A40EC453299'),{createReviewPlan}=await import('../review/plan-model.js');
+       const handoff=await createReviewPlan(model,'preview',model.rows.filter(o=>o.value!==null).slice(0,2).map(o=>o.id));
+       const injectPlan=async value=>evalJS("(()=>{const t=new DataTransfer();t.items.add(new File(["+JSON.stringify(JSON.stringify(value))+"],'worklist.json',{type:'application/json'}));const input=document.getElementById('plan-import');input.files=t.files;input.dispatchEvent(new Event('change'));return true})()");
+       await injectPlan({...handoff,sha256:'0'.repeat(64)});
+       add('review-plan-tamper-blocked',await wait("document.getElementById('plan-feedback').textContent.includes('SHA-256 不符')&&document.getElementById('plan-import-preview').hidden&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===3"));
+       await injectPlan(handoff);
+       add('review-plan-import-preview-only',await wait("!document.getElementById('plan-import-preview').hidden&&document.querySelectorAll('#plan-import-rows li').length===2&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===3"));
+       await evalJS("document.getElementById('plan-import-cancel').click()");
+       add('review-plan-cancel-preserves',await evalJS("document.getElementById('plan-import-preview').hidden&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===3"));
+       await injectPlan(handoff);await wait("!document.getElementById('plan-import-preview').hidden");
+       await evalJS("document.getElementById('plan-import-apply').focus()");await key('Enter');
+       add('review-plan-explicit-replace',await evalJS("document.getElementById('plan-import-preview').hidden&&JSON.stringify([...document.querySelectorAll('#plan-rows tr[data-plan-id]')].map(x=>x.dataset.planId))==="+JSON.stringify(JSON.stringify(handoff.observationIds))+"&&document.getElementById('plan-progress').textContent.includes('尚未覆核 2')&&document.getElementById('review-count-pending').textContent==='715'"));
+       await evalJS("document.querySelector('#plan-rows tr[data-plan-id] td:last-child button:last-child').click()");
+       add('review-plan-remove',await evalJS("document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1"));
+       await evalJS("document.getElementById('plan-clear').click()");
+       add('review-plan-clear',await evalJS("document.querySelectorAll('#plan-rows tr[data-plan-id]').length===0&&document.getElementById('review-count-pending').textContent==='715'"));
       }
       if(page==='index.html'){
        add('compare-button-focus',await evalJS("document.querySelector('[data-nav=compare]').focus();document.activeElement===document.querySelector('[data-nav=compare]')"));await key('Enter');
