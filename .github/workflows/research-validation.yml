@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate scoped review findings and evidence adjudication
+        run: node tests/review-findings.test.js
       - name: Validate portable worklist collection snapshot and restore
         run: node tests/collection-snapshot.test.js
       - name: Validate full-batch worklist collection and coverage reconciliation

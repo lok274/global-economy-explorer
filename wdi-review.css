@@ -21,3 +21,6 @@
 
 /* Stage 40: full collection fingerprint stays readable on narrow viewports. */
 #collection-snapshot-preview p{overflow-wrap:anywhere}
+
+/* Stage 41: long identifiers never widen the page. */
+#review-findings p,#findings-claims li{overflow-wrap:anywhere}#findings-row{max-width:100%;min-width:0}

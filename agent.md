@@ -1367,3 +1367,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 40 — Portable Worklist Collection Snapshot & Verified Restore
 
 依 docs/collection-snapshot.md，只有目前實際核對至少兩份不同有效且無無效輸入可匯出 2 MiB 內 canonical 集合快照；2–80 份成員保留次序與完全重複，固定環境／批次／manifest／sourceVersion／政策，成員及外層 SHA-256，無原始檔名、數值、身份、覆核決定、統計聲稱或發布授權。匯入先限制大小及 UTF-8、固定欄位並重驗每份成員、外層指紋及重算預覽，明確確認才取代 Stage 39 收集並要求重新核對，取消／失敗不改變原收集。成功收集變更／重核作廢舊匯入預覽及下載；當頁記憶體、使用者明確下載保存，不自動上傳、復原、修改事件或發布資料。Stage 39 效能基線 v16 追加、歷史及門檻不變。
+
+### Stage 41 — Review Findings & Evidence Adjudication
+
+依 docs/review-findings.md 獨立重驗 Stage 40 集合，明確確認才載入去重選取範圍；逐筆綁定批次／集合／原始證據 SHA-256，六項核對聲稱、固定原因、不記身份及自由文字。verified 需全勾且已有同來源第二次查詢，只代表未認證人工聲稱；相異聲稱保留衝突，完全重複去重。2 MiB／3000 項／每筆 4 項固定 JSON，匯入重驗並預覽後明確合併；逾限或異步過時不改變結果。當頁記憶體、無自動上傳、工作台事件改寫或正式發布；Stage 40 效能基線 v17 追加、歷史及門檻不變。
