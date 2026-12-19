@@ -223,3 +223,7 @@ WDI 待覆核頁 → 再覆核計劃憑證及交接覆蓋審計 → 缺漏修補
 ### Stage 47 — Modular Architecture & Performance Optimization
 
 WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆核聲稱及多報告核對／再覆核工具按需載入；失敗可重試，成功只掛載一次。共用可攜 JSON 核驗及下載工具，保留既有格式與完整隔離。固定首屏 300,000 bytes 上限、原完整可達頁面上限，以及以 Stage 46 具證據的封裝容量基線管理不可刪除的歷史 runtime。[模組化及效能契約](docs/modular-review-tools.md)。
+
+### Stage 48 — Portable Review Closure Evidence Bundle & Independent Replay
+
+本機 Node.js 工具將 Stage 40–46 原件整理為 24 MiB 內私人的 canonical JSON 證據包（.bundle）；重讀已登記批次、重演每階段及修補前後收據，保留輸入順序及重複份數，區分完整與部分選取覆蓋。獨立驗證須明確環境；無上傳、持久化工作台、身份驗證或正式發布。證據包只可置於 Git 工作樹外、不可覆寫、不加密；不增加網頁 JS。[本機操作及核驗契約](docs/closure-bundle.md)。

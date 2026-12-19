@@ -1375,3 +1375,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 42 — Multi-Report Review Reconciliation & Conflict Analysis
 
 依 docs/findings-reconciliation.md，獨立重驗 Stage 40 集合並預覽確認；同一精確集合內 2–8 份 Stage 41 結果，每份 2 MiB，驗證環境／版本／證據／指紋後完全重複報告及聲稱去重、保留有效輸入次序及所有相異聲稱，無多數決。互斥未見／單一／一致／部分一致／衝突分類，證據不足獨立標記與選取／批次分母分開；分頁詳情、固定篩選。同次至少兩份不同有效及零無效才下載 2 MiB 內唯一 canonical 摘要；重演精確聲稱需原集合與原報告，不認證身份、不寫工作台或正式資料、不發布。選取變更或清除作廢舊核對與異步下載。Stage 41 效能基線 v18 追加、歷史及門檻不變。
+
+### Stage 48 — Portable Review Closure Evidence Bundle & Independent Replay
+
+依 docs/closure-bundle.md，新增本機 Node.js 專用 pack/verify；只接受固定原件角色、連續編號與既有大小上限，整包 24 MiB，使用登記批次重新重演 Stage 40–46（包含順序、重複份數、修補前後收據及 progress），拒絕跨環境、失效版本、虛假結案及重新計算指紋的篡改。封裝為固定 canonical JSON .bundle，僅於 Git 工作樹外私有目錄以不覆寫方式建立，只輸出摘要，不上傳、不讀取 JSON 路徑、不修改原件、研究狀態或正式發布，不新增瀏覽器 runtime 依賴。完整選取覆蓋不得解讀為身份認證、人工覆核完成或批准。Stage 47 v21 效能門檻與容量基線沿用，不放寬。
