@@ -255,6 +255,45 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('collection-snapshot-size-gate',await wait("document.getElementById('collection-snapshot-feedback').textContent.includes('2 MiB')&&document.getElementById('collection-snapshot-preview').hidden&&document.getElementById('audit-staged-count').textContent.includes('1 / 80')"));
        await evalJS("document.getElementById('audit-clear').click()");
        add('collection-snapshot-preserves-workspace',await evalJS("document.getElementById('collection-snapshot-preview').hidden&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1&&document.getElementById('review-count-pending').textContent==='715'"));
+       // Stage 41: independent snapshot scope and explicit handoff, never changes Stage 39 or the existing workbench.
+       const findingsFile=async(id,value)=>evalJS("(()=>{const t=new DataTransfer();t.items.add(new File(["+JSON.stringify(value)+"],'findings.json',{type:'application/json'}));const f=document.getElementById('findings-"+id+"');f.files=t.files;f.dispatchEvent(new Event('change'));return true})()");
+       const {openFindingsScope,createFinding,createFindingsReport,readFindingsReport,CHECK_KEYS}=await import('../review/findings-model.js');
+       const findingsScope=await openFindingsScope(model,'preview',new Blob([collectionText]));
+       const findingId=findingsScope.rows.find(r=>r.crosschecked&&!r.missing).id;
+       add('review-findings-initial',await evalJS("document.getElementById('findings-work').hidden&&document.getElementById('findings-export').disabled"));
+       await findingsFile('scope',JSON.stringify({...checkedCollection.snapshot,sha256:'0'.repeat(64)}));
+       add('review-findings-snapshot-tamper',await wait("document.getElementById('findings-feedback').textContent.includes('SHA-256 不符')&&document.getElementById('findings-preview').hidden&&document.getElementById('findings-work').hidden"));
+       await findingsFile('scope',collectionText);
+       add('review-findings-scope-preview',await wait("!document.getElementById('findings-preview').hidden&&document.getElementById('findings-work').hidden&&document.getElementById('findings-preview-text').textContent.includes('715/715')"));
+       await evalJS("document.getElementById('findings-apply').focus()");await key('Enter');
+       add('review-findings-scope-applied',await wait("!document.getElementById('findings-work').hidden&&document.getElementById('findings-summary').textContent.includes('待覆核 715')&&document.getElementById('findings-row').options.length===715"));
+       await evalJS("document.getElementById('findings-row').value="+JSON.stringify(findingId)+";document.getElementById('findings-row').dispatchEvent(new Event('change'));document.getElementById('findings-state').value='verified';document.getElementById('findings-state').dispatchEvent(new Event('change'));document.getElementById('findings-add').click()");
+       add('review-findings-unchecked-blocked',await evalJS("document.getElementById('findings-feedback').textContent.includes('全部核對項目')&&document.getElementById('findings-summary').textContent.includes('聲稱 0')"));
+       await evalJS("document.querySelectorAll('#findings-checks input').forEach(x=>x.checked=true);document.getElementById('findings-add').focus()");await key('Enter');
+       add('review-findings-recorded',await wait("document.getElementById('findings-summary').textContent.includes('人工聲稱一致 1')&&document.getElementById('findings-summary').textContent.includes('待覆核 714')&&!document.getElementById('findings-export').disabled"));
+       await evalJS("(()=>{const original=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;window.__findingTest={original,click,blob:null,name:null};URL.createObjectURL=function(b){window.__findingTest.blob=b;return original.call(URL,b)};HTMLAnchorElement.prototype.click=function(){if(this.download.startsWith('gese-wdi-review-findings-')){window.__findingTest.name=this.download;return}return click.call(this)};document.getElementById('findings-export').focus();return true})()");await key('Enter');
+       add('review-findings-download',await wait("window.__findingTest.blob!==null&&window.__findingTest.name!==null"));
+       const findingText=await evalJS("window.__findingTest.blob.text()"),findingReport=await readFindingsReport(findingsScope,new Blob([findingText]));
+       add('review-findings-export-exact',findingReport.claims.length===1&&findingReport.claims[0].observationId===findingId&&findingReport.claims[0].state==='verified'&&findingReport.claims[0].evidenceSha256===findingsScope.rows.find(x=>x.id===findingId).evidenceSha256);
+       await evalJS("URL.createObjectURL=window.__findingTest.original;HTMLAnchorElement.prototype.click=window.__findingTest.click;delete window.__findingTest");
+       const conflicting=await createFindingsReport(findingsScope,[createFinding(findingsScope,{observationId:findingId,state:'disputed',reason:'citationMismatch',checks:Object.fromEntries(CHECK_KEYS.map(k=>[k,false]))})]);
+       await findingsFile('import',JSON.stringify({...conflicting,sha256:'0'.repeat(64)}));
+       add('review-findings-report-tamper',await wait("document.getElementById('findings-feedback').textContent.includes('SHA-256 不符')&&document.getElementById('findings-summary').textContent.includes('人工聲稱一致 1')&&document.getElementById('findings-preview').hidden"));
+       await findingsFile('import',JSON.stringify(conflicting));
+       add('review-findings-merge-preview',await wait("!document.getElementById('findings-preview').hidden&&document.getElementById('findings-preview-text').textContent.includes('1 筆衝突')&&document.getElementById('findings-summary').textContent.includes('人工聲稱一致 1')"));
+       await evalJS("document.getElementById('findings-cancel').focus()");await key('Enter');
+       add('review-findings-cancel',await evalJS("document.getElementById('findings-preview').hidden&&document.getElementById('findings-summary').textContent.includes('人工聲稱一致 1')"));
+       await findingsFile('import',JSON.stringify(conflicting));await wait("!document.getElementById('findings-preview').hidden");await evalJS("document.getElementById('findings-apply').focus()");await key('Enter');
+       add('review-findings-conflict-preserved',await wait("document.getElementById('findings-summary').textContent.includes('聲稱衝突 1')&&document.getElementById('findings-summary').textContent.includes('聲稱 2')&&document.querySelectorAll('#findings-claims li').length===2"));
+       await findingsFile('import',findingText);await wait("!document.getElementById('findings-preview').hidden");
+       add('review-findings-duplicate-preview',await evalJS("document.getElementById('findings-preview-text').textContent.includes('新增 0 個聲稱')"));
+       await evalJS("document.getElementById('findings-apply').click();document.getElementById('findings-filter').value='conflict';document.getElementById('findings-filter').dispatchEvent(new Event('change'))");
+       add('review-findings-filter-conflict',await evalJS("document.getElementById('findings-row').options.length===1&&document.getElementById('findings-row').value==="+JSON.stringify(findingId)));
+       await evalJS("document.querySelector('#findings-claims button').focus()");await key('Enter');
+       add('review-findings-remove-explicit',await wait("document.getElementById('findings-summary').textContent.includes('聲稱衝突 0')&&document.getElementById('findings-summary').textContent.includes('聲稱 1')"));
+       await evalJS("document.getElementById('findings-clear').click()");
+       add('review-findings-clear-isolation',await evalJS("document.getElementById('findings-work').hidden&&document.getElementById('findings-export').disabled&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1&&document.getElementById('review-count-pending').textContent==='715'&&document.getElementById('audit-staged-count').textContent.includes('0 / 80')"));
+
 
 
       }

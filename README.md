@@ -195,3 +195,7 @@ WDI 待覆核頁 → 覆核工作清單交叉核對：每次取代或追加最�
 ### Stage 40 — Portable Worklist Collection Snapshot & Verified Restore
 
 WDI 待覆核頁 → 交接清單集合快照：在 Stage 39 至少兩份不同有效且無無效輸入的核對後，下載單一 2 MiB 內 JSON 保存 2–80 份 canonical 成員及次序、內外層 SHA-256；匯入重驗所有成員及重新計算預覽，明確確認才取代收集並須重核，無人工決定、身份或發布聲稱。[集合快照及驗證復原契約](docs/collection-snapshot.md)。
+
+### Stage 41 — Review Findings & Evidence Adjudication
+
+WDI 待覆核頁 → 逐筆研究覆核結果：載入並重驗 Stage 40 集合快照，按精確觀測及證據指紋記錄固定原因與六項人工核對聲稱；不同聲稱保留為衝突。按所選範圍重算進度，匯出 2 MiB 內未認證結果 JSON，預覽後明確合併同一集合結果。無個人身份、自由備註、原始數值、工作台覆核事件或正式發布改動。[覆核結果契約](docs/review-findings.md)。
