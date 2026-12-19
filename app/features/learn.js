@@ -1,4 +1,5 @@
 import { renderWorkspacePortability, bindWorkspacePortability } from "./workspace-portability.js";
+import { renderResearchActivation } from "../components/research-activation-display.js";
 import { PUBLICATION_STATE } from "../../data/publication-state.js";
 import { isIllustrativeWorkspace, workspaceTeaching, workspaceTeachingItem } from "../services/data-access.js";
 import { researchRepository } from "../../data/repository.js";
@@ -213,6 +214,7 @@ function renderLearnView() {
             <a class="text-[var(--primary)] text-sm underline" target="_blank" rel="noopener noreferrer" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/publication-pipeline.md">正式發布、版本紀錄與回滾流程</a>
             <div class="mt-3"><a class="inline-flex px-3 py-2 rounded-md bg-[var(--primary)] text-white text-sm font-semibold" href="./governance.html">開啟資料治理及審計管理控制台 →</a></div>
           </div>
+          ${renderResearchActivation(state.compareDataMode,{detail:true})}
           ${renderEvidenceRegistryStatus()}
           ${renderPhaseAcceptance()}
           ${renderResearchCacheStatus()}

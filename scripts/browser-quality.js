@@ -471,6 +471,15 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
 
       }
       if(page==='index.html'){
+       // Stage 54: visible exact-cohort entry, keyboard navigation, source detail and return.
+       add('activation-explore-cohort',await evalJS("!!document.querySelector('[data-research-activation=reported] [data-gdp-available]')&&document.querySelector('[data-research-activation=reported]').textContent.includes('/ 13')"));
+       await evalJS("document.querySelector('[data-research-activation=reported] button:last-child').focus()");await key('Enter');
+       add('activation-learn-cohort',await wait("document.querySelector('[data-nav=learn]').getAttribute('aria-current')==='page'&&document.querySelector('main').getAttribute('aria-busy')==='false'&&document.querySelectorAll('[data-gdp-economy]').length===13"));
+       add('activation-source-count',await evalJS("Number(document.querySelector('[data-research-activation=reported] [data-gdp-available]').dataset.gdpAvailable)===document.querySelectorAll('[data-gdp-status=available]').length"));
+       await evalJS("document.querySelector('[data-gdp-economy=HKG] button').focus()");await key('Enter');
+       add('activation-profile-record',await wait("document.querySelector('[data-nav=profile]').getAttribute('aria-current')==='page'&&document.querySelector('main').getAttribute('aria-busy')==='false'&&!!document.querySelector('[data-gdp-profile]')"));
+       await evalJS("document.querySelector('[data-nav=explore]').focus()");await key('Enter');
+       add('activation-return-explore',await wait("document.querySelector('[data-nav=explore]').getAttribute('aria-current')==='page'&&document.querySelector('main').getAttribute('aria-busy')==='false'&&!!document.querySelector('[data-research-activation=reported]')"));
        add('compare-button-focus',await evalJS("document.querySelector('[data-nav=compare]').focus();document.activeElement===document.querySelector('[data-nav=compare]')"));await key('Enter');
        add('keyboard-navigation',await wait("document.querySelector('[data-nav=compare]').getAttribute('aria-current')==='page'&&document.querySelector('main').getAttribute('aria-busy')==='false'&&document.querySelector('main h1')?.textContent.includes('Compare')"));
        const old=await evalJS("document.documentElement.getAttribute('data-theme')");add('theme-button-focus',await evalJS("document.getElementById('theme-toggle-btn').focus();document.activeElement===document.getElementById('theme-toggle-btn')"));await key('Enter');add('keyboard-theme-switch',await wait("document.documentElement.getAttribute('data-theme')!=="+JSON.stringify(old)));

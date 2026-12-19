@@ -1395,3 +1395,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 52 — Data Quality & Independent Evidence Acceptance
 
 依 docs/first-release-evidence-acceptance.md，唯讀核驗 Stage 51 精確 selection/packet/scope，獨立重讀 pinned raw/second API/metadata bytes，逐筆 JSON pointer、尺度、citation 及未決證據限制，生成可重演私有 .bundle（1 MiB）和本機 view 交接；不覆寫、不接受 symlink、不上傳。不推定空白 obs_status 為實績。沒有真實獨立覆核者時 13 筆保持待人工；禁止虛構批准、修改正式資料或放寬既有 Gate，Stage 53 須真實獨立 reviewer 及另一維護者授權。
+
+### Stage 54 — Research Content Activation & Publication Experience
+
+依 docs/research-activation-experience.md，M01/M02/M03/M06/M12 沿用正式驗證投影、精確觀測與支持引證及既有比較契約。固定 2024 名義 GDP 十三對象為研究入口範圍（非宣稱全數已發布）；逐模式計算單一有值、來源明示 null、未發布、多筆不任選及核驗失敗。只建議已驗證單筆有值的 M12 問題；不混合模式、不以其他年份、候選資料或教學資料填補，不新增正式 Claim、比較映射、授權或研究完成度。所有實績情境僅測試記憶體 fixture，保留歷史 runtime 與現有門檻；Stage 53 可信分支、原件、封包、發布 ledger 及正式網站保持不變。候選需待 Stage 53 正式發布流程完成後按最新 base 重驗，絕不自行合併。

@@ -50,6 +50,8 @@ jobs:
         run: node tests/review-plan.test.js
       - name: Validate isolated official-data release readiness and research activation
         run: node --experimental-vm-modules tests/release-readiness.test.js
+      - name: Validate formal research consumer experience and exact cohort coverage
+        run: node --experimental-vm-modules tests/research-activation-experience.test.js
       - name: Validate research receipt audit cross-check
         run: node tests/audit-receipt-crosscheck.test.js
       - name: Validate research audit report review and comparison
