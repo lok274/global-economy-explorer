@@ -4,7 +4,7 @@ const {root,sha256,gitBlobSha,requireOk:ok,validatePacket}=require('../review/pa
 const {attestReview}=require('../review/github-attestation');
 const {isReviewerPermission,isAuthorizerPermission}=require('../security/access');
 const {assertPublicText}=require('../security/credential-check');
-const POLICY='wdi-publication-1',REPO='lok274/global-economy-explorer',MODES=['reported','estimate','forecast'];
+const POLICY='wdi-publication-1',AI_POLICY='wdi-publication-ai-1',REPO='lok274/global-economy-explorer',MODES=['reported','estimate','forecast'];
 const empty=()=>({schemaVersion:'1.0.0',sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}});
 const json=v=>JSON.stringify(v,null,2)+'\n';
 const canonical=v=>v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(canonical).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';
@@ -49,10 +49,14 @@ function idsFor(inspection,selection){
  ok(ids.every(id=>approved.has(id)),'Every selected row must have a current approve_candidate decision');
  return ids.slice().sort();
 }
+const aiReview=r=>r?.kind==='github-ai-evidence-pr';
+const reviewTime=r=>aiReview(r)?r.reviewedAt:r.approvedAt;
+const reviewLabel=r=>aiReview(r)?require('./ai-review').label(r.agent):r.reviewerLogin;
 function released(record,review,note,day){
- return {...structuredClone(record),publicationStatus:'published',review:{reviewer:review.reviewerLogin,reviewedAt:date(review.approvedAt),evidenceNote:note},publishedAt:day};
+ return {...structuredClone(record),publicationStatus:'published',review:{reviewer:reviewLabel(review),reviewedAt:date(reviewTime(review)),evidenceNote:note},publishedAt:day};
 }
 function validateReviewBinding(valid,review){
+ if(aiReview(review)){require('./ai-review').validateBinding(valid,review);return}
  const {model,packet,inspection,report}=valid;
  ok(review.kind==='github-pr-review'&&review.repository===REPO&&goodId(review.pullRequest)&&validSha(review.baseSha)&&validSha(review.headSha)&&goodId(review.reviewId)&&goodId(review.reviewerId)&&typeof review.packetPath==='string'&&/^review-submissions\/[A-Za-z0-9][A-Za-z0-9._-]{0,159}\.json$/.test(review.packetPath),'Invalid review binding');
  ok(sameLogin(review.reviewerLogin,packet.reviewerLogin)&&!sameLogin(review.reviewerLogin,review.prSubmitter)&&!sameLogin(review.reviewerLogin,model.source.editor)&&isReviewerPermission(review.reviewerPermission),'Independent reviewer binding required');
@@ -71,8 +75,10 @@ async function previousRetrieval(source){
 async function promotionPlan({previous,activeId,valid,review,selection,publicationDate,reason}){
  validateReviewBinding(valid,review);
  ok(typeof reason==='string'&&reason.trim()===reason&&reason.length>=8&&reason.length<=500,'Reason must be 8–500 characters');assertPublicText(reason);
- ok(/^\d{4}-\d\d-\d\d$/.test(publicationDate)&&date(publicationDate)===publicationDate&&publicationDate>=date(review.approvedAt),'Invalid publication date');
+ ok(/^\d{4}-\d\d-\d\d$/.test(publicationDate)&&date(publicationDate)===publicationDate&&publicationDate>=date(reviewTime(review)),'Invalid publication date');
  const ids=idsFor(valid.inspection,selection),bundle=structuredClone(previous),diff=[];
+ // AI policy is intentionally limited to the entire fixed genesis pilot. Uncertain/fail blocks all automatic promotion.
+ if(aiReview(review))ok(activeId===null&&rows(previous).length===0&&ids.length===13&&valid.task.rows.length===13&&ids.every(id=>valid.task.rows.some(r=>r.observationId===id)),'AI policy requires all 13 pilot records and GENESIS; no partial/revision release');
  const model=valid.model,source= model.source,sourceEvent=valid.inspection.sourceEvent;
  const priorTimes=new Map();
  ok(sourceEvent?.decision==='confirm_source','Source not confirmed');
@@ -108,7 +114,7 @@ async function promotionPlan({previous,activeId,valid,review,selection,publicati
  bundle.sources=sorted(bundle.sources.filter(s=>bundle.citations.some(c=>c.sourceRef===s.id)));
  bundle.citations=sorted(bundle.citations);for(const mode of MODES)bundle.observations[mode]=sorted(bundle.observations[mode]);
  await validateBundle(bundle);
- const plan={policy:POLICY,kind:'promote',baseSha:review.baseSha,previousReleaseId:activeId,previousSnapshotSha256:hash(previous),publicationDate,reason,review,batchId:model.key.batchId,manifestSha256:model.key.manifestSha256,packetSha256:valid.report.packetSha256,selectedIds:ids,changes:diff,comparisonMappings:mappings(bundle),snapshotSha256:hash(bundle),counts:counts(bundle)};
+ const plan={policy:aiReview(review)?AI_POLICY:POLICY,kind:'promote',baseSha:review.baseSha,previousReleaseId:activeId,previousSnapshotSha256:hash(previous),publicationDate,reason,review,batchId:model.key.batchId,manifestSha256:model.key.manifestSha256,packetSha256:valid.report.packetSha256,selectedIds:ids,changes:diff,comparisonMappings:mappings(bundle),snapshotSha256:hash(bundle),counts:counts(bundle)};
  return {plan,bundle,planSha256:hash(plan)};
 }
 function counts(bundle){return Object.fromEntries(MODES.map(m=>[m,bundle.observations[m].length]))}
@@ -120,11 +126,11 @@ async function rollbackPlan({previous,activeId,target,targetId,baseSha,prNumber,
  const plan={policy:POLICY,kind:'rollback',baseSha,previousReleaseId:activeId,previousSnapshotSha256:hash(previous),publicationDate,reason,authorizationPR:prNumber,targetReleaseId:targetId,removedIds:rows(previous).filter(o=>!rows(target).some(t=>t.id===o.id)).map(o=>o.id).sort(),restoredIds:rows(target).filter(o=>!rows(previous).some(t=>t.id===o.id)).map(o=>o.id).sort(),comparisonMappings:mappings(target),snapshotSha256:hash(target),counts:counts(target)};
  return {plan,bundle:target,planSha256:hash(plan)};
 }
-const phrase=p=>'AUTHORIZE WDI '+(p.plan.kind==='rollback'?'ROLLBACK ':'PUBLICATION ')+p.planSha256;
+const phrase=p=>p.plan.policy===AI_POLICY?'AI POLICY CANDIDATE '+p.planSha256:'AUTHORIZE WDI '+(p.plan.kind==='rollback'?'ROLLBACK ':'PUBLICATION ')+p.planSha256;
 function authPR(p){return p.kind==='promote'?p.review.pullRequest:p.authorizationPR}
 async function currentBase(reader,baseSha){const r=await reader.json('/git/ref/heads/gh-pages');ok(r.object?.sha===baseSha,'Trusted gh-pages base changed; rebuild preview')}
 async function authorize(reader,result,now=new Date()){
- const p=result.plan,pr=await reader.json('/pulls/'+authPR(p));
+ const p=result.plan;ok(p.policy!==AI_POLICY,'AI route has separate automatic policy authorization');const pr=await reader.json('/pulls/'+authPR(p));
  ok(pr.number===authPR(p)&&pr.base?.ref==='gh-pages'&&pr.base?.repo?.full_name?.toLowerCase()===REPO,'Authorization must be on a PR in the target repository');
  const list=await reader.list('/issues/'+authPR(p)+'/comments');
  const matches=list.filter(c=>c.body===phrase(result));
@@ -138,8 +144,13 @@ async function authorize(reader,result,now=new Date()){
  ok(final.body===c.body&&final.created_at===c.created_at&&final.updated_at===c.updated_at&&final.user?.id===c.user.id,'Authorization changed; regenerate preview');
  return {kind:'github-maintainer-comment',commentId:c.id,prNumber:authPR(p),login:c.user.login,userId:c.user.id,permission:perm.permission,authorizedAt:c.created_at,body:c.body};
 }
+function aiReceipt(result){
+ const p=result.plan;ok(p.policy===AI_POLICY&&aiReview(p.review)&&p.selectedIds.length===13,'Invalid AI policy candidate');
+ return {kind:'configured-ai-policy',policy:AI_POLICY,signerId:p.review.signer.signerId,publicKeySha256:p.review.signer.publicKeySha256,prNumber:p.review.pullRequest,authorizedAt:p.review.reviewedAt,planSha256:result.planSha256,packetSha256:p.packetSha256};
+}
 function checkReceipt(result,auth){
  const p=result.plan;
+ if(p.policy===AI_POLICY){ok(equal(auth,aiReceipt(result)),'Invalid configured AI policy receipt');return}
  ok(auth?.kind==='github-maintainer-comment'&&goodId(auth.commentId)&&goodId(auth.userId)&&typeof auth.login==='string'&&isAuthorizerPermission(auth.permission)&&auth.prNumber===authPR(p)&&auth.body===phrase(result)&&date(auth.authorizedAt)===p.publicationDate,'Invalid release authorization receipt');
  if(p.kind==='promote')ok(auth.userId!==p.review.reviewerId&&!sameLogin(auth.login,p.review.reviewerLogin)&&Date.parse(auth.authorizedAt)>=Date.parse(p.review.approvedAt),'Non-independent release authorization');
 }
@@ -148,17 +159,18 @@ function transaction(result,auth,packetBytes){
  checkReceipt(result,auth);
  return {id:releaseId(result,auth),plan:result.plan,planSha256:result.planSha256,authorization:auth,packetBase64:packetBytes?packetBytes.toString('base64'):null};
 }
-async function replay(ledger,now=new Date()){
+async function replay(ledger,now=new Date(),{aiRegistry}={}){
  ok(ledger?.schemaVersion==='1.0.0'&&Array.isArray(ledger.transactions)&&ledger.transactions.length<=1000&&Buffer.byteLength(json(ledger))<=32*1024*1024,'Invalid or oversized release ledger (32 MiB limit)');
  let previous=empty(),activeId=null;const history=new Map([[null,previous]]);
  for(const t of ledger.transactions){
-  const p=t.plan;ok(p?.policy===POLICY&&p.previousReleaseId===activeId&&p.previousSnapshotSha256===hash(previous)&&p.publicationDate<=date(now),'Invalid transaction chain');
+  const p=t.plan;ok((p?.policy===POLICY||p?.policy===AI_POLICY&&p.kind==='promote')&&p.previousReleaseId===activeId&&p.previousSnapshotSha256===hash(previous)&&p.publicationDate<=date(now),'Invalid transaction chain');
   let fresh;
   if(p.kind==='promote'){
    ok(typeof t.packetBase64==='string'&&t.packetBase64.length<=6*1024*1024,'Missing archived packet');
    const bytes=Buffer.from(t.packetBase64,'base64');
    ok(bytes.toString('base64')===t.packetBase64&&gitBlobSha(bytes)===p.review.packetGitBlobSha,'Archived packet blob mismatch');
-   const valid=await validatePacket(bytes,new Date(p.review.approvedAt));
+   const valid=p.policy===AI_POLICY?await require('./ai-review').validateAiPacket(bytes,new Date(reviewTime(p.review)),{registry:aiRegistry,requireSigned:true,live:false}):await validatePacket(bytes,new Date(p.review.approvedAt));
+   ok((p.policy===AI_POLICY)===aiReview(p.review),'Review kind and release policy mismatch');
    fresh=await promotionPlan({previous,activeId,valid,review:p.review,selection:p.selectedIds,publicationDate:p.publicationDate,reason:p.reason});
   }else if(p.kind==='rollback'){
    ok(t.packetBase64===null&&history.has(p.targetReleaseId),'Rollback target is not historic');
@@ -187,8 +199,14 @@ async function verifyReleaseGate(){
  await validateBundle(state.bundle);
  return state;
 }
-async function livePlan({reader,baseSha,prNumber,packetPath,selection,reason,state,now=new Date()}){
+async function livePlan({reader,baseSha,prNumber,packetPath,selection,reason,state,now=new Date(),ai=false,aiRegistry}){
  await currentBase(reader,baseSha);
+ if(ai){
+  ok(state.ledger.transactions.length===0&&state.activeId===null,'AI policy is only for the first release');
+  const a=await require('./ai-review').attestAiReview({reader,prNumber,packetPath,baseSha,now,registry:aiRegistry});
+  const result=await promotionPlan({previous:state.bundle,activeId:state.activeId,valid:a.valid,review:a.review,selection,publicationDate:date(now),reason});
+  await currentBase(reader,baseSha);return {...result,packetBytes:a.bytes};
+ }
  let valid,packetBytes;
  const result=await attestReview({repo:REPO,prNumber,packetPath,baseSha,reader,now,validator:async(bytes,d)=>{packetBytes=bytes;valid=await validatePacket(bytes,d);return valid}});
  const release=await promotionPlan({previous:state.bundle,activeId:state.activeId,valid,review:stableReview(result.attestation),selection,publicationDate:date(now),reason});
@@ -206,9 +224,24 @@ async function authorizePromotion(input,expected){
  ok(equal(receipt,finalReceipt),'Authorization changed during verification');
  return transaction(final,finalReceipt,final.packetBytes);
 }
+async function prepareAiPromotion(input,expected=null){
+ const first=await livePlan({...input,ai:true});
+ if(expected!==null)ok(expected===first.planSha256,'AI plan digest changed');
+ const second=await livePlan({...input,ai:true});
+ ok(first.planSha256===second.planSha256,'AI evidence or plan changed during recheck');
+ return transaction(second,aiReceipt(second),second.packetBytes);
+}
 async function verifyRemoteReceipt(reader,t){
  // Historical provenance check: not a substitute for live approval before promotion.
- const p=t.plan,a=t.authorization,c=await reader.json('/issues/comments/'+a.commentId);
+ const p=t.plan,a=t.authorization;
+ if(p.policy===AI_POLICY){
+  const aModule=require('./ai-review');
+  const verified=await aModule.attestAiReview({reader,prNumber:p.review.pullRequest,packetPath:p.review.packetPath,baseSha:p.baseSha,historical:p.review});
+  aModule.verifySignature(verified.valid.packet); // active signer must still be enabled for deployment
+  ok(equal(verified.review,p.review)&&sha256(verified.bytes)===p.packetSha256,'AI signed historical evidence provenance mismatch');
+  checkReceipt({plan:p,planSha256:t.planSha256},a);return;
+ }
+ const c=await reader.json('/issues/comments/'+a.commentId);
  ok(isUser(c.user)&&c.body===a.body&&c.created_at===a.authorizedAt&&c.updated_at===c.created_at&&c.user?.id===a.userId&&sameLogin(c.user?.login,a.login)&&c.issue_url==='https://api.github.com/repos/'+REPO+'/issues/'+a.prNumber,'Release authorization provenance mismatch');
  const author=await reader.json('/collaborators/'+encodeURIComponent(a.login)+'/permission');
  ok(isUser(author.user)&&author.user.id===a.userId&&isAuthorizerPermission(author.permission),'Historical authorizer no longer has required permission');
@@ -223,4 +256,4 @@ async function verifyRemoteReceipt(reader,t){
   ok(gitBlobSha(bytes)===p.review.packetGitBlobSha&&sha256(bytes)===p.packetSha256,'Reviewed packet provenance mismatch');
  }
 }
-module.exports={POLICY,REPO,root,empty,json,hash,rows,mappings,counts,promotionPlan,rollbackPlan,phrase,authorize,transaction,replay,generated,readLedger,verifyReleaseGate,currentBase,livePlan,authorizePromotion,verifyRemoteReceipt};
+module.exports={POLICY,AI_POLICY,REPO,root,empty,json,hash,rows,mappings,counts,promotionPlan,rollbackPlan,phrase,authorize,transaction,replay,generated,readLedger,verifyReleaseGate,currentBase,livePlan,authorizePromotion,prepareAiPromotion,aiReceipt,reviewTime,reviewLabel,aiReview,verifyRemoteReceipt};

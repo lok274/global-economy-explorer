@@ -6,7 +6,7 @@ on:
         description: 'Preview or authorize a promotion / rollback (never deploys)'
         required: true
         type: choice
-        options: [preview, authorize, rollback-preview, rollback-authorize]
+        options: [ai-prepare, preview, authorize, rollback-preview, rollback-authorize]
       pr_number:
         required: true
         type: string
@@ -55,8 +55,9 @@ jobs:
         run: |
           node scripts/wdi-etl.js verify-registered
           node tests/publication-pipeline.test.js
+          node tests/ai-review.test.js
           node scripts/wdi-publication.js verify
-      - name: Recheck real GitHub approval and release authorization
+      - name: Verify exact evidence and applicable publication authority
         env:
           GITHUB_TOKEN: ${{ github.token }}
           OPERATION: ${{ inputs.operation }}
@@ -68,6 +69,7 @@ jobs:
           EXPECTED: ${{ inputs.expected_digest }}
         run: |
           case "$OPERATION" in
+            ai-prepare) node scripts/wdi-publication.js ai-prepare "$PR_NUMBER" "$PACKET_PATH" "$REASON";;
             preview) node scripts/wdi-publication.js preview "$PR_NUMBER" "$PACKET_PATH" "$SELECTION" "$REASON";;
             authorize) node scripts/wdi-publication.js authorize "$PR_NUMBER" "$PACKET_PATH" "$SELECTION" "$REASON" "$EXPECTED";;
             rollback-preview) node scripts/wdi-publication.js rollback-preview "$PR_NUMBER" "$ROLLBACK_TARGET" "$REASON";;

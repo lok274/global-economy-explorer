@@ -83,7 +83,7 @@ function renderOverview(){
 }
 function renderPackets(batch){
  const a=index.submissions.filter(p=>p.batchId===batch.id);
- $('packet-list').replaceChildren(table(['封包／自述帳戶','記錄時間','擬核准','待修正／拒絕','證明'],a.map(p=>[tagged(p.file,p.reviewerLogin),dateOnly(p.lastRecordedAtUtc),p.counts.candidate,p.counts.needsCorrection+' / '+p.counts.rejected,box(chip('未核驗身分','amber'),link('查閱封包 ↗',repo+'/blob/gh-pages/review-submissions/'+encodeURIComponent(p.file),true))]),'此批次沒有已登記的覆核封包；未合併 PR 及本機記錄不計在內。'));
+ $('packet-list').replaceChildren(table(['封包／自述帳戶','記錄時間','擬核准','待修正／拒絕','證明'],a.map(p=>[tagged(p.file,p.reviewerLogin),dateOnly(p.lastRecordedAtUtc),p.counts.candidate,p.counts.needsCorrection+' / '+p.counts.rejected,box(chip(p.kind==='ai'?'AI 簽署證據，非真人批准':'未核驗身分','amber'),link('查閱封包 ↗',repo+'/blob/gh-pages/review-submissions/'+encodeURIComponent(p.file),true))]),'此批次沒有已登記的覆核封包；未合併 PR 及本機記錄不計在內。'));
 }
 async function loadQueue(force=false){
  const token=++queueToken,b=batchOf($('queue-batch').value);queueData=null;queuePage=1;
@@ -143,7 +143,7 @@ async function loadRelease(r){
  try{
   const d=await readPinnedJson(r.detail);if(token!==releaseToken)return;
   if(d.releaseId!==r.id||d.kind!==r.kind)throw Error('版本 ID 不符');
-  const details=dl([['版本',code(r.id)],['前一版本',r.previousReleaseId||'GENESIS'],['回滾目標',r.kind==='rollback'?(r.targetReleaseId||'GENESIS'):'不適用'],['原因',r.reason],['計劃 SHA-256',code(r.planSha256)],['快照 SHA-256',code(r.snapshotSha256)],['來源批次',r.batchId],['真實覆核（封存）',r.review?link(r.review.login+' · PR #'+r.review.pr,repo+'/pull/'+r.review.pr+'#pullrequestreview-'+r.review.reviewId,true):'回滾交易不製造新資料覆核'],['授權（封存）',link(r.authorization.login+' · PR #'+r.authorization.pr,repo+'/pull/'+r.authorization.pr+'#issuecomment-'+r.authorization.commentId,true)],['授權時間',r.authorization.authorizedAt],['證明狀態','歷史交易鏈重播通過；當前權限需另行 GitHub 核驗']]);
+  const details=dl([['版本',code(r.id)],['前一版本',r.previousReleaseId||'GENESIS'],['回滾目標',r.kind==='rollback'?(r.targetReleaseId||'GENESIS'):'不適用'],['原因',r.reason],['計劃 SHA-256',code(r.planSha256)],['快照 SHA-256',code(r.snapshotSha256)],['來源批次',r.batchId],['覆核證據（封存）',r.review?link(r.review.login+' · PR #'+r.review.pr,repo+'/pull/'+r.review.pr+(r.review.kind==='ai'?'':'#pullrequestreview-'+r.review.reviewId),true):'回滾交易不製造新資料覆核'],['授權（封存）',link(r.authorization.login+' · PR #'+r.authorization.pr,repo+'/pull/'+r.authorization.pr+(r.authorization.kind==='ai'?'':'#issuecomment-'+r.authorization.commentId),true)],['證據／授權時間',r.authorization.authorizedAt],['證明狀態','歷史交易鏈重播通過；當前權限需另行 GitHub 核驗']]);
   const changes=r.kind==='promote'?d.changes.map(c=>[c.economyId,c.indicatorId,c.year,modes[c.status],val(c.previousValue),val(c.value),code(c.replaces||'新增'),code(c.id)]):[...d.restored.map(o=>['恢復',o.economyId,o.indicatorId,o.year,modes[o.status],o.value,code(o.id)]),...d.removed.map(o=>['移除',o.economyId,o.indicatorId,o.year,modes[o.status],o.value,code(o.id)])];
   target.replaceChildren(el('h3','版本細節','subhead'),details,el('h3','正式資料差異','subhead'),table(r.kind==='promote'?['經濟體','指標','年份','模式','前值','後值','前 ID','後 ID']:['變更','經濟體','指標','年份','模式','數值','ID'],changes),el('h3','比較系列映射','subhead'),table(['指標','來源','系列','方法','範圍'],d.comparisonMappings.map(m=>[m.indicatorId,m.sourceId,m.seriesCode,m.methodologyId,m.scopeKey])));
  }catch(e){if(token===releaseToken)target.replaceChildren(empty('版本明細已封鎖：'+e.message))}

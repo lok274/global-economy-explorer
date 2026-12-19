@@ -25,12 +25,16 @@ async function validatePacket(bytes,date=new Date()){
   const inspection=inspectReviewPacket(model,packet,date),report=reviewReport(model,packet,date);
   return {packet,model,inspection,report:{...report,packetSha256:sha256(bytes)}};
 }
+async function validateSubmission(bytes,name,date=new Date()){
+ if(name.endsWith('_ai.json'))return require('../publication/ai-review').validateAiPacket(bytes,date,{requireSigned:true,live:false});
+ return validatePacket(bytes,date);
+}
 async function validateSubmissions(dir=path.join(root,'review-submissions')){
   let count=0;
   for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
     if(entry.name==='README.md')continue;
     requireOk(entry.isFile()&&!entry.isSymbolicLink()&&/^[A-Za-z0-9._-]+\.json$/.test(entry.name),'Unexpected review submission '+entry.name);
-    await validatePacket(fs.readFileSync(path.join(dir,entry.name)));count++;
+    await validateSubmission(fs.readFileSync(path.join(dir,entry.name)),entry.name);count++;
   }
   return count;
 }
@@ -44,4 +48,4 @@ function assertWdiReleaseGate(bundle){
 async function validateReleaseGate(){
   return require('../publication/pipeline').verifyReleaseGate();
 }
-module.exports={root,packetLimit,sha256,gitBlobSha,requireOk,parsePacket,readModel,validatePacket,validateSubmissions,assertWdiReleaseGate,validateReleaseGate};
+module.exports={root,packetLimit,sha256,gitBlobSha,requireOk,parsePacket,readModel,validatePacket,validateSubmission,validateSubmissions,assertWdiReleaseGate,validateReleaseGate};
