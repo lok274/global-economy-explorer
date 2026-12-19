@@ -12,7 +12,7 @@ function mountReleaseConsole(doc,{digest}={}){
  const get=id=>doc.getElementById(id),text=(id,v)=>{get(id).textContent=String(v)},node=(tag,v)=>{const e=doc.createElement(tag);if(v!==undefined)e.textContent=String(v);return e};
  const row=values=>{const el=node('tr');for(const v of values)el.appendChild(node('td',v));return el};
  text('scope',ACCEPTANCE_RELEASE_ID);
- get('target-list').replaceChildren(...TARGETS.map(t=>row([t.label,t.purpose,'http://127.0.0.1:'+t.port+'/',t.historicalRuntime?'保留歷史 runtime':'只含當前入口 runtime'])));
+ get('target-list').replaceChildren(...TARGETS.map(t=>row([t.label,t.purpose,'http://127.0.0.1:'+t.port+'/',t.historicalRuntime?'當前及指定歷史 runtime':'只含當前入口 runtime'])));
  let current=null,older=null,generation=0;
  function render(){
   text('manifest-status',current?'本機 manifest 內容一致（未驗證部署或身分）':'未匯入套件 manifest');
@@ -22,7 +22,7 @@ function mountReleaseConsole(doc,{digest}={}){
    text('manifest-scope',current.sourceScope+(current.sourceScope===ACCEPTANCE_RELEASE_ID?' · 與頁面相符':' · 與頁面不同版本'));
    text('manifest-commit',current.sourceCommit||'未有可驗證的乾淨 Git commit');
    text('manifest-config',current.configurationRevision+' · '+current.configurationSha256);
-   text('manifest-size',current.files.length+' 個檔案 · '+current.totalBytes.toLocaleString('en-US')+' bytes');
+   text('manifest-size',current.files.length+' 個檔案 · '+current.totalBytes.toLocaleString('en-US')+' bytes'+(current.runtimeRetention?' · '+current.runtimeRetention.mode:' · 歷史政策'));
    get('page-list').replaceChildren(...current.pages.map(p=>row([p.page,p.bootstrap])));
    if(older){
     try{const d=compareManifests(older,current);get('diff-summary').hidden=false;text('diff-result',d.changedFiles+' 個差異檔案；'+d.protectedChanges+' 個資料、契約、覆核或 runtime 保護路徑差異。設定版本'+(d.configurationChanged?'不同':'相符')+'。僅供向前修復 PR；禁止直接回退正式歷史。')}

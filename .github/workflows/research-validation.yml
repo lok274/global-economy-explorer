@@ -111,6 +111,8 @@ jobs:
         run: |
           node scripts/release-management.js --verify
           node --experimental-vm-modules tests/release-management.test.js
+          node scripts/runtime-lifecycle.js --audit
+          node tests/runtime-lifecycle.test.js
       - name: Validate configuration profiles, runtime gating and candidate rollback
         run: |
           node scripts/configuration-management.js --verify

@@ -5,10 +5,11 @@ const INCIDENT_RELEASE_POLICY='release-environment-v3';
 const CHANGE_RELEASE_POLICY='release-environment-v4';
 const SERVICE_RELEASE_POLICY='release-environment-v5';
 const PERFORMANCE_RELEASE_POLICY='release-environment-v6';
-const RELEASE_POLICY='release-environment-v7';
+const FULL_HISTORY_RELEASE_POLICY='release-environment-v7';
+const RELEASE_POLICY='release-environment-v8';
 const PRODUCTION_URL='https://lok274.github.io/global-economy-explorer/';
 const TARGETS=Object.freeze([
- {id:'production',label:'正式 Production',port:8122,purpose:'可審查正式套件；不會自動部署',historicalRuntime:true},
+ {id:'production',label:'正式 Production',port:8122,purpose:'有界正式候選；不會自動部署',historicalRuntime:true},
  {id:'preview',label:'預覽 Preview',port:8120,purpose:'本機隔離預覽；禁止正式發布',historicalRuntime:false},
  {id:'development',label:'開發 Development',port:8121,purpose:'本機隔離開發；禁止正式發布',historicalRuntime:false}
 ].map(Object.freeze));
@@ -19,4 +20,4 @@ const safePath=p=>typeof p==='string'&&p.length<=320&&/^[A-Za-z0-9_.\/-]+$/.test
 function payloadPath(p){
  return safePath(p)&&(ROOT_FILES.includes(p)||/^(?:data|schemas|docs|examples|review-submissions|runtime)\//.test(p))&&!/(?:^|\/)gese-(?:workspace-backup|comparison-receipt|comparison-batch-audit)[^/]*\.json$/i.test(p)&&!/(?:^|\/)(?:finops-(?:assessment|scenario)|frontend-quality|hosting-(?:manifest|assessment|readiness-assessment)|firebase)(?:-[a-z0-9_-]+)?\.json$/i.test(p)&&/\.(?:js|json|md|html|css|csv|txt)$/.test(p)&&!p.split('/').some(s=>/^(?:private|secrets|credentials|node_modules|release-output|recovery-output|incident-output|change-output|service-output|performance-output|finops-output|accessibility-output|hosting-output)$/i.test(s));
 }
-export { RELEASE_POLICY, LEGACY_RELEASE_POLICY, PRIOR_RELEASE_POLICY, INCIDENT_RELEASE_POLICY, CHANGE_RELEASE_POLICY, SERVICE_RELEASE_POLICY, PERFORMANCE_RELEASE_POLICY, PRODUCTION_URL, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, safePath, payloadPath };
+export { RELEASE_POLICY, FULL_HISTORY_RELEASE_POLICY, LEGACY_RELEASE_POLICY, PRIOR_RELEASE_POLICY, INCIDENT_RELEASE_POLICY, CHANGE_RELEASE_POLICY, SERVICE_RELEASE_POLICY, PERFORMANCE_RELEASE_POLICY, PRODUCTION_URL, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, safePath, payloadPath };

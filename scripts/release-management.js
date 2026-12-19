@@ -1,7 +1,7 @@
 // Read-only release preparation. No command deploys, pushes, changes Settings or restores formal data.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{createHash,webcrypto}=require('node:crypto'),{execFileSync}=require('node:child_process');
 const {root,read}=require('./site-manifest'),{repoFiles,scanPublicTree}=require('./security-framework'),{mayPublish}=require('./security/classification');
-const config=require('./configuration-management');
+const config=require('./configuration-management'),lifecycle=require('./runtime-lifecycle');
 const json=x=>JSON.stringify(x,null,2)+'\n',canonical=JSON.stringify,hash=b=>createHash('sha256').update(b).digest('hex');
 const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
 const digest=webcrypto.subtle;
@@ -33,19 +33,19 @@ function markHtml(html,environment){
  ensure(/<html\b[^>]*>/i.test(html)&&/<body\b[^>]*>/i.test(html),'Page marker cannot be applied');
  return html.replace(/<html\b([^>]*)>/i,'<html$1 data-release-environment="'+environment+'">').replace(/<title>/i,'<title>['+environment.toUpperCase()+'] ').replace(/<body\b([^>]*)>/i,'<body$1><div role="status" style="padding:10px 16px;background:#fff4d6;color:#653b00;font-weight:700;font-size:14px;border-bottom:1px solid #d9b36c">'+label+' · 本機隔離套件 · 非正式部署；治理頁為來源版本參考，禁止提交測試覆核封包。</div>');
 }
-async function createPlan(environment,{commit=sourceCommit(),base=root,files=null,configuration=null}={}){
+async function createPlan(environment,{commit=sourceCommit(),base=root,files=null,configuration=null,fullCompatibility=false}={}){
  const {TARGETS,PAGES,PAGE_MAIN,ROOT_FILES,payloadPath,RELEASE_POLICY}=await import('../release/policy.js');
  const {validateManifest}=await import('../release/manifest.js');
  ensure(TARGETS.some(t=>t.id===environment),'Unknown release target');
  const b=configuration||await config.build(),inventory=files||repoFiles({base}),sourceScope=safeRead(base,'data/acceptance-release.js').toString('utf8').match(/"(?<id>scope-[a-f0-9]{16})"/)?.groups.id;
  ensure(sourceScope,'Invalid source acceptance scope');
  const pageInfo=PAGES.map(page=>{const html=safeRead(base,page).toString('utf8'),entry=currentBootstrap(html,PAGE_MAIN[page]);return {page,html,bootstrap:entry,prefix:entry.slice(0,-PAGE_MAIN[page].length)}});
- const roots=new Set(pageInfo.map(p=>p.prefix));
+ const active=pageInfo.map(p=>p.prefix),history=lifecycle.sourceInventory(base,inventory),{selected,retention}=lifecycle.selection(history,active,environment,fullCompatibility);
  const contents=new Map();
  for(const p of inventory){
   if(!payloadPath(p))continue;
   if(!mayPublish(p))throw Error('Unclassified release path: '+p);
-  if(p.startsWith('runtime/')&&environment!=='production'&&![...roots].some(prefix=>p.startsWith(prefix)))continue;
+  if(p.startsWith('runtime/')&&!selected.some(prefix=>p.startsWith(prefix)))continue;
   contents.set(p,safeRead(base,p));
  }
  for(const p of ROOT_FILES)ensure(contents.has(p),'Missing release root file: '+p);
@@ -70,7 +70,7 @@ async function createPlan(environment,{commit=sourceCommit(),base=root,files=nul
   }
  }
  const records=[...contents].map(([p,bytes])=>({path:p,bytes:bytes.length,sha256:hash(bytes)})).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
- const body={schemaVersion:'1.0.0',policyVersion:RELEASE_POLICY,environment,sourceCommit:commit,sourceScope,configurationRevision:b.runtime.revision,configurationSha256:b.runtime.revisionSha256,pages:pageInfo.map(p=>({page:p.page,bootstrap:p.bootstrap})),files:records,totalBytes:records.reduce((n,r)=>n+r.bytes,0),payloadSha256:hash(canonical(records))};
+ const body={schemaVersion:'1.0.0',policyVersion:RELEASE_POLICY,environment,sourceCommit:commit,sourceScope,configurationRevision:b.runtime.revision,configurationSha256:b.runtime.revisionSha256,pages:pageInfo.map(p=>({page:p.page,bootstrap:p.bootstrap})),files:records,totalBytes:records.reduce((n,r)=>n+r.bytes,0),payloadSha256:hash(canonical(records)),runtimeRetention:retention};
  const manifest={...body,packageId:'release-'+hash(canonical(body))};
  await validateManifest(manifest,{digest});return {manifest,contents};
 }
@@ -109,7 +109,7 @@ function walkSite(base,relative=''){
 }
 async function verifyPayload(dir,m){
  const site=path.join(dir,'site');ensure(fs.realpathSync(site)===site&&fs.lstatSync(site).isDirectory(),'Unsafe site folder');
- const {payloadPath,PAGE_MAIN}=await import('../release/policy.js');
+ const {payloadPath,PAGE_MAIN,RELEASE_POLICY}=await import('../release/policy.js');
  const registry=config.parse(safeRead(site,'data/configuration/registry.json').toString('utf8'));
  const registered=await config.validateRegistry(registry,{readRelease:p=>safeRead(site,p).toString('utf8'),files:()=>fs.readdirSync(path.join(site,'data/configuration/releases'))});
  ensure(registered.active.revision===m.configurationRevision&&registered.activeDigest===m.configurationSha256,'Manifest configuration revision differs from archived registry');
@@ -121,6 +121,7 @@ async function verifyPayload(dir,m){
   ensure(payloadPath(r.path)&&mayPublish(r.path),'Blocked payload path');
   const bytes=safeRead(site,r.path);ensure(bytes.length===r.bytes&&hash(bytes)===r.sha256,'Payload integrity mismatch: '+r.path);
  }
+ if(m.policyVersion===RELEASE_POLICY)lifecycle.verifyRetention(m,safeRead(site,lifecycle.REGISTRY,256*1024));
  for(const p of m.pages){
   const html=safeRead(site,p.page).toString('utf8');ensure(currentBootstrap(html,PAGE_MAIN[p.page])===p.bootstrap,'Page points to different runtime');
   const prefix=p.bootstrap.slice(0,-PAGE_MAIN[p.page].length),owned=new Map(m.files.filter(r=>r.path.startsWith(prefix)).map(r=>[r.path.slice(prefix.length),safeRead(site,r.path)]));
@@ -192,12 +193,13 @@ async function main(){
  if(flag==='--plan-rollback'&&args.length===2){console.log(json(await rollbackPlan(args[0],args[1])));return}
  if(flag==='--serve'&&args.length===1){await servePackage(args[0]);return}
  if(flag==='--verify'&&!args.length){preflight();for(const e of ['production','preview','development']){const p=await createPlan(e);console.log('Release '+e+': '+p.manifest.files.length+' files, '+p.manifest.totalBytes+' bytes, manifest verified.')}return}
+ if(flag==='--package-full-compat'&&args.length===1){preflight();const p=await createPlan('production',{commit:sourceCommit({requireClean:true}),fullCompatibility:true});const m=await writePackage(p,args[0]);await verifyPackage(args[0]);console.log(json({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,status:'full-compatibility-candidate-not-deployed'}));return}
  if(flag==='--package'&&args.length===2){preflight();const p=await createPlan(args[0],{commit:sourceCommit({requireClean:true})});const m=await writePackage(p,args[1]);await verifyPackage(args[1]);console.log(json({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,status:'candidate-not-deployed'}));return}
  if(flag==='--probe-production'&&!args.length){
   if(process.env.GITHUB_ACTIONS==='true')ensure(process.env.GITHUB_REF==='refs/heads/gh-pages'&&process.env.GITHUB_EVENT_NAME==='workflow_dispatch','Production probe requires trusted manual workflow');
   preflight();const r=await probeProduction(await createPlan('production'));console.log(json(r));if(r.status!=='match')process.exitCode=1;return
  }
- throw Error('Use --verify | --package ENV NEW_DIR | --verify-package DIR | --serve DIR | --plan-rollback TARGET_DIR CURRENT_DIR | --probe-production');
+ throw Error('Use --verify | --package ENV NEW_DIR | --package-full-compat NEW_DIR | --verify-package DIR | --serve DIR | --plan-rollback TARGET_DIR CURRENT_DIR | --probe-production');
 }
 if(require.main===module)main().catch(e=>{console.error('Release blocked: '+e.message);process.exitCode=1});
 module.exports={sourceCommit,createPlan,writePackage,verifyPackage,rollbackPlan,servePackage,probeProduction,runtimeId};
