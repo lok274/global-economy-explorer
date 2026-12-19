@@ -1,5 +1,7 @@
 # Stage 52 — Data Quality & Independent Evidence Acceptance（資料品質及獨立證據驗收）
 
+> Stage 53B: the following describes the original human-review policy. The optional [signed AI-only pilot](ai-agent-review.md) uses separate explicit evidence/authorization semantics without per-batch human review or confirmation. Historical human policy remains unchanged.
+
 Stage 52 將 Stage 51 已驗證的首批演練清單轉為**逐筆原始證據核驗及人工交接清單**。僅接受最新已登記批次／genesis 的真實 Stage 51 報告；不得直接使用舊 scope 或複製的審批聲稱。完全唯讀，沒有新增發布權限、正式資料、研究 Claim、比較映射或授權字串。暫未安排獨立覆核者，因此人工驗收不標為完成。
 
 ## 首批試點的實際機器核驗

@@ -30,13 +30,13 @@ async function main(){
   for(const t of relevant)await p.verifyRemoteReceipt(r,t);
   console.log('GitHub historical provenance verified for '+relevant.length+' relevant transaction(s).');return
  }
- const rollback=command?.startsWith('rollback-'),mode=rollback?command.slice(9):command;
- ok(['preview','authorize','apply'].includes(mode),'Usage: preview|authorize|apply PR PACKET SELECTION REASON [EXPECTED_DIGEST] | rollback-preview|rollback-authorize|rollback-apply PR TARGET_OR_GENESIS REASON [EXPECTED_DIGEST] | verify | verify-authority');
- ok(args.length===(rollback?3:4)+(mode==='preview'?0:1),'Invalid arguments');
+ const ai=command==='ai-prepare'||command==='ai-apply',rollback=command?.startsWith('rollback-'),mode=ai?(command==='ai-prepare'?'authorize':'apply'):rollback?command.slice(9):command;
+ ok(['preview','authorize','apply'].includes(mode),'Usage: ai-prepare PR PACKET REASON | ai-apply PR PACKET REASON EXPECTED_DIGEST | preview|authorize|apply PR PACKET SELECTION REASON [EXPECTED_DIGEST] | rollback-preview|rollback-authorize|rollback-apply PR TARGET_OR_GENESIS REASON [EXPECTED_DIGEST] | verify | verify-authority');
+ ok(args.length===(ai?(command==='ai-prepare'?3:4):(rollback?3:4)+(mode==='preview'?0:1)),'Invalid arguments');
  const [number,...rest]=args,prNumber=Number(number);
  ok(/^\d+$/.test(number)&&Number.isSafeInteger(prNumber)&&prNumber>0,'Invalid PR number');
- const reason=rest[rollback?1:2],expected=rest[rollback?2:3];
- if(mode!=='preview')ok(sha(expected),'Explicit preview SHA-256 required');
+ const reason=rest[ai?1:rollback?1:2],expected=rest[ai?2:rollback?2:3];
+ if(mode!=='preview'&&!(ai&&mode==='authorize'))ok(sha(expected),'Explicit preview SHA-256 required');
  if(mode==='apply'){ok(process.env.GITHUB_ACTIONS!=='true','Apply is local only; workflows are read-only');ok(git('status','--porcelain')==='','Apply requires a clean tracked checkout')}
  const r=reader(),baseSha=base(),now=new Date();
  let result,tx;
@@ -52,6 +52,8 @@ async function main(){
    ok(p.hash(receipt)===p.hash(fresh),'Authorization changed');
    tx=p.transaction(result,fresh,null);
   }
+ }else if(ai){
+  tx=await p.prepareAiPromotion({reader:r,baseSha,prNumber,packetPath:rest[0],selection:'ALL_APPROVED_CANDIDATES',reason,state,now},expected??null);
  }else{
   const input={reader:r,baseSha,prNumber,packetPath:rest[0],selection:rest[1],reason,state,now};
   if(mode==='preview')result=await p.livePlan(input);
@@ -68,7 +70,7 @@ async function main(){
  await p.currentBase(r,baseSha);
  if(mode==='authorize'){
   writeOutput(path.join(p.root,'publication-output'),{...files,'authorization-summary.json':p.json({releaseId:next.activeId,planSha256:tx.planSha256,authorization:tx.authorization,installed:false})});
-  console.log('Authorized candidate prepared; no formal files or live website modified: '+next.activeId);return
+  console.log((ai?'AI policy candidate prepared; no human approval claimed; ':'Authorized candidate prepared; ')+'no formal files or live website modified: '+next.activeId);return
  }
  // Preflight all writes and save prior bytes outside tracked outputs. Never stage, commit or push.
  const out=path.join(p.root,'publication-output');

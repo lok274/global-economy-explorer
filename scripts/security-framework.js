@@ -53,7 +53,10 @@ function scanPublicTree({base=root,files=repoFiles({base})}={}){
    try{
     const obj=JSON.parse(text);
     const packets=f==='data/publication-ledger.json'?obj.transactions.filter(t=>t.packetBase64!==null).map(t=>{const b=Buffer.from(t.packetBase64,'base64');if(b.length>4*1024*1024)throw Error('size');return JSON.parse(b.toString('utf8'))}):[obj];
-    for(const p of packets)for(const e of Array.isArray(p.events)?p.events:[])if(typeof e.note==='string')for(const rule of credentialSignals(e.note))issue(f,'decoded-'+rule);
+    for(const p of packets){
+     for(const e of Array.isArray(p.events)?p.events:[])if(typeof e.note==='string')for(const rule of credentialSignals(e.note))issue(f,'decoded-'+rule);
+     if(p.kind==='gese-ai-review-response')for(const checks of [p.source,...(Array.isArray(p.rows)?p.rows.map(r=>r.checks):[])])for(const c of Object.values(checks||{}))for(const field of [c?.note,c?.reference])if(typeof field==='string')for(const rule of credentialSignals(field))issue(f,'decoded-'+rule);
+    }
    }catch{issue(f,'invalid-public-review-or-ledger-json')}
   }
  }

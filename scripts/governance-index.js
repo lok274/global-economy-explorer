@@ -1,6 +1,6 @@
 // Read-only projection for the public governance console. No approval, ETL or publication writes.
 const fs=require('node:fs'),path=require('node:path');
-const {root,sha256,readModel,validatePacket,requireOk:ok,validateSubmissions}=require('./review/packet');
+const {root,sha256,readModel,validateSubmission,requireOk:ok,validateSubmissions}=require('./review/packet');
 const p=require('./publication/pipeline'),etl=require('./etl/wdi');
 const target='data/governance-index.js',json=p.json;
 const full=rel=>path.join(root,rel),read=rel=>fs.readFileSync(full(rel));
@@ -26,11 +26,11 @@ function projection(state,batchInputs,submissions){
   const r={id:t.id,sequence:i+1,kind:plan.kind,date:plan.publicationDate,previousReleaseId:plan.previousReleaseId,targetReleaseId:plan.targetReleaseId??null,
     reason:plan.reason,batchId:plan.batchId??null,baseSha:plan.baseSha,planSha256:t.planSha256,snapshotSha256:plan.snapshotSha256,
     counts:p.counts(next),added:added.length,removed:removed.length,revised:isPromote?plan.changes.filter(c=>c.replaces).length:0,
-    review:isPromote?{login:plan.review.reviewerLogin,pr:plan.review.pullRequest,reviewId:plan.review.reviewId,approvedAt:plan.review.approvedAt,headSha:plan.review.headSha,packetSha256:plan.packetSha256}:null,
-    authorization:{login:a.login,pr:a.prNumber,commentId:a.commentId,authorizedAt:a.authorizedAt},detail:{path:rel,sha256:digest}};
+    review:isPromote?(p.aiReview(plan.review)?{kind:'ai',login:p.reviewLabel(plan.review),pr:plan.review.pullRequest,signerId:plan.review.signer.signerId,approvedAt:plan.review.reviewedAt,headSha:plan.review.headSha,packetSha256:plan.packetSha256}:{login:plan.review.reviewerLogin,pr:plan.review.pullRequest,reviewId:plan.review.reviewId,approvedAt:plan.review.approvedAt,headSha:plan.review.headSha,packetSha256:plan.packetSha256}):null,
+    authorization:a.kind==='configured-ai-policy'?{kind:'ai',login:'Configured AI policy: '+a.signerId,pr:a.prNumber,authorizedAt:a.authorizedAt}:{login:a.login,pr:a.prNumber,commentId:a.commentId,authorizedAt:a.authorizedAt},detail:{path:rel,sha256:digest}};
   releases.push(r);
-  if(r.review)addEvent(t.id+':review','review',r.review.approvedAt,r.review.login,t.id,'封存之獨立 GitHub PR 覆核證明','ledger');
-  addEvent(t.id+':authorization','authorization',a.authorizedAt,a.login,t.id,'封存之維護者授權證明','ledger');
+  if(r.review)addEvent(t.id+':review','review',r.review.approvedAt,r.review.login,t.id,r.review.kind==='ai'?'封存之已登記簽署鍵 AI 證據（非真人身分核驗）':'封存之獨立 GitHub PR 覆核證明','ledger');
+  addEvent(t.id+':authorization','authorization',a.authorizedAt,r.authorization.login,t.id,r.authorization.kind==='ai'?'已設定 AI 政策自動通過（非真人批准）':'封存之維護者授權證明','ledger');
   addEvent(t.id+':transaction',isPromote?'promote':'rollback',plan.publicationDate,null,t.id,isPromote?'正式晉升交易':'歷史快照回滾交易','ledger');
  }
  const batches=batchInputs.map(({entry,manifest,model,revision})=>{
@@ -47,7 +47,7 @@ function projection(state,batchInputs,submissions){
    firstYear:manifest.firstYear,lastYear:manifest.lastYear,economies:manifest.economyIds.length,series:model.series.map(q=>({...q,label:manifest.series.find(s=>s.code===q.code).label})),
    quality:model.counts,activeIds:sorted(activeIds),historicalIds:sorted(historicalIds),releaseTrail:Object.fromEntries(ids.filter(id=>trail.has(id)).map(id=>[id,trail.get(id)])),uncommitted,signals,unattestedCandidateCount:candidateIds.length,revision};
  });
- for(const s of submissions)addEvent('packet:'+s.file,'submission',s.lastRecordedAtUtc,s.reviewerLogin,s.file,'封包最後記錄時間（身分及實際 PR 批准未核驗）','unattested');
+ for(const s of submissions)addEvent('packet:'+s.file,'submission',s.lastRecordedAtUtc,s.reviewerLogin,s.file,s.kind==='ai'?'AI 簽署證據封包（非真人批准）':'封包最後記錄時間（身分及實際 PR 批准未核驗）','unattested');
  const snapshot={schemaVersion:'1.0.0',policyVersion:'governance-console-1',ledgerSha256:p.hash(state.ledger),
   activeReleaseId:state.activeId,snapshotSha256:p.hash(state.bundle),counts:p.counts(state.bundle),
   formal:{sources:state.bundle.sources.length,citations:state.bundle.citations.length,claims:state.bundle.claims.length,mappings:p.mappings(state.bundle).length},
@@ -76,10 +76,10 @@ async function build({excludeSubmission=null}={}){
  const submissions=[];
  for(const file of fs.readdirSync(full('review-submissions')).sort()){
   if(file==='README.md'||file===excludeSubmission)continue;
-  const v=await validatePacket(read('review-submissions/'+file)),decisions=[];
+  const v=await validateSubmission(read('review-submissions/'+file),file),decisions=[],ai=file.endsWith('_ai.json');
   for(const o of v.model.rows){const status=v.inspection.status(o.id);if(status!=='pending')decisions.push([o.id,status])}
-  submissions.push({file,batchId:v.packet.batchId,reviewerLogin:v.packet.reviewerLogin,sha256:v.report.packetSha256,
-   counts:v.inspection.counts,sourceDecision:v.report.sourceDecision,lastRecordedAtUtc:v.inspection.lastRecordedAtUtc,decisions});
+  submissions.push({file,...(ai?{kind:'ai'}:{}),batchId:v.model.key.batchId,reviewerLogin:ai?v.report.agentLabel:v.packet.reviewerLogin,sha256:v.report.packetSha256,
+   counts:v.inspection.counts,sourceDecision:ai?v.inspection.sourceEvent.decision:v.report.sourceDecision,lastRecordedAtUtc:v.inspection.lastRecordedAtUtc,decisions});
  }
  return projection(state,batchInputs,submissions);
 }

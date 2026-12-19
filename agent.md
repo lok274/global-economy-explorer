@@ -1395,3 +1395,6 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 52 — Data Quality & Independent Evidence Acceptance
 
 依 docs/first-release-evidence-acceptance.md，唯讀核驗 Stage 51 精確 selection/packet/scope，獨立重讀 pinned raw/second API/metadata bytes，逐筆 JSON pointer、尺度、citation 及未決證據限制，生成可重演私有 .bundle（1 MiB）和本機 view 交接；不覆寫、不接受 symlink、不上傳。不推定空白 obs_status 為實績。沒有真實獨立覆核者時 13 筆保持待人工；禁止虛構批准、修改正式資料或放寬既有 Gate，Stage 53 須真實獨立 reviewer 及另一維護者授權。
+
+### Stage 53B — AI-only review candidate
+See [AI agent review policy](docs/ai-agent-review.md). Never label a signed AI response as a human review, authenticated model identity or independent source. AI lane requires the registered independent signer, exact 13/13 evidence, trusted genesis, exact single-file PR, reproducible signature and machine policy authorization. Preserve historical v1, no automatic deploy, no real keys or decisions in this candidate.

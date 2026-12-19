@@ -245,3 +245,6 @@ WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆�
 ### Stage 52 — Data Quality & Independent Evidence Acceptance
 
 在 Stage 51 私人演練清單上獨立重讀已登記原始／第二次回應、元資料、逐筆數值尺度及精確引證，重演私人交接清單並提示 API 空白狀態、附註、財政年和聚合限制。全部真人覆核及發布權限仍須實際驗證。參閱 [資料品質及獨立證據驗收](docs/first-release-evidence-acceptance.md)。
+
+### Stage 53B — AI-only review candidate
+The optional signed, provider-neutral [independent AI review policy](docs/ai-agent-review.md) supports the fixed 13-record WDI pilot with no per-batch human review or confirmation. One-time independent agent key registration is required. No configured production agent or official data is added.

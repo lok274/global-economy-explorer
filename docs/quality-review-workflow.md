@@ -1,5 +1,7 @@
 # Data Quality & Review Workflow v1
 
+> Stage 53B: the following describes the original human-review policy. The optional [signed AI-only pilot](ai-agent-review.md) uses separate explicit evidence/authorization semantics without per-batch human review or confirmation. Historical human policy remains unchanged.
+
 ## 用途和信任邊界
 
 為已登記、原始 SHA-256 驗證通過的 WDI 批次提供可重現的機器品質評級及逐筆覆核事件。**A 級不表示數值經人工證實、可比較、已核准或已發布。** 不增加正式研究覆蓋，不自動生成 Claim，不變更任何原始、草稿、教學或正式分區。

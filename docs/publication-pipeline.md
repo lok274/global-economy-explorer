@@ -1,5 +1,7 @@
 # Data Publication & Promotion Pipeline（正式資料發布及晉升機制）
 
+> Stage 53B: the following describes the original human-review policy. The optional [signed AI-only pilot](ai-agent-review.md) uses separate explicit evidence/authorization semantics without per-batch human review or confirmation. Historical human policy remains unchanged.
+
 政策：`wdi-publication-1`。本期支援已登記 WDI 批次的 Observation、Source、Citation；不自動發布 Claim、新 provider、教學數據或缺失數值。初始交易紀錄為空，正式資料仍為 0 筆。品質等級 A 不等於人工覆核。
 
 ## 1. 獨立角色及資料狀態
