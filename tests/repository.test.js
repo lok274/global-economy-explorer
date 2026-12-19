@@ -1,6 +1,6 @@
 // Native ESM, real providers, instrumented source boundaries, and pinned staging transport.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{webcrypto}=require('node:crypto');
-const {siteScripts,moduleGraph,moduleImports,read,root}=require('../scripts/site-manifest');
+const {siteScripts,moduleGraph,reachableModuleGraph,moduleImports,read,root}=require('../scripts/site-manifest');
 (async()=>{
  let checks=0;
  const ok=(value,label)=>{assert.ok(value,label);checks++;};
@@ -11,7 +11,7 @@ const {siteScripts,moduleGraph,moduleImports,read,root}=require('../scripts/site
  ]);
  const {prepareTeachingGroups}=await import('../data/repositories/teaching.js');
  await prepareTeachingGroups(['profiles','research']);
- const main=siteScripts().map(x=>x.file),review=moduleGraph('wdi-review.js');
+ const main=siteScripts().map(x=>x.file),review=reachableModuleGraph('wdi-review.js');
  const raw=new Set(['data/catalog.js','data/illustrative-profiles.js','data/illustrative-research.js','data/ui-presets.js','data/research-angles.js','data/evidence-registry.js','data/official-observations.js']);
  for(const f of [...new Set([...main,...review])]){
   for(const dep of moduleImports(f)){

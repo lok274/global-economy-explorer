@@ -99,6 +99,6 @@ const throws=(fn,pattern)=>{assert.throws(fn,pattern);checks++};
  await validateReleaseGate();checks++;
  const {moduleGraph,reachableModuleGraph}=require('../scripts/site-manifest');
  ok(!reachableModuleGraph('app/core/bootstrap.js').some(f=>/quality-review|review\/workspace|wdi-batch-catalog/.test(f)),'browser main graph isolated');
- ok(!moduleGraph('wdi-review.js').some(f=>/official-observations|repositories\/evidence\.js|scripts\/review|partitions\/published/.test(f)),'review graph has no promotion capability');
+ ok(!reachableModuleGraph('wdi-review.js').some(f=>/official-observations|repositories\/evidence\.js|scripts\/review|partitions\/published/.test(f)),'review graph has no promotion capability');
  console.log('Quality and review workflow tests passed: '+checks+' checks. All approval accounts/events in tests are synthetic and never persisted.');
 })().catch(e=>{console.error(e);process.exitCode=1});

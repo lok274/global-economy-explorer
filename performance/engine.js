@@ -19,8 +19,10 @@ import { STAGE40_BASELINE } from "./baseline-v17.js";
 import { STAGE41_BASELINE } from "./baseline-v18.js";
 import { STAGE42_BASELINE } from "./baseline-v19.js";
 import { STAGE43_BASELINE } from "./baseline-v20.js";
+import { STAGE46_BASELINE } from "./baseline-v21.js";
 import { PAGES } from "../release/policy.js";
 import { POLICY,BASELINE_REF,BASELINE_SCOPE,ENVIRONMENTS,LIMITS,SCENARIOS,MAX_REPORT_BYTES,need,exact,hash,int,utc } from "./policy.js";
+const CURRENT_POLICY='performance-capacity-v21',WDI_INITIAL_LIMIT=300000;
 const capacityKeys=['packageBytes','packageFiles','activeRuntimeBytes','activeRuntimeFiles','historicalRuntimeBytes','historicalRuntimeFiles','dataBytes','dataFiles','otherBytes','otherFiles','uniqueContentBytes'];
 const pageKeys=['page','htmlBytes','cssBytes','initialJsBytes','reachableJsBytes','initialJsGzipEstimate','initialJsFiles','reachableJsFiles','largestResources'];
 const size=v=>int(v,0,LIMITS.packageBytes);
@@ -44,23 +46,26 @@ function validatePackages(packages,pages){
 }
 const stage25Pages=PAGES.filter(x=>x!=='finops.html');
 async function validateBaseline({digest,version=POLICY}={}){
- const versions=[POLICY,'performance-capacity-v2','performance-capacity-v3','performance-capacity-v4','performance-capacity-v5','performance-capacity-v6','performance-capacity-v7','performance-capacity-v8','performance-capacity-v9','performance-capacity-v10','performance-capacity-v11','performance-capacity-v12','performance-capacity-v13','performance-capacity-v14','performance-capacity-v15','performance-capacity-v16','performance-capacity-v17','performance-capacity-v18','performance-capacity-v19','performance-capacity-v20'],i=versions.indexOf(version);need(i>=0,'未知效能政策');
- const b=[BASELINE,STAGE25_BASELINE,STAGE26_BASELINE,STAGE27_BASELINE,STAGE28_BASELINE,STAGE29_BASELINE,STAGE30_BASELINE,STAGE31_BASELINE,STAGE32_BASELINE,STAGE33_BASELINE,STAGE34_BASELINE,STAGE35_BASELINE,STAGE36_BASELINE,STAGE37_BASELINE,STAGE38_BASELINE,STAGE39_BASELINE,STAGE40_BASELINE,STAGE41_BASELINE,STAGE42_BASELINE,STAGE43_BASELINE][i],refs=[BASELINE_REF,'dd27f17bf3598dd7ad7017bc9268740fcdf5e75b','1c6bbbe358fb51b6ac06f4e5767f99220cde7106','0c9a7afd56335d532df2573460b9bff6d07e02ee','492807b2e944a591130c89865093f2ed8f5f63fb','664e3187d050616d00796f9edbfaa78b6aa7fb32','fb948b2c785b9493a420f7d6ff86dc5661cfb721','513e23a98fed766ddfa5b28f56af09c6f47ebe12','7a2b953f9291f3e92c10ca2ab9d7c4fdcdfe41bf','210f91e681aa3431de21cf9e34501c48cd928183','d3a0d310f10b73e5b2abf4de6c312a738149627e','9e06a645e8be604e008ca58a3088452d512872b8','a5a33c522bcf0e6815f0fc0de24618994c7732c1','e17d1982684ae5b4569bd09109520ba649a0c4fd','64ce00501a5c08b576a3aff6818b81e693a78d6d','abe038a92a5ec81c59751da8ec9e6769c03018e1','7a54d5dbbfcff254147628df902a93fc13ef817a','d5ce99e4a0a97a886ea565106c9a1513c80b0b74','c5841eefb8822267e4d1544eea03ef7bc2cbcd71','fa9defd78e69b6aba50335b55c2247d108958d2d'],scopes=[BASELINE_SCOPE,'scope-c5b07f37193b286b','scope-87bcb08c8c250c46','scope-126d9cd1c6ee9cfa','scope-58656aaf243f2682','scope-092f925dfba87aa2','scope-6b4379f2cdf32c5d','scope-b66f8c25d948b32a','scope-ca304424ef310a6a','scope-04bbddc7e3727402','scope-e0b90cfce6df5c93','scope-9c5ca887006f2438','scope-3cfc44339ae48e43','scope-c12a540e1abf3ef8','scope-89a31c1027dbd546','scope-d4259021b0db1dc4','scope-1a247515eaa1defc','scope-03ac3d1f55e43f24','scope-c7a0ee06cd47e5ef','scope-5a5a0cf4649e369d'];
- need(exact(b,['schemaVersion','policyVersion','referenceCommit','sourceKind','packages','sha256'])&&b.schemaVersion==='1.0.0'&&b.policyVersion===version&&b.referenceCommit===refs[i]&&b.sourceKind==='verified-local-stage'+(24+i)+'-packages'&&hash(b.sha256),'基線識別無效');
- validatePackages(b.packages,[stage25Pages.filter(x=>x!=='performance.html'),stage25Pages,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES][i]);need(b.packages.every(p=>p.sourceScope===scopes[i]&&p.sourceCommit===null),'基線與本機套件不符');
+ const versions=[POLICY,'performance-capacity-v2','performance-capacity-v3','performance-capacity-v4','performance-capacity-v5','performance-capacity-v6','performance-capacity-v7','performance-capacity-v8','performance-capacity-v9','performance-capacity-v10','performance-capacity-v11','performance-capacity-v12','performance-capacity-v13','performance-capacity-v14','performance-capacity-v15','performance-capacity-v16','performance-capacity-v17','performance-capacity-v18','performance-capacity-v19','performance-capacity-v20',CURRENT_POLICY],i=versions.indexOf(version);need(i>=0,'未知效能政策');
+ const b=[BASELINE,STAGE25_BASELINE,STAGE26_BASELINE,STAGE27_BASELINE,STAGE28_BASELINE,STAGE29_BASELINE,STAGE30_BASELINE,STAGE31_BASELINE,STAGE32_BASELINE,STAGE33_BASELINE,STAGE34_BASELINE,STAGE35_BASELINE,STAGE36_BASELINE,STAGE37_BASELINE,STAGE38_BASELINE,STAGE39_BASELINE,STAGE40_BASELINE,STAGE41_BASELINE,STAGE42_BASELINE,STAGE43_BASELINE,STAGE46_BASELINE][i],refs=[BASELINE_REF,'dd27f17bf3598dd7ad7017bc9268740fcdf5e75b','1c6bbbe358fb51b6ac06f4e5767f99220cde7106','0c9a7afd56335d532df2573460b9bff6d07e02ee','492807b2e944a591130c89865093f2ed8f5f63fb','664e3187d050616d00796f9edbfaa78b6aa7fb32','fb948b2c785b9493a420f7d6ff86dc5661cfb721','513e23a98fed766ddfa5b28f56af09c6f47ebe12','7a2b953f9291f3e92c10ca2ab9d7c4fdcdfe41bf','210f91e681aa3431de21cf9e34501c48cd928183','d3a0d310f10b73e5b2abf4de6c312a738149627e','9e06a645e8be604e008ca58a3088452d512872b8','a5a33c522bcf0e6815f0fc0de24618994c7732c1','e17d1982684ae5b4569bd09109520ba649a0c4fd','64ce00501a5c08b576a3aff6818b81e693a78d6d','abe038a92a5ec81c59751da8ec9e6769c03018e1','7a54d5dbbfcff254147628df902a93fc13ef817a','d5ce99e4a0a97a886ea565106c9a1513c80b0b74','c5841eefb8822267e4d1544eea03ef7bc2cbcd71','fa9defd78e69b6aba50335b55c2247d108958d2d','2c240f6bc203dd0e9084339588951a1d90988a9f'],scopes=[BASELINE_SCOPE,'scope-c5b07f37193b286b','scope-87bcb08c8c250c46','scope-126d9cd1c6ee9cfa','scope-58656aaf243f2682','scope-092f925dfba87aa2','scope-6b4379f2cdf32c5d','scope-b66f8c25d948b32a','scope-ca304424ef310a6a','scope-04bbddc7e3727402','scope-e0b90cfce6df5c93','scope-9c5ca887006f2438','scope-3cfc44339ae48e43','scope-c12a540e1abf3ef8','scope-89a31c1027dbd546','scope-d4259021b0db1dc4','scope-1a247515eaa1defc','scope-03ac3d1f55e43f24','scope-c7a0ee06cd47e5ef','scope-5a5a0cf4649e369d','scope-2d6380b25b6cd058'];
+ need(exact(b,['schemaVersion','policyVersion','referenceCommit','sourceKind','packages','sha256'])&&b.schemaVersion==='1.0.0'&&b.policyVersion===version&&b.referenceCommit===refs[i]&&b.sourceKind==='verified-local-stage'+(i===20?46:24+i)+'-packages'&&hash(b.sha256),'基線識別無效');
+ validatePackages(b.packages,[stage25Pages.filter(x=>x!=='performance.html'),stage25Pages,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES,PAGES][i]);need(b.packages.every(p=>p.sourceScope===scopes[i]&&p.sourceCommit===null),'基線與本機套件不符');
  const {sha256,...body}=b;need(sha256===await digestText(JSON.stringify(body),digest),'固定基線 SHA-256 不一致');return b;
 }
 function comparePackages(packages,baseline){
  const checks=[],add=(environment,page,metric,actual,limit)=>checks.push({environment,page,metric,actual,limit,status:actual<=limit?'pass':'fail'});
  const relative=(value,slack)=>value+Math.max(slack,Math.floor(value*LIMITS.relativeBps/10000));
  for(const p of packages){
-  const b=baseline.packages.find(x=>x.environment===p.environment);
-  for(const key of ['packageBytes','packageFiles']){add(p.environment,null,key,p.capacity[key],Math.min(LIMITS[key],Math.floor(b.capacity[key]*(10000+LIMITS.relativeBps)/10000)))}
+  const latest=baseline.policyVersion===CURRENT_POLICY;
+  // Only the production archive's relative capacity allowance advances; prior page and other caps stay fixed.
+  const b=(latest?STAGE43_BASELINE:baseline).packages.find(x=>x.environment===p.environment);
+  const cap=latest&&p.environment==='production'?baseline.packages.find(x=>x.environment===p.environment):b;
+  for(const key of ['packageBytes','packageFiles']){add(p.environment,null,key,p.capacity[key],Math.min(LIMITS[key],Math.floor(cap.capacity[key]*(10000+LIMITS.relativeBps)/10000)))}
   for(const page of p.pages){
    const old=b.pages.find(x=>x.page===page.page);
    if(page.page==='index.html')add(p.environment,page.page,'mainInitialJsBytes',page.initialJsBytes,LIMITS.mainInitialJsBytes);
    if(!old)add(p.environment,page.page,'newPageInitialJsBytes',page.initialJsBytes,LIMITS.newPageInitialJsBytes);
-   else for(const [key,slack] of [['initialJsBytes',LIMITS.jsCssSlackBytes],['reachableJsBytes',LIMITS.jsCssSlackBytes],['cssBytes',LIMITS.jsCssSlackBytes],['htmlBytes',LIMITS.htmlSlackBytes]])add(p.environment,page.page,key,page[key],relative(old[key],slack));
+   else for(const [key,slack] of [['initialJsBytes',LIMITS.jsCssSlackBytes],['reachableJsBytes',LIMITS.jsCssSlackBytes],['cssBytes',LIMITS.jsCssSlackBytes],['htmlBytes',LIMITS.htmlSlackBytes]])add(p.environment,page.page,key,page[key],latest&&page.page==='wdi-review.html'&&key==='initialJsBytes'?Math.min(WDI_INITIAL_LIMIT,relative(old[key],slack)):relative(old[key],slack));
   }
  }
  return checks;
@@ -75,7 +80,7 @@ function validateWorkloads(w){
  return {...r};
  });
 }
-async function createReport(packages,workloads,{digest,version=packages?.[0]?.pages?.length===stage25Pages.length?POLICY:'performance-capacity-v20'}={}){
+async function createReport(packages,workloads,{digest,version=packages?.[0]?.pages?.length===stage25Pages.length?POLICY:CURRENT_POLICY}={}){
  const historical=version===POLICY;
  const base=await validateBaseline({digest,version});validatePackages(packages,historical?stage25Pages:PAGES);const timings=validateWorkloads(workloads);
  const checks=comparePackages(packages,base),forecast=capacityForecast(packages,base);
@@ -92,4 +97,4 @@ async function readReport(file,opts={}){
  let r;try{r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))}catch{throw Error('無效 UTF-8 JSON')}
  return validateReport(r,opts);
 }
-export { validatePackage,validatePackages,validateBaseline,comparePackages,capacityForecast,validateWorkloads,createReport,validateReport,readReport };
+export { CURRENT_POLICY,WDI_INITIAL_LIMIT,validatePackage,validatePackages,validateBaseline,comparePackages,capacityForecast,validateWorkloads,createReport,validateReport,readReport };

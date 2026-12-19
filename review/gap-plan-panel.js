@@ -1,3 +1,4 @@
+import {downloadJson} from "./download-json.js";
 import { appEnvironment } from "../config/environment.js";
 import { GROUP_SIZES,GRADES,gapEligibility,createGapPlan,createGapHandoff } from "./gap-plan-model.js";
 function createGapPlanPanel(model,manifest,openRow,root){
@@ -60,8 +61,7 @@ function createGapPlanPanel(model,manifest,openRow,root){
     busy=true;$('gap-download').disabled=true;
     try{
       const file=await createGapHandoff(model,appEnvironment,source,selected,number);if(token!==epoch)return;
-      const blob=new Blob([JSON.stringify(file,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a','');
-      try{a.href=url;a.download='gese-wdi-review-worklist-'+appEnvironment+'-'+file.sha256.slice(0,12)+'.json';document.body.append(a);a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+      downloadJson(file,'gese-wdi-review-worklist-'+appEnvironment+'-'+file.sha256.slice(0,12)+'.json',2);
       note('已觸發第 '+number+' 組 '+file.observationIds.length+' 筆交接清單下載；不表示任何工作已分配或完成。');
     }catch(e){if(token===epoch)note(e.message)}
     finally{if(token===epoch){busy=false;$('gap-download').disabled=false}}

@@ -1,12 +1,11 @@
+import {need, canonical, freeze as deepFreeze, digest} from "./portable-json.js";
 // Stage 42: scoped, read-only reconciliation of unattributed Stage 41 claims.
 import { QUALITY_POLICY_VERSION } from "../data/quality-review.js";
 import { readFindingsReport,summarizeFindings,MAX_BYTES } from "./findings-model.js";
 const KIND='gese-wdi-findings-reconciliation',VERSION='1.0.0',MIN_FILES=2,MAX_FILES=8,MAX_EXPORT_BYTES=2*1024*1024,PAGE_SIZE=25;
 const CLASSES=Object.freeze({pending:'未見聲稱',single:'單一報告聲稱',agreement:'聲稱一致',partial:'部分一致',conflict:'狀態衝突'});
-const verified=new WeakMap(),need=(ok,msg)=>{if(!ok)throw Error(msg)},cmp=(a,b)=>a<b?-1:a>b?1:0;
+const verified=new WeakMap(),cmp=(a,b)=>a<b?-1:a>b?1:0;
 const cancelled=signal=>need(!signal?.aborted,'交叉核對已取消');
-const canonical=JSON.stringify;
-function deepFreeze(o){if(o&&typeof o==='object'&&!Object.isFrozen(o)){for(const v of Object.values(o))deepFreeze(v);Object.freeze(o)}return o}
 function checkSelection(files){need(Array.isArray(files)&&files.length>=MIN_FILES&&files.length<=MAX_FILES,'每次須選取 2–8 份覆核結果');return Object.freeze([...files])}
 function groupRow(row,entries){
   const claims=[...entries.values()].sort((a,b)=>cmp(canonical(a.claim),canonical(b.claim)));
@@ -64,7 +63,6 @@ async function createReconciliationReport(scope,result){
     counts:result.counts,selected:result.selected,batchTotal:result.batchTotal,unlisted:result.unlisted,recorded:result.recorded,evidenceNeeded:result.evidenceNeeded,uniqueClaims:result.uniqueClaims,mentions:result.mentions,repeatedClaims:result.repeatedClaims,
     rows:result.rows.map(r=>({observationId:r.row.id,evidenceSha256:r.row.evidenceSha256,classification:r.classification,slots:r.slots,distinctClaims:r.claims.length,states:r.states,reasons:r.reasons,needsEvidence:r.needsEvidence})),
     identityVerified:false,approvedForFormalUse:false};
-  const data=new TextEncoder().encode(canonical(body));need(data.byteLength+80<=MAX_EXPORT_BYTES,'交叉核對摘要超過 2 MiB');need(globalThis.crypto?.subtle,'SHA-256 不可用');
-  return deepFreeze({...body,sha256:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('')});
+  const data=new TextEncoder().encode(canonical(body));need(data.byteLength+80<=MAX_EXPORT_BYTES,'交叉核對摘要超過 2 MiB');return deepFreeze({...body,sha256:await digest(body)});
 }
 export {KIND,VERSION,MIN_FILES,MAX_FILES,MAX_BYTES,MAX_EXPORT_BYTES,PAGE_SIZE,CLASSES,checkSelection,reconcileFindingsReports,reconciliationRows,findingsReconciliationEligibility,createReconciliationReport};

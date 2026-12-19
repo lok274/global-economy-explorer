@@ -219,3 +219,7 @@ WDI 待覆核頁 → 再覆核計劃憑證及交接覆蓋審計 → 交接審計
 ### Stage 46 — Verified Remediation Progress & Coverage Closure
 
 WDI 待覆核頁 → 再覆核計劃憑證及交接覆蓋審計 → 缺漏修補進度核驗及覆蓋結案：補發後重新審計，在全部原輸入（含重複份數）保留且有實際新增配對時，利用當次實際清單按原收據次序重演 Stage 45 原審計，逐組比較保留、新增及缺漏，下載及重驗 128 KiB 內進度報告。完整配對只代表選取覆蓋，並非人工覆核完成或正式發布。[修補進度核驗契約](docs/remediation-progress.md)。
+
+### Stage 47 — Modular Architecture & Performance Optimization
+
+WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆核聲稱及多報告核對／再覆核工具按需載入；失敗可重試，成功只掛載一次。共用可攜 JSON 核驗及下載工具，保留既有格式與完整隔離。固定首屏 300,000 bytes 上限、原完整可達頁面上限，以及以 Stage 46 具證據的封裝容量基線管理不可刪除的歷史 runtime。[模組化及效能契約](docs/modular-review-tools.md)。

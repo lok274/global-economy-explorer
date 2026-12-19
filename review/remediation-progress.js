@@ -1,8 +1,9 @@
+import {need, digest as hashAuditValue, same, freeze} from "./portable-json.js";
 // Stage 46: evidence of selected coverage improvement only, not delivery or adjudication.
-import {replayFollowupAuditSelection,hashAuditValue,sameAuditValue as same,freezeAuditValue as freeze} from './followup-manifest.js';
+import {replayFollowupAuditSelection} from './followup-manifest.js';
 import {receiptEligibility,createHandoffAuditReceipt,verifyHandoffAuditReceipt,MAX_RECEIPT_BYTES} from './handoff-audit-receipt.js';
 const KIND='gese-wdi-remediation-progress',VERSION='1.0.0',MAX_PROGRESS_BYTES=128*1024;
-const need=(ok,msg)=>{if(!ok)throw Error(msg)},cancel=signal=>need(!signal?.aborted,'修補核驗已取消');
+const cancel=signal=>need(!signal?.aborted,'修補核驗已取消');
 async function read(file,max,signal){
  cancel(signal);need(file&&Number.isSafeInteger(file.size)&&file.size>0&&file.size<=max,'只接受 128 KiB 內的 JSON');
  let bytes;try{bytes=await file.arrayBuffer()}catch{cancel(signal);throw Error('不能讀取修補核驗檔案')}

@@ -1,12 +1,10 @@
+import {need, freeze, same, digest as hashAuditValue} from "./portable-json.js";
 // Stage 44: reproduce the exact Stage 43 partition; audit files, never human completion.
 import {QUALITY_POLICY_VERSION} from '../data/quality-review.js';
 import {createConflictHandoff} from './conflict-followup.js';
 import {readReviewPlan,MAX_PLAN_BYTES} from './plan-model.js';
 const KIND='gese-wdi-followup-manifest',VERSION='1.0.0',MAX_MANIFEST_BYTES=128*1024,MAX_FILES=80;
-const verified=new WeakMap(),audited=new WeakMap(),need=(ok,msg)=>{if(!ok)throw Error(msg)},cancelled=signal=>need(!signal?.aborted,'交接核對已取消');
-const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.values(o).forEach(freeze);Object.freeze(o)}return o};
-const same=(a,b)=>a===null||typeof a!=='object'?a===b:Array.isArray(a)?Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>same(v,b[i])):b!==null&&typeof b==='object'&&!Array.isArray(b)&&Object.getPrototypeOf(b)===Object.prototype&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]));
-async function hashAuditValue(body){need(globalThis.crypto?.subtle,'SHA-256 不可用');return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)))),n=>n.toString(16).padStart(2,'0')).join('')}
+const verified=new WeakMap(),audited=new WeakMap(),cancelled=signal=>need(!signal?.aborted,'交接核對已取消');
 async function createFollowupManifest(model,environment,scope,result,proof,plan,{signal}={}){
  cancelled(signal);need(plan?.groups?.length>0&&plan.groups.length<=MAX_FILES,'須先生成非空的再覆核分組（最多 80 組）');
  const groups=[];

@@ -90,6 +90,9 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('monitoring-expected-request-blocked',expectedBlocked===1);
       }
       if(page==='wdi-review.html'){
+       add('review-lazy-cold-shell',await evalJS("['worklist-audit','review-findings','findings-reconciliation'].every(id=>!!document.getElementById(id+'-load'))&&!document.getElementById('audit-run')&&!document.getElementById('findings-work')&&!document.getElementById('reconcile-work')"));
+       add('review-lazy-cold-network',await evalJS("!performance.getEntriesByType('resource').some(r=>/review\\/(?:worklist-audit-panel|findings-panel|findings-reconciliation-panel|remediation-progress-panel)\\.js$/.test(r.name))"));
+
        add('release-readiness-summary',await evalJS("document.getElementById('readiness-mapping-gap').textContent==='715'&&document.getElementById('readiness-formal-count').textContent==='0'&&document.querySelectorAll('#readiness-series-body tr').length===5"));
        add('readiness-filter-queue',await evalJS("document.querySelector('#readiness-issues li:nth-child(2) button').click();document.getElementById('filter-readiness').value==='missing'&&document.getElementById('result-count').textContent.includes('3 / 715')&&document.activeElement.id==='review-queue'"));
        await evalJS("document.getElementById('reset').click();document.getElementById('readiness-series').value='NY.GDP.MKTP.KD.ZG';document.getElementById('readiness-year').value='2024';document.getElementById('readiness-preview-run').focus()");
@@ -120,6 +123,9 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('review-plan-remove',await evalJS("document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1"));
        await evalJS("document.getElementById('plan-clear').click()");
        add('review-plan-clear',await evalJS("document.querySelectorAll('#plan-rows tr[data-plan-id]').length===0&&document.getElementById('review-count-pending').textContent==='715'"));
+       await evalJS("document.getElementById('worklist-audit-load').focus()");await key('Enter');
+       add('review-lazy-audit-load',await wait("!!document.getElementById('audit-run')&&!document.getElementById('worklist-audit-load')&&document.getElementById('worklist-audit').getAttribute('aria-busy')==='false'&&document.activeElement.id==='worklist-audit'"));
+       add('review-lazy-audit-isolation',await evalJS("!!document.getElementById('review-findings-load')&&!!document.getElementById('findings-reconciliation-load')&&!performance.getEntriesByType('resource').some(r=>/review\\/(?:findings-panel|findings-reconciliation-panel|remediation-progress-panel)\\.js$/.test(r.name))"));
        add('worklist-audit-initial',await evalJS("document.getElementById('audit-run').disabled&&document.getElementById('audit-results').hidden"));
        const ids=model.rows.filter(o=>o.value!==null).slice(0,3).map(o=>o.id);
        const aa=await createReviewPlan(model,'preview',ids.slice(0,2)),bb=await createReviewPlan(model,'preview',ids.slice(1,3));
@@ -260,6 +266,9 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        const {openFindingsScope,createFinding,createFindingsReport,readFindingsReport,CHECK_KEYS}=await import('../review/findings-model.js');
        const findingsScope=await openFindingsScope(model,'preview',new Blob([collectionText]));
        const findingId=findingsScope.rows.find(r=>r.crosschecked&&!r.missing).id;
+       await evalJS("document.getElementById('review-findings-load').focus()");await key('Enter');
+       add('review-lazy-findings-load',await wait("!!document.getElementById('findings-work')&&!document.getElementById('review-findings-load')&&document.activeElement.id==='review-findings'"));
+       add('review-lazy-findings-isolation',await evalJS("!!document.getElementById('findings-reconciliation-load')&&!performance.getEntriesByType('resource').some(r=>/review\\/(?:findings-reconciliation-panel|remediation-progress-panel)\\.js$/.test(r.name))"));
        add('review-findings-initial',await evalJS("document.getElementById('findings-work').hidden&&document.getElementById('findings-export').disabled"));
        await findingsFile('scope',JSON.stringify({...checkedCollection.snapshot,sha256:'0'.repeat(64)}));
        add('review-findings-snapshot-tamper',await wait("document.getElementById('findings-feedback').textContent.includes('SHA-256 不符')&&document.getElementById('findings-preview').hidden&&document.getElementById('findings-work').hidden"));
@@ -302,6 +311,9 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        const shared=claim(sharedId,'deferred','timeNeeded'),partialA=claim(partialId,'needsEvidence','missingSource'),partialB=claim(partialId,'needsEvidence','unclearMethod');
        const reportA=await createFindingsReport(findingsScope,[findingReport.claims[0],shared,partialA,claim(singleId,'deferred','awaitClarification')]);
        const reportB=await createFindingsReport(findingsScope,[conflicting.claims[0],shared,partialB]);
+       await evalJS("document.getElementById('findings-reconciliation-load').focus()");await key('Enter');
+       add('review-lazy-reconciliation-load',await wait("!!document.getElementById('reconcile-work')&&!document.getElementById('findings-reconciliation-load')&&document.activeElement.id==='findings-reconciliation'"));
+       add('review-lazy-workspace-preserved',await evalJS("document.getElementById('review-count-pending').textContent==='715'&&!!document.getElementById('audit-staged-count')&&!!document.getElementById('findings-work')"));
        add('findings-reconcile-initial',await evalJS("document.getElementById('reconcile-work').hidden&&document.getElementById('reconcile-export').disabled"));
        await reconcileScopeFile(JSON.stringify({...checkedCollection.snapshot,sha256:'0'.repeat(64)}));
        add('findings-reconcile-scope-tamper',await wait("document.getElementById('reconcile-feedback').textContent.includes('SHA-256 不符')&&document.getElementById('reconcile-preview').hidden"));

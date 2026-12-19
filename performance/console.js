@@ -1,4 +1,4 @@
-import { validateBaseline, readReport } from "./engine.js";
+import { validateBaseline, readReport,CURRENT_POLICY } from "./engine.js";
 import { SCENARIOS } from "./policy.js";
 const fmt=n=>n==null?'—':n.toLocaleString('en-US'),kib=n=>n==null?'—':(n/1024).toFixed(1)+' KiB',mib=n=>n==null?'—':(n/1048576).toFixed(2)+' MiB';
 const labels={initialJsBytes:'初始 JS (bytes)',mainInitialJsBytes:'主頁初始 JS (bytes)',newPageInitialJsBytes:'新頁初始 JS (bytes)',reachableJsBytes:'完整 JS (bytes)',cssBytes:'CSS (bytes)',htmlBytes:'HTML (bytes)',packageBytes:'套件 bytes',packageFiles:'檔案數'};
@@ -15,7 +15,7 @@ function mountPerformanceConsole(doc=globalThis.document){
   rows('forecast',report?['bytes','files'].map(key=>{const x=report.forecast[key],f=key==='bytes'?mib:fmt;return [key==='bytes'?'容量':'檔案數',f(x.current),f(x.delta),f(x.headroom),f(x.projectedAfterThree),x.positiveGrowthStepsToCeiling??'無正增長假設'] }):[]);
   rows('timings',report?report.workloads.map((w,i)=>[SCENARIOS[i].label,fmt(w.rows),fmt(w.verifiedOperations),[w.p50Us,w.p95Us,w.maxUs].map(n=>(n/1000).toFixed(2)).join(' / '),w.p95Us>SCENARIOS[i].advisoryP95Ms*1000?'警告':'提示範圍內']):[]);
  }
- const ready=validateBaseline({version:"performance-capacity-v20"}).then(b=>{latest=baseline=b;render()}).catch(e=>text('feedback',e.message));
+ const ready=validateBaseline({version:CURRENT_POLICY}).then(b=>{latest=baseline=b;render()}).catch(e=>text('feedback',e.message));
  $('environment').addEventListener('change',render);
  $('import').addEventListener('click',async()=>{if(busy)return;busy=true;try{await ready;if(!baseline)throw Error('基線核對失敗');const f=$('file').files?.[0];if(!f)throw Error('請選擇 JSON 報告');const next=await readReport(f);baseline=await validateBaseline({version:next.policyVersion});report=next;render();text('feedback','報告完整性已核對；來源身分仍未核實。');$('file').value=''}catch(e){text('feedback',e.message)}finally{busy=false}});
  $('clear').addEventListener('click',()=>{if(busy)return;report=null;baseline=latest;$('file').value='';render();text('feedback','已清空候選報告')});

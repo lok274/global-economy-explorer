@@ -1,3 +1,4 @@
+import {downloadJson} from "./download-json.js";
 import { appEnvironment } from "../config/environment.js";
 import { ROW_CHECKS } from "../data/quality-review.js";
 import { openFindingsScope,STATES,REASON_LABELS } from "./findings-model.js";
@@ -74,7 +75,7 @@ function createFindingsReconciliationPanel(model,root,openRow){
  $('prev').addEventListener('click',()=>{offset=Math.max(0,offset-PAGE_SIZE);renderRows()});$('next').addEventListener('click',()=>{offset+=PAGE_SIZE;renderRows()});
  $('origin').addEventListener('click',()=>{if(selected)openRow(selected.row.id)});
  $('export').addEventListener('click',async()=>{if($('export').disabled)return;interrupt();const token=epoch,source=scope,report=result;busy=true;controls();
-  try{const data=await createReconciliationReport(source,report);if(token!==epoch)return;const url=URL.createObjectURL(new Blob([JSON.stringify(data)+'\n'],{type:'application/json'})),a=el('a','');try{a.href=url;a.download='gese-wdi-findings-reconciliation-'+data.environment+'-'+data.sha256.slice(0,12)+'.json';document.body.append(a);a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}note('已觸發交叉核對摘要下載。SHA-256 非身份認證。')}catch(e){if(token===epoch)note(e.message)}finally{if(token===epoch){busy=false;controls()}}
+  try{const data=await createReconciliationReport(source,report);if(token!==epoch)return;downloadJson(data,'gese-wdi-findings-reconciliation-'+data.environment+'-'+data.sha256.slice(0,12)+'.json');note('已觸發交叉核對摘要下載。SHA-256 非身份認證。')}catch(e){if(token===epoch)note(e.message)}finally{if(token===epoch){busy=false;controls()}}
  });controls();
 }
 export {createFindingsReconciliationPanel};

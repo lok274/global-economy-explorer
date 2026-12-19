@@ -1,3 +1,4 @@
+import {need, exact, sha, canonical, digest} from "./portable-json.js";
 // Stage 41: local, unattributed research findings only; never a review packet or release authority.
 import { QUALITY_POLICY_VERSION,ROW_CHECKS } from "../data/quality-review.js";
 import { readCollectionSnapshot } from "./collection-snapshot.js";
@@ -6,10 +7,9 @@ const STATES=Object.freeze({pending:'待覆核',verified:'人工聲稱一致',ne
 const REASONS=Object.freeze({verified:Object.freeze(['match']),needsEvidence:Object.freeze(['missingSource','missingCrosscheck','unclearMethod']),disputed:Object.freeze(['valueMismatch','citationMismatch','periodMismatch','scopeMismatch']),deferred:Object.freeze(['timeNeeded','awaitClarification'])});
 const REASON_LABELS=Object.freeze({match:'已核對原始記錄及引證',missingSource:'原始證據不足',missingCrosscheck:'第二次查詢未完成',unclearMethod:'方法未明',valueMismatch:'數值或單位不符',citationMismatch:'引證不符',periodMismatch:'期間不符',scopeMismatch:'口徑或分類不符',timeNeeded:'需進一步核對',awaitClarification:'等待澄清'});
 const CHECK_KEYS=Object.freeze(ROW_CHECKS.map(([k])=>k));
-const scopes=new WeakMap(),need=(ok,msg)=>{if(!ok)throw Error(msg)},exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
-const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),canonical=JSON.stringify,compare=(a,b)=>a<b?-1:a>b?1:0;
+const scopes=new WeakMap();
+const compare=(a,b)=>a<b?-1:a>b?1:0;
 const cancelled=signal=>need(!signal?.aborted,'覆核操作已取消');
-async function digest(value){need(globalThis.crypto?.subtle,'SHA-256 不可用');return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(value)))),n=>n.toString(16).padStart(2,'0')).join('')}
 const size=v=>new TextEncoder().encode(canonical(v)+'\n').byteLength;
 const scopeData=s=>{const d=scopes.get(s);need(d,'須先重新驗證 Stage 40 集合快照');return d};
 async function openFindingsScope(model,environment,file,{signal}={}){

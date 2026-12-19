@@ -1,3 +1,4 @@
+import {downloadJson} from "./download-json.js";
 import { appEnvironment } from "../config/environment.js";
 import { snapshotEligibility,createCollectionSnapshot,readCollectionSnapshot } from "./collection-snapshot.js";
 function createCollectionSnapshotPanel(model,root,onRestore){
@@ -26,8 +27,7 @@ function createCollectionSnapshotPanel(model,root,onRestore){
     invalidate();const token=epoch,source=audit;busy=true;exportState();
     try{
       const snapshot=await createCollectionSnapshot(model,appEnvironment,source);if(token!==epoch)return;
-      const blob=new Blob([JSON.stringify(snapshot)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a','');
-      try{a.href=url;a.download='gese-wdi-worklist-collection-'+appEnvironment+'-'+snapshot.sha256.slice(0,12)+'.json';document.body.append(a);a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+      downloadJson(snapshot,'gese-wdi-worklist-collection-'+appEnvironment+'-'+snapshot.sha256.slice(0,12)+'.json');
       note('已觸發 '+snapshot.worklists.length+' 份交接清單的集合快照下載。SHA-256 只驗證內容，並非簽署或授權。');
     }catch(e){if(token===epoch)note(e.message)}
     finally{if(token===epoch){busy=false;exportState()}}

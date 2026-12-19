@@ -1,3 +1,4 @@
+import {need} from "./portable-json.js";
 // Stage 35: read-only readiness projections over the pinned, validated WDI quality model.
 // Counts are per batch, never summed across overlapping source versions.
 import {comparisonGroupKey,COMPARISON_MEMBERSHIP_SETS} from "../data/comparison-engine.js";
@@ -7,7 +8,6 @@ const ISSUE_LABELS=Object.freeze({
   fiscal:'財政年度口徑',aggregate:'區域聚合及成員',mapping:'缺正式比較映射',pending:'尚未本機覆核',
   candidate:'本機擬核准（未認證）',confirmedMissing:'本機記錄缺失',needsCorrection:'本機待修正',rejected:'本機不建議發布',stale:'本機須重新覆核'
 });
-const need=(ok,msg)=>{if(!ok)throw Error(msg)};
 function readinessRow(model,o,localStatus='pending'){
   const q=model.quality(o.id);
   need(q&&q.observation===o&&LOCAL_STATUSES.includes(localStatus),'準備度資料或本機狀態不符');

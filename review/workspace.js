@@ -1,3 +1,4 @@
+import {downloadJson} from "./download-json.js";
 import { appEnvironment, environmentStorageKey } from "../config/environment.js";
 // Browser-local review editor only. It never sends a packet or asserts account identity.
 import { SOURCE_CHECKS, ROW_CHECKS, QUALITY_POLICY_VERSION, MAX_PACKET_BYTES, defaultChecks, newReviewPacket, inspectReviewPacket, appendReviewEvent, reviewReport } from "../data/quality-review.js";
@@ -8,9 +9,7 @@ const STATUS_LABELS=Object.freeze({pending:'尚未覆核',candidate:'擬核准�
 const DECISION_LABELS=Object.freeze({confirm_source:'確認來源與使用條件',approve_candidate:'擬核准候選（非正式發布）',confirm_missing:'確認來源明示缺失',needs_correction:'待修正／資料不足',reject:'不建議發布'});
 const el=(tag,value='',cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
 const $=id=>document.getElementById(id);
-function downloadJSON(value,name){
-  const blob=new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-}
+
 function createReviewWorkspace(model,onChanged){
   const storageKey=environmentStorageKey('gese.review.'+QUALITY_POLICY_VERSION+'.'+model.key.manifestSha256);
   let packet=null,inspection=null,stored=null,storageAvailable=true,invalidStored=false,selected=null;
@@ -84,9 +83,9 @@ function createReviewWorkspace(model,onChanged){
   $('review-start').addEventListener('click',()=>{
     try{persist(newReviewPacket(model,$('review-login').value.trim()));feedback('已開始本機覆核草稿。請先確認來源與使用條件。')}catch(e){feedback(e.message)}
   });
-  $('review-export').addEventListener('click',()=>{if(!reviewArtifactsAllowed){feedback('非正式環境不可匯出覆核封包。');return;}try{inspectReviewPacket(model,packet);downloadJSON(packet,model.key.batchId+'_review_'+packet.reviewerLogin+'.json');feedback('已觸發未驗證覆核封包下載；未提交 GitHub。')}catch(e){feedback(e.message)}});
-  $('review-report').addEventListener('click',()=>{if(!reviewArtifactsAllowed){feedback('非正式環境不可匯出覆核報告。');return;}try{downloadJSON(reviewReport(model,packet),model.key.batchId+'_review-report.json');feedback('已觸發本機覆核品質報告下載。')}catch(e){feedback(e.message)}});
-  $('review-backup').addEventListener('click',()=>{if(!reviewArtifactsAllowed){feedback('非正式環境不可匯出覆核備份。');return;}if(invalidStored)downloadJSON({unverifiedBackup:stored},model.key.batchId+'_invalid-local-backup.json')});
+  $('review-export').addEventListener('click',()=>{if(!reviewArtifactsAllowed){feedback('非正式環境不可匯出覆核封包。');return;}try{inspectReviewPacket(model,packet);downloadJson(packet,model.key.batchId+'_review_'+packet.reviewerLogin+'.json',2);feedback('已觸發未驗證覆核封包下載；未提交 GitHub。')}catch(e){feedback(e.message)}});
+  $('review-report').addEventListener('click',()=>{if(!reviewArtifactsAllowed){feedback('非正式環境不可匯出覆核報告。');return;}try{downloadJson(reviewReport(model,packet),model.key.batchId+'_review-report.json',2);feedback('已觸發本機覆核品質報告下載。')}catch(e){feedback(e.message)}});
+  $('review-backup').addEventListener('click',()=>{if(!reviewArtifactsAllowed){feedback('非正式環境不可匯出覆核備份。');return;}if(invalidStored)downloadJson({unverifiedBackup:stored},model.key.batchId+'_invalid-local-backup.json',2)});
   $('review-clear').addEventListener('click',()=>{
     if(!$('review-clear-confirm').checked){feedback('請先匯出備份，勾選清除確認，再停止此本機工作階段。');return}
     try{

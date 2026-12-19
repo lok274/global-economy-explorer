@@ -1,7 +1,5 @@
-import { createFindingsReconciliationPanel } from "./review/findings-reconciliation-panel.js";
-import { createFindingsPanel } from "./review/findings-panel.js";
+import {mountDeferredReviewTools} from "./review/deferred-tools.js";
 import { ISSUE_LABELS,matchesReadinessIssue } from "./review/readiness-model.js";
-import { createWorklistAuditPanel } from "./review/worklist-audit-panel.js";
 import { createReviewPlanPanel } from "./review/plan-panel.js";
 import { createReadinessPanel } from "./review/release-readiness.js";
 import { PUBLICATION_STATE } from "./data/publication-state.js";
@@ -93,9 +91,7 @@ function initReview(){
     $('filter-series').value=code;$('filter-year').value=y;$('filter-readiness').value=issue;applyFilters();$('review-queue').focus();
   });readinessPanel.refresh();
   planPanel=createReviewPlanPanel(qualityModel,manifest,id=>reviewWorkspace.status(id),id=>{const o=qualityModel.quality(id)?.observation;if(o)showDetail(o)});
-  createWorklistAuditPanel(qualityModel,manifest,id=>{const o=qualityModel.quality(id)?.observation;if(o)showDetail(o)});
-  createFindingsPanel(qualityModel,$('review-findings'),id=>{const o=qualityModel.quality(id)?.observation;if(o)showDetail(o)});
-  createFindingsReconciliationPanel(qualityModel,$('findings-reconciliation'),id=>{const o=qualityModel.quality(id)?.observation;if(o)showDetail(o)});
+  mountDeferredReviewTools(qualityModel,manifest,id=>{const o=qualityModel.quality(id)?.observation;if(o)showDetail(o)});
   $('plan-add-detail').addEventListener('click',()=>{if(selectedDetailId)planPanel.addRow(selectedDetailId)});
   for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review','filter-readiness'])$(id).addEventListener('change',()=>applyFilters());
   $('reset').addEventListener('click',()=>{for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review','filter-readiness'])$(id).value='';applyFilters();});

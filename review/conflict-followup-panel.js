@@ -1,3 +1,4 @@
+import {downloadJson} from "./download-json.js";
 import {appEnvironment} from '../config/environment.js';
 import {CLASSES,findingsReconciliationEligibility} from './findings-reconciliation.js';
 import {GROUP_SIZES,MODES,verifyReconciliationReplay,createConflictFollowupPlan,createConflictHandoff} from './conflict-followup.js';
@@ -39,7 +40,7 @@ function createConflictFollowupPanel(model,root,openRow){
  for(const id of ['mode','size'])$(id).addEventListener('change',()=>{clearPlan();note('條件已變更，請重新生成分組。')});
  $('generate').addEventListener('click',()=>{if($('generate').disabled)return;clearPlan();try{plan=createConflictFollowupPlan(scope,result,proof,{mode:$('mode').value,size:Number($('size').value)});$('plan').textContent='建議再覆核 '+plan.eligible+' 筆 · 本次規劃 '+plan.selected+' 筆 · 篩選外 '+plan.outsideFilter+' 筆 · '+plan.groups.length+' 組（互不重疊）。';$('group').replaceChildren(...plan.groups.map(g=>option(g.number,'第 '+g.number+' 組（'+g.rows.length+' 筆）')));showGroup();note('分組已生成，請預覽並逐份下載。')}catch(e){note(e.message)}controls()});
  $('group').addEventListener('change',()=>{showGroup();note('已切換預覽分組；尚未下載。')});
- $('download').addEventListener('click',async()=>{if($('download').disabled)return;const token=epoch,number=Number($('group').value);busy=true;controls();try{const data=await createConflictHandoff(model,appEnvironment,scope,result,proof,plan,number);if(token!==epoch)return;const url=URL.createObjectURL(new Blob([JSON.stringify(data)+'\n'],{type:'application/json'})),a=el('a','');try{a.href=url;a.download='gese-wdi-review-worklist-'+data.environment+'-'+data.sha256.slice(0,12)+'.json';document.body.append(a);a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}note('已觸發第 '+number+' 組 '+data.observationIds.length+' 筆 Stage 36 交接下載；未更新覆核決定。')}catch(e){if(token===epoch)note(e.message)}finally{if(token===epoch){busy=false;controls()}}});
+ $('download').addEventListener('click',async()=>{if($('download').disabled)return;const token=epoch,number=Number($('group').value);busy=true;controls();try{const data=await createConflictHandoff(model,appEnvironment,scope,result,proof,plan,number);if(token!==epoch)return;downloadJson(data,'gese-wdi-review-worklist-'+data.environment+'-'+data.sha256.slice(0,12)+'.json');note('已觸發第 '+number+' 組 '+data.observationIds.length+' 筆 Stage 36 交接下載；未更新覆核決定。')}catch(e){if(token===epoch)note(e.message)}finally{if(token===epoch){busy=false;controls()}}});
  reset();return Object.freeze({setSource});
 }
 export {createConflictFollowupPanel};
