@@ -1383,3 +1383,11 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 49 — Upstream Data Resilience & Incident Diagnostics
 
 依 docs/source-resilience.md，沿用已登記 WDI 批次及固定 ETL 請求，12 個角色序列唯讀探測；每端點最多 3 嘗試、15 秒／次、整輪 180 秒、8 MiB／回應，限流與暫態網絡故障有限重試，過長 Retry-After 不提前重試。傳輸與結構／版本分開，未核實不可當成功；保留 v1 監控報告與失敗退出。獨立 128 KiB canonical 診斷 JSON 與 SHA-256，離線重算元資料、固定順序、重試證據及狀態；無原始 API 值、認證簽署、研究證據或發布授權。人工 recover 全輪重新探測、與前次同批次報告比較，非自動發布；CI 只在可信既有監控工作流程保存操作診斷，PR 只做合成 fixture。Stage 47 v21 效能與容量門檻不變，無新瀏覽器依賴。
+
+### Stage 50 — Runtime Lifecycle & Capacity Governance
+
+依 docs/runtime-lifecycle.md，候選套件範圍與歷史來源保留分離；保留 Stage 49 已知全部 495 roots，正式候選採現行及 Stage 48–49 pins，預覽／開發只含現行，完整相容輸出須另外選擇。不得刪除歷史 root 或推定 Hosting 較舊 URL 相容。
+
+### Stage 51 — Official Research Data Release Rehearsal
+
+依 docs/first-release-rehearsal.md，首批只接受最新 pinned WDI 批次及 genesis；明確 1–40 個 ID／cohort，重建原始逐筆引證及機器品質、選擇性未認證 review packet 狀態與候選映射，私有 .bundle（512 KiB）可獨立重演。禁止正式交易、身份、批准或核准字串生成、研究證據上傳及自動部署；正式發布須既有真實獨立覆核及另一維護者獨立授權。純記憶體測試 fixture 不得提交至正式 ledger。
