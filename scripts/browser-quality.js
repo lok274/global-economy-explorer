@@ -179,6 +179,46 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('gap-plan-preserves-workspace',await evalJS("document.getElementById('gap-results').hidden&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1&&document.getElementById('review-count-pending').textContent==='715'"));
        await evalJS("document.getElementById('audit-clear').click()");
        add('worklist-audit-clear-preserves-workspace',await evalJS("document.getElementById('audit-results').hidden&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1&&document.getElementById('review-count-pending').textContent==='715'"));
+       // Stage 39: multi-selection collection, 715-row closure and bounded input paging.
+       const appendAudit=async values=>evalJS("(()=>{const t=new DataTransfer();const values="+JSON.stringify(values)+";values.forEach((x,i)=>t.items.add(new File([JSON.stringify(x)],'followup-'+i+'.json',{type:'application/json'})));const f=document.getElementById('audit-append');f.files=t.files;f.dispatchEvent(new Event('change'));return true})()");
+       add('worklist-collection-empty',await evalJS("document.getElementById('audit-staged-count').textContent.includes('0 / 80')&&document.getElementById('audit-remove').disabled&&document.getElementById('audit-run').disabled"));
+       await appendAudit([aa]);
+       add('worklist-collection-single-staged',await evalJS("document.getElementById('audit-staged-count').textContent.includes('1 / 80')&&document.getElementById('audit-run').disabled&&!document.getElementById('audit-remove').disabled"));
+       await evalJS("document.getElementById('audit-remove').focus()");await key('Enter');
+       add('worklist-collection-remove-last',await evalJS("document.getElementById('audit-staged-count').textContent.includes('0 / 80')&&document.getElementById('audit-remove').disabled"));
+       await injectAudit([aa,bb]);await appendAudit(Array(9).fill(aa));
+       add('worklist-collection-selection-limit-atomic',await evalJS("document.getElementById('audit-staged-count').textContent.includes('2 / 80')&&document.getElementById('audit-feedback').textContent.includes('1–8')"));
+       const followups=[];for(let i=0;i<gapIds.length;i+=30)followups.push(await createReviewPlan(model,'preview',gapIds.slice(i,i+30)));
+       for(let i=0;i<followups.length;i+=8)await appendAudit(followups.slice(i,i+8));
+       add('worklist-collection-staged-full-scope',await evalJS("document.getElementById('audit-staged-count').textContent.includes('26 / 80')&&document.getElementById('audit-staged-slot').options.length===26&&document.getElementById('audit-results').hidden"));
+       await appendAudit([{...aa,sha256:'0'.repeat(64)}]);await evalJS("document.getElementById('audit-run').focus()");await key('Enter');
+       add('worklist-collection-partial-100-blocked',await wait("!document.getElementById('audit-results').hidden&&document.getElementById('audit-summary').textContent.includes('去重列入 715 / 715 筆')&&document.getElementById('audit-coverage-status').textContent.includes('100.00% · 無法確認完整選取覆蓋')&&document.getElementById('gap-generate').disabled"));
+       await evalJS("document.getElementById('audit-input-filter').value='invalid';document.getElementById('audit-input-filter').dispatchEvent(new Event('change'))");
+       add('worklist-collection-invalid-filter',await evalJS("document.querySelectorAll('#audit-inputs tr[data-audit-status]').length===1&&document.querySelector('#audit-inputs tr[data-audit-status]').dataset.auditSlot==='27'&&document.getElementById('audit-input-page').textContent.includes('1–1 / 1')"));
+       await evalJS("document.querySelector('#audit-inputs button').focus()");await key('Enter');
+       add('worklist-collection-remove-invalid',await evalJS("document.getElementById('audit-staged-count').textContent.includes('26 / 80')&&document.getElementById('audit-results').hidden&&document.getElementById('gap-generate').disabled&&document.getElementById('audit-feedback').textContent.includes('已移除 #27')"));
+       await evalJS("document.getElementById('audit-run').click()");
+       add('worklist-collection-complete-715',await wait("!document.getElementById('audit-results').hidden&&document.getElementById('audit-summary').textContent.includes('不同有效 26 · 完全重複 0 · 無效 0 · 去重列入 715 / 715 筆 · 重疊 1 筆 · 重複列入次數 1 · 未列入 0 筆')&&document.getElementById('audit-coverage-status').textContent.includes('已完整列入本批次的所有觀測；不表示實際覆核完成')"));
+       add('worklist-collection-first-input-page',await evalJS("document.getElementById('audit-input-page').textContent.includes('1–20 / 26')&&document.querySelectorAll('#audit-inputs tr[data-audit-slot]').length===20"));
+       await evalJS("document.getElementById('audit-input-next').focus()");await key('Enter');
+       add('worklist-collection-last-input-page',await evalJS("document.getElementById('audit-input-page').textContent.includes('21–26 / 26')&&document.querySelector('#audit-inputs tr').dataset.auditSlot==='21'&&document.getElementById('audit-input-next').disabled"));
+       await evalJS("document.getElementById('gap-generate').click()");
+       add('worklist-collection-complete-gap-empty',await evalJS("document.getElementById('gap-summary').textContent.includes('核對未列入 0 筆 · 本次規劃 0 筆 · 篩選外 0 筆 · 0 組')&&document.getElementById('gap-download').disabled"));
+       for(let i=0;i<54;i+=8)await appendAudit(Array(Math.min(8,54-i)).fill(aa));
+       await appendAudit([bb]);
+       add('worklist-collection-cap-atomic',await evalJS("document.getElementById('audit-staged-count').textContent.includes('80 / 80')&&document.getElementById('audit-results').hidden&&document.getElementById('audit-feedback').textContent.includes('最多 80')&&!document.getElementById('audit-run').disabled"));
+       await evalJS("document.getElementById('audit-run').click()");
+       add('worklist-collection-dedup-80',await wait("!document.getElementById('audit-results').hidden&&document.getElementById('audit-summary').textContent.includes('已核對 80 份 · 不同有效 26 · 完全重複 54 · 無效 0 · 去重列入 715 / 715 筆')&&document.getElementById('audit-coverage-status').textContent.includes('已完整列入')"));
+       await evalJS("document.getElementById('audit-input-filter').value='duplicate';document.getElementById('audit-input-filter').dispatchEvent(new Event('change'))");
+       add('worklist-collection-duplicate-page',await evalJS("document.getElementById('audit-input-page').textContent.includes('1–20 / 54')&&document.querySelector('#audit-inputs tr').dataset.auditSlot==='27'&&[...document.querySelectorAll('#audit-inputs tr[data-audit-status]')].every(x=>x.dataset.auditStatus==='duplicate')"));
+       await evalJS("document.getElementById('audit-staged-slot').value='3';document.getElementById('audit-remove').click()");
+       add('worklist-collection-remove-reopens-gap',await evalJS("document.getElementById('audit-staged-count').textContent.includes('79 / 80')&&document.getElementById('audit-results').hidden&&document.getElementById('gap-download').disabled"));
+       await evalJS("document.getElementById('audit-run').click()");
+       add('worklist-collection-recomputed-gap',await wait("!document.getElementById('audit-results').hidden&&document.getElementById('audit-summary').textContent.includes('去重列入 685 / 715 筆')&&document.getElementById('audit-coverage-status').textContent.includes('仍有 30 筆')"));
+       await evalJS("document.getElementById('audit-run').click();document.getElementById('audit-clear').click()");await sleep(150);
+       add('worklist-collection-stale-read-cancelled',await evalJS("document.getElementById('audit-results').hidden&&document.getElementById('audit-staged-count').textContent.includes('0 / 80')&&document.getElementById('audit-feedback').textContent.includes('已清除')"));
+       add('worklist-collection-preserves-workspace',await evalJS("document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1&&document.getElementById('review-count-pending').textContent==='715'"));
+
       }
       if(page==='index.html'){
        add('compare-button-focus',await evalJS("document.querySelector('[data-nav=compare]').focus();document.activeElement===document.querySelector('[data-nav=compare]')"));await key('Enter');

@@ -1,0 +1,54 @@
+// Stage 39: complete-batch selected coverage from bounded local staged input collection.
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {readModel}=require('../scripts/review/packet');
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=v=>{assert.ok(v);n++},throws=(f,r)=>{assert.throws(f,r);n++},reject=async(f,r)=>{await assert.rejects(f,r);n++};
+(async()=>{
+ const {createReviewPlan,MAX_PLAN_BYTES}=await import('../review/plan-model.js');
+ const {reconcileWorklists}=await import('../review/worklist-audit-model.js');
+ const {gapEligibility,createGapPlan,createGapHandoff}=await import('../review/gap-plan-model.js');
+ const {MIN_AUDIT_FILES,MAX_AUDIT_FILES,MAX_SELECTION_FILES,INPUT_PAGE_SIZE,stageFiles,removeStagedFile,pagedAuditInputs}=await import('../review/worklist-collection.js');
+ const paths=['data/publication-ledger.json','data/publication-state.js','data/evidence-registry.js','data/official-observations.js',...['reported','estimate','forecast'].map(x=>'data/partitions/published/'+x+'.js')],before=paths.map(x=>fs.readFileSync(x));
+ eq([MIN_AUDIT_FILES,MAX_AUDIT_FILES,MAX_SELECTION_FILES,INPUT_PAGE_SIZE],[2,80,8,20]);eq(MAX_AUDIT_FILES*MAX_PLAN_BYTES,1310720);
+ const m=await readModel('WDI-CORE-921E25BD81C51A40EC453299'),legacy=await readModel('WDI-CORE-001'),env='preview';
+ const ids=m.rows.map(o=>o.id).sort(),a=await createReviewPlan(m,env,ids.slice(0,2)),b=await createReviewPlan(m,env,ids.slice(1,3)),file=x=>new Blob([JSON.stringify(x)]),fA=file(a),fB=file(b);
+ const inputs=stageFiles([],[fA,fB],'replace');eq(inputs,[fA,fB]);ok(Object.isFrozen(inputs));eq(stageFiles(inputs,[fB],'append'),[fA,fB,fB]);
+ eq(stageFiles(inputs,[fB,fA],'replace'),[fB,fA]);eq(removeStagedFile(inputs,1),[fB]);eq(inputs,[fA,fB]);
+ for(const mode of ['append','replace'])for(const size of [0,9])throws(()=>stageFiles(inputs,Array(size).fill(fA),mode),/1–8|2–8/);
+ throws(()=>stageFiles(inputs,[fA],'replace'),/2–8/);throws(()=>stageFiles(inputs,[fA],'unknown'),/無效/);
+ for(const slot of [0,3,-1,1.2,'1'])throws(()=>removeStagedFile(inputs,slot),/次序/);
+ let staged=inputs;const initial=await reconcileWorklists(m,env,staged);eq(initial.coverageStatus,'gaps');eq(initial.unlisted,712);
+ const gap=createGapPlan(m,env,initial,{size:10}),handoffs=[];
+ for(const group of gap.groups)handoffs.push(file(await createGapHandoff(m,env,initial,gap,group.number)));
+ eq(handoffs.length,72);
+ for(let i=0;i<handoffs.length;i+=MAX_SELECTION_FILES)staged=stageFiles(staged,handoffs.slice(i,i+MAX_SELECTION_FILES),'append');
+ eq(staged.length,74);const complete=await reconcileWorklists(m,env,staged);eq(complete.coverageStatus,'complete');eq(complete.covered,715);eq(complete.unlisted,0);eq(complete.overlap,1);eq(complete.mentions,716);eq(complete.distinctValid,74);
+ eq(complete.identityVerified,false);eq(complete.approvedForFormalUse,false);eq(complete.coverageScope,'selected-distinct-verified-worklists-only');
+ ok(gapEligibility(m,env,complete).eligible);eq(createGapPlan(m,env,complete).groups,[]);
+ const partial=await reconcileWorklists(m,env,stageFiles(staged,[file({...a,sha256:'0'.repeat(64)})],'append'));
+ eq(partial.covered,715);eq(partial.unlisted,0);eq(partial.coverageStatus,'partial');eq(partial.invalid,1);eq(gapEligibility(m,env,partial).eligible,false);
+ const duplicate=await reconcileWorklists(m,env,[fA,fA]);eq(duplicate.coverageStatus,'insufficient');
+ const noValid=await reconcileWorklists(m,env,[file({}),file({})]);eq(noValid.coverageStatus,'insufficient');
+ const invalidPage=pagedAuditInputs(partial,{status:'invalid'});eq(invalidPage.total,1);eq(invalidPage.inputs[0].slot,75);
+ const first=pagedAuditInputs(complete);eq(first.total,74);eq(first.offset,0);eq(first.inputs.length,20);eq(first.inputs[0].slot,1);
+ const second=pagedAuditInputs(complete,{offset:20});eq(second.offset,20);eq(second.inputs[0].slot,21);eq(second.inputs.length,20);
+ const last=pagedAuditInputs(complete,{offset:999});eq(last.offset,60);eq(last.inputs.length,14);eq(last.inputs.at(-1).slot,74);eq(pagedAuditInputs(complete,{status:'invalid'}).inputs,[]);
+ throws(()=>pagedAuditInputs(complete,{status:'fake'}),/顯示/);throws(()=>pagedAuditInputs(complete,{offset:-1}),/顯示/);
+ const resized=removeStagedFile(staged,3);eq(resized.length,73);const after=await reconcileWorklists(m,env,resized);eq(after.unlisted,10);eq(after.coverageStatus,'gaps');eq(after.inputs.at(-1).slot,73);eq(staged.length,74);
+ staged=stageFiles(staged,Array(6).fill(fA),'append');eq(staged.length,80);const max=await reconcileWorklists(m,env,staged);eq(max.covered,715);eq(max.coverageStatus,'complete');eq(max.duplicates,6);eq(max.distinctValid,74);eq(max.mentions,716);
+ const dupPage=pagedAuditInputs(max,{status:'duplicate'});eq(dupPage.total,6);eq(dupPage.inputs.map(x=>x.slot),[75,76,77,78,79,80]);ok(dupPage.inputs.every(x=>x.duplicateOf===1));
+ throws(()=>stageFiles(staged,[fB],'append'),/80/);eq(staged.length,80);await reject(()=>reconcileWorklists(m,env,[...staged,fB]),/2–80/);
+ // 80 independently valid sets of 30 rows: explicit maximum 2,400 mentions.
+ const maxDistinct=[];for(let i=0;i<80;i++)maxDistinct.push(file(await createReviewPlan(m,env,Array.from({length:30},(_,j)=>ids[(i*17+j)%ids.length]))));
+ const stress=await reconcileWorklists(m,env,maxDistinct);eq(stress.distinctValid,80);eq(stress.mentions,2400);eq(stress.covered,715);eq(stress.repeatedMentions,1685);eq(stress.coverageStatus,'complete');
+ const foreign=await createReviewPlan(legacy,env,[legacy.rows[0].id]),wrongEnv=await createReviewPlan(m,'production',[ids[0]]);
+ const mixes=await reconcileWorklists(m,env,[...inputs,file(foreign),file(wrongEnv)]);eq(mixes.invalid,2);eq(mixes.coverageStatus,'partial');ok(mixes.inputs.slice(2).every(x=>x.status==='invalid'));
+ // Files above 16 KiB are never read, even when included in a collected batch.
+ let read=0;const oversize={size:MAX_PLAN_BYTES+1,arrayBuffer(){read++;throw Error('should not read')}};
+ const large=await reconcileWorklists(m,env,stageFiles(inputs,[oversize],'append'));eq(read,0);eq(large.invalid,1);ok(large.inputs.at(-1).reason.includes('16 KiB'));
+ const abort=new AbortController();abort.abort();await reject(()=>reconcileWorklists(m,env,inputs,{signal:abort.signal}),/取消/);
+ const mid=new AbortController(),firstRead={size:fA.size,async arrayBuffer(){mid.abort();return fA.arrayBuffer()}},never={size:fB.size,arrayBuffer(){read++;return fB.arrayBuffer()}};
+ await reject(()=>reconcileWorklists(m,env,[firstRead,never],{signal:mid.signal}),/取消/);eq(read,0);
+ const fresh=await reconcileWorklists(m,env,inputs);eq(fresh.covered,3);eq(fresh.coverageStatus,'gaps');
+ for(let i=0;i<paths.length;i++)eq(fs.readFileSync(paths[i]),before[i]);
+ console.log('Full-batch worklist collection: '+n+' checks passed; bounded staged additions, exact full coverage, partial/duplicate handling, paged inputs, cancellation and no authority or repository writes.');
+})().catch(e=>{console.error(e);process.exitCode=1});
