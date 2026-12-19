@@ -207,3 +207,7 @@ WDI 待覆核頁 → 多份覆核報告交叉核對：同一 Stage 40 集合內 
 ### Stage 43 — Verified Conflict Follow-up & Evidence Re-review Handoff
 
 WDI 待覆核頁 → 多份覆核報告交叉核對 → 衝突核驗及證據再覆核交接：重演同一 Stage 40 集合及原 Stage 41 報告（保留原次序），逐欄核驗先前 Stage 42 摘要；只有完全一致才可把狀態衝突、部分一致及需要證據的觀測去重，規劃 10／20／30 筆分組及逐份匯出 Stage 36 相容交接清單。不視為身份認證、證據真實性、裁決或發布授權。[核驗及交接契約](docs/conflict-followup.md)。
+
+### Stage 44 — Verified Follow-up Plan Manifest & Handoff Coverage Audit
+
+WDI 待覆核頁 → 衝突核驗及證據再覆核交接 → 再覆核計劃憑證及交接覆蓋審計：下載 128 KiB 內計劃憑證，包含原件重演摘要指紋、分組條件、逐組筆數與 Stage 36 清單指紋。以相同原件及條件重新生成計劃，再逐欄核驗憑證；一次審計 1–80 份實際交接檔，區分精確配對、缺漏、不符、無效或重複，分組及觀測覆蓋分開計算。無自動指派、裁決、覆核完成或正式發布。[計劃憑證及交接覆蓋契約](docs/followup-manifest.md)。
