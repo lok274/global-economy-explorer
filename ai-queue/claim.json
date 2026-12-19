@@ -1,0 +1,13 @@
+{
+  "kind": "claim",
+  "policy": "gese-ai-queue-1",
+  "jobId": "cc19adedc88ee79136358061e64f4dd85d156b4d5b955292e9e5ade6fada6e5a",
+  "baseSha": "d5e96f9922ba246a46620398b8fa8e5b14849b74",
+  "taskSha256": "18c5261b3f4c29a3cf422d888ab0ac6752db399b43939040e01164565afb4def",
+  "agentId": "muse-independent-reviewer",
+  "attempt": 1,
+  "nonce": "7aa0667390bedcecb7b1fff3398f379f325d240b7626042ef9784c6fef5655c4",
+  "issuedAt": "2026-12-19T15:00:11.069Z",
+  "expiresAt": "2026-12-19T16:00:11.069Z",
+  "signature": "IyedjUplWYaiskUI1yWBWBqVWQkGggtNqrHHoim175BGvNp8dFJdz1XQIToHaGqKsshReoHn00hwBQOmHXUIAQ=="
+}
