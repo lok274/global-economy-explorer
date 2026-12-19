@@ -13,3 +13,8 @@
 /* Stage 36: plan handoff preview wraps pinned observation identifiers. */
 .plan-import-rows{overflow-wrap:anywhere;max-height:240px;overflow:auto}
 #plan-rows td:last-child{min-width:140px}#plan-rows button{margin:2px}
+
+/* Stage 37: wrap complete content fingerprints without expanding the viewport. */
+#audit-inputs td:last-child{overflow-wrap:anywhere;min-width:125px;max-width:250px}
+#audit-inputs td:nth-child(2){min-width:160px}
+#audit-page{margin:0}
