@@ -182,6 +182,8 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        // Stage 39: multi-selection collection, 715-row closure and bounded input paging.
        const appendAudit=async values=>evalJS("(()=>{const t=new DataTransfer();const values="+JSON.stringify(values)+";values.forEach((x,i)=>t.items.add(new File([JSON.stringify(x)],'followup-'+i+'.json',{type:'application/json'})));const f=document.getElementById('audit-append');f.files=t.files;f.dispatchEvent(new Event('change'));return true})()");
        add('worklist-collection-empty',await evalJS("document.getElementById('audit-staged-count').textContent.includes('0 / 80')&&document.getElementById('audit-remove').disabled&&document.getElementById('audit-run').disabled"));
+       add('collection-snapshot-initial',await evalJS("document.getElementById('collection-snapshot-export').disabled&&document.getElementById('collection-snapshot-preview').hidden"));
+
        await appendAudit([aa]);
        add('worklist-collection-single-staged',await evalJS("document.getElementById('audit-staged-count').textContent.includes('1 / 80')&&document.getElementById('audit-run').disabled&&!document.getElementById('audit-remove').disabled"));
        await evalJS("document.getElementById('audit-remove').focus()");await key('Enter');
@@ -193,6 +195,8 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('worklist-collection-staged-full-scope',await evalJS("document.getElementById('audit-staged-count').textContent.includes('26 / 80')&&document.getElementById('audit-staged-slot').options.length===26&&document.getElementById('audit-results').hidden"));
        await appendAudit([{...aa,sha256:'0'.repeat(64)}]);await evalJS("document.getElementById('audit-run').focus()");await key('Enter');
        add('worklist-collection-partial-100-blocked',await wait("!document.getElementById('audit-results').hidden&&document.getElementById('audit-summary').textContent.includes('去重列入 715 / 715 筆')&&document.getElementById('audit-coverage-status').textContent.includes('100.00% · 無法確認完整選取覆蓋')&&document.getElementById('gap-generate').disabled"));
+       add('collection-snapshot-partial-blocked',await evalJS("document.getElementById('collection-snapshot-export').disabled&&document.getElementById('collection-snapshot-feedback').textContent.includes('沒有無效檔案')"));
+
        await evalJS("document.getElementById('audit-input-filter').value='invalid';document.getElementById('audit-input-filter').dispatchEvent(new Event('change'))");
        add('worklist-collection-invalid-filter',await evalJS("document.querySelectorAll('#audit-inputs tr[data-audit-status]').length===1&&document.querySelector('#audit-inputs tr[data-audit-status]').dataset.auditSlot==='27'&&document.getElementById('audit-input-page').textContent.includes('1–1 / 1')"));
        await evalJS("document.querySelector('#audit-inputs button').focus()");await key('Enter');
@@ -209,6 +213,14 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('worklist-collection-cap-atomic',await evalJS("document.getElementById('audit-staged-count').textContent.includes('80 / 80')&&document.getElementById('audit-results').hidden&&document.getElementById('audit-feedback').textContent.includes('最多 80')&&!document.getElementById('audit-run').disabled"));
        await evalJS("document.getElementById('audit-run').click()");
        add('worklist-collection-dedup-80',await wait("!document.getElementById('audit-results').hidden&&document.getElementById('audit-summary').textContent.includes('已核對 80 份 · 不同有效 26 · 完全重複 54 · 無效 0 · 去重列入 715 / 715 筆')&&document.getElementById('audit-coverage-status').textContent.includes('已完整列入')"));
+       add('collection-snapshot-export-enabled',await evalJS("!document.getElementById('collection-snapshot-export').disabled"));
+       await evalJS("(()=>{const original=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;window.__collectionTest={original,click,blob:null,name:null};URL.createObjectURL=function(b){window.__collectionTest.blob=b;return original.call(URL,b)};HTMLAnchorElement.prototype.click=function(){if(this.download.startsWith('gese-wdi-worklist-collection-')){window.__collectionTest.name=this.download;return}return click.call(this)};document.getElementById('collection-snapshot-export').focus();return true})()");await key('Enter');
+       add('collection-snapshot-download',await wait("window.__collectionTest.blob!==null&&window.__collectionTest.name!==null&&document.getElementById('collection-snapshot-feedback').textContent.includes('已觸發 80 份')"));
+       const collectionText=await evalJS("window.__collectionTest.blob.text()"),{readCollectionSnapshot}=await import('../review/collection-snapshot.js');
+       const checkedCollection=await readCollectionSnapshot(model,'preview',new Blob([collectionText]));
+       add('collection-snapshot-exact-80-members',checkedCollection.snapshot.worklists.length===80&&checkedCollection.audit.distinctValid===26&&checkedCollection.audit.duplicates===54&&checkedCollection.audit.covered===715&&checkedCollection.audit.overlap===1&&await evalJS("window.__collectionTest.name==='gese-wdi-worklist-collection-preview-"+checkedCollection.snapshot.sha256.slice(0,12)+".json'"));
+       await evalJS("URL.createObjectURL=window.__collectionTest.original;HTMLAnchorElement.prototype.click=window.__collectionTest.click;delete window.__collectionTest");
+
        await evalJS("document.getElementById('audit-input-filter').value='duplicate';document.getElementById('audit-input-filter').dispatchEvent(new Event('change'))");
        add('worklist-collection-duplicate-page',await evalJS("document.getElementById('audit-input-page').textContent.includes('1–20 / 54')&&document.querySelector('#audit-inputs tr').dataset.auditSlot==='27'&&[...document.querySelectorAll('#audit-inputs tr[data-audit-status]')].every(x=>x.dataset.auditStatus==='duplicate')"));
        await evalJS("document.getElementById('audit-staged-slot').value='3';document.getElementById('audit-remove').click()");
@@ -218,6 +230,32 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        await evalJS("document.getElementById('audit-run').click();document.getElementById('audit-clear').click()");await sleep(150);
        add('worklist-collection-stale-read-cancelled',await evalJS("document.getElementById('audit-results').hidden&&document.getElementById('audit-staged-count').textContent.includes('0 / 80')&&document.getElementById('audit-feedback').textContent.includes('已清除')"));
        add('worklist-collection-preserves-workspace',await evalJS("document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1&&document.getElementById('review-count-pending').textContent==='715'"));
+       // Stage 40: parse and validate snapshot before explicit replacement; old selection remains on cancel/error.
+       const injectCollection=async value=>evalJS("(()=>{const t=new DataTransfer();t.items.add(new File(["+JSON.stringify(value)+"],'collection.json',{type:'application/json'}));const f=document.getElementById('collection-snapshot-import');f.files=t.files;f.dispatchEvent(new Event('change'));return true})()");
+       await injectAudit([aa,bb]);await evalJS("document.getElementById('audit-run').click()");
+       await wait("!document.getElementById('audit-results').hidden&&document.getElementById('audit-summary').textContent.includes('去重列入 3 / 715 筆')");
+       await injectCollection(JSON.stringify({...checkedCollection.snapshot,sha256:'0'.repeat(64)}));
+       add('collection-snapshot-tamper-rejected',await wait("document.getElementById('collection-snapshot-feedback').textContent.includes('SHA-256 不符')&&document.getElementById('collection-snapshot-preview').hidden&&document.getElementById('audit-staged-count').textContent.includes('2 / 80')&&!document.getElementById('audit-results').hidden"));
+       await injectCollection(collectionText);
+       add('collection-snapshot-preview-only',await wait("!document.getElementById('collection-snapshot-preview').hidden&&document.getElementById('collection-snapshot-summary').textContent.includes('已驗證 80 份 · 不同有效 26 · 完全重複 54 · 去重列入 715 / 715 筆')&&document.getElementById('collection-snapshot-sha').textContent==="+JSON.stringify(checkedCollection.snapshot.sha256)+"&&document.getElementById('audit-staged-count').textContent.includes('2 / 80')&&document.getElementById('audit-summary').textContent.includes('去重列入 3 / 715 筆')"));
+       add('collection-snapshot-preview-wrap',await evalJS("(()=>{const x=document.getElementById('collection-snapshot-sha'),r=x.getBoundingClientRect(),p=x.parentElement.getBoundingClientRect();return r.right<=p.right+1&&r.left>=p.left-1})()"));
+       await evalJS("document.getElementById('collection-snapshot-cancel').focus()");await key('Enter');
+       add('collection-snapshot-cancel-preserves',await evalJS("document.getElementById('collection-snapshot-preview').hidden&&document.getElementById('audit-staged-count').textContent.includes('2 / 80')&&document.getElementById('collection-snapshot-feedback').textContent.includes('已取消')"));
+       await injectCollection(collectionText);await wait("!document.getElementById('collection-snapshot-preview').hidden");
+       await evalJS("document.getElementById('collection-snapshot-apply').focus()");await key('Enter');
+       add('collection-snapshot-explicit-restore',await evalJS("document.getElementById('collection-snapshot-preview').hidden&&document.getElementById('audit-staged-count').textContent.includes('80 / 80')&&document.getElementById('audit-results').hidden&&document.getElementById('collection-snapshot-export').disabled&&document.activeElement.id==='audit-run'"));
+       await key('Enter');
+       add('collection-snapshot-reaudit-exact',await wait("!document.getElementById('audit-results').hidden&&document.getElementById('audit-summary').textContent.includes('已核對 80 份 · 不同有效 26 · 完全重複 54 · 無效 0 · 去重列入 715 / 715 筆 · 重疊 1 筆 · 重複列入次數 1 · 未列入 0 筆')"));
+       await evalJS("(()=>{const original=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;window.__collectionTest={original,click,blob:null,name:null};URL.createObjectURL=function(b){window.__collectionTest.blob=b;return original.call(URL,b)};HTMLAnchorElement.prototype.click=function(){if(this.download.startsWith('gese-wdi-worklist-collection-')){window.__collectionTest.name=this.download;return}return click.call(this)};document.getElementById('collection-snapshot-export').click();document.getElementById('audit-clear').click();return true})()");await sleep(150);
+       add('collection-snapshot-stale-export-cancelled',await evalJS("window.__collectionTest.blob===null&&window.__collectionTest.name===null&&document.getElementById('collection-snapshot-export').disabled"));
+       await evalJS("URL.createObjectURL=window.__collectionTest.original;HTMLAnchorElement.prototype.click=window.__collectionTest.click;delete window.__collectionTest");
+       await evalJS("(()=>{const t=new DataTransfer();t.items.add(new File(["+JSON.stringify(collectionText)+"],'collection.json',{type:'application/json'}));const f=document.getElementById('collection-snapshot-import');f.files=t.files;f.dispatchEvent(new Event('change'));const next=new DataTransfer();next.items.add(new File(["+JSON.stringify(JSON.stringify(aa))+"],'next.json',{type:'application/json'}));const a=document.getElementById('audit-append');a.files=next.files;a.dispatchEvent(new Event('change'));return true})()");await sleep(150);
+       add('collection-snapshot-stale-import-cancelled',await evalJS("document.getElementById('collection-snapshot-preview').hidden&&document.getElementById('audit-staged-count').textContent.includes('1 / 80')&&document.getElementById('audit-run').disabled"));
+       await evalJS("(()=>{const t=new DataTransfer();t.items.add(new File([new Uint8Array(2*1024*1024+1)],'too-large.json',{type:'application/json'}));const f=document.getElementById('collection-snapshot-import');f.files=t.files;f.dispatchEvent(new Event('change'));return true})()");
+       add('collection-snapshot-size-gate',await wait("document.getElementById('collection-snapshot-feedback').textContent.includes('2 MiB')&&document.getElementById('collection-snapshot-preview').hidden&&document.getElementById('audit-staged-count').textContent.includes('1 / 80')"));
+       await evalJS("document.getElementById('audit-clear').click()");
+       add('collection-snapshot-preserves-workspace',await evalJS("document.getElementById('collection-snapshot-preview').hidden&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1&&document.getElementById('review-count-pending').textContent==='715'"));
+
 
       }
       if(page==='index.html'){

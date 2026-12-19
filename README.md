@@ -191,3 +191,7 @@ WDI 待覆核頁 → 覆核工作清單交叉核對 → 覆核缺口規劃及後
 ### Stage 39 — Full-Batch Coverage Reconciliation & Staged Collection
 
 WDI 待覆核頁 → 覆核工作清單交叉核對：每次取代或追加最多 8 份，分段收集至 80 份，逐份嚴格驗證、按狀態分頁、移除後重新核對。當至少兩份不同有效檔、無無效檔且涵蓋批次全部觀測時，確認完整選取覆蓋（不是實際覆核完成）；Stage 38 可對新缺口重新規劃。收集只在當頁記憶體，不上傳、不發布。[全批次核對契約](docs/worklist-collection.md)。
+
+### Stage 40 — Portable Worklist Collection Snapshot & Verified Restore
+
+WDI 待覆核頁 → 交接清單集合快照：在 Stage 39 至少兩份不同有效且無無效輸入的核對後，下載單一 2 MiB 內 JSON 保存 2–80 份 canonical 成員及次序、內外層 SHA-256；匯入重驗所有成員及重新計算預覽，明確確認才取代收集並須重核，無人工決定、身份或發布聲稱。[集合快照及驗證復原契約](docs/collection-snapshot.md)。

@@ -1,6 +1,7 @@
 import { appEnvironment } from "../config/environment.js";
 import { MIN_AUDIT_FILES,MAX_AUDIT_FILES,AUDIT_PAGE_SIZE,reconcileWorklists,auditRows } from "./worklist-audit-model.js";
 import { INPUT_PAGE_SIZE,stageFiles,removeStagedFile,pagedAuditInputs } from "./worklist-collection.js";
+import { createCollectionSnapshotPanel } from "./collection-snapshot-panel.js";
 import { createGapPlanPanel } from "./gap-plan-panel.js";
 function createWorklistAuditPanel(model,manifest,openRow){
   const $=id=>document.getElementById(id),el=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n};
@@ -10,6 +11,7 @@ function createWorklistAuditPanel(model,manifest,openRow){
   <div class="review-controls"><label>收集中的檔案次序<select id="audit-staged-slot" disabled></select></label><button id="audit-remove" type="button" class="outline" disabled>移除此份</button><p id="audit-staged-count" role="status" aria-live="polite"></p></div>
   <p>收集只存在目前頁面；移除或取代只會變更核對範圍，不刪除原始檔案。收集次序會重新編號，執行核對前不讀取內容。</p>
   <p id="audit-feedback" role="status" aria-live="polite">尚未選取交接檔。</p>
+  <div id="collection-snapshot"></div>
   <div id="audit-results" hidden>
     <p id="audit-summary" role="status" aria-live="polite"></p>
     <p id="audit-coverage-status" role="status" aria-live="polite"></p>
@@ -26,11 +28,14 @@ function createWorklistAuditPanel(model,manifest,openRow){
     <div id="gap-plan"></div>
   </div>`;
   const gapPanel=createGapPlanPanel(model,manifest,openRow,$('gap-plan'));
+  const snapshotPanel=createCollectionSnapshotPanel(model,$('collection-snapshot'),next=>{
+    resetResult();files=Object.freeze([...next]);renderStaged();note('已確認取代收集 '+files.length+' 份，按執行核對開始。');
+  });
   let files=Object.freeze([]),result=null,offset=0,inputOffset=0,epoch=0,busy=false,controller=null;
   const note=t=>{$('audit-feedback').textContent=t};
   const label=code=>manifest.series.find(s=>s.code===code)?.label||code;
   for(const s of manifest.series){const opt=el('option',s.label);opt.value=s.code;$('audit-series-filter').append(opt)}
-  function resetResult(){controller?.abort();controller=null;gapPanel.setAudit(null);epoch++;result=null;offset=0;inputOffset=0;busy=false;$('audit-results').hidden=true;for(const id of ['audit-inputs','audit-series','audit-rows'])$(id).replaceChildren();$('audit-summary').textContent='';$('audit-coverage-status').textContent='';$('audit-input-page').textContent='';$('audit-input-filter').value='';$('audit-page').textContent='';$('audit-status').value='overlap';$('audit-series-filter').value=''}
+  function resetResult(){controller?.abort();controller=null;snapshotPanel.setAudit(null);gapPanel.setAudit(null);epoch++;result=null;offset=0;inputOffset=0;busy=false;$('audit-results').hidden=true;for(const id of ['audit-inputs','audit-series','audit-rows'])$(id).replaceChildren();$('audit-summary').textContent='';$('audit-coverage-status').textContent='';$('audit-input-page').textContent='';$('audit-input-filter').value='';$('audit-page').textContent='';$('audit-status').value='overlap';$('audit-series-filter').value=''}
   function canRun(){$('audit-run').disabled=busy||files.length<MIN_AUDIT_FILES||files.length>MAX_AUDIT_FILES}
   function renderStaged(){
     const select=$('audit-staged-slot');select.replaceChildren(...files.map((_,index)=>{const opt=el('option','#'+(index+1));opt.value=String(index+1);return opt}));
@@ -73,7 +78,7 @@ function createWorklistAuditPanel(model,manifest,openRow){
     const closure=r.coverageStatus==='complete'?'已完整列入本批次的所有觀測；不表示實際覆核完成。':r.coverageStatus==='gaps'?'仍有 '+r.unlisted+' 筆未出現在本次有效清單。':'無法確認完整選取覆蓋；須先有至少兩份不同有效清單且無無效檔案。';
     $('audit-coverage-status').textContent='選取覆蓋 '+coverage+'% · '+closure;renderInputs();
     $('audit-series').replaceChildren(...[...r.series.map(s=>({label:label(s.seriesCode),...s})),...r.qualities.map(s=>({label:'品質 '+s.grade,...s}))].map(s=>tr([s.label,s.total,s.covered,s.overlap,s.unlisted])));
-    $('audit-results').hidden=false;renderRows();gapPanel.setAudit(r);
+    $('audit-results').hidden=false;renderRows();gapPanel.setAudit(r);snapshotPanel.setAudit(r);
   }
   $('audit-files').addEventListener('change',()=>changeFiles($('audit-files'),'replace'));
   $('audit-append').addEventListener('change',()=>changeFiles($('audit-append'),'append'));
