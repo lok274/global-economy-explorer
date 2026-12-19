@@ -164,6 +164,7 @@ jobs:
         run: |
           node tests/publication-pipeline.test.js
           node tests/release-rehearsal.test.js
+          node tests/evidence-acceptance.test.js
           node scripts/wdi-publication.js verify
       - name: Verify historical remote release provenance on trusted branch
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'

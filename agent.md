@@ -1391,3 +1391,7 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Stage 51 — Official Research Data Release Rehearsal
 
 依 docs/first-release-rehearsal.md，首批只接受最新 pinned WDI 批次及 genesis；明確 1–40 個 ID／cohort，重建原始逐筆引證及機器品質、選擇性未認證 review packet 狀態與候選映射，私有 .bundle（512 KiB）可獨立重演。禁止正式交易、身份、批准或核准字串生成、研究證據上傳及自動部署；正式發布須既有真實獨立覆核及另一維護者獨立授權。純記憶體測試 fixture 不得提交至正式 ledger。
+
+### Stage 52 — Data Quality & Independent Evidence Acceptance
+
+依 docs/first-release-evidence-acceptance.md，唯讀核驗 Stage 51 精確 selection/packet/scope，獨立重讀 pinned raw/second API/metadata bytes，逐筆 JSON pointer、尺度、citation 及未決證據限制，生成可重演私有 .bundle（1 MiB）和本機 view 交接；不覆寫、不接受 symlink、不上傳。不推定空白 obs_status 為實績。沒有真實獨立覆核者時 13 筆保持待人工；禁止虛構批准、修改正式資料或放寬既有 Gate，Stage 53 須真實獨立 reviewer 及另一維護者授權。

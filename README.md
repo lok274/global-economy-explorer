@@ -241,3 +241,7 @@ WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆�
 ### Stage 51 — Official Research Data Release Rehearsal
 
 首批 WDI 發布前本機演練：明確 cohort／最多 40 個 ID、逐筆原始引證及品質限制、未認證本機覆核狀態、擬定映射和可獨立重演私人報告；不新增正式資料、身分、授權或部署。參閱 [正式研究數據發布演練](docs/first-release-rehearsal.md)。
+
+### Stage 52 — Data Quality & Independent Evidence Acceptance
+
+在 Stage 51 私人演練清單上獨立重讀已登記原始／第二次回應、元資料、逐筆數值尺度及精確引證，重演私人交接清單並提示 API 空白狀態、附註、財政年和聚合限制。全部真人覆核及發布權限仍須實際驗證。參閱 [資料品質及獨立證據驗收](docs/first-release-evidence-acceptance.md)。
