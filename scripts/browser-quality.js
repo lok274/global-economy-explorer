@@ -293,6 +293,52 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        add('review-findings-remove-explicit',await wait("document.getElementById('findings-summary').textContent.includes('聲稱衝突 0')&&document.getElementById('findings-summary').textContent.includes('聲稱 1')"));
        await evalJS("document.getElementById('findings-clear').click()");
        add('review-findings-clear-isolation',await evalJS("document.getElementById('findings-work').hidden&&document.getElementById('findings-export').disabled&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1&&document.getElementById('review-count-pending').textContent==='715'&&document.getElementById('audit-staged-count').textContent.includes('0 / 80')"));
+       // Stage 42: independent, bounded multi-report reconciliation; no mutations of Stage 41.
+       const reconcileScopeFile=async value=>evalJS("(()=>{const t=new DataTransfer();t.items.add(new File(["+JSON.stringify(value)+"],'scope.json',{type:'application/json'}));const f=document.getElementById('reconcile-scope');f.files=t.files;f.dispatchEvent(new Event('change'));return true})()");
+       const reconcileFiles=async values=>evalJS("(()=>{const t=new DataTransfer();const vs="+JSON.stringify(values)+";vs.forEach((x,i)=>t.items.add(new File([JSON.stringify(x)],'report-'+i+'.json',{type:'application/json'})));const f=document.getElementById('reconcile-files');f.files=t.files;f.dispatchEvent(new Event('change'));return true})()");
+       const {reconcileFindingsReports,createReconciliationReport}=await import('../review/findings-reconciliation.js');
+       const [sharedId,partialId,singleId]=findingsScope.rows.filter(r=>r.id!==findingId).slice(0,3).map(r=>r.id),none=Object.fromEntries(CHECK_KEYS.map(k=>[k,false]));
+       const claim=(observationId,state,reason)=>createFinding(findingsScope,{observationId,state,reason,checks:none});
+       const shared=claim(sharedId,'deferred','timeNeeded'),partialA=claim(partialId,'needsEvidence','missingSource'),partialB=claim(partialId,'needsEvidence','unclearMethod');
+       const reportA=await createFindingsReport(findingsScope,[findingReport.claims[0],shared,partialA,claim(singleId,'deferred','awaitClarification')]);
+       const reportB=await createFindingsReport(findingsScope,[conflicting.claims[0],shared,partialB]);
+       add('findings-reconcile-initial',await evalJS("document.getElementById('reconcile-work').hidden&&document.getElementById('reconcile-export').disabled"));
+       await reconcileScopeFile(JSON.stringify({...checkedCollection.snapshot,sha256:'0'.repeat(64)}));
+       add('findings-reconcile-scope-tamper',await wait("document.getElementById('reconcile-feedback').textContent.includes('SHA-256 不符')&&document.getElementById('reconcile-preview').hidden"));
+       await reconcileScopeFile(collectionText);
+       add('findings-reconcile-scope-preview',await wait("!document.getElementById('reconcile-preview').hidden&&document.getElementById('reconcile-work').hidden&&document.getElementById('reconcile-preview-text').textContent.includes('715/715')"));
+       await evalJS("document.getElementById('reconcile-cancel').focus()");await key('Enter');
+       add('findings-reconcile-scope-cancel',await evalJS("document.getElementById('reconcile-preview').hidden&&document.getElementById('reconcile-work').hidden"));
+       await reconcileScopeFile(collectionText);await wait("!document.getElementById('reconcile-preview').hidden");await evalJS("document.getElementById('reconcile-apply').focus()");await key('Enter');
+       add('findings-reconcile-scope-confirm',await evalJS("!document.getElementById('reconcile-work').hidden&&document.getElementById('reconcile-binding').textContent.includes('715/715')&&document.getElementById('reconcile-run').disabled"));
+       await reconcileFiles([reportA,reportB,{...reportB,sha256:'0'.repeat(64)}]);await evalJS("document.getElementById('reconcile-run').focus()");await key('Enter');
+       add('findings-reconcile-invalid-gate',await wait("!document.getElementById('reconcile-results').hidden&&document.getElementById('reconcile-summary').textContent.includes('無效 1')&&document.getElementById('reconcile-export').disabled"));
+       await reconcileFiles([reportA,reportA]);await evalJS("document.getElementById('reconcile-run').click()");
+       add('findings-reconcile-duplicate-only-blocked',await wait("document.getElementById('reconcile-summary').textContent.includes('不同有效 1 · 完全重複 1')&&document.getElementById('reconcile-export').disabled&&document.getElementById('reconcile-summary').textContent.includes('不足兩份')"));
+       await reconcileFiles([reportA,reportB,reportA]);
+       await reconcileFiles(Array(9).fill(reportA));
+       add('findings-reconcile-selection-atomic',await evalJS("document.getElementById('reconcile-staged').textContent.includes('3 / 8')&&document.getElementById('reconcile-feedback').textContent.includes('2–8')&&document.getElementById('reconcile-results').hidden"));
+       await evalJS("document.getElementById('reconcile-run').click()");
+       add('findings-reconcile-counts',await wait("!document.getElementById('reconcile-results').hidden&&document.getElementById('reconcile-summary').textContent.includes('不同有效 2 · 完全重複 1 · 無效 0 · 有聲稱 4/715')&&document.getElementById('reconcile-summary').textContent.includes('未見聲稱 711 · 單一報告聲稱 1 · 聲稱一致 1 · 部分一致 1 · 狀態衝突 1')&&document.getElementById('reconcile-summary').textContent.includes('需要證據 1')"));
+       add('findings-reconcile-page-first',await evalJS("document.getElementById('reconcile-page').textContent.includes('1–25 / 715')&&document.querySelectorAll('#reconcile-rows tr[data-reconcile-id]').length===25"));
+       await evalJS("document.getElementById('reconcile-next').focus()");await key('Enter');
+       add('findings-reconcile-page-next',await evalJS("document.getElementById('reconcile-page').textContent.includes('26–50 / 715')"));
+       await evalJS("document.getElementById('reconcile-class').value='conflict';document.getElementById('reconcile-class').dispatchEvent(new Event('change'))");
+       add('findings-reconcile-conflict-filter',await evalJS("document.querySelectorAll('#reconcile-rows tr[data-reconcile-id]').length===1&&document.querySelector('#reconcile-rows tr').dataset.reconcileId==="+JSON.stringify(findingId)));
+       await evalJS("document.querySelector('#reconcile-rows button').focus()");await key('Enter');
+       add('findings-reconcile-claim-provenance',await evalJS("!document.getElementById('reconcile-detail').hidden&&document.querySelectorAll('#reconcile-claims li').length===2&&document.getElementById('reconcile-claims').textContent.includes('#1')&&document.getElementById('reconcile-claims').textContent.includes('#2')&&!document.getElementById('reconcile-claims').textContent.includes('#3')"));
+       await evalJS("document.getElementById('reconcile-class').value='';document.getElementById('reconcile-evidence-only').checked=true;document.getElementById('reconcile-evidence-only').dispatchEvent(new Event('change'))");
+       add('findings-reconcile-evidence-filter',await evalJS("document.querySelectorAll('#reconcile-rows tr[data-reconcile-id]').length===1&&document.querySelector('#reconcile-rows tr').dataset.reconcileId==="+JSON.stringify(partialId)));
+       await evalJS("(()=>{const original=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;window.__reconcileTest={original,click,blob:null,name:null};URL.createObjectURL=function(b){window.__reconcileTest.blob=b;return original.call(URL,b)};HTMLAnchorElement.prototype.click=function(){if(this.download.startsWith('gese-wdi-findings-reconciliation-')){window.__reconcileTest.name=this.download;return}return click.call(this)};document.getElementById('reconcile-export').focus();return true})()");await key('Enter');
+       add('findings-reconcile-download',await wait("window.__reconcileTest.blob!==null&&window.__reconcileTest.name!==null"));
+       const reconciliationText=await evalJS("window.__reconcileTest.blob.text()"),expectedReconciliation=await createReconciliationReport(findingsScope,await reconcileFindingsReports(findingsScope,[reportA,reportB,reportA].map(x=>new Blob([JSON.stringify(x)]))));
+       add('findings-reconcile-download-exact',JSON.stringify(JSON.parse(reconciliationText))===JSON.stringify(expectedReconciliation)&&expectedReconciliation.rows.length===715);
+       await evalJS("window.__reconcileTest.blob=null;window.__reconcileTest.name=null;document.getElementById('reconcile-export').click();document.getElementById('reconcile-clear-files').click()");await sleep(150);
+       add('findings-reconcile-stale-download',await evalJS("window.__reconcileTest.blob===null&&window.__reconcileTest.name===null&&document.getElementById('reconcile-results').hidden"));
+       await evalJS("URL.createObjectURL=window.__reconcileTest.original;HTMLAnchorElement.prototype.click=window.__reconcileTest.click;delete window.__reconcileTest");
+       await reconcileFiles([reportA,reportB]);await evalJS("document.getElementById('reconcile-run').click();document.getElementById('reconcile-clear').click()");await sleep(150);
+       add('findings-reconcile-clear-isolation',await evalJS("document.getElementById('reconcile-work').hidden&&document.getElementById('reconcile-export').disabled&&document.getElementById('findings-work').hidden&&document.querySelectorAll('#plan-rows tr[data-plan-id]').length===1&&document.getElementById('review-count-pending').textContent==='715'&&document.getElementById('audit-staged-count').textContent.includes('0 / 80')"));
+
 
 
 
