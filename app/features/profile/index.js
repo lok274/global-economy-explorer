@@ -5,6 +5,7 @@ import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml, formatMetricValue } from "../../core/format.js";
 import { render, setView } from "../../core/router.js";
 import { state, updateState } from "../../core/state.js";
+import { renderGdpResearchRecord } from "../../components/research-activation-display.js";
 import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
 import { renderProfileEconomicDemography } from "./panels-economic-demography.js";
 import { renderProfileFutureCapabilities } from "./panels-future-capabilities.js";
@@ -30,6 +31,7 @@ function renderOfficialProfileView(){
     <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
       <h2 class="font-editorial text-lg font-bold">${escapeHtml(COMPARISON_DATA_MODES[state.compareDataMode])} · 最新觀測</h2>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${rows.map((row,i)=>{const id=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'][i];const meta=researchRepository.catalog.indicatorMap()[id];return `<article class="border border-[var(--border)] rounded-lg p-3 text-xs space-y-2" data-observation-status="${row.status}"><div>${escapeHtml(meta.shortName)}</div><strong class="text-lg">${escapeHtml(formatMetricValue(row.value,meta))}</strong><div>${escapeHtml(meta.unit)} · ${escapeHtml(row.periodLabel)} · ${escapeHtml(comparisonStatusLabel(row.status))}</div><button type="button" class="text-[var(--link)]" ${actionAttr(["inspectIndicator",id,ec.id])}>來源及口徑</button><div class="text-[var(--muted-foreground)]">${comparisonRowSource(row)}</div></article>`;}).join('')}</div>
+      ${renderGdpResearchRecord(ec.id,state.compareDataMode)}
       <label for="profile-trend-select" class="text-xs font-semibold">查閱其他指標：</label><select id="profile-trend-select" class="border border-[var(--border)] bg-[var(--card)] rounded p-2 text-xs">${Object.values(researchRepository.catalog.indicatorMap()).map(x=>`<option value="${x.id}" ${x.id===ind.id?'selected':''}>${escapeHtml(x.name)}</option>`).join('')}</select>
       ${renderComparisonResultTable({rows:[r]},ind)}
       <p class="text-xs text-[var(--muted-foreground)]">統計觀測未接入時保留缺失；不顯示未核實的人口、產業或歷年圖表。正式時間序列另待逐筆驗證。</p>

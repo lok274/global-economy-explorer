@@ -4,6 +4,7 @@ import { renderReceiptBatchAudit, bindReceiptBatchAudit } from "./receipt-batch-
 import { renderComparisonReceipt, bindComparisonReceipt } from "./comparison-receipt.js";
 import { renderResearchLink, bindResearchLink } from "./research-link.js";
 import { isFeatureEnabled } from "../../core/configuration.js";
+import { renderComparisonAvailability } from "../../components/research-activation-display.js";
 import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
 import { isIllustrativeWorkspace, workspaceIndicatorExplanation } from "../../services/data-access.js";
 import { researchRepository } from "../../../data/repository.js";
@@ -249,6 +250,7 @@ function renderDataComparison() {
               <span>直接加總：禁止</span>
             </div>
             ${aligned.warnings.length?`<ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">${aligned.warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')}</ul>`:''}
+            ${renderComparisonAvailability(aligned)}
             ${aligned.dataMode!=='illustrative'&&aligned.validCount===0?`<p>本次條件未有可用的正式狀態觀測。系統不會自動將示範數據填入正式比較。</p><button type="button" ${actionAttr(["setView",'compare',{compareDataMode:'illustrative'}])} class="px-3 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">切換至教學示範數據</button>`:''}
             <div class="flex flex-wrap items-center gap-2"><button type="button" ${isFeatureEnabled("comparisonCsv")?actionAttr(["exportCompareCsv"]):""} ${isFeatureEnabled("comparisonCsv")&&aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${isFeatureEnabled("comparisonCsv")?escapeHtml(comparisonExportLabel(aligned)):"比較 CSV 匯出已暫停"}</button><span class="text-[var(--muted-foreground)]">${aligned.rows.length} 筆 · ${escapeHtml(comparisonExportNotice(aligned))}</span></div><div class="flex flex-wrap gap-x-3 gap-y-1 text-[var(--muted-foreground)]"><span>CSV v${CSV_EXPORT_SCHEMA_VERSION} · 指定與觀測年份分欄；保留原值、引證、缺值與限制。</span><a class="text-[var(--link)] hover:underline" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" target="_blank" rel="noopener noreferrer">CSV 匯出規則與欄位字典 ↗</a><a class="text-[var(--link)] hover:underline" href="./wdi-review.html">首批官方統計待覆核資料區 ↗</a></div>
           </div>

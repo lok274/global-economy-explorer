@@ -5,6 +5,7 @@ import { bindSearchInput } from "../core/events.js";
 import { escapeHtml, formatMetricValue } from "../core/format.js";
 import { render } from "../core/router.js";
 import { state, updateState } from "../core/state.js";
+import { renderResearchActivation } from "../components/research-activation-display.js";
 import { comparisonStatusLabel } from "../components/comparison-display.js";
 
 /* M01 world explorer, filters and map entrance. */
@@ -62,6 +63,8 @@ function renderExploreView() {
           </button>
         </div>
       </section>
+
+      ${renderResearchActivation(state.compareDataMode)}
 
       <!-- M01 World Explorer: Search + Filters + Schematic Map + Accessible List -->
       <section class="space-y-4">

@@ -1,3 +1,4 @@
+import { renderGdpResearchQuestions } from "../../components/research-activation-display.js";
 import { isFeatureEnabled } from "../../core/configuration.js";
 import { isIllustrativeWorkspace } from "../../services/data-access.js";
 import { researchRepository } from "../../../data/repository.js";
@@ -62,12 +63,12 @@ ${isIllustrativeWorkspace()?`                <button type="button" ${actionAttr(
                     <input id="m12-query-input" type="search" value="${escapeHtml(state.m12Query)}" maxlength="400" placeholder="例如：香港 2024 年實質 GDP 增長率" class="flex-1 px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]" />
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 text-xs pt-1">
-                    <span class="text-[var(--muted-foreground)]">代表性驗證問題：</span>
+                    ${isIllustrativeWorkspace()?`<span class="text-[var(--muted-foreground)]">代表性驗證問題：</span>
                     ${researchRepository.teaching.sampleQuestions().map(sq => `
                       <button type="button" ${actionAttr(["patchUiState","m12Query",sq],["render"])} class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer">
                         ${escapeHtml(sq)}
                       </button>
-                    `).join('')}
+                    `).join('')}` : renderGdpResearchQuestions(state.compareDataMode)}
                   </div>
                 </div>
 

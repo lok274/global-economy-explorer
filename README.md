@@ -245,3 +245,7 @@ WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆�
 ### Stage 52 — Data Quality & Independent Evidence Acceptance
 
 在 Stage 51 私人演練清單上獨立重讀已登記原始／第二次回應、元資料、逐筆數值尺度及精確引證，重演私人交接清單並提示 API 空白狀態、附註、財政年和聚合限制。全部真人覆核及發布權限仍須實際驗證。參閱 [資料品質及獨立證據驗收](docs/first-release-evidence-acceptance.md)。
+
+### Stage 54 — Research Content Activation & Publication Experience
+
+主站在已驗證正式觀測讀取層上提供指定 2024 名義 GDP（A02）13 對象逐模式資料可用性、精確年份檔案、部分比較缺失及實際可查閱問題入口。只讀、無草稿依賴、無正式數據、主張或研究覆核晉升；保留既有比較與引證規則。Stage 53 真人覆核照常在原可信分支進行。[研究內容啟用及發布體驗](docs/research-activation-experience.md)。
