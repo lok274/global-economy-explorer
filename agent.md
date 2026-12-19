@@ -1398,3 +1398,6 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 
 ### Stage 53B — AI-only review candidate
 See [AI agent review policy](docs/ai-agent-review.md). Never label a signed AI response as a human review, authenticated model identity or independent source. AI lane requires the registered independent signer, exact 13/13 evidence, trusted genesis, exact single-file PR, reproducible signature and machine policy authorization. Preserve historical v1, no automatic deploy, no real keys or decisions in this candidate.
+
+## Stage 53D — GitHub asynchronous independent AI review
+Use the existing registered key and GitHub create-only task/claim/result/evidence refs. Read only trusted current gh-pages code and pinned public task; do not execute PR or queue code. No automatic approval of uncertain data, key rotation, merge or deployment. See docs/ai-queue.md. Actual external agent/scheduler configuration is required; fixtures do not constitute review.

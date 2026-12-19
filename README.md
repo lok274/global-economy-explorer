@@ -248,3 +248,6 @@ WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆�
 
 ### Stage 53B — AI-only review candidate
 The optional signed, provider-neutral [independent AI review policy](docs/ai-agent-review.md) supports the fixed 13-record WDI pilot with no per-batch human review or confirmation. One-time independent agent key registration is required. No configured production agent or official data is added.
+
+### Stage 53D — GitHub-native asynchronous AI review
+無外部 HTTPS 端點的獨立 agent 任務佇列、有限租約重試、簽署結果及精確證據 PR：[操作及部署文件](docs/ai-queue.md)。不自動合併或發布。
