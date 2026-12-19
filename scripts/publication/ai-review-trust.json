@@ -1,4 +1,12 @@
 {
   "policy": "wdi-ai-review-1",
-  "agents": []
+  "agents": [
+    {
+      "id": "muse-independent-reviewer",
+      "provider": "Meta",
+      "model": "Muse Spark 1.3",
+      "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAZ/oQV+V3q2Sa0n4Seqa/WrbUtaAV915/hOtYU+jE4dU=\n-----END PUBLIC KEY-----\n",
+      "enabled": true
+    }
+  ]
 }
