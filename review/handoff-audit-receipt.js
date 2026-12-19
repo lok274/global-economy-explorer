@@ -1,11 +1,9 @@
 // Stage 45: a receipt describes a verified selection, never delivery or human review.
 import {QUALITY_POLICY_VERSION} from '../data/quality-review.js';
-import {isCurrentFollowupAudit} from './followup-manifest.js';
+import {isCurrentFollowupAudit,hashAuditValue,sameAuditValue as same,freezeAuditValue as freeze} from './followup-manifest.js';
 import {createConflictHandoff} from './conflict-followup.js';
 const KIND='gese-wdi-handoff-audit-receipt',VERSION='1.0.0',MAX_RECEIPT_BYTES=128*1024;
 const verified=new WeakMap(),need=(ok,msg)=>{if(!ok)throw Error(msg)},cancelled=signal=>need(!signal?.aborted,'審計收據操作已取消');
-const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.values(o).forEach(freeze);Object.freeze(o)}return o};
-const same=(a,b)=>a===null||typeof a!=='object'?a===b:Array.isArray(a)?Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>same(v,b[i])):b!==null&&typeof b==='object'&&!Array.isArray(b)&&Object.getPrototypeOf(b)===Object.prototype&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]));
 function receiptEligibility(model,environment,scope,result,proof,plan,certificate,audit){
  if(!isCurrentFollowupAudit(model,environment,scope,result,proof,plan,certificate,audit))return {eligible:false,reason:'須先執行當次已核驗計劃的交接覆蓋審計。'};
  if(audit.invalid||audit.unexpected||!audit.matched)return {eligible:false,reason:'須至少一個精確配對，且無無效或不符清單，才可核發收據或修補缺漏。'};
@@ -15,7 +13,7 @@ async function createHandoffAuditReceipt(model,environment,scope,result,proof,pl
  cancelled(signal);const e=receiptEligibility(model,environment,scope,result,proof,plan,certificate,audit);need(e.eligible,e.reason);
  const body={kind:KIND,schemaVersion:VERSION,qualityPolicyVersion:QUALITY_POLICY_VERSION,environment,batchId:scope.batchId,manifestSha256:scope.manifestSha256,sourceVersion:scope.sourceVersion,collectionSha256:scope.collectionSha256,reconciliationSha256:proof.sha256,planManifestSha256:certificate.manifest.sha256,
  expectedGroups:audit.expectedGroups,expectedRecords:audit.expectedRecords,matched:audit.matched,missing:audit.missing,duplicates:audit.duplicates,unexpected:0,invalid:0,matchedRecords:audit.matchedRecords,missingRecords:audit.missingRecords,complete:audit.complete,inputs:audit.inputs,groups:audit.groups,identityVerified:false,approvedForFormalUse:false};
- need(globalThis.crypto?.subtle,'SHA-256 不可用');const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)))),n=>n.toString(16).padStart(2,'0')).join('');cancelled(signal);
+ const sha256=await hashAuditValue(body);cancelled(signal);
  const receipt=freeze({...body,sha256});need(new TextEncoder().encode(JSON.stringify(receipt)+'\n').byteLength<=MAX_RECEIPT_BYTES,'審計收據超過 128 KiB');return receipt;
 }
 async function verifyHandoffAuditReceipt(model,environment,scope,result,proof,plan,certificate,audit,file,{signal}={}){

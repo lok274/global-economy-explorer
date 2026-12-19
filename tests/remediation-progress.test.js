@@ -1,0 +1,53 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),{createHash}=require('node:crypto');
+const {readModel}=require('../scripts/review/packet');
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=x=>{assert.ok(x);n++},reject=async(f,r)=>{await assert.rejects(f,r);n++};
+(async()=>{
+ const {createReviewPlan,validateReviewPlan}=await import('../review/plan-model.js'),{reconcileWorklists}=await import('../review/worklist-audit-model.js'),{createCollectionSnapshot}=await import('../review/collection-snapshot.js');
+ const {openFindingsScope,createFinding,createFindingsReport,CHECK_KEYS}=await import('../review/findings-model.js'),{reconcileFindingsReports,createReconciliationReport}=await import('../review/findings-reconciliation.js');
+ const {verifyReconciliationReplay,createConflictFollowupPlan,createConflictHandoff}=await import('../review/conflict-followup.js');
+ const {createFollowupManifest,verifyFollowupManifest,auditFollowupHandoffs,isCurrentFollowupAudit}=await import('../review/followup-manifest.js');
+ const {KIND,VERSION,MAX_RECEIPT_BYTES,receiptEligibility,createHandoffAuditReceipt,verifyHandoffAuditReceipt,repairEligibility,createMissingHandoff}=await import('../review/handoff-audit-receipt.js');
+ const model=await readModel('WDI-CORE-921E25BD81C51A40EC453299'),env='preview',ids=model.rows.map(o=>o.id).sort(),blob=x=>new Blob([JSON.stringify(x)]),none=Object.fromEntries(CHECK_KEYS.map(k=>[k,false]));
+ const protectedPaths=['data/publication-ledger.json','data/publication-state.js','data/evidence-registry.js','data/official-observations.js',...['reported','estimate','forecast'].map(x=>'data/partitions/published/'+x+'.js')],before=protectedPaths.map(p=>fs.readFileSync(p));
+ async function fixture(lists,size=10){
+  const scope=await openFindingsScope(model,env,blob(await createCollectionSnapshot(model,env,await reconcileWorklists(model,env,await Promise.all(lists.map(async ids=>blob(await createReviewPlan(model,env,ids))))))));
+  const mk=(id,state,reason)=>createFinding(scope,{observationId:id,state,reason,checks:none}),selected=scope.rows.map(r=>r.id);
+  const a=await createFindingsReport(scope,selected.map(id=>mk(id,'needsEvidence','missingSource'))),b=await createFindingsReport(scope,selected.map(id=>mk(id,'disputed','citationMismatch'))),result=await reconcileFindingsReports(scope,[blob(a),blob(b)]),proof=await verifyReconciliationReplay(scope,result,blob(await createReconciliationReport(scope,result))),plan=createConflictFollowupPlan(scope,result,proof,{size});
+  const args=[model,env,scope,result,proof,plan],manifest=await createFollowupManifest(...args),certificate=await verifyFollowupManifest(...args,blob(manifest)),handoffs=await Promise.all(plan.groups.map(g=>createConflictHandoff(...args,g.number)));
+  return {args:[...args,certificate],manifest,handoffs};
+ }
+ const {KIND:PROGRESS,MAX_PROGRESS_BYTES,createRemediationProgress,verifyRemediationProgress}=await import('../review/remediation-progress.js');
+ const f=await fixture([ids.slice(0,15),ids.slice(15,25)]),{args,handoffs,manifest}=f,run=values=>auditFollowupHandoffs(...args,values.map(blob));
+ const original=await run([handoffs[1],handoffs[1]]),prior=await createHandoffAuditReceipt(...args,original);
+ const current=await run([handoffs[2],handoffs[1],handoffs[1]]),progress=(audit,value=prior)=>createRemediationProgress(...args,audit,blob(value)),report=await progress(current);
+ eq(report.kind,PROGRESS);eq(report.planManifestSha256,manifest.sha256);eq(report.beforeReceiptSha256,prior.sha256);eq(report.afterReceiptSha256,(await createHandoffAuditReceipt(...args,current)).sha256);
+ eq(report.beforeGroups,1);eq(report.afterGroups,2);eq(report.addedGroups,1);eq(report.missingGroups,1);eq(report.beforeRecords,10);eq(report.afterRecords,15);eq(report.addedRecords,5);eq(report.missingRecords,10);eq(report.beforeInputs,2);eq(report.afterInputs,3);eq(report.complete,false);
+ eq(report.groups.map(g=>g.status),['missing','retained','added']);eq(report.identityVerified,false);eq(report.approvedForFormalUse,false);ok(Object.isFrozen(report)&&Object.isFrozen(report.groups[0]));ok(blob(report).size<MAX_PROGRESS_BYTES);eq(await progress(current),report);
+ const {sha256,...body}=report;eq(sha256,createHash('sha256').update(JSON.stringify(body)).digest('hex'));ok(!JSON.stringify(report).includes(ids[0]));ok(!JSON.stringify(report).includes('observationIds'));
+ const verify=(v,p=prior,a=current)=>verifyRemediationProgress(...args,a,blob(p),blob(v));eq(await verify(report),report);eq(await verify(Object.fromEntries(Object.entries(report).reverse())),report);
+ const rehash=v=>{const {sha256,...b}=v;return {...b,sha256:createHash('sha256').update(JSON.stringify(b)).digest('hex')}};
+ for(const v of [{...report,sha256:'0'.repeat(64)},rehash({...report,complete:true}),rehash({...report,addedGroups:2}),rehash({...report,approvedForFormalUse:true}),rehash({...report,groups:[...report.groups].reverse()}),rehash({...report,beforeReceiptSha256:'0'.repeat(64)}),rehash({...report,extra:'forged'}),null,[]])await reject(()=>verify(v),/不符/);
+ for(const v of [{...prior,sha256:'0'.repeat(64)},rehash({...prior,missing:0}),rehash({...prior,environment:'production'}),rehash({...prior,inputs:[prior.inputs[0]]}),rehash({...prior,groups:[...prior.groups].reverse()})])await reject(()=>progress(current,v),/不符/);
+ for(const v of [null,[],{...prior,inputs:[]},{...prior,inputs:Array(81).fill(prior.inputs[0])}])await reject(()=>progress(current,v),/Stage 45/);
+ await reject(()=>progress(current,{...prior,inputs:[{sha256:'x'}]}),/指紋無效/);
+ const lostDuplicate=await run([handoffs[1],handoffs[2]]),lostOriginal=await run([handoffs[0],handoffs[2]]),duplicateOnly=await run([handoffs[1],handoffs[1],handoffs[1]]);
+ for(const a of [lostDuplicate,lostOriginal])await reject(()=>progress(a),/未保留/);
+ await reject(()=>progress(duplicateOnly),/不構成/);
+ const complete=await run([handoffs[2],handoffs[1],handoffs[0],handoffs[1]]),closed=await progress(complete);eq(closed.complete,true);eq(closed.addedGroups,2);eq(closed.addedRecords,15);eq(closed.missingGroups,0);eq(closed.missingRecords,0);eq(closed.afterRecords,25);eq(closed.groups.map(g=>g.status),['added','retained','added']);eq(await verify(closed,prior,complete),closed);
+ await reject(()=>verify(report,prior,complete),/不符/);
+ const completeReceipt=await createHandoffAuditReceipt(...args,complete);await reject(()=>progress(complete,completeReceipt),/不構成/);
+ for(const a of [null,structuredClone(current)])await reject(()=>progress(a),/須先執行/);
+ const wrong=await createReviewPlan(model,env,[ids.at(-1)]),invalid=await run([handoffs[1],{...handoffs[2],sha256:'0'.repeat(64)}]),unexpected=await run([handoffs[1],wrong]);
+ for(const a of [invalid,unexpected])await reject(()=>progress(a),/無效或不符/);
+ let reads=0;for(const size of [0,MAX_PROGRESS_BYTES+1,NaN]){const bad={size,arrayBuffer(){reads++;throw Error('private')}};await reject(()=>createRemediationProgress(...args,current,bad),/128 KiB/);await reject(()=>verifyRemediationProgress(...args,current,blob(prior),bad),/128 KiB/)}eq(reads,0);
+ await reject(()=>createRemediationProgress(...args,current,new Blob([new Uint8Array([255])])),/UTF-8/);
+ await reject(()=>createRemediationProgress(...args,current,{size:2,async arrayBuffer(){return new ArrayBuffer(1)}}),/大小/);
+ const ac=new AbortController();ac.abort();await reject(()=>createRemediationProgress(...args,current,blob(prior),{signal:ac.signal}),/取消/);await reject(()=>verifyRemediationProgress(...args,current,blob(prior),blob(report),{signal:ac.signal}),/取消/);
+ const mid=new AbortController(),file=blob(prior);await reject(()=>createRemediationProgress(...args,current,{size:file.size,async arrayBuffer(){mid.abort();return file.arrayBuffer()}},{signal:mid.signal}),/取消/);
+ // Mutable File-like stand-ins must not alter authenticated current slots on re-read.
+ let flip=false;const good=blob(handoffs[1]),bad=blob(handoffs[0]);const mutable={size:good.size,async arrayBuffer(){return (flip?bad:good).arrayBuffer()}};
+ const mutableAudit=await auditFollowupHandoffs(...args,[mutable,blob(handoffs[1]),blob(handoffs[2])]);eq(mutableAudit.matched,2);flip=true;await reject(()=>progress(mutableAudit),/不符/);
+ const lists=[];for(let i=0;i<ids.length;i+=30)lists.push(ids.slice(i,i+30));const full=await fixture(lists),old=await auditFollowupHandoffs(...full.args,[blob(full.handoffs[0])]),oldReceipt=await createHandoffAuditReceipt(...full.args,old),final=await auditFollowupHandoffs(...full.args,[...full.handoffs].reverse().concat(full.handoffs.slice(0,8)).map(blob)),all=await createRemediationProgress(...full.args,final,blob(oldReceipt));eq(all.complete,true);eq(all.addedGroups,71);eq(all.addedRecords,705);eq(all.afterRecords,715);eq(all.afterInputs,80);ok(blob(all).size<MAX_PROGRESS_BYTES);eq(await verifyRemediationProgress(...full.args,final,blob(oldReceipt),blob(all)),all);
+ protectedPaths.forEach((path,i)=>eq(fs.readFileSync(path),before[i]));eq(original.matched,1);eq(current.matched,2);
+ console.log('Stage 46 verified remediation progress and coverage closure: '+n+' checks passed; prior replay, retained multiplicity, exact positive delta, tamper refusal, full batch, no mutation.');
+})().catch(e=>{console.error(e);process.exitCode=1});
