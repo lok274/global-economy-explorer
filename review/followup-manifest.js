@@ -3,7 +3,7 @@ import {QUALITY_POLICY_VERSION} from '../data/quality-review.js';
 import {createConflictHandoff} from './conflict-followup.js';
 import {readReviewPlan,MAX_PLAN_BYTES} from './plan-model.js';
 const KIND='gese-wdi-followup-manifest',VERSION='1.0.0',MAX_MANIFEST_BYTES=128*1024,MAX_FILES=80;
-const verified=new WeakMap(),need=(ok,msg)=>{if(!ok)throw Error(msg)},cancelled=signal=>need(!signal?.aborted,'交接核對已取消');
+const verified=new WeakMap(),audited=new WeakMap(),need=(ok,msg)=>{if(!ok)throw Error(msg)},cancelled=signal=>need(!signal?.aborted,'交接核對已取消');
 const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.values(o).forEach(freeze);Object.freeze(o)}return o};
 const same=(a,b)=>a===null||typeof a!=='object'?a===b:Array.isArray(a)?Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>same(v,b[i])):b!==null&&typeof b==='object'&&!Array.isArray(b)&&Object.getPrototypeOf(b)===Object.prototype&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]));
 async function createFollowupManifest(model,environment,scope,result,proof,plan,{signal}={}){
@@ -40,6 +40,10 @@ async function auditFollowupHandoffs(model,environment,scope,result,proof,plan,c
  }
  cancelled(signal);const groups=manifest.groups.map(g=>({...g,slot:slots.get(g.number)??null,status:slots.has(g.number)?'matched':'missing'}));
  const matched=slots.size,missing=groups.length-matched,unexpected=inputs.filter(x=>x.status==='unexpected').length,invalid=inputs.filter(x=>x.status==='invalid').length,duplicates=inputs.filter(x=>x.status==='duplicate').length,matchedRecords=groups.filter(g=>g.status==='matched').reduce((a,g)=>a+g.records,0);
- return freeze({manifestSha256:manifest.sha256,expectedGroups:groups.length,expectedRecords:manifest.selected,matched,missing,unexpected,invalid,duplicates,matchedRecords,missingRecords:manifest.selected-matchedRecords,complete:missing===0&&unexpected===0&&invalid===0,inputs,groups,identityVerified:false,approvedForFormalUse:false});
+ const audit=freeze({manifestSha256:manifest.sha256,expectedGroups:groups.length,expectedRecords:manifest.selected,matched,missing,unexpected,invalid,duplicates,matchedRecords,missingRecords:manifest.selected-matchedRecords,complete:missing===0&&unexpected===0&&invalid===0,inputs,groups,identityVerified:false,approvedForFormalUse:false});
+ audited.set(audit,{model,environment,scope,result,proof,plan,certificate});return audit;
 }
-export {KIND,VERSION,MAX_MANIFEST_BYTES,MAX_FILES,MAX_PLAN_BYTES,createFollowupManifest,verifyFollowupManifest,checkHandoffSelection,auditFollowupHandoffs};
+function isCurrentFollowupAudit(model,environment,scope,result,proof,plan,certificate,audit){
+ const b=audited.get(audit);return Boolean(b&&b.model===model&&b.environment===environment&&b.scope===scope&&b.result===result&&b.proof===proof&&b.plan===plan&&b.certificate===certificate);
+}
+export {KIND,VERSION,MAX_MANIFEST_BYTES,MAX_FILES,MAX_PLAN_BYTES,createFollowupManifest,verifyFollowupManifest,checkHandoffSelection,auditFollowupHandoffs,isCurrentFollowupAudit};
