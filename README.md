@@ -199,3 +199,7 @@ WDI 待覆核頁 → 交接清單集合快照：在 Stage 39 至少兩份不同�
 ### Stage 41 — Review Findings & Evidence Adjudication
 
 WDI 待覆核頁 → 逐筆研究覆核結果：載入並重驗 Stage 40 集合快照，按精確觀測及證據指紋記錄固定原因與六項人工核對聲稱；不同聲稱保留為衝突。按所選範圍重算進度，匯出 2 MiB 內未認證結果 JSON，預覽後明確合併同一集合結果。無個人身份、自由備註、原始數值、工作台覆核事件或正式發布改動。[覆核結果契約](docs/review-findings.md)。
+
+### Stage 42 — Multi-Report Review Reconciliation & Conflict Analysis
+
+WDI 待覆核頁 → 多份覆核報告交叉核對：同一 Stage 40 集合內 2–8 份 Stage 41 結果逐份驗證，完全重複報告及聲稱去重、保留來源次序與所有相異聲稱；區分單一／一致／部分一致／狀態衝突／未見聲稱，獨立標記證據不足，按四項篩選及分頁檢查。至少兩份不同有效且沒有無效輸入才明確下載 2 MiB 內完整核對摘要。無身份或正式發布聲稱，其他覆核工作台、數值及發布機制保持不變。[交叉核對契約](docs/findings-reconciliation.md)。
