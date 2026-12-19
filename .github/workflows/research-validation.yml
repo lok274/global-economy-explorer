@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Validate verified remediation progress and coverage closure
+        run: node tests/remediation-progress.test.js
       - name: Validate handoff audit receipt replay and missing-only remediation
         run: node tests/handoff-audit-receipt.test.js
       - name: Validate follow-up manifest and exact handoff coverage audit

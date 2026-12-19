@@ -215,3 +215,7 @@ WDI 待覆核頁 → 衝突核驗及證據再覆核交接 → 再覆核計劃憑
 ### Stage 45 — Verified Handoff Audit Receipt & Gap Remediation
 
 WDI 待覆核頁 → 再覆核計劃憑證及交接覆蓋審計 → 交接審計收據及缺漏修補：至少一組精確配對且沒有無效或不符清單，才可下載 128 KiB 內審計收據；保持原輸入次序重演審計，再核驗原收據，逐組預覽及重新下載完全相同的缺漏 Stage 36 清單。重新下載不會增加覆蓋率；須重新選取清單及審計。沒有指派、覆核、裁決或正式發布。[審計收據及缺漏修補契約](docs/handoff-audit-receipt.md)。
+
+### Stage 46 — Verified Remediation Progress & Coverage Closure
+
+WDI 待覆核頁 → 再覆核計劃憑證及交接覆蓋審計 → 缺漏修補進度核驗及覆蓋結案：補發後重新審計，在全部原輸入（含重複份數）保留且有實際新增配對時，利用當次實際清單按原收據次序重演 Stage 45 原審計，逐組比較保留、新增及缺漏，下載及重驗 128 KiB 內進度報告。完整配對只代表選取覆蓋，並非人工覆核完成或正式發布。[修補進度核驗契約](docs/remediation-progress.md)。

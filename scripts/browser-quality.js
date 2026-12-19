@@ -423,6 +423,31 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        const complete45=await auditFollowupHandoffs(...args45,certificate45,handoffs45.map(x=>new Blob([JSON.stringify(x)]))),completeReceipt45=await createHandoffAuditReceipt(...args45,certificate45,complete45);
        await receiptFile(JSON.stringify(completeReceipt45));await evalJS("document.getElementById('handoff-receipt-verify').click()");
        add('handoff-receipt-complete-no-gap',await wait("!document.getElementById('handoff-receipt-work').hidden&&document.getElementById('handoff-receipt-repair').hidden&&document.getElementById('handoff-receipt-download').disabled&&document.getElementById('handoff-receipt-status').textContent.includes('沒有缺漏')"));
+       // Stage 46: replay original selection from current files even when reordered; preserve duplicates.
+       const {createRemediationProgress}=await import('../review/remediation-progress.js');
+       const progressFile=async (id,value)=>evalJS("(()=>{const t=new DataTransfer();t.items.add(new File(["+JSON.stringify(value)+"],'progress.json',{type:'application/json'}));const f=document.getElementById("+JSON.stringify(id)+");f.files=t.files;f.dispatchEvent(new Event('change'));return true})()");
+       await progressFile('remediation-prior',receiptText45);
+       add('remediation-explicit',await evalJS("document.getElementById('remediation-result').hidden&&!document.getElementById('remediation-run').disabled"));
+       await evalJS("document.getElementById('remediation-run').click()");
+       add('remediation-retained-duplicates-gate',await wait("document.getElementById('remediation-status').textContent.includes('未保留')&&document.getElementById('remediation-result').hidden"));
+       const files46=[handoffs45[1],handoffs45[0],handoffs45[0]],audit46=await auditFollowupHandoffs(...args45,certificate45,files46.map(x=>new Blob([JSON.stringify(x)]))),progress46=await createRemediationProgress(...args45,certificate45,audit46,new Blob([receiptText45]));
+       await handoffFiles(files46);await evalJS("document.getElementById('handoff-audit-run').click()");await wait("document.getElementById('handoff-audit-summary').textContent.includes('重複 1')&&!document.getElementById('remediation-panel').hidden");
+       await progressFile('remediation-prior',JSON.stringify({...receipt45,sha256:'0'.repeat(64)}));await evalJS("document.getElementById('remediation-run').click()");
+       add('remediation-prior-tamper',await wait("document.getElementById('remediation-status').textContent.includes('不符')&&document.getElementById('remediation-result').hidden"));
+       await progressFile('remediation-prior',receiptText45);await evalJS("document.getElementById('remediation-run').focus()");await key('Enter');
+       add('remediation-reordered-exact-delta',await wait("!document.getElementById('remediation-result').hidden&&document.getElementById('remediation-summary').textContent.includes('新增 1 組／2 筆')&&document.querySelectorAll('[data-remediation-status=retained]').length===1&&document.querySelectorAll('[data-remediation-status=added]').length===1"));
+       add('remediation-coverage-not-review',await evalJS("document.getElementById('remediation-summary').textContent.includes('非完成覆核')&&document.getElementById('review-count-pending').textContent==='715'"));
+       await evalJS("(()=>{const t=window.__reconcileTest,prior=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download.startsWith('gese-wdi-remediation-progress-')){t.name=this.download;return}return prior.call(this)};t.blob=null;t.name=null;document.getElementById('remediation-export').focus();return true})()");await key('Enter');
+       add('remediation-export',await wait("window.__reconcileTest.blob!==null&&window.__reconcileTest.name?.startsWith('gese-wdi-remediation-progress-')"));
+       const progressText46=await evalJS("window.__reconcileTest.blob.text()");
+       add('remediation-export-exact',JSON.stringify(JSON.parse(progressText46))===JSON.stringify(progress46));
+       await progressFile('remediation-report',JSON.stringify({...progress46,sha256:'0'.repeat(64)}));await evalJS("document.getElementById('remediation-verify').click()");
+       add('remediation-report-tamper',await wait("document.getElementById('remediation-status').textContent.includes('不符')"));
+       await progressFile('remediation-report',progressText46);await evalJS("document.getElementById('remediation-verify').focus()");await key('Enter');
+       add('remediation-report-verified',await wait("document.getElementById('remediation-status').textContent.includes('完全一致')"));
+       await evalJS("document.getElementById('remediation-verify').click();document.getElementById('handoff-audit-clear-files').click()");await sleep(150);
+       add('remediation-stale-replay',await evalJS("document.getElementById('remediation-panel').hidden&&document.getElementById('remediation-result').hidden&&document.getElementById('remediation-export').disabled&&document.getElementById('review-count-pending').textContent==='715'"));
+
        await evalJS("window.__reconcileTest.blob=null;window.__reconcileTest.name=null;document.getElementById('reconcile-export').click();document.getElementById('reconcile-clear-files').click()");await sleep(150);
        add('findings-reconcile-stale-download',await evalJS("window.__reconcileTest.blob===null&&window.__reconcileTest.name===null&&document.getElementById('reconcile-results').hidden&&document.getElementById('reconcile-followup').hidden&&document.getElementById('followup-work').hidden"));
        await evalJS("URL.createObjectURL=window.__reconcileTest.original;HTMLAnchorElement.prototype.click=window.__reconcileTest.click;delete window.__reconcileTest");
