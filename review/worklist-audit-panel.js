@@ -1,5 +1,6 @@
 import { appEnvironment } from "../config/environment.js";
 import { MIN_AUDIT_FILES,MAX_AUDIT_FILES,AUDIT_PAGE_SIZE,reconcileWorklists,auditRows } from "./worklist-audit-model.js";
+import { createGapPlanPanel } from "./gap-plan-panel.js";
 function createWorklistAuditPanel(model,manifest,openRow){
   const $=id=>document.getElementById(id),el=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n};
   $('worklist-audit').innerHTML=`
@@ -16,12 +17,14 @@ function createWorklistAuditPanel(model,manifest,openRow){
     <div class="scroll"><table aria-label="清單核對觀測詳目"><thead><tr><th>研究對象</th><th>指標／年度</th><th>品質</th><th>已列入清單次序</th><th>操作</th></tr></thead><tbody id="audit-rows"></tbody></table></div>
     <div class="review-controls"><button id="audit-prev" type="button" class="outline">上一頁</button><p id="audit-page" role="status" aria-live="polite"></p><button id="audit-next" type="button" class="outline">下一頁</button></div>
     <p>僅供本機交叉核對；未列入不代表未曾覆核或未被他人分配。資料不出現在有效檔案時，不推定任何人的覆核決定。重新載入不保存此報告。</p>
+    <div id="gap-plan"></div>
   </div>`;
+  const gapPanel=createGapPlanPanel(model,manifest,openRow,$('gap-plan'));
   let files=[],result=null,offset=0,epoch=0,busy=false;
   const note=t=>{$('audit-feedback').textContent=t};
   const label=code=>manifest.series.find(s=>s.code===code)?.label||code;
   for(const s of manifest.series){const opt=el('option',s.label);opt.value=s.code;$('audit-series-filter').append(opt)}
-  function resetResult(){epoch++;result=null;offset=0;busy=false;$('audit-results').hidden=true;for(const id of ['audit-inputs','audit-series','audit-rows'])$(id).replaceChildren();$('audit-summary').textContent='';$('audit-page').textContent='';$('audit-status').value='overlap';$('audit-series-filter').value=''}
+  function resetResult(){gapPanel.setAudit(null);epoch++;result=null;offset=0;busy=false;$('audit-results').hidden=true;for(const id of ['audit-inputs','audit-series','audit-rows'])$(id).replaceChildren();$('audit-summary').textContent='';$('audit-page').textContent='';$('audit-status').value='overlap';$('audit-series-filter').value=''}
   function canRun(){$('audit-run').disabled=busy||files.length<MIN_AUDIT_FILES||files.length>MAX_AUDIT_FILES}
   function tr(values){const row=el('tr','');for(const value of values)row.append(el('td',String(value)));return row}
   function renderRows(){
@@ -38,7 +41,7 @@ function createWorklistAuditPanel(model,manifest,openRow){
     $('audit-summary').textContent='已核對 '+r.inputs.length+' 份 · 不同有效 '+r.distinctValid+' · 完全重複 '+r.duplicates+' · 無效 '+r.invalid+' · 去重列入 '+r.covered+' / '+r.total+' 筆 · 重疊 '+r.overlap+' 筆 · 重複列入次數 '+r.repeatedMentions+' · 未列入 '+r.unlisted+' 筆。'+warning;
     $('audit-inputs').replaceChildren(...r.inputs.map(i=>{const status=i.status==='verified'?'有效':i.status==='duplicate'?'重複 #'+i.duplicateOf:'無效';const line=tr(['#'+i.slot,status+' · '+i.reason,i.records??'—',i.sha256??'—']);line.dataset.auditStatus=i.status;return line}));
     $('audit-series').replaceChildren(...[...r.series.map(s=>({label:label(s.seriesCode),...s})),...r.qualities.map(s=>({label:'品質 '+s.grade,...s}))].map(s=>tr([s.label,s.total,s.covered,s.overlap,s.unlisted])));
-    $('audit-results').hidden=false;renderRows();
+    $('audit-results').hidden=false;renderRows();gapPanel.setAudit(r);
   }
   $('audit-files').addEventListener('change',()=>{files=Array.from($('audit-files').files);resetResult();canRun();note(files.length<2||files.length>8?'請選擇 2–8 份交接清單；不會自動截取。':'已選擇 '+files.length+' 份，按執行核對開始。')});
   $('audit-clear').addEventListener('click',()=>{files=[];$('audit-files').value='';resetResult();canRun();note('已清除核對；工作清單及本機覆核決定不變。');$('audit-files').focus()});

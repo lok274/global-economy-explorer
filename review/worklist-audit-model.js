@@ -2,6 +2,10 @@
 import { readReviewPlan,MAX_PLAN_BYTES } from "./plan-model.js";
 const MIN_AUDIT_FILES=2,MAX_AUDIT_FILES=8,AUDIT_PAGE_SIZE=25;
 const need=(ok,msg)=>{if(!ok)throw Error(msg)};
+// An audit is a frozen in-memory result of actual validated inputs, not an importable report.
+const verifiedAudits=new WeakMap();
+function freezeAudit(value){if(value&&typeof value==='object'){for(const child of Object.values(value))freezeAudit(child);Object.freeze(value)}return value}
+function isVerifiedAuditFor(model,environment,result){const key=verifiedAudits.get(result);return !!key&&key.model===model&&key.environment===environment}
 function rowProjection(model,o,slots){
   const q=model.quality(o.id);
   need(q&&q.observation===o,'批次品質模型不符');
@@ -26,12 +30,13 @@ async function reconcileWorklists(model,environment,files){
   const rows=model.rows.map(o=>rowProjection(model,o,membership.get(o.id)||[])).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   const totals=counts(rows),invalid=inputs.filter(i=>i.status==='invalid').length,duplicates=inputs.filter(i=>i.status==='duplicate').length;
   // Denominator is the current pinned batch only, never a union across source versions.
-  return {batchId:model.key.batchId,manifestSha256:model.key.manifestSha256,sourceVersion:model.key.sourceVersion,environment,inputs,
+  const result=freezeAudit({batchId:model.key.batchId,manifestSha256:model.key.manifestSha256,sourceVersion:model.key.sourceVersion,environment,inputs,
     distinctValid:seen.size,invalid,duplicates,allInputsValid:invalid===0,comparisonAvailable:seen.size>=2,mentions,
     repeatedMentions:mentions-totals.covered,...totals,
     series:model.series.map(s=>({seriesCode:s.code,...counts(rows.filter(r=>r.seriesCode===s.code))})),
     qualities:['A','B','C'].map(grade=>({grade,...counts(rows.filter(r=>r.grade===grade))})),rows,
-    coverageScope:'selected-distinct-verified-worklists-only',identityVerified:false,approvedForFormalUse:false};
+    coverageScope:'selected-distinct-verified-worklists-only',identityVerified:false,approvedForFormalUse:false});
+  verifiedAudits.set(result,{model,environment});return result;
 }
 function auditRows(result,{status='overlap',seriesCode='',offset=0}={}){
   need(result&&Array.isArray(result.rows)&&['covered','overlap','unlisted'].includes(status)&&typeof seriesCode==='string'&&(!seriesCode||result.series.some(s=>s.seriesCode===seriesCode))&&Number.isSafeInteger(offset)&&offset>=0,'無效審計顯示條件');
@@ -40,4 +45,4 @@ function auditRows(result,{status='overlap',seriesCode='',offset=0}={}){
   const start=Math.min(Math.floor(offset/AUDIT_PAGE_SIZE)*AUDIT_PAGE_SIZE,maxOffset);
   return {total:matching.length,offset:start,rows:matching.slice(start,start+AUDIT_PAGE_SIZE)};
 }
-export { MIN_AUDIT_FILES,MAX_AUDIT_FILES,MAX_PLAN_BYTES,AUDIT_PAGE_SIZE,reconcileWorklists,auditRows };
+export { MIN_AUDIT_FILES,MAX_AUDIT_FILES,MAX_PLAN_BYTES,AUDIT_PAGE_SIZE,reconcileWorklists,auditRows,isVerifiedAuditFor };
