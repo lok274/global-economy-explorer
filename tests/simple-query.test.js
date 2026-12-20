@@ -37,20 +37,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await assert.rejects(()=>fetchQuery(input,{now,fetcher:async()=>new Response('invalid')}),/JSON/);
  await assert.rejects(()=>fetchQuery(input,{now,fetcher:async()=>new Response('x'.repeat(600000))}),/過大/);
  class El{
-  constructor(){this.children=[];this.value='';this.disabled=false;this.hidden=true;this.textContent='';this.attributes={};this.events={};}
-  append(x){this.children.push(x)}replaceChildren(x){this.children=x.children||[x]}setAttribute(k,v){this.attributes[k]=v}addEventListener(k,v){this.events[k]=v}
+  constructor(tag='',doc){this.tag=tag;this.ownerDocument=doc;this.children=[];this.value='';this.disabled=false;this.hidden=true;this.textContent='';this.attributes={};this.events={};}
+  append(...xs){this.children.push(...xs)}replaceChildren(...xs){this.children=xs.flatMap(x=>x.tag==='fragment'?x.children:[x])}setAttribute(k,v){this.attributes[k]=v}addEventListener(k,v){this.events[k]=v}
  }
- const els=new Map(),doc={getElementById:id=>{if(!els.has(id))els.set(id,new El());return els.get(id)},createElement:()=>new El(),createDocumentFragment:()=>new El()};
- const get=id=>doc.getElementById(id);let fail=false,queryCount=0,expected=input,result=fetched;
- mountSimpleQuery(doc,{now,query:async(input)=>{queryCount++;assert.deepEqual(input,expected);if(fail)throw Error('failure');return result}});
- assert.equal(queryCount,0,'no network before click');
+ const els=new Map(),doc={getElementById:id=>{if(!els.has(id))els.set(id,new El('',doc));return els.get(id)},createElement:tag=>new El(tag,doc),createElementNS:(ns,tag)=>{assert.equal(ns,'http://www.w3.org/2000/svg');return new El(tag,doc)},createDocumentFragment:()=>new El('fragment',doc)};
+ const {renderChart}=await import('../review/query-chart.js');const get=id=>doc.getElementById(id);let fail=false,chartFail=false,chartCalls=0,queryCount=0,expected=input,result=fetched,delayed=null;
+ mountSimpleQuery(doc,{now,loadChart:()=>{chartCalls++;return chartFail?Promise.reject(Error('offline chunk')):delayed||Promise.resolve({renderChart})},query:async(input)=>{queryCount++;assert.deepEqual(input,expected);if(fail)throw Error('failure');return result}});
+ assert.equal(queryCount,0,'no network before click');assert.equal(chartCalls,0,'no chart module before success');
  for(const [id,groups] of [['query-economy',ECONOMY_GROUPS],['query-indicator',INDICATOR_GROUPS]]){
   assert.deepEqual(get(id).children.map(g=>g.label),groups.map(([label])=>label));
   assert.deepEqual(get(id).children.flatMap(g=>g.children.map(o=>o.value)),groups.flatMap(([,items])=>Object.keys(items)));
  }
  assert.equal(get('query-economy').value,'HKG');assert.equal(get('query-indicator').value,'NY.GDP.MKTP.CD');assert.equal(get('query-custom').hidden,true);assert.equal(get('query-from').value,'2021');get('query-period').value='10';get('query-period').events.change();assert.equal(get('query-from').value,'2016');get('query-period').value='custom';get('query-period').events.change();assert.equal(get('query-custom').hidden,false);get('query-from').value='2022';get('query-to').value='2025';
- await get('query-run').events.click();assert.equal(queryCount,1);assert.equal(get('query-result').hidden,false);assert.equal(get('query-rows').children[0].children[1].textContent,'0');assert.equal(get('query-rows').children[2].children[4].textContent,'<b>plain</b>');
- const old=get('query-rows').children;fail=true;await get('query-run').events.click();assert.equal(get('query-rows').children,old);assert.match(get('query-status').textContent,/上一次成功/);
+ await get('query-run').events.click();assert.equal(queryCount,1);assert.equal(get('query-result').hidden,false);assert.equal(get('query-rows').children[0].children[1].textContent,'0');assert.equal(get('query-rows').children[2].children[4].textContent,'<b>plain</b>');assert.equal(chartCalls,1);assert.equal(get('query-chart').hidden,false);
+ const old=get('query-rows').children;fail=true;await get('query-run').events.click();assert.equal(get('query-rows').children,old);assert.match(get('query-status').textContent,/上一次成功/);assert.equal(chartCalls,1);assert.equal(get('query-chart').hidden,false);
  fail=false;expected={...input,economy:'KEN',indicator:'BN.CAB.XOKA.GD.ZS'};
  result=await fetchQuery(expected,{now,fetcher:async(url,opts)=>{assert.equal(opts.method,'GET');assert.equal(url,querySpec(expected,now()).url);return new Response(JSON.stringify([{sourceid:'2',page:1,pages:1,total:2,lastupdated:'2026-12-16'},[{...makeRow('2022',-3.125),countryiso3code:'KEN',indicator:{id:expected.indicator}},{...makeRow('2023',null),countryiso3code:'KEN',indicator:{id:expected.indicator}}]]))}});
  get('query-economy').value=expected.economy;get('query-indicator').value=expected.indicator;
@@ -70,16 +70,31 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  result=await latestFetch(latestRows);
  await get('query-run').events.click();assert.equal(queryCount,4);assert.equal(gets,1);
  assert.equal(get('query-rows').children.length,1);assert.deepEqual(get('query-rows').children[0].children.map(c=>c.textContent),['2024','0','%','來源標示 F（預測）','來源註記']);
- assert.match(get('query-status').textContent,/2 \/ 40 年有值數據.*最新有值/);assert.match(get('query-title').textContent,/1987–2026/);assert.match(get('query-source').href,/date=1987:2026/);
+ assert.match(get('query-status').textContent,/2 \/ 40 年有值數據.*最新有值/);assert.match(get('query-title').textContent,/1987–2026/);assert.match(get('query-source').href,/date=1987:2026/);assert.equal(get('query-chart').hidden,false);assert.equal(get('query-chart').children[0].children[1].textContent,'0 %');assert.match(get('query-chart').children[0].children[2].textContent,/預測/);
  // A more recent negative value is valid; no observations yields no fabricated result.
  result=await latestFetch([...latestRows,{...makeRow('2025',-1.5),countryiso3code:expected.economy,indicator:{id:expected.indicator}}]);
  await get('query-run').events.click();assert.equal(get('query-rows').children[0].children[0].textContent,'2025');assert.equal(get('query-rows').children[0].children[1].textContent,'-1.5');
- result=await latestFetch([latestRows[0]]);await get('query-run').events.click();assert.equal(get('query-rows').children.length,0);assert.match(get('query-status').textContent,/0 \/ 40 年有值數據.*範圍內無有值年份/);
+ result=await latestFetch([latestRows[0]]);await get('query-run').events.click();assert.equal(get('query-rows').children.length,0);assert.match(get('query-status').textContent,/0 \/ 40 年有值數據.*範圍內無有值年份/);assert.equal(get('query-chart').hidden,true);
  assert.equal(get('query-run').disabled,false);assert.equal(get('query-result').attributes['aria-busy'],'false');
  get('query-period').value='5';get('query-period').events.input();get('query-period').events.change();assert.equal(queryCount,6);assert.match(get('query-status').textContent,/上一次查詢/);
  expected={...expected,from:'2021',to:'2025'};result=await latestFetch([{...makeRow('2024',0),countryiso3code:expected.economy,indicator:{id:expected.indicator}}]);await get('query-run').events.click();assert.equal(get('query-rows').children.length,5);assert.equal(queryCount,7);assert.equal(gets,4);
+ // Chart failure cannot change the raw result or classify the query as failed.
+ chartFail=true;await get('query-run').events.click();await Promise.resolve();assert.equal(get('query-chart').hidden,false);assert.match(get('query-chart').textContent,/圖表未能載入/);assert.equal(get('query-rows').children.length,5);assert.match(get('query-status').textContent,/已讀取/);chartFail=false;
+ // Deferred chunk from an earlier result cannot overwrite a newer result.
+ let resolveOld;delayed=new Promise(resolve=>{resolveOld=resolve});result=await latestFetch([{...makeRow('2024',12),countryiso3code:expected.economy,indicator:{id:expected.indicator}}]);await get('query-run').events.click();
+ delayed=null;result=await latestFetch([{...makeRow('2025',42),countryiso3code:expected.economy,indicator:{id:expected.indicator}}]);await get('query-run').events.click();assert.equal(get('query-chart').children[0].children[1].textContent,'42 %');resolveOld({renderChart});await Promise.resolve();assert.equal(get('query-chart').children[0].children[1].textContent,'42 %');
+ // Functional chart geometry: gaps, forecasts, signed and constant values, one-point summary.
+ const chart=new El('div',doc),mk=(year,value,status='')=>({year,value,status});
+ const trend={first:2019,last:2025,rows:[mk(2019,-2),mk(2020,0),mk(2021,null),mk(2022,4),mk(2023,5,'F'),mk(2024,-1),mk(2025,3)]};
+ const flatten=e=>[e,...e.children.flatMap(flatten)],nodes=(tag,cls)=>flatten(chart).filter(e=>e.tag===tag&&(!cls||e.attributes.class===cls));
+ renderChart(chart,trend,'%');assert.equal(chart.hidden,false);assert.equal(nodes('svg')[0].attributes.role,'img');assert.equal(nodes('circle').length,6);assert.equal(nodes('circle','query-forecast').length,1);assert.equal(nodes('line','query-trend').length,2);assert.equal(nodes('line','query-zero').length,1);assert.ok(!nodes('circle').some(e=>e.attributes['data-year']==='2021'));assert.ok(nodes('title').some(e=>e.textContent==='2020 年：0 %'));
+ const finite=()=>{for(const el of [...nodes('circle'),...nodes('line')])for(const [k,v] of Object.entries(el.attributes))if(/^(cx|cy|r|x1|y1|x2|y2)$/.test(k))assert.ok(Number.isFinite(Number(v)),k+': '+v)};
+ finite();renderChart(chart,{first:2020,last:2021,rows:[mk(2020,0),mk(2021,0)]},'人');finite();assert.equal(nodes('circle')[0].attributes.cy,nodes('circle')[1].attributes.cy);assert.equal(nodes('line','query-trend').length,1);
+ renderChart(chart,{first:2020,last:2021,rows:[mk(2020,-Number.MAX_VALUE),mk(2021,Number.MAX_VALUE)]},'美元');finite();
+ renderChart(chart,trend,'%',true);assert.equal(nodes('svg').length,0);assert.match(chart.children[0].children[0].textContent,/2025/);assert.equal(chart.children[0].children[1].textContent,'3 %');
+ renderChart(chart,{first:2020,last:2021,rows:[mk(2020,null),mk(2021,null)]},'人');assert.equal(chart.hidden,true);assert.equal(chart.children.length,0);
  const {reachableModuleGraph}=require('../scripts/site-manifest');
- assert.ok(reachableModuleGraph('wdi-review.js').includes('review/simple-query.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/legacy-review.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/simple-query.js'));
- const html=fs.readFileSync('wdi-review.html','utf8');assert.ok(html.includes('<option value="latest">近 40 年內最新有值（含今年）</option>'));assert.ok(html.includes('id="legacy-review" hidden'));assert.ok(!html.split('id="legacy-review"')[0].includes(' download'));assert.ok(html.includes("connect-src 'self' https://api.worldbank.org;"));assert.match(fs.readFileSync('index.html','utf8'),/wdi-review\.html\?query=1#simple-query/);
- console.log('Simple WDI query passed: bounded source, exact rows, zero/null/missing, malformed responses, source links, no auto-fetch, last-success UI, isolated graph.');
+ assert.ok(reachableModuleGraph('wdi-review.js').includes('review/simple-query.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/query-chart.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/legacy-review.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/simple-query.js'));
+ const html=fs.readFileSync('wdi-review.html','utf8');assert.ok(html.includes('<option value="latest">近 40 年內最新有值（含今年）</option>'));assert.ok(html.includes('id="query-chart" hidden'));assert.ok(html.includes('id="legacy-review" hidden'));assert.ok(!html.split('id="legacy-review"')[0].includes(' download'));assert.ok(html.includes("connect-src 'self' https://api.worldbank.org;"));assert.match(fs.readFileSync('index.html','utf8'),/wdi-review\.html\?query=1#simple-query/);
+ console.log('Simple WDI query passed: bounded source, exact rows, zero/null/missing, malformed responses, source links, no auto-fetch, last-success UI, lazy chart, gap/forecast/zero geometry, stale chunk rejection, isolated graph.');
 })().catch(e=>{console.error(e);process.exitCode=1});

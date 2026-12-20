@@ -1,6 +1,4 @@
-// Live, read-only WDI lookup. Never writes to the formal or staging repositories.
 const API='https://api.worldbank.org/v2/';
-// WDI source=2; groups are select categories.
 const ECONOMY_GROUPS=[
  ['東亞及東南亞',{HKG:'香港',CHN:'中國內地',JPN:'日本',KOR:'南韓',SGP:'新加坡',MYS:'馬來西亞',IDN:'印尼',THA:'泰國',PHL:'菲律賓',VNM:'越南',KHM:'柬埔寨',MNG:'蒙古'}],
  ['南亞及中亞',{IND:'印度',BGD:'孟加拉',PAK:'巴基斯坦',LKA:'斯里蘭卡',NPL:'尼泊爾',KAZ:'哈薩克',UZB:'烏茲別克'}],
@@ -71,7 +69,6 @@ function querySpec({economy,indicator,from,to},now=new Date()){
 }
 function parseResult(payload,spec){
  const meta=payload?.[0],rawRows=payload?.[1];
- // WDI returns page=pages=total=0 and null rows for a valid empty range.
  const empty=meta&&meta.sourceid===null&&meta.lastupdated===null&&meta.page===0&&meta.pages===0&&meta.per_page===0&&meta.total===0&&rawRows===null;
  const rows=empty?[]:rawRows;
  if(!Array.isArray(payload)||payload.length!==2||!meta||(!empty&&(String(meta.sourceid)!=='2'||Number(meta.page)!==1||Number(meta.pages)!==1))||
@@ -117,7 +114,7 @@ function periodYears(period,now=new Date()){
  if(!['5','10','latest'].includes(period))throw Error('不支援的年份範圍。');
  return {from:String(Math.max(1960,last-(latest?40:Number(period))+1)),to:String(last)};
 }
-function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date()}={}){
+function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),loadChart=()=>import('./query-chart.js')}={}){
  const $=id=>doc.getElementById(id);
  if(!$('simple-query'))return;
  const economy=$('query-economy'),indicator=$('query-indicator'),from=$('query-from'),to=$('query-to'),period=$('query-period'),custom=$('query-custom'),button=$('query-run'),status=$('query-status'),body=$('query-rows'),section=$('query-result');
@@ -145,20 +142,22 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date()}={})
   try{
    if(period.value!=='custom')applyPeriod();
    const result=await query({economy:economy.value,indicator:indicator.value,from:from.value,to:to.value});
-   const valid=result.rows.filter(r=>r.value!==null),latest=period.value==='latest',fragment=doc.createDocumentFragment();
+   const valid=result.rows.filter(r=>r.value!==null),latest=period.value==='latest',unit=INDICATORS[result.indicator][1],frag=doc.createDocumentFragment();
    for(const row of latest?valid.slice(-1):result.rows){
     const tr=doc.createElement('tr');
-    for(const value of [String(row.year),row.value===null?'—':String(row.value),INDICATORS[result.indicator][1],statusLabel(row),row.footnote||'—']){
+    for(const value of [String(row.year),row.value===null?'—':String(row.value),unit,statusLabel(row),row.footnote||'—']){
      const td=doc.createElement('td');td.textContent=value;tr.append(td);
     }
-    fragment.append(tr);
+    frag.append(tr);
    }
-   body.replaceChildren(fragment);
+   body.replaceChildren(frag);
    $('query-title').textContent=ECONOMIES[result.economy]+' · '+INDICATORS[result.indicator][0]+' · '+result.first+'–'+result.last;
    $('query-source-date').textContent='來源更新：'+(result.updated||'未提供')+'；擷取時間（UTC）：'+result.fetchedAt;
    $('query-source').href=result.url;
    $('query-indicator-source').href='https://data.worldbank.org/indicator/'+result.indicator;
    section.hidden=false;last=result;
+   const chart=$('query-chart');chart.hidden=true;
+   if(valid.length)loadChart().then(m=>{if(last===result)m.renderChart(chart,result,unit,latest)}).catch(()=>{if(last===result){chart.textContent='圖表未能載入。';chart.hidden=false}});
    status.textContent='已讀取 '+valid.length+' / '+result.rows.length+' 年有值數據。'+(latest?(valid.length?'（僅顯示最新有值）':'（範圍內無有值年份）'):'');
   }catch{
    status.textContent='查詢失敗：請確認年度範圍或稍後重試。'+(last?' 下方保留上一次成功查詢（不是本次更新）。':'');

@@ -35,3 +35,11 @@
 #simple-query .query-controls{display:grid;grid-template-columns:1fr 1.7fr 1.2fr auto;gap:12px;align-items:end}
 #simple-query .query-controls label{display:grid;gap:5px;min-width:0}#simple-query .query-controls select{width:100%;min-width:0}#simple-query #query-custom{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#simple-query #query-custom[hidden]{display:none}#simple-query #query-run{min-height:40px}
 @media(max-width:800px){#simple-query .query-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){#simple-query .query-controls{grid-template-columns:1fr}}
+
+/* Stage 61: chart uses the same source values as the accessible table. */
+#query-chart{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px}
+.query-chart-caption{font-weight:700;color:var(--ink)}.query-chart-scroll{overflow:auto}
+.query-chart-scroll svg{display:block;width:100%;min-width:480px;max-width:900px;height:auto}
+.query-chart-scroll text{font-size:12px;fill:var(--ink)}.query-grid{stroke:var(--line)}.query-axis,.query-zero{stroke:#607185}.query-zero{stroke-dasharray:4 3}
+.query-trend{stroke:var(--accent);stroke-width:2.5}.query-dot{fill:var(--accent)}.query-forecast{fill:#fff;stroke:var(--accent);stroke-width:2}
+.query-value strong{font-size:clamp(19px,3vw,30px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
