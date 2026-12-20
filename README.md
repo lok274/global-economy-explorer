@@ -268,3 +268,5 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 [Stage 66 — Series-Specific Rights Qualification and Publication Readiness](docs/stage66-series-rights.md) binds both percentage series to exact captured declarations, retries fixed official endpoints and produces private row-specific rights evidence queues. It grants no redistribution permissions, activates no schema and installs no data.
 
 [Stage 67 — Observation-Level Provider Provenance & Evidence Requests](docs/stage67-observation-provider.md) adds private observation/footnote receipts, exact dual-query replay and a version-specific original-provider evidence request queue. Source recapture does not confer permission; the ten drafts and the five published GDP references remain unchanged.
+
+[Stage 68 — Provider Evidence Intake & Reconciliation](docs/stage68-provider-evidence-intake.md) adds private version-bound response templates, opaque document receipts, duplicate/conflict and shared-artifact handling, and deterministic replay. Provider documents remain unauthenticated and cannot grant rights or activate a release.
