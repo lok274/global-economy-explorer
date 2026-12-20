@@ -147,8 +147,45 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  // Superseded comparison must never overwrite a later primary result.
  let finish;renderChart(chart,primary,'美元',false,{query:()=>new Promise(r=>finish=r)});byId('trend-economy-1').value='USA';byId('trend-economy-1').events.change();const waiting=byId('trend-compare-run').events.click();renderChart(chart,{...primary,economy:'GBR'},'美元');finish({...primary,economy:'USA'});await waiting;assert.equal(byId('trend-series-0').textContent,'1. 英國');assert.equal(byId('trend-series-1'),undefined);
  renderChart(chart,primary,'%',false);assert.ok(!byId('trend-mode').children.some(e=>e.value==='index'));
+ // Stage 64: indicator selection uses the existing whitelist and bounded same-economy scope.
+ const {THEMES,indicatorCodes,themeCodes,fetchIndicators,commonYears,indexProjection}=await import('../review/indicator-model.js');
+ const GDP='NY.GDP.MKTP.CD',PC='NY.GDP.PCAP.CD',POP='SP.POP.TOTL',RATE='NY.GDP.MKTP.KD.ZG';
+ for(const [k] of Object.entries(THEMES)){const selected=themeCodes(GDP,k);assert.ok(selected.length<=4);assert.ok(!selected.includes(GDP));assert.deepEqual(indicatorCodes(GDP,selected),selected)}
+ for(const codes of [[GDP],[PC,PC],['ZZZ'],['__proto__'],[PC,POP,RATE,'SP.POP.GROW','SP.URB.TOTL.IN.ZS']])assert.throws(()=>indicatorCodes(GDP,codes));
+ const indPrimary={...primary,indicator:GDP,rows:[mk(2019,10),mk(2020,12),mk(2021,null),mk(2022,14),mk(2023,15,'F'),mk(2024,16),mk(2025,18)].map(r=>({...r,returned:true,footnote:''}))};
+ const indResults={
+  [PC]:{...indPrimary,indicator:PC,rows:indPrimary.rows.map(r=>({...r,value:r.value===null?null:r.value*2}))},
+  [POP]:{...indPrimary,indicator:POP,rows:indPrimary.rows.map(r=>({...r,value:r.year===2024?null:100+r.year-2019,status:''}))},
+  [RATE]:{...indPrimary,indicator:RATE,rows:indPrimary.rows.map(r=>({...r,value:r.year===2022?null:2,status:''}))}
+ };
+ let reads=[];const indQuery=async input=>{reads.push(input);if(!indResults[input.indicator])throw Error('fixture unavailable');return indResults[input.indicator]};
+ assert.deepEqual(commonYears([indPrimary,indResults[PC],indResults[POP],indResults[RATE]]),[2019,2020,2025]);
+ assert.deepEqual(commonYears([indPrimary,{...indResults[PC],rows:indResults[PC].rows.map(r=>({...r,status:'F'}))}]),[]);
+ assert.throws(()=>commonYears([indPrimary,{...indResults[PC],economy:'USA'}]));
+ const indices=indexProjection([indPrimary,indResults[PC],indResults[RATE]],2019);assert.deepEqual(indices.included.map(r=>r.indicator),[GDP,PC]);assert.equal(indices.included[1].rows[0].value,100);assert.equal(indices.included[1].rows[4].status,'F');assert.equal(indices.excluded[0].indicator,RATE);
+ assert.equal(indexProjection([{...indPrimary,rows:indPrimary.rows.map(r=>({...r,value:r.year===2019?0:r.value}))}],2019).included.length,0);
+ const indPartial=await fetchIndicators(indPrimary,[PC,'SP.POP.GROW'],indQuery);assert.deepEqual(indPartial.results.map(r=>r.indicator),[PC]);assert.deepEqual(indPartial.failed,['SP.POP.GROW']);assert.ok(reads.every(r=>r.economy==='HKG'&&r.from==='2019'&&r.to==='2025'));
+ assert.deepEqual((await fetchIndicators(indPrimary,[PC],async()=>({...indResults[PC],economy:'USA'}))).failed,[PC]);
+ reads=[];await assert.rejects(()=>fetchIndicators(indPrimary,[PC,PC],indQuery));assert.equal(reads.length,0);
+ renderChart(chart,indPrimary,'美元',false,{query:indQuery});
+ assert.equal(byId('indicator-compare-run').disabled,true);assert.equal(reads.length,0);
+ byId('indicator-theme').value='growth';byId('indicator-theme').events.change();assert.equal(reads.length,0);assert.equal(byId('indicator-extra-1').value,RATE);
+ byId('indicator-extra-1').value=PC;byId('indicator-extra-1').events.change();assert.equal(byId('indicator-compare-run').disabled,true);
+ byId('indicator-extra-2').value=POP;byId('indicator-extra-2').events.change();byId('indicator-extra-3').value=RATE;byId('indicator-extra-3').events.change();
+ assert.equal(byId('indicator-compare-run').disabled,false);await byId('indicator-compare-run').events.click();assert.equal(reads.length,3);assert.equal(byId('indicator-year').value,'2025');
+ const indPlots=()=>flatten(chart).find(e=>e.className==='indicator-plots'),indOut=()=>flatten(chart).find(e=>e.className==='indicator-out');
+ const indTable=()=>flatten(indOut()).find(e=>e.tag==='table'&&e.attributes['aria-label']?.includes('共同指標'));
+ assert.equal(flatten(indPlots()).filter(e=>e.tag==='svg').length,4);
+ byId('indicator-year').value='2020';byId('indicator-year').events.change();assert.ok(flatten(indTable()).some(e=>e.textContent==='24'));assert.ok(flatten(indTable()).some(e=>e.textContent==='美元／人'));
+ byId('indicator-mode').value='index';byId('indicator-mode').events.change();assert.equal(flatten(indPlots()).filter(e=>e.tag==='svg').length,1);assert.ok(flatten(indPlots()).some(e=>e.textContent.includes('百分比指標不轉為基準指數')));assert.equal(reads.length,3);
+ byId('indicator-compare-clear').events.click();assert.equal(indOut().children.length,0);
+ // A partial failure does not masquerade as a complete common-year comparison.
+ byId('indicator-extra-1').value=PC;byId('indicator-extra-1').events.change();byId('indicator-extra-2').value='SP.POP.GROW';byId('indicator-extra-2').events.change();await byId('indicator-compare-run').events.click();
+ assert.equal(byId('indicator-year'),undefined);assert.ok(flatten(indOut()).some(e=>e.textContent.includes('完整共同年份比較不可用')));assert.equal(flatten(indPlots()).filter(e=>e.tag==='svg').length,2);
+ let resolveInd;renderChart(chart,indPrimary,'美元',false,{query:()=>new Promise(r=>resolveInd=r)});byId('indicator-extra-1').value=PC;byId('indicator-extra-1').events.change();const pendingInd=byId('indicator-compare-run').events.click();
+ renderChart(chart,{...indPrimary,economy:'USA'},'美元',false);resolveInd(indResults[PC]);await pendingInd;assert.equal(indOut().children.length,0);
  const {reachableModuleGraph}=require('../scripts/site-manifest');
- assert.ok(reachableModuleGraph('wdi-review.js').includes('review/simple-query.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/trend-model.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/trend-model.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/query-chart.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/legacy-review.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/simple-query.js'));
+ assert.ok(reachableModuleGraph('wdi-review.js').includes('review/simple-query.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/trend-model.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/indicator-model.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/indicator-comparison.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/trend-model.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/query-chart.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/legacy-review.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/simple-query.js'));
  const html=fs.readFileSync('wdi-review.html','utf8');const prefix=html.match(/src="\.\/(runtime\/review-[a-f0-9]{24}\/)wdi-review\.js"/)[1];assert.ok(html.includes('href="./'+prefix+'wdi-review.css"'));assert.deepEqual(fs.readFileSync(prefix+'wdi-review.css'),fs.readFileSync('wdi-review.css'));assert.ok(html.includes('<option value="latest">近 40 年內最新有值（含今年）</option>'));assert.ok(html.includes('id="query-chart" hidden'));assert.ok(html.includes('id="legacy-review" hidden'));assert.ok(!html.split('id="legacy-review"')[0].includes(' download'));assert.ok(html.includes("connect-src 'self' https://api.worldbank.org;"));assert.match(fs.readFileSync('index.html','utf8'),/wdi-review\.html\?query=1#simple-query/);
- console.log('Simple WDI query passed: bounded source, exact rows, zero/null/missing, malformed responses, source links, no auto-fetch, last-success UI, lazy chart, gap/forecast/zero geometry, stale chunk rejection, isolated graph, bounded optional comparisons, annual growth/percentage points, shared-base index, stale comparison isolation, raw trend summary and exact coverage partition.');
+ console.log('Simple WDI query passed: bounded source, exact rows, zero/null/missing, malformed responses, source links, no auto-fetch, last-success UI, lazy chart, gap/forecast/zero geometry, stale chunk rejection, isolated graph, bounded optional comparisons, annual growth/percentage points, shared-base index, stale comparison isolation, raw trend summary, exact coverage partition, bounded indicator themes, common non-F years and independent-axis/index comparison.');
 })().catch(e=>{console.error(e);process.exitCode=1});

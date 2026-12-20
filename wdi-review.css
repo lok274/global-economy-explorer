@@ -54,3 +54,5 @@
 
 /* Stage 63: keep the wider summary table contained on narrow screens. */
 .trend-insights{margin:12px 0;min-width:0}.trend-insight-scroll{max-width:100%;overflow:auto}.trend-insight-scroll th,.trend-insight-scroll td{white-space:nowrap}.trend-insight-scroll th[scope=row]{text-align:left;font-weight:700}.trend-insight-scroll:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.indicator-compare,.indicator-out,.indicator-series,.indicator-plots{min-width:0}.indicator-out h3{margin-top:14px}.indicator-series{border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0}.indicator-series h4{margin:0 0 6px}.indicator-graph svg{min-width:340px}.indicator-legend{list-style:none;padding:0;display:flex;gap:8px;flex-wrap:wrap}.indicator-legend li{padding-left:7px}.indicator-out>label{display:grid;gap:4px;max-width:100%;margin:8px 0}.indicator-out select{min-width:0;max-width:100%;min-height:40px}

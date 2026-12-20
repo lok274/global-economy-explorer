@@ -1,6 +1,7 @@
 // Same-origin optional trend UI, loaded only after a successful primary WDI read.
 import { ECONOMIES,fetchQuery,statusLabel,querySpec } from "./simple-query.js";
 import { comparisonCodes,fetchComparisons,projectRows,trendUnit,summarizeCoverage } from "./trend-model.js";
+import { mountIndicatorComparison } from "./indicator-comparison.js";
 const NS='http://www.w3.org/2000/svg';
 const PALETTE=['#176c76','#ba5a22','#4a5faf','#8a4b83','#356e32'],DASH=['','8 4','3 3','10 3 2 3','2 5'];
 const compact=new Intl.NumberFormat('zh-HK',{notation:'compact',maximumSignificantDigits:4});
@@ -34,6 +35,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
  const inputs=Array.from({length:4},(_,i)=>select('比較經濟體 '+(i+1),[['','不選擇'],...Object.entries(ECONOMIES).filter(([k])=>k!==result.economy)],'trend-economy-'+(i+1)));
  inputs.forEach(({l})=>comparisons.append(l));const run=btn('查詢比較','trend-compare-run'),clear=btn('清除比較','trend-compare-clear');run.disabled=true;clear.disabled=true;
  compare.append(comparisons,run,clear,message,evidence);panel.append(compare);host.append(panel);host.hidden=false;
+ if(Object.hasOwn(ECONOMIES,result.economy)&&result.indicator)mountIndicatorComparison(panel,host,result,{query});
  let series=[result],hidden=new Set(),busy=false;
  const active=()=>Array.from(host.children).includes(panel);
  const selection=()=>inputs.map(({s})=>s.value).filter(Boolean);

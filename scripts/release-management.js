@@ -206,7 +206,7 @@ async function probeProduction(plan,{fetcher=fetch}={}){
  const {PRODUCTION_URL}=await import('../release/policy.js');ensure(plan.manifest.environment==='production','Only production may be probed');
  const main=plan.manifest.pages.find(p=>p.page==='index.html').bootstrap,prefix=main.slice(0,-'app/core/bootstrap.js'.length),ref=referenceProbeTargets(plan),files=['index.html','release.html','styles.css',main,prefix+'data/app-configuration.js',...ref.files];
  const review=plan.manifest.pages.find(p=>p.page==='wdi-review.html').bootstrap,reviewPrefix=review.slice(0,-'wdi-review.js'.length);
- files.push('wdi-review.html',review,reviewPrefix+'wdi-review.css',reviewPrefix+'review/simple-query.js',reviewPrefix+'review/query-chart.js',reviewPrefix+'review/trend-model.js');
+ files.push('wdi-review.html',review,reviewPrefix+'wdi-review.css',reviewPrefix+'review/simple-query.js',reviewPrefix+'review/query-chart.js',reviewPrefix+'review/trend-model.js',reviewPrefix+'review/indicator-model.js',reviewPrefix+'review/indicator-comparison.js');
  const checks=[];
  for(const p of files){
   const expected=plan.contents.get(p);let status='unavailable';
