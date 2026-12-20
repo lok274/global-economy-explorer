@@ -251,3 +251,6 @@ The optional signed, provider-neutral [independent AI review policy](docs/ai-age
 
 ### Stage 53D — GitHub-native asynchronous AI review
 無外部 HTTPS 端點的獨立 agent 任務佇列、有限租約重試、簽署結果及精確證據 PR：[操作及部署文件](docs/ai-queue.md)。不自動合併或發布。
+
+### Stage 53E — Observation Status Resolution & Classification
+空白／未確認 WDI 狀態保留 unspecified；有界本機文檔、逐筆引文、簽署分類及原 Stage 53B status 檢核建議：[操作文件](docs/observation-status-resolution.md)。不改正式數據、原有覆核任務或發布規則。

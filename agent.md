@@ -1401,3 +1401,6 @@ See [AI agent review policy](docs/ai-agent-review.md). Never label a signed AI r
 
 ## Stage 53D — GitHub asynchronous independent AI review
 Use the existing registered key and GitHub create-only task/claim/result/evidence refs. Read only trusted current gh-pages code and pinned public task; do not execute PR or queue code. No automatic approval of uncertain data, key rotation, merge or deployment. See docs/ai-queue.md. Actual external agent/scheduler configuration is required; fixtures do not constitute review.
+
+## Stage 53E — Observation status resolution
+Preserve the frozen source flag and original Stage 53B task digest. Default unmarked or unknown flags to unspecified; require row-specific, exact snapshot/value/period documentary evidence and signed private sidecar for classification handoff. No generic SDMX-code mapping, promotion from blank, synthetic pass, automatic replacement of original checks, publication or private document upload. See docs/observation-status-resolution.md.
