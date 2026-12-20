@@ -1,0 +1,236 @@
+// Generated read-only governance projection. No live approval or remote authority claims.
+const GOVERNANCE_INDEX = {
+  "schemaVersion": "1.0.0",
+  "policyVersion": "governance-console-1",
+  "ledgerSha256": "f16d97afee24f46a0828f3d0716785c750d0752578ea81b49c16a99974b3ed76",
+  "activeReleaseId": null,
+  "snapshotSha256": "cfc1b80a71291b6b45cca11ccdeff098813ab7ef025fe94425d8cdb531daa60c",
+  "counts": {
+    "reported": 0,
+    "estimate": 0,
+    "forecast": 0
+  },
+  "formal": {
+    "sources": 0,
+    "citations": 0,
+    "claims": 0,
+    "mappings": 0
+  },
+  "localVerification": {
+    "replayedTransactions": 0,
+    "validatedBatches": 2,
+    "validatedSubmissions": 0,
+    "remoteAuthority": "not-checked-by-this-projection"
+  },
+  "batches": [
+    {
+      "id": "WDI-CORE-001",
+      "folder": "wdi-core-001",
+      "manifestSha256": "a5418722f1bab5781b6fc4f9e4d5b14302fce005138518a3e5f4a705f403a83f",
+      "sourceVersion": "WDI-2026-12-16-f9decc75f4436997",
+      "sourceId": "SRC.WDI-2026-12-16-f9decc75f4436997",
+      "publisher": "世界銀行 World Bank",
+      "sourceLastUpdated": "2026-12-16",
+      "retrievedAtUtc": "2026-12-18T00:00:00.000Z",
+      "firstYear": 2015,
+      "lastYear": 2025,
+      "economies": 13,
+      "series": [
+        {
+          "code": "NY.GDP.MKTP.CD",
+          "A": 143,
+          "B": 0,
+          "C": 0,
+          "missing": 0,
+          "crosschecked": 143,
+          "mappingMissing": 143,
+          "total": 143,
+          "label": "名義 GDP 總量"
+        },
+        {
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "A": 143,
+          "B": 0,
+          "C": 0,
+          "missing": 0,
+          "crosschecked": 143,
+          "mappingMissing": 143,
+          "total": 143,
+          "label": "實質 GDP 增長率"
+        },
+        {
+          "code": "FP.CPI.TOTL.ZG",
+          "A": 142,
+          "B": 0,
+          "C": 1,
+          "missing": 1,
+          "crosschecked": 143,
+          "mappingMissing": 143,
+          "total": 143,
+          "label": "消費物價通脹率"
+        },
+        {
+          "code": "NV.SRV.TOTL.ZS",
+          "A": 141,
+          "B": 0,
+          "C": 2,
+          "missing": 2,
+          "crosschecked": 143,
+          "mappingMissing": 143,
+          "total": 143,
+          "label": "服務業佔 GDP 比重"
+        },
+        {
+          "code": "SL.UEM.TOTL.ZS",
+          "A": 0,
+          "B": 143,
+          "C": 0,
+          "missing": 0,
+          "crosschecked": 0,
+          "mappingMissing": 143,
+          "total": 143,
+          "label": "失業率（ILO 模型估計）"
+        }
+      ],
+      "quality": {
+        "A": 569,
+        "B": 143,
+        "C": 3,
+        "missing": 3,
+        "crosschecked": 572,
+        "mappingMissing": 715,
+        "total": 715
+      },
+      "activeIds": [],
+      "historicalIds": [],
+      "releaseTrail": {},
+      "uncommitted": 715,
+      "signals": {},
+      "unattestedCandidateCount": 0,
+      "revision": null
+    },
+    {
+      "id": "WDI-CORE-921E25BD81C51A40EC453299",
+      "folder": "wdi-core-921e25bd81c51a40ec453299",
+      "manifestSha256": "9ad18e3beba9a5fa63fe8194349bef064e7eae1af96e125e1508300cf5a0fcbd",
+      "sourceVersion": "WDI-2026-12-16-921e25bd81c51a40ec453299",
+      "sourceId": "SRC.WDI-2026-12-16-921e25bd81c51a40ec453299",
+      "publisher": "世界銀行 World Bank",
+      "sourceLastUpdated": "2026-12-16",
+      "retrievedAtUtc": "2026-12-18T05:03:41.726Z",
+      "firstYear": 2015,
+      "lastYear": 2025,
+      "economies": 13,
+      "series": [
+        {
+          "code": "NY.GDP.MKTP.CD",
+          "A": 143,
+          "B": 0,
+          "C": 0,
+          "missing": 0,
+          "crosschecked": 143,
+          "mappingMissing": 143,
+          "total": 143,
+          "label": "名義 GDP 總量"
+        },
+        {
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "A": 143,
+          "B": 0,
+          "C": 0,
+          "missing": 0,
+          "crosschecked": 143,
+          "mappingMissing": 143,
+          "total": 143,
+          "label": "實質 GDP 增長率"
+        },
+        {
+          "code": "FP.CPI.TOTL.ZG",
+          "A": 142,
+          "B": 0,
+          "C": 1,
+          "missing": 1,
+          "crosschecked": 143,
+          "mappingMissing": 143,
+          "total": 143,
+          "label": "消費物價通脹率"
+        },
+        {
+          "code": "NV.SRV.TOTL.ZS",
+          "A": 141,
+          "B": 0,
+          "C": 2,
+          "missing": 2,
+          "crosschecked": 143,
+          "mappingMissing": 143,
+          "total": 143,
+          "label": "服務業佔 GDP 比重"
+        },
+        {
+          "code": "SL.UEM.TOTL.ZS",
+          "A": 143,
+          "B": 0,
+          "C": 0,
+          "missing": 0,
+          "crosschecked": 143,
+          "mappingMissing": 143,
+          "total": 143,
+          "label": "失業率（ILO 模型估計）"
+        }
+      ],
+      "quality": {
+        "A": 712,
+        "B": 0,
+        "C": 3,
+        "missing": 3,
+        "crosschecked": 715,
+        "mappingMissing": 715,
+        "total": 715
+      },
+      "activeIds": [],
+      "historicalIds": [],
+      "releaseTrail": {},
+      "uncommitted": 715,
+      "signals": {},
+      "unattestedCandidateCount": 0,
+      "revision": {
+        "baseline": "WDI-CORE-001",
+        "counts": {
+          "unchanged": 715,
+          "added": 0,
+          "removed": 0,
+          "valueChanged": 0,
+          "missingToValue": 0,
+          "valueToMissing": 0,
+          "statusOrFootnoteChanged": 0
+        },
+        "metadataChanges": [],
+        "path": "data/imports/wdi-core-921e25bd81c51a40ec453299/changes.json",
+        "sha256": "1cb2f8524b4188692c8cf4c068630c5c21737c06f27e4bc576464ef9b71deba6"
+      }
+    }
+  ],
+  "releases": [],
+  "submissions": [],
+  "events": [
+    {
+      "id": "WDI-CORE-921E25BD81C51A40EC453299:retrieval",
+      "type": "retrieval",
+      "date": "2026-12-18T05:03:41.726Z",
+      "actor": "WDI ETL Pipeline",
+      "reference": "WDI-CORE-921E25BD81C51A40EC453299",
+      "detail": "原始快照擷取（非登記／發布時間）",
+      "trust": "snapshot"
+    },
+    {
+      "id": "WDI-CORE-001:retrieval",
+      "type": "retrieval",
+      "date": "2026-12-18T00:00:00.000Z",
+      "actor": "ChatGPT — WDI 擷取與資料轉換",
+      "reference": "WDI-CORE-001",
+      "detail": "原始快照擷取（非登記／發布時間）",
+      "trust": "snapshot"
+    }
+  ]
+};
+export { GOVERNANCE_INDEX };
