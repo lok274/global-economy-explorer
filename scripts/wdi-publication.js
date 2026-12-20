@@ -4,6 +4,15 @@ const p=require('./publication/pipeline'),{requireOk:ok}=require('./review/packe
 const sha=x=>/^[a-f0-9]{64}$/.test(x||'');
 async function main(){
  const [command,...args]=process.argv.slice(2);
+ if(command?.startsWith('engine-reference-')){
+  const r=require('./publication/reference-engine'),io=require('./publication/private-candidate');
+  if(command==='engine-reference-audit'){ok(args.length===0,'Unexpected arguments');console.log(JSON.stringify(await r.audit(),null,2));return}
+  if(command==='engine-reference-verify'){ok(args.length===1,'Expected private JSON');const b=await r.verify(io.read(args[0]));console.log(JSON.stringify({candidateSha256:b.candidateSha256,count:b.projection.rows.length,deploymentAllowed:false}));return}
+  const rollback=command==='engine-reference-rollback';ok((rollback||command==='engine-reference-prepare')&&args.length===4,'Expected SOURCE_PROOF_JSON or rollback TARGET, BASE_SHA, UTC_DATE, PRIVATE_JSON');
+  const [input,baseSha,date,file]=args;io.location(file);
+  const b=await r.prepare({kind:rollback?'rollback':'promote',baseSha,date,target:rollback&&input!=='GENESIS'?input:null},rollback?null:io.read(input));io.write(file,b);
+  console.log(JSON.stringify({candidateSha256:b.candidateSha256,count:b.projection.rows.length,publicationAllowed:false,deploymentAllowed:false}));return;
+ }
  ok(['verify','verify-chain','machine-audit','engine-audit','engine-prepare','engine-verify','engine-rollback','engine-evidence','engine-evidence-prepare','engine-evidence-verify','engine-acquisition-plan','engine-acquire','engine-acquisition-verify','engine-qualify','engine-qualification-prepare','engine-qualification-verify','engine-qualify-live','engine-source-proof-plan','engine-source-proof-acquire','engine-source-proof-verify','engine-source-published-plan','engine-source-published-prepare','engine-source-published-verify'].includes(command),'Retired command; use verify | verify-chain PRIOR_SHA | machine-audit | engine-audit pilot|all | engine-prepare pilot|all BASE_SHA UTC_DATE PRIVATE_JSON | engine-verify PRIVATE_JSON | engine-rollback TARGET BASE_SHA UTC_DATE PRIVATE_JSON | engine-evidence pilot|all | engine-evidence-prepare pilot|all PRIVATE_JSON | engine-evidence-verify PRIVATE_JSON | engine-acquisition-plan pilot|all | engine-acquire pilot|all PRIVATE_JSON | engine-acquisition-verify PRIVATE_JSON | engine-qualify pilot|all ACQUISITION_JSON | engine-qualification-prepare pilot|all ACQUISITION_JSON PRIVATE_JSON | engine-qualification-verify PRIVATE_JSON | engine-qualify-live pilot|all PRIVATE_JSON | engine-source-proof-plan | engine-source-proof-acquire ACQUISITION_JSON PRIVATE_JSON | engine-source-proof-verify PRIVATE_JSON | engine-source-published-plan | engine-source-published-prepare SOURCE_PROOF_JSON PRIVATE_JSON | engine-source-published-verify PRIVATE_JSON');
  if(command.startsWith('engine-source-published-')){
   const m=require('./publication/source-published-policy'),io=require('./publication/private-candidate');
@@ -51,7 +60,7 @@ async function main(){
  }
  const state=await p.verifyReleaseGate();
  if(command==='machine-audit'){ok(!args.length,'Unexpected arguments');console.log(JSON.stringify(await require('./publication/machine-quality').audit(),null,2));return}
- if(command==='verify'){ok(!args.length,'Unexpected arguments');console.log(JSON.stringify({activeReleaseId:state.activeId,transactions:state.ledger.transactions.length,counts:p.counts(state.bundle)},null,2));return}
+ if(command==='verify'){ok(!args.length,'Unexpected arguments');await require('./publication/reference-engine').verifyGate();console.log(JSON.stringify({activeReleaseId:state.activeId,transactions:state.ledger.transactions.length,counts:p.counts(state.bundle)},null,2));return}
  if(command==='verify-chain'){
   const [priorSha]=args;ok(args.length===1&&/^[a-f0-9]{40}$/.test(priorSha||''),'A trusted previous gh-pages SHA is required');
   // Exact pre-migration parent is the only empty-ledger exception.
@@ -61,6 +70,7 @@ async function main(){
   ok(old.transactions.every((t,i)=>p.hash(t)===p.hash(state.ledger.transactions[i])),'Publication ledger history was rewritten');
   const added=state.ledger.transactions.slice(old.transactions.length);
   ok(added.length<=1&&added.every(t=>t.plan.baseSha===priorSha),'Each formal deployment must extend the exact prior trusted base by at most one authorized transaction');
+  await require('./publication/reference-engine').verifyChain(priorSha);
   console.log('Append-only publication chain verified: '+old.transactions.length+' prior; '+added.length+' new.');return
  }
 }

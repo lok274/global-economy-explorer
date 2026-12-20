@@ -36,6 +36,16 @@
       "version": "2.0.0",
       "to": "draft",
       "reference": "Stage 60 draft schema registration and isolated migration rehearsal; not activation, data release or independent review."
+    },
+    {
+      "version": "1.0.0",
+      "to": "deprecated",
+      "reference": "Stage 61: retain the exact legacy reader and v1 publication chain."
+    },
+    {
+      "version": "2.0.0",
+      "to": "active",
+      "reference": "Stage 61: activate pinned reference-only contract; isolated ledger and display, no data release."
     }
   ]
 }

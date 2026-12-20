@@ -167,8 +167,8 @@ export const RECORDS = [
     "status": "contract",
     "schema": {
       "path": "schemas/evidence-bundle.schema.json",
-      "sha256": "ab65ecdee356d1d8c26f0b60d8a0d9be60ed1211d30b1027722795a8a940a02a",
-      "bytes": 30879
+      "sha256": "246a7655cdc828a59bb863e7470ec8aff3fcae28378d2b75bd1f0f86d3b3fbf8",
+      "bytes": 43043
     },
     "pointer": "#/$defs/Source",
     "required": [
@@ -196,7 +196,7 @@ export const RECORDS = [
     ],
     "properties": {
       "schemaVersion": {
-        "const": "1.0.0"
+        "const": "2.0.0"
       },
       "id": {
         "type": "string",
@@ -408,8 +408,8 @@ export const RECORDS = [
     "status": "contract",
     "schema": {
       "path": "schemas/evidence-bundle.schema.json",
-      "sha256": "ab65ecdee356d1d8c26f0b60d8a0d9be60ed1211d30b1027722795a8a940a02a",
-      "bytes": 30879
+      "sha256": "246a7655cdc828a59bb863e7470ec8aff3fcae28378d2b75bd1f0f86d3b3fbf8",
+      "bytes": 43043
     },
     "pointer": "#/$defs/Citation",
     "required": [
@@ -430,7 +430,7 @@ export const RECORDS = [
     ],
     "properties": {
       "schemaVersion": {
-        "const": "1.0.0"
+        "const": "2.0.0"
       },
       "id": {
         "type": "string",
@@ -668,8 +668,8 @@ export const RECORDS = [
     "status": "contract",
     "schema": {
       "path": "schemas/evidence-bundle.schema.json",
-      "sha256": "ab65ecdee356d1d8c26f0b60d8a0d9be60ed1211d30b1027722795a8a940a02a",
-      "bytes": 30879
+      "sha256": "246a7655cdc828a59bb863e7470ec8aff3fcae28378d2b75bd1f0f86d3b3fbf8",
+      "bytes": 43043
     },
     "pointer": "#/$defs/Claim",
     "required": [
@@ -701,7 +701,7 @@ export const RECORDS = [
     ],
     "properties": {
       "schemaVersion": {
-        "const": "1.0.0"
+        "const": "2.0.0"
       },
       "id": {
         "type": "string",
@@ -1015,8 +1015,8 @@ export const RECORDS = [
     "status": "contract",
     "schema": {
       "path": "schemas/evidence-bundle.schema.json",
-      "sha256": "ab65ecdee356d1d8c26f0b60d8a0d9be60ed1211d30b1027722795a8a940a02a",
-      "bytes": 30879
+      "sha256": "246a7655cdc828a59bb863e7470ec8aff3fcae28378d2b75bd1f0f86d3b3fbf8",
+      "bytes": 43043
     },
     "pointer": "#/$defs/Observation",
     "required": [
@@ -1066,7 +1066,7 @@ export const RECORDS = [
     ],
     "properties": {
       "schemaVersion": {
-        "const": "1.0.0"
+        "const": "2.0.0"
       },
       "id": {
         "type": "string",
@@ -1442,6 +1442,525 @@ export const RECORDS = [
             "type": "null"
           }
         ]
+      }
+    },
+    "additionalProperties": false
+  },
+  {
+    "kind": "schema",
+    "id": "SourcePublishedObservation",
+    "name": "SourcePublishedObservation 資料契約",
+    "status": "contract",
+    "schema": {
+      "path": "schemas/evidence-bundle.schema.json",
+      "sha256": "246a7655cdc828a59bb863e7470ec8aff3fcae28378d2b75bd1f0f86d3b3fbf8",
+      "bytes": 43043
+    },
+    "pointer": "#/$defs/SourcePublishedObservation",
+    "required": [
+      "schemaVersion",
+      "id",
+      "publicationStatus",
+      "supersedesId",
+      "editor",
+      "editedAt",
+      "review",
+      "publishedAt",
+      "economyId",
+      "indicatorId",
+      "definitionId",
+      "status",
+      "year",
+      "periodStart",
+      "periodEnd",
+      "periodBasis",
+      "periodNote",
+      "frequency",
+      "unit",
+      "scale",
+      "priceBasis",
+      "currency",
+      "baseYear",
+      "seasonalAdjustment",
+      "annualized",
+      "scopeKey",
+      "geographyScope",
+      "populationScope",
+      "sectorScope",
+      "methodologyId",
+      "membershipSetId",
+      "rawValue",
+      "rawUnit",
+      "rawScale",
+      "value",
+      "transformation",
+      "missingReason",
+      "qualityNotes",
+      "uncertainty",
+      "sourceRef",
+      "seriesCode",
+      "citationIds",
+      "primaryCitationId",
+      "sourceStatus",
+      "originalDraftStatus",
+      "sourceProofSha256",
+      "rawRecordSha256",
+      "registeredObservationSha256",
+      "registeredCitationSha256",
+      "rightsKey",
+      "scopeProofKey",
+      "periodQualification",
+      "rightsQualification",
+      "rightsProofSha256",
+      "scopeContextSha256",
+      "usage",
+      "classificationLabel"
+    ],
+    "properties": {
+      "schemaVersion": {
+        "const": "2.0.0"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "publicationStatus": {
+        "type": "string",
+        "enum": [
+          "planned",
+          "draft",
+          "reviewed",
+          "published",
+          "needs_update",
+          "retired"
+        ]
+      },
+      "supersedesId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "editor": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "editedAt": {
+        "type": "string",
+        "format": "date"
+      },
+      "review": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reviewer",
+              "reviewedAt",
+              "evidenceNote"
+            ],
+            "properties": {
+              "reviewer": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "reviewedAt": {
+                "type": "string",
+                "format": "date"
+              },
+              "evidenceNote": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "publishedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "economyId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "indicatorId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "definitionId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "status": {
+        "const": "source_published"
+      },
+      "year": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9999
+      },
+      "periodStart": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "periodEnd": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "periodBasis": {
+        "type": "string",
+        "enum": [
+          "calendar",
+          "fiscal",
+          "rolling",
+          "point_in_time",
+          "survey",
+          "other"
+        ]
+      },
+      "periodNote": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "frequency": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "unit": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "scale": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "priceBasis": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "currency": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "baseYear": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "seasonalAdjustment": {
+        "type": "string",
+        "enum": [
+          "adjusted",
+          "unadjusted",
+          "not_applicable",
+          "unknown"
+        ]
+      },
+      "annualized": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "scopeKey": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "geographyScope": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "populationScope": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "sectorScope": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "methodologyId": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "membershipSetId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "rawValue": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "rawUnit": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "rawScale": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "value": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "transformation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "factor",
+          "note"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "identity",
+              "multiply"
+            ]
+          },
+          "factor": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "missingReason": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "qualityNotes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "minItems": 0,
+        "uniqueItems": true
+      },
+      "uncertainty": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sourceRef": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "seriesCode": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "citationIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "minItems": 0,
+        "uniqueItems": true
+      },
+      "primaryCitationId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sourceStatus": {
+        "const": ""
+      },
+      "originalDraftStatus": {
+        "const": "reported"
+      },
+      "sourceProofSha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "rawRecordSha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "registeredObservationSha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "registeredCitationSha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "rightsKey": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "scopeProofKey": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "periodQualification": {
+        "type": "string",
+        "enum": [
+          "reference-period-qualified",
+          "reference-period-unresolved",
+          "aggregate-membership-unresolved"
+        ]
+      },
+      "rightsQualification": {
+        "type": "string",
+        "enum": [
+          "exact-redistribution-proof-qualified",
+          "redistribution-proof-unresolved"
+        ]
+      },
+      "rightsProofSha256": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "scopeContextSha256": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "usage": {
+        "const": "reference_only"
+      },
+      "classificationLabel": {
+        "const": "來源已刊載・觀測值狀態未標明（不等於實績）"
       }
     },
     "additionalProperties": false

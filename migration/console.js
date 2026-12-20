@@ -37,7 +37,7 @@ let inspection=null,lastRun=null,inspectToken=0,runToken=0;
 function clearInspection(){inspectToken++;inspection=null;$('inspect-result').replaceChildren();$('inspect-result').hidden=true;$('export-inspection').hidden=true;$('inspect-status').textContent='';$('inspect').disabled=false;}
 function clearRun(){runToken++;lastRun=null;$('run-result').replaceChildren();$('run-result').hidden=true;$('export-rehearsal').hidden=true;$('run-status').textContent='';$('dry-run').disabled=false;}
 $('active-version').textContent=ACTIVE_EVIDENCE_RUNTIME_VERSION;$('route-count').textContent=String(READABLE_EVIDENCE_VERSIONS.length);
-for(const [v,environment,policy] of [...READABLE_EVIDENCE_VERSIONS.map(v=>[v,'正式登記','讀取及契約驗證']),['2.0.0','合成演練','禁止正式讀取；只有內建測試']]){
+for(const [v,environment,policy] of [...READABLE_EVIDENCE_VERSIONS.map(v=>[v,'歷史登記','讀取及契約驗證']),['2.0.0','合成演練','非真實 v2 契約；本頁不讀取真實 v2']]){
  const r=el('tr');for(const t of [v,environment,policy])r.append(el('td',t));$('route-list').append(r);
 }
 $('bundle-file').addEventListener('change',clearInspection);

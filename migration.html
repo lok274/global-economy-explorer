@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <title>資料遷移與多版本相容 | Global Economy Explorer</title>
 <link rel="stylesheet" href="./governance.css"><link rel="stylesheet" href="./migration.css">
-<script type="module" src="./runtime/migration-4eac2278c906f954eeae4b49/migration/console.js"></script>
+<script type="module" src="./runtime/migration-3be79205f5ff7fb1a6a314dd/migration/console.js"></script>
 </head><body>
 <a class="skip" href="#main">跳至主要內容</a>
 <div class="shell"><aside class="sidebar">
@@ -17,14 +17,14 @@
 </aside><div class="main-col"><header class="topbar"><div><span class="breadcrumb">研究平台 / 資料治理 / 遷移</span><strong>Data Migration &amp; Multi-Version Compatibility</strong></div><div class="header-links"><a href="./regression.html">資料測試</a><a href="./contracts.html">資料契約</a><a href="./governance.html">治理</a><a href="./lineage.html">資料血緣</a><a href="./monitoring.html">監控</a></div></header>
 <main id="main" tabindex="-1">
 <div class="page-head"><div><h1>資料遷移與多版本相容</h1><p>版本路由、完整性檢查、可重現的合成遷移演練及精確復原。</p></div><span class="chip neutral">evidence-migration-1</span></div>
-<div class="notice">正式資料只接受已登記且有實際驗證器的版本。2.0.0 僅是隔離合成演練版本，並未登記或啟用。遷移預演不構成覆核、授權或正式發布。</div>
+<div class="notice">v2.0.0 契約已登記，獨立參考資料由本機命令列核驗。本頁保留 v1 歷史讀取及隔離合成演練（合成 v2 並非真實 v2 契約）；不構成資料發布。</div>
 <section id="routes" class="panel">
-<h2>目前版本路由</h2><p>正式 Evidence Bundle 使用原有驗證器及資料來源、引證、發布檢查。未知版本及混合版本整批拒絕，不自動轉換。</p>
-<div class="migration-metrics"><div><small>正式可讀版本</small><strong id="active-version">—</strong></div><div><small>正式路由數</small><strong id="route-count">—</strong></div><div><small>合成演練</small><strong>1.0.0 ↔ 2.0.0</strong></div></div>
+<h2>歷史讀取及合成演練路由</h2><p>正式 Evidence Bundle 使用原有驗證器及資料來源、引證、發布檢查。未知版本及混合版本整批拒絕，不自動轉換。</p>
+<div class="migration-metrics"><div><small>歷史可讀版本</small><strong id="active-version">—</strong></div><div><small>歷史路由數</small><strong id="route-count">—</strong></div><div><small>合成演練</small><strong>1.0.0 ↔ 2.0.0</strong></div></div>
 <div class="table-wrap"><table><thead><tr><th>版本</th><th>環境</th><th>讀取政策</th></tr></thead><tbody id="route-list"></tbody></table></div>
 </section>
 <section id="inspection" class="panel">
-<h2>本機 Evidence Bundle 檢查</h2><p>選擇 UTF-8 JSON（最多 4 MiB），透過已登記的版本讀者檢查。只在目前頁面記憶體處理，不上傳、不儲存或改寫；報告只包含版本、摘要、問題代碼及指紋。</p>
+<h2>本機 Evidence Bundle 檢查</h2><p>選擇 UTF-8 JSON（最多 4 MiB），透過 v1 歷史版本讀者檢查。只在目前頁面記憶體處理，不上傳、不儲存或改寫；報告只包含版本、摘要、問題代碼及指紋。</p>
 <div class="migration-controls"><label for="bundle-file">資料封包<input id="bundle-file" type="file" accept="application/json,.json"></label><button id="inspect" class="btn primary" type="button">檢查資料</button></div>
 <p class="feedback" role="status" id="inspect-status"></p><div id="inspect-result" hidden></div>
 <button id="export-inspection" class="btn secondary" type="button" hidden>下載檢查報告</button>

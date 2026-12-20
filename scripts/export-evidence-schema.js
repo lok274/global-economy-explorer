@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..');
 (async()=>{
-const {evidenceJsonSchema}=await import('../data/evidence-contracts.js');
+const {evidenceJsonSchema}=await import('../data/evidence-contracts-v2.js');
 const schema=evidenceJsonSchema();
 const serialized=JSON.stringify(schema,null,2)+'\n';
 const dest=path.join(root,'schemas/evidence-bundle.schema.json');

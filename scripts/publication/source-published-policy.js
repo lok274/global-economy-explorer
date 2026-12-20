@@ -23,8 +23,8 @@ function classify({value,flag,exactBinding}){
 async function registeredDraft(){
  const reg=JSON.parse(fs.readFileSync(path.join(p.root,REGISTRY),'utf8')),entry=reg.versions.find(v=>v.version===VERSION);
  const state=await require('../contract-lifecycle').validateRegistry(reg);
- ok(entry&&state.active==='1.0.0'&&state.states.get(VERSION)==='draft'&&entry.schemaPath===SCHEMA&&entry.validatorSha256===sha256(fs.readFileSync(path.join(p.root,'data/evidence-contracts-v2.js')))&&entry.schemaSha256===sha256(fs.readFileSync(path.join(p.root,SCHEMA))),'Draft v2 contract registration or validator mismatch');
- return {version:VERSION,state:'draft',schemaSha256:entry.schemaSha256,validatorSha256:entry.validatorSha256,registrySha256:p.hash(reg),activeVersion:state.active};
+ ok(entry&&['draft','active'].includes(state.states.get(VERSION))&&entry.schemaPath===SCHEMA&&entry.validatorSha256===sha256(fs.readFileSync(path.join(p.root,'data/evidence-contracts-v2.js')))&&entry.schemaSha256===sha256(fs.readFileSync(path.join(p.root,SCHEMA))),'Draft v2 contract registration or validator mismatch');
+ return {version:VERSION,state:state.states.get(VERSION),schemaSha256:entry.schemaSha256,validatorSha256:entry.validatorSha256,registrySha256:p.hash(reg),activeVersion:state.active};
 }
 // Only legacy records are retagged on upgrade. There is no change in modes, values, citation IDs or status.
 async function upgradeLegacy(bundle){
@@ -96,4 +96,4 @@ async function build(state,input){
 }
 async function prepare(input){return build(await p.verifyReleaseGate(),input)}
 async function verify(bundle){ok(bundle?.kind==='gese-source-published-migration-bundle'&&bundle.format===1,'Invalid source-published migration bundle');const expected=await prepare(bundle.proof);ok(same(bundle,expected),'Source-published migration stale, tampered, or incomplete');return expected}
-module.exports={VERSION,MODE,ID,RULES,BOUNDARY,LABEL,registeredDraft,classify,rowDecision,upgradeLegacy,restoreLegacy,validateReferencePreview,prepare,verify};
+module.exports={VERSION,MODE,ID,RULES,BOUNDARY,LABEL,registeredDraft,classify,rowDecision,referenceRecord,upgradeLegacy,restoreLegacy,validateReferencePreview,prepare,verify};

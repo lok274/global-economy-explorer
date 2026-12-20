@@ -1,3 +1,4 @@
+import { REFERENCE_PUBLICATION } from '../data/reference-publication.js';
 import { GOVERNANCE_INDEX } from "../data/governance-index.js";
 import { PUBLICATION_STATE } from "../data/publication-state.js";
 import { ACCEPTANCE_RELEASE_ID } from "../data/acceptance-release.js";
@@ -135,6 +136,9 @@ function renderLineage(){
  $('lineage-detail').replaceChildren(a);
 }
 function renderPublication(){
+ const ref=REFERENCE_PUBLICATION;
+ const valid=ref.schemaVersion==='2.0.0'&&ref.rows.length<=13&&ref.rows.every(r=>/^[A-Z]{3}$/.test(r.economyId)&&Number.isFinite(r.value)&&r.label==='來源已刊載・觀測值狀態未標明（不等於實績）'&&r.sourceUrl==='https://api.worldbank.org/v2/country/'+r.economyId+'/indicator/NY.GDP.MKTP.CD?source=2&date=2024&format=json&footnote=y'&&r.licenseUrl==='https://datacatalog.worldbank.org/public-licenses#cc-by');
+ $('reference-publication').replaceChildren(valid?table(['經濟體','GDP（十億美元）','精確統計期間','來源與授權'],ref.rows.map(r=>[r.economyId,String(r.value),r.periodStart+' — '+r.periodEnd+' · '+r.periodBasis,box(link('原始資料 ↗',r.sourceUrl,true),link(r.license,r.licenseUrl,true),el('p','World Bank: World Development Indicators: '+r.attribution),link('資料使用條款 ↗','https://www.worldbank.org/ext/en/legal/terms-conditions/datasets',true),el('p',r.sourceVersion+' · '+r.transformation))]),'尚未正式發布參考數據。'):empty('參考資料格式異常，已封鎖。'));
  $('publication-state').replaceChildren(kv('目前版本',index.activeReleaseId?code(index.activeReleaseId):chip('尚無正式發布版本','amber')),kv('快照 SHA-256',code(index.snapshotSha256)),...Object.entries(index.counts).map(([k,n])=>kv(modes[k],num(n)+' 筆')),kv('正式 Source / Citation / Claim',Object.values({s:index.formal.sources,c:index.formal.citations,k:index.formal.claims}).join(' / ')),kv('比較映射',index.formal.mappings+' 組'),kv('GitHub 當前授權',chip('本頁未即時核驗','amber')),el('p','瀏覽器不保存 token 或執行發布。已授權候選的即時狀態請使用 GitHub 工作流；未批准資料仍保留待覆核區。'));
  $('release-list').replaceChildren(table(['版本／類型','日期','正式分區','差異','證明'],index.releases.slice().reverse().map(r=>[box(code(r.id),chip(r.id===index.activeReleaseId?'現行版本':r.kind==='rollback'?'回滾交易':'歷史版本',r.id===index.activeReleaseId?'green':'neutral')),r.date,Object.entries(r.counts).map(([k,n])=>modes[k]+' '+n).join(' / '),'+'+r.added+' / −'+r.removed+' · 修訂 '+r.revised,button('查閱版本',()=>loadRelease(r))]),'目前交易鏈沒有正式發布／回滾紀錄；尚未部署的候選不在此列表。'));
 }
