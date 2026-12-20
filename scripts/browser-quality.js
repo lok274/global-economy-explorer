@@ -3,9 +3,9 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http
 const {verifyPackage}=require('./release-management');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),need=(ok,msg)=>{if(!ok)throw Error(msg)};
 const VIEWPORTS=Object.freeze([{id:'desktop',width:1280,height:800},{id:'narrow',width:390,height:844}]);
-// The monitoring console intentionally tries one public, read-only API request on initial load.
-// Even this request must be blocked; recognize only the exact URL/method and test its offline fallback.
-const expectedOfflineRequest=(page,request)=>page==='monitoring.html'&&request.method==='GET'&&request.url==='https://api.github.com/repos/lok274/global-economy-explorer/actions/workflows/data-observability.yml/runs?branch=gh-pages&per_page=30';
+// The simplified operations console tries two fixed public read-only API requests on initial load.
+// Block both; recognize only the exact URLs/method and test their offline fallback.
+const expectedOfflineRequest=(page,request)=>page==='monitoring.html'&&request.method==='GET'&&['data-observability.yml','research-validation.yml'].some(name=>request.url==='https://api.github.com/repos/lok274/global-economy-explorer/actions/workflows/'+name+'/runs?branch=gh-pages&per_page=1');
 function keyEvents(key,modifiers=0){
  const windowsVirtualKeyCode={Tab:9,Enter:13,Escape:27}[key];need(windowsVirtualKeyCode,'Unsupported smoke-test key');
  const base={key,code:key,windowsVirtualKeyCode,modifiers};
@@ -86,8 +86,8 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
       add('skip-focus-target',await wait("document.activeElement===document.querySelector('main')"));
       row.horizontalOverflowPx=await evalJS('Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)');
       if(page==='monitoring.html'){
-       add('monitoring-offline-fallback',await wait("document.getElementById('run-overview').textContent.includes('未能讀取 GitHub 紀錄')"));
-       add('monitoring-expected-request-blocked',expectedBlocked===1);
+       add('monitoring-offline-fallback',await wait("document.getElementById('monitor-detail').textContent.includes('未能讀取 GitHub 紀錄')&&document.getElementById('ci-detail').textContent.includes('未能讀取 GitHub 紀錄')"));
+       add('monitoring-expected-request-blocked',expectedBlocked===2);
       }
       if(page==='wdi-review.html'){
        add('review-lazy-cold-shell',await evalJS("['worklist-audit','review-findings','findings-reconciliation'].every(id=>!!document.getElementById(id+'-load'))&&!document.getElementById('audit-run')&&!document.getElementById('findings-work')&&!document.getElementById('reconcile-work')"));

@@ -124,7 +124,7 @@ export const out=JSON.stringify({status:appConfiguration.status,flags:FLAGS.map(
  get('environment').value='preview';get('environment').events.change();eq(get('change-count').textContent,'1');get('reset-draft').events.click();eq(get('change-count').textContent,'0');
  const graph=reachableModuleGraph('configuration/console.js'),main=reachableModuleGraph('app/core/bootstrap.js');
  ok(graph.every(f=>/^(configuration\/|config\/contract\.js$|data\/(configuration-index|acceptance-release)\.js$)/.test(f)));ok(main.includes('data/app-configuration.js'));ok(!main.includes('data/configuration-index.js')&&!main.some(f=>f.startsWith('configuration/')));
- eq(htmlEntries(read('configuration.html'))[0].file,'configuration/console.js');ok(read('index.html').includes('./configuration.html'));
+ eq(htmlEntries(read('configuration.html'))[0].file,'configuration/console.js');ok(read('monitoring.html').includes('./configuration.html'));
  const wf=read('.github/workflows/research-validation.yml');ok(wf.includes('configuration-management.js --verify-history'));ok(wf.includes('configuration-management.test.js'));ok(!wf.includes('contents: write'));
  console.log('Configuration management: '+n+' checks passed (real ESM gating, revision/rollback fixtures, simulated DOM; no live deployment).');
 })().catch(e=>{console.error(e);process.exitCode=1});

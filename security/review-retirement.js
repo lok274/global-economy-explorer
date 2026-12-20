@@ -5,5 +5,6 @@ export function retiredReviewPolicy(baseline){
  // Stage 55: only the WDI page may issue credential-free GETs to the fixed official API origin.
  const pages=baseline.pages.map(p=>p.page==='wdi-review.html'?{...p,policy:p.policy.replace("connect-src 'self';","connect-src 'self' https://api.worldbank.org;")}:p);
  // Stage 56: remove only the synthetic FinOps artifact upload action; pins and read-only permissions unchanged.
- return {...baseline,access,classifications,pages,workflows:{...baseline.workflows,count:3,uses:18}};
+ // Stage 57: retire the synthetic SLO sample upload; the monitoring report and read-only checks remain.
+ return {...baseline,access,classifications,pages,workflows:{...baseline.workflows,count:3,uses:17}};
 }

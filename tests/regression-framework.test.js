@@ -61,7 +61,7 @@ const {immutableChanges}=require('../scripts/security-framework');
  const graph=reachableModuleGraph('regression/console.js');
  ok(graph.every(f=>/^(regression\/|data\/(regression-index|acceptance-release)\.js$)/.test(f)));
  ok(!reachableModuleGraph('app/core/bootstrap.js').some(f=>f.startsWith('regression/')||f==='data/regression-index.js'));
- eq(htmlEntries(read('regression.html'))[0].file,'regression/console.js');ok(read('index.html').includes('./regression.html'));
+ eq(htmlEntries(read('regression.html'))[0].file,'regression/console.js');ok(read('monitoring.html').includes('./regression.html'));
  const wf=read('.github/workflows/research-validation.yml');ok(wf.includes('regression-framework.js --run'));ok(wf.includes('path: regression-output/report.json'));ok(wf.includes('if: always()'));ok(wf.includes('contents: read'));ok(!wf.includes('contents: write'));
  console.log('Regression framework: '+n+' checks passed (offline historical replay, failure injection, report and simulated DOM).');
 })().catch(e=>{console.error(e);process.exitCode=1});

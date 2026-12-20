@@ -1,3 +1,5 @@
+> **Stage 57 存檔：** 舊服務水平控制台及 CLI 保留供歷史分析；每日工作流不再自動建立或上傳 SLO 樣本，原 SLO 所需診斷規則及歷史樣本仍保持相容。日常請使用 [簡易系統管理](simplified-operations.md)。
+
 # Stage 24 — Service Level & Reliability Management
 
 The console is a read-only, local memory assessment of sampled operational checks. Objectives are proposed internal service-level objectives (SLO), not contractual SLAs, continuous site uptime, official economic statistics, or authorization to publish.
