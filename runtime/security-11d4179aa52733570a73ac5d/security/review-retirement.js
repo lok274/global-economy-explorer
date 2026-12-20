@@ -1,0 +1,6 @@
+// Explicit retirement projection of the immutable original security baseline.
+export function retiredReviewPolicy(baseline){
+ const access=baseline.access.map(a=>a.actor==='獨立 GitHub 覆核者'||a.actor==='發布授權者'?{...a,authority:'已退役',scope:'歷史角色；無現行入口',operation:'不接受新覆核／授權'}:a.actor==='儲存庫維護者／部署者'?{...a,operation:'維護程式及部署安全；研究正式發布尚未啟用機器交易'}:a);
+ const classifications=baseline.classifications.map(r=>r[0]==='public-formal'?[r[0],r[1],'所有人可讀；新正式交易暫停，待機器品質發布政策']:r[0]==='public-review'?[r[0],'歷史覆核封包','保留歷史；禁止新增封包，私人品質資料只在本機']:r);
+ return {...baseline,access,classifications,workflows:{...baseline.workflows,count:3,uses:19}};
+}
