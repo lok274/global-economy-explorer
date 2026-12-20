@@ -34,4 +34,28 @@ function projectRows(rows,mode,unit,first){
   return {...r,raw,value,status,reason};
  });
 }
-export { comparisonCodes,fetchComparisons,trendUnit,projectRows };
+// Summarize only supplied raw non-F values. Counts partition the selected years.
+function summarizeCoverage(rows,unit,first,last){
+ const byYear=new Map(rows.map(r=>[r.year,r])),total=last-first+1;
+ let nonForecast=0,forecast=0,missing=0,notReturned=0,earliest=null,latest=null,min=null,max=null;
+ for(let year=first;year<=last;year++){
+  const r=byYear.get(year);
+  if(!r||r.returned===false){notReturned++;continue}
+  if(r.value===null){missing++;continue}
+  if(r.status==='F'){forecast++;continue}
+  nonForecast++;earliest??=r;latest=r;
+  if(min===null||r.value<min.value)min=r;
+  if(max===null||r.value>max.value)max=r;
+ }
+ const a=byYear.get(first),b=byYear.get(last),valid=r=>r&&r.returned!==false&&r.value!==null&&r.status!=='F';
+ let change=null,reason='';
+ if(first===last)reason='需要兩個不同年份';
+ else if(!valid(a)||!valid(b))reason='首年或末年缺值／預測';
+ else if(unit!=='%'&&(a.value<=0||b.value<0))reason='首年非正值或末年負值';
+ else{
+  const v=unit==='%'?b.value-a.value:(b.value/a.value-1)*100;
+  if(Number.isFinite(v))change=v;else reason='計算超出有限數值範圍';
+ }
+ return {total,nonForecast,forecast,missing,notReturned,earliest,latest,min,max,change,reason};
+}
+export { comparisonCodes,fetchComparisons,trendUnit,projectRows,summarizeCoverage };

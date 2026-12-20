@@ -502,15 +502,21 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
         await key('Enter');
         add('trend-comparison-visible',await wait("document.querySelectorAll('#query-chart circle').length===13&&!!document.getElementById('trend-series-1')&&document.querySelector('.trend-sources a').href.includes('/country/USA/')"));
         add('trend-comparison-bounded',chartRequests===2);
+        add('trend-summary-exact-coverage',await evalJS("(()=>{const rows=[...document.querySelectorAll('.trend-insights tbody tr')].map(r=>[...r.cells].map(c=>c.textContent));return rows.length===2&&JSON.stringify(rows[0].slice(0,9))===JSON.stringify(['香港','5 / 7','1','1','0','-2（2019）','3（2025）','-2（2019）','4（2022）'])&&rows[0][9].includes('首年非正值')&&JSON.stringify(rows[1].slice(0,9))===JSON.stringify(['美國','7 / 7','0','0','0','10（2019）','22（2025）','10（2019）','22（2025）'])&&rows[1][9]==='120 %'})()"));
+
         add('trend-palette-visible',await evalJS("new Set([...document.querySelectorAll('#query-chart circle.query-dot')].map(x=>getComputedStyle(x).fill)).size===2"));
         await evalJS("document.getElementById('trend-mode').value='growth';document.getElementById('trend-mode').dispatchEvent(new Event('change'));document.getElementById('trend-year').value='2020';document.getElementById('trend-year').dispatchEvent(new Event('change'))");
         add('trend-growth-mode',await evalJS("document.querySelector('.trend-detail').textContent.includes('美國：20 %')&&document.querySelector('.trend-detail').textContent.includes('2020 年')"));
         await evalJS("document.getElementById('trend-mode').value='index';document.getElementById('trend-mode').dispatchEvent(new Event('change'))");
         add('trend-index-common-base',await evalJS("document.querySelector('.trend-detail').textContent.includes('美國：120 指數')&&document.querySelector('.trend-detail').textContent.includes('起始年無合資格正值')"));
         add('trend-no-network-on-mode-switch',chartRequests===2);
+        add('trend-summary-raw-on-mode-switch',await evalJS("document.querySelector('.trend-insights tbody tr:nth-child(2) td:last-child').textContent==='120 %'"));
+
         await evalJS("document.getElementById('trend-series-1').click()");
         add('trend-legend-toggle',await evalJS("document.getElementById('trend-series-1').getAttribute('aria-pressed')==='false'&&document.querySelectorAll('#query-chart circle').length===0"));
+        add('trend-summary-follows-legend',await evalJS("document.querySelectorAll('.trend-insights tbody tr').length===1&&document.querySelector('.trend-insights tbody th').textContent==='香港'"));
         await evalJS("document.getElementById('trend-series-1').click();document.getElementById('trend-mode').value='raw';document.getElementById('trend-mode').dispatchEvent(new Event('change'))");
+        add('trend-summary-contained',await evalJS("getComputedStyle(document.querySelector('.trend-insight-scroll')).overflowX==='auto'&&document.querySelector('.trend-insight-scroll').getBoundingClientRect().width<=document.documentElement.clientWidth"));
         add('simple-query-narrow-contained',await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&getComputedStyle(document.querySelector('.query-chart-scroll')).overflowX==='auto'"));
        }finally{chartTesting=false}
       }
