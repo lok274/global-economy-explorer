@@ -264,3 +264,5 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 [Stage 64 — Exact Period Verification and Multi-Indicator Reference Policy](docs/stage64-series-policy.md) adds a private replay of series-specific 2024 periods and a ten-row reference preview. The public GDP release remains unchanged.
 
 [Stage 65 — Multi-Indicator Evidence Contract & Reference Release Rehearsal](docs/stage65-multi-reference.md) registers a v3 draft and replays a private 5 → 15 → 5 → 15 migration. The active v2 release still contains five GDP references. The ten percentage records remain drafts.
+
+[Stage 66 — Series-Specific Rights Qualification and Publication Readiness](docs/stage66-series-rights.md) binds both percentage series to exact captured declarations, retries fixed official endpoints and produces private row-specific rights evidence queues. It grants no redistribution permissions, activates no schema and installs no data.
