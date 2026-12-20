@@ -1,3 +1,5 @@
+> **Stage 56（簡化方向）：** [簡易成本預算](finops.html) 只需手動輸入同幣別的月度預算及五項開支，即時計算餘額和提示；沒有帳單 API、儲存或自動成本評估。Stage 26 模型及舊評估的本機核驗工具保留存檔。
+
 > **Stage 55（簡化方向）：** [簡易數據查詢](https://lok274.github.io/global-economy-explorer/wdi-review.html?query=1#simple-query) 支援 13 個經濟體、5 個指標與年份區間，直接讀取 World Bank API；結果與正式數據隔離，無自動發布。參閱 [簡易查詢操作](docs/simple-wdi-query.md)。
 
 > **簡化開發方向（2026-12-20）：** Stage 55–72 的額外機器索證、資格及發布引擎已退役，回復 Stage 54 的唯讀機器核驗／暫停正式發布模式。既有正式研究資料、原始快照、五筆已刊載 GDP 參考資料及其來源標註、不可改寫的歷史資產和已登記契約均保留。未新增擷取、排程或發布功能；後續優先簡易數據查詢。
@@ -146,7 +148,7 @@ M01 探索卡、M02 檔案、M03 比較及 M12 檢索／報告共用狀態隔離
 
 ### Stage 26 — Technology Cost & FinOps Management
 
-[成本與預算控制台](finops.html) · [政策及操作](docs/finops-management.md)。以已驗證套件容量與自訂用量及費率作同幣別雙情境估算；僅虛構 CI 費率演練、無真實帳單／報價、無自動部署或購買。
+已於 Stage 56 退役日常雙情境估算；[存檔政策及本機核驗](docs/finops-management.md)。歷史模型、報告驗證及相容性測試保留。
 
 ### Stage 27 — Accessibility & Browser Quality Assurance
 [無障礙與瀏覽器驗收](docs/accessibility-management.md)：18 個頁面的靜態入口規則、鍵盤捷徑及焦點管理；已驗證 preview 的實際 Chromium smoke harness（如無可用瀏覽器明示未執行）。非完整無障礙合規認證。

@@ -4,5 +4,6 @@ export function retiredReviewPolicy(baseline){
  const classifications=baseline.classifications.map(r=>r[0]==='public-formal'?[r[0],r[1],'所有人可讀；新正式交易暫停，待機器品質發布政策']:r[0]==='public-review'?[r[0],'歷史覆核封包','保留歷史；禁止新增封包，私人品質資料只在本機']:r);
  // Stage 55: only the WDI page may issue credential-free GETs to the fixed official API origin.
  const pages=baseline.pages.map(p=>p.page==='wdi-review.html'?{...p,policy:p.policy.replace("connect-src 'self';","connect-src 'self' https://api.worldbank.org;")}:p);
- return {...baseline,access,classifications,pages,workflows:{...baseline.workflows,count:3,uses:19}};
+ // Stage 56: remove only the synthetic FinOps artifact upload action; pins and read-only permissions unchanged.
+ return {...baseline,access,classifications,pages,workflows:{...baseline.workflows,count:3,uses:18}};
 }

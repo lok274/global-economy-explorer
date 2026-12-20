@@ -1,1 +1,13 @@
-.finops-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.finops-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}.finops-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.finops-metrics>div{border:1px solid var(--border,#d9e2ec);border-radius:9px;padding:14px;min-width:0}.finops-metrics strong{display:block;font-size:1.4rem;line-height:1.5;overflow-wrap:anywhere}.finops-metrics small{display:block}#source,#fingerprint{overflow-wrap:anywhere}#tariff-rows input{width:100%;min-width:110px}.cost-ok{color:#14532d;background:#dcfce7}.cost-warning{color:#854d0e;background:#fef3c7}.cost-bad{color:#991b1b;background:#fee2e2}@media(max-width:800px){.finops-form,.finops-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.finops-form,.finops-metrics{grid-template-columns:1fr}}
+.budget-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.budget-inputs{display:grid;gap:8px;margin-top:18px}
+.budget-inputs label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;font-weight:600}
+.budget-inputs input,.budget-inputs select{width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;padding:10px;background:#fff;color:var(--ink)}
+.budget-inputs input[aria-invalid="true"]{border-color:#991b1b}
+.budget-limit{border-bottom:1px solid var(--line);padding:10px 0 16px;margin-bottom:4px}
+.budget-error{color:#991b1b;display:block}.budget-error:empty{display:none}
+.budget-totals{margin:16px 0}.budget-totals>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.budget-totals dt{color:var(--muted)}.budget-totals dd{font-size:1.28rem;line-height:1.4;font-weight:700;text-align:right;margin:0;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.budget-status{padding:12px;border-radius:8px;background:#edf3f2;color:#375c57;font-weight:600}
+.cost-ok{color:#14532d;background:#dcfce7}.cost-warning{color:#854d0e;background:#fef3c7}.cost-bad{color:#991b1b;background:#fee2e2}
+@media(max-width:1050px){.budget-layout{grid-template-columns:1fr}}
+@media(max-width:420px){.budget-inputs label{grid-template-columns:1fr;gap:5px}.budget-totals>div{flex-wrap:wrap}.budget-totals dd{text-align:left}}
