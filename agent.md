@@ -1403,3 +1403,6 @@ Use docs/stage55-machine-publication-engine.md. Only registered raw/metadata/cit
 
 ### Stage 56 source evidence boundary
 Use the Stage 56 offline source product resolver and machine-generated proof requirements (`docs/stage56-source-evidence-resolution.md`). Never promote blank observation flags on the basis of product names, treat general current licenses as version-specific permission, or infer exact scope from annual frequency. Do not commit private resolution reports. Stage 55 remains the publication policy.
+
+### Stage 57 source acquisition boundary
+Use the fixed official acquisition plan and private replay in `docs/stage57-source-acquisition.md`. Live HTTPS responses must match registered source anchors and original series/row digests; current metadata and document captures are candidate context, not historical origin authentication or a permission/scope/status grant. Do not commit captured source bundles or activate publication by capture status.

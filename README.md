@@ -252,3 +252,5 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 [Machine publication candidate and rollback guide](docs/stage55-machine-publication-engine.md). Deterministic pilot/full-batch audit and private candidate replay; no independent reviewer or deployment. Missing or undocumented status remains blocked.
 
 [Stage 56 source evidence resolution](docs/stage56-source-evidence-resolution.md): offline exact metadata product identification, observation-status separation, missing evidence worklist and private deterministic report verification. No independent review or publication.
+
+[Stage 57 automatic official source acquisition and binding](docs/stage57-source-acquisition.md): fixed HTTPS source plans, bounded private capture, exact registered source/row binding, and offline report replay. Current metadata/documents are candidates only; the publication gate is unchanged.
