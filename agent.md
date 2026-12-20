@@ -1406,3 +1406,6 @@ Use the Stage 56 offline source product resolver and machine-generated proof req
 
 ### Stage 57 source acquisition boundary
 Use the fixed official acquisition plan and private replay in `docs/stage57-source-acquisition.md`. Live HTTPS responses must match registered source anchors and original series/row digests; current metadata and document captures are candidate context, not historical origin authentication or a permission/scope/status grant. Do not commit captured source bundles or activate publication by capture status.
+
+### Stage 58 evidence qualification boundary
+Use the Stage 58 code-owned observed metadata digest registry and exact machine qualification tools (`docs/stage58-evidence-qualification.md`). Distinguish source license declarations, series unit/range, narrowly corroborated country periods, exact Stage 55 rights/scope and row-status proofs. Never infer actual from blank status or a different indicator's country metadata. Captured bytes remain private; do not grant publication or install a release from a qualification bundle.
