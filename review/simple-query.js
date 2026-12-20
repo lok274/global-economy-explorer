@@ -1,13 +1,64 @@
 // Live, read-only WDI lookup. Never writes to the formal or staging repositories.
 const API='https://api.worldbank.org/v2/';
-const ECONOMIES=Object.freeze({HKG:'香港',SGP:'新加坡',JPN:'日本',USA:'美國',CHN:'中國內地',DEU:'德國',IND:'印度',BRA:'巴西',EUU:'歐盟（WDI 合成區域）',IDN:'印尼',MEX:'墨西哥',SAU:'沙特阿拉伯',ZAF:'南非'});
-const INDICATORS=Object.freeze({
+// Fixed WDI source=2 catalog. Groups organize native selects, not statistical aggregates.
+const ECONOMY_GROUPS=[
+ ['東亞及東南亞',{HKG:'香港',CHN:'中國內地',JPN:'日本',KOR:'南韓',SGP:'新加坡',MYS:'馬來西亞',IDN:'印尼',THA:'泰國',PHL:'菲律賓',VNM:'越南',KHM:'柬埔寨',MNG:'蒙古'}],
+ ['南亞及中亞',{IND:'印度',BGD:'孟加拉',PAK:'巴基斯坦',LKA:'斯里蘭卡',NPL:'尼泊爾',KAZ:'哈薩克',UZB:'烏茲別克'}],
+ ['大洋洲',{AUS:'澳洲',NZL:'新西蘭'}],
+ ['歐洲及土耳其',{GBR:'英國',DEU:'德國',FRA:'法國',ITA:'意大利',ESP:'西班牙',NLD:'荷蘭',BEL:'比利時',CHE:'瑞士',AUT:'奧地利',DNK:'丹麥',SWE:'瑞典',NOR:'挪威',FIN:'芬蘭',IRL:'愛爾蘭',POL:'波蘭',CZE:'捷克',PRT:'葡萄牙',GRC:'希臘',HUN:'匈牙利',ROU:'羅馬尼亞',UKR:'烏克蘭',TUR:'土耳其'}],
+ ['美洲',{USA:'美國',CAN:'加拿大',MEX:'墨西哥',BRA:'巴西',ARG:'阿根廷',CHL:'智利',COL:'哥倫比亞',PER:'秘魯',URY:'烏拉圭',CRI:'哥斯達黎加'}],
+ ['中東及非洲',{SAU:'沙特阿拉伯',ARE:'阿聯酋',QAT:'卡塔爾',ISR:'以色列',EGY:'埃及',MAR:'摩洛哥',TUN:'突尼斯',ZAF:'南非',NGA:'尼日利亞',KEN:'肯尼亞',ETH:'埃塞俄比亞',GHA:'加納'}],
+ ['區域聚合（非個別經濟體）',{EUU:'歐盟（WDI 合成區域）'}]
+];
+const INDICATOR_GROUPS=[
+ ['經濟規模及增長',{
  'NY.GDP.MKTP.CD':['名義 GDP（現價美元）','美元'],
  'NY.GDP.MKTP.KD.ZG':['實質 GDP 增長率','%'],
+ 'NY.GDP.PCAP.CD':['人均 GDP（現價美元）','美元／人'],
+ 'NY.GDP.PCAP.KD.ZG':['實質人均 GDP 增長率','%'],
+ 'NY.GNP.PCAP.CD':['人均 GNI（Atlas 法、現價美元）','美元／人'],
+ 'NY.GDP.MKTP.PP.CD':['GDP（PPP、現價國際元）','國際元'],
+ 'NY.GDP.PCAP.PP.CD':['人均 GDP（PPP、現價國際元）','國際元／人']}],
+ ['物價及勞動市場',{
  'FP.CPI.TOTL.ZG':['消費物價通脹率','%'],
+ 'SL.UEM.TOTL.ZS':['失業率（ILO 模型估計）','%'],
+ 'SL.TLF.CACT.ZS':['勞動參與率（15 歲以上，ILO 模型估計）','%'],
+ 'SL.EMP.TOTL.SP.ZS':['就業人口比率（15 歲以上，ILO 模型估計）','%']}],
+ ['人口及社會',{
+ 'SP.POP.TOTL':['總人口','人'],
+ 'SP.POP.GROW':['人口增長率','%'],
+ 'SP.URB.TOTL.IN.ZS':['城市人口佔比','%'],
+ 'SP.POP.65UP.TO.ZS':['65 歲及以上人口佔比','%'],
+ 'SP.DYN.LE00.IN':['出生時預期壽命','年'],
+ 'SP.DYN.TFRT.IN':['總和生育率','每名女性子女數'],
+ 'IT.NET.USER.ZS':['互聯網使用人口佔比','%'],
+ 'EG.ELC.ACCS.ZS':['電力可及人口佔比','%'],
+ 'SH.XPD.CHEX.GD.ZS':['經常性醫療開支佔 GDP 比重','%']}],
+ ['產業及投資',{
+ 'NV.AGR.TOTL.ZS':['農林漁業增加值佔 GDP 比重','%'],
+ 'NV.IND.TOTL.ZS':['工業（包括建造業）增加值佔 GDP 比重','%'],
+ 'NV.IND.MANF.ZS':['製造業增加值佔 GDP 比重','%'],
  'NV.SRV.TOTL.ZS':['服務業增加值佔 GDP 比重','%'],
- 'SL.UEM.TOTL.ZS':['失業率（ILO 模型估計）','%']
-});
+ 'NE.GDI.TOTL.ZS':['資本形成總額佔 GDP 比重','%'],
+ 'NY.GNS.ICTR.ZS':['國民總儲蓄佔 GDP 比重','%']}],
+ ['國際貿易及收支',{
+ 'NE.TRD.GNFS.ZS':['貿易（貨物及服務進出口總額）佔 GDP 比重','%'],
+ 'NE.EXP.GNFS.ZS':['貨物及服務出口佔 GDP 比重','%'],
+ 'NE.IMP.GNFS.ZS':['貨物及服務進口佔 GDP 比重','%'],
+ 'BX.KLT.DINV.WD.GD.ZS':['外商直接投資淨流入佔 GDP 比重','%'],
+ 'BN.CAB.XOKA.GD.ZS':['經常帳結餘佔 GDP 比重','%']}],
+ ['金融及公共財政',{
+ 'FM.LBL.BMNY.GD.ZS':['廣義貨幣供應佔 GDP 比重','%'],
+ 'FR.INR.LEND':['貸款利率','%'],
+ 'GC.DOD.TOTL.GD.ZS':['中央政府債務總額佔 GDP 比重','%'],
+ 'GC.TAX.TOTL.GD.ZS':['稅收收入佔 GDP 比重','%']}]
+];
+function catalog(groups){
+ for(const entry of groups){Object.freeze(entry[1]);for(const v of Object.values(entry[1]))if(Array.isArray(v))Object.freeze(v);Object.freeze(entry)}
+ Object.freeze(groups);
+ return Object.freeze(Object.assign(Object.create(null),...groups.map(([,items])=>items)));
+}
+const ECONOMIES=catalog(ECONOMY_GROUPS),INDICATORS=catalog(INDICATOR_GROUPS);
 const MAX_BYTES=512*1024;
 function querySpec({economy,indicator,from,to},now=new Date()){
  const first=Number(from),last=Number(to);
@@ -70,8 +121,13 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date()}={})
  const $=id=>doc.getElementById(id);
  if(!$('simple-query'))return;
  const economy=$('query-economy'),indicator=$('query-indicator'),from=$('query-from'),to=$('query-to'),period=$('query-period'),custom=$('query-custom'),button=$('query-run'),status=$('query-status'),body=$('query-rows'),section=$('query-result');
- for(const [id,label] of Object.entries(ECONOMIES)){const o=doc.createElement('option');o.value=id;o.textContent=label;economy.append(o);}
- for(const [id,[label]] of Object.entries(INDICATORS)){const o=doc.createElement('option');o.value=id;o.textContent=label;indicator.append(o);}
+ function choices(select,groups){
+  for(const [label,items] of groups){const g=doc.createElement('optgroup');g.label=label;
+   for(const [id,value] of Object.entries(items)){const o=doc.createElement('option');o.value=id;o.textContent=Array.isArray(value)?value[0]:value;g.append(o);}
+   select.append(g);
+  }
+ }
+ choices(economy,ECONOMY_GROUPS);choices(indicator,INDICATOR_GROUPS);
  economy.value='HKG';indicator.value='NY.GDP.MKTP.CD';
  from.max=to.max=String(now().getUTCFullYear());
  period.value='5';
@@ -108,4 +164,4 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date()}={})
   }finally{running=false;controls.forEach(c=>c.disabled=false);section.setAttribute('aria-busy','false');}
  });
 }
-export {ECONOMIES,INDICATORS,querySpec,parseResult,fetchQuery,statusLabel,periodYears,mountSimpleQuery};
+export {ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS,querySpec,parseResult,fetchQuery,statusLabel,periodYears,mountSimpleQuery};
