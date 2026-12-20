@@ -1,3 +1,5 @@
+> **簡化開發方向（2026-12-20）：** Stage 55–72 的額外機器索證、資格及發布引擎已退役，回復 Stage 54 的唯讀機器核驗／暫停正式發布模式。既有正式研究資料、原始快照、五筆已刊載 GDP 參考資料及其來源標註、不可改寫的歷史資產和已登記契約均保留。未新增擷取、排程或發布功能；後續優先簡易數據查詢。
+
 > **現行政策更新：** 獨立真人／AI 覆核、登記及授權流程已退役。下方歷史流程不再適用；現行使用唯讀機器品質核驗，正式發布暫停。參閱 docs/machine-quality-publication.md。
 
 # 世界經濟體與社會發展研究平台（互動網站原型）
@@ -247,32 +249,3 @@ WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆�
 ### Independent review retired — machine quality publication policy
 
 Human and AI independent review, signer registration, GitHub queues and authorization commands are retired. Use `node scripts/wdi-publication.js machine-audit` for deterministic read-only checks. No automatic publication or human approval is required by the new proposed policy; the formal gate remains closed until machine-verifiable classification, source rights, scope and release transaction rules are implemented. See [machine quality publication policy](docs/machine-quality-publication.md). Local diagnostic workbenches remain private.
-
-### Stage 55 — Automated Data Quality & Publication Engine
-[Machine publication candidate and rollback guide](docs/stage55-machine-publication-engine.md). Deterministic pilot/full-batch audit and private candidate replay; no independent reviewer or deployment. Missing or undocumented status remains blocked.
-
-[Stage 56 source evidence resolution](docs/stage56-source-evidence-resolution.md): offline exact metadata product identification, observation-status separation, missing evidence worklist and private deterministic report verification. No independent review or publication.
-
-[Stage 57 automatic official source acquisition and binding](docs/stage57-source-acquisition.md): fixed HTTPS source plans, bounded private capture, exact registered source/row binding, and offline report replay. Current metadata/documents are candidates only; the publication gate is unchanged.
-
-[Stage 58 automated evidence qualification](docs/stage58-evidence-qualification.md): version-bound official source declarations, annual/unit and pilot period corroboration, machine-only eligibility matrix and private replay. Qualified declarations are not formal publication authority.
-
-[Stage 60 source-published data classification and policy migration](docs/stage60-source-published-policy.md): registered draft v2 contract, separate reference-only classification, exact local candidate preparation and lossless legacy migration. Active v1 and formal publication remain unchanged.
-
-[Stage 63 — Research Content Expansion & Source Qualification](docs/stage63-research-expansion.md): bounded local 2024 five-series source qualification; no new publication.
-
-[Stage 64 — Exact Period Verification and Multi-Indicator Reference Policy](docs/stage64-series-policy.md) adds a private replay of series-specific 2024 periods and a ten-row reference preview. The public GDP release remains unchanged.
-
-[Stage 65 — Multi-Indicator Evidence Contract & Reference Release Rehearsal](docs/stage65-multi-reference.md) registers a v3 draft and replays a private 5 → 15 → 5 → 15 migration. The active v2 release still contains five GDP references. The ten percentage records remain drafts.
-
-[Stage 66 — Series-Specific Rights Qualification and Publication Readiness](docs/stage66-series-rights.md) binds both percentage series to exact captured declarations, retries fixed official endpoints and produces private row-specific rights evidence queues. It grants no redistribution permissions, activates no schema and installs no data.
-
-[Stage 67 — Observation-Level Provider Provenance & Evidence Requests](docs/stage67-observation-provider.md) adds private observation/footnote receipts, exact dual-query replay and a version-specific original-provider evidence request queue. Source recapture does not confer permission; the ten drafts and the five published GDP references remain unchanged.
-
-[Stage 68 — Provider Evidence Intake & Reconciliation](docs/stage68-provider-evidence-intake.md) adds private version-bound response templates, opaque document receipts, duplicate/conflict and shared-artifact handling, and deterministic replay. Provider documents remain unauthenticated and cannot grant rights or activate a release.
-
-[Stage 69 — Provider Evidence File Intake & Append-Only History](docs/stage69-provider-evidence-history.md) adds bounded direct private file attachment, independently anchored replayable history, deterministic Stage 68 materialization and fork/prefix comparison. No provider authentication or release path is created.
-
-[Stage 70 — Provider Evidence Continuity & Verified Recovery](docs/stage70-provider-evidence-continuity.md) adds a bounded private checkpoint across exact replay-linked Stage 69 journals, explicit rollover, strict descendant acceptance and verified Stage 68 recovery. No provider authority, source refresh or publication path is created.
-
-[Stage 71 — Provider Evidence Request Planning & Gap Tracking](docs/stage71-provider-request-planning.md) derives a private, replay-bound worklist of exact observation gaps and individually selectable unsent documentation drafts without copying response contents or claiming provider authority, rights or publication.

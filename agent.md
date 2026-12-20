@@ -1,3 +1,5 @@
+> **最新使用者方向：** 以簡易官方數據擷取、展示、分析為優先。Stage 55–72 額外索證及發布引擎退役；保留現有正式數據、參考數據與基本安全／歷史完整性，不自動發布。
+
 > **現行政策更新：** 獨立真人／AI 覆核、登記及授權流程已退役。下方歷史流程不再適用；現行使用唯讀機器品質核驗，正式發布暫停。參閱 docs/machine-quality-publication.md。
 
 # 世界經濟體與社會發展研究平台｜開發代理工作規格
@@ -1397,48 +1399,3 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Independent review retired — machine quality publication policy
 
 Human and AI independent review, signer registration, GitHub queues and authorization commands are retired. Use `node scripts/wdi-publication.js machine-audit` for deterministic read-only checks. No automatic publication or human approval is required by the new proposed policy; the formal gate remains closed until machine-verifiable classification, source rights, scope and release transaction rules are implemented. See [machine quality publication policy](docs/machine-quality-publication.md). Local diagnostic workbenches remain private.
-
-### Stage 55 — Automated Data Quality & Publication Engine
-Use docs/stage55-machine-publication-engine.md. Only registered raw/metadata/citation proof and code-owned source-specific rules can yield a machine transaction. F is forecast, blank/unknown unspecified and null missing. No human or AI independent approval, no arbitrary input verdicts, no real data changes or deployment in candidate development. Preserve immutable snapshots and reject legacy transactions, tampered packages and partial cohorts.
-
-### Stage 56 source evidence boundary
-Use the Stage 56 offline source product resolver and machine-generated proof requirements (`docs/stage56-source-evidence-resolution.md`). Never promote blank observation flags on the basis of product names, treat general current licenses as version-specific permission, or infer exact scope from annual frequency. Do not commit private resolution reports. Stage 55 remains the publication policy.
-
-### Stage 57 source acquisition boundary
-Use the fixed official acquisition plan and private replay in `docs/stage57-source-acquisition.md`. Live HTTPS responses must match registered source anchors and original series/row digests; current metadata and document captures are candidate context, not historical origin authentication or a permission/scope/status grant. Do not commit captured source bundles or activate publication by capture status.
-
-### Stage 58 evidence qualification boundary
-Use the Stage 58 code-owned observed metadata digest registry and exact machine qualification tools (`docs/stage58-evidence-qualification.md`). Distinguish source license declarations, series unit/range, narrowly corroborated country periods, exact Stage 55 rights/scope and row-status proofs. Never infer actual from blank status or a different indicator's country metadata. Captured bytes remain private; do not grant publication or install a release from a qualification bundle.
-
-### Stage 59 exact source proof boundary
-Use the fixed pilot citation and dimensional replay tools (`docs/stage59-source-proof.md`). A blank World Bank flag is source-published-status-unspecified only when exact evidence is corroborated; it never means reported/actual. Bind rights and scope context to existing exact keys, but never treat the diagnostic dossier or queue as formal permission. Private evidence stays outside the checkout; no new publication policy, reviewer, formal data write, or deployment authorization.
-
-### Stage 60 source-published policy migration boundary
-The evidence contract 2.0.0 is a registered **draft** only; v1 remains active. Use the pinned prospective v2 reader and the Node migration tools in `docs/stage60-source-published-policy.md`. Source-published means exact source value with an unmarked original status, not actual, estimate or forecast. Keep the fourth reference partition separate from legacy comparison, ranking, aggregation, CSV, claims and retrieval. Exact rights and reference period gates remain mandatory, and the bundle cannot activate or install a release. Preserve v1 transaction bytes and reversible legacy snapshots; never downgrade a nonempty reference partition by relabeling. Private captures and candidates remain outside the checkout.
-
-### Stage 61–63 current reference policy and expansion boundary
-The Stage 61 v2 contract is active in a separate reference lane; Stage 62 published five GDP reference-only rows. Stage 63 uses the fixed 65-row / 21-endpoint diagnostic plan in docs/stage63-research-expansion.md. Do not modify either ledger or reference policy in Stage 63, infer formal status from a blank flag, reuse GDP period proof for other indicators, or publish private capture/qualification artifacts. New scope requires additive versioned rules and historic replay, not a change to the original reference transaction. No human/AI independent review or new scheduled jobs.
-
-### Stage 64 series-specific reference previews
-Follow [Stage 64](docs/stage64-series-policy.md). Replay the original five-row transaction with its immutable policy. Use the pinned second policy only for a complete private preview derived from verified Stage 63 inputs. Bind country periods to each series and distinguish the India ILO calendar from the national accounts fiscal period. Do not install a preview, infer new redistribution rights, alter the active GDP-only contract or export captures. Keep machine-only tests offline and public data unchanged.
-
-### Stage 65 multi-indicator draft and release rehearsal
-Follow [Stage 65](docs/stage65-multi-reference.md). Keep v2 active and the v3 validator pinned as a draft. The private engine must replay the complete Stage 64 bundle, preserve the first v2 transaction and restore the original snapshot exactly. Ten percentage rows and their citations must stay drafts with unresolved redistribution rights. The preview and simulation journal cannot be exported, installed or used as publication approval. Never commit private rehearsal files. Keep the public reader lazy and isolate all reference measurements from claims, comparison, rankings, aggregation, CSV and research retrieval.
-
-### Stage 66 series-specific rights qualification boundary
-Follow [Stage 66](docs/stage66-series-rights.md). Verify the committed Stage 65 rehearsal against its exact merged revision, replay pinned metadata and current terms, and retry only the fixed official source endpoints. Separate a declaration receipt from a version-specific redistribution proof. Keep source contributor categories distinct from exact row origin. Unregistered or unavailable documents, matching license labels and historical GDP rights cannot qualify the ten new rows. Keep v3 in draft, both active ledgers and the historical policy unchanged, and all captured bytes, rights queues and receipts private. No grant ingestion, automatic publication or independent reviewer.
-
-### Stage 67 observation-level provider evidence boundary
-Follow [Stage 67](docs/stage67-observation-provider.md). Replay the complete private Stage 66 report, exact source anchors, primary and dimensional rows and scoped metadata. Separate an explicit blank observation footnote from unavailable endpoints, missing exact year-scoped metadata and unregistered nonempty context. Do not infer an original provider or redistribution permission from series contributor categories, country notes, a catalogue field, matching observations or free text. Keep the ten evidence requests private and unsent; no permission ingestion, messages, data installation or changes to either ledger or contract activation. Preserve existing immutable runtime releases.
-
-### Stage 68 provider evidence intake boundary
-Follow [Stage 68](docs/stage68-provider-evidence-intake.md). Start from the fully replayed private Stage 67 bundle and bind every local response to the exact request, source version and lineage. Validate bounded opaque artifact bytes and digests; preserve duplicate counts, conflicting response identities and claims, and shared-document blockers without interpreting documents or authenticating senders. Keep all templates, input, responses, receipts and reconciliation bundles private, offline and outside every checkout. Do not fabricate responses, send messages, ingest grants or modify public data, either ledger, active v2/draft v3 or existing frozen source policy. No new permission, publication, activation or deployment path.
-
-### Stage 69 provider evidence history boundary
-Follow [Stage 69](docs/stage69-provider-evidence-history.md). Initialize only from a fully replayed Stage 68 private bundle. Use an independently retained accepted head token for every verification, descriptor, append, materialization or comparison. Read only bounded opaque regular local files outside every Git worktree, compute exact byte digests and request binding, and carry every preceding response forward through Stage 68. Preserve conflicting entries and divergent history; no automatic merge or concealed rebase. Head hashes are not signatures, globally enforced append-only storage or authority. Do not invent responses, expose private tokens or documents, send messages, ingest grants, activate contracts, publish, deploy or modify either ledger and original source bytes.
-
-### Stage 70 provider evidence continuity boundary
-Follow [Stage 70](docs/stage70-provider-evidence-continuity.md). Replay each Stage 69 segment against an externally accepted checkpoint, preserve all preceding entries and only accept a strict tail descendant or an explicit empty rollover from a full segment whose exact materialization becomes the next baseline. Limit to four ordered segments, 16 entries each and the original cumulative 64 response/2 MiB byte bounds. Reject stale, missing, reordered, corrupted or divergent input. Recovery writes only a new exact private Stage 68 bundle, never installs anything. Keep all private files and accepted checkpoint/head tokens separately protected outside every Git worktree. Do not infer provider authentication, send requests, ingest grants, publish, activate v3, alter either ledger or write official data.
-
-### Stage 71 provider evidence request planning boundary
-Follow [Stage 71](docs/stage71-provider-request-planning.md). Derive the ten exact row tasks only from fully replayed Stage 70 continuity and its independently retained accepted token; retain every blocker and distinguish missing, conflicting, shared and unauthenticated evidence. Generate only deterministic private worklists and individually selected unsent drafts with fixed questions and official record locators. Never copy response IDs, claim text/digests, artifact contents/digests or private tokens into draft text; do not invent responses, send or mark requests submitted, scrape contact details, ingest grants, install data, activate v3 or modify either ledger. Stale worklists and packets must fail against a changed accepted checkpoint. Keep the original research data and private files protected.
