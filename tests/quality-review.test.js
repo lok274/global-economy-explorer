@@ -1,7 +1,6 @@
 // Offline policy and GitHub attestation tests. Fabricated reviewer identities are test-only.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {readModel,validatePacket,gitBlobSha,assertWdiReleaseGate,validateReleaseGate,validateSubmissions}=require('../scripts/review/packet');
-const {attestReview,makeGitHubReader}=require('../scripts/review/github-attestation');
 const root=path.resolve(__dirname,'..');
 const NOW=new Date('2026-12-19T00:00:00.000Z'),start=new Date('2026-12-18T13:00:00.000Z'),later=new Date('2026-12-18T13:01:00.000Z'),done=new Date('2026-12-18T13:02:00.000Z');
 let checks=0;
@@ -59,39 +58,6 @@ const throws=(fn,pattern)=>{assert.throws(fn,pattern);checks++};
  const oldHold=appendReviewEvent(legacy,oldPacket,event(ilo.id,'needs_correction'),done);eq(inspectReviewPacket(legacy,oldHold,NOW).counts.needsCorrection,1);
  await reject(()=>validatePacket(Buffer.from('bad'),NOW),/Invalid/);
  await reject(()=>validatePacket(Buffer.alloc(4*1024*1024+1),NOW),/4 MiB/);
- // Same-repo review-only exact head and separate authorized reviewer; all identities are fixtures.
- const repo='lok274/global-economy-explorer',baseSha='a'.repeat(40),headSha='b'.repeat(40),packetPath='review-submissions/sample.json',prNumber=123;
- const submitter={login:'synthetic-submitter',id:1,type:'User'},reviewer={login:'test-reviewer',id:2,type:'User'};
- const pr={number:prNumber,state:'open',draft:false,base:{ref:'gh-pages',repo:{full_name:repo},sha:baseSha},head:{repo:{full_name:repo},sha:headSha},user:submitter,changed_files:1};
- const approval={id:10,user:reviewer,state:'APPROVED',commit_id:headSha,submitted_at:'2026-12-18T14:00:00Z',author_association:'COLLABORATOR'};
- const files=[{filename:packetPath,status:'added',sha:gitBlobSha(packetBytes)}];
- const fake=({pull=pr,reviews=[approval],changed=files,bytes=packetBytes,permission='write',finalPull=null,finalReviews=null}={})=>{
-   let seenPr=0,seenReviews=0;
-   return {json:async p=>p==='/pulls/123'?(++seenPr===2&&finalPull?finalPull:pull):{permission,user:reviewer},
-     list:async p=>p.endsWith('/files')?changed:(++seenReviews===2&&finalReviews?finalReviews:reviews),raw:async()=>bytes};
- };
- const invoke=reader=>attestReview({repo,prNumber,packetPath,baseSha,reader,now:NOW});
- const attested=await invoke(fake());eq(attested.identityVerified,true);eq(attested.approvedForFormalUse,false);eq(attested.attestation.headSha,headSha);eq(attested.attestation.prSubmitter,submitter.login);eq(attested.decisions.mappingBlocked,latest.quality(a.id).mapping?0:1);
- await reject(()=>invoke(fake({reviews:[]})),/No unique/);
- await reject(()=>invoke(fake({reviews:[{...approval,commit_id:'c'.repeat(40)}]})),/exact head/);
- await reject(()=>invoke(fake({reviews:[approval,{...approval,id:11,state:'DISMISSED',submitted_at:'2026-12-18T15:00:00Z'}]})),/withdrawn/);
- await reject(()=>invoke(fake({reviews:[{...approval,submitted_at:'2026-12-18T12:00:00Z'}]})),/predates/);
- await reject(()=>invoke(fake({pull:{...pr,user:reviewer}})),/own packet/);
- await reject(()=>invoke(fake({reviews:[{...approval,user:{...reviewer,type:'Bot'}}]})),/No unique/);
- await reject(()=>invoke(fake({reviews:[{...approval,author_association:'NONE'}]})),/owner\/member/);
- await reject(()=>invoke(fake({permission:'read'})),/write\/maintain/);
- await reject(()=>invoke(fake({changed:[{...files[0],status:'modified'}]})),/only newly added/);
- await reject(()=>invoke(fake({pull:{...pr,changed_files:2}})),/ONLY one/);
- await reject(()=>invoke(fake({pull:{...pr,head:{...pr.head,repo:{full_name:'someone/fork'}}}})),/same repository/);
- await reject(()=>invoke(fake({bytes:Buffer.concat([packetBytes,Buffer.from(' ')])})),/bytes/);
- await reject(()=>invoke(fake({finalPull:{...pr,head:{...pr.head,sha:'c'.repeat(40)}}})),/changed during/);
- await reject(()=>invoke(fake({finalReviews:[{...approval,state:'DISMISSED'}]})),/withdrawn/);
- await reject(()=>invoke(fake({reviews:[approval,{...approval,id:12,user:{login:'another',id:3,type:'User'},state:'CHANGES_REQUESTED',submitted_at:'2026-12-18T15:00:00Z'}]})),/requested changes/);
- // API wrapper fixed origin, token header and pagination. No requests to external service in tests.
- let calls=[];
- const reader=makeGitHubReader({repo,token:'fake-test-token',fetcher:async(url,options)=>{calls.push({url,options});return new Response(JSON.stringify(calls.length===1?[{id:1}]:[{id:2}]),{headers:calls.length===1?{link:'<ignored>; rel="next"'}:{}})}});
- eq((await reader.list('/pulls/123/reviews')).length,2);
- ok(calls.every(c=>c.url.startsWith('https://api.github.com/repos/'+repo+'/')&&c.options.redirect==='error'&&c.options.headers.Authorization==='Bearer fake-test-token'),'fixed API origin, read-only auth');
  const empty={sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}};
  assertWdiReleaseGate(empty);checks++;
  throws(()=>assertWdiReleaseGate({...empty,sources:[{catalogId:'S1',id:'SRC.WDI.test'}]}),/promotion blocked/);

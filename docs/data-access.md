@@ -1,3 +1,5 @@
+> **現行政策更新：** 獨立真人／AI 覆核、登記及授權流程已退役。下方歷史流程不再適用；現行使用唯讀機器品質核驗，正式發布暫停。參閱 machine-quality-publication.md。
+
 # 統一資料存取層 — 階段三
 狀態：靜態 GitHub Pages 體系的 Repository / Provider 重構（階段四已加入按需載入）；不是新的資料審批或後端權限系統。
 

@@ -1,6 +1,6 @@
 // Read-only projection for the public governance console. No approval, ETL or publication writes.
 const fs=require('node:fs'),path=require('node:path');
-const {root,sha256,readModel,validateSubmission,requireOk:ok,validateSubmissions}=require('./review/packet');
+const {root,sha256,readModel,requireOk:ok,validateSubmissions}=require('./review/packet');
 const p=require('./publication/pipeline'),etl=require('./etl/wdi');
 const target='data/governance-index.js',json=p.json;
 const full=rel=>path.join(root,rel),read=rel=>fs.readFileSync(full(rel));
@@ -26,7 +26,7 @@ function projection(state,batchInputs,submissions){
   const r={id:t.id,sequence:i+1,kind:plan.kind,date:plan.publicationDate,previousReleaseId:plan.previousReleaseId,targetReleaseId:plan.targetReleaseId??null,
     reason:plan.reason,batchId:plan.batchId??null,baseSha:plan.baseSha,planSha256:t.planSha256,snapshotSha256:plan.snapshotSha256,
     counts:p.counts(next),added:added.length,removed:removed.length,revised:isPromote?plan.changes.filter(c=>c.replaces).length:0,
-    review:isPromote?(p.aiReview(plan.review)?{kind:'ai',login:p.reviewLabel(plan.review),pr:plan.review.pullRequest,signerId:plan.review.signer.signerId,approvedAt:plan.review.reviewedAt,headSha:plan.review.headSha,packetSha256:plan.packetSha256}:{login:plan.review.reviewerLogin,pr:plan.review.pullRequest,reviewId:plan.review.reviewId,approvedAt:plan.review.approvedAt,headSha:plan.review.headSha,packetSha256:plan.packetSha256}):null,
+    review:isPromote?({login:plan.review.reviewerLogin,pr:plan.review.pullRequest,reviewId:plan.review.reviewId,approvedAt:plan.review.approvedAt,headSha:plan.review.headSha,packetSha256:plan.packetSha256}):null,
     authorization:a.kind==='configured-ai-policy'?{kind:'ai',login:'Configured AI policy: '+a.signerId,pr:a.prNumber,authorizedAt:a.authorizedAt}:{login:a.login,pr:a.prNumber,commentId:a.commentId,authorizedAt:a.authorizedAt},detail:{path:rel,sha256:digest}};
   releases.push(r);
   if(r.review)addEvent(t.id+':review','review',r.review.approvedAt,r.review.login,t.id,r.review.kind==='ai'?'封存之已登記簽署鍵 AI 證據（非真人身分核驗）':'封存之獨立 GitHub PR 覆核證明','ledger');
@@ -59,7 +59,7 @@ function projection(state,batchInputs,submissions){
  ok(Buffer.byteLength(body)<=8*1024*1024,'Governance index exceeds 8 MiB; partition it before release');
  files[target]=body;return {snapshot,files};
 }
-async function build({excludeSubmission=null}={}){
+async function build(){
  const state=await p.verifyReleaseGate(),entries=await etl.catalog();
  await etl.verifyRegistered(entries);
  const batchInputs=[];
@@ -74,26 +74,11 @@ async function build({excludeSubmission=null}={}){
  }
  await validateSubmissions();
  const submissions=[];
- for(const file of fs.readdirSync(full('review-submissions')).sort()){
-  if(file==='README.md'||file===excludeSubmission)continue;
-  const v=await validateSubmission(read('review-submissions/'+file),file),decisions=[],ai=file.endsWith('_ai.json');
-  for(const o of v.model.rows){const status=v.inspection.status(o.id);if(status!=='pending')decisions.push([o.id,status])}
-  submissions.push({file,...(ai?{kind:'ai'}:{}),batchId:v.model.key.batchId,reviewerLogin:ai?v.report.agentLabel:v.packet.reviewerLogin,sha256:v.report.packetSha256,
-   counts:v.inspection.counts,sourceDecision:ai?v.inspection.sourceEvent.decision:v.report.sourceDecision,lastRecordedAtUtc:v.inspection.lastRecordedAtUtc,decisions});
- }
  return projection(state,batchInputs,submissions);
 }
 async function main(){
  const writing=process.argv.includes('--write');
- let excludeSubmission=null;
- const prAt=process.argv.indexOf('--review-pr');
- if(prAt>=0){
-  const base=process.argv[prAt+1];ok(!writing&&/^[a-f0-9]{40}$/.test(base||''),'Invalid review-only PR base');
-  const diff=require('node:child_process').execFileSync('git',['diff','--name-status','--no-renames',base,'HEAD'],{cwd:root,encoding:'utf8'}).trim();
-  const match=diff.match(/^A	review-submissions\/([A-Za-z0-9._-]+\.json)$/);
-  if(match){excludeSubmission=match[1];console.log('Review-only PR: validating all submissions, excluding the unmerged packet from deployed projection comparison.')}
- }
- const {snapshot,files}=await build({excludeSubmission});
+ const {snapshot,files}=await build();
  for(const [rel,body] of Object.entries(files)){
   if(writing){fs.mkdirSync(path.dirname(full(rel)),{recursive:true});if(rel!==target&&fs.existsSync(full(rel)))ok(read(rel).toString('utf8')===body,'Immutable release projection differs '+rel);else fs.writeFileSync(full(rel),body)}
   else ok(fs.existsSync(full(rel))&&read(rel).toString('utf8')===body,'Stale governance projection '+rel+'; regenerate with node scripts/governance-index.js --write');

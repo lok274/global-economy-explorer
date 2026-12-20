@@ -25,27 +25,18 @@ async function validatePacket(bytes,date=new Date()){
   const inspection=inspectReviewPacket(model,packet,date),report=reviewReport(model,packet,date);
   return {packet,model,inspection,report:{...report,packetSha256:sha256(bytes)}};
 }
-async function validateSubmission(bytes,name,date=new Date()){
- if(name.endsWith('_ai.json'))return require('../publication/ai-review').validateAiPacket(bytes,date,{requireSigned:true,live:false});
- return validatePacket(bytes,date);
-}
 async function validateSubmissions(dir=path.join(root,'review-submissions')){
-  let count=0;
-  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
-    if(entry.name==='README.md')continue;
-    requireOk(entry.isFile()&&!entry.isSymbolicLink()&&/^[A-Za-z0-9._-]+\.json$/.test(entry.name),'Unexpected review submission '+entry.name);
-    await validateSubmission(fs.readFileSync(path.join(dir,entry.name)),entry.name);count++;
-  }
-  return count;
+ for(const entry of fs.readdirSync(dir,{withFileTypes:true}))requireOk(entry.name==='README.md'&&entry.isFile()&&!entry.isSymbolicLink(),'Repository evidence submissions are retired: '+entry.name);
+ return 0;
 }
 // Legacy helper for an unjournaled bundle: any WDI is rejected unless it goes through
 // the separate journal replay gate (validateReleaseGate).
 function assertWdiReleaseGate(bundle){
   const direct=r=>typeof r?.id==='string'&&/^(?:SRC|CIT|OBS)\.WDI-/.test(r.id)||typeof r?.sourceRef==='string'&&r.sourceRef.startsWith('SRC.WDI-');
   const rows=[...bundle.sources,...bundle.citations,...bundle.claims,...Object.values(bundle.observations).flat()];
-  requireOk(!bundle.sources.some(s=>s.catalogId==='S1')&&!rows.some(direct),'WDI promotion blocked: no separately authorized reviewed publication workflow');
+  requireOk(!bundle.sources.some(s=>s.catalogId==='S1')&&!rows.some(direct),'WDI promotion blocked: machine quality publication policy not yet eligible');
 }
 async function validateReleaseGate(){
   return require('../publication/pipeline').verifyReleaseGate();
 }
-module.exports={root,packetLimit,sha256,gitBlobSha,requireOk,parsePacket,readModel,validatePacket,validateSubmission,validateSubmissions,assertWdiReleaseGate,validateReleaseGate};
+module.exports={root,packetLimit,sha256,gitBlobSha,requireOk,parsePacket,readModel,validatePacket,validateSubmissions,assertWdiReleaseGate,validateReleaseGate};

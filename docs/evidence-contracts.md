@@ -1,3 +1,5 @@
+> **現行政策更新：** 獨立真人／AI 覆核、登記及授權流程已退役。下方歷史流程不再適用；現行使用唯讀機器品質核驗，正式發布暫停。參閱 machine-quality-publication.md。
+
 # 證據資料契約 v1.0.0 — Source / Citation / Claim / Observation
 
 本文件落實 agent.md §6.6、§7、§7.1、§7.3、§8.2–8.3。使用無外部依賴的純 JavaScript、JSON 相容記錄及 JSON Schema 2020-12；未指定資料庫產品。準確性與再使用權仍須逐項人工確認。

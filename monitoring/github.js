@@ -1,6 +1,6 @@
 import { normalizeRuns,POLICY } from "./rules.js";
 export const REPO="https://github.com/lok274/global-economy-explorer";
-export const WORKFLOWS=Object.freeze({monitor:"data-observability.yml",etl:"wdi-etl.yml",publication:"wdi-publication.yml"});
+export const WORKFLOWS=Object.freeze({monitor:"data-observability.yml",etl:"wdi-etl.yml",publication:"research-validation.yml"});
 export const workflowUrl=kind=>REPO+'/actions/workflows/'+WORKFLOWS[kind];
 export const runUrl=id=>REPO+'/actions/runs/'+id;
 export async function getRuns(kind,{fetcher=globalThis.fetch,signal=AbortSignal.timeout(12000)}={}){

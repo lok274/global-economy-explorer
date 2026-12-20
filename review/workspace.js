@@ -28,7 +28,7 @@ function createReviewWorkspace(model,onChanged){
   }
   function renderForm(host,type,q=null){
     host.replaceChildren();
-    if(!packet){host.append(el('p','先輸入 GitHub 帳戶名稱並開始本機覆核，才可記錄決定。'));return}
+    if(!packet){host.append(el('p','先輸入本機操作名稱並開始本機覆核，才可記錄決定。'));return}
     const targetId=type==='source'?model.source.id:q.observation.id,latest=type==='source'?inspection.sourceEvent:inspection.latest(targetId);
     if(latest){const previous=el('div','','review-prior');previous.append(el('strong','最近本機決定：'+DECISION_LABELS[latest.decision]),el('p',latest.note),el('small',latest.recordedAtUtc+' · 事件 #'+latest.sequence));host.append(previous)}
     if(type==='observation'){
@@ -49,7 +49,7 @@ function createReviewWorkspace(model,onChanged){
     for(const [key,label] of checks){const l=el('label'),input=el('input');input.type='checkbox';inputs[key]=input;l.append(input,document.createTextNode(' '+label));checklist.append(l)}
     form.append(checklist);
     const label=el('label','覆核證據／理由'),note=el('textarea');note.rows=3;note.required=true;note.minLength=8;note.maxLength=1200;note.placeholder='只填可公開的來源、口徑或異常理由（至少 8 字元；不要輸入密碼、token、私人資料）';label.append(note);form.append(label);
-    const hint=el('p','此決定只儲存在本機，身分未驗證；若匯出並提交公開 GitHub，文字和帳戶名稱將公開。請勿輸入機密。','review-hint'),save=el('button','儲存本機覆核事件','solid');save.type='submit';form.append(hint,save);
+    const hint=el('p','此決定只儲存在本機，身分未驗證；匯出封包只供本機使用，不可提交 GitHub。請勿輸入機密。','review-hint'),save=el('button','儲存本機覆核事件','solid');save.type='submit';form.append(hint,save);
     form.addEventListener('submit',event=>{
       event.preventDefault();
       try{
@@ -101,7 +101,7 @@ function createReviewWorkspace(model,onChanged){
       if(invalidStored)throw Error('先備份並清除無效本機草稿，才可匯入');
       // Never silently replace divergent work, different reviewer or later history.
       if(packet&&(packet.reviewerLogin!==imported.reviewerLogin||packet.createdAtUtc!==imported.createdAtUtc||packet.events.length>imported.events.length||packet.events.some((e,i)=>JSON.stringify(e)!==JSON.stringify(imported.events[i]))))throw Error('匯入與現有草稿歷史衝突。請先匯出備份並明確清除本機草稿。');
-      persist(imported);feedback('已載入本機覆核封包；GitHub 身分仍未驗證。')
+      persist(imported);feedback('已載入本機覆核封包；本機名稱不代表已驗證身分。')
     }catch(e){feedback(e.message)}finally{input.value=''}
   });
   refresh();

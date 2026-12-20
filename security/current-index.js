@@ -1,5 +1,6 @@
 // Reuse the existing public policy baseline; validate current integrity using only aggregate metadata.
 import { SECURITY_INDEX as POLICY_BASELINE } from "../data/security-index.js";
 import { INTEGRITY_SUMMARY } from "./integrity-summary.js";
-const SECURITY_INDEX=Object.freeze({...POLICY_BASELINE,integrity:INTEGRITY_SUMMARY});
+import {retiredReviewPolicy} from "./review-retirement.js";
+const SECURITY_INDEX=Object.freeze({...retiredReviewPolicy(POLICY_BASELINE),integrity:INTEGRITY_SUMMARY});
 export { SECURITY_INDEX };

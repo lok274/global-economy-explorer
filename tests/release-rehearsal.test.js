@@ -1,7 +1,7 @@
 // Offline synthetic review fixture identities only; real frozen rows are never promoted on disk.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {root,readModel,validatePacket,gitBlobSha}=require('../scripts/review/packet');
-const p=require('../scripts/publication/pipeline');
+const p=require('./fixtures/legacy-publication-fixture');
 const {catalog,buildRehearsal,rehearse:liveRehearse,verifyWith,verifyReport:liveVerify,summary}=require('../scripts/publication/rehearsal');
 const cli=require('../scripts/wdi-release-rehearsal');
 const batch='WDI-CORE-921E25BD81C51A40EC453299',cohort='gdp_nominal/2024/reported';
@@ -50,7 +50,7 @@ const batch='WDI-CORE-921E25BD81C51A40EC453299',cohort='gdp_nominal/2024/reporte
  await assert.rejects(()=>verifyReport(withPacket,Buffer.concat([bytes,Buffer.from(' ')])),/Exact original/);
  assert.deepEqual(await verifyReport(withPacket,bytes),withPacket);
  const done=await rehearse({batchId:batch,selection:{ids:[reported.id,estimate.id]},packetBytes:bytes});
- assert.equal(done.status,'local-review-selection-complete-awaiting-remote-authority');assert.equal(done.authority.publicationAllowed,false);
+ assert.equal(done.status,'local-selection-complete-awaiting-machine-policy');assert.equal(done.authority.publicationAllowed,false);
  const stale=await rehearse({batchId:batch,selection:{ids:[reported.id,estimate.id]},packetBytes:Buffer.from(JSON.stringify(source(packet,later))+'\n')});
  assert.equal(stale.projection.locallyCandidate,0);assert.ok(stale.rows.every(x=>x.localDecision==='stale'));
  const older=await readModel('WDI-CORE-001'),wrong=Buffer.from(JSON.stringify(newReviewPacket(older,'fixture-reviewer',start))+'\n');

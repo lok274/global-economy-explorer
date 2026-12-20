@@ -20,7 +20,7 @@ function render(){
  $('metrics').replaceChildren(metric('可驗證資料檔案',index.integrity.total,'清單固定 SHA-256'),metric('應用入口 CSP',index.pages.length,'meta policy'),metric('受規範工作流',index.workflows.count,'唯讀 GitHub Actions'),metric('固定上游 Actions',Object.keys(index.workflows.pins).length,index.workflows.uses+' 次使用'));
  $('controls').replaceChildren(controls([
  ['資料用途及禁止公開分類','公開路徑政策、高信心秘密形狀預檢','已建立','green'],
- ['獨立覆核與發布授權','共用 Node 端權限檢查；既有身分與獨立性核驗不放寬','已建立','green'],
+ ['原始資料品質核驗','獨立覆核入口已退役；機器核驗唯讀，正式發布暫停','已建立','green'],
  ['歷史快照防改寫','CI 比較先前版本與當前版本','已建立','green'],
  ['供應鏈與工作流最小權限','固定 action commit SHA；不保留 checkout 憑證','已建立','green'],
  ['本機資料大小限制','解析前限制，保留本機資料清除操作','已建立','green']

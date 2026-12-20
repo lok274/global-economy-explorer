@@ -1,3 +1,5 @@
+> **現行政策更新：** 獨立真人／AI 覆核、登記及授權流程已退役。下方歷史流程不再適用；現行使用唯讀機器品質核驗，正式發布暫停。參閱 machine-quality-publication.md。
+
 # Stage 35 — Official Data Release Readiness & Research Activation
 
 本階段基於現有草稿、品質契約及本機覆核工作台，**不執行正式發布、資料映射新增、身分核准或網站部署**。只有既有可信發布管線可變更正式資料。

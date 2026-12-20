@@ -1,3 +1,5 @@
+> **現行政策更新：** 獨立真人／AI 覆核、登記及授權流程已退役。下方歷史流程不再適用；現行使用唯讀機器品質核驗，正式發布暫停。參閱 docs/machine-quality-publication.md。
+
 # 世界經濟體與社會發展研究平台（互動網站原型）
 
 > **Global Economy & Society Explorer** · 依據 [`agent.md`](./agent.md)（v2.0 規格）設計之跨學科互動學習與比較原型
@@ -242,15 +244,6 @@ WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆�
 
 首批 WDI 發布前本機演練：明確 cohort／最多 40 個 ID、逐筆原始引證及品質限制、未認證本機覆核狀態、擬定映射和可獨立重演私人報告；不新增正式資料、身分、授權或部署。參閱 [正式研究數據發布演練](docs/first-release-rehearsal.md)。
 
-### Stage 52 — Data Quality & Independent Evidence Acceptance
+### Independent review retired — machine quality publication policy
 
-在 Stage 51 私人演練清單上獨立重讀已登記原始／第二次回應、元資料、逐筆數值尺度及精確引證，重演私人交接清單並提示 API 空白狀態、附註、財政年和聚合限制。全部真人覆核及發布權限仍須實際驗證。參閱 [資料品質及獨立證據驗收](docs/first-release-evidence-acceptance.md)。
-
-### Stage 53B — AI-only review candidate
-The optional signed, provider-neutral [independent AI review policy](docs/ai-agent-review.md) supports the fixed 13-record WDI pilot with no per-batch human review or confirmation. One-time independent agent key registration is required. No configured production agent or official data is added.
-
-### Stage 53D — GitHub-native asynchronous AI review
-無外部 HTTPS 端點的獨立 agent 任務佇列、有限租約重試、簽署結果及精確證據 PR：[操作及部署文件](docs/ai-queue.md)。不自動合併或發布。
-
-### Stage 53E — Observation Status Resolution & Classification
-空白／未確認 WDI 狀態保留 unspecified；有界本機文檔、逐筆引文、簽署分類及原 Stage 53B status 檢核建議：[操作文件](docs/observation-status-resolution.md)。不改正式數據、原有覆核任務或發布規則。
+Human and AI independent review, signer registration, GitHub queues and authorization commands are retired. Use `node scripts/wdi-publication.js machine-audit` for deterministic read-only checks. No automatic publication or human approval is required by the new proposed policy; the formal gate remains closed until machine-verifiable classification, source rights, scope and release transaction rules are implemented. See [machine quality publication policy](docs/machine-quality-publication.md). Local diagnostic workbenches remain private.

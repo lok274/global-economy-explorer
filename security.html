@@ -8,7 +8,7 @@
 <title>資料安全與存取控制 | Global Economy Explorer</title>
 <link rel="stylesheet" href="./governance.css">
 <link rel="stylesheet" href="./security.css">
-<script type="module" src="./runtime/security-2186f8d8eccee1fe8235c10f/security/console.js"></script>
+<script type="module" src="./runtime/security-125c8a4ef8ec47b1f918a98a/security/console.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">跳至主要內容</a>
@@ -50,7 +50,7 @@
    </section>
    <section id="integrity" class="view" hidden>
     <section class="panel"><div class="panel-head"><div><h2>按資料分區驗證 SHA-256</h2><p>按需取得目前網站所提供的根目錄資料檔案，與版本化完整性清單比較。不修改或下載到本機儲存。</p></div></div><div id="manifest-summary"></div><div class="filters"><label>資料分區<select id="verify-group"></select></label><button id="verify-start" class="btn primary">開始驗證</button><button id="verify-cancel" class="btn secondary" disabled>取消</button></div><p id="verify-progress" class="feedback" role="status">尚未執行實際檔案驗證。</p><div id="verify-results"></div></section>
-    <section class="panel"><h2>歷史資料防竄改</h2><p>CI 比較上一個可信版本與新版本：既有 runtime、原始資料快照、封存發布細節、已提交覆核封包與固定覆蓋錨點不得改寫或移除。正式交易鏈仍由原先的追加及獨立授權規則驗證。</p><p>SHA-256 一致性不是簽章；若整個網站及清單同時被控制，仍須透過可信 Git commit、遠端保護及離線備份核驗。</p></section>
+    <section class="panel"><h2>歷史資料防竄改</h2><p>CI 比較上一個可信版本與新版本：既有 runtime、原始資料快照、封存發布細節、已提交覆核封包與固定覆蓋錨點不得改寫或移除。正式交易鏈保留原始歷史，現階段拒絕所有新增交易；機器品質發布政策尚未啟用寫入。</p><p>SHA-256 一致性不是簽章；若整個網站及清單同時被控制，仍須透過可信 Git commit、遠端保護及離線備份核驗。</p></section>
    </section>
    <section id="workflows" class="view" hidden>
     <section class="panel"><h2>工作流最小權限與固定版本</h2><div id="workflow-details"></div><p>所有目前核准 Actions 均固定到已核實上游完整 commit SHA，而非可移動標籤；checkout 不保留 token。固定版本不代表已完成第三方完整代碼審計或永遠沒有漏洞。</p><a class="btn secondary" href="https://github.com/lok274/global-economy-explorer/actions" target="_blank" rel="noopener noreferrer">查閱 CI 與監控執行 ↗</a></section>
