@@ -256,3 +256,5 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 [Stage 57 automatic official source acquisition and binding](docs/stage57-source-acquisition.md): fixed HTTPS source plans, bounded private capture, exact registered source/row binding, and offline report replay. Current metadata/documents are candidates only; the publication gate is unchanged.
 
 [Stage 58 automated evidence qualification](docs/stage58-evidence-qualification.md): version-bound official source declarations, annual/unit and pilot period corroboration, machine-only eligibility matrix and private replay. Qualified declarations are not formal publication authority.
+
+[Stage 60 source-published data classification and policy migration](docs/stage60-source-published-policy.md): registered draft v2 contract, separate reference-only classification, exact local candidate preparation and lossless legacy migration. Active v1 and formal publication remain unchanged.

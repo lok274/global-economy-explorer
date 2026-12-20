@@ -82,7 +82,7 @@ async function build(){
  const index={schemaVersion:'1.0.0',policyVersion:POLICY,scope:'public-contract-metadata-only',registrySha256:hashFile(REGISTRY),contractId:ID,activeVersion:v.active,
   versions:reg.versions.map(x=>({...x,status:v.states.get(x.version),schema:v.schemas.get(x.version),compatibility:v.diffs.get(x.version)||null})),
   events:reg.events,consumers:CONSUMERS,references:REFERENCES,limits:['Only canonical evidence bundle and its four evidence record definitions are registered.','Shape diagnostics cannot prove statistical semantics, cross-record rules, historical migrations or human approval.','Code-defined references are inventory only; existing independent gates remain authoritative.']};
- return {index,body:'// Generated contract metadata; never approval, migration or data publication.\nconst CONTRACT_INDEX = '+json(index).trimEnd()+';\nexport { CONTRACT_INDEX };\n'};
+ return {index,body:'// Generated contract metadata; never approval, migration or data publication.\nconst CONTRACT_INDEX = '+JSON.stringify(index)+';\nexport { CONTRACT_INDEX };\n'};
 }
 async function verifyHistory(prior){
  ensure(/^[a-f0-9]{40}$/.test(prior||''),'Verified prior commit SHA required');

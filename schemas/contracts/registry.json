@@ -13,6 +13,17 @@
       "migration": "Not applicable: adopting existing version without transformation.",
       "rollback": "Retain existing schema and validator; revert only the new governance layer if needed.",
       "consumerPlan": "Existing Source, Citation, Claim and Observation validation, registered WDI staging, publication replay, comparison, retrieval and export remain unchanged."
+    },
+    {
+      "version": "2.0.0",
+      "previousVersion": "1.0.0",
+      "schemaPath": "schemas/contracts/evidence-bundle/2.0.0.schema.json",
+      "schemaSha256": "246a7655cdc828a59bb863e7470ec8aff3fcae28378d2b75bd1f0f86d3b3fbf8",
+      "validatorSha256": "c574ed6bbe7725212c27cd96364452c132114a4d47c4d0bc751335c019fcbea8",
+      "change": "Draft breaking contract adds isolated reference-only source-published WDI observations with explicit raw status and exact source proof locator digests.",
+      "migration": "Retag legacy records only; preserve every existing mode, value and citation; privately preview source-published records in a separate draft bundle without formal writes.",
+      "rollback": "Restore byte-equivalent canonical v1 snapshot from empty reference partition. Reject downgrading any nonempty reference partition to legacy observation modes.",
+      "consumerPlan": "Node-only draft reader; current v1 website, comparison, ranking, CSV, M12, claims and formal release gate reject v2. Future separately approved activation must implement reference-specific display and ledger dispatch."
     }
   ],
   "events": [
@@ -20,6 +31,11 @@
       "version": "1.0.0",
       "to": "active",
       "reference": "Initial registration of the already implemented evidence v1.0.0; not a new data release or reviewer approval."
+    },
+    {
+      "version": "2.0.0",
+      "to": "draft",
+      "reference": "Stage 60 draft schema registration and isolated migration rehearsal; not activation, data release or independent review."
     }
   ]
 }
