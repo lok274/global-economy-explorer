@@ -9,6 +9,10 @@ const expectedOfflineRequest=(page,request)=>page==='monitoring.html'&&request.m
 // A deliberately synthetic WDI response (never sent to World Bank or formal data).
 const CHART_URL='https://api.worldbank.org/v2/country/HKG/indicator/NY.GDP.MKTP.CD?source=2&date=2019:2025&format=json&per_page=100&footnote=y';
 function chartFixture(request){
+ // Stage 65: exact single-year geography sample; never fetch in the smoke.
+ const mapValues={HKG:3,USA:22,JPN:33},mapCode=Object.keys(mapValues).find(code=>request.url===CHART_URL.replace('/HKG/','/'+code+'/').replace('2019:2025','2025:2025'));
+ if(request.method==='GET'&&mapCode)return JSON.stringify([{sourceid:'2',page:1,pages:1,total:1,lastupdated:'2025-12-01'},[{indicator:{id:'NY.GDP.MKTP.CD'},countryiso3code:mapCode,date:'2025',value:mapValues[mapCode],obs_status:mapCode==='JPN'?'F':'',footnote:''}]]);
+
  const extras={
   'NY.GDP.PCAP.CD':[10,12,null,16,18,20,22],
   'SP.POP.TOTL':[100,120,140,160,180,200,220],
@@ -496,6 +500,8 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
         const reviewPrefix=manifest.pages.find(p=>p.page==='wdi-review.html').bootstrap.slice(0,-'wdi-review.js'.length);
         add('simple-query-versioned-css',await evalJS("(()=>{const href="+JSON.stringify(server.origin+'/'+reviewPrefix+'wdi-review.css')+";const css=[...document.styleSheets].find(s=>s.href===href);return !!css&&[...css.cssRules].some(r=>r.selectorText==='.query-trend')&&!performance.getEntriesByType('resource').some(r=>r.name==="+JSON.stringify(server.origin+'/wdi-review.css')+")})()"));
         add('simple-query-lazy-chart',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/query-chart.js'))"));
+        add('map-lazy-cold',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/economy-map.js')||r.name.endsWith('/review/economy-map-data.js'))"));
+
         await evalJS("document.getElementById('query-period').value='custom';document.getElementById('query-period').dispatchEvent(new Event('change'));document.getElementById('query-from').value='2019';document.getElementById('query-to').value='2025';document.getElementById('query-run').focus()");
         await key('Enter');
         add('simple-query-chart-visible',await wait("!document.getElementById('query-chart').hidden&&!!document.querySelector('#query-chart svg')"));
@@ -539,6 +545,22 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
         add('indicator-narrow-contained',await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&getComputedStyle(document.querySelector('.indicator-graph')).overflowX==='auto'"));
         await evalJS("document.getElementById('indicator-compare-clear').click()");
         add('indicator-clear-no-network',chartRequests===5&&await evalJS("document.querySelector('.indicator-out').children.length===0"));
+        await evalJS("document.getElementById('economy-map').open=true");
+        add('map-65-offline-points',await wait("document.querySelectorAll('.map-vector circle').length===65&&document.querySelector('.map-vector path').getAttribute('d').length>10000&&document.getElementById('map-economy').options.length===66"));
+        add('map-open-no-api',chartRequests===5);
+        await evalJS("(()=>{const r=document.getElementById('map-region');r.value='東亞及東南亞';r.dispatchEvent(new Event('change'));document.getElementById('map-focus-region').click()})()");
+        add('map-region-zoom',await evalJS("document.querySelectorAll('.map-vector circle').length===12&&document.querySelector('.map-vector').getAttribute('viewBox')!=='0 0 720 360'"));
+        await evalJS("(()=>{document.getElementById('map-world-view').click();const r=document.getElementById('map-region');r.value='';r.dispatchEvent(new Event('change'));const q=document.getElementById('map-search');q.value='USA';q.dispatchEvent(new Event('input'))})()");
+        add('map-search-selection',await evalJS("document.querySelectorAll('.map-vector circle').length===1&&document.getElementById('map-economy').value==='USA'"));
+        await evalJS("(()=>{document.getElementById('map-apply').click();document.getElementById('map-add').click();const q=document.getElementById('map-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById('map-economy');s.value='JPN';s.dispatchEvent(new Event('change'));document.getElementById('map-add').click();const y=document.getElementById('map-year');y.value='2025';y.dispatchEvent(new Event('change'));document.getElementById('map-run').focus()})()");
+        add('map-apply-no-api',chartRequests===5&&await evalJS("document.getElementById('query-economy').value==='USA'&&document.getElementById('query-status').textContent.includes('上一次查詢')"));
+        await key('Enter');
+        add('map-exact-sample',await wait("document.querySelectorAll('table[aria-label=地圖同年原始數據] tbody tr').length===3&&document.querySelector('[data-map-code=HKG]').getAttribute('data-map-state')==='value'&&document.querySelector('[data-map-code=USA]').getAttribute('data-map-state')==='value'&&document.querySelector('[data-map-code=JPN]').getAttribute('data-map-state')==='forecast'"));
+        add('map-bounded-read',chartRequests===8);
+        add('map-narrow-contained',await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&getComputedStyle(document.querySelector('.map-scroll')).overflowX==='auto'"));
+        await evalJS("(()=>{const y=document.getElementById('map-year');y.value='2024';y.dispatchEvent(new Event('change'))})()");
+        add('map-stale-cleared-no-api',chartRequests===8&&await evalJS("!document.querySelector('table[aria-label=地圖同年原始數據]')&&document.querySelector('[data-map-code=USA]').getAttribute('data-map-state')==='unqueried'"));
+
 
        }finally{chartTesting=false}
       }
