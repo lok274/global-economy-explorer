@@ -14,7 +14,7 @@ const HASH_EXCLUSIONS=new Set([INDEX,INTEGRITY,'data/acceptance-release.js','dat
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const json=x=>JSON.stringify(x,null,2)+'\n';
 const raw=p=>fs.readFileSync(path.join(root,p));
-function csp(page){return ["default-src 'self'","script-src 'self'","style-src 'self' 'unsafe-inline'","img-src 'self' data: blob:","font-src 'self'","connect-src 'self'"+(page==='monitoring.html'?' https://api.github.com':''),"object-src 'none'","base-uri 'none'","form-action 'none'","frame-src 'none'","worker-src 'none'","manifest-src 'none'"].join('; ')}
+function csp(page){return ["default-src 'self'","script-src 'self'","style-src 'self' 'unsafe-inline'","img-src 'self' data: blob:","font-src 'self'","connect-src 'self'"+(page==='monitoring.html'?' https://api.github.com':page==='wdi-review.html'?' https://api.worldbank.org':''),"object-src 'none'","base-uri 'none'","form-action 'none'","frame-src 'none'","worker-src 'none'","manifest-src 'none'"].join('; ')}
 function walk(dir='',base=root){
  const files=[];
  for(const e of fs.readdirSync(path.join(base,dir),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){

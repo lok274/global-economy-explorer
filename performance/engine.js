@@ -57,7 +57,7 @@ function comparePackages(packages,baseline){
  const relative=(value,slack)=>value+Math.max(slack,Math.floor(value*LIMITS.relativeBps/10000));
  for(const p of packages){
   const latest=baseline.policyVersion===CURRENT_POLICY;
-  // Only the production archive's relative capacity allowance advances; prior page and other caps stay fixed.
+  // Preserve historical caps and bound the optional query closure.
   const b=(latest?STAGE43_BASELINE:baseline).packages.find(x=>x.environment===p.environment);
   const cap=latest&&p.environment==='production'?baseline.packages.find(x=>x.environment===p.environment):b;
   for(const key of ['packageBytes','packageFiles']){add(p.environment,null,key,p.capacity[key],Math.min(LIMITS[key],Math.floor(cap.capacity[key]*(10000+LIMITS.relativeBps)/10000)))}
@@ -65,7 +65,10 @@ function comparePackages(packages,baseline){
    const old=b.pages.find(x=>x.page===page.page);
    if(page.page==='index.html')add(p.environment,page.page,'mainInitialJsBytes',page.initialJsBytes,LIMITS.mainInitialJsBytes);
    if(!old)add(p.environment,page.page,'newPageInitialJsBytes',page.initialJsBytes,LIMITS.newPageInitialJsBytes);
-   else for(const [key,slack] of [['initialJsBytes',LIMITS.jsCssSlackBytes],['reachableJsBytes',LIMITS.jsCssSlackBytes],['cssBytes',LIMITS.jsCssSlackBytes],['htmlBytes',LIMITS.htmlSlackBytes]])add(p.environment,page.page,key,page[key],latest&&page.page==='wdi-review.html'&&key==='initialJsBytes'?Math.min(WDI_INITIAL_LIMIT,relative(old[key],slack)):relative(old[key],slack));
+   else for(const [key,slack] of [['initialJsBytes',LIMITS.jsCssSlackBytes],['reachableJsBytes',LIMITS.jsCssSlackBytes],['cssBytes',LIMITS.jsCssSlackBytes],['htmlBytes',LIMITS.htmlSlackBytes]]){
+    const wdi=latest&&page.page==='wdi-review.html',quick=wdi&&page.initialJsFiles===2&&page.initialJsBytes<=12000;
+    add(p.environment,page.page,key,page[key],wdi&&key==='initialJsBytes'?Math.min(WDI_INITIAL_LIMIT,relative(old[key],slack)):relative(old[key],slack)+(quick?({reachableJsBytes:8192,htmlBytes:1024}[key]||0):0));
+   }
   }
  }
  return checks;

@@ -12,7 +12,7 @@ const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-mani
  for(const p of [undefined,null,'read','triage','owner','WRITE','__proto__',{},'write']){if(p!=='write')ok(!access.isReviewerPermission(p));ok(!access.isAuthorizerPermission(p))}
  ok(!fs.existsSync(path.join(root,'scripts/review/github-attestation.js')));ok(!require('../scripts/publication/pipeline').authorize);
  eq(s.checkPages(),[]);eq(s.checkWorkflows().findings,[]);eq(s.checkWorkflows().files,3);
- for(const page of s.PAGES){const policy=s.csp(page);ok(policy.includes("script-src 'self';"));ok(!policy.includes("script-src 'self' 'unsafe-inline'"));ok(policy.includes("object-src 'none'"));ok(policy.includes("form-action 'none'"));eq(policy.includes('https://api.github.com'),page==='monitoring.html');ok(read(page).includes(policy))}
+ for(const page of s.PAGES){const policy=s.csp(page);ok(policy.includes("script-src 'self';"));ok(!policy.includes("script-src 'self' 'unsafe-inline'"));ok(policy.includes("object-src 'none'"));ok(policy.includes("form-action 'none'"));eq(policy.includes('https://api.github.com'),page==='monitoring.html');eq(policy.includes('https://api.worldbank.org'),page==='wdi-review.html');ok(read(page).includes(policy))}
  const proj=s.build();
  for(const [p,text] of Object.entries(proj.files))eq(read(p),text);
  ok(!proj.inventory.records.some(r=>r.path.includes('security-integrity')||r.path==='data/acceptance-release.js'||r.path==='data/acceptance-reviews.js'));ok(proj.inventory.records.some(r=>r.path==='data/publication-ledger.json'));ok(proj.inventory.records.some(r=>r.path.startsWith('data/imports/')));

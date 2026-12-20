@@ -2,13 +2,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{createHash}=re
 const {moduleGraph,reachableModuleGraph,dynamicImports}=require('../scripts/site-manifest');
 let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=v=>{assert.ok(v);n++};
 (async()=>{
- const staticGraph=moduleGraph('wdi-review.js'),all=reachableModuleGraph('wdi-review.js'),advanced=['review/worklist-audit-panel.js','review/findings-panel.js','review/findings-reconciliation-panel.js'];
+ const staticGraph=moduleGraph('review/legacy-review.js'),all=reachableModuleGraph('review/legacy-review.js'),queryGraph=moduleGraph('wdi-review.js'),advanced=['review/worklist-audit-panel.js','review/findings-panel.js','review/findings-reconciliation-panel.js'];
  eq(dynamicImports('review/deferred-tools.js'),advanced);
  for(const p of [...advanced,'review/remediation-progress.js','review/followup-manifest.js','review/collection-snapshot.js']){ok(!staticGraph.includes(p));ok(all.includes(p))}
  for(const p of ['review/plan-panel.js','review/workspace.js','review/release-readiness.js','review/portable-json.js','review/download-json.js'])ok(staticGraph.includes(p));
  ok(!all.some(p=>/partitions\/(?:published|teaching)|official-observations|evidence-registry|repositories\/evidence|scripts\/review/.test(p)));
  ok(!reachableModuleGraph('app/core/bootstrap.js').some(p=>advanced.includes(p)));
- const bytes=a=>a.reduce((v,p)=>v+fs.statSync(p).size,0);ok(bytes(staticGraph)<=300000);ok(bytes(all)<=418013);ok(bytes(staticGraph)<bytes(all)*.75);
+ const bytes=a=>a.reduce((v,p)=>v+fs.statSync(p).size,0);ok(bytes(staticGraph)<=300000);ok(bytes(all)<=418013);ok(bytes(staticGraph)<bytes(all)*.75);ok(bytes(queryGraph)<12000);ok(!queryGraph.includes('review/legacy-review.js'));ok(reachableModuleGraph('wdi-review.js').includes('review/legacy-review.js'));
  ok(fs.readFileSync('scripts/acceptance-release.js','utf8').includes("reachableModuleGraph('wdi-review.js')"));
  const {mountDeferredPanel}=await import('../review/deferred-tools.js');
  class El{constructor(tag){this.tag=tag;this.children=[];this.attributes={};this.events={};this.disabled=false}replaceChildren(...items){this.children=items}setAttribute(k,v){this.attributes[k]=v}addEventListener(k,f){this.events[k]=f}focus(){doc.activeElement=this}}
