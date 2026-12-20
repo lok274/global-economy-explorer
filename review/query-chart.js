@@ -26,8 +26,9 @@ function renderChart(host,result,unit,latest=false){
  }
  const caption=html('p','數據趨勢 · '+unit,'query-chart-caption');
  const graph=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'逐年數據趨勢（精確數值見下表）'});
- const line=(x1,y1,x2,y2,cls)=>graph.append(svg('line',{x1,y1,x2,y2,class:cls}));
- const label=(text,px,py,anchor)=>graph.append(svg('text',{x:px,y:py,'text-anchor':anchor},text));
+ // Presentation attributes keep essential marks readable even if CSS is unavailable.
+ const line=(x1,y1,x2,y2,cls)=>graph.append(svg('line',{x1,y1,x2,y2,class:cls,stroke:cls==='query-trend'?'#176c76':cls==='query-grid'?'#dce4ed':'#607185','stroke-width':cls==='query-trend'?2.5:1,...(cls==='query-zero'?{'stroke-dasharray':'4 3'}:{})}));
+ const label=(text,px,py,anchor)=>graph.append(svg('text',{x:px,y:py,'text-anchor':anchor,'font-size':12,fill:'#182638'},text));
  const ticks=high===low?[lo]:[hi,((high+low)/2)*factor,lo];
  const labels=ticks.map(n=>compact.format(n)),distinct=new Set(labels).size===labels.length;
  ticks.forEach((n,i)=>{const py=y(n);line(L,py,R,py,'query-grid');label(distinct?labels[i]:String(n),L-8,py+4,'end')});
@@ -40,7 +41,7 @@ function renderChart(host,result,unit,latest=false){
   if(r.value===null){previous=null;continue}
   const px=x(r.year),py=y(r.value);
   if(previous&&previous.year+1===r.year&&previous.status!=='F'&&r.status!=='F')line(x(previous.year),y(previous.value),px,py,'query-trend');
-  const dot=svg('circle',{cx:px,cy:py,r:4,class:r.status==='F'?'query-forecast':'query-dot','data-year':r.year});
+  const dot=svg('circle',{cx:px,cy:py,r:4,class:r.status==='F'?'query-forecast':'query-dot','data-year':r.year,fill:r.status==='F'?'#fff':'#176c76',...(r.status==='F'?{stroke:'#176c76','stroke-width':2}:{})});
   dot.append(svg('title',{},r.year+' 年：'+r.value+' '+unit+(r.status==='F'?'（預測）':'')));
   graph.append(dot);previous=r;
  }

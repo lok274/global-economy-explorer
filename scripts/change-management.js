@@ -12,7 +12,11 @@ async function generateIndex(){
  for(const page of PAGES){
   link(page,page);const html=read(page);
   for(const [,doc] of html.matchAll(/href="\.\/(docs\/[A-Za-z0-9_./-]+\.md)"/g)){if(fs.existsSync(path.join(root,doc)))documents.add(doc)}
-  for(const [,css] of html.matchAll(/<link\b[^>]*href="\.\/([A-Za-z0-9_./-]+\.css)(?:\?[^"]*)?"[^>]*>/g)){if(!fs.existsSync(path.join(root,css)))throw Error('Missing stylesheet');link(css,page);edge(page,css)}
+  for(const [,ref] of html.matchAll(/<link\b[^>]*href="(?:\.\/)?([A-Za-z0-9_./-]+\.css)(?:\?[^"]*)?"[^>]*>/g)){
+   // Map the generated WDI stylesheet to its canonical source (as for JS entries).
+   const css=page==='wdi-review.html'?ref.replace(/^runtime\/review-[0-9a-f]{24}\/(?=wdi-review\.css$)/,''):ref;
+   if(!fs.existsSync(path.join(root,css)))throw Error('Missing stylesheet');link(css,page);edge(page,css)
+  }
   for(const entry of htmlEntries(html)){
    edge(page,entry.file);link(entry.file,page);
    if(entry.type==='module')for(const f of reachableModuleGraph(entry.file)){
