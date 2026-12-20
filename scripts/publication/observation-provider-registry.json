@@ -1,0 +1,22 @@
+{
+  "id": "wdi-observation-provider-1",
+  "state": "origin-diagnostics-only",
+  "stage66Base": "a8c2f913e2aa07d41c92b8ca82f1b81d7dddec2b",
+  "rightsRegistrySha256": "bb038c21882ec93b74f21cea9bdb87cdf2464fd87b5166f483c5a335eeea4876",
+  "sourceVersion": "WDI-2026-12-16-921e25bd81c51a40ec453299",
+  "manifestSha256": "9ad18e3beba9a5fa63fe8194349bef064e7eae1af96e125e1508300cf5a0fcbd",
+  "sourceLastUpdated": "2026-12-16",
+  "sourceAnchorSha256": "85360ca589e3b5e26b8c9d0032484bf0ac400dbd0140728e4f3ddf9fdd93c8a2",
+  "conceptsSha256": "b1de3fcaafb8b3f1d5d35e89a24e54ecf054c33ea50dd6d863a944fd1e415b14",
+  "referenceLedgerSha256": "20b23379a6b27433d17703ea6d9f5dbd31a5578ad37ad302cb70f2d30e926626",
+  "legacyLedgerSha256": "f16d97afee24f46a0828f3d0716785c750d0752578ea81b49c16a99974b3ed76",
+  "year": 2024,
+  "economies": ["IDN", "IND", "JPN", "SGP", "ZAF"],
+  "series": ["NV.SRV.TOTL.ZS", "NY.GDP.MKTP.KD.ZG"],
+  "concepts": ["Country", "Country-Series", "Country-Time", "FootNote", "Series", "Series-Time", "Time"],
+  "officialReferences": {
+    "metadataApi": "https://datahelpdesk.worldbank.org/knowledgebase/articles/1886695-metadata-api-queries",
+    "terms": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+    "helpdesk": "https://datahelpdesk.worldbank.org/knowledgebase"
+  }
+}
