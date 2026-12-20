@@ -254,3 +254,5 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 [Stage 56 source evidence resolution](docs/stage56-source-evidence-resolution.md): offline exact metadata product identification, observation-status separation, missing evidence worklist and private deterministic report verification. No independent review or publication.
 
 [Stage 57 automatic official source acquisition and binding](docs/stage57-source-acquisition.md): fixed HTTPS source plans, bounded private capture, exact registered source/row binding, and offline report replay. Current metadata/documents are candidates only; the publication gate is unchanged.
+
+[Stage 58 automated evidence qualification](docs/stage58-evidence-qualification.md): version-bound official source declarations, annual/unit and pilot period corroboration, machine-only eligibility matrix and private replay. Qualified declarations are not formal publication authority.

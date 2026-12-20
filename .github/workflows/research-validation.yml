@@ -166,6 +166,7 @@ jobs:
           node tests/machine-engine.test.js
           node tests/source-evidence-resolution.test.js
           node tests/source-acquisition.test.js
+          node tests/evidence-qualification.test.js
           node scripts/wdi-publication.js machine-audit
           node scripts/wdi-publication.js verify
       - name: Prevent publication ledger history rewrites

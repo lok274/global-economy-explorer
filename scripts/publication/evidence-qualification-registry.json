@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "wdi-evidence-qualification-1",
+  "source": "World Bank WDI dataset 2",
+  "observedOn": "2026-12-20",
+  "batchId": "WDI-CORE-921E25BD81C51A40EC453299",
+  "manifestSha256": "9ad18e3beba9a5fa63fe8194349bef064e7eae1af96e125e1508300cf5a0fcbd",
+  "sourceVersion": "WDI-2026-12-16-921e25bd81c51a40ec453299",
+  "sourceLastUpdated": "2026-12-16",
+  "series": {
+    "FP.CPI.TOTL.ZG": {
+      "captureSha256": "32934d850d21ee8d2bf8cc1225851faddfbbd0afd11b4c007cc8a22fcde114b6",
+      "indicatorMetadataSha256": "df9371a3b6c01e55a3f28991e62e1b1ebbe0cd2a7da94456be9938c7a2962233",
+      "indicatorName": "Inflation, consumer prices (annual % growth)",
+      "sourceOrganizationSha256": "903fc70cb834549e1a4011491c4e7ca35e4f702ba1224c481edd15207132a7bd",
+      "unit": "%",
+      "referencePeriod": "1960-2025"
+    },
+    "NV.SRV.TOTL.ZS": {
+      "captureSha256": "c8ee972e83a09b99877e5969e79f01cb69d29bafc3887764669c3588f4e6102d",
+      "indicatorMetadataSha256": "55d203ff83eb44bd8a39d3fd48042f3473c75f3ce2c6364cfb44da0454661fb6",
+      "indicatorName": "Services, value added (% of GDP)",
+      "sourceOrganizationSha256": "97366f3705f5ba324fd2dee3ca2ac94f4f0937d471cda7063d612c719e15dee1",
+      "unit": "%",
+      "referencePeriod": "1960-2025"
+    },
+    "NY.GDP.MKTP.CD": {
+      "captureSha256": "9654175273a367641961d2ece60b10cf746566b48587d0929a35c4dd13f4ec76",
+      "indicatorMetadataSha256": "51cec1e144a5bad8d92238630c0a305e20116e86d34ad95c7c315ed166255b28",
+      "indicatorName": "GDP (current US$)",
+      "sourceOrganizationSha256": "201bc6e9a3a0b708db704430974a5ba4ffbf8499e2a608e46802149ca918481c",
+      "unit": "current US$",
+      "referencePeriod": "1960-2025"
+    },
+    "NY.GDP.MKTP.KD.ZG": {
+      "captureSha256": "87c14cc7487c7407f5e78c3985caee07581c40e1ba3591a20e9f6f9fcdd2f5a6",
+      "indicatorMetadataSha256": "ed7703d841d4dde2d1cb858f0dd53229fe3e841f72abb17dbc8c950ad20c88ce",
+      "indicatorName": "GDP (annual % growth)",
+      "sourceOrganizationSha256": "201bc6e9a3a0b708db704430974a5ba4ffbf8499e2a608e46802149ca918481c",
+      "unit": "%",
+      "referencePeriod": "1961-2025"
+    },
+    "SL.UEM.TOTL.ZS": {
+      "captureSha256": "5c70955373acd70a9945730fd0a0ff19e5846dcec5a5d1778e4100c7590afa1b",
+      "indicatorMetadataSha256": "3ae370ed4bebba092338e94334c35add71490324ee57f1dfe81885dade51f52f",
+      "indicatorName": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+      "sourceOrganizationSha256": "a482d49e4dfeb4b36e410cb5f63cf10c8174ed1dcb9b051a2114a5e716a7aeef",
+      "unit": "% of total labor force",
+      "referencePeriod": "1991-2025"
+    }
+  },
+  "country": {
+    "captureSha256": "73331ce51c0adce3f5ce2a73306ee8e14cc9d2afb215e0afc4618c1ae32abe10",
+    "notes": {
+      "EUU": {
+        "mode": "aggregate",
+        "noteSha256": "d78cf07d051240f37f53ea2a4e1b6743f0de0a926bd0806fdce75e4a31fb122f"
+      },
+      "IDN": {
+        "mode": "calendar",
+        "noteSha256": "b29f314b8f82ca908608129edb69bff47106377e7b51a72ca63fe1753ff8019a"
+      },
+      "IND": {
+        "mode": "fiscal-march",
+        "noteSha256": "100ac0d0a37fa0397ee25dac96e1fa00c627e56c207832540fc90f740edde959"
+      },
+      "JPN": {
+        "mode": "calendar",
+        "noteSha256": "5ce76b67a3a4a8eab48b25ab1b79ba8aec402302965b12d5ce58d60275cee770"
+      },
+      "SGP": {
+        "mode": "calendar",
+        "noteSha256": "5ce76b67a3a4a8eab48b25ab1b79ba8aec402302965b12d5ce58d60275cee770"
+      },
+      "ZAF": {
+        "mode": "calendar",
+        "noteSha256": "5ce76b67a3a4a8eab48b25ab1b79ba8aec402302965b12d5ce58d60275cee770"
+      }
+    }
+  },
+  "documents": {
+    "dataset-terms": {
+      "url": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+      "captureSha256": "bf7646ed7077968b0652c8ab2a7b91893275ab282dc9a2b769bd85d21b6ce828"
+    },
+    "data-licenses": {
+      "url": "https://datacatalog.worldbank.org/public-licenses",
+      "captureSha256": "f7106582fe705d8ea31c2bd7ef726636942b870104a88d882563b16bcece3910"
+    },
+    "periods": {
+      "url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/201203-are-all-wdi-series-on-a-calendar-year-reporting-pe",
+      "captureSha256": "0af0cf728f7a4878ee43d45d8b16efe0575b5b362b6726fd39ec03e11dadc2fa",
+      "articleSha256": "9b591dd532b2eed124cdadd3b0af1c6761a08b39632865e34fac9b51d0ffe85f"
+    }
+  },
+  "qualificationBoundary": "Exact code-owned observed public metadata and document digests corroborate source declarations, not final release authority or authenticated historical origin."
+}
