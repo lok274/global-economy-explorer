@@ -180,6 +180,7 @@ jobs:
           node tests/observation-provider-evidence.test.js
           node tests/provider-evidence-intake.test.js
           node tests/provider-evidence-history.test.js
+          node tests/provider-evidence-continuity.test.js
           node scripts/publication/reference-release.js --verify
           node scripts/wdi-publication.js machine-audit
           node scripts/wdi-publication.js verify
