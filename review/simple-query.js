@@ -111,7 +111,7 @@ function statusLabel(row){
 }
 function periodYears(period,now=new Date()){
  const latest=period==='latest',last=now.getUTCFullYear()-(latest?0:1);
- if(!['5','10','latest'].includes(period))throw Error('不支援的年份範圍。');
+ if(!['5','10','20','latest'].includes(period))throw Error('不支援的年份範圍。');
  return {from:String(Math.max(1960,last-(latest?40:Number(period))+1)),to:String(last)};
 }
 function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),loadChart=()=>import('./query-chart.js')}={}){

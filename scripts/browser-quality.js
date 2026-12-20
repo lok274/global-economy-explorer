@@ -9,8 +9,9 @@ const expectedOfflineRequest=(page,request)=>page==='monitoring.html'&&request.m
 // A deliberately synthetic WDI response (never sent to World Bank or formal data).
 const CHART_URL='https://api.worldbank.org/v2/country/HKG/indicator/NY.GDP.MKTP.CD?source=2&date=2019:2025&format=json&per_page=100&footnote=y';
 function chartFixture(request){
- if(request.method!=='GET'||request.url!==CHART_URL)return null;
- const values=[-2,0,null,4,5,-1,3],rows=values.map((value,i)=>({indicator:{id:'NY.GDP.MKTP.CD'},countryiso3code:'HKG',date:String(2019+i),value,obs_status:i===4?'F':'',footnote:''}));
+ const economy=request.url===CHART_URL?'HKG':request.url===CHART_URL.replace('/HKG/','/USA/')?'USA':null;
+ if(request.method!=='GET'||!economy)return null;
+ const values=economy==='HKG'?[-2,0,null,4,5,-1,3]:[10,12,14,16,18,20,22],rows=values.map((value,i)=>({indicator:{id:'NY.GDP.MKTP.CD'},countryiso3code:economy,date:String(2019+i),value,obs_status:economy==='HKG'&&i===4?'F':'',footnote:''}));
  return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
 }
 function keyEvents(key,modifiers=0){
@@ -495,6 +496,21 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
         add('simple-query-single-read',chartRequests===1);
         add('simple-query-geometry',await evalJS("document.querySelectorAll('#query-chart .query-trend').length===2&&document.querySelectorAll('#query-chart circle').length===6&&document.querySelectorAll('#query-chart .query-forecast').length===1&&document.querySelectorAll('#query-chart .query-zero').length===1&&document.querySelectorAll('#query-rows tr').length===7&&!document.querySelector('#query-chart [data-year=\"2021\"]')"));
         add('simple-query-computed-styles',await evalJS("(()=>{const marks=[...document.querySelectorAll('#query-chart .query-trend,#query-chart .query-axis,#query-chart .query-grid,#query-chart .query-zero')],f=document.querySelector('#query-chart .query-forecast'),d=document.querySelector('#query-chart .query-dot');return marks.length>0&&marks.every(e=>{const s=getComputedStyle(e);return s.stroke!=='none'&&parseFloat(s.strokeWidth)>0})&&!!f&&!!d&&getComputedStyle(f).fill!==getComputedStyle(d).fill&&getComputedStyle(f).stroke!=='none'})()"));
+        // Stage 62: exercise the explicit secondary read and client-only modes.
+        await evalJS("document.querySelector('.trend-compare').open=true;document.getElementById('trend-economy-1').value='USA';document.getElementById('trend-economy-1').dispatchEvent(new Event('change'));document.getElementById('trend-compare-run').focus()");
+        add('trend-comparison-explicit',chartRequests===1);
+        await key('Enter');
+        add('trend-comparison-visible',await wait("document.querySelectorAll('#query-chart circle').length===13&&!!document.getElementById('trend-series-1')&&document.querySelector('.trend-sources a').href.includes('/country/USA/')"));
+        add('trend-comparison-bounded',chartRequests===2);
+        add('trend-palette-visible',await evalJS("new Set([...document.querySelectorAll('#query-chart circle.query-dot')].map(x=>getComputedStyle(x).fill)).size===2"));
+        await evalJS("document.getElementById('trend-mode').value='growth';document.getElementById('trend-mode').dispatchEvent(new Event('change'));document.getElementById('trend-year').value='2020';document.getElementById('trend-year').dispatchEvent(new Event('change'))");
+        add('trend-growth-mode',await evalJS("document.querySelector('.trend-detail').textContent.includes('美國：20 %')&&document.querySelector('.trend-detail').textContent.includes('2020 年')"));
+        await evalJS("document.getElementById('trend-mode').value='index';document.getElementById('trend-mode').dispatchEvent(new Event('change'))");
+        add('trend-index-common-base',await evalJS("document.querySelector('.trend-detail').textContent.includes('美國：120 指數')&&document.querySelector('.trend-detail').textContent.includes('起始年無合資格正值')"));
+        add('trend-no-network-on-mode-switch',chartRequests===2);
+        await evalJS("document.getElementById('trend-series-1').click()");
+        add('trend-legend-toggle',await evalJS("document.getElementById('trend-series-1').getAttribute('aria-pressed')==='false'&&document.querySelectorAll('#query-chart circle').length===0"));
+        await evalJS("document.getElementById('trend-series-1').click();document.getElementById('trend-mode').value='raw';document.getElementById('trend-mode').dispatchEvent(new Event('change'))");
         add('simple-query-narrow-contained',await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&getComputedStyle(document.querySelector('.query-chart-scroll')).overflowX==='auto'"));
        }finally{chartTesting=false}
       }

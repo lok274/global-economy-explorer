@@ -1,6 +1,6 @@
 import {mountSimpleQuery} from "./review/simple-query.js";
 
-// The simple lookup never requests frozen batches or loads the legacy review graph.
+// Simple lookup keeps the legacy graph isolated.
 mountSimpleQuery();
 if(new URLSearchParams(location.search).get("query")==="1"){
  document.getElementById("legacy-review").hidden=true;

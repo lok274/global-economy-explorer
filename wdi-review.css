@@ -41,5 +41,13 @@
 .query-chart-caption{font-weight:700;color:var(--ink)}.query-chart-scroll{overflow:auto}
 .query-chart-scroll svg{display:block;width:100%;min-width:480px;max-width:900px;height:auto}
 .query-chart-scroll text{font-size:12px;fill:var(--ink)}.query-grid{stroke:var(--line)}.query-axis,.query-zero{stroke:#607185}.query-zero{stroke-dasharray:4 3}
-.query-trend{stroke:var(--accent);stroke-width:2.5}.query-dot{fill:var(--accent)}.query-forecast{fill:#fff;stroke:var(--accent);stroke-width:2}
+.query-trend{stroke-width:2.5}.query-forecast{fill:#fff;stroke-width:2}
 .query-value strong{font-size:clamp(19px,3vw,30px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+
+/* Stage 62: touch-friendly, contained controls; native select/legend keyboard operation. */
+.trend-panel{min-width:0}.trend-panel h3{margin:4px 0 10px}.trend-toolbar,.trend-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.trend-toolbar label,.trend-selects label{display:grid;gap:4px;min-width:0;font-size:13px;color:var(--muted)}.trend-toolbar select,.trend-selects select{width:100%;min-height:40px;min-width:0;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.trend-legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.trend-legend button{min-height:38px}.trend-legend button[aria-pressed="false"]{opacity:.6;text-decoration:line-through}
+.query-chart-scroll circle{cursor:pointer}.trend-detail{padding:10px;background:var(--bg);border-radius:6px;overflow-wrap:anywhere}.trend-detail ul{margin:5px 0;padding-left:20px}.trend-note{font-size:13px}
+.trend-compare{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.trend-compare summary,.trend-sources summary{cursor:pointer;font-weight:700}.trend-compare button{min-height:40px;margin-right:8px}.trend-sources details{margin:8px 0}
+@media(max-width:480px){.trend-toolbar,.trend-selects{grid-template-columns:1fr}.trend-legend button{min-height:44px}}
