@@ -57,7 +57,7 @@ function trace(b,s,r,index){
  for(const signal of r.lifecycle.signals){const n=node('packet:'+signal.packet,'Review packet','已登記未核驗封包','unattested',signal.status);edge(obs,n,'review_subject_of')}
  for(const t of r.lifecycle.trail){const release=index.releases.find(x=>x.id===t.releaseId);check(release,'交易引用不符');const n=node(release.id,'Release',release.kind+' · '+release.date,'locally-replayed-ledger',release.planSha256);edge(obs,n,t.action);
   if(release.review){const rev=node(release.id+':review','Review receipt','GitHub PR #'+release.review.pr+' 獨立覆核存證','locally-replayed-ledger',release.review.headSha);edge(rev,n,'review_bound_to_release')}
-  const auth=node(release.id+':auth','Authorization','維護者授權存證','locally-replayed-ledger',String(release.authorization.commentId));edge(auth,n,'authorizes_release');
+  const auth=node(release.id+':auth','Authorization',release.authorization.kind==='machine'?'機器品質政策核驗':'維護者授權存證','locally-replayed-ledger',String(release.authorization.kind==='machine'?release.authorization.auditSha256??'rollback':release.authorization.commentId));edge(auth,n,'authorizes_release');
   if(t.other){const other=node(t.other,'Observation version','正式替換關聯','locally-replayed-ledger',t.action);edge(t.action==='published'?other:obs,t.action==='published'?obs:other,'superseded_by')}
  }
  for(const c of r.lifecycle.claims){const n=node(c.id,'Claim','正式研究主張','active-ledger-row',c.citationIds.join(', '));edge(obs,n,'explicit_input_to_claim')}

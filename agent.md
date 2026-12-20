@@ -1397,3 +1397,6 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 ### Independent review retired — machine quality publication policy
 
 Human and AI independent review, signer registration, GitHub queues and authorization commands are retired. Use `node scripts/wdi-publication.js machine-audit` for deterministic read-only checks. No automatic publication or human approval is required by the new proposed policy; the formal gate remains closed until machine-verifiable classification, source rights, scope and release transaction rules are implemented. See [machine quality publication policy](docs/machine-quality-publication.md). Local diagnostic workbenches remain private.
+
+### Stage 55 — Automated Data Quality & Publication Engine
+Use docs/stage55-machine-publication-engine.md. Only registered raw/metadata/citation proof and code-owned source-specific rules can yield a machine transaction. F is forecast, blank/unknown unspecified and null missing. No human or AI independent approval, no arbitrary input verdicts, no real data changes or deployment in candidate development. Preserve immutable snapshots and reject legacy transactions, tampered packages and partial cohorts.

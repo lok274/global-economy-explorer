@@ -36,7 +36,7 @@ function generated(state){
  out['data/evidence-registry.js']='// Generated from formal publication ledger. Do not edit manually.\nconst EVIDENCE_REGISTRY = Object.freeze('+json({sources:bundle.sources,citations:bundle.citations,claims:bundle.claims}).trim()+');\nexport { EVIDENCE_REGISTRY };\n';
  for(const mode of MODES){const key=mode.toUpperCase()+'_OBSERVATIONS';out['data/partitions/published/'+mode+'.js']='// Generated from formal publication ledger. Do not edit manually.\nconst '+key+' = Object.freeze('+json(bundle.observations[mode]).trim()+');\nexport { '+key+' };\n'}
  const releasedByBatch={};
- for(const o of rows(bundle)){const s=bundle.sources.find(s=>s.id===o.sourceRef);const matching=ledger.transactions.find(t=>t.plan.kind==='promote'&&t.plan.review&&t.plan.selectedIds.includes(o.id)&&t.plan.changes.some(ch=>ch.sourceRef===s.id&&ch.id===o.id));if(matching)releasedByBatch[matching.plan.batchId]=(releasedByBatch[matching.plan.batchId]||0)+1}
+ for(const o of rows(bundle)){const s=bundle.sources.find(s=>s.id===o.sourceRef);const matching=ledger.transactions.find(t=>t.plan.kind==='promote'&&t.plan.selectedIds.includes(o.id)&&t.plan.changes.some(ch=>ch.sourceRef===s.id&&ch.id===o.id));if(matching)releasedByBatch[matching.plan.batchId]=(releasedByBatch[matching.plan.batchId]||0)+1}
  out['data/publication-state.js']='// Generated from formal publication ledger; only active metadata, not staging or archives.\nconst PUBLICATION_STATE = Object.freeze('+json({activeReleaseId:activeId,publicationDate:latest?.plan.publicationDate||null,kind:latest?.plan.kind||null,snapshotSha256:hash(bundle),counts:counts(bundle),releasedByBatch}).trim()+');\nconst PUBLICATION_MAPPINGS = Object.freeze('+json(mappings(bundle)).trim()+');\nexport { PUBLICATION_STATE, PUBLICATION_MAPPINGS };\n';
  return out;
 }
@@ -48,5 +48,5 @@ async function verifyReleaseGate(){
  return state;
 }
 
-async function replay(ledger){ok(equal(ledger,{schemaVersion:'1.0.0',transactions:[]}),'Formal publication paused: retired release policy is not accepted');const bundle=empty();return {bundle,activeId:null,history:new Map([[null,bundle]]),ledger}}
-module.exports={POLICY,REPO,root,empty,json,hash,rows,mappings,counts,replay,generated,readLedger,verifyReleaseGate};
+async function replay(ledger){return require('./machine-engine').replay(ledger)}
+module.exports={POLICY,REPO,root,empty,json,hash,rows,mappings,counts,validateBundle,replay,generated,readLedger,verifyReleaseGate};
