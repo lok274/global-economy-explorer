@@ -1,6 +1,6 @@
 // Live, read-only WDI lookup. Never writes to the formal or staging repositories.
 const API='https://api.worldbank.org/v2/';
-// Fixed WDI source=2 catalog. Groups organize native selects, not statistical aggregates.
+// WDI source=2; groups are select categories.
 const ECONOMY_GROUPS=[
  ['東亞及東南亞',{HKG:'香港',CHN:'中國內地',JPN:'日本',KOR:'南韓',SGP:'新加坡',MYS:'馬來西亞',IDN:'印尼',THA:'泰國',PHL:'菲律賓',VNM:'越南',KHM:'柬埔寨',MNG:'蒙古'}],
  ['南亞及中亞',{IND:'印度',BGD:'孟加拉',PAK:'巴基斯坦',LKA:'斯里蘭卡',NPL:'尼泊爾',KAZ:'哈薩克',UZB:'烏茲別克'}],
@@ -113,9 +113,9 @@ function statusLabel(row){
  return '來源狀態：'+row.status;
 }
 function periodYears(period,now=new Date()){
- const last=now.getUTCFullYear()-1;
- if(!['5','10'].includes(period))throw Error('不支援的年份範圍。');
- return {from:String(Math.max(1960,last-Number(period)+1)),to:String(last)};
+ const latest=period==='latest',last=now.getUTCFullYear()-(latest?0:1);
+ if(!['5','10','latest'].includes(period))throw Error('不支援的年份範圍。');
+ return {from:String(Math.max(1960,last-(latest?40:Number(period))+1)),to:String(last)};
 }
 function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date()}={}){
  const $=id=>doc.getElementById(id);
@@ -138,14 +138,15 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date()}={})
  applyPeriod();period.addEventListener('change',applyPeriod);
  let running=false,last=null;
  const controls=[economy,indicator,period,from,to,button];
+ for(const c of controls.slice(0,-1))c.addEventListener('input',()=>{if(last)status.textContent='選項已變更；下方為上一次查詢。'});
  button.addEventListener('click',async()=>{
   if(running)return;
   running=true;controls.forEach(c=>c.disabled=true);status.textContent='正在讀取世界銀行數據…';section.setAttribute('aria-busy','true');
   try{
    if(period.value!=='custom')applyPeriod();
    const result=await query({economy:economy.value,indicator:indicator.value,from:from.value,to:to.value});
-   const fragment=doc.createDocumentFragment();
-   for(const row of result.rows){
+   const valid=result.rows.filter(r=>r.value!==null),latest=period.value==='latest',fragment=doc.createDocumentFragment();
+   for(const row of latest?valid.slice(-1):result.rows){
     const tr=doc.createElement('tr');
     for(const value of [String(row.year),row.value===null?'—':String(row.value),INDICATORS[result.indicator][1],statusLabel(row),row.footnote||'—']){
      const td=doc.createElement('td');td.textContent=value;tr.append(td);
@@ -158,7 +159,7 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date()}={})
    $('query-source').href=result.url;
    $('query-indicator-source').href='https://data.worldbank.org/indicator/'+result.indicator;
    section.hidden=false;last=result;
-   status.textContent='已讀取 '+result.rows.filter(r=>r.value!==null).length+' / '+result.rows.length+' 年有值數據。';
+   status.textContent='已讀取 '+valid.length+' / '+result.rows.length+' 年有值數據。'+(latest?(valid.length?'（僅顯示最新有值）':'（範圍內無有值年份）'):'');
   }catch{
    status.textContent='查詢失敗：請確認年度範圍或稍後重試。'+(last?' 下方保留上一次成功查詢（不是本次更新）。':'');
   }finally{running=false;controls.forEach(c=>c.disabled=false);section.setAttribute('aria-busy','false');}
