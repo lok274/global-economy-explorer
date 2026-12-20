@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict'),{htmlEntries,read,reachableModuleGraph}=require('../scripts/site-manifest');
+(async()=>{
+ const {AMOUNT_FIELDS,parseMoney,assessBudget,mountSimpleBudget}=await import('../finops/console.js');
+ const zero={budget:'100',hosting:'0',api:'0',database:'0',domain:'0',other:'0'};
+ const assess=(patch={},currency='HKD')=>assessBudget(currency,{...zero,...patch});
+ for(const [v,cents] of [['0',0],['0.01',1],['1.2',120],['100000000.00',10000000000]])assert.equal(parseMoney(v),cents);
+ for(const v of ['',undefined,'-1','+1','1.001','1e2','Infinity',' 1','1\n','NaN','1,000','00','100000000.01','<script>'])assert.throws(()=>parseMoney(v));
+ assert.deepEqual(assess({hosting:'0.10',api:'0.20'}),{currency:'HKD',budget:10000,total:30,remaining:9970,status:'within',usage:0.3});
+ for(const [hosting,status] of [['79.99','within'],['80','near'],['99.99','near'],['100','at'],['100.01','over']])assert.equal(assess({hosting}).status,status);
+ assert.equal(assess({budget:'0'}).usage,null);assert.equal(assess({budget:'0'}).status,'at');assert.equal(assess({budget:'0',hosting:'0.01'}).status,'over');
+ assert.equal(assess({hosting:'100.01'}).remaining,-1);
+ assert.equal(assess({budget:'100000000',hosting:'100000000',api:'100000000',database:'100000000',domain:'100000000',other:'100000000'}).total,50000000000);
+ assert.throws(()=>assess({api:''}));assert.throws(()=>assess({},'EUR'));
+ assert.equal(assess({},'USD').currency,'USD');
+ assert.equal(htmlEntries(read('finops.html'))[0].file,'finops/console.js');
+ assert.deepEqual(reachableModuleGraph('finops/console.js'),['finops/console.js']);
+ assert.ok(!reachableModuleGraph('app/core/bootstrap.js').some(x=>x.startsWith('finops/')));
+ const html=read('finops.html');
+ for(const key of AMOUNT_FIELDS)assert.ok(html.includes('id="'+key+'"')&&html.includes('id="'+key+'-error"'));
+ assert.ok(!/id="(?:source-panel|tariffs|performance-file|assessment-file|tariff-rows)"/.test(html));
+ class El{constructor(){this.value='';this.textContent='';this.className='';this.events={};this.attrs={}}addEventListener(e,f){this.events[e]=f}setAttribute(k,v){this.attrs[k]=v}focus(){this.focused=true}}
+ const els=new Map(),get=id=>{if(!els.has(id))els.set(id,new El());return els.get(id)};
+ get('currency').value='HKD';mountSimpleBudget({getElementById:get});
+ assert.equal(get('cost-total').textContent,'—');assert.match(get('budget-status').textContent,/填妥/);
+ for(const key of AMOUNT_FIELDS)get(key).value=zero[key];
+ get('hosting').value='80';get('hosting').events.input();assert.equal(get('cost-total').textContent,'HKD 80.00');assert.match(get('budget-status').textContent,/接近/);
+ get('api').value='20.01';get('api').events.input();assert.equal(get('budget-remaining').textContent,'HKD -0.01');assert.match(get('budget-status').textContent,/超出/);
+ get('api').value='-1';get('api').events.input();assert.equal(get('api').attrs['aria-invalid'],'true');assert.equal(get('cost-total').textContent,'—');assert.equal(get('budget-remaining').textContent,'—');
+ get('api').value='';get('api').events.input();assert.equal(get('api').attrs['aria-invalid'],'false');assert.equal(get('budget-usage').textContent,'—');
+ get('currency').value='USD';get('currency').events.change();for(const key of AMOUNT_FIELDS)assert.equal(get(key).value,'');
+ for(const key of AMOUNT_FIELDS)get(key).value=zero[key];
+ get('budget').events.input();assert.equal(get('budget-total').textContent,'USD 100.00');
+ get('clear').events.click();assert.equal(get('cost-total').textContent,'—');assert.ok(get('budget').focused);
+ console.log('Simple cost budget: exact cents, zero budget, boundary warnings, incomplete/invalid input, currency clearing, local DOM, isolated runtime passed.');
+})().catch(e=>{console.error(e);process.exitCode=1});
