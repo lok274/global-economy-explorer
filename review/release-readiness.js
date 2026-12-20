@@ -12,7 +12,7 @@ function createReadinessPanel(model,manifest,statusOf,openQueue){
  <p>只按目前草稿中 A 級記錄的相同期間、資料模式、系列、版本及比較契約分組；不建立正式觀測、映射、數值或排名。</p>
  <div class="filters"><label>指標<select id="readiness-series"><option value="">請選擇指標</option></select></label><label>年度<select id="readiness-year"><option value="">請選擇年度</option></select></label><button id="readiness-preview-run" type="button" class="outline">預覽可能候選</button></div>
  <p id="readiness-preview-status" role="status" aria-live="polite">請選擇指標及年份；只預覽可能的同契約候選，不發布資料。</p><ol id="readiness-preview" class="readiness-preview"></ol>
- <div class="notice"><strong>在人員覆核及發布授權前不可正式使用。</strong><span>完成原始證據、精確期間、資料分類及映射核對後，沿用既有獨立 GitHub 覆核與另一維護者授權。正式發布與回復仍使用既有可信流程。</span></div>`;
+ <div class="notice"><strong>未通過系統資料品質政策前不可正式使用。</strong><span>系統將核驗原始證據、精確期間、分類及映射。現階段只核驗，不安裝或發布正式數據。</span></div>`;
   let previewed=false;
   const select=$('readiness-series'),year=$('readiness-year');
   const addOption=(target,value,label)=>{const option=el('option',label);option.value=value;target.append(option)};
@@ -35,7 +35,7 @@ function createReadinessPanel(model,manifest,statusOf,openQueue){
       li.append(list);out.append(li);
     }
     if(p.excluded.length){const li=el('li','');li.append(el('strong','不納入有值候選'),el('p',p.excluded.map(r=>r.economyId+' · '+(r.missing?'來源缺失':'待複查')).join('；')));out.append(li)}
-    out.append(el('li','不顯示數值或排名。原始狀態、期間、範圍及實際可比性仍須核對；沒有獨立覆核或發布授權。'));
+    out.append(el('li','不顯示數值或排名。原始狀態、期間、範圍及實際可比性仍須核對；尚未符合機器發布條件。'));
   }
   function refresh(){
     const r=buildReleaseReadiness(model,statusOf);

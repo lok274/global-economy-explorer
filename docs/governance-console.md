@@ -1,3 +1,5 @@
+> **現行政策更新：** 獨立真人／AI 覆核、登記及授權流程已退役。下方歷史流程不再適用；現行使用唯讀機器品質核驗，正式發布暫停。參閱 machine-quality-publication.md。
+
 # Data Governance & Audit Console（資料治理及審計管理控制台）
 
 版本政策 `governance-console-1`；入口 [governance.html](https://lok274.github.io/global-economy-explorer/governance.html)。主站資料模式列、Learn／來源與資料狀態、WDI 待覆核工作台均有入口。此公開靜態網頁**唯讀**，不新增登入、角色管理、寫入或發布權限。不在瀏覽器讀取 GitHub token 或以本機狀態冒充批准。

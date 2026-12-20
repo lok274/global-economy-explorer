@@ -76,7 +76,7 @@ function renderOverview(){
  $('metrics').replaceChildren(metric('目前正式 Observation',activeTotal,index.activeReleaseId?'版本 '+index.activeReleaseId:'尚無正式發布版本','green'),metric('最新批次記錄',latest.quality.total,latest.economies+' 個研究對象 · '+latest.series.length+' 指標'),metric('機器 A 級候選資料',latest.quality.A,'有值且複查通過；非人工核准','green'),metric('最新批次未核准映射',latest.quality.mappingMissing,'正式比較口徑尚須另行授權','amber'));
  $('quality-subtitle').textContent=latest.firstYear+'–'+latest.lastYear+' · WDI 更新 '+latest.sourceLastUpdated;
  $('quality-overview').replaceChildren(el('strong',num(latest.quality.crosschecked)+' / '+num(latest.quality.total)+' 筆同源複查'),qualityBars(latest),small('資料來源缺失保留 null；A 級亦不等於真實批准。'));
- $('gate-overview').replaceChildren(kv('登記批次',chip(index.batches.length+' 個已驗證','green')),kv('已登記覆核封包',index.submissions.length+' · 未核驗身分'),kv('正式交易',index.releases.length+' 筆'),kv('遠端 GitHub 權限',chip('本頁未即時驗證','amber')),kv('現行正式版本',index.activeReleaseId?code(index.activeReleaseId):chip('待獨立覆核與授權','amber')));
+ $('gate-overview').replaceChildren(kv('登記批次',chip(index.batches.length+' 個已驗證','green')),kv('歷史封包',index.submissions.length+' · 未核驗身分'),kv('正式交易',index.releases.length+' 筆'),kv('獨立覆核入口',chip('已退役','amber')),kv('現行正式版本',index.activeReleaseId?code(index.activeReleaseId):chip('待獨立覆核與授權','amber')));
  $('overview-batches').replaceChildren(batchTable(true));
  $('source-batches').replaceChildren(batchTable(),el('p','操作政策：最新擷取超過 '+REVIEW_RECHECK_DAYS+' 日提示重新擷取；不自動將資料標為不可信。世界銀行資料庫更新日期不是每筆統計的原始發布日期。'));
  $('recent-events').replaceChildren(...index.events.slice(0,6).map(e=>elGroup('event',el('time',dateOnly(e.date)),box(el('strong',eventTypes[e.type]||e.type),el('p',e.reference+' · '+e.detail)),chip(trusts[e.trust]||e.trust,e.trust==='unattested'?'amber':'neutral'))));
@@ -179,14 +179,14 @@ function renderExceptions(){
  const b=batchOf($('exception-batch').value),f=freshness(b.retrievedAtUtc);
  const conflicts=Object.values(b.signals).filter(a=>new Set(a.map(x=>x.status)).size>1).length;
  const decisions=Object.values(b.signals).filter(a=>a.some(x=>['needsCorrection','rejected','stale'].includes(x.status))).length;
- const items=[['missing',b.quality.missing,'來源明示 null；不允許以數值發布。只可確認來源缺失。'],['crosscheck',b.quality.total-b.quality.crosschecked,'需要重新擷取或完成同來源複查；不能以機器品質代替人工覆核。'],['mapping',b.quality.mappingMissing,'比較映射由精確發布授權生成，不能自行修改。'],['conflict',conflicts,'不同已提交封包的決定不一致；需獨立人工釐清，未含其他裝置或未合併 PR。'],['decision',decisions,'已提交封包內的待修正、拒絕或過時決定，未核驗身分。']];
+ const items=[['missing',b.quality.missing,'來源明示 null；不允許以數值發布。只可確認來源缺失。'],['crosscheck',b.quality.total-b.quality.crosschecked,'需要重新擷取或完成同來源複查；未確認資料不能發布。'],['mapping',b.quality.mappingMissing,'比較映射由精確發布授權生成，不能自行修改。'],['conflict',conflicts,'不同已提交封包的決定不一致；需獨立人工釐清，未含其他裝置或未合併 PR。'],['decision',decisions,'已提交封包內的待修正、拒絕或過時決定，未核驗身分。']];
  $('exception-list').replaceChildren(...items.map(([k,n,desc])=>elGroup('alert-row',box(el('strong',exceptionTypes[k]+' · '+num(n)+' 筆'),el('p',desc)),button('查看佇列 →',()=>openQueue(b.id,k)))),elGroup('alert-row',box(el('strong','擷取檢查 · '+f.label),el('p','自擷取起 '+(f.age===null?'未能計算':f.age+' 日')+'；營運檢查門檻 '+REVIEW_RECHECK_DAYS+' 日。')),link('ETL 工作流 ↗',repo+'/actions/workflows/wdi-etl.yml',true)));
  $('policy-list').replaceChildren(...[
  ['本地結構完整性','已驗證','重播 '+index.releases.length+' 筆正式交易、驗證 '+index.batches.length+' 個已登記快照及 '+index.submissions.length+' 個已提交封包。'],
  ['GitHub 真實身分／目前權限','不在本頁驗證','正式發布引擎及 CI 另行使用 GitHub API 核查；遠端批准、未合併 PR、撤銷及授權權限須在 GitHub 查閱。'],
  ['正式／草稿隔離','唯讀','本頁只提供管理視圖；正式統計仍只來自正式資料分區。'],
  ['資料更新','手動控制','超過檢查門檻僅提示擷取。網站沒有自動排程、寫入／刪除或自動發布。'],
- ['職責分離','獨立授權','資料編輯者、獨立覆核者及發布維護者的原有驗證機制保持不變。'],
+ ['資料品質','機器核驗','獨立覆核已取消；正式發布暫停，直至機器品質政策完整落實。'],
  ['歷史完整性','版本化','CI 重播交易鏈及比對前綴；仍須 repo 管理者設置分支保護，直接寫入權不受本控制台約束。']
  ].map(([heading,tag,desc])=>elGroup('alert-row',box(el('strong',heading),el('p',desc)),chip(tag,tag==='已驗證'?'green':'neutral'))),link('治理控制台操作指南 ↗',repo+'/blob/gh-pages/docs/governance-console.md',true));
 }

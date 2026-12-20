@@ -1,5 +1,5 @@
 // Isolated rehearsal only. Never write, attest, authorize or publish actual data.
-const assert=require('node:assert/strict'),fs=require('node:fs'),p=require('../scripts/publication/pipeline');
+const assert=require('node:assert/strict'),fs=require('node:fs'),p=require('./fixtures/legacy-publication-fixture');
 const {readModel,validatePacket,gitBlobSha}=require('../scripts/review/packet');
 const {runSiteTest}=require('./esm-harness');
 const NOW=new Date('2026-12-19T00:00:00Z'),start=new Date('2026-12-18T13:00:00Z'),at=new Date('2026-12-18T13:05:00Z');

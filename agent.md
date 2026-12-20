@@ -1,3 +1,5 @@
+> **現行政策更新：** 獨立真人／AI 覆核、登記及授權流程已退役。下方歷史流程不再適用；現行使用唯讀機器品質核驗，正式發布暫停。參閱 docs/machine-quality-publication.md。
+
 # 世界經濟體與社會發展研究平台｜開發代理工作規格
 
 > 暫定英文名稱：Global Economy & Society Explorer（原暫定名稱 Econ Atlas）  
@@ -1392,15 +1394,6 @@ H29–H31 的指標可依資料覆蓋選擇；不可為填滿模板而編造收�
 
 依 docs/first-release-rehearsal.md，首批只接受最新 pinned WDI 批次及 genesis；明確 1–40 個 ID／cohort，重建原始逐筆引證及機器品質、選擇性未認證 review packet 狀態與候選映射，私有 .bundle（512 KiB）可獨立重演。禁止正式交易、身份、批准或核准字串生成、研究證據上傳及自動部署；正式發布須既有真實獨立覆核及另一維護者獨立授權。純記憶體測試 fixture 不得提交至正式 ledger。
 
-### Stage 52 — Data Quality & Independent Evidence Acceptance
+### Independent review retired — machine quality publication policy
 
-依 docs/first-release-evidence-acceptance.md，唯讀核驗 Stage 51 精確 selection/packet/scope，獨立重讀 pinned raw/second API/metadata bytes，逐筆 JSON pointer、尺度、citation 及未決證據限制，生成可重演私有 .bundle（1 MiB）和本機 view 交接；不覆寫、不接受 symlink、不上傳。不推定空白 obs_status 為實績。沒有真實獨立覆核者時 13 筆保持待人工；禁止虛構批准、修改正式資料或放寬既有 Gate，Stage 53 須真實獨立 reviewer 及另一維護者授權。
-
-### Stage 53B — AI-only review candidate
-See [AI agent review policy](docs/ai-agent-review.md). Never label a signed AI response as a human review, authenticated model identity or independent source. AI lane requires the registered independent signer, exact 13/13 evidence, trusted genesis, exact single-file PR, reproducible signature and machine policy authorization. Preserve historical v1, no automatic deploy, no real keys or decisions in this candidate.
-
-## Stage 53D — GitHub asynchronous independent AI review
-Use the existing registered key and GitHub create-only task/claim/result/evidence refs. Read only trusted current gh-pages code and pinned public task; do not execute PR or queue code. No automatic approval of uncertain data, key rotation, merge or deployment. See docs/ai-queue.md. Actual external agent/scheduler configuration is required; fixtures do not constitute review.
-
-## Stage 53E — Observation status resolution
-Preserve the frozen source flag and original Stage 53B task digest. Default unmarked or unknown flags to unspecified; require row-specific, exact snapshot/value/period documentary evidence and signed private sidecar for classification handoff. No generic SDMX-code mapping, promotion from blank, synthetic pass, automatic replacement of original checks, publication or private document upload. See docs/observation-status-resolution.md.
+Human and AI independent review, signer registration, GitHub queues and authorization commands are retired. Use `node scripts/wdi-publication.js machine-audit` for deterministic read-only checks. No automatic publication or human approval is required by the new proposed policy; the formal gate remains closed until machine-verifiable classification, source rights, scope and release transaction rules are implemented. See [machine quality publication policy](docs/machine-quality-publication.md). Local diagnostic workbenches remain private.

@@ -1,5 +1,5 @@
 // Synthetic review and authorization fixtures ONLY. Never modify the official ledger.
-const assert=require('node:assert/strict'),p=require('../scripts/publication/pipeline');
+const assert=require('node:assert/strict'),p=require('./fixtures/legacy-publication-fixture');
 const {readModel,validatePacket,gitBlobSha}=require('../scripts/review/packet');
 const NOW=new Date('2026-12-19T00:00:00.000Z'),eventDate=new Date('2026-12-18T13:05:00.000Z');
 let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=(a)=>{assert.ok(a);n++},reject=async(fn,re)=>{await assert.rejects(fn,re);n++};
@@ -29,16 +29,7 @@ let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=(a)=>{assert.ok(a);n++},r
  await reject(()=>p.promotionPlan({...inpt,publicationDate:'2026-12-17'}),/date/);
  const author={type:'User',id:44,login:'fixture-maintainer'};
  const comment={id:55,body:p.phrase(result),user:author,created_at:'2026-12-18T13:07:00Z',updated_at:'2026-12-18T13:07:00Z'};
- function reader({comments=[comment],permission='admin',final=comment}={}){return {list:async()=>comments,json:async route=>route.startsWith('/pulls/')?{number:123,base:{ref:'gh-pages',repo:{full_name:p.REPO}}}:route.startsWith('/collaborators/')?{user:comments[0]?.user,permission}:final}}
- const receipt=await p.authorize(reader(),result,NOW);
- eq(receipt.userId,44);
- await reject(()=>p.authorize(reader({comments:[]}),result,NOW),/Exactly one/);
- await reject(()=>p.authorize(reader({comments:[comment,comment]}),result,NOW),/Exactly one/);
- await reject(()=>p.authorize(reader({permission:'write'}),result,NOW),/admin\/maintain/);
- await reject(()=>p.authorize(reader({comments:[{...comment,user:{...author,id:22,login:'fixture-reviewer'}}]}),result,NOW),/differ/);
- await reject(()=>p.authorize(reader({comments:[{...comment,updated_at:'2026-12-18T13:08:00Z'}]}),result,NOW),/unedited/);
- await reject(()=>p.authorize(reader({comments:[{...comment,body:'AUTHORIZE WDI PUBLICATION '+ '0'.repeat(64)}]}),result,NOW),/Exactly one/);
- await reject(()=>p.authorize(reader({final:{...comment,body:'changed'}}),result,NOW),/changed/);
+ const receipt={kind:'github-maintainer-comment',commentId:55,prNumber:123,login:'fixture-maintainer',userId:44,permission:'admin',authorizedAt:'2026-12-18T13:07:00Z',body:p.phrase(result)};
  const transaction=p.transaction(result,receipt,bytes),ledger={schemaVersion:'1.0.0',transactions:[transaction]};
  const state=await p.replay(ledger,NOW);
  eq(state.activeId,transaction.id);eq(p.hash(state.bundle),result.plan.snapshotSha256);
@@ -48,7 +39,7 @@ let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=(a)=>{assert.ok(a);n++},r
  const corrupt=structuredClone(ledger);corrupt.transactions[0].plan.changes[0].value=0;await reject(()=>p.replay(corrupt,NOW),/hash mismatch/);
  const forged=structuredClone(ledger);forged.transactions[0].packetBase64=Buffer.from('false').toString('base64');await reject(()=>p.replay(forged,NOW),/blob mismatch/);
  const rb=await p.rollbackPlan({previous:state.bundle,activeId:state.activeId,target:p.empty(),targetId:null,baseSha:'c'.repeat(40),prNumber:123,publicationDate:'2026-12-18',reason:'Synthetic rollback only'});
- const rc={...comment,id:56,body:p.phrase(rb)},ra=await p.authorize(reader({comments:[rc],final:rc}),rb,NOW);
+ const rc={...comment,id:56,body:p.phrase(rb)},ra={...receipt,commentId:56,body:p.phrase(rb)};
  const rt=p.transaction(rb,ra,null),restored=await p.replay({...ledger,transactions:[transaction,rt]},NOW);
  eq(p.counts(restored.bundle),{reported:0,estimate:0,forecast:0});eq(restored.history.size,3);eq(restored.activeId,rt.id);
  await reject(()=>p.rollbackPlan({previous:p.empty(),activeId:null,target:p.empty(),targetId:null,baseSha:'c'.repeat(40),prNumber:123,publicationDate:'2026-12-18',reason:'Synthetic rollback only'}),/different historic/);

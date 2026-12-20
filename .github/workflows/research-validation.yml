@@ -7,8 +7,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pull-requests: read
-  issues: read
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -48,12 +46,6 @@ jobs:
         run: node tests/worklist-audit.test.js
       - name: Validate bounded evidence review worklist and handoff
         run: node tests/review-plan.test.js
-      - name: Validate observation status and row-specific evidence resolution
-        run: node tests/observation-status.test.js
-      - name: Validate asynchronous AI queue and signature replay
-        run: node tests/ai-queue.test.js
-      - name: Validate configured independent signed AI evidence and automatic candidate policy
-        run: node tests/ai-review.test.js
       - name: Validate isolated official-data release readiness and research activation
         run: node --experimental-vm-modules tests/release-readiness.test.js
       - name: Validate research receipt audit cross-check
@@ -170,13 +162,9 @@ jobs:
         run: |
           node tests/publication-pipeline.test.js
           node tests/release-rehearsal.test.js
-          node tests/evidence-acceptance.test.js
+          node tests/machine-quality.test.js
+          node scripts/wdi-publication.js machine-audit
           node scripts/wdi-publication.js verify
-      - name: Verify historical remote release provenance on trusted branch
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/wdi-publication.js verify-authority
       - name: Prevent publication ledger history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
@@ -192,14 +180,8 @@ jobs:
           PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/security-framework.js --verify-history "$PRIOR_SHA"
       - name: Verify governance projection, boundaries and console rules
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -n "$PR_BASE" ]; then
-            node scripts/governance-index.js --review-pr "$PR_BASE"
-          else
-            node scripts/governance-index.js
-          fi
+          node scripts/governance-index.js
           node tests/governance-console.test.js
       - name: Verify registered data lineage, pinned shards and evidence graph
         run: |

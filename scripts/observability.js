@@ -87,10 +87,8 @@ async function run({offline=false,onDiagnostic=()=>{}}={}){
   const ok=script.startsWith('tests/')?spawnSync(process.execPath,['--experimental-vm-modules',script],{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:2*1024*1024}).status===0:step(script,args);
   checks.push(check(id,group,label,ok?'pass':'fail',ok?'驗證命令通過':'驗證命令失敗；請於 GitHub CI 或本地重跑 '+script));
  }
- if(isWorkflow&&!offline&&process.env.GITHUB_TOKEN){
-  const ok=step('scripts/wdi-publication.js',['verify-authority']);
-  checks.push(check('publication.authority','publication','GitHub 正式發布證據',ok?'pass':'fail',ok?(b?.publication.transactions?'已執行歷史授權核驗':'無正式交易；核驗命令通過，沒有授權紀錄可核驗'):'歷史授權核驗失敗；不得推定發布有效'));
- }else checks.push(check('publication.authority','publication','GitHub 正式發布證據','unknown','沒有執行可信 GitHub 授權核驗'));
+ const machineAudit=step('scripts/wdi-publication.js',['machine-audit']);
+ checks.push(check('publication.authority','publication','系統原始資料品質核驗',machineAudit?'pass':'fail',machineAudit?'機器原始證據核驗命令通過；不代表正式發布資格':'原始證據核驗失敗；不得發布'));
  if(offline){
   for(const [id,group,label] of [['source.availability','source','WDI API 取得並解析回應'],['schema.live','schema','WDI 即時資料結構'],['freshness.upstream','freshness','WDI 來源版本']])checks.push(check(id,group,label,'unknown','離線模式未連接官方 API'));
  }else{

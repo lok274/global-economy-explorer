@@ -4,6 +4,7 @@ const {root,read,htmlEntries}=require('./site-manifest');
 const {classify,mayPublish,validPath,PRIVATE_DIRS,CLASSIFICATIONS}=require('./security/classification');
 const {credentialSignals}=require('./security/credential-check');
 const {ACCESS_MATRIX}=require('./security/access');
+const {retiredReviewPolicy}=require('../security/review-retirement.js');
 const POLICY='security-framework-1.0.0';
 const PAGES=['index.html','wdi-review.html','governance.html','monitoring.html','security.html','lineage.html','metadata.html','contracts.html','migration.html','regression.html','configuration.html','release.html','recovery.html','incidents.html','changes.html','services.html','performance.html','finops.html'];
 // Verified v4 tag resolutions in their upstream repositories. Changing pins requires reviewed policy update.
@@ -129,7 +130,14 @@ function build(){
  // statistics are regenerated. Changes to roles, pins or CSP require independent policy review.
  const baseline=JSON.parse(read(INDEX).split('const SECURITY_INDEX = ')[1].split(';\nexport { SECURITY_INDEX };')[0]);
  const {integrity:oldIntegrity,...oldPolicy}=baseline,{integrity:currentIntegrity,...currentPolicy}=index;
- if(json(oldPolicy)!==json(currentPolicy))throw Error('Security policy baseline differs; independent policy review required.');
+ // Explicit owner-authorized retirement: only the two removed read-only workflows.
+ const expected=['.github/workflows/data-observability.yml','.github/workflows/research-validation.yml','.github/workflows/wdi-etl.yml'];
+ const actual=walk().filter(f=>/^\.github\/workflows\/.*\.ya?ml$/.test(f)).sort();
+ if(json(index.access)!==json(oldPolicy.access)||json(index.classifications)!==json(oldPolicy.classifications))throw Error('Original security access and classification policy differs from baseline.');
+ const revised=retiredReviewPolicy(oldPolicy);
+ // The exact owner-authorized role labels retire identities; no grants or pins change.
+ index.access=revised.access;index.classifications=revised.classifications;currentPolicy.access=revised.access;currentPolicy.classifications=revised.classifications;
+ if(json(actual)!==json(expected)||json(revised)!==json(currentPolicy))throw Error('Security policy differs from the exact authorized workflow retirement.');
  return {inventory,index,files:{[INTEGRITY]:'// Generated exact data file fingerprints. No raw contents.\nconst SECURITY_INTEGRITY = '+json(inventory).trimEnd()+';\nexport { SECURITY_INTEGRITY };\n',[SUMMARY]:'// Generated public aggregate counts and digest only; no access policies, file paths or identity information.\nconst INTEGRITY_SUMMARY = '+json(currentIntegrity).trimEnd()+';\nexport { INTEGRITY_SUMMARY };\n'}};
 }
 function main(){

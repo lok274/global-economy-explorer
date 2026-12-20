@@ -1,6 +1,6 @@
 // Synthetic review/publication fixtures only. Real repo and raw data never changed.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{webcrypto,createHash}=require('node:crypto');
-const p=require('../scripts/publication/pipeline'),etl=require('../scripts/etl/wdi');
+const p=require('./fixtures/legacy-publication-fixture'),etl=require('../scripts/etl/wdi');
 const {readModel,validatePacket,gitBlobSha}=require('../scripts/review/packet');
 const {build,projection}=require('../scripts/governance-index');
 const {moduleGraph,reachableModuleGraph,htmlEntries,read}=require('../scripts/site-manifest');

@@ -8,7 +8,7 @@
 <title>資料可觀測性及持續監控 | Global Economy Explorer</title>
 <link rel="stylesheet" href="./governance.css">
 <link rel="stylesheet" href="./monitoring.css">
-<script type="module" src="./runtime/monitoring-579957a156ca3adc75ba5c7c/monitoring/console.js"></script>
+<script type="module" src="./runtime/monitoring-b4cb723eb9c7acdfc11393bb/monitoring/console.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">跳至主要內容</a>
@@ -43,7 +43,7 @@
  </section>
  <section id="pipelines" class="view" hidden>
   <section class="panel"><div class="panel-head"><div><h2>GitHub 工作流執行紀錄</h2><p>每日 UTC 03:17（香港 11:17）及手動執行；相關主分支更新亦觸發監控。GitHub 排程可能延誤。</p></div><button id="refresh-history" class="btn secondary">更新工作流紀錄</button></div>
-   <div class="filters"><label>工作流<select id="workflow"><option value="monitor">持續監控</option><option value="etl">WDI ETL</option><option value="publication">正式發布</option></select></label><label>結果<select id="run-filter"><option value="">全部</option><option value="success">成功</option><option value="failure">失敗</option><option value="running">執行中／排隊</option><option value="other">取消／其他</option></select></label></div><div id="history-status" role="status"></div><div id="run-history"></div><p>工作流失敗不代表原始資料錯誤；工作流成功也不代表資料已獨立覆核。詳細來源探測、警告及檢查結果見該次 Actions 的摘要與 artifact。</p>
+   <div class="filters"><label>工作流<select id="workflow"><option value="monitor">持續監控</option><option value="etl">WDI ETL</option><option value="publication">研究資料品質驗證</option></select></label><label>結果<select id="run-filter"><option value="">全部</option><option value="success">成功</option><option value="failure">失敗</option><option value="running">執行中／排隊</option><option value="other">取消／其他</option></select></label></div><div id="history-status" role="status"></div><div id="run-history"></div><p>工作流失敗不代表原始資料錯誤；工作流成功也不代表資料已獨立覆核。詳細來源探測、警告及檢查結果見該次 Actions 的摘要與 artifact。</p>
   </section>
   <section class="panel"><h2>查閱一次監控報告</h2><p>從 GitHub Actions 下載並解壓該次 artifact，選擇內含的 report.json。只在這個瀏覽器解析，不上傳、不保存、不改變部署基線；匯入報告本身不具備獨立身份證明。</p><div class="report-controls"><label class="file-label">選擇 report.json<input id="report-file" type="file" accept=".json,application/json"></label><button id="clear-report" class="btn secondary" disabled>清除查閱報告</button></div><p id="report-status" role="status"></p><div id="report-details"></div></section>
  </section>

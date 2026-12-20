@@ -5,7 +5,7 @@ import { getRuns,REPO,workflowUrl,runUrl } from "./github.js";
 const b=MONITORING_BASELINE,$=id=>document.getElementById(id);
 const statuses={pass:['通過','green'],warn:['警告','amber'],fail:['失敗','red'],unknown:['未驗證','neutral'],na:['不適用','neutral']};
 const severity={critical:['Critical · 嚴重','red'],warning:['Warning · 待查','amber'],unverified:['Unverified · 未驗證','neutral']};
-const names={overview:['監控總覽','掌握資料品質、擷取時效、工作流及待調查訊號。'],pipelines:['工作流及執行歷史','GitHub 監控、ETL 與正式發布工作的可核實執行紀錄。'],sources:['來源、時效及契約','區分已登記資料基線、即時官方端點及來源版本。'],statistics:['統計異常偵測','可解釋統計規則，保留異常及缺值供研究。'],coverage:['覆蓋率與引證完整性','監察角度覆蓋倒退、逐筆引證結構及檢索測試。'],publication:['正式發布健康','驗證版本與分區完整性，而非自動晉升。'],alerts:['告警及事件管理','按證據範圍及嚴重程度處理監控訊號。'],objectives:['監控目標 SLO','可量度的操作目標及未驗證狀態。']};
+const names={overview:['監控總覽','掌握資料品質、擷取時效、工作流及待調查訊號。'],pipelines:['工作流及執行歷史','GitHub 監控、ETL 與機器品質驗證工作的可核實執行紀錄。'],sources:['來源、時效及契約','區分已登記資料基線、即時官方端點及來源版本。'],statistics:['統計異常偵測','可解釋統計規則，保留異常及缺值供研究。'],coverage:['覆蓋率與引證完整性','監察角度覆蓋倒退、逐筆引證結構及檢索測試。'],publication:['正式發布健康','驗證版本與分區完整性，而非自動晉升。'],alerts:['告警及事件管理','按證據範圍及嚴重程度處理監控訊號。'],objectives:['監控目標 SLO','可量度的操作目標及未驗證狀態。']};
 const scopeState={monitor:null,etl:null,publication:null},runState={monitor:'尚未查詢',etl:'尚未查詢',publication:'尚未查詢'},requestIds={monitor:0,etl:0,publication:0};
 let report=null,reportReadId=0,visibleAlerts=[],baselineChecks=[];
 const fmt=v=>v===null||v===undefined?'—':typeof v==='number'?Number.isInteger(v)?v.toLocaleString('en-US'):v.toFixed(2):String(v);
@@ -46,7 +46,7 @@ function refreshBaseline(){
  $('coverage-summary').replaceChildren(kv('角度 × 研究對象',b.coverage.angles+' × '+b.coverage.economies+' = '+c.total),kv('固定基線格點',b.coverage.anchorCells),kv('基線 SHA-256',b.coverage.anchorSha256),group('coverage-counts',...Object.entries(labels).map(([k,v])=>group('',el('small',v),el('strong',c[k])))),checkRows([selectCheck('coverage.regression')]));
  $('coverage-table').replaceChildren(table(['角度／對象','原基線','現狀','差異'],b.coverage.regressions.map(x=>[x.key,labels[x.before],x.after===null?'移除':labels[x.after],x.kind]),'沒有低於固定基線的格點或適用性差異；並不代表全部角度已完成。'));
  $('citation-detail').replaceChildren(kv('已連結觀測（所有已登記版本）',b.citations.linked+' / '+b.citations.observations),checkRows([selectCheck('citation.integrity')]),el('p','不同快照的相同年份觀測分開統計；結構檢查不代表外部引證網址可用或文字已獨立查核。'));
- $('publication-detail').replaceChildren(kv('現行正式版本',b.publication.activeReleaseId||'尚無正式發布'),kv('正式 Observation',b.publication.total),kv('正式交易',b.publication.transactions),kv('快照 SHA-256',b.publication.snapshotSha256),el('p','正式資料為 0 不表示監控故障；此階段仍待獨立人工覆核及維護者授權。'));
+ $('publication-detail').replaceChildren(kv('現行正式版本',b.publication.activeReleaseId||'尚無正式發布'),kv('正式 Observation',b.publication.total),kv('正式交易',b.publication.transactions),kv('快照 SHA-256',b.publication.snapshotSha256),el('p','正式資料為 0 不表示監控故障；此階段僅進行機器原始資料品質核驗，未啟用正式發布。'));
  renderAnomalies();renderRemote();renderReport();renderAlerts();
 }
 function renderAnomalies(){
@@ -68,7 +68,7 @@ function renderRemote(){
  $('run-history').replaceChildren(table(['執行','結果','事件','更新時間 (UTC)','提交'],matches.map(x=>[link('#'+x.id,runUrl(x.id)),runChip(x),x.event,x.updatedAt,x.sha.slice(0,12)]),'沒有符合條件或可驗證的執行紀錄。'));
  renderObjectives();
 }
-function reportChecks(ids){return ids.map(id=>report?.checks.find(c=>c.id===id)||{id,label:({'source.availability':'WDI API 取得並解析回應','schema.live':'WDI 即時資料結構','freshness.upstream':'WDI 來源版本','publication.authority':'GitHub 正式發布證據','citation.m12':'研究助手檢索及逐筆引證測試'})[id]||id,status:'unknown',detail:'尚未匯入包含此項的工作流報告',value:null,target:null})}
+function reportChecks(ids){return ids.map(id=>report?.checks.find(c=>c.id===id)||{id,label:({'source.availability':'WDI API 取得並解析回應','schema.live':'WDI 即時資料結構','freshness.upstream':'WDI 來源版本','publication.authority':'系統原始資料品質核驗','citation.m12':'研究助手檢索及逐筆引證測試'})[id]||id,status:'unknown',detail:'尚未匯入包含此項的工作流報告',value:null,target:null})}
 function renderReport(){
  const info=report?'本機匯入報告（未核驗真偽） · '+report.completedAt+' · '+(report.commit||'本機未綁定提交'):'目前沒有匯入報告。';
  $('report-status').textContent=info;$('clear-report').disabled=!report;
