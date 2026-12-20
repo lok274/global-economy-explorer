@@ -84,6 +84,18 @@ function checkWorkflows(files=repoFiles()){
  if(!paths.length)findings.push({file:'.github/workflows',rule:'no-workflows'});
  return {files:paths.length,uses,findings};
 }
+// Stage 53F: narrowly scoped, versioned amendment. The five-workflow historical
+// baseline remains byte-identical. An additional/mutated workflow or policy
+// digest requires explicit separate policy review; never refresh the digest.
+function verifyWorkflowAmendment(baseline,{files=repoFiles(),readBytes=raw}={}){
+ const extension=JSON.parse(read('security/workflow-policy-extension.js').split('const WORKFLOW_POLICY_EXTENSION = ')[1].split(';\nexport { WORKFLOW_POLICY_EXTENSION };')[0]);
+ const expectedPath='.github/workflows/wdi-openai-review.yml';
+ if(Object.keys(extension).sort().join(',')!=='addedActionUses,addedWorkflows,version,workflowPath,workflowSha256'||extension.version!=='security-workflow-extension-1'||extension.workflowPath!==expectedPath||extension.addedWorkflows!==1||extension.addedActionUses!==2||!(/^[a-f0-9]{64}$/).test(extension.workflowSha256))throw Error('Invalid versioned workflow-policy amendment');
+ if(!files.includes(expectedPath)||sha(readBytes(expectedPath))!==extension.workflowSha256)throw Error('OpenAI workflow differs from reviewed exact digest');
+ const prior=checkWorkflows(files.filter(p=>p!==expectedPath)),added=checkWorkflows([expectedPath]);
+ if(prior.findings.length||added.findings.length||prior.files!==baseline.workflows.count||prior.uses.length!==baseline.workflows.uses||added.files!==extension.addedWorkflows||added.uses.length!==extension.addedActionUses)throw Error('Workflow-policy amendment exceeds reviewed scope');
+ return {...baseline,workflows:{...baseline.workflows,count:baseline.workflows.count+extension.addedWorkflows,uses:baseline.workflows.uses+extension.addedActionUses}};
+}
 function checkPages(){
  const findings=[];
  for(const f of PAGES){
@@ -128,7 +140,8 @@ function build(){
  // Preserve the previously published policy file byte-for-byte. Only aggregate integrity
  // statistics are regenerated. Changes to roles, pins or CSP require independent policy review.
  const baseline=JSON.parse(read(INDEX).split('const SECURITY_INDEX = ')[1].split(';\nexport { SECURITY_INDEX };')[0]);
- const {integrity:oldIntegrity,...oldPolicy}=baseline,{integrity:currentIntegrity,...currentPolicy}=index;
+ const amended=verifyWorkflowAmendment(baseline);
+ const {integrity:oldIntegrity,...oldPolicy}=amended,{integrity:currentIntegrity,...currentPolicy}=index;
  if(json(oldPolicy)!==json(currentPolicy))throw Error('Security policy baseline differs; independent policy review required.');
  return {inventory,index,files:{[INTEGRITY]:'// Generated exact data file fingerprints. No raw contents.\nconst SECURITY_INTEGRITY = '+json(inventory).trimEnd()+';\nexport { SECURITY_INTEGRITY };\n',[SUMMARY]:'// Generated public aggregate counts and digest only; no access policies, file paths or identity information.\nconst INTEGRITY_SUMMARY = '+json(currentIntegrity).trimEnd()+';\nexport { INTEGRITY_SUMMARY };\n'}};
 }
@@ -146,4 +159,4 @@ function main(){
  console.log('Public tree preflight: '+r.files+' files; no high-confidence credential shapes or blocked paths detected. This is not comprehensive DLP.');
 }
 if(require.main===module)try{main()}catch(e){console.error(e.message);process.exitCode=1}
-module.exports={POLICY,PAGES,ACTIONS,csp,repoFiles,scanPublicTree,checkWorkflows,checkPages,isImmutable,immutableChanges,verifyHistory,build};
+module.exports={POLICY,PAGES,ACTIONS,csp,repoFiles,scanPublicTree,checkWorkflows,checkPages,isImmutable,immutableChanges,verifyHistory,verifyWorkflowAmendment,build};

@@ -1404,3 +1404,6 @@ Use the existing registered key and GitHub create-only task/claim/result/evidenc
 
 ## Stage 53E — Observation status resolution
 Preserve the frozen source flag and original Stage 53B task digest. Default unmarked or unknown flags to unspecified; require row-specific, exact snapshot/value/period documentary evidence and signed private sidecar for classification handoff. No generic SDMX-code mapping, promotion from blank, synthetic pass, automatic replacement of original checks, publication or private document upload. See docs/observation-status-resolution.md.
+
+## Stage 53F — OpenAI API independent review runner
+Use docs/openai-independent-review.md. Only an explicitly enabled, exact trusted base and separately registered OpenAI signer may invoke a bounded Responses API call via the existing create-only queue; do not reuse Muse credentials. Send only public pinned task and bounded official JSON; use actual source references and Stage 53E documentary replay before status pass. No credentials, private evidence, live API access in tests, automatic merge, formal data modification, or publication. Preserve historical runtime, registry and security baseline; explicit reviewed workflow-policy amendment pins exact additional workflow bytes, does not automatically refresh the pin, does not enable any secret or schedule without opt-in.

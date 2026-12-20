@@ -11,7 +11,7 @@ const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-mani
  for(const p of ['write','maintain','admin'])ok(access.isReviewerPermission(p));for(const p of ['maintain','admin'])ok(access.isAuthorizerPermission(p));
  for(const p of [undefined,null,'read','triage','owner','WRITE','__proto__',{},'write']){if(p!=='write')ok(!access.isReviewerPermission(p));ok(!access.isAuthorizerPermission(p))}
  ok(read('scripts/review/github-attestation.js').includes('isReviewerPermission(permission.permission)'));ok(read('scripts/publication/pipeline.js').includes('isAuthorizerPermission(perm.permission)'));
- eq(s.checkPages(),[]);eq(s.checkWorkflows().findings,[]);eq(s.checkWorkflows().files,5);
+ eq(s.checkPages(),[]);eq(s.checkWorkflows().findings,[]);eq(s.checkWorkflows().files,6);
  for(const page of s.PAGES){const policy=s.csp(page);ok(policy.includes("script-src 'self';"));ok(!policy.includes("script-src 'self' 'unsafe-inline'"));ok(policy.includes("object-src 'none'"));ok(policy.includes("form-action 'none'"));eq(policy.includes('https://api.github.com'),page==='monitoring.html');ok(read(page).includes(policy))}
  const proj=s.build();
  for(const [p,text] of Object.entries(proj.files))eq(read(p),text);
@@ -26,7 +26,11 @@ const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-mani
  const {SECURITY_INDEX:baseline}=await import('../data/security-index.js'),{INTEGRITY_SUMMARY}=await import('../security/integrity-summary.js');
  eq(SECURITY_INDEX.integrity,INTEGRITY_SUMMARY);eq(SECURITY_INDEX,JSON.parse(JSON.stringify(proj.index)));
  const {integrity:baseMetrics,...basePolicy}=baseline,{integrity:liveMetrics,...livePolicy}=SECURITY_INDEX;
- eq(livePolicy,basePolicy);eq(Object.keys(INTEGRITY_SUMMARY).sort(),['bytes','groups','manifestSha256','total']);
+ const amended=s.verifyWorkflowAmendment(baseline);
+ eq(livePolicy,{...basePolicy,workflows:amended.workflows});eq(amended.workflows.count,basePolicy.workflows.count+1);eq(amended.workflows.uses,basePolicy.workflows.uses+2);
+ throws(()=>s.verifyWorkflowAmendment(baseline,{files:s.repoFiles().filter(p=>p!=='.github/workflows/wdi-openai-review.yml')}),/exact digest/);
+ throws(()=>s.verifyWorkflowAmendment(baseline,{readBytes:()=>Buffer.from('tampered workflow fixture')}),/exact digest/);
+ eq(Object.keys(INTEGRITY_SUMMARY).sort(),['bytes','groups','manifestSha256','total']);
  ok(!Object.hasOwn(proj.files,'data/security-index.js'));ok(Object.hasOwn(proj.files,'security/integrity-summary.js'));
  const records=await verifyInventory(SECURITY_INTEGRITY,SECURITY_INDEX,{digest:webcrypto.subtle});eq(records.length,SECURITY_INDEX.integrity.total);
  await assert.rejects(()=>verifyInventory({...SECURITY_INTEGRITY,records:SECURITY_INTEGRITY.records.map((r,i)=>i? r:{...r,path:'data/../other.js'})},SECURITY_INDEX,{digest:webcrypto.subtle}),/不合法/);n++;

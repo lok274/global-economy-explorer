@@ -254,3 +254,6 @@ The optional signed, provider-neutral [independent AI review policy](docs/ai-age
 
 ### Stage 53E — Observation Status Resolution & Classification
 空白／未確認 WDI 狀態保留 unspecified；有界本機文檔、逐筆引文、簽署分類及原 Stage 53B status 檢核建議：[操作文件](docs/observation-status-resolution.md)。不改正式數據、原有覆核任務或發布規則。
+
+### Stage 53F — OpenAI API independent review runner
+See [OpenAI independent review setup](docs/openai-independent-review.md). Opt-in trusted-base runner and default-disabled GitHub Actions with an exact-digest security policy amendment, new registered signer, bounded model/tool calls and conservative Stage 53E replay; no automatic merge or publication.

@@ -1,0 +1,39 @@
+name: WDI OpenAI independent review runner
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: wdi-openai-independent-review
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.repository == 'lok274/global-economy-explorer' && github.ref == 'refs/heads/gh-pages' && vars.OPENAI_REVIEW_ENABLED == 'true' && vars.OPENAI_REVIEW_BASE_SHA == github.sha
+    runs-on: ubuntu-latest
+    environment: independent-ai-review
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify trusted candidate contracts (no secrets)
+        run: |
+          node tests/openai-review.test.js
+          node scripts/wdi-etl.js verify-registered
+          node scripts/wdi-publication.js verify
+      - name: Run bounded OpenAI review (never merge or publish)
+        env:
+          OPENAI_REVIEW_ENABLED: ${{ vars.OPENAI_REVIEW_ENABLED }}
+          OPENAI_REVIEW_BASE_SHA: ${{ vars.OPENAI_REVIEW_BASE_SHA }}
+          OPENAI_REVIEW_AGENT_ID: ${{ vars.OPENAI_REVIEW_AGENT_ID }}
+          OPENAI_REVIEW_MODEL: ${{ vars.OPENAI_REVIEW_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_REVIEW_SIGNING_KEY: ${{ secrets.OPENAI_REVIEW_SIGNING_KEY }}
+          AI_QUEUE_GITHUB_TOKEN: ${{ secrets.OPENAI_REVIEW_GITHUB_TOKEN }}
+        run: node scripts/wdi-openai-review.js

@@ -50,3 +50,7 @@ Bundle 包含 gh-pages ref 及可達 Git 歷史，另有 bytes、SHA-256、commi
 ## Stage 31 安全摘要分離
 
 保留現有公開政策索引 `data/security-index.js` 原始 bytes；新增由 CLI 生成、只含清單 SHA-256、總數及各分類檔案數／容量的 `security/integrity-summary.js`，不重傳角色規則、工作流 pins、CSP、檔案路徑或身分資訊。控制台以 `security/current-index.js` 組合原有政策與目前摘要；Node 預檢仍重新計算完整清單，逐項核對非完整性政策與既有索引，任何不符須另行人工覆核，不能默認通過。摘要屬自指衍生輸出，不納入資料清單自身的雜湊範圍。
+
+## Stage 53F — OpenAI runner 的受限工作流程政策擴充（候選）
+
+原本安全索引及五個工作流程的 policy baseline 保留原始 bytes。獨立版本 security/workflow-policy-extension.js 固定新增唯一 .github/workflows/wdi-openai-review.yml 的 SHA-256、+1 workflow／+2 原有 approved pin uses；驗證器仍檢查舊工作流程數量、Action pins、唯讀 permissions 及 CSP，拒絕任何未知改動或未重新審查的 hash。只有明確的 gh-pages + repository + opt-in + exact base pin 才運行；限定專用 environment 的 OpenAI API secret、獨立 Ed25519 signer 及受限 GitHub queue token，僅在可信 Node step 注入，無 pull_request／pull_request_target 事件、無自動 merge/deploy。GitHub Actions 顯式 permissions 仍 contents: read；額外 queue token 可寫 create-only refs 和 evidence PR，並非純讀取憑證，因此需特別審查 token scope/branch protection，不能聲稱平台權限已設或驗證。無真實憑證、API 呼叫或部署在 CI 測試中。詳見 docs/openai-independent-review.md。
