@@ -20,4 +20,5 @@ function read(file){
  try{const s=fs.fstatSync(fd);ok(fs.realpathSync(target)===target&&s.isFile()&&s.size>0&&s.size<=MAX_BYTES,'Invalid or oversized candidate file');const b=fs.readFileSync(fd);ok(b.length===s.size,'Candidate changed while reading');return JSON.parse(b.toString('utf8'))}
  finally{fs.closeSync(fd)}
 }
-module.exports={read,write};
+function newLocation(file){const p=location(file);try{fs.lstatSync(p);throw Error("Private candidate already exists")}catch(e){if(e.code!=="ENOENT")throw e}return p}
+module.exports={read,write,location:newLocation};

@@ -56,3 +56,5 @@ Plan checks both exact payloads, inventories changed files and marks data/schema
 ## Console
 
 release.html displays source acceptance scope, local target ports, imports a bounded canonical manifest and optionally another production manifest to compare. Web Crypto verifies list digest and package ID; manifest-only check is not actual file verification or GitHub identity. Browser stores nothing and never deploys. Test suite covers source/alternate environment isolation, true ESM snapshot and storage key resolution, package byte integrity, path rejection, recovery planning, HTTP loopback smoke check, fixed endpoint probe using fixtures, and simulated DOM. Real browser visual and live provider verification remain separate.
+
+Stage 57 capacity maintenance: explicit production full-compatibility (and v7 full-history production validation) allows up to 16,000 files while all other modes retain 12,000; the existing 256 MiB total and manifest/per-file limits remain unchanged. This is a local compatibility export, not a normal production deployment budget.
