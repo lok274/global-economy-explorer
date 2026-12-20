@@ -804,8 +804,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/wdi-core-staging.js",
       "group": "public-staging",
-      "sha256": "36d5b4b01e12ee78d7521eea4408654e1def08021ec1527e76f79074bfcfb4d9",
-      "bytes": 11322
+      "sha256": "a51d597b7a7ecad7fd93f59dc5c1e23c6c9250b368d24143ff85a5d812932145",
+      "bytes": 11351
     },
     {
       "path": "schemas/contracts/evidence-bundle/1.0.0.schema.json",

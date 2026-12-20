@@ -4,7 +4,16 @@ const p=require('./publication/pipeline'),{requireOk:ok}=require('./review/packe
 const sha=x=>/^[a-f0-9]{64}$/.test(x||'');
 async function main(){
  const [command,...args]=process.argv.slice(2);
- ok(['verify','verify-chain','machine-audit'].includes(command),'Retired command; use verify | verify-chain PRIOR_SHA | machine-audit');
+ ok(['verify','verify-chain','machine-audit','engine-audit','engine-prepare','engine-verify','engine-rollback'].includes(command),'Retired command; use verify | verify-chain PRIOR_SHA | machine-audit | engine-audit pilot|all | engine-prepare pilot|all BASE_SHA UTC_DATE PRIVATE_JSON | engine-verify PRIVATE_JSON | engine-rollback TARGET BASE_SHA UTC_DATE PRIVATE_JSON');
+ if(command.startsWith('engine-')){
+  const e=require('./publication/machine-engine'),io=require('./publication/private-candidate');
+  if(command==='engine-audit'){ok(args.length===1,'Expected pilot or all');console.log(JSON.stringify(await e.audit(args[0]),null,2));return}
+  if(command==='engine-verify'){ok(args.length===1,'Expected private candidate path');const r=await e.verify(io.read(args[0]));console.log(JSON.stringify({status:r.status,candidateSha256:r.candidateSha256,deploymentAllowed:false}));return}
+  ok(args.length===4,'Expected scope or target, exact base SHA, UTC date, private JSON path');
+  const [selection,baseSha,publicationDate,file]=args,rollback=command==='engine-rollback';
+  const spec={kind:rollback?'rollback':'promote',scope:rollback?null:selection,baseSha,publicationDate,targetReleaseId:rollback?(selection==='GENESIS'?null:selection):null};
+  const r=await e.prepare(spec);io.write(file,r);console.log(JSON.stringify({status:r.status,counts:r.audit?.counts??null,candidateSha256:r.candidateSha256,deploymentAllowed:false}));return;
+ }
  const state=await p.verifyReleaseGate();
  if(command==='machine-audit'){ok(!args.length,'Unexpected arguments');console.log(JSON.stringify(await require('./publication/machine-quality').audit(),null,2));return}
  if(command==='verify'){ok(!args.length,'Unexpected arguments');console.log(JSON.stringify({activeReleaseId:state.activeId,transactions:state.ledger.transactions.length,counts:p.counts(state.bundle)},null,2));return}

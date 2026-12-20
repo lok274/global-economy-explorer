@@ -26,11 +26,11 @@ function projection(state,batchInputs,submissions){
   const r={id:t.id,sequence:i+1,kind:plan.kind,date:plan.publicationDate,previousReleaseId:plan.previousReleaseId,targetReleaseId:plan.targetReleaseId??null,
     reason:plan.reason,batchId:plan.batchId??null,baseSha:plan.baseSha,planSha256:t.planSha256,snapshotSha256:plan.snapshotSha256,
     counts:p.counts(next),added:added.length,removed:removed.length,revised:isPromote?plan.changes.filter(c=>c.replaces).length:0,
-    review:isPromote?({login:plan.review.reviewerLogin,pr:plan.review.pullRequest,reviewId:plan.review.reviewId,approvedAt:plan.review.approvedAt,headSha:plan.review.headSha,packetSha256:plan.packetSha256}):null,
-    authorization:a.kind==='configured-ai-policy'?{kind:'ai',login:'Configured AI policy: '+a.signerId,pr:a.prNumber,authorizedAt:a.authorizedAt}:{login:a.login,pr:a.prNumber,commentId:a.commentId,authorizedAt:a.authorizedAt},detail:{path:rel,sha256:digest}};
+    review:isPromote&&plan.review?({login:plan.review.reviewerLogin,pr:plan.review.pullRequest,reviewId:plan.review.reviewId,approvedAt:plan.review.approvedAt,headSha:plan.review.headSha,packetSha256:plan.packetSha256}):null,
+    authorization:a.kind==='machine-quality-policy'?{kind:'machine',login:'Deterministic machine quality policy',authorizedAt:a.authorizedAt,auditSha256:a.auditSha256}:a.kind==='configured-ai-policy'?{kind:'ai',login:'Configured AI policy: '+a.signerId,pr:a.prNumber,authorizedAt:a.authorizedAt}:{login:a.login,pr:a.prNumber,commentId:a.commentId,authorizedAt:a.authorizedAt},detail:{path:rel,sha256:digest}};
   releases.push(r);
   if(r.review)addEvent(t.id+':review','review',r.review.approvedAt,r.review.login,t.id,r.review.kind==='ai'?'封存之已登記簽署鍵 AI 證據（非真人身分核驗）':'封存之獨立 GitHub PR 覆核證明','ledger');
-  addEvent(t.id+':authorization','authorization',a.authorizedAt,r.authorization.login,t.id,r.authorization.kind==='ai'?'已設定 AI 政策自動通過（非真人批准）':'封存之維護者授權證明','ledger');
+  addEvent(t.id+':authorization','authorization',a.authorizedAt,r.authorization.login,t.id,r.authorization.kind==='machine'?'確定性機器資料品質政策核驗（無真人或 AI 覆核）':r.authorization.kind==='ai'?'已設定 AI 政策自動通過（非真人批准）':'封存之維護者授權證明','ledger');
   addEvent(t.id+':transaction',isPromote?'promote':'rollback',plan.publicationDate,null,t.id,isPromote?'正式晉升交易':'歷史快照回滾交易','ledger');
  }
  const batches=batchInputs.map(({entry,manifest,model,revision})=>{

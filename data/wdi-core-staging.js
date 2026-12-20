@@ -65,7 +65,7 @@ function buildWdiCoreDraft(manifest,inputs,context){
       const geo=isAggregate?'WDI European Union（EUU），擬固定 EU27_2020；歷史範圍待覆核':r.country.value+'（WDI '+economyId+'）'+(economyId==='CHN'?'；除另註外不含香港、澳門及台灣':'');
       const suffix=manifest.sourceVersion+'.'+s.code+'.'+economyId+'.'+year;
       const obsId='OBS.'+suffix,citId='CIT.'+suffix;
-      wdiRequire(r.obs_status===''||s.proposedStatus==='estimate','來源狀態需人工分類：'+obsId);
+      wdiRequire(r.obs_status===''||r.obs_status==='F'||s.proposedStatus==='estimate','來源狀態未有機器分類政策：'+obsId);
       const value=r.value===null?null:s.factor===1?r.value:r.value*s.factor;
       const obs={...editorial(obsId),economyId,indicatorId:ind.id,definitionId:ind.id,status:s.proposedStatus,year,
         periodStart:start,periodEnd:end,periodBasis:fiscal?'fiscal':'calendar',periodNote,frequency:ind.frequency,unit:ind.unit,scale:ind.scale||ind.unit,priceBasis:ind.priceBasis,

@@ -247,3 +247,6 @@ WDI 待覆核頁保留核心工作台，將工作清單交叉核對、研究覆�
 ### Independent review retired — machine quality publication policy
 
 Human and AI independent review, signer registration, GitHub queues and authorization commands are retired. Use `node scripts/wdi-publication.js machine-audit` for deterministic read-only checks. No automatic publication or human approval is required by the new proposed policy; the formal gate remains closed until machine-verifiable classification, source rights, scope and release transaction rules are implemented. See [machine quality publication policy](docs/machine-quality-publication.md). Local diagnostic workbenches remain private.
+
+### Stage 55 — Automated Data Quality & Publication Engine
+[Machine publication candidate and rollback guide](docs/stage55-machine-publication-engine.md). Deterministic pilot/full-batch audit and private candidate replay; no independent reviewer or deployment. Missing or undocumented status remains blocked.
