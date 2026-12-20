@@ -173,9 +173,22 @@ async function servePackage(dir){
  server.listen(port,'127.0.0.1',()=>console.log('Verified '+m.environment+' package at http://127.0.0.1:'+port+'/ (local only).'));
  return server;
 }
+function referenceProbeTargets(plan){
+ const entry=plan.manifest.pages.find(p=>p.page==='governance.html')?.bootstrap;
+ ensure(typeof entry==='string'&&/^runtime\/governance-[a-f0-9]{24}\/governance\/console\.js$/.test(entry),'Missing versioned governance entry');
+ const prefix=entry.slice(0,-'governance/console.js'.length),ledger='data/reference-publication-ledger.json',view='data/reference-publication.js',runtimeView=prefix+view;
+ const files=['governance.html',entry,prefix+'governance/reference-view.js',ledger,view,runtimeView];
+ for(const f of files)ensure(Buffer.isBuffer(plan.contents.get(f)),'Missing reference probe file: '+f);
+ const bytes=plan.contents.get(view);ensure(bytes.equals(plan.contents.get(runtimeView)),'Reference runtime projection differs from canonical bytes');
+ const m=bytes.toString('utf8').match(/^\/\/ Generated isolated reference projection; never a comparison or claim input\.\nconst REFERENCE_PUBLICATION = (.+);\nexport \{ REFERENCE_PUBLICATION \};\n$/);
+ ensure(m,'Invalid reference projection format');
+ const ref=JSON.parse(m[1]),l=JSON.parse(plan.contents.get(ledger).toString('utf8')),last=l.transactions?.at(-1);
+ ensure(l.schemaVersion==='2.0.0'&&ref.schemaVersion==='2.0.0'&&Array.isArray(l.transactions)&&Array.isArray(ref.rows)&&ref.activeId===(last?.id??null)&&ref.transactions===l.transactions.length&&ref.rows.length===(last?.count??0),'Reference ledger and projection differ');
+ return {files,expectedReferenceId:ref.activeId,expectedReferenceCount:ref.rows.length};
+}
 async function probeProduction(plan,{fetcher=fetch}={}){
  const {PRODUCTION_URL}=await import('../release/policy.js');ensure(plan.manifest.environment==='production','Only production may be probed');
- const main=plan.manifest.pages.find(p=>p.page==='index.html').bootstrap,prefix=main.slice(0,-'app/core/bootstrap.js'.length),files=['index.html','release.html','styles.css',main,prefix+'data/app-configuration.js'];
+ const main=plan.manifest.pages.find(p=>p.page==='index.html').bootstrap,prefix=main.slice(0,-'app/core/bootstrap.js'.length),ref=referenceProbeTargets(plan),files=['index.html','release.html','styles.css',main,prefix+'data/app-configuration.js',...ref.files];
  const checks=[];
  for(const p of files){
   const expected=plan.contents.get(p);let status='unavailable';
@@ -185,7 +198,8 @@ async function probeProduction(plan,{fetcher=fetch}={}){
   }catch{}
   checks.push({path:p,status});
  }
- return {schemaVersion:'1.0.0',scope:plan.manifest.sourceScope,packageId:plan.manifest.packageId,checkedAt:new Date().toISOString(),status:checks.every(c=>c.status==='match')?'match':'unverified',checks};
+ const referenceMatched=checks.filter(c=>ref.files.includes(c.path)).every(c=>c.status==='match');
+ return {schemaVersion:'1.0.0',scope:plan.manifest.sourceScope,packageId:plan.manifest.packageId,checkedAt:new Date().toISOString(),status:checks.every(c=>c.status==='match')?'match':'unverified',reference:{expectedReleaseId:ref.expectedReferenceId,expectedCount:ref.expectedReferenceCount,status:referenceMatched?'match':'unverified'},checks};
 }
 async function main(){
  const [flag,...args]=process.argv.slice(2);
@@ -197,9 +211,9 @@ async function main(){
  if(flag==='--package'&&args.length===2){preflight();const p=await createPlan(args[0],{commit:sourceCommit({requireClean:true})});const m=await writePackage(p,args[1]);await verifyPackage(args[1]);console.log(json({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,status:'candidate-not-deployed'}));return}
  if(flag==='--probe-production'&&!args.length){
   if(process.env.GITHUB_ACTIONS==='true')ensure(process.env.GITHUB_REF==='refs/heads/gh-pages'&&process.env.GITHUB_EVENT_NAME==='workflow_dispatch','Production probe requires trusted manual workflow');
-  preflight();const r=await probeProduction(await createPlan('production'));console.log(json(r));if(r.status!=='match')process.exitCode=1;return
+  preflight();await require('./publication/reference-engine').verifyGate();const r=await probeProduction(await createPlan('production'));console.log(json(r));if(r.status!=='match')process.exitCode=1;return
  }
  throw Error('Use --verify | --package ENV NEW_DIR | --package-full-compat NEW_DIR | --verify-package DIR | --serve DIR | --plan-rollback TARGET_DIR CURRENT_DIR | --probe-production');
 }
 if(require.main===module)main().catch(e=>{console.error('Release blocked: '+e.message);process.exitCode=1});
-module.exports={sourceCommit,createPlan,writePackage,verifyPackage,rollbackPlan,servePackage,probeProduction,runtimeId};
+module.exports={sourceCommit,createPlan,writePackage,verifyPackage,rollbackPlan,servePackage,probeProduction,referenceProbeTargets,runtimeId};

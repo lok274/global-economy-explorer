@@ -714,14 +714,14 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/reference-publication-ledger.json",
       "group": "public-formal",
-      "sha256": "1d710aff822f0d1fda232986e054159fe485957a36a711c04470728ef230c871",
-      "bytes": 53
+      "sha256": "7bfcda4eeb1b7efa7737fbdb5864255a1d60f115e3c83e32dba16bc11e4969a0",
+      "bytes": 1297
     },
     {
       "path": "data/reference-publication.js",
       "group": "public-formal",
-      "sha256": "2604be93f6dda0b810096fa995b3beb17284b4531e7ed6d6487eb655d349a46f",
-      "bytes": 213
+      "sha256": "8def48220333100b7691d44d3a8f891f2bc0e35f1f7091d7ece72ba18e4fe45c",
+      "bytes": 4611
     },
     {
       "path": "data/regression-index.js",
