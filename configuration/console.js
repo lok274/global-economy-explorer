@@ -9,6 +9,7 @@ function createConfigurationDraft(index){
  const changes=()=>ENVIRONMENTS.flatMap(e=>profileChanges(original[e],draft[e]).map(c=>({environment:e,...c})));
  function edit(environment,kind,id,value){
   if(!ENVIRONMENTS.includes(environment)||!['flags','settings'].includes(kind)||!Object.hasOwn(draft[environment][kind],id))return false;
+  if(kind==='flags'&&FLAGS.some(f=>f.id===id&&f.retired))return false;
   const next=structuredClone(draft[environment]);next[kind][id]=value;
   try{draft[environment]=validateProfile(next);return true}catch{return false}
  }
@@ -34,8 +35,8 @@ function mountConfigurationConsole(doc,{download=saveCandidate}={}){
  function render(){
   const e=selected(),p=draft.profile(e),flagRows=FLAGS.map(f=>{
    const tr=node('tr');const title=node('td');title.appendChild(node('strong',f.label));title.appendChild(node('small',f.description));tr.appendChild(title);
-   tr.appendChild(node('td',changeText(CONFIGURATION_INDEX.profiles[e].flags[f.id])));
-   const td=node('td'),input=node('input');input.type='checkbox';input.checked=p.flags[f.id];input.setAttribute('aria-label',f.label+' 預演開關');
+   tr.appendChild(node('td',f.retired?'已退役（歷史欄位）':changeText(CONFIGURATION_INDEX.profiles[e].flags[f.id])));
+   const td=node('td'),input=node('input');input.type='checkbox';input.checked=!f.retired&&p.flags[f.id];input.disabled=Boolean(f.retired);input.setAttribute('aria-label',f.label+' 預演開關');
    input.addEventListener('change',()=>{draft.edit(e,'flags',f.id,input.checked);showDiff()});td.appendChild(input);tr.appendChild(td);return tr;
   });
   get('flag-list').replaceChildren(...flagRows);
@@ -48,7 +49,7 @@ function mountConfigurationConsole(doc,{download=saveCandidate}={}){
   showDiff();
  }
  text('release',ACCEPTANCE_RELEASE_ID);text('revision',CONFIGURATION_INDEX.activeRevision);text('digest',CONFIGURATION_INDEX.activeDigest);
- text('enabled-count',FLAGS.filter(f=>CONFIGURATION_INDEX.profiles.production.flags[f.id]).length+' / '+FLAGS.length);
+ text('enabled-count',FLAGS.filter(f=>!f.retired&&CONFIGURATION_INDEX.profiles.production.flags[f.id]).length+' / '+FLAGS.filter(f=>!f.retired).length);
  get('history-list').replaceChildren(...CONFIGURATION_INDEX.history.slice().reverse().map(h=>row([h.revision,h.reason,h.rollbackTo===null?'—':h.rollbackTo,h.changes.length,h.sha256])));
  get('environment').addEventListener('change',render);
  get('reset-draft').addEventListener('click',()=>{draft.reset();get('reason').value='';text('feedback','已清除本機預演變更。');render()});

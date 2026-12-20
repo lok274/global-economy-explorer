@@ -6,7 +6,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>簡易官方數據查詢與歷史快照 | Global Economy Explorer</title>
 <link rel="stylesheet" href="wdi-review.css">
-<script type="module" src="./runtime/review-502bdf9dd601573852c0e518/wdi-review.js"></script>
+<script type="module" src="./runtime/review-a6e9ab80665fe2c5f00b89b6/wdi-review.js"></script>
 </head>
 <body>
 <a class="skip" href="#review-main">跳至主要內容</a>
@@ -14,22 +14,22 @@
 <main id="review-main" tabindex="-1" class="wrap">
 <section class="panel" id="simple-query" aria-labelledby="simple-query-heading">
  <div class="section-head"><div><h1 id="simple-query-heading">簡易數據查詢</h1><p>World Bank · World Development Indicators (WDI)</p></div><a href="./wdi-review.html">歷史快照與品質工具 ↗</a></div>
- <div class="filters">
+ <div class="query-controls">
   <label>經濟體<select id="query-economy"></select></label>
   <label>指標<select id="query-indicator"></select></label>
-  <label>開始年份<input id="query-from" type="number" min="1960" max="2026" step="1" value="2020"></label>
-  <label>結束年份<input id="query-to" type="number" min="1960" max="2026" step="1" value="2024"></label>
-  <button class="solid" type="button" id="query-run">擷取數據</button>
+  <label>年份範圍<select id="query-period"><option value="5">最近 5 個完整年份</option><option value="10">最近 10 個完整年份</option><option value="custom">自訂年份</option></select></label>
+  <div id="query-custom" class="query-custom" hidden><label>開始年份<input id="query-from" type="number" min="1960" step="1"></label><label>結束年份<input id="query-to" type="number" min="1960" step="1"></label></div>
+  <button class="solid" type="button" id="query-run">查詢數據</button>
  </div>
- <p id="query-status" role="status" aria-live="polite">選擇條件後擷取；不會自動寫入正式研究資料。</p>
+ <p id="query-status" role="status" aria-live="polite">選擇經濟體、指標及年份，然後查詢。</p>
  <section id="query-result" hidden aria-busy="false">
   <h2 id="query-title"></h2><p id="query-source-date"></p>
   <div class="scroll"><table class="query-table" aria-label="即時 WDI 數據"><thead><tr><th>來源年份</th><th>數值</th><th>單位</th><th>來源狀態</th><th>備註</th></tr></thead><tbody id="query-rows"></tbody></table></div>
-  <p><a id="query-source" target="_blank" rel="noopener noreferrer">原始 API JSON ↗</a> · <a id="query-indicator-source" target="_blank" rel="noopener noreferrer">指標定義與來源 ↗</a> · <a href="https://www.worldbank.org/ext/en/legal/terms-conditions/datasets" target="_blank" rel="noopener noreferrer">資料使用條款 ↗</a></p>
-  <p>即時來源參考，不等於正式研究實績；年份依來源標示，可能有不同統計期間或修訂。缺值不當作零。不參與正式比較、排名或匯出。</p>
+  <p><a id="query-source" target="_blank" rel="noopener noreferrer">原始來源 ↗</a> · <a id="query-indicator-source" target="_blank" rel="noopener noreferrer">指標定義與來源 ↗</a> · <a href="https://www.worldbank.org/ext/en/legal/terms-conditions/datasets" target="_blank" rel="noopener noreferrer">資料使用條款 ↗</a></p>
+  <p>即時來源參考，不等於正式研究實績；年份依來源標示，可能有不同統計期間或修訂。缺值不當作零。不參與正式比較或排名。</p>
  </section>
 </section>
-<div id="legacy-review">
+<div id="legacy-review" hidden>
 <div class="intro"><div><div class="eyebrow">資料治理 / 官方統計擷取</div><h2>官方統計待覆核資料區</h2><p>World Development Indicators（世界銀行）· 可追溯原始快照與逐筆證據</p></div><span class="status">未發布 · 待人工覆核</span></div>
 <div class="notice"><strong>僅供資料覆核，不是網站已發布統計。</strong><span>本批次保存官方來源數據，但不會進入正式比較、排名、研究報告或正式 CSV。擬定資料狀態及期間均須核准。</span></div>
 <section class="panel"><p class="review-warn"><strong>公開資料警告：</strong>此網站公開；品質封包只能在本機保存；不要輸入密碼、Token、私人資料或未獲公開授權的內容。本機草稿不等於加密私有儲存。</p><div class="section-head"><div><h2>資料更新與待覆核批次</h2><p>選擇已登記的凍結批次。新更新由 GitHub Actions 或本機 ETL 產生，須另外登記才能在此檢視。</p></div><a href="https://github.com/lok274/global-economy-explorer/actions" target="_blank" rel="noopener noreferrer">執行及查看更新 →</a></div><label>待覆核批次 <select id="batch-select"></select></label><p><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/etl-pipeline.md" target="_blank" rel="noopener noreferrer">資料更新、失敗處理及人工覆核指引 ↗</a></p></section>

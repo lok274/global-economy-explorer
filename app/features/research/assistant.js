@@ -1,4 +1,3 @@
-import { isFeatureEnabled } from "../../core/configuration.js";
 import { isIllustrativeWorkspace } from "../../services/data-access.js";
 import { researchRepository } from "../../../data/repository.js";
 import { renderClaimBadge, showToast } from "../../components/common.js";
@@ -49,7 +48,7 @@ function renderM12Assistant(){
               </div>
               <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 text-xs self-start shrink-0">
                 <button type="button" ${actionAttr(["patchUiState","m12SubMode",'qa'],["render"])} class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${subMode === 'qa' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">有來源知識問答</button>
-                <button type="button" ${actionAttr(["patchUiState","m12SubMode",'report'],["render"])} class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${subMode === 'report' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">研究報告草稿匯出</button>
+                <button type="button" ${actionAttr(["patchUiState","m12SubMode",'report'],["render"])} class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${subMode === 'report' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">研究報告預覽</button>
 ${isIllustrativeWorkspace()?`                <button type="button" ${actionAttr(["patchUiState","m12SubMode",'teacher'],["render"])} class="px-3 py-1.5 rounded-md font-medium cursor-pointer ${subMode === 'teacher' ? 'pill-active' : 'text-[var(--muted-foreground)]'}">教師探究任務設計</button>`:''}
               </div>
             </div>
@@ -86,9 +85,6 @@ ${isIllustrativeWorkspace()?`                <button type="button" ${actionAttr(
                       <button type="button" ${actionAttr(["patchUiState","reportTheme",th.id],["render"])} class="px-3 py-1.5 rounded-lg border cursor-pointer ${state.reportTheme === th.id ? 'pill-active' : 'border-[var(--border)] bg-[var(--card)]'}">${th.label}</button>
                     `).join('')}
                   </div>
-                  <button type="button" ${isFeatureEnabled("m12ReportDownload")?actionAttr(["downloadM12Report"]):"disabled"} class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
-                    ${isFeatureEnabled("m12ReportDownload")?"⤓ 下載研究報告草稿 (.md)":"研究報告下載已暫停"}
-                  </button>
                 </div>
 
                 <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2">

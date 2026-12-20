@@ -17,11 +17,8 @@ import { applyManualComparisonYear, comparisonYearEditPending } from "./workspac
 import { getCurrentComparison, getEconomyById } from "../../services/comparison.js";
 import { SAVED_COMPARISON_LIMIT } from "../../services/saved-comparison.js";
 import { COMPARISON_DATA_MODES } from "../../../data/comparison-engine.js";
-import { CSV_EXPORT_SCHEMA_VERSION, comparisonCsvDocument, downloadCsvFile } from "../../../data/csv-export.js";
 
-/* M03 quantitative table, controls, exact citations, inspector and CSV export. */
-function comparisonExportLabel(result){return ({illustrative:'匯出教學示範 CSV',reported_comparison:'匯出已公布統計比較 CSV',estimate_diagnostic:'匯出機構估計／診斷 CSV',forecast_diagnostic:'匯出預測／診斷 CSV',diagnostic:'匯出資料／缺口診斷 CSV'})[result.exportKind]||'CSV 匯出';}
-function comparisonExportNotice(result){return ({illustrative:'獨立教學檔案，禁止當成正式統計。',reported_comparison:'同期間、同契約的已公布統計；禁止加總。',estimate_diagnostic:'只含機構估計或缺值，不是已公布實績。',forecast_diagnostic:'只含預測或缺值，不是已公布實績。',diagnostic:'只作個別資料查閱或缺口診斷，不得冒稱可比實績。'})[result.exportKind]||'未有合法匯出結果。';}
+/* M03 quantitative table, controls, exact citations, and inspector. */
 function renderSavedComparisonControls() {
   return `<section class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-3" aria-label="儲存比較組合">
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -37,19 +34,6 @@ function renderSavedComparisonControls() {
       <button type="button" ${actionAttr(["deleteSavedComparisonSet",entry.id])} aria-label="刪除 ${escapeHtml(entry.label)}" class="px-3 py-1.5 rounded border border-[var(--border)] text-[var(--error)] text-xs cursor-pointer">刪除</button></div>
     </li>`).join('')}</ul>`:'<p class="text-xs text-[var(--muted-foreground)]">暫未儲存任何比較組合。</p>'}
   </section>`;
-}
-
-function exportCompareCsv() {
-  if(!isFeatureEnabled("comparisonCsv")){showToast("目前設定已暫停比較 CSV 匯出。");return false;}
-  if(comparisonYearEditPending()){showToast('請先套用指定年份，再匯出 CSV。');return null;}
-  try{
-    const aligned=getCurrentComparison();
-    if(!aligned.rows.length){showToast('請選擇 2–4 個有效經濟體。');return null;}
-    const file=comparisonCsvDocument(aligned,researchRepository.catalog.sourceDirectory(),{publication:aligned.dataMode==='illustrative'?undefined:researchRepository.evidence.publication()});
-    downloadCsvFile(file.csv,file.filename);
-    showToast(`已開始下載 ${file.rowCount} 筆（${comparisonExportLabel(aligned)}）；請查看瀏覽器下載紀錄。`);
-    return file.csv;
-  }catch(error){showToast(error.message||'CSV 無法匯出。');return null;}
 }
 
 function toggleCompareEconomy(id) {
@@ -152,11 +136,6 @@ function renderDataComparison() {
   const trendSeries = aligned.trendSeries;
 
   return `
-        ${renderResearchLink()}
-        ${renderComparisonReceipt()}
-        ${renderReceiptBatchAudit()}
-        ${renderAuditReportReview()}
-        ${renderAuditReceiptCrosscheck()}
         <!-- Economy Picker (2–4 economies) -->
         <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -236,7 +215,7 @@ function renderDataComparison() {
           ${renderSavedComparisonControls()}
 
 
-          <!-- Single normalized result for UI, CSV and report -->
+          <!-- Single normalized result for UI and report -->
           <div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-3 space-y-2 text-xs" aria-label="比較判定結果">
             <div class="flex flex-wrap justify-between items-center gap-2">
               <strong data-comparison-status="${aligned.status}">${aligned.status==='aligned'?(aligned.dataMode==='illustrative'?'示範對齊（非正式比較）':'期間及契約相容'):aligned.status==='context_only'?'只作個別資料查閱':aligned.status==='no_data'?'未有可用的共同／指定資料':'比較已暫停'}</strong>
@@ -250,7 +229,7 @@ function renderDataComparison() {
             </div>
             ${aligned.warnings.length?`<ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">${aligned.warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')}</ul>`:''}
             ${aligned.dataMode!=='illustrative'&&aligned.validCount===0?`<p>本次條件未有可用的正式狀態觀測。系統不會自動將示範數據填入正式比較。</p><button type="button" ${actionAttr(["setView",'compare',{compareDataMode:'illustrative'}])} class="px-3 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">切換至教學示範數據</button>`:''}
-            <div class="flex flex-wrap items-center gap-2"><button type="button" ${isFeatureEnabled("comparisonCsv")?actionAttr(["exportCompareCsv"]):""} ${isFeatureEnabled("comparisonCsv")&&aligned.rows.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] font-semibold cursor-pointer disabled:opacity-50">${isFeatureEnabled("comparisonCsv")?escapeHtml(comparisonExportLabel(aligned)):"比較 CSV 匯出已暫停"}</button><span class="text-[var(--muted-foreground)]">${aligned.rows.length} 筆 · ${escapeHtml(comparisonExportNotice(aligned))}</span></div><div class="flex flex-wrap gap-x-3 gap-y-1 text-[var(--muted-foreground)]"><span>CSV v${CSV_EXPORT_SCHEMA_VERSION} · 指定與觀測年份分欄；保留原值、引證、缺值與限制。</span><a class="text-[var(--link)] hover:underline" href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" target="_blank" rel="noopener noreferrer">CSV 匯出規則與欄位字典 ↗</a><a class="text-[var(--link)] hover:underline" href="./wdi-review.html">首批官方統計待覆核資料區 ↗</a></div>
+            <a class="text-[var(--link)] hover:underline" href="./wdi-review.html?query=1#simple-query">查詢世界銀行官方數據 ↗</a>
           </div>
           ${state.compareViewMode==='chart'&&aligned.comparisonAllowed?`
             <div class="space-y-2">
@@ -273,6 +252,14 @@ function renderDataComparison() {
               <strong class="text-[var(--warning)]">! 限制與注意：</strong>${escapeHtml(workspaceIndicatorExplanation(indicator,'cannot'))}
             </div>
           </div>
+        </section>
+        <section class="space-y-2" aria-label="進階查詢重現與歷史核驗工具">
+          <h2 class="text-sm font-semibold">進階查詢重現與歷史核驗工具</h2>
+          ${renderResearchLink()}
+          ${renderComparisonReceipt()}
+          ${renderReceiptBatchAudit()}
+          ${renderAuditReportReview()}
+          ${renderAuditReceiptCrosscheck()}
         </section>
       `;
 }
@@ -299,4 +286,4 @@ function bindCompareEvents(){
   }
 }
 
-export { bindCompareEvents, exportCompareCsv, inspectIndicator, renderDataComparison, toggleCompareEconomy };
+export { bindCompareEvents, inspectIndicator, renderDataComparison, toggleCompareEconomy };

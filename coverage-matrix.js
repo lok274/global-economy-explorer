@@ -1,13 +1,11 @@
-import { isFeatureEnabled } from "./app/core/configuration.js";
 import { researchRepository } from "./data/repository.js";
-import { closeInspector, openInspector, showToast } from "./app/components/common.js";
+import { closeInspector, openInspector } from "./app/components/common.js";
 import { rememberCoverageFocus } from "./app/components/inspector-focus.js";
 import { actionAttr } from "./app/core/action-markup.js";
 import { escapeHtml } from "./app/core/format.js";
 import { render, setView } from "./app/core/router.js";
 import { state, updateState } from "./app/core/state.js";
-import { CSV_EXPORT_SCHEMA_VERSION, downloadCsvFile } from "./data/csv-export.js";
-import { COVERAGE_INDEX_VERSION, COVERAGE_STATUS, coverageCounts, filterResearchCoverage, getResearchCoverage, researchCoverageCsvDocument } from "./data/research-coverage.js";
+import { COVERAGE_INDEX_VERSION, COVERAGE_STATUS, coverageCounts, filterResearchCoverage, getResearchCoverage } from "./data/research-coverage.js";
 import { angleProgress, progressFormat, renderProgressBar } from "./data/research-progress.js";
 
 /* Coverage matrix UI. Uses the existing site’s state, theme, inspector and navigation. */
@@ -67,12 +65,10 @@ function renderCoverageMatrix() {
       </div>
       <div class="flex flex-wrap items-center gap-2 justify-between text-xs">
         <button type="button" ${actionAttr(["resetCoverageFilters"])} class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--background)] cursor-pointer">清除所有篩選</button>
-        ${isFeatureEnabled("coverageCsv")?'<div class="flex flex-wrap gap-2">':'<p class="text-xs text-[var(--muted-foreground)]">研究覆蓋 CSV 匯出已暫停。</p>'}${isFeatureEnabled("coverageCsv")?`<button type="button" ${actionAttr(["downloadResearchCoverage",'filtered'])} ${result.matchingCells.length?'':'disabled'} class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--background)] disabled:opacity-50 cursor-pointer">匯出篩選覆蓋 CSV（${result.matchingCells.length}）</button><button type="button" ${actionAttr(["downloadResearchCoverage",'all'])} class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">匯出完整覆蓋 CSV（${all.cells.length}）</button></div>`:""}
       </div>
-      <p class="text-xs text-[var(--muted-foreground)]">CSV v${CSV_EXPORT_SCHEMA_VERSION} · 篩選匯出包含所有相符頁面，僅供覆蓋治理，不是正式統計。<a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/csv-export.md" class="text-[var(--link)] hover:underline" target="_blank" rel="noopener noreferrer"> 匯出規則 ↗</a></p>
       <div class="space-y-1.5"><p class="text-xs text-[var(--muted-foreground)]">按其他篩選條件計算各狀態筆數；點選狀態卡可篩選。</p><div aria-label="其他條件下各狀態記錄數" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">${stats}</div></div>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div><h3 id="coverage-results-heading" tabindex="-1" class="font-semibold text-sm">符合篩選：${result.rows.length} 個角度・${result.matchingCells.length} 筆記錄</h3><p class="text-xs text-[var(--muted-foreground)] mt-1">${filters.status==='all'?'選取任一狀態格展開詳情；在手機可選單一經濟體或水平捲動。':'未符合狀態的格以 — 隱藏，且不納入匯出與計數。'} 目前適用記錄 ${result.counts.applicable}；完整覆核 ${result.counts.reviewRate===null?'不適用':result.counts.reviewRate.toFixed(1)+'%'}。</p></div>
+        <div><h3 id="coverage-results-heading" tabindex="-1" class="font-semibold text-sm">符合篩選：${result.rows.length} 個角度・${result.matchingCells.length} 筆記錄</h3><p class="text-xs text-[var(--muted-foreground)] mt-1">${filters.status==='all'?'選取任一狀態格展開詳情；在手機可選單一經濟體或水平捲動。':'未符合狀態的格以 — 隱藏，且不納入計數。'} 目前適用記錄 ${result.counts.applicable}；完整覆核 ${result.counts.reviewRate===null?'不適用':result.counts.reviewRate.toFixed(1)+'%'}。</p></div>
         <label for="coverage-page-size" class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">每頁角度 <select id="coverage-page-size" class="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1">${[20,50,100].map(n=>coverageOption(n,n===100?'100（全部）':String(n),pageSize)).join('')}</select></label>
       </div>
       ${visibleRows.length ? `<div id="coverage-scroll" role="region" aria-label="研究角度覆蓋矩陣，可水平捲動" tabindex="0" style="max-height:65vh;overflow:auto;isolation:isolate" class="border border-[var(--border)] rounded-lg">
@@ -118,19 +114,6 @@ function inspectCoverageCell(angleId,economyId) {
   <section class="border border-[var(--border)] rounded-lg p-3 text-xs space-y-2"><h3 class="font-semibold text-sm">覆核紀錄及研究待辦</h3><div><strong>來源版本／資料狀態：</strong>${escapeHtml(cell.sourceVersion)}</div><div><strong>完整覆核日期：</strong>${escapeHtml(cell.latestReviewedAt||'尚未完成')}</div><div><strong>完整覆核者：</strong>${escapeHtml(cell.reviewer||'未登記')}</div><div><strong>索引版本：</strong>${COVERAGE_INDEX_VERSION}</div><div><strong>缺口／下一步：</strong>${escapeHtml(cell.missingReason||'—')}</div></section></div>`);
 }
 
-function downloadResearchCoverage(scope) {
-  if(!isFeatureEnabled("coverageCsv")){showToast("目前設定已暫停研究覆蓋 CSV 匯出。");return false;}
-  try{
-    if(!['all','filtered'].includes(scope))throw Error('無效覆蓋匯出範圍。');
-    const filters=currentCoverageFilters(),cells=scope==='all'?getResearchCoverage().cells:filterResearchCoverage(filters).matchingCells;
-    if(!cells.length){showToast('沒有符合條件的覆蓋記錄。');return null;}
-    const file=researchCoverageCsvDocument(cells,{scope,filters});
-    downloadCsvFile(file.csv,file.filename);
-    showToast(`已開始下載 ${file.rowCount} 筆獨立覆蓋記錄（非正式數據實績）。`);
-    return file.csv;
-  }catch(error){showToast(error.message||'覆蓋 CSV 無法匯出。');return null;}
-}
-
 function bindCoverageEvents() {
   document.querySelectorAll('[data-coverage-filter]').forEach(el=>el.addEventListener('change',e=>setCoverageFilter(el.dataset.coverageFilter,e.target.value)));
   document.querySelectorAll('[data-coverage-status]').forEach(el=>el.addEventListener('click',()=>setCoverageFilter('status',currentCoverageFilters().status===el.dataset.coverageStatus?'all':el.dataset.coverageStatus)));
@@ -139,4 +122,4 @@ function bindCoverageEvents() {
   if(input){let composing=false;const update=e=>{if(composing)return;const pos=e.target.selectionStart;if(!updateState({coverageFilters:{...currentCoverageFilters(),query:e.target.value},coveragePage:1},'coverage/query'))return;render();const next=document.getElementById('coverage-query');if(next){next.focus();next.setSelectionRange(pos,pos);}};input.addEventListener('compositionstart',()=>composing=true);input.addEventListener('compositionend',e=>{composing=false;update(e);});input.addEventListener('input',update);}
 }
 
-export { bindCoverageEvents, coverageChooseGroup, coverageOpenProfile, downloadResearchCoverage, inspectCoverageAngle, inspectCoverageCell, openEconomyCoverage, renderCoverageMatrix, resetCoverageFilters, setCoveragePage };
+export { bindCoverageEvents, coverageChooseGroup, coverageOpenProfile, inspectCoverageAngle, inspectCoverageCell, openEconomyCoverage, renderCoverageMatrix, resetCoverageFilters, setCoveragePage };

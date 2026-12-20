@@ -1,8 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
- const {querySpec,parseResult,fetchQuery,statusLabel,mountSimpleQuery,ECONOMIES,INDICATORS}=await import('../review/simple-query.js');
+ const {querySpec,parseResult,fetchQuery,statusLabel,periodYears,mountSimpleQuery,ECONOMIES,INDICATORS}=await import('../review/simple-query.js');
  const now=()=>new Date('2026-12-20T00:00:00Z'),input={economy:'HKG',indicator:'NY.GDP.MKTP.CD',from:'2022',to:'2025'},spec=querySpec(input,now());
  assert.equal(new URL(spec.url).origin,'https://api.worldbank.org');assert.equal(new URL(spec.url).searchParams.get('source'),'2');
+ assert.deepEqual(periodYears('5',now()),{from:'2021',to:'2025'});assert.deepEqual(periodYears('10',now()),{from:'2016',to:'2025'});assert.throws(()=>periodYears('bad',now()));
  assert.equal(Object.keys(ECONOMIES).length,13);assert.equal(Object.keys(INDICATORS).length,5);
  for(const patch of [{economy:'https://other.invalid'},{economy:'__proto__'},{indicator:'../bad'},{from:'1959'},{to:'2027'},{from:'2026'},{from:'1960'},{from:'2022.0'}])assert.throws(()=>querySpec({...input,...patch},now()));
  const makeRow=(date,value,obs_status='',footnote='')=>({indicator:{id:input.indicator},countryiso3code:input.economy,date,value,obs_status,footnote});
@@ -26,13 +27,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  }
  const els=new Map(),doc={getElementById:id=>{if(!els.has(id))els.set(id,new El());return els.get(id)},createElement:()=>new El(),createDocumentFragment:()=>new El()};
  const get=id=>doc.getElementById(id);let fail=false,queryCount=0;
- mountSimpleQuery(doc,{query:async()=>{queryCount++;if(fail)throw Error('failure');return fetched}});
- assert.equal(queryCount,0,'no network before click');get('query-from').value='2022';get('query-to').value='2025';
+ mountSimpleQuery(doc,{now,query:async(input)=>{queryCount++;assert.deepEqual(input,{economy:"HKG",indicator:"NY.GDP.MKTP.CD",from:"2022",to:"2025"});if(fail)throw Error('failure');return fetched}});
+ assert.equal(queryCount,0,'no network before click');assert.equal(get('query-custom').hidden,true);assert.equal(get('query-from').value,'2021');get('query-period').value='10';get('query-period').events.change();assert.equal(get('query-from').value,'2016');get('query-period').value='custom';get('query-period').events.change();assert.equal(get('query-custom').hidden,false);get('query-from').value='2022';get('query-to').value='2025';
  await get('query-run').events.click();assert.equal(queryCount,1);assert.equal(get('query-result').hidden,false);assert.equal(get('query-rows').children[0].children[1].textContent,'0');assert.equal(get('query-rows').children[2].children[4].textContent,'<b>plain</b>');
  const old=get('query-rows').children;fail=true;await get('query-run').events.click();assert.equal(get('query-rows').children,old);assert.match(get('query-status').textContent,/上一次成功/);
  assert.equal(get('query-run').disabled,false);assert.equal(get('query-result').attributes['aria-busy'],'false');
  const {reachableModuleGraph}=require('../scripts/site-manifest');
  assert.ok(reachableModuleGraph('wdi-review.js').includes('review/simple-query.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/legacy-review.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/simple-query.js'));
- const html=fs.readFileSync('wdi-review.html','utf8');assert.ok(html.includes("connect-src 'self' https://api.worldbank.org;"));assert.match(fs.readFileSync('index.html','utf8'),/wdi-review\.html\?query=1#simple-query/);
+ const html=fs.readFileSync('wdi-review.html','utf8');assert.ok(html.includes('id="legacy-review" hidden'));assert.ok(!html.split('id="legacy-review"')[0].includes(' download'));assert.ok(html.includes("connect-src 'self' https://api.worldbank.org;"));assert.match(fs.readFileSync('index.html','utf8'),/wdi-review\.html\?query=1#simple-query/);
  console.log('Simple WDI query passed: bounded source, exact rows, zero/null/missing, malformed responses, source links, no auto-fetch, last-success UI, isolated graph.');
 })().catch(e=>{console.error(e);process.exitCode=1});

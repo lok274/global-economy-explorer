@@ -114,20 +114,9 @@ const filtered=researchCoverageCsvDocument(cells,{date,scope:'filtered',filters}
 ok(subset.rows.length===1&&subset.objects[0].Coverage_Record_ID==='X09:IDN'&&JSON.parse(subset.objects[0].Filters_JSON).economy==='IDN'&&subset.objects[0].Export_Scope==='filtered','filtered export contains every matching cell and filter metadata');
 rejects(()=>researchCoverageCsvDocument(all,{date,scope:'filtered',filters}),'reject misleading filtered scope');
 rejects(()=>researchCoverageCsvDocument([],{date,scope:'filtered',filters:{query:'not-a-real-angle'}}),'no header-only misleading empty export');
-// Exercise both UI download handlers with the same Blob serialization and browser download boundary.
-let downloaded=[],toasts=[],activeBlob,link;
-const Blob=class {constructor(parts,options){this.parts=parts;this.options=options;}};
-const URL={createObjectURL(blob){activeBlob=blob;return 'blob:test';},revokeObjectURL(){}};
-const document={getElementById:()=>null,body:{appendChild(){}},createElement:()=>{link={click(){downloaded.push({name:this.download,blob:activeBlob});},remove(){}};return link;}};
-const setTimeout=fn=>fn();
-Object.assign(globalThis,{document,Blob,URL,setTimeout});
-testToast.value=text=>toasts.push(text);
-if(!updateState({compareIds:['HKG','SGP']},'test/setup'))throw Error('invalid test state: compareIds');if(!updateState({compareIndicator:'gdp_growth'},'test/setup'))throw Error('invalid test state: compareIndicator');if(!updateState({compareYearMode:'manual'},'test/setup'))throw Error('invalid test state: compareYearMode');if(!updateState({compareManualYear:1995},'test/setup'))throw Error('invalid test state: compareManualYear');if(!updateState({compareDataMode:'reported'},'test/setup'))throw Error('invalid test state: compareDataMode');
-ok(exportCompareCsv()&&downloaded.length===1&&downloaded[0].name.includes('diagnostic')&&downloaded[0].blob.options.type==='text/csv;charset=utf-8'&&parseCsv(downloaded[0].blob.parts[0]).objects.length===2&&toasts.at(-1).includes('已開始下載'),'comparison UI downloads exact result: '+toasts.at(-1)+' '+downloaded.length);
-if(!updateState({coverageFilters:{economy:'IDN',query:'X09'}},'test/setup'))throw Error('invalid test state: coverageFilters');
-ok(downloadResearchCoverage('filtered')&&downloaded.length===2&&downloaded[1].name.includes('coverage-index_filtered')&&parseCsv(downloaded[1].blob.parts[0]).objects.length===1,'coverage UI downloads filtered result');
-if(!updateState({coverageFilters:{query:'not-a-real-angle'}},'test/setup'))throw Error('invalid test state: coverageFilters');
-ok(downloadResearchCoverage('filtered')===null&&downloaded.length===2,'empty result cannot trigger a download');
+// Historical deterministic projections remain verifiable; routine rendering must not expose the old actions.
+ok(!renderDataComparison().includes('&quot;exportCompareCsv&quot;'),'retired comparison download absent');
+ok(!renderCoverageMatrix().includes('&quot;downloadResearchCoverage&quot;'),'retired coverage download absent');
 return {checks,comparisonColumns:COMPARISON_CSV_HEADER.length,coverageColumns:COVERAGE_CSV_HEADER.length,coverageRows:complete.rowCount,engine:COMPARISON_ENGINE_VERSION,csvVersion:CSV_EXPORT_SCHEMA_VERSION,syntheticOnly:true};
 `,["parseCsv","html"],[parseCsv,html]);
 console.log('CSV export contract tests passed. '+JSON.stringify(report,null,2));
