@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "wdi-source-evidence-1",
+  "dataset": "2",
+  "references": {
+    "status": {
+      "url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/1886674-new-features-and-enhancements-in-the-v2-api",
+      "checkedOn": "2026-12-20",
+      "finding": "The API documents F as a forecast flag; it does not establish that a blank status is reported."
+    },
+    "terms": {
+      "url": "https://data.worldbank.org/summary-terms-of-use",
+      "checkedOn": "2026-12-20",
+      "finding": "General CC BY 4.0 terms have metadata exceptions and additional conditions."
+    },
+    "thirdParty": {
+      "url": "https://data.worldbank.org/restricted-data",
+      "checkedOn": "2026-12-20",
+      "finding": "Third-party source conditions may apply; a general license is not exact version evidence."
+    },
+    "iloMethod": {
+      "url": "https://ilostat.ilo.org/databases/iloest/description/",
+      "checkedOn": "2026-12-20",
+      "finding": "ILOEST combines nationally reported and model-imputed observations. Product name alone cannot determine the origin of an individual observation."
+    },
+    "iloProduction": {
+      "url": "https://ilostat.ilo.org/about/data-collection-and-production/",
+      "checkedOn": "2026-12-20",
+      "finding": "ILO models also produce future projections where feasible."
+    },
+    "iloIndicator": {
+      "url": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS",
+      "checkedOn": "2026-12-20",
+      "finding": "Current indicator page identifies the modeled ILO estimate series and displays CC BY 4.0; this is not an archived version-specific permission."
+    },
+    "iloScope": {
+      "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.UEM.TOTL.ZS",
+      "checkedOn": "2026-12-20",
+      "finding": "Indicator glossary identifies annual frequency and percent of total labor force. These do not prove exact country reference periods or aggregate membership."
+    }
+  },
+  "series": {
+    "NY.GDP.MKTP.CD": {
+      "metadataSha256": "51cec1e144a5bad8d92238630c0a305e20116e86d34ad95c7c315ed166255b28",
+      "title": "GDP (current US$)",
+      "productClass": "mixed-source-national-accounts",
+      "organizationMarkers": ["Country official statistics", "Staff estimates"],
+      "references": []
+    },
+    "NY.GDP.MKTP.KD.ZG": {
+      "metadataSha256": "ed7703d841d4dde2d1cb858f0dd53229fe3e841f72abb17dbc8c950ad20c88ce",
+      "title": "GDP growth (annual %)",
+      "productClass": "mixed-source-national-accounts",
+      "organizationMarkers": ["Country official statistics", "Staff estimates"],
+      "references": []
+    },
+    "FP.CPI.TOTL.ZG": {
+      "metadataSha256": "df9371a3b6c01e55a3f28991e62e1b1ebbe0cd2a7da94456be9938c7a2962233",
+      "title": "Inflation, consumer prices (annual %)",
+      "productClass": "international-price-statistics",
+      "organizationMarkers": ["International Financial Statistics database", "International Monetary Fund"],
+      "references": []
+    },
+    "NV.SRV.TOTL.ZS": {
+      "metadataSha256": "55d203ff83eb44bd8a39d3fd48042f3473c75f3ce2c6364cfb44da0454661fb6",
+      "title": "Services, value added (% of GDP)",
+      "productClass": "mixed-source-national-accounts",
+      "organizationMarkers": ["Country official statistics", "Staff estimates"],
+      "references": []
+    },
+    "SL.UEM.TOTL.ZS": {
+      "metadataSha256": "3ae370ed4bebba092338e94334c35add71490324ee57f1dfe81885dade51f52f",
+      "title": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+      "productClass": "ilo-modeled-estimate-series",
+      "organizationMarkers": ["ILO Modelled Estimates database (ILOEST)", "International Labour Organization (ILO)"],
+      "references": ["iloMethod", "iloProduction", "iloIndicator", "iloScope"]
+    }
+  }
+}
