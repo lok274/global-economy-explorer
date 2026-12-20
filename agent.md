@@ -1418,3 +1418,6 @@ The evidence contract 2.0.0 is a registered **draft** only; v1 remains active. U
 
 ### Stage 61–63 current reference policy and expansion boundary
 The Stage 61 v2 contract is active in a separate reference lane; Stage 62 published five GDP reference-only rows. Stage 63 uses the fixed 65-row / 21-endpoint diagnostic plan in docs/stage63-research-expansion.md. Do not modify either ledger or reference policy in Stage 63, infer formal status from a blank flag, reuse GDP period proof for other indicators, or publish private capture/qualification artifacts. New scope requires additive versioned rules and historic replay, not a change to the original reference transaction. No human/AI independent review or new scheduled jobs.
+
+### Stage 64 series-specific reference previews
+Follow [Stage 64](docs/stage64-series-policy.md). Replay the original five-row transaction with its immutable policy. Use the pinned second policy only for a complete private preview derived from verified Stage 63 inputs. Bind country periods to each series and distinguish the India ILO calendar from the national accounts fiscal period. Do not install a preview, infer new redistribution rights, alter the active GDP-only contract or export captures. Keep machine-only tests offline and public data unchanged.

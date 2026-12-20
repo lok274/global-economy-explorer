@@ -260,3 +260,5 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 [Stage 60 source-published data classification and policy migration](docs/stage60-source-published-policy.md): registered draft v2 contract, separate reference-only classification, exact local candidate preparation and lossless legacy migration. Active v1 and formal publication remain unchanged.
 
 [Stage 63 — Research Content Expansion & Source Qualification](docs/stage63-research-expansion.md): bounded local 2024 five-series source qualification; no new publication.
+
+[Stage 64 — Exact Period Verification and Multi-Indicator Reference Policy](docs/stage64-series-policy.md) adds a private replay of series-specific 2024 periods and a ten-row reference preview. The public GDP release remains unchanged.
