@@ -1400,3 +1400,6 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 
 ### Stage 55 — Automated Data Quality & Publication Engine
 Use docs/stage55-machine-publication-engine.md. Only registered raw/metadata/citation proof and code-owned source-specific rules can yield a machine transaction. F is forecast, blank/unknown unspecified and null missing. No human or AI independent approval, no arbitrary input verdicts, no real data changes or deployment in candidate development. Preserve immutable snapshots and reject legacy transactions, tampered packages and partial cohorts.
+
+### Stage 56 source evidence boundary
+Use the Stage 56 offline source product resolver and machine-generated proof requirements (`docs/stage56-source-evidence-resolution.md`). Never promote blank observation flags on the basis of product names, treat general current licenses as version-specific permission, or infer exact scope from annual frequency. Do not commit private resolution reports. Stage 55 remains the publication policy.

@@ -4,7 +4,13 @@ const p=require('./publication/pipeline'),{requireOk:ok}=require('./review/packe
 const sha=x=>/^[a-f0-9]{64}$/.test(x||'');
 async function main(){
  const [command,...args]=process.argv.slice(2);
- ok(['verify','verify-chain','machine-audit','engine-audit','engine-prepare','engine-verify','engine-rollback'].includes(command),'Retired command; use verify | verify-chain PRIOR_SHA | machine-audit | engine-audit pilot|all | engine-prepare pilot|all BASE_SHA UTC_DATE PRIVATE_JSON | engine-verify PRIVATE_JSON | engine-rollback TARGET BASE_SHA UTC_DATE PRIVATE_JSON');
+ ok(['verify','verify-chain','machine-audit','engine-audit','engine-prepare','engine-verify','engine-rollback','engine-evidence','engine-evidence-prepare','engine-evidence-verify'].includes(command),'Retired command; use verify | verify-chain PRIOR_SHA | machine-audit | engine-audit pilot|all | engine-prepare pilot|all BASE_SHA UTC_DATE PRIVATE_JSON | engine-verify PRIVATE_JSON | engine-rollback TARGET BASE_SHA UTC_DATE PRIVATE_JSON | engine-evidence pilot|all | engine-evidence-prepare pilot|all PRIVATE_JSON | engine-evidence-verify PRIVATE_JSON');
+ if(command.startsWith('engine-evidence')){
+  const resolver=require('./publication/source-evidence-resolution'),io=require('./publication/private-candidate');
+  if(command==='engine-evidence'){ok(args.length===1,'Expected pilot or all');const r=await resolver.report(args[0]);console.log(JSON.stringify({counts:r.counts,productCounts:r.productCounts,requirementCounts:r.requirementCounts,reportSha256:r.reportSha256,publicationAllowed:false},null,2));return}
+  if(command==='engine-evidence-prepare'){ok(args.length===2,'Expected scope and private JSON path');const r=await resolver.report(args[0]);io.write(args[1],r);console.log(JSON.stringify({counts:r.counts,reportSha256:r.reportSha256,publicationAllowed:false}));return}
+  ok(args.length===1,'Expected private evidence report path');const r=await resolver.verify(io.read(args[0]));console.log(JSON.stringify({status:'verified-source-evidence',counts:r.counts,reportSha256:r.reportSha256,publicationAllowed:false}));return
+ }
  if(command.startsWith('engine-')){
   const e=require('./publication/machine-engine'),io=require('./publication/private-candidate');
   if(command==='engine-audit'){ok(args.length===1,'Expected pilot or all');console.log(JSON.stringify(await e.audit(args[0]),null,2));return}
