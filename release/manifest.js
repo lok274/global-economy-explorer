@@ -1,6 +1,7 @@
 import { RELEASE_POLICY, FULL_HISTORY_RELEASE_POLICY, LEGACY_RELEASE_POLICY, PRIOR_RELEASE_POLICY, INCIDENT_RELEASE_POLICY, CHANGE_RELEASE_POLICY, SERVICE_RELEASE_POLICY, PERFORMANCE_RELEASE_POLICY, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, payloadPath } from "./policy.js";
 const MAX_MANIFEST_BYTES=4*1024*1024;
-const MAX_FILES=12000,MAX_TOTAL=256*1024*1024;
+// Full-history compatibility is an explicit local export, not the default production package.
+const MAX_FILES=12000,MAX_FULL_COMPATIBILITY_FILES=16000,MAX_TOTAL=256*1024*1024;
 const exact=(o,keys)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const need=(o,m)=>{if(!o)throw Error(m)};
 const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -17,7 +18,8 @@ async function validateManifest(m,{digest}={}){
  need((m.sourceCommit===null||typeof m.sourceCommit==='string'&&/^[a-f0-9]{40}$/.test(m.sourceCommit))&&typeof m.sourceScope==='string'&&/^scope-[a-f0-9]{16}$/.test(m.sourceScope),'來源識別無效');
  need(int(m.configurationRevision,1,1000)&&sha(m.configurationSha256),'設定修訂無效');
  const legacyOmitted=m.policyVersion===LEGACY_RELEASE_POLICY?['recovery.html','recovery.css','incidents.html','incidents.css','changes.html','changes.css','services.html','services.css']:m.policyVersion===PRIOR_RELEASE_POLICY?['incidents.html','incidents.css','changes.html','changes.css','services.html','services.css']:m.policyVersion===INCIDENT_RELEASE_POLICY?['changes.html','changes.css','services.html','services.css']:m.policyVersion===CHANGE_RELEASE_POLICY?['services.html','services.css']:[],omitted=[...legacyOmitted,...([RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY,PERFORMANCE_RELEASE_POLICY].includes(m.policyVersion)?[]:['performance.html','performance.css']),...([RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY].includes(m.policyVersion)?[]:['finops.html','finops.css'])],pages=PAGES.filter(p=>!omitted.includes(p)),roots=ROOT_FILES.filter(p=>!omitted.includes(p));
- need(Array.isArray(m.files)&&m.files.length>=roots.length&&m.files.length<=MAX_FILES,'發布檔案數超限');
+ const fullHistory=m.environment==='production'&&(m.policyVersion===FULL_HISTORY_RELEASE_POLICY||(current&&m.runtimeRetention?.mode==='full-compatibility'));
+ need(Array.isArray(m.files)&&m.files.length>=roots.length&&m.files.length<=(fullHistory?MAX_FULL_COMPATIBILITY_FILES:MAX_FILES),'發布檔案數超限');
  let previous='',total=0;
  const records=new Map();
  for(const r of m.files){

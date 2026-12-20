@@ -17,7 +17,11 @@ function resign(m){const {packageId,...body}=m;body.totalBytes=body.files.reduce
  assert.equal(report.active.files+report.compatibility.files+report.archived.files,inv.records.length);
  assert.equal(report.active.bytes+report.compatibility.bytes+report.archived.bytes,inv.records.reduce((n,r)=>n+r.bytes,0));
  assert.ok(report.archived.files>8000);assert.ok(prod.manifest.files.length<1500);assert.ok(full.manifest.files.length>9000);
- assert.equal(full.manifest.runtimeRetention.mode,'full-compatibility');assert.equal(prod.manifest.runtimeRetention.mode,'active-plus-pinned');
+ assert.equal(full.manifest.runtimeRetention.mode,'full-compatibility');
+ assert.ok(full.manifest.files.length<16000);
+ await assert.rejects(()=>validateManifest({...prod.manifest,files:Array(12001).fill(null)},{digest}),/檔案數超限/);
+ await assert.rejects(()=>validateManifest({...full.manifest,files:Array(16001).fill(null)},{digest}),/檔案數超限/);
+ await assert.rejects(()=>validateManifest({...preview.manifest,files:Array(12001).fill(null)},{digest}),/檔案數超限/);assert.equal(prod.manifest.runtimeRetention.mode,'active-plus-pinned');
  assert.deepEqual(full.manifest.files.filter(x=>x.path.startsWith('runtime/')),inv.records);
  assert.deepEqual(prod.manifest.files.filter(x=>x.path.startsWith('runtime/')),inv.records.filter(x=>[...active,...pin].includes(rootOf(x.path))));
  for(const p of [preview,dev]){assert.equal(p.manifest.runtimeRetention.mode,'active-only');assert.deepEqual(p.manifest.runtimeRetention.compatibilityRoots,[])}

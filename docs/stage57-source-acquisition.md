@@ -40,3 +40,7 @@ A completed capture may contain failed endpoints: read its endpoint-code counts,
 ## Validation
 
 The regression tests use the actual registered frozen bytes delivered via in-memory fixture responses, plus synthetic metadata and document responses. They cover both selections, source drift, format drift, row edits, identity and concept mismatches, partial failures, corrupt/oversized payloads, redirects, HTTP errors, retries, timeouts, aggregate budget, offline tamper detection, private path safety and formal-data immutability. Real official HTTPS retrieval is optional and separate from CI; it may fail because of upstream availability or restrictions. The observed live summary belongs in the PR description, not an uploaded research bundle.
+
+## Compatibility capacity maintenance
+
+Stage 57's new immutable runtime roots exceeded the former 12,000-file envelope for the **explicit local full-compatibility production export**. Increase that export's validator limit (including the v7 full-history production format) to 16,000 files. Keep the default active-plus-pinned production, preview/development and older non-full formats at 12,000 files; keep per-file, 256 MiB total, manifest byte ceilings, retention registry and existing runtime history unchanged. This does not alter normal performance budgets, authorize deployment, or remove historical source files. Regression tests check full-history creation, verification, backward compatibility and the two file-count ceilings.
