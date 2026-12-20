@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const {querySpec,parseResult,fetchQuery,statusLabel,periodYears,mountSimpleQuery,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS}=await import('../review/simple-query.js');
  const now=()=>new Date('2026-12-20T00:00:00Z'),input={economy:'HKG',indicator:'NY.GDP.MKTP.CD',from:'2022',to:'2025'},spec=querySpec(input,now());
  assert.equal(new URL(spec.url).origin,'https://api.worldbank.org');assert.equal(new URL(spec.url).searchParams.get('source'),'2');
- assert.deepEqual(periodYears('5',now()),{from:'2021',to:'2025'});assert.deepEqual(periodYears('10',now()),{from:'2016',to:'2025'});assert.throws(()=>periodYears('bad',now()));
+ assert.deepEqual(periodYears('5',now()),{from:'2021',to:'2025'});assert.deepEqual(periodYears('10',now()),{from:'2016',to:'2025'});assert.deepEqual(periodYears('latest',now()),{from:'1987',to:'2026'});assert.deepEqual(periodYears('latest',new Date('1980-01-01T00:00:00Z')),{from:'1960',to:'1980'});assert.throws(()=>periodYears('bad',now()));
  assert.equal(Object.keys(ECONOMIES).length,66);assert.equal(Object.keys(INDICATORS).length,35);
  assert.deepEqual(Object.keys(ECONOMY_GROUPS.at(-1)[1]),['EUU']);assert.equal(Object.keys(ECONOMIES).filter(x=>x!=='EUU').length,65);
  for(const [groups,lookup] of [[ECONOMY_GROUPS,ECONOMIES],[INDICATOR_GROUPS,INDICATORS]]){
@@ -55,9 +55,31 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  result=await fetchQuery(expected,{now,fetcher:async(url,opts)=>{assert.equal(opts.method,'GET');assert.equal(url,querySpec(expected,now()).url);return new Response(JSON.stringify([{sourceid:'2',page:1,pages:1,total:2,lastupdated:'2026-12-16'},[{...makeRow('2022',-3.125),countryiso3code:'KEN',indicator:{id:expected.indicator}},{...makeRow('2023',null),countryiso3code:'KEN',indicator:{id:expected.indicator}}]]))}});
  get('query-economy').value=expected.economy;get('query-indicator').value=expected.indicator;
  await get('query-run').events.click();assert.equal(queryCount,3);assert.match(get('query-title').textContent,/肯尼亞.*經常帳/);assert.equal(get('query-rows').children[0].children[1].textContent,'-3.125');assert.equal(get('query-rows').children[0].children[2].textContent,'%');assert.equal(get('query-rows').children[1].children[1].textContent,'—');assert.equal(get('query-source').href,result.url);
+ // Latest mode: one bounded GET, current UTC year included, never fill missing years.
+ get('query-period').value='latest';get('query-period').events.input();get('query-period').events.change();
+ assert.equal(queryCount,3);assert.match(get('query-status').textContent,/選項已變更/);assert.equal(get('query-custom').hidden,true);
+ assert.equal(get('query-from').value,'1987');assert.equal(get('query-to').value,'2026');
+ expected={...expected,from:'1987',to:'2026'};
+ const latestRows=[
+  {...makeRow('2026',null),countryiso3code:expected.economy,indicator:{id:expected.indicator}},
+  {...makeRow('2020',-10),countryiso3code:expected.economy,indicator:{id:expected.indicator}},
+  {...makeRow('2024',0,'F','來源註記'),countryiso3code:expected.economy,indicator:{id:expected.indicator}}
+ ];
+ let gets=0;
+ const latestFetch=rows=>fetchQuery(expected,{now,fetcher:async(url,opts)=>{gets++;assert.equal(opts.method,'GET');assert.equal(url,querySpec(expected,now()).url);return new Response(JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2026-12-16'},rows]))}});
+ result=await latestFetch(latestRows);
+ await get('query-run').events.click();assert.equal(queryCount,4);assert.equal(gets,1);
+ assert.equal(get('query-rows').children.length,1);assert.deepEqual(get('query-rows').children[0].children.map(c=>c.textContent),['2024','0','%','來源標示 F（預測）','來源註記']);
+ assert.match(get('query-status').textContent,/2 \/ 40 年有值數據.*最新有值/);assert.match(get('query-title').textContent,/1987–2026/);assert.match(get('query-source').href,/date=1987:2026/);
+ // A more recent negative value is valid; no observations yields no fabricated result.
+ result=await latestFetch([...latestRows,{...makeRow('2025',-1.5),countryiso3code:expected.economy,indicator:{id:expected.indicator}}]);
+ await get('query-run').events.click();assert.equal(get('query-rows').children[0].children[0].textContent,'2025');assert.equal(get('query-rows').children[0].children[1].textContent,'-1.5');
+ result=await latestFetch([latestRows[0]]);await get('query-run').events.click();assert.equal(get('query-rows').children.length,0);assert.match(get('query-status').textContent,/0 \/ 40 年有值數據.*範圍內無有值年份/);
  assert.equal(get('query-run').disabled,false);assert.equal(get('query-result').attributes['aria-busy'],'false');
+ get('query-period').value='5';get('query-period').events.input();get('query-period').events.change();assert.equal(queryCount,6);assert.match(get('query-status').textContent,/上一次查詢/);
+ expected={...expected,from:'2021',to:'2025'};result=await latestFetch([{...makeRow('2024',0),countryiso3code:expected.economy,indicator:{id:expected.indicator}}]);await get('query-run').events.click();assert.equal(get('query-rows').children.length,5);assert.equal(queryCount,7);assert.equal(gets,4);
  const {reachableModuleGraph}=require('../scripts/site-manifest');
  assert.ok(reachableModuleGraph('wdi-review.js').includes('review/simple-query.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/legacy-review.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/simple-query.js'));
- const html=fs.readFileSync('wdi-review.html','utf8');assert.ok(html.includes('id="legacy-review" hidden'));assert.ok(!html.split('id="legacy-review"')[0].includes(' download'));assert.ok(html.includes("connect-src 'self' https://api.worldbank.org;"));assert.match(fs.readFileSync('index.html','utf8'),/wdi-review\.html\?query=1#simple-query/);
+ const html=fs.readFileSync('wdi-review.html','utf8');assert.ok(html.includes('<option value="latest">近 40 年內最新有值（含今年）</option>'));assert.ok(html.includes('id="legacy-review" hidden'));assert.ok(!html.split('id="legacy-review"')[0].includes(' download'));assert.ok(html.includes("connect-src 'self' https://api.worldbank.org;"));assert.match(fs.readFileSync('index.html','utf8'),/wdi-review\.html\?query=1#simple-query/);
  console.log('Simple WDI query passed: bounded source, exact rows, zero/null/missing, malformed responses, source links, no auto-fetch, last-success UI, isolated graph.');
 })().catch(e=>{console.error(e);process.exitCode=1});
