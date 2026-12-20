@@ -24,6 +24,17 @@
       "migration": "Retag legacy records only; preserve every existing mode, value and citation; privately preview source-published records in a separate draft bundle without formal writes.",
       "rollback": "Restore byte-equivalent canonical v1 snapshot from empty reference partition. Reject downgrading any nonempty reference partition to legacy observation modes.",
       "consumerPlan": "Node-only draft reader; current v1 website, comparison, ranking, CSV, M12, claims and formal release gate reject v2. Future separately approved activation must implement reference-specific display and ledger dispatch."
+    },
+    {
+      "version": "3.0.0",
+      "previousVersion": "2.0.0",
+      "schemaPath": "schemas/contracts/evidence-bundle/3.0.0.schema.json",
+      "schemaSha256": "8437645ab8e454dedb013966fd9f42169a0a59518ff919f66e0799d785fd367f",
+      "validatorSha256": "6d43766c070d96ad619efd31cd696816ea5fab7d633e4672201f077c0a370c44",
+      "change": "Require a reference measure for each WDI source-published observation and allow up to fifteen rows across nominal GDP, real growth and services share.",
+      "migration": "Retag the five historical GDP rows and their graph in memory. Include the ten percentage candidates with draft citations and unresolved redistribution rights only in an isolated rehearsal.",
+      "rollback": "Discard the private draft graph and replay the original v2 ledger. Never downgrade percentage candidates or relabel references as formal observations.",
+      "consumerPlan": "The offline v3 validator checks the draft graph. Retain the v2 active router, GDP display and ledger replay. Keep comparison, ranking, CSV, research retrieval and claims isolated."
     }
   ],
   "events": [
@@ -46,6 +57,11 @@
       "version": "2.0.0",
       "to": "active",
       "reference": "Stage 61: activate pinned reference-only contract; isolated ledger and display, no data release."
+    },
+    {
+      "version": "3.0.0",
+      "to": "draft",
+      "reference": "Stage 65 registers a private migration rehearsal only. The active contract remains v2.0.0 and no publication rights are granted."
     }
   ]
 }

@@ -142,7 +142,7 @@ function loadReferencePanel(){
  referencePending=import('./reference-view.js').then(({loadReferenceView,LABEL})=>{
   const ref=loadReferenceView();
   if(!ref.valid){target.replaceChildren(empty('參考資料格式異常，已封鎖。'));return}
-  target.replaceChildren(box(kv('參考資料版本',ref.activeId?code(ref.activeId):chip('尚未發布','amber')),kv('參考資料筆數',ref.rows.length+' 筆'),kv('參考交易次數',String(ref.transactions)),el('p',LABEL),table(['經濟體','GDP（十億美元）','精確統計期間','來源與授權'],ref.rows.map(r=>[tagged(r.economyName,r.economyId),String(r.value),r.periodStart+' — '+r.periodEnd+' · '+r.periodLabel,box(link('原始資料 ↗',r.sourceUrl,true),link(r.license,r.licenseUrl,true),el('p','World Bank: World Development Indicators: '+r.attribution),link('資料使用條款 ↗','https://www.worldbank.org/ext/en/legal/terms-conditions/datasets',true),el('p',r.sourceVersion+' · '+r.transformation))]),'目前沒有已發布的參考數據。')));
+  target.replaceChildren(box(kv('參考資料版本',ref.activeId?code(ref.activeId):chip('尚未發布','amber')),kv('參考資料筆數',ref.rows.length+' 筆'),kv('參考交易次數',String(ref.transactions)),el('p',LABEL),table(['經濟體','指標','數值及單位','精確統計期間','來源與授權'],ref.rows.map(r=>[tagged(r.economyName,r.economyId),tagged(r.indicatorName,r.seriesCode),r.valueLabel,r.periodStart+' — '+r.periodEnd+' · '+r.periodLabel,box(link('原始資料 ↗',r.sourceUrl,true),link(r.license,r.licenseUrl,true),el('p','World Bank: World Development Indicators: '+r.attribution),link('資料使用條款 ↗','https://www.worldbank.org/ext/en/legal/terms-conditions/datasets',true),el('p',r.sourceVersion+' · '+r.transformation))]),'目前沒有已發布的參考數據。')));
  }).catch(()=>{referencePending=null;target.replaceChildren(empty('參考資料暫未能載入。'),button('重試',loadReferencePanel));});
  return referencePending;
 }

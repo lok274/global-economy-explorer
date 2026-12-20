@@ -22,6 +22,7 @@ const REFERENCES=[
  {id:'monitoring',label:'監控報告',kind:'code-defined',authority:['monitoring/rules.js','docs/observability-monitoring.md'],consumers:['監控控制台']}
 ];
 const CONSUMERS=[
+ {label:'v3 多指標參考資料草稿',path:'data/evidence-contracts-v3.js',test:'tests/evidence-contracts-v3.test.js'},
  {label:'v2 參考資料發布與重播',path:'scripts/publication/reference-engine.js',test:'tests/reference-engine.test.js'},
  {label:'v1 歷史版本分流與遷移演練',path:'data/evidence-version-router.js',test:'tests/evidence-migration.test.js'},
  {label:'正式證據與資料讀取',path:'data/evidence-contracts.js',test:'tests/evidence-contracts.test.js'},
@@ -61,7 +62,7 @@ async function validateRegistry(reg,{readSchema=p=>read(p),canonical=read(ACTIVE
  }
  ensure(states.size===by.size&&active!==null&&[...states.values()].filter(x=>x==='active').length===1,'Every version must have a lifecycle state and exactly one active');
  ensure(raws.get(active)===canonical,'Active schema must byte-match canonical generated schema; stage a new version before changing it');
- const validators={'1.0.0':VALIDATOR,'2.0.0':'data/evidence-contracts-v2.js'};
+ const validators={'1.0.0':VALIDATOR,'2.0.0':'data/evidence-contracts-v2.js','3.0.0':'data/evidence-contracts-v3.js'};
  if(validatorSha===null){for(const v of reg.versions)ensure(validators[v.version]&&hashFile(validators[v.version])===v.validatorSha256,'Pinned validator mismatch: '+v.version);validatorSha=hashFile(validators[active]);}
  ensure(by.get(active).validatorSha256===validatorSha,'Runtime validator changed without an active contract version update');
  return {active,states,schemas,diffs};
@@ -76,6 +77,35 @@ function verifyPrefix(old,current){
  }
  return true;
 }
+// Emit unchanged schema subtrees once. Only the generated browser index uses
+// sharing. The archived JSON, compatibility comparisons and digests stay exact.
+function schemaLiteral(value,previous,ref){
+ const raw=JSON.stringify(value);
+ if(!value||!previous||typeof value!=='object'||typeof previous!=='object'||Array.isArray(value)||Array.isArray(previous))return raw;
+ // Spreading the preceding object is lossless only if its keys remain an ordered prefix.
+ const keys=Object.keys(value);
+ if(!Object.keys(previous).every((k,i)=>keys[i]===k))return raw;
+ const fields=['...'+ref];
+ for(const key of keys){
+  if(Object.hasOwn(previous,key)&&JSON.stringify(value[key])===JSON.stringify(previous[key]))continue;
+  const name=JSON.stringify(key);
+  fields.push(name+':'+schemaLiteral(value[key],previous[key],ref+'['+name+']'));
+ }
+ const compact='{'+fields.join(',')+'}';
+ return compact.length<raw.length?compact:raw;
+}
+function browserIndex(index){
+ const lines=['// Generated contract metadata; never approval, migration or data publication.'];
+ const versions=index.versions.map((v,i)=>{
+  const prior=index.versions[i-1]?.schema;
+  lines.push('const schema'+i+' = '+schemaLiteral(v.schema,prior,'schema'+(i-1))+';');
+  return {...v,schema:null};
+ });
+ lines.push('const CONTRACT_INDEX = '+JSON.stringify({...index,versions})+';');
+ // Clone once per version so a consumer editing a sample cannot alter another version.
+ versions.forEach((_,i)=>lines.push('CONTRACT_INDEX.versions['+i+'].schema = structuredClone(schema'+i+');'));
+ return lines.join('\n')+'\nexport { CONTRACT_INDEX };\n';
+}
 async function build(){
  const reg=JSON.parse(read(REGISTRY)),v=await validateRegistry(reg);
  for(const c of CONSUMERS)for(const p of [c.path,c.test])ensure(fs.existsSync(path.join(root,p)),'Missing impacted consumer: '+p);
@@ -85,7 +115,7 @@ async function build(){
  const index={schemaVersion:'1.0.0',policyVersion:POLICY,scope:'public-contract-metadata-only',registrySha256:hashFile(REGISTRY),contractId:ID,activeVersion:v.active,
   versions:reg.versions.map(x=>({...x,status:v.states.get(x.version),schema:v.schemas.get(x.version),compatibility:v.diffs.get(x.version)||null})),
   events:reg.events,consumers:CONSUMERS,references:REFERENCES,limits:['Only canonical evidence bundle and its four evidence record definitions are registered.','Shape diagnostics cannot prove statistical semantics, cross-record rules, historical migrations or human approval.','Code-defined references are inventory only; existing independent gates remain authoritative.']};
- return {index,body:'// Generated contract metadata; never approval, migration or data publication.\nconst CONTRACT_INDEX = '+JSON.stringify(index)+';\nexport { CONTRACT_INDEX };\n'};
+ return {index,body:browserIndex(index)};
 }
 async function verifyHistory(prior){
  ensure(/^[a-f0-9]{40}$/.test(prior||''),'Verified prior commit SHA required');
