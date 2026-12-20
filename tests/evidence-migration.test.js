@@ -11,7 +11,7 @@ const {classify}=require('../scripts/security/classification'),{PAGES}=require('
  const {canonicalJson,clone,digest,parseInput,createMigrationEngine,LIMIT_BYTES}=await import('../migration/engine.js');
  const {inspectBytes}=await import('../migration/inspection.js');
  const enc=x=>new TextEncoder().encode(x),hash=b=>crypto.createHash('sha256').update(b).digest('hex');
- eq((await verify()).registeredVersions,['1.0.0']);eq(READABLE_EVIDENCE_VERSIONS,['1.0.0']);eq(ACTIVE_EVIDENCE_RUNTIME_VERSION,'1.0.0');
+ eq((await verify()).registeredVersions,['1.0.0','2.0.0']);eq(READABLE_EVIDENCE_VERSIONS,['1.0.0']);eq(ACTIVE_EVIDENCE_RUNTIME_VERSION,'1.0.0');
  const empty={schemaVersion:'1.0.0',sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}};
  const context=evidenceContext();eq(compileVersionedEvidence(empty,context),compileEvidenceBundle(empty,context));
  for(const input of [null,[],{},'1.0.0',{...empty,schemaVersion:'2.0.0'},{...empty,schemaVersion:'__proto__'},Object.create({schemaVersion:'1.0.0'})]){

@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light">
 <title>資料治理及審計管理控制台 | Global Economy Explorer</title>
 <link rel="stylesheet" href="./governance.css">
-<script type="module" src="./runtime/governance-5dce83c80f1ff75d5e38b946/governance/console.js"></script>
+<script type="module" src="./runtime/governance-fb4ffcd16708e56638cb6e50/governance/console.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">跳至主要內容</a>
@@ -52,6 +52,7 @@
       <section id="lineage" class="view" hidden><section class="panel"><div class="panel-head"><div><h2>Observation → Citation → Source → Raw</h2><p>從已驗證的批次還原原始記錄，查看正式版本是否包含該觀測。</p></div></div><div class="filters"><label>批次<select id="lineage-batch"></select></label><label>研究對象<select id="lineage-economy"></select></label><label>系列<select id="lineage-series"></select></label><label>年份<select id="lineage-year"></select></label><button id="lineage-find" class="btn primary">查閱血緣</button></div><p id="lineage-status" class="feedback" role="status"></p><div id="lineage-detail"></div></section></section>
       <section id="publication" class="view" hidden>
         <section class="panel"><div class="panel-head"><div><h2>目前正式發布</h2><p>只顯示重播驗證的正式交易鏈，不等於即時 GitHub 授權檢查。</p></div><a class="btn primary" href="https://github.com/lok274/global-economy-explorer/actions/workflows/wdi-publication.yml" target="_blank" rel="noopener noreferrer">發布／回滾工作流 ↗</a></div><div id="publication-state"></div></section>
+        <section class="panel"><div class="panel-head"><div><h2>來源已刊載參考數據</h2><p>逐筆觀測狀態未標明，不等於實績；不參與比較、排名、加總、匯出或研究主張。</p></div></div><div id="reference-publication"></div></section>
         <section class="panel"><div class="panel-head"><div><h2>歷史正式版本</h2><p>回滾新增交易，不刪除歷史。按版本查閱差異、映射及覆核證明。</p></div><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/publication-pipeline.md" target="_blank" rel="noopener noreferrer">發布操作指南 ↗</a></div><div id="release-list"></div><div id="release-detail" aria-live="polite"></div></section>
       </section>
       <section id="revisions" class="view" hidden><section class="panel"><div class="panel-head"><div><h2>待覆核批次修訂差異</h2><p>與前一次已登記原始快照比較，並非正式統計修訂的授權。</p></div></div><div class="filters"><label>資料批次<select id="revision-batch"></select></label><label>修訂種類<select id="revision-kind"><option value="">全部修訂</option></select></label></div><p id="revision-status" class="feedback" role="status"></p><div id="revision-summary"></div><div id="revision-table"></div><div class="pager"><button id="revision-prev" class="btn secondary">上一頁</button><span id="revision-page"></span><button id="revision-next" class="btn secondary">下一頁</button></div></section><section class="panel"><h2>正式版本修訂</h2><p>實際替換或回滾的 Observation 由正式交易鏈記錄。</p><a class="btn secondary" href="#publication">查閱正式發布紀錄 →</a></section></section>

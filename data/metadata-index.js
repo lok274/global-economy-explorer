@@ -23,7 +23,7 @@ export const METADATA_INDEX = {
     "indicators": 50,
     "angles": 100,
     "terms": 19,
-    "schemas": 4,
+    "schemas": 5,
     "batches": 2,
     "series": 5,
     "versionedObservations": 1430,
@@ -80,8 +80,8 @@ export const METADATA_INDEX = {
     },
     {
       "path": "schemas/evidence-bundle.schema.json",
-      "sha256": "ab65ecdee356d1d8c26f0b60d8a0d9be60ed1211d30b1027722795a8a940a02a",
-      "bytes": 30879
+      "sha256": "246a7655cdc828a59bb863e7470ec8aff3fcae28378d2b75bd1f0f86d3b3fbf8",
+      "bytes": 43043
     }
   ],
   "partitions": [
@@ -102,8 +102,8 @@ export const METADATA_INDEX = {
     },
     {
       "path": "data/metadata/reference.js",
-      "sha256": "92e3b361ce6bddc5959d585f6e74b4dd56c04e0093cf00d655f22f08dee3a70e",
-      "bytes": 34517
+      "sha256": "a57f567da5770111afc7eabf802e1990714ba15e7f34457b8fded9103136d8b5",
+      "bytes": 45624
     }
   ]
 };

@@ -119,7 +119,7 @@ try{
  ok(r('香港 2024 GDP growth').status==='blocked'&&r('香港 2024 GDP growth').facts.length===0,'invalid batch fails closed');
 }finally{testEvidenceCache.value=priorCache;if(priorMapping===undefined)delete ind.comparisonSeries;else ind.comparisonSeries=priorMapping;delete SOURCES[sourceCode];testCatalogRefresh();}
 return {checks,version:M12_RETRIEVAL_VERSION,syntheticOnly:true,currentPublishedSources:prod.sources.length};
-`,["schemaText"],[read('schemas/evidence-bundle.schema.json')]);
+`,["schemaText"],[read('schemas/contracts/evidence-bundle/1.0.0.schema.json')]);
 console.log('M12 scoped retrieval & citation tests passed. '+JSON.stringify(result,null,2));
 
 })().catch(error=>{console.error(error);process.exitCode=1;});

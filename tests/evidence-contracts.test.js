@@ -110,7 +110,7 @@ ok(prod.valid,'current production bundle structurally valid');
 ok(prod.claims.every(c=>c.workspace==='formal')&&Object.values(prod.observations).flat().every(o=>o.status!=='illustrative'),'production cannot publish teaching');
 ok(renderEvidenceRegistryStatus().includes('data-evidence-registry="valid"'),'publication registry status UI');
 return {checks,contractVersion:EVIDENCE_CONTRACT_VERSION,productionPublished:{sources:prod.sources.length,citations:prod.citations.length,claims:prod.claims.length,observations:Object.values(prod.observations).flat().length},syntheticOnly:true};
-`,["schemaText"],[read('schemas/evidence-bundle.schema.json')]);
+`,["schemaText"],[read('schemas/contracts/evidence-bundle/1.0.0.schema.json')]);
 console.log('Evidence contract tests passed. '+JSON.stringify(result,null,2));
 
 })().catch(error=>{console.error(error);process.exitCode=1;});

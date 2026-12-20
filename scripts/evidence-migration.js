@@ -51,15 +51,15 @@ async function restoreDemo(sourceDir,dest){
  return {directory:writeNewDir(dest,{'restored-original.json':expected.files['original.json'],'restore-report.json':receipt,'READY':Buffer.from(sha(receipt)+'\n')}),restoredSha256:sha(expected.files['original.json'])};
 }
 async function verify(){
- const {ACTIVE_EVIDENCE_RUNTIME_VERSION,READABLE_EVIDENCE_VERSIONS,compileVersionedEvidence}=await import('../data/evidence-version-router.js');
- const {EVIDENCE_CONTRACT_VERSION,evidenceContext,evidenceJsonSchema}=await import('../data/evidence-contracts.js');
+ const {ACTIVE_EVIDENCE_RUNTIME_VERSION,READABLE_EVIDENCE_VERSIONS,compileVersionedEvidence}=await import('../data/evidence-active-router.js');
+ const {EVIDENCE_CONTRACT_VERSION,evidenceContext,evidenceJsonSchema}=await import('../data/evidence-contracts-v2.js');
  const registry=JSON.parse(read('schemas/contracts/registry.json')),state=await validateRegistry(registry);
  const expected=[...state.states].filter(([,status])=>['active','deprecated'].includes(status)).map(([v])=>v).sort();
  ok(state.active===ACTIVE_EVIDENCE_RUNTIME_VERSION&&state.active===EVIDENCE_CONTRACT_VERSION&&JSON.stringify(expected)===JSON.stringify([...READABLE_EVIDENCE_VERSIONS].sort()),'Executable readers do not match the registered active/deprecated versions');
  ok(json(evidenceJsonSchema())===read('schemas/evidence-bundle.schema.json'),'Canonical schema changed');
- const empty={schemaVersion:state.active,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}};
+ const empty={schemaVersion:state.active,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[],source_published:[]}};
  ok(compileVersionedEvidence(empty,evidenceContext()).valid,'Active reader failed empty bundle');
- const {verifyRehearsal,V2}=await import('../migration/demo.js');ok(!READABLE_EVIDENCE_VERSIONS.includes(V2),'Synthetic reader leaked into registered runtime');
+ const {verifyRehearsal}=await import('../migration/demo.js');
  const result=await verifyRehearsal();
  ok(!compileVersionedEvidence(result.up.candidate,evidenceContext()).valid,'Synthetic candidate leaked into real reader');
  return {registeredVersions:expected,active:state.active,syntheticRoundTrip:true,semanticSha256:result.up.report.semanticSha256};

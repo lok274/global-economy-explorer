@@ -22,7 +22,8 @@ const REFERENCES=[
  {id:'monitoring',label:'監控報告',kind:'code-defined',authority:['monitoring/rules.js','docs/observability-monitoring.md'],consumers:['監控控制台']}
 ];
 const CONSUMERS=[
- {label:'版本分流與遷移演練',path:'data/evidence-version-router.js',test:'tests/evidence-migration.test.js'},
+ {label:'v2 參考資料發布與重播',path:'scripts/publication/reference-engine.js',test:'tests/reference-engine.test.js'},
+ {label:'v1 歷史版本分流與遷移演練',path:'data/evidence-version-router.js',test:'tests/evidence-migration.test.js'},
  {label:'正式證據與資料讀取',path:'data/evidence-contracts.js',test:'tests/evidence-contracts.test.js'},
  {label:'WDI 待覆核及 ETL',path:'data/wdi-core-staging.js',test:'tests/etl-pipeline.test.js'},
  {label:'人工覆核封包及原始證據',path:'data/quality-review.js',test:'tests/quality-review.test.js'},
@@ -33,7 +34,7 @@ const CONSUMERS=[
  {label:'元資料目錄',path:'scripts/metadata-catalog.js',test:'tests/metadata-catalog.test.js'},
  {label:'CSV 匯出契約',path:'data/csv-export.js',test:'tests/csv-export.test.js'}
 ];
-async function validateRegistry(reg,{readSchema=p=>read(p),canonical=read(ACTIVE_SCHEMA),validatorSha=hashFile(VALIDATOR)}={}){
+async function validateRegistry(reg,{readSchema=p=>read(p),canonical=read(ACTIVE_SCHEMA),validatorSha=null}={}){
  const {version,compareVersion,validateSchema,compareSchemas}=await import('../contracts/compatibility.js');
  ensure(exact(reg,RKEYS)&&reg.registryVersion==='1.0.0'&&reg.policyVersion===POLICY&&reg.contractId===ID,'Invalid contract registry header');
  ensure(Array.isArray(reg.versions)&&reg.versions.length>0&&reg.versions.length<=30&&Array.isArray(reg.events)&&reg.events.length>0&&reg.events.length<=150,'Registry size or shape invalid');
@@ -60,6 +61,8 @@ async function validateRegistry(reg,{readSchema=p=>read(p),canonical=read(ACTIVE
  }
  ensure(states.size===by.size&&active!==null&&[...states.values()].filter(x=>x==='active').length===1,'Every version must have a lifecycle state and exactly one active');
  ensure(raws.get(active)===canonical,'Active schema must byte-match canonical generated schema; stage a new version before changing it');
+ const validators={'1.0.0':VALIDATOR,'2.0.0':'data/evidence-contracts-v2.js'};
+ if(validatorSha===null){for(const v of reg.versions)ensure(validators[v.version]&&hashFile(validators[v.version])===v.validatorSha256,'Pinned validator mismatch: '+v.version);validatorSha=hashFile(validators[active]);}
  ensure(by.get(active).validatorSha256===validatorSha,'Runtime validator changed without an active contract version update');
  return {active,states,schemas,diffs};
 }
