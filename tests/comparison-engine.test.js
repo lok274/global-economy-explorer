@@ -92,7 +92,7 @@ if(!updateState({compareIds:['HKG','SGP']},'test/setup'))throw Error('invalid te
 let page=renderCompareView();
 ok(page.includes('切換至教學示範數據')&&!page.includes('教學示範長條圖（不可作正式比較或排名）')&&page.includes('data-comparison-value="null"'),'default UI no disguised demo');
 if(!updateState({compareDataMode:'illustrative'},'test/setup'))throw Error('invalid test state: compareDataMode');page=renderCompareView();
-ok(page.includes('教學示範長條圖')&&page.includes('匯出教學示範 CSV')&&page.includes('候選來源')&&page.includes('正式排名已停用'),'demo UI and export consistent');
+ok(page.includes('教學示範長條圖')&&!page.includes('匯出教學示範 CSV')&&page.includes('候選來源')&&page.includes('正式排名已停用'),'demo UI retains chart and provenance without routine export');
 ok(buildM12MarkdownReport().includes('非觀測來源')&&buildM12MarkdownReport().includes('illustrative'),'report same mode/provenance');
 if(!updateState({compareYearMode:'latest'},'test/setup'))throw Error('invalid test state: compareYearMode');page=renderCompareView();
 ok(!page.includes('教學示範長條圖（不可作正式比較或排名）')&&!page.includes('教學示範歷年趨勢'),'latest has no comparison chart');

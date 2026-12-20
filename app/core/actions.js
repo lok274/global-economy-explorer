@@ -39,9 +39,6 @@ const lazyActions=Object.freeze({
   coverageChooseGroup:"coverage",
   coverageOpenProfile:"coverage",
   deleteSavedComparisonSet:"compareWorkspace",
-  downloadM12Report:"report",
-  downloadResearchCoverage:"coverage",
-  exportCompareCsv:"compareData",
   inspectConcept:"learn",
   inspectCoverageAngle:"coverage",
   inspectCoverageCell:"coverage",
@@ -79,9 +76,9 @@ const teachingActionGroups=Object.freeze({
   inspectInstitutionRecord:['institutions','resident'],answerQuiz:['learning'],
   selectCausalGraph:['graphs'],selectStoryStep:['stories'],selectStoryRole:['stories'],
   applyInstitutionPreset:['institutions'],selectInstitutionSubJurisdiction:['institutions'],
-  toggleInstitutionEntity:['institutions'],downloadM12Report:['overview','profile-text']
+  toggleInstitutionEntity:['institutions']
 });
-const coverageActions=new Set(['inspectCoverageAngle','inspectCoverageCell','downloadResearchCoverage','coverageChooseGroup','setCoveragePage','resetCoverageFilters']);
+const coverageActions=new Set(['inspectCoverageAngle','inspectCoverageCell','coverageChooseGroup','setCoveragePage','resetCoverageFilters']);
 function knownAction(name){return Object.hasOwn(directActions,name)||Object.hasOwn(lazyActions,name);}
 function parseActionPayload(payload,isChange=false) {
   let commands;

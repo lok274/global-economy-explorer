@@ -27,7 +27,7 @@ ok(state.compareManualYearDraft==='2022'&&state.compareManualYear===2023,'draft 
 ok(renderCompareView().includes('value="2022"')&&renderCompareView().includes('年份尚未套用'),'draft survives rerender');
 ok(comparisonYearEditPending()&&elements['compare-year-pending'].textContent.includes('尚未套用'),'draft edit visible');
 ok(saveCurrentComparisonSet()===false&&state.savedComparisons.length===0,'cannot save stale year');
-ok(exportCompareCsv()===null,'cannot export stale year');
+ok(!renderCompareView().includes('&quot;exportCompareCsv&quot;'),'retired download absent even while editing year');
 let prevented=false;elements['compare-manual-year-form'].events.submit({preventDefault(){prevented=true;}});
 ok(prevented&&state.compareManualYearDraft===null&&state.compareManualYear===2022&&getCurrentComparison().rows.every(r=>r.year===2022),'submit applied exact year');
 ok(html.includes('目前比較：2022 年')&&!comparisonYearEditPending(),'applied value re-rendered');

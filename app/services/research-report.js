@@ -1,7 +1,5 @@
-import { isFeatureEnabled } from "../core/configuration.js";
 import { isIllustrativeWorkspace } from "./data-access.js";
 import { researchRepository } from "../../data/repository.js";
-import { showToast } from "../components/common.js";
 import { formatMetricValue } from "../core/format.js";
 import { state } from "../core/state.js";
 import { comparisonStatusLabel } from "../components/comparison-display.js";
@@ -10,7 +8,7 @@ import { COMPARISON_DATA_MODES } from "../../data/comparison-engine.js";
 import { evidenceLocatorText } from "../../data/evidence-contracts.js";
 import { M12_ROLES, m12Citations, m12ClaimFrame, m12ReportClaims } from "../../data/m12-retrieval.js";
 
-/* M12 Markdown report, exact evidence index and download; uses M03 and publication projection. */
+/* M12 Markdown report, exact evidence index and on-screen preview; uses M03 and publication projection. */
 function buildM12MarkdownReport() {
   const ids = state.compareIds;
   const ecs = ids.map(id=>isIllustrativeWorkspace()?researchRepository.teaching.getById('ECONOMIES',id,'illustrative'):getEconomyById(id)).filter(Boolean);
@@ -61,24 +59,6 @@ function buildM12MarkdownReport() {
   return lines.join('\n');
 }
 
-function downloadM12Report() {
-  if(!isFeatureEnabled("m12ReportDownload")){showToast("目前設定已暫停研究報告下載。");return false;}
-  const md = buildM12MarkdownReport();
-  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
-    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `gese_${getCurrentComparison().exportKind}_research_report_${state.compareIds.join('_')}.md`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
-  showToast('已匯出附來源、年份與缺失標註的 Markdown 研究報告草稿。');
-  return md;
-}
-
 function m12ReferenceMarkdown({citation:c,source:s,url,exactLink}){
   return '- ['+c.id+'] '+(M12_ROLES[c.role]||c.role)+' · '+c.target.kind+' '+c.target.id+' · ['+s.id+'] '+s.publisher+' — '+s.title+' · 版本 '+s.version+' · 發布 '+(s.releaseDate||('未指定：'+s.releaseDateReason))+' · 擷取 '+s.retrievedAt+' · '+evidenceLocatorText(c)+' · '+(exactLink?'定位連結':'原始文件（按定位欄查找）')+'：'+url+'；'+c.evidenceNote+'；限制：'+c.limitation;
 }
@@ -88,4 +68,4 @@ function m12ClaimReportMarkdown(c,pub){
   return ['### '+f.id+' · '+researchRepository.catalog.claimTypes()[f.claimType].label,f.text,'- 範圍：'+f.scope+'；期間：'+f.period,...f.details.map(t=>'- '+t),'- 限制：'+f.limitations.join('；'),...f.citations.map(m12ReferenceMarkdown)].join('\n');
 }
 
-export { buildM12MarkdownReport, downloadM12Report };
+export { buildM12MarkdownReport };

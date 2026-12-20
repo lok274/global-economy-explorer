@@ -61,20 +61,32 @@ function statusLabel(row){
  if(row.status==='F')return '來源標示 F（預測）';
  return '來源狀態：'+row.status;
 }
-function mountSimpleQuery(doc=document,{query=fetchQuery}={}){
+function periodYears(period,now=new Date()){
+ const last=now.getUTCFullYear()-1;
+ if(!['5','10'].includes(period))throw Error('不支援的年份範圍。');
+ return {from:String(Math.max(1960,last-Number(period)+1)),to:String(last)};
+}
+function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date()}={}){
  const $=id=>doc.getElementById(id);
  if(!$('simple-query'))return;
- const economy=$('query-economy'),indicator=$('query-indicator'),from=$('query-from'),to=$('query-to'),button=$('query-run'),status=$('query-status'),body=$('query-rows'),section=$('query-result');
+ const economy=$('query-economy'),indicator=$('query-indicator'),from=$('query-from'),to=$('query-to'),period=$('query-period'),custom=$('query-custom'),button=$('query-run'),status=$('query-status'),body=$('query-rows'),section=$('query-result');
  for(const [id,label] of Object.entries(ECONOMIES)){const o=doc.createElement('option');o.value=id;o.textContent=label;economy.append(o);}
  for(const [id,[label]] of Object.entries(INDICATORS)){const o=doc.createElement('option');o.value=id;o.textContent=label;indicator.append(o);}
  economy.value='HKG';indicator.value='NY.GDP.MKTP.CD';
- from.max=to.max=String(new Date().getUTCFullYear());
+ from.max=to.max=String(now().getUTCFullYear());
+ period.value='5';
+ function applyPeriod(){
+  custom.hidden=period.value!=='custom';
+  if(custom.hidden){const years=periodYears(period.value,now());from.value=years.from;to.value=years.to;}
+ }
+ applyPeriod();period.addEventListener('change',applyPeriod);
  let running=false,last=null;
- const controls=[economy,indicator,from,to,button];
+ const controls=[economy,indicator,period,from,to,button];
  button.addEventListener('click',async()=>{
   if(running)return;
   running=true;controls.forEach(c=>c.disabled=true);status.textContent='正在讀取世界銀行數據…';section.setAttribute('aria-busy','true');
   try{
+   if(period.value!=='custom')applyPeriod();
    const result=await query({economy:economy.value,indicator:indicator.value,from:from.value,to:to.value});
    const fragment=doc.createDocumentFragment();
    for(const row of result.rows){
@@ -96,4 +108,4 @@ function mountSimpleQuery(doc=document,{query=fetchQuery}={}){
   }finally{running=false;controls.forEach(c=>c.disabled=false);section.setAttribute('aria-busy','false');}
  });
 }
-export {ECONOMIES,INDICATORS,querySpec,parseResult,fetchQuery,statusLabel,mountSimpleQuery};
+export {ECONOMIES,INDICATORS,querySpec,parseResult,fetchQuery,statusLabel,periodYears,mountSimpleQuery};

@@ -18,7 +18,7 @@ const hash=s=>createHash('sha256').update(s).digest('hex');
  const original=b.state.releases[0].profiles.production;eq(original.settings,{coveragePageSize:20,comparisonView:'chart'});ok(Object.values(original.flags).every(Boolean));
  const prod=runtimeConfiguration(APP_CONFIGURATION);eq(prod.status,'valid');ok(Object.isFrozen(prod)&&Object.isFrozen(prod.flags)&&Object.isFrozen(prod.settings));
  for(const f of FLAGS){eq(flagEnabled(prod,f.id),activeFlag(f.id));eq(actionEnabled(prod,f.action),activeFlag(f.id))}
- function activeFlag(id){return b.state.active.profiles.production.flags[id]}
+ function activeFlag(id){return !FLAGS.find(f=>f.id===id)?.retired&&b.state.active.profiles.production.flags[id]}
  eq(flagEnabled(prod,'unregistered'),false);ok(actionEnabled(prod,'loadSavedComparisonSet'));ok(actionEnabled(prod,'deleteSavedComparisonSet'));
  const invalids=[null,{}, {...APP_CONFIGURATION,environment:'preview'}, {...APP_CONFIGURATION,revisionSha256:'bad'}, {...APP_CONFIGURATION,flags:{...original.flags,comparisonCsv:'true'}},{...APP_CONFIGURATION,flags:{...original.flags,skipReview:true}},{...APP_CONFIGURATION,settings:{...original.settings,coveragePageSize:21}}];
  for(const bad of invalids){const fallback=runtimeConfiguration(bad);eq(fallback.status,'fallback');eq(fallback.settings,{coveragePageSize:20,comparisonView:'chart'});ok(FLAGS.every(f=>!flagEnabled(fallback,f.id)))}
@@ -28,7 +28,7 @@ const hash=s=>createHash('sha256').update(s).digest('hex');
  ok(!draft.edit('unknown','flags','comparisonCsv',false));ok(!draft.edit('production','flags','skipReview',true));ok(!draft.edit('production','settings','coveragePageSize','50'));
  throws(()=>draft.candidate('No effective change allowed'),/差異/);
  const before=draft.profile('production');before.flags.comparisonCsv=false;eq(draft.profile('production').flags.comparisonCsv,active.profiles.production.flags.comparisonCsv);
- ok(draft.edit('production','flags','comparisonCsv',!active.profiles.production.flags.comparisonCsv));ok(draft.edit('preview','settings','coveragePageSize',active.profiles.preview.settings.coveragePageSize===100?20:100));
+ ok(!draft.edit('production','flags','comparisonCsv',false));ok(draft.edit('production','flags','savedComparisonCreate',!active.profiles.production.flags.savedComparisonCreate));ok(draft.edit('preview','settings','coveragePageSize',active.profiles.preview.settings.coveragePageSize===100?20:100));
  const candidate=draft.candidate('Regression test candidate only, never deployed.');eq(candidate.revision,active.revision+1);eq(candidate.previousRevision,active.revision);eq(draft.changes().length,2);throws(()=>draft.candidate('tiny'),/理由/);
  const inspected=await inspectCandidate(b.state,candidate);eq(inspected.status,'candidate-only');eq(inspected.changes.length,2);eq(inspected.sha256,hash(json(candidate)));
  await reject(()=>inspectCandidate(b.state,{...candidate,revision:candidate.revision+1}),/前一修訂|follow current/);
@@ -62,12 +62,12 @@ import { appConfiguration } from "../app/core/configuration.js";
 import { getState,updateState } from "../app/core/state.js";
 import { testToast } from "../app/components/common.js";
 import { executeActions,parseActionPayload } from "../app/core/actions.js";
-import { exportCompareCsv,renderDataComparison } from "../app/features/compare/data.js";
+import { renderDataComparison } from "../app/features/compare/data.js";
 import { saveCurrentComparisonSet, loadSavedComparisonSet, deleteSavedComparisonSet } from "../app/features/compare/workspace.js";
 import { normalizeSavedComparison } from "../app/services/saved-comparison.js";
 import { testRender } from "../app/core/router.js";
-import { downloadM12Report,buildM12MarkdownReport } from "../app/services/research-report.js";
-import { downloadResearchCoverage,renderCoverageMatrix } from "../coverage-matrix.js";
+import { buildM12MarkdownReport } from "../app/services/research-report.js";
+import { renderCoverageMatrix } from "../coverage-matrix.js";
 import { renderM12Assistant } from "../app/features/research/assistant.js";
 import { prepareTeachingGroups } from "../data/repositories/teaching.js";
 let messages=[];testToast.value=m=>messages.push(m);
@@ -79,7 +79,7 @@ const report=renderM12Assistant(),md=buildM12MarkdownReport();
 const actionNames=["exportCompareCsv","downloadResearchCoverage","downloadM12Report","saveCurrentComparisonSet"];
 const prior=getState().m12Query;
 const result=executeActions(JSON.stringify([["patchUiState","m12Query","must not run"],["downloadM12Report"]]));
-const direct=[exportCompareCsv(),downloadResearchCoverage("all"),downloadM12Report(),saveCurrentComparisonSet()];
+const direct=[saveCurrentComparisonSet()];
 const oldCount=getState().savedComparisons.length;
 testRender.value=()=>true;
 const existing=normalizeSavedComparison({id:"cmp_existing",ids:["HKG","SGP"],indicator:"gdp_growth",yearMode:"common",dataMode:"reported",manualYear:2023,viewMode:"chart"});
@@ -90,11 +90,11 @@ export const out=JSON.stringify({status:appConfiguration.status,view:start.compa
  direct,
  rejected:actionNames.every(a=>parseActionPayload(JSON.stringify([[a]]))===null),
  preserve:getState().m12Query===prior&&result===false,
- controls:[compare.includes("比較 CSV 匯出已暫停"),compare.includes("暫停新增比較組合"),coverage.includes("研究覆蓋 CSV 匯出已暫停"),report.includes("研究報告下載已暫停")],
+ controls:[!compare.includes("比較 CSV 匯出已暫停"),compare.includes("暫停新增比較組合"),!coverage.includes("研究覆蓋 CSV 匯出已暫停"),!report.includes("研究報告下載已暫停")],
  payloads:[compare.includes("&quot;exportCompareCsv&quot;"),coverage.includes("&quot;downloadResearchCoverage&quot;"),report.includes("&quot;downloadM12Report&quot;")],
  report:md.length>100,messages:messages.length,saved:oldCount,loaded,deleted,remaining:getState().savedComparisons.length});
 `);
-  const out=JSON.parse(result.out);eq(out.status,expected);eq(out.view,expected==='valid'?'table':'chart');eq(out.size,expected==='valid'?50:20);eq(out.mode,'reported');eq(out.direct,[false,false,false,false]);ok(out.rejected&&out.preserve&&out.report);eq(out.controls,[true,true,true,true]);eq(out.payloads,[false,false,false]);eq(out.saved,0);eq(out.messages,6);ok(out.loaded&&out.deleted);eq(out.remaining,0);
+  const out=JSON.parse(result.out);eq(out.status,expected);eq(out.view,expected==='valid'?'table':'chart');eq(out.size,expected==='valid'?50:20);eq(out.mode,'reported');eq(out.direct,[false]);ok(out.rejected&&out.preserve&&out.report);eq(out.controls,[true,true,true,true]);eq(out.payloads,[false,false,false]);eq(out.saved,0);eq(out.messages,3);ok(out.loaded&&out.deleted);eq(out.remaining,0);
  }
  // The actual selected production profile is tested independently from the legacy enabled reference.
  const liveHarness=createModuleHarness({},true);
@@ -119,8 +119,8 @@ export const out=JSON.stringify({status:appConfiguration.status,flags:FLAGS.map(
  const nodes=new Map(),doc={getElementById:id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)},createElement:()=>new Element()};
  const get=doc.getElementById;get('environment').value='production';let downloaded;
  mountConfigurationConsole(doc,{download:r=>{downloaded=r}});eq(get('change-count').textContent,'0');eq(get('flag-list').children.length,4);ok(get('download-candidate').disabled);
- const checkbox=get('flag-list').children[0].children[2].children[0];checkbox.checked=!checkbox.checked;checkbox.events.change();eq(get('change-count').textContent,'1');ok(!get('download-candidate').disabled);
- get('reason').value='Toggle candidate only for test.';get('download-candidate').events.click();eq(downloaded.profiles.production.flags.comparisonCsv,!active.profiles.production.flags.comparisonCsv);eq(APP_CONFIGURATION.flags.comparisonCsv,active.profiles.production.flags.comparisonCsv);
+ ok(get('flag-list').children[0].children[2].children[0].disabled);const checkbox=get('flag-list').children[3].children[2].children[0];checkbox.checked=!checkbox.checked;checkbox.events.change();eq(get('change-count').textContent,'1');ok(!get('download-candidate').disabled);
+ get('reason').value='Toggle candidate only for test.';get('download-candidate').events.click();eq(downloaded.profiles.production.flags.savedComparisonCreate,!active.profiles.production.flags.savedComparisonCreate);eq(APP_CONFIGURATION.flags.savedComparisonCreate,active.profiles.production.flags.savedComparisonCreate);
  get('environment').value='preview';get('environment').events.change();eq(get('change-count').textContent,'1');get('reset-draft').events.click();eq(get('change-count').textContent,'0');
  const graph=reachableModuleGraph('configuration/console.js'),main=reachableModuleGraph('app/core/bootstrap.js');
  ok(graph.every(f=>/^(configuration\/|config\/contract\.js$|data\/(configuration-index|acceptance-release)\.js$)/.test(f)));ok(main.includes('data/app-configuration.js'));ok(!main.includes('data/configuration-index.js')&&!main.some(f=>f.startsWith('configuration/')));

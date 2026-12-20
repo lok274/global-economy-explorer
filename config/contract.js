@@ -2,9 +2,9 @@
 const CONFIG_SCHEMA_VERSION='1.0.0';
 const ENVIRONMENTS=Object.freeze(['production','preview','development']);
 const FLAGS=Object.freeze([
- {id:'comparisonCsv',label:'比較數據 CSV 匯出',action:'exportCompareCsv',owner:'comparison',description:'只控制下載入口；保留統計契約及所有比較資料。'},
- {id:'coverageCsv',label:'研究覆蓋 CSV 匯出',action:'downloadResearchCoverage',owner:'coverage',description:'控制完整或篩選覆蓋矩陣的下載。'},
- {id:'m12ReportDownload',label:'M12 Markdown 報告下載',action:'downloadM12Report',owner:'research',description:'控制下載；仍可查閱報告與引證。'},
+ {id:'comparisonCsv',retired:true,label:'比較數據 CSV 匯出',action:'exportCompareCsv',owner:'comparison',description:'Stage 58 已移除日常下載；此歷史欄位不再控制功能。'},
+ {id:'coverageCsv',retired:true,label:'研究覆蓋 CSV 匯出',action:'downloadResearchCoverage',owner:'coverage',description:'Stage 58 已移除日常下載；保留歷史設定格式。'},
+ {id:'m12ReportDownload',retired:true,label:'M12 Markdown 報告下載',action:'downloadM12Report',owner:'research',description:'Stage 58 已移除下載；仍可查閱報告與引證。'},
  {id:'savedComparisonCreate',label:'新增本機比較組合',action:'saveCurrentComparisonSet',owner:'comparison',description:'暫停新增而不移除、隱藏或阻止載入／刪除既有組合。'}
 ].map(Object.freeze));
 const SETTINGS=Object.freeze([
@@ -42,6 +42,6 @@ function runtimeConfiguration(snapshot,environment='production'){
   return freeze({status:'valid',schemaVersion:CONFIG_SCHEMA_VERSION,revision:snapshot.revision,revisionSha256:snapshot.revisionSha256,environment:selected,...validateProfile({flags:snapshot.flags,settings:snapshot.settings})});
  }catch{return freeze({status:'fallback',schemaVersion:CONFIG_SCHEMA_VERSION,revision:null,revisionSha256:null,environment:selected,...safeProfile()})}
 }
-function flagEnabled(config,id){return FLAGS.some(f=>f.id===id)&&config?.flags?.[id]===true}
+function flagEnabled(config,id){return FLAGS.some(f=>f.id===id&&!f.retired)&&config?.flags?.[id]===true}
 function actionEnabled(config,name){const f=FLAGS.find(f=>f.action===name);return f?flagEnabled(config,f.id):true}
 export { CONFIG_SCHEMA_VERSION, ENVIRONMENTS, FLAGS, SETTINGS, validateProfile, validateRevision, profileChanges, runtimeConfiguration, flagEnabled, actionEnabled };
