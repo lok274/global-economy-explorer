@@ -6,6 +6,13 @@ const VIEWPORTS=Object.freeze([{id:'desktop',width:1280,height:800},{id:'narrow'
 // The simplified operations console tries two fixed public read-only API requests on initial load.
 // Block both; recognize only the exact URLs/method and test their offline fallback.
 const expectedOfflineRequest=(page,request)=>page==='monitoring.html'&&request.method==='GET'&&['data-observability.yml','research-validation.yml'].some(name=>request.url==='https://api.github.com/repos/lok274/global-economy-explorer/actions/workflows/'+name+'/runs?branch=gh-pages&per_page=1');
+// A deliberately synthetic WDI response (never sent to World Bank or formal data).
+const CHART_URL='https://api.worldbank.org/v2/country/HKG/indicator/NY.GDP.MKTP.CD?source=2&date=2019:2025&format=json&per_page=100&footnote=y';
+function chartFixture(request){
+ if(request.method!=='GET'||request.url!==CHART_URL)return null;
+ const values=[-2,0,null,4,5,-1,3],rows=values.map((value,i)=>({indicator:{id:'NY.GDP.MKTP.CD'},countryiso3code:'HKG',date:String(2019+i),value,obs_status:i===4?'F':'',footnote:''}));
+ return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
+}
 function keyEvents(key,modifiers=0){
  const windowsVirtualKeyCode={Tab:9,Enter:13,Escape:27}[key];need(windowsVirtualKeyCode,'Unsupported smoke-test key');
  const base={key,code:key,windowsVirtualKeyCode,modifiers};
@@ -58,7 +65,7 @@ async function launch(browser){
 async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowser=launch}={}){
  if(!browser)return {status:'not-run',reason:'no-working-installed-chromium',browser:null,viewports:VIEWPORTS,checks:[]};
  const proc=await launchBrowser(browser);if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,viewports:VIEWPORTS,checks:[]};
- let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null;
+ let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,chartTesting=false,chartRequests=0;
  const evalJS=async expression=>{const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation error');return r.result.value};
  const wait=async expression=>{for(let i=0;i<100;i++){try{if(await evalJS(expression))return true}catch{}await sleep(80)}return false};
  const key=async(key,modifiers=0)=>{for(const params of keyEvents(key,modifiers))await c.send('Input.dispatchKeyEvent',params)};
@@ -67,7 +74,10 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
   c.on('Runtime.exceptionThrown',()=>exceptions++);
   c.on('Network.responseReceived',ev=>{if(ev.response.url.startsWith(server.origin+'/')&&ev.response.status>=400&&['Document','Script','Stylesheet'].includes(ev.type))failedResources++});
   // Block every external request. All tested pages and modules are the verified package.
-  c.on('Fetch.requestPaused',ev=>{const url=ev.request.url,local=url.startsWith(server.origin+'/')||/^(?:data|blob):/.test(url);if(!local){if(expectedOfflineRequest(currentPage,ev.request))expectedBlocked++;else blocked++}c.send(local?'Fetch.continueRequest':'Fetch.failRequest',local?{requestId:ev.requestId}:{requestId:ev.requestId,errorReason:'BlockedByClient'}).catch(()=>interceptErrors++)});
+  c.on('Fetch.requestPaused',ev=>{
+   const fixture=chartTesting?chartFixture(ev.request):null;
+   if(fixture!==null){chartRequests++;c.send('Fetch.fulfillRequest',{requestId:ev.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'*'}],body:Buffer.from(fixture).toString('base64')}).catch(()=>interceptErrors++);return}
+   const url=ev.request.url,local=url.startsWith(server.origin+'/')||/^(?:data|blob):/.test(url);if(!local){if(expectedOfflineRequest(currentPage,ev.request))expectedBlocked++;else blocked++}c.send(local?'Fetch.continueRequest':'Fetch.failRequest',local?{requestId:ev.requestId}:{requestId:ev.requestId,errorReason:'BlockedByClient'}).catch(()=>interceptErrors++)});
   for(const m of ['Page.enable','Runtime.enable','Network.enable'])await c.send(m);await c.send('Fetch.enable',{patterns:[{urlPattern:'*'}]});
   await c.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   for(const viewport of VIEWPORTS){
@@ -469,6 +479,24 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
 
 
 
+       // Stage 61.1: test the public simple-query path, computed CSS (not just SVG nodes),
+       // and the signed/zero/gap/forecast fixture in the actual packaged browser.
+       const simpleUrl=url+'?query=1#simple-query';
+       chartTesting=true;chartRequests=0;
+       try{
+        await c.send('Page.navigate',{url:simpleUrl});
+        add('simple-query-ready',await wait("location.href==="+JSON.stringify(simpleUrl)+"&&document.readyState==='complete'&&document.getElementById('query-economy').options.length===66&&document.getElementById('query-indicator').options.length===35&&document.getElementById('legacy-review').hidden"));
+        const reviewPrefix=manifest.pages.find(p=>p.page==='wdi-review.html').bootstrap.slice(0,-'wdi-review.js'.length);
+        add('simple-query-versioned-css',await evalJS("(()=>{const href="+JSON.stringify(server.origin+'/'+reviewPrefix+'wdi-review.css')+";const css=[...document.styleSheets].find(s=>s.href===href);return !!css&&[...css.cssRules].some(r=>r.selectorText==='.query-trend')&&!performance.getEntriesByType('resource').some(r=>r.name==="+JSON.stringify(server.origin+'/wdi-review.css')+")})()"));
+        add('simple-query-lazy-chart',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/query-chart.js'))"));
+        await evalJS("document.getElementById('query-period').value='custom';document.getElementById('query-period').dispatchEvent(new Event('change'));document.getElementById('query-from').value='2019';document.getElementById('query-to').value='2025';document.getElementById('query-run').focus()");
+        await key('Enter');
+        add('simple-query-chart-visible',await wait("!document.getElementById('query-chart').hidden&&!!document.querySelector('#query-chart svg')"));
+        add('simple-query-single-read',chartRequests===1);
+        add('simple-query-geometry',await evalJS("document.querySelectorAll('#query-chart .query-trend').length===2&&document.querySelectorAll('#query-chart circle').length===6&&document.querySelectorAll('#query-chart .query-forecast').length===1&&document.querySelectorAll('#query-chart .query-zero').length===1&&document.querySelectorAll('#query-rows tr').length===7&&!document.querySelector('#query-chart [data-year=\"2021\"]')"));
+        add('simple-query-computed-styles',await evalJS("(()=>{const marks=[...document.querySelectorAll('#query-chart .query-trend,#query-chart .query-axis,#query-chart .query-grid,#query-chart .query-zero')],f=document.querySelector('#query-chart .query-forecast'),d=document.querySelector('#query-chart .query-dot');return marks.length>0&&marks.every(e=>{const s=getComputedStyle(e);return s.stroke!=='none'&&parseFloat(s.strokeWidth)>0})&&!!f&&!!d&&getComputedStyle(f).fill!==getComputedStyle(d).fill&&getComputedStyle(f).stroke!=='none'})()"));
+        add('simple-query-narrow-contained',await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&getComputedStyle(document.querySelector('.query-chart-scroll')).overflowX==='auto'"));
+       }finally{chartTesting=false}
       }
       if(page==='index.html'){
        add('compare-button-focus',await evalJS("document.querySelector('[data-nav=compare]').focus();document.activeElement===document.querySelector('[data-nav=compare]')"));await key('Enter');
@@ -589,4 +617,4 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
  }catch{return {status:'fail',reason:'browser-protocol-or-server-error',browser:browser.version,viewports:VIEWPORTS,checks:report}}
  finally{c.close();await proc.close();if(server)await server.close()}
 }
-module.exports={VIEWPORTS,discoverBrowser,serveVerifiedFiles,browserSmoke,keyEvents,expectedOfflineRequest};
+module.exports={VIEWPORTS,discoverBrowser,serveVerifiedFiles,browserSmoke,keyEvents,expectedOfflineRequest,chartFixture,CHART_URL};

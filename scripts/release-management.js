@@ -27,6 +27,15 @@ function currentBootstrap(html,main){
  const matches=[...html.matchAll(/<script\b[^>]*\bsrc="\.\/(runtime\/[a-z0-9-]+\/[A-Za-z0-9_./-]+\.js)"[^>]*>/g)].map(m=>m[1]).filter(f=>f.endsWith('/'+main));
  ensure(matches.length===1,'Expected exactly one versioned entry: '+main);return matches[0];
 }
+// Previous verified packages predate the scoped CSS, and remain readable.
+// New source packages always bind the exact stylesheet to the same closure as JS.
+function verifyWdiStylesheet(html,prefix,owned,canonicalCss,{requireScoped=false}={}){
+ const expected=prefix+'wdi-review.css',scoped=owned.get('wdi-review.css');
+ const links=[...html.matchAll(/<link\b[^>]*href="(?:\.\/)?([^"]*wdi-review\.css)"[^>]*>/g)].map(m=>m[1]);
+ ensure(links.length===1,'Expected one WDI stylesheet');
+ if(scoped){ensure(links[0]===expected&&scoped.equals(canonicalCss),'WDI stylesheet version or content mismatch');}
+ else ensure(!requireScoped&&links[0]==='wdi-review.css','Missing versioned WDI stylesheet');
+}
 function runtimeId(contents){const h=createHash('sha256');for(const [rel,b] of [...contents].sort(([a],[b])=>a<b?-1:a>b?1:0)){h.update(rel+'\0'+b.length+'\0');h.update(b)}return h.digest('hex').slice(0,24)}
 function markHtml(html,environment){
  const label=environment==='preview'?'預覽 PREVIEW':'開發 DEVELOPMENT';
@@ -49,6 +58,8 @@ async function createPlan(environment,{commit=sourceCommit(),base=root,files=nul
   contents.set(p,safeRead(base,p));
  }
  for(const p of ROOT_FILES)ensure(contents.has(p),'Missing release root file: '+p);
+ const wdi=pageInfo.find(p=>p.page==='wdi-review.html');
+ verifyWdiStylesheet(wdi.html,wdi.prefix,new Map([['wdi-review.css',contents.get(wdi.prefix+'wdi-review.css')]]),contents.get('wdi-review.css'),{requireScoped:true});
  // Build alternate content-scoped main + review closures without touching source or historical runtime.
  if(environment!=='production'){
   for(const p of pageInfo){
@@ -64,6 +75,10 @@ async function createPlan(environment,{commit=sourceCommit(),base=root,files=nul
     const nextPrefix='runtime/'+environment+'-'+kind+'-'+runtimeId(owned)+'/';
     for(const f of contents.keys())if(f.startsWith(p.prefix))contents.delete(f);
     for(const [rel,bytes] of owned)contents.set(nextPrefix+rel,bytes);
+    if(kind==='review'){
+     verifyWdiStylesheet(p.html,p.prefix,owned,contents.get('wdi-review.css'),{requireScoped:true});
+     p.html=p.html.replace('href="./'+p.prefix+'wdi-review.css"','href="./'+nextPrefix+'wdi-review.css"');
+    }
     const newEntry=nextPrefix+PAGE_MAIN[p.page];p.html=p.html.replace('src="./'+p.bootstrap+'"','src="./'+newEntry+'"');p.bootstrap=newEntry;
    }
    p.html=markHtml(p.html,environment);contents.set(p.page,Buffer.from(p.html));
@@ -126,6 +141,7 @@ async function verifyPayload(dir,m){
   const html=safeRead(site,p.page).toString('utf8');ensure(currentBootstrap(html,PAGE_MAIN[p.page])===p.bootstrap,'Page points to different runtime');
   const prefix=p.bootstrap.slice(0,-PAGE_MAIN[p.page].length),owned=new Map(m.files.filter(r=>r.path.startsWith(prefix)).map(r=>[r.path.slice(prefix.length),safeRead(site,r.path)]));
   ensure(prefix.endsWith('-'+runtimeId(owned)+'/'),'Runtime content ID mismatch: '+p.page);
+  if(p.page==='wdi-review.html')verifyWdiStylesheet(html,prefix,owned,safeRead(site,'wdi-review.css'));
   ensure(m.environment==='production'?!/data-release-environment="(?:preview|development)"/.test(html):html.includes('data-release-environment="'+m.environment+'"'),'Page environment marker mismatch');
  }
  for(const page of ['index.html','wdi-review.html']){
@@ -189,6 +205,8 @@ function referenceProbeTargets(plan){
 async function probeProduction(plan,{fetcher=fetch}={}){
  const {PRODUCTION_URL}=await import('../release/policy.js');ensure(plan.manifest.environment==='production','Only production may be probed');
  const main=plan.manifest.pages.find(p=>p.page==='index.html').bootstrap,prefix=main.slice(0,-'app/core/bootstrap.js'.length),ref=referenceProbeTargets(plan),files=['index.html','release.html','styles.css',main,prefix+'data/app-configuration.js',...ref.files];
+ const review=plan.manifest.pages.find(p=>p.page==='wdi-review.html').bootstrap,reviewPrefix=review.slice(0,-'wdi-review.js'.length);
+ files.push('wdi-review.html',review,reviewPrefix+'wdi-review.css',reviewPrefix+'review/simple-query.js',reviewPrefix+'review/query-chart.js');
  const checks=[];
  for(const p of files){
   const expected=plan.contents.get(p);let status='unavailable';

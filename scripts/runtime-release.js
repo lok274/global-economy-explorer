@@ -6,14 +6,19 @@ const writing=process.argv.includes('--write');
 execFileSync(process.execPath,[path.join(root,'scripts/acceptance-release.js')],{cwd:root,stdio:'inherit'});
 const scope=read('data/acceptance-release.js').match(/"(?<scope>scope-[0-9a-f]{16})"/)?.groups.scope;
 if(!scope)throw Error('Invalid release scope.');
-function verifyRuntime({main,html,kind,entryPattern}){
- const files=reachableModuleGraph(main),hash=require('node:crypto').createHash('sha256');
+function verifyRuntime({main,html,kind,entryPattern,stylesheet}){
+ const modules=reachableModuleGraph(main),files=stylesheet?[...modules,stylesheet]:modules,hash=require('node:crypto').createHash('sha256');
  // Independent content ID includes acceptance-reviews.js without forcing a new review scope.
  for(const file of [...files].sort()){const bytes=fs.readFileSync(path.join(root,file));hash.update(file+'\0'+bytes.length+'\0');hash.update(bytes);}
  const assetId=kind+'-'+hash.digest('hex').slice(0,24),prefix='runtime/'+assetId+'/',entry=prefix+main,expected=new Set(files.map(f=>prefix+f));
  const oldHtml=read(html),matches=oldHtml.match(entryPattern);
  if(matches?.length!==1)throw Error('Expected exactly one bootstrap for '+html);
- const newHtml=oldHtml.replace(entryPattern,'src="./'+entry+'"');
+ let newHtml=oldHtml.replace(entryPattern,'src="./'+entry+'"');
+ if(stylesheet){
+  const stylePattern=/href="(?:\.\/)?(?:runtime\/review-[0-9a-f]{24}\/)?wdi-review\.css"/g;
+  if(oldHtml.match(stylePattern)?.length!==1)throw Error('Expected exactly one WDI stylesheet');
+  newHtml=newHtml.replace(stylePattern,'href="./'+prefix+stylesheet+'"');
+ }
  for(const file of files){
   if(kind!=='release'&&!(['performance','finops'].includes(kind)&&file==='release/policy.js')&&file.startsWith('release/'))throw Error('Release console leaked into other runtime '+file);
   if(kind==='release'&&!/^(?:release\/|data\/acceptance-release\.js$)/.test(file))throw Error('Unexpected release console dependency '+file);
@@ -45,13 +50,13 @@ function verifyRuntime({main,html,kind,entryPattern}){
  }
  visit(prefix);
  const graph=reachableModuleGraph(entry);
- if(graph.length!==files.length||graph.some(f=>!expected.has(f)))throw Error('Versioned assets import outside their scope.');
+ if(graph.length!==modules.length||graph.some(f=>!expected.has(f)))throw Error('Versioned assets import outside their scope.');
  if(writing)fs.writeFileSync(path.join(root,html),newHtml);
  else if(newHtml!==oldHtml)throw Error('HTML runtime scope is stale. Run node scripts/runtime-release.js --write.');
- console.log('Immutable '+kind+' runtime release verified: '+assetId+' (acceptance '+scope+'); '+files.length+' versioned ESM files.');
+ console.log('Immutable '+kind+' runtime release verified: '+assetId+' (acceptance '+scope+'); '+modules.length+' versioned ESM files'+(stylesheet?' and a stylesheet.':'.'));
 }
 verifyRuntime({main:'app/core/bootstrap.js',html:'index.html',kind:'asset',entryPattern:/src="\.\/(?:runtime\/(?:scope-[0-9a-f]{16}|asset-[0-9a-f]{24})\/)?app\/core\/bootstrap\.js"/g});
-verifyRuntime({main:'wdi-review.js',html:'wdi-review.html',kind:'review',entryPattern:/src="\.\/(?:runtime\/review-[0-9a-f]{24}\/)?wdi-review\.js"/g});
+verifyRuntime({main:'wdi-review.js',html:'wdi-review.html',kind:'review',stylesheet:'wdi-review.css',entryPattern:/src="\.\/(?:runtime\/review-[0-9a-f]{24}\/)?wdi-review\.js"/g});
 
 verifyRuntime({main:'governance/console.js',html:'governance.html',kind:'governance',entryPattern:/src="\.\/(?:runtime\/governance-[0-9a-f]{24}\/)?governance\/console\.js"/g});
 
