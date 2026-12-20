@@ -1421,3 +1421,6 @@ The Stage 61 v2 contract is active in a separate reference lane; Stage 62 publis
 
 ### Stage 64 series-specific reference previews
 Follow [Stage 64](docs/stage64-series-policy.md). Replay the original five-row transaction with its immutable policy. Use the pinned second policy only for a complete private preview derived from verified Stage 63 inputs. Bind country periods to each series and distinguish the India ILO calendar from the national accounts fiscal period. Do not install a preview, infer new redistribution rights, alter the active GDP-only contract or export captures. Keep machine-only tests offline and public data unchanged.
+
+### Stage 65 multi-indicator draft and release rehearsal
+Follow [Stage 65](docs/stage65-multi-reference.md). Keep v2 active and the v3 validator pinned as a draft. The private engine must replay the complete Stage 64 bundle, preserve the first v2 transaction and restore the original snapshot exactly. Ten percentage rows and their citations must stay drafts with unresolved redistribution rights. The preview and simulation journal cannot be exported, installed or used as publication approval. Never commit private rehearsal files. Keep the public reader lazy and isolate all reference measurements from claims, comparison, rankings, aggregation, CSV and research retrieval.

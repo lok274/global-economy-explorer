@@ -262,3 +262,5 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 [Stage 63 — Research Content Expansion & Source Qualification](docs/stage63-research-expansion.md): bounded local 2024 five-series source qualification; no new publication.
 
 [Stage 64 — Exact Period Verification and Multi-Indicator Reference Policy](docs/stage64-series-policy.md) adds a private replay of series-specific 2024 periods and a ten-row reference preview. The public GDP release remains unchanged.
+
+[Stage 65 — Multi-Indicator Evidence Contract & Reference Release Rehearsal](docs/stage65-multi-reference.md) registers a v3 draft and replays a private 5 → 15 → 5 → 15 migration. The active v2 release still contains five GDP references. The ten percentage records remain drafts.

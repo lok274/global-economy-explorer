@@ -173,6 +173,9 @@ jobs:
           node tests/reference-release.test.js
           node tests/expansion-qualification.test.js
           node tests/series-policy.test.js
+          node tests/evidence-contracts-v3.test.js
+          node --experimental-vm-modules tests/reference-view-series.test.js
+          node tests/multi-reference-engine.test.js
           node scripts/publication/reference-release.js --verify
           node scripts/wdi-publication.js machine-audit
           node scripts/wdi-publication.js verify

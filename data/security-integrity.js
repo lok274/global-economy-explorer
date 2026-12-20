@@ -48,8 +48,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/contract-index.js",
       "group": "public-operations",
-      "sha256": "908e0315ac9654adf243c690f58faf279912e0f731c58f9f9a9c86e1dfde4047",
-      "bytes": 41038
+      "sha256": "59816a89dbc914e7434bc07c7baf4bfc56fc33d89cd0ff4959e47fb23c62de10",
+      "bytes": 33142
     },
     {
       "path": "data/csv-export.js",
@@ -68,6 +68,12 @@ const SECURITY_INTEGRITY = {
       "group": "public-contract",
       "sha256": "c574ed6bbe7725212c27cd96364452c132114a4d47c4d0bc751335c019fcbea8",
       "bytes": 25687
+    },
+    {
+      "path": "data/evidence-contracts-v3.js",
+      "group": "public-contract",
+      "sha256": "6d43766c070d96ad619efd31cd696816ea5fab7d633e4672201f077c0a370c44",
+      "bytes": 12621
     },
     {
       "path": "data/evidence-contracts.js",
@@ -844,10 +850,16 @@ const SECURITY_INTEGRITY = {
       "bytes": 43043
     },
     {
+      "path": "schemas/contracts/evidence-bundle/3.0.0.schema.json",
+      "group": "public-contract",
+      "sha256": "8437645ab8e454dedb013966fd9f42169a0a59518ff919f66e0799d785fd367f",
+      "bytes": 43264
+    },
+    {
       "path": "schemas/contracts/registry.json",
       "group": "public-contract",
-      "sha256": "ce92206afdab21499f7f9eae0dfd0bba052c3bc442c0e436d791ef35a2ef39ed",
-      "bytes": 2836
+      "sha256": "dab1be712ad37a69375cb1144d907953dd95023f087d841ad516905cc94164ef",
+      "bytes": 4134
     },
     {
       "path": "schemas/evidence-bundle.schema.json",

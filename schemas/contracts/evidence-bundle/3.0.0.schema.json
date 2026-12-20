@@ -1,0 +1,1859 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Global Economy Explorer evidence bundle v3.0.0 (draft)",
+  "description": "Isolated WDI reference measures. Only historical GDP references can be published. Percentage drafts require separate redistribution evidence before activation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sources",
+    "citations",
+    "claims",
+    "observations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "3.0.0"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Citation"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reported",
+        "estimate",
+        "forecast",
+        "source_published"
+      ],
+      "properties": {
+        "reported": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "estimate": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "forecast": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "source_published": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourcePublishedObservation"
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "maxItems": 15
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "publicationStatus",
+        "supersedesId",
+        "editor",
+        "editedAt",
+        "review",
+        "publishedAt",
+        "catalogId",
+        "publisher",
+        "title",
+        "kind",
+        "url",
+        "version",
+        "releaseDate",
+        "releaseDateReason",
+        "retrievedAt",
+        "scope",
+        "language",
+        "seriesCodes",
+        "rights"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "3.0.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "publicationStatus": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "draft",
+            "reviewed",
+            "published",
+            "needs_update",
+            "retired"
+          ]
+        },
+        "supersedesId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "editor": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reviewer",
+                "reviewedAt",
+                "evidenceNote"
+              ],
+              "properties": {
+                "reviewer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "reviewedAt": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publishedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catalogId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "dataset",
+            "report",
+            "law",
+            "policy",
+            "survey",
+            "research",
+            "archive",
+            "methodology",
+            "press_release",
+            "other"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "releaseDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "releaseDateReason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retrievedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "seriesCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "rights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "termsUrl",
+            "note"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "permitted",
+                "restricted",
+                "unknown"
+              ]
+            },
+            "termsUrl": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://[^\\s]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    },
+    "Citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "publicationStatus",
+        "supersedesId",
+        "editor",
+        "editedAt",
+        "review",
+        "publishedAt",
+        "sourceRef",
+        "target",
+        "role",
+        "locator",
+        "evidenceNote",
+        "limitation"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "3.0.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "publicationStatus": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "draft",
+            "reviewed",
+            "published",
+            "needs_update",
+            "retired"
+          ]
+        },
+        "supersedesId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "editor": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reviewer",
+                "reviewedAt",
+                "evidenceNote"
+              ],
+              "properties": {
+                "reviewer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "reviewedAt": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publishedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "claim",
+                "observation"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "supports",
+            "context",
+            "qualifies",
+            "contradicts"
+          ]
+        },
+        "locator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "reference",
+            "url",
+            "seriesCode",
+            "economyId",
+            "sourceEconomyCode",
+            "periodStart",
+            "periodEnd"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "series",
+                "table",
+                "page",
+                "article",
+                "section",
+                "paragraph",
+                "record",
+                "timestamp",
+                "other"
+              ]
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://[^\\s]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "seriesCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "economyId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceEconomyCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "periodStart": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "periodEnd": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "evidenceNote": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "limitation": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "Claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "publicationStatus",
+        "supersedesId",
+        "editor",
+        "editedAt",
+        "review",
+        "publishedAt",
+        "workspace",
+        "claimType",
+        "text",
+        "economyIds",
+        "moduleId",
+        "angleIds",
+        "scope",
+        "periodStart",
+        "periodEnd",
+        "periodNote",
+        "citationIds",
+        "observationIds",
+        "observationMode",
+        "limitations",
+        "attributedTo",
+        "institution",
+        "survey"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "3.0.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "publicationStatus": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "draft",
+            "reviewed",
+            "published",
+            "needs_update",
+            "retired"
+          ]
+        },
+        "supersedesId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "editor": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reviewer",
+                "reviewedAt",
+                "evidenceNote"
+              ],
+              "properties": {
+                "reviewer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "reviewedAt": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publishedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "workspace": {
+          "type": "string",
+          "enum": [
+            "formal",
+            "illustrative"
+          ]
+        },
+        "claimType": {
+          "type": "string",
+          "enum": [
+            "documented_fact",
+            "institutional_rule",
+            "reported_experience",
+            "source_interpretation",
+            "association",
+            "supported_mechanism",
+            "hypothesis",
+            "illustrative_case"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "economyIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "moduleId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "angleIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "periodStart": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "periodEnd": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "periodNote": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "citationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "observationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "observationMode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "reported",
+                "estimate",
+                "forecast",
+                "illustrative"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "attributedTo": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "institution": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "authority",
+                "applicablePopulation",
+                "effectiveFrom",
+                "effectiveTo"
+              ],
+              "properties": {
+                "authority": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "applicablePopulation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "effectiveFrom": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "effectiveTo": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "survey": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "population",
+                "method",
+                "sampleSize",
+                "representativenessNote"
+              ],
+              "properties": {
+                "population": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "method": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "sampleSize": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "representativenessNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "publicationStatus",
+        "supersedesId",
+        "editor",
+        "editedAt",
+        "review",
+        "publishedAt",
+        "economyId",
+        "indicatorId",
+        "definitionId",
+        "status",
+        "year",
+        "periodStart",
+        "periodEnd",
+        "periodBasis",
+        "periodNote",
+        "frequency",
+        "unit",
+        "scale",
+        "priceBasis",
+        "currency",
+        "baseYear",
+        "seasonalAdjustment",
+        "annualized",
+        "scopeKey",
+        "geographyScope",
+        "populationScope",
+        "sectorScope",
+        "methodologyId",
+        "membershipSetId",
+        "rawValue",
+        "rawUnit",
+        "rawScale",
+        "value",
+        "transformation",
+        "missingReason",
+        "qualityNotes",
+        "uncertainty",
+        "sourceRef",
+        "seriesCode",
+        "citationIds",
+        "primaryCitationId"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "3.0.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "publicationStatus": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "draft",
+            "reviewed",
+            "published",
+            "needs_update",
+            "retired"
+          ]
+        },
+        "supersedesId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "editor": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reviewer",
+                "reviewedAt",
+                "evidenceNote"
+              ],
+              "properties": {
+                "reviewer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "reviewedAt": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publishedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "economyId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "indicatorId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "definitionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "reported",
+            "estimate",
+            "forecast",
+            "illustrative"
+          ]
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        },
+        "periodStart": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "periodEnd": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "periodBasis": {
+          "type": "string",
+          "enum": [
+            "calendar",
+            "fiscal",
+            "rolling",
+            "point_in_time",
+            "survey",
+            "other"
+          ]
+        },
+        "periodNote": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "frequency": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "scale": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "priceBasis": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baseYear": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seasonalAdjustment": {
+          "type": "string",
+          "enum": [
+            "adjusted",
+            "unadjusted",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "annualized": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scopeKey": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "geographyScope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "populationScope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "sectorScope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "methodologyId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "membershipSetId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawValue": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawUnit": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "rawScale": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transformation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "factor",
+            "note"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "identity",
+                "multiply"
+              ]
+            },
+            "factor": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "missingReason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "qualityNotes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceRef": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seriesCode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "citationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "primaryCitationId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "SourcePublishedObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "publicationStatus",
+        "supersedesId",
+        "editor",
+        "editedAt",
+        "review",
+        "publishedAt",
+        "economyId",
+        "indicatorId",
+        "definitionId",
+        "status",
+        "year",
+        "periodStart",
+        "periodEnd",
+        "periodBasis",
+        "periodNote",
+        "frequency",
+        "unit",
+        "scale",
+        "priceBasis",
+        "currency",
+        "baseYear",
+        "seasonalAdjustment",
+        "annualized",
+        "scopeKey",
+        "geographyScope",
+        "populationScope",
+        "sectorScope",
+        "methodologyId",
+        "membershipSetId",
+        "rawValue",
+        "rawUnit",
+        "rawScale",
+        "value",
+        "transformation",
+        "missingReason",
+        "qualityNotes",
+        "uncertainty",
+        "sourceRef",
+        "seriesCode",
+        "citationIds",
+        "primaryCitationId",
+        "sourceStatus",
+        "originalDraftStatus",
+        "sourceProofSha256",
+        "rawRecordSha256",
+        "registeredObservationSha256",
+        "registeredCitationSha256",
+        "rightsKey",
+        "scopeProofKey",
+        "periodQualification",
+        "rightsQualification",
+        "rightsProofSha256",
+        "scopeContextSha256",
+        "usage",
+        "classificationLabel",
+        "referenceMeasure"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "3.0.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "publicationStatus": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "draft",
+            "reviewed",
+            "published",
+            "needs_update",
+            "retired"
+          ]
+        },
+        "supersedesId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "editor": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reviewer",
+                "reviewedAt",
+                "evidenceNote"
+              ],
+              "properties": {
+                "reviewer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "reviewedAt": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publishedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "economyId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "indicatorId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "definitionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "status": {
+          "const": "source_published"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        },
+        "periodStart": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "periodEnd": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "periodBasis": {
+          "type": "string",
+          "enum": [
+            "calendar",
+            "fiscal",
+            "rolling",
+            "point_in_time",
+            "survey",
+            "other"
+          ]
+        },
+        "periodNote": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "frequency": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "scale": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "priceBasis": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baseYear": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seasonalAdjustment": {
+          "type": "string",
+          "enum": [
+            "adjusted",
+            "unadjusted",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "annualized": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scopeKey": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "geographyScope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "populationScope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "sectorScope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "methodologyId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "membershipSetId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawValue": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawUnit": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "rawScale": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transformation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "factor",
+            "note"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "identity",
+                "multiply"
+              ]
+            },
+            "factor": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "missingReason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "qualityNotes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceRef": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seriesCode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "citationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "primaryCitationId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceStatus": {
+          "const": ""
+        },
+        "originalDraftStatus": {
+          "const": "reported"
+        },
+        "sourceProofSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "rawRecordSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "registeredObservationSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "registeredCitationSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "rightsKey": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "scopeProofKey": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "periodQualification": {
+          "type": "string",
+          "enum": [
+            "reference-period-qualified",
+            "reference-period-unresolved",
+            "aggregate-membership-unresolved"
+          ]
+        },
+        "rightsQualification": {
+          "type": "string",
+          "enum": [
+            "exact-redistribution-proof-qualified",
+            "redistribution-proof-unresolved"
+          ]
+        },
+        "rightsProofSha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scopeContextSha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage": {
+          "const": "reference_only"
+        },
+        "classificationLabel": {
+          "const": "來源已刊載・觀測值狀態未標明（不等於實績）"
+        },
+        "referenceMeasure": {
+          "type": "string",
+          "enum": [
+            "nominal_gdp_usd_billions",
+            "real_gdp_growth_percent",
+            "services_share_percent"
+          ]
+        }
+      }
+    }
+  }
+}
