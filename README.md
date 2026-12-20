@@ -1,3 +1,5 @@
+> **Stage 57（簡化方向）：** [簡易系統管理](monitoring.html) 集中查看最近監察、官方資料來源、部署基線、安全、自動測試及備份復原；舊管理控制台收納於進階存檔。保留核心預檢、回歸、安全及復原工具；停止日常 SLO 樣本及重複進階政策評估。參閱 [操作手冊](docs/simplified-operations.md)。
+
 > **Stage 56（簡化方向）：** [簡易成本預算](finops.html) 只需手動輸入同幣別的月度預算及五項開支，即時計算餘額和提示；沒有帳單 API、儲存或自動成本評估。Stage 26 模型及舊評估的本機核驗工具保留存檔。
 
 > **Stage 55（簡化方向）：** [簡易數據查詢](https://lok274.github.io/global-economy-explorer/wdi-review.html?query=1#simple-query) 支援 13 個經濟體、5 個指標與年份區間，直接讀取 World Bank API；結果與正式數據隔離，無自動發布。參閱 [簡易查詢操作](docs/simple-wdi-query.md)。

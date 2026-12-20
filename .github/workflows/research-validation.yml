@@ -211,6 +211,7 @@ jobs:
         run: |
           node scripts/observability.js --verify-baseline
           node tests/observability.test.js
+          node tests/simple-operations.test.js
       - name: Validate scope version
         run: node scripts/acceptance-release.js
       - name: Validate immutable runtime release assets

@@ -1,3 +1,5 @@
+> **Stage 57 更新：** 現行 `monitoring.html` 已改為 [簡易系統管理](simplified-operations.md)。下方原監察頁操作為歷史手冊；原報告與 CLI 核驗仍保留。新版每日監察保留安全／資料來源／完整性等核心檢查，不再執行重複的歷史進階政策檢查，也不自動建立 SLO 樣本。詳細執行結果以 Actions 原監察報告為準。
+
 # Data Observability & Monitoring System
 
 入口：`monitoring.html`（亦由主站、治理控制台和覆核工作台連入）。本功能監測而不批准資料；所有操作保持唯讀。

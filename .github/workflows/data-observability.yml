@@ -81,29 +81,10 @@ jobs:
         run: |
           node tests/observability.test.js
           node tests/source-resilience.test.js
-          node tests/service-level-management.test.js
       - name: Run live source and read-only repository checks
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/observability.js --run
-      - name: Capture bounded service reliability sample
-        if: always()
-        run: |
-          if [ -f monitoring-output/report.json ]; then
-            mkdir -p service-output
-            node scripts/service-level-management.js --capture monitoring-output/report.json > service-output/slo-sample.tmp
-            mv service-output/slo-sample.tmp service-output/slo-sample.json
-          else
-            echo '::warning::No monitoring report; no service sample can be inferred.'
-          fi
-      - name: Store service reliability sample without claiming SLA
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
-        with:
-          name: service-sample-${{ github.run_id }}-${{ github.run_attempt }}
-          path: service-output/slo-sample.json
-          if-no-files-found: warn
-          retention-days: 30
       - name: Store monitor report even when checks fail
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
