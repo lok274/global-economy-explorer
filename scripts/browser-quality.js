@@ -9,9 +9,15 @@ const expectedOfflineRequest=(page,request)=>page==='monitoring.html'&&request.m
 // A deliberately synthetic WDI response (never sent to World Bank or formal data).
 const CHART_URL='https://api.worldbank.org/v2/country/HKG/indicator/NY.GDP.MKTP.CD?source=2&date=2019:2025&format=json&per_page=100&footnote=y';
 function chartFixture(request){
- const economy=request.url===CHART_URL?'HKG':request.url===CHART_URL.replace('/HKG/','/USA/')?'USA':null;
+ const extras={
+  'NY.GDP.PCAP.CD':[10,12,null,16,18,20,22],
+  'SP.POP.TOTL':[100,120,140,160,180,200,220],
+  'NY.GDP.MKTP.KD.ZG':[2,3,4,null,5,6,7]
+ };
+ const indicator=Object.keys(extras).find(code=>request.url===CHART_URL.replace('/NY.GDP.MKTP.CD?', '/'+code+'?'))||'NY.GDP.MKTP.CD';
+ const economy=request.url===CHART_URL||Object.hasOwn(extras,indicator)?'HKG':request.url===CHART_URL.replace('/HKG/','/USA/')?'USA':null;
  if(request.method!=='GET'||!economy)return null;
- const values=economy==='HKG'?[-2,0,null,4,5,-1,3]:[10,12,14,16,18,20,22],rows=values.map((value,i)=>({indicator:{id:'NY.GDP.MKTP.CD'},countryiso3code:economy,date:String(2019+i),value,obs_status:economy==='HKG'&&i===4?'F':'',footnote:''}));
+ const values=extras[indicator]||(economy==='HKG'?[-2,0,null,4,5,-1,3]:[10,12,14,16,18,20,22]),rows=values.map((value,i)=>({indicator:{id:indicator},countryiso3code:economy,date:String(2019+i),value,obs_status:economy==='HKG'&&indicator==='NY.GDP.MKTP.CD'&&i===4?'F':'',footnote:''}));
  return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
 }
 function keyEvents(key,modifiers=0){
@@ -518,6 +524,22 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
         await evalJS("document.getElementById('trend-series-1').click();document.getElementById('trend-mode').value='raw';document.getElementById('trend-mode').dispatchEvent(new Event('change'))");
         add('trend-summary-contained',await evalJS("getComputedStyle(document.querySelector('.trend-insight-scroll')).overflowX==='auto'&&document.querySelector('.trend-insight-scroll').getBoundingClientRect().width<=document.documentElement.clientWidth"));
         add('simple-query-narrow-contained',await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&getComputedStyle(document.querySelector('.query-chart-scroll')).overflowX==='auto'"));
+        // Stage 64: theme selection is local, intentional reads only; no mixed raw units.
+        await evalJS("document.querySelector('.indicator-compare').open=true;document.getElementById('indicator-theme').value='growth';document.getElementById('indicator-theme').dispatchEvent(new Event('change'))");
+        add('indicator-theme-local',chartRequests===2&&await evalJS("document.getElementById('indicator-extra-1').value==='NY.GDP.MKTP.KD.ZG'"));
+        await evalJS("['NY.GDP.PCAP.CD','SP.POP.TOTL','NY.GDP.MKTP.KD.ZG',''].forEach((v,i)=>{const s=document.getElementById('indicator-extra-'+(i+1));s.value=v;s.dispatchEvent(new Event('change'))});document.getElementById('indicator-compare-run').focus()");
+        await key('Enter');
+        add('indicator-raw-independent',await wait("document.querySelectorAll('.indicator-plots svg').length===4&&document.getElementById('indicator-year').value==='2025'"));
+        add('indicator-explicit-bounded',chartRequests===5);
+        await evalJS("document.getElementById('indicator-year').value='2020';document.getElementById('indicator-year').dispatchEvent(new Event('change'))");
+        add('indicator-common-year-exact',await evalJS("(()=>{const rows=[...document.querySelectorAll('.indicator-common tbody tr')].map(r=>[...r.cells].map(c=>c.textContent));return rows.length===4&&rows[0][1]==='0'&&rows[1][1]==='12'&&rows[1][2]==='美元／人'&&rows[2][1]==='120'&&rows[3][1]==='3'})()"));
+        await evalJS("document.getElementById('indicator-mode').value='index';document.getElementById('indicator-mode').dispatchEvent(new Event('change'))");
+        add('indicator-index-qualified',await evalJS("document.querySelectorAll('.indicator-plots svg').length===1&&document.querySelectorAll('.indicator-plots svg circle').length===13&&document.querySelector('.indicator-plots').textContent.includes('百分比指標不轉為基準指數')&&document.querySelector('.indicator-plots').textContent.includes('共同起始年無非 F 正值')"));
+        add('indicator-switch-no-network',chartRequests===5);
+        add('indicator-narrow-contained',await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&getComputedStyle(document.querySelector('.indicator-graph')).overflowX==='auto'"));
+        await evalJS("document.getElementById('indicator-compare-clear').click()");
+        add('indicator-clear-no-network',chartRequests===5&&await evalJS("document.querySelector('.indicator-out').children.length===0"));
+
        }finally{chartTesting=false}
       }
       if(page==='index.html'){
