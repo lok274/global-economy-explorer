@@ -270,3 +270,5 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 [Stage 67 — Observation-Level Provider Provenance & Evidence Requests](docs/stage67-observation-provider.md) adds private observation/footnote receipts, exact dual-query replay and a version-specific original-provider evidence request queue. Source recapture does not confer permission; the ten drafts and the five published GDP references remain unchanged.
 
 [Stage 68 — Provider Evidence Intake & Reconciliation](docs/stage68-provider-evidence-intake.md) adds private version-bound response templates, opaque document receipts, duplicate/conflict and shared-artifact handling, and deterministic replay. Provider documents remain unauthenticated and cannot grant rights or activate a release.
+
+[Stage 69 — Provider Evidence File Intake & Append-Only History](docs/stage69-provider-evidence-history.md) adds bounded direct private file attachment, independently anchored replayable history, deterministic Stage 68 materialization and fork/prefix comparison. No provider authentication or release path is created.
