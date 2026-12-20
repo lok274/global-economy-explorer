@@ -178,6 +178,7 @@ jobs:
           node tests/multi-reference-engine.test.js
           node tests/series-rights-qualification.test.js
           node tests/observation-provider-evidence.test.js
+          node tests/provider-evidence-intake.test.js
           node scripts/publication/reference-release.js --verify
           node scripts/wdi-publication.js machine-audit
           node scripts/wdi-publication.js verify
