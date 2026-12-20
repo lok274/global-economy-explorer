@@ -211,7 +211,7 @@ async function main(){
  if(flag==='--package'&&args.length===2){preflight();const p=await createPlan(args[0],{commit:sourceCommit({requireClean:true})});const m=await writePackage(p,args[1]);await verifyPackage(args[1]);console.log(json({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,status:'candidate-not-deployed'}));return}
  if(flag==='--probe-production'&&!args.length){
   if(process.env.GITHUB_ACTIONS==='true')ensure(process.env.GITHUB_REF==='refs/heads/gh-pages'&&process.env.GITHUB_EVENT_NAME==='workflow_dispatch','Production probe requires trusted manual workflow');
-  preflight();await require('./publication/reference-engine').verifyGate();const r=await probeProduction(await createPlan('production'));console.log(json(r));if(r.status!=='match')process.exitCode=1;return
+  preflight();execFileSync(process.execPath,['tests/retained-reference.test.js'],{cwd:root,stdio:'pipe'});const r=await probeProduction(await createPlan('production'));console.log(json(r));if(r.status!=='match')process.exitCode=1;return
  }
  throw Error('Use --verify | --package ENV NEW_DIR | --package-full-compat NEW_DIR | --verify-package DIR | --serve DIR | --plan-rollback TARGET_DIR CURRENT_DIR | --probe-production');
 }

@@ -163,26 +163,7 @@ jobs:
           node tests/publication-pipeline.test.js
           node tests/release-rehearsal.test.js
           node tests/machine-quality.test.js
-          node tests/machine-engine.test.js
-          node tests/source-evidence-resolution.test.js
-          node tests/source-acquisition.test.js
-          node tests/evidence-qualification.test.js
-          node tests/source-proof.test.js
-          node tests/source-published-policy.test.js
-          node tests/reference-engine.test.js
-          node tests/reference-release.test.js
-          node tests/expansion-qualification.test.js
-          node tests/series-policy.test.js
-          node tests/evidence-contracts-v3.test.js
-          node --experimental-vm-modules tests/reference-view-series.test.js
-          node tests/multi-reference-engine.test.js
-          node tests/series-rights-qualification.test.js
-          node tests/observation-provider-evidence.test.js
-          node tests/provider-evidence-intake.test.js
-          node tests/provider-evidence-history.test.js
-          node tests/provider-evidence-continuity.test.js
-          node tests/provider-request-planning.test.js
-          node scripts/publication/reference-release.js --verify
+          node tests/retained-reference.test.js
           node scripts/wdi-publication.js machine-audit
           node scripts/wdi-publication.js verify
       - name: Prevent publication ledger history rewrites

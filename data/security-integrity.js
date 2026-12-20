@@ -48,8 +48,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/contract-index.js",
       "group": "public-operations",
-      "sha256": "59816a89dbc914e7434bc07c7baf4bfc56fc33d89cd0ff4959e47fb23c62de10",
-      "bytes": 33142
+      "sha256": "89a9c01ef73f4cb35dae8a45120c1a48e8dc1a55fd45ce0f6a0700c9d3eea810",
+      "bytes": 33136
     },
     {
       "path": "data/csv-export.js",

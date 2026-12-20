@@ -40,7 +40,7 @@ function evidenceRow({manifest,series,raw,cross,metadata,row}){
  const footnoteStatus=second&&Object.hasOwn(second.record,'footnote')?second.record.footnote===r.footnote?'match':'different':'not-independently-returned';
  if(footnoteStatus!=='match')unresolved.push('footnote-not-confirmed-by-second-retrieval');
  return {observationId:o.id,economyId:o.economyId,indicatorId:o.indicatorId,seriesCode:o.seriesCode,year:o.year,proposedMode:o.status,grade:row.grade,
-  primary:{path:series.rawPath,sha256:series.rawSha256,jsonPointer:primary.pointer,recordSha256:hash(r),sourceCountryCode:r.country.id,sourceCountryName:r.country.value,value:r.value,obsStatus:r.obs_status,footnote:r.footnote??null,footnoteReturned:Object.hasOwn(r,'footnote')},
+  primary:{path:series.rawPath,sha256:series.rawSha256,jsonPointer:primary.pointer,recordSha256:hash(r),sourceCountryCode:r.country.id,sourceCountryName:r.country.value,value:r.value,obsStatus:r.obs_status,footnote:r.footnote??null},
   second:second?{path:series.crosscheck.path,sha256:series.crosscheck.sha256,jsonPointer:second.pointer,recordSha256:hash(second.record),value:second.record.value,obsStatus:second.record.obs_status}:null,
   normalized:{value:o.value,rawUnit:o.rawUnit,unit:o.unit,factor:o.transformation.factor,transformation:o.transformation.kind,priceBasis:o.priceBasis,currency:o.currency},
   scope:{periodBasis:o.periodBasis,periodStart:o.periodStart,periodEnd:o.periodEnd,periodNote:o.periodNote,geographyScope:o.geographyScope,populationScope:o.populationScope,methodologyId:o.methodologyId,membershipSetId:o.membershipSetId,scopeKey:o.scopeKey},
@@ -51,7 +51,7 @@ function evidenceRow({manifest,series,raw,cross,metadata,row}){
 async function buildAudit(report){
  const {listWdiBatches}=await import('../../data/repositories/staging.js');
  const entry=listWdiBatches().find(x=>x.id===report.batchId);
- ok(entry&&entry.manifestSha256===report.manifestSha256&&Array.isArray(report.rows)&&report.rows.length>0&&report.rows.length<=715,'Rehearsal not bound to registered batch');
+ ok(entry&&entry.manifestSha256===report.manifestSha256&&Array.isArray(report.rows)&&report.rows.length>0&&report.rows.length<=40,'Rehearsal not bound to registered batch');
  const base=path.join(root,'data/imports',entry.folder);
  ok(fs.realpathSync(base)===base,'Unsafe registered batch folder');
  const manifest=pinned(base,'manifest.json',entry.manifestSha256);
@@ -70,29 +70,18 @@ async function buildAudit(report){
   }
   rows.push(evidenceRow({manifest,...materials.get(series.code),row}));
  }
- return {batchId:report.batchId,manifestSha256:report.manifestSha256,sourceVersion:report.sourceVersion,
- sourceMetadataSha256:manifest.sourceMetadataSha256,sourceMetadataAfterSha256:manifest.sourceMetadataAfterSha256??null,termsUrl:manifest.sourceTermsUrl,
- series:[...materials.values()].map(x=>({code:x.series.code,metadataSha256:x.series.metadataSha256,organization:x.metadata.sourceOrganization})),rows};
+ return {batchId:report.batchId,manifestSha256:report.manifestSha256,sourceVersion:report.sourceVersion,rows};
 }
 const ECONOMIES=['BRA','CHN','DEU','EUU','HKG','IDN','IND','JPN','MEX','SAU','SGP','USA','ZAF'];
 async function audit(){
  const {listWdiBatches}=await import('../../data/repositories/staging.js');
- const {readModel}=require('../review/packet');
+ const {readModel}=require('../review/packet'),{buildRehearsal}=require('./rehearsal'),p=require('./pipeline');
  const batchId=listWdiBatches().at(-1).id,model=await readModel(batchId);
  const ids=model.rows.filter(o=>o.indicatorId==='gdp_nominal'&&o.year===2024&&ECONOMIES.includes(o.economyId)).map(o=>o.id).sort();
  ok(ids.length===13,'Exact pilot coverage required');
- const w=await registeredEvidence(batchId,ids);
+ const w=await buildAudit(await buildRehearsal({batchId,selection:{ids},state:await p.verifyReleaseGate()}));
  const rows=w.rows.map(r=>({id:r.observationId,classification:r.primary.value===null?'missing':'unspecified',sourceStatus:r.primary.obsStatus,grade:r.grade,checks:r.machine,eligible:false,blockers:r.unresolved}));
  const body={policy:POLICY,batchId,manifestSha256:w.manifestSha256,sourceVersion:w.sourceVersion,counts:{selected:rows.length,rawMatched:rows.filter(r=>r.checks.exactRawRow).length,normalizationMatched:rows.filter(r=>r.checks.exactNormalization).length,citationMatched:rows.filter(r=>r.checks.exactCitation).length,secondValueStatusMatched:rows.filter(r=>r.checks.secondValueAndStatusMatch).length,blankStatus:rows.filter(r=>r.sourceStatus==='').length,eligible:0},rows,publicationAllowed:false};
  return {...body,auditSha256:hash(body)};
 }
-async function registeredEvidence(batchId,selection){
- const {readModel}=require('../review/packet'),model=await readModel(batchId);
- const ids=selection==='all'?model.rows.map(o=>o.id).sort():selection==='pilot'?model.rows.filter(o=>o.indicatorId==='gdp_nominal'&&o.year===2024&&ECONOMIES.includes(o.economyId)).map(o=>o.id).sort():selection;
- ok(Array.isArray(ids)&&ids.length>0&&ids.length<=715&&new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&model.quality(id)),'Invalid registered selection');
- if(selection==='pilot')ok(ids.length===13,'Exact pilot coverage required');
- const drafts=ids.slice().sort().map(id=>{const q=model.quality(id);return {id,observation:q.observation,citation:q.citation,observationSha256:hash(q.observation),citationSha256:hash(q.citation),grade:q.grade,crosschecked:q.crosschecked,missing:q.missing}});
- const evidence=await buildAudit({...model.key,rows:drafts});
- return {...evidence,source:model.source,retrievedAtUtc:model.retrievedAtUtc,drafts};
-}
-module.exports={audit,pinned,uniqueRecord,evidenceRow,registeredEvidence};
+module.exports={audit,pinned,uniqueRecord,evidenceRow};

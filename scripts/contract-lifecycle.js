@@ -22,8 +22,8 @@ const REFERENCES=[
  {id:'monitoring',label:'監控報告',kind:'code-defined',authority:['monitoring/rules.js','docs/observability-monitoring.md'],consumers:['監控控制台']}
 ];
 const CONSUMERS=[
- {label:'v3 多指標參考資料草稿',path:'data/evidence-contracts-v3.js',test:'tests/evidence-contracts-v3.test.js'},
- {label:'v2 參考資料發布與重播',path:'scripts/publication/reference-engine.js',test:'tests/reference-engine.test.js'},
+ {label:'v3 多指標參考資料草稿',path:'data/evidence-contracts-v3.js',test:'tests/retained-reference.test.js'},
+ {label:'v2 已刊載參考資料唯讀保留',path:'governance/reference-view.js',test:'tests/retained-reference.test.js'},
  {label:'v1 歷史版本分流與遷移演練',path:'data/evidence-version-router.js',test:'tests/evidence-migration.test.js'},
  {label:'正式證據與資料讀取',path:'data/evidence-contracts.js',test:'tests/evidence-contracts.test.js'},
  {label:'WDI 待覆核及 ETL',path:'data/wdi-core-staging.js',test:'tests/etl-pipeline.test.js'},

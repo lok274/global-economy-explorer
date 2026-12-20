@@ -147,7 +147,7 @@ function loadReferencePanel(){
  return referencePending;
 }
 function renderPublication(){
- $('publication-state').replaceChildren(kv('目前版本',index.activeReleaseId?code(index.activeReleaseId):chip('尚無正式發布版本','amber')),kv('快照 SHA-256',code(index.snapshotSha256)),...Object.entries(index.counts).map(([k,n])=>kv(modes[k],num(n)+' 筆')),kv('正式 Source / Citation / Claim',Object.values({s:index.formal.sources,c:index.formal.citations,k:index.formal.claims}).join(' / ')),kv('比較映射',index.formal.mappings+' 組'),kv('GitHub 當前授權',chip('本頁未即時核驗','amber')),el('p','瀏覽器不保存 token 或執行發布。已授權候選的即時狀態請使用 GitHub 工作流；未批准資料仍保留待覆核區。'));
+ $('publication-state').replaceChildren(kv('目前版本',index.activeReleaseId?code(index.activeReleaseId):chip('尚無正式發布版本','amber')),kv('快照 SHA-256',code(index.snapshotSha256)),...Object.entries(index.counts).map(([k,n])=>kv(modes[k],num(n)+' 筆')),kv('正式 Source / Citation / Claim',Object.values({s:index.formal.sources,c:index.formal.citations,k:index.formal.claims}).join(' / ')),kv('比較映射',index.formal.mappings+' 組'),kv('GitHub 當前授權',chip('本頁未即時核驗','amber')),el('p','瀏覽器不保存 token 或執行發布。正式發布已暫停；未發布資料仍保留待覆核區。'));
  $('release-list').replaceChildren(table(['版本／類型','日期','正式分區','差異','證明'],index.releases.slice().reverse().map(r=>[box(code(r.id),chip(r.id===index.activeReleaseId?'現行版本':r.kind==='rollback'?'回滾交易':'歷史版本',r.id===index.activeReleaseId?'green':'neutral')),r.date,Object.entries(r.counts).map(([k,n])=>modes[k]+' '+n).join(' / '),'+'+r.added+' / −'+r.removed+' · 修訂 '+r.revised,button('查閱版本',()=>loadRelease(r))]),'目前交易鏈沒有正式發布／回滾紀錄；尚未部署的候選不在此列表。'));
 }
 async function loadRelease(r){
@@ -155,7 +155,7 @@ async function loadRelease(r){
  try{
   const d=await readPinnedJson(r.detail);if(token!==releaseToken)return;
   if(d.releaseId!==r.id||d.kind!==r.kind)throw Error('版本 ID 不符');
-  const details=dl([['版本',code(r.id)],['前一版本',r.previousReleaseId||'GENESIS'],['回滾目標',r.kind==='rollback'?(r.targetReleaseId||'GENESIS'):'不適用'],['原因',r.reason],['計劃 SHA-256',code(r.planSha256)],['快照 SHA-256',code(r.snapshotSha256)],['來源批次',r.batchId],['覆核證據（封存）',r.review?link(r.review.login+' · PR #'+r.review.pr,repo+'/pull/'+r.review.pr+(r.review.kind==='ai'?'':'#pullrequestreview-'+r.review.reviewId),true):r.authorization.kind==='machine'?'不需獨立覆核':'回滾交易不製造新資料覆核'],['核驗方式（封存）',r.authorization.kind==='machine'?r.authorization.login:link(r.authorization.login+' · PR #'+r.authorization.pr,repo+'/pull/'+r.authorization.pr+(r.authorization.kind==='ai'?'':'#issuecomment-'+r.authorization.commentId),true)],['證據／授權時間',r.authorization.authorizedAt],['證明狀態',r.authorization.kind==='machine'?'機器交易鏈重播通過；不涉及真人或 AI 身分':'歷史交易鏈重播通過；當前權限需另行 GitHub 核驗']]);
+  const details=dl([['版本',code(r.id)],['前一版本',r.previousReleaseId||'GENESIS'],['回滾目標',r.kind==='rollback'?(r.targetReleaseId||'GENESIS'):'不適用'],['原因',r.reason],['計劃 SHA-256',code(r.planSha256)],['快照 SHA-256',code(r.snapshotSha256)],['來源批次',r.batchId],['覆核證據（封存）',r.review?link(r.review.login+' · PR #'+r.review.pr,repo+'/pull/'+r.review.pr+(r.review.kind==='ai'?'':'#pullrequestreview-'+r.review.reviewId),true):'回滾交易不製造新資料覆核'],['授權（封存）',link(r.authorization.login+' · PR #'+r.authorization.pr,repo+'/pull/'+r.authorization.pr+(r.authorization.kind==='ai'?'':'#issuecomment-'+r.authorization.commentId),true)],['證據／授權時間',r.authorization.authorizedAt],['證明狀態','歷史交易鏈重播通過；當前權限需另行 GitHub 核驗']]);
   const changes=r.kind==='promote'?d.changes.map(c=>[c.economyId,c.indicatorId,c.year,modes[c.status],val(c.previousValue),val(c.value),code(c.replaces||'新增'),code(c.id)]):[...d.restored.map(o=>['恢復',o.economyId,o.indicatorId,o.year,modes[o.status],o.value,code(o.id)]),...d.removed.map(o=>['移除',o.economyId,o.indicatorId,o.year,modes[o.status],o.value,code(o.id)])];
   target.replaceChildren(el('h3','版本細節','subhead'),details,el('h3','正式資料差異','subhead'),table(r.kind==='promote'?['經濟體','指標','年份','模式','前值','後值','前 ID','後 ID']:['變更','經濟體','指標','年份','模式','數值','ID'],changes),el('h3','比較系列映射','subhead'),table(['指標','來源','系列','方法','範圍'],d.comparisonMappings.map(m=>[m.indicatorId,m.sourceId,m.seriesCode,m.methodologyId,m.scopeKey])));
  }catch(e){if(token===releaseToken)target.replaceChildren(empty('版本明細已封鎖：'+e.message))}
@@ -198,7 +198,7 @@ function renderExceptions(){
  ['GitHub 真實身分／目前權限','不在本頁驗證','正式發布引擎及 CI 另行使用 GitHub API 核查；遠端批准、未合併 PR、撤銷及授權權限須在 GitHub 查閱。'],
  ['正式／草稿隔離','唯讀','本頁只提供管理視圖；正式統計仍只來自正式資料分區。'],
  ['資料更新','手動控制','超過檢查門檻僅提示擷取。網站沒有自動排程、寫入／刪除或自動發布。'],
- ['資料品質','機器核驗','獨立覆核已取消；符合機器品質政策才可產生候選；目前未有合資格數據。'],
+ ['資料品質','機器核驗','獨立覆核已取消；正式發布暫停，直至機器品質政策完整落實。'],
  ['歷史完整性','版本化','CI 重播交易鏈及比對前綴；仍須 repo 管理者設置分支保護，直接寫入權不受本控制台約束。']
  ].map(([heading,tag,desc])=>elGroup('alert-row',box(el('strong',heading),el('p',desc)),chip(tag,tag==='已驗證'?'green':'neutral'))),link('治理控制台操作指南 ↗',repo+'/blob/gh-pages/docs/governance-console.md',true));
 }
