@@ -1,4 +1,29 @@
 {
   "schemaVersion": "2.0.0",
-  "transactions": []
+  "transactions": [
+    {
+      "id": "REF.2378c8c5271ecac81d3cf6c8039e1da3",
+      "plan": {
+        "kind": "promote",
+        "baseSha": "21db4cdabcb20a2f4948bb19f64db7b6df242be7",
+        "date": "2026-12-20",
+        "target": null,
+        "policy": "reference-publication-1",
+        "registrySha256": "fee31c524918f8588f396477337a113630dee35ec9ca987917e5f5b1c5d0bc37",
+        "previousId": null,
+        "priorLedgerSha256": "ed9e35d1b3d82b6e925618af08c32037c3f714ccf6d852c67d2103ff677a57b4",
+        "priorSnapshotSha256": "3667b2bd3e14a6f8058c1da311ac8307f196a25b9ce543aadf612e568325c0de",
+        "selectedIds": [
+          "OBS.WDI-2026-12-16-921e25bd81c51a40ec453299.NY.GDP.MKTP.CD.IDN.2024",
+          "OBS.WDI-2026-12-16-921e25bd81c51a40ec453299.NY.GDP.MKTP.CD.IND.2024",
+          "OBS.WDI-2026-12-16-921e25bd81c51a40ec453299.NY.GDP.MKTP.CD.JPN.2024",
+          "OBS.WDI-2026-12-16-921e25bd81c51a40ec453299.NY.GDP.MKTP.CD.SGP.2024",
+          "OBS.WDI-2026-12-16-921e25bd81c51a40ec453299.NY.GDP.MKTP.CD.ZAF.2024"
+        ],
+        "sourceProofSha256": "a000260980afd6d2ca88d9ccb44ab673f65d85673b94d16064866f3ff310f23a"
+      },
+      "snapshotSha256": "3c0b2b0f442a2b5ee96f48299f32a9903a7fd636d9f07af3db527dfb6dabbefc",
+      "count": 5
+    }
+  ]
 }

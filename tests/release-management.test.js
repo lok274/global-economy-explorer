@@ -75,8 +75,9 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   // Live production verification uses only fixed URLs; fixtures exercise pass, drift and unavailable.
   const fetched=[];const good=await probeProduction(prod,{fetcher:async(url,opts)=>{
    ok(url.startsWith(PRODUCTION_URL));eq(opts.redirect,'error');eq(opts.credentials,'omit');const p=url.slice(PRODUCTION_URL.length);fetched.push(p);return new Response(prod.contents.get(p));
-  }});eq(good.status,'match');eq(fetched.length,5);
-  const drift=await probeProduction(prod,{fetcher:async(url)=>url.endsWith('index.html')?new Response('wrong'):new Response(prod.contents.get(url.slice(PRODUCTION_URL.length)))});eq(drift.status,'unverified');eq(drift.checks[0].status,'mismatch');
+  }});eq(good.status,'match');eq(fetched.length,11);eq(good.reference.status,'match');ok(fetched.some(p=>p.endsWith('/data/reference-publication.js')));
+  const drift=await probeProduction(prod,{fetcher:async(url)=>url.endsWith('index.html')?new Response('wrong'):new Response(prod.contents.get(url.slice(PRODUCTION_URL.length)))});eq(drift.status,'unverified');eq(drift.checks[0].status,'mismatch');eq(drift.reference.status,'match');
+  const refDrift=await probeProduction(prod,{fetcher:async url=>url.endsWith('/data/reference-publication.js')?new Response('wrong'):new Response(prod.contents.get(url.slice(PRODUCTION_URL.length)))});eq(refDrift.status,'unverified');eq(refDrift.reference.status,'unverified');
   const unavailable=await probeProduction(prod,{fetcher:async()=>new Response('',{status:503})});eq(unavailable.status,'unverified');ok(unavailable.checks.every(c=>c.status==='unavailable'));
   // Manifest-only browser controller, size checks and local diff rendering.
   const blob=m=>new Blob([json(m)],{type:'application/json'});eq(await readManifest(blob(pm),{digest}),pm);
