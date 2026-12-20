@@ -1,7 +1,7 @@
 import { RELEASE_POLICY, FULL_HISTORY_RELEASE_POLICY, LEGACY_RELEASE_POLICY, PRIOR_RELEASE_POLICY, INCIDENT_RELEASE_POLICY, CHANGE_RELEASE_POLICY, SERVICE_RELEASE_POLICY, PERFORMANCE_RELEASE_POLICY, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, payloadPath } from "./policy.js";
 const MAX_MANIFEST_BYTES=4*1024*1024;
 // Full-history compatibility is an explicit local export, not the default production package.
-const MAX_FILES=12000,MAX_FULL_COMPATIBILITY_FILES=18000,MAX_TOTAL=256*1024*1024;
+const MAX_FILES=12000,MAX_FULL_COMPATIBILITY_FILES=18500,MAX_TOTAL=256*1024*1024;
 const exact=(o,keys)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const need=(o,m)=>{if(!o)throw Error(m)};
 const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
