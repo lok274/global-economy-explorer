@@ -1,3 +1,5 @@
+> **Stage 55（簡化方向）：** [簡易數據查詢](https://lok274.github.io/global-economy-explorer/wdi-review.html?query=1#simple-query) 支援 13 個經濟體、5 個指標與年份區間，直接讀取 World Bank API；結果與正式數據隔離，無自動發布。參閱 [簡易查詢操作](docs/simple-wdi-query.md)。
+
 > **簡化開發方向（2026-12-20）：** Stage 55–72 的額外機器索證、資格及發布引擎已退役，回復 Stage 54 的唯讀機器核驗／暫停正式發布模式。既有正式研究資料、原始快照、五筆已刊載 GDP 參考資料及其來源標註、不可改寫的歷史資產和已登記契約均保留。未新增擷取、排程或發布功能；後續優先簡易數據查詢。
 
 > **現行政策更新：** 獨立真人／AI 覆核、登記及授權流程已退役。下方歷史流程不再適用；現行使用唯讀機器品質核驗，正式發布暫停。參閱 docs/machine-quality-publication.md。
