@@ -276,3 +276,5 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 [Stage 70 — Provider Evidence Continuity & Verified Recovery](docs/stage70-provider-evidence-continuity.md) adds a bounded private checkpoint across exact replay-linked Stage 69 journals, explicit rollover, strict descendant acceptance and verified Stage 68 recovery. No provider authority, source refresh or publication path is created.
 
 [Stage 71 — Provider Evidence Request Planning & Gap Tracking](docs/stage71-provider-request-planning.md) derives a private, replay-bound worklist of exact observation gaps and individually selectable unsent documentation drafts without copying response contents or claiming provider authority, rights or publication.
+
+[Stage 72 — Provider Evidence Request Batch Assembly & Safe Operator Handoff](docs/stage72-provider-request-batch.md) replays all ten Stage 71 packets into two exact five-row indicator batches, with row-specific questions and verified, privacy-minimized unsent plaintext handoff. No contact, submission, authority or publication.

@@ -1,0 +1,16 @@
+{
+  "id": "wdi-provider-evidence-batch-handoff-1",
+  "state": "private-unsent-batch-handoff-only",
+  "stage71Base": "89292f6b0cba5cd4a385ebc08fd8f036bb1f9969",
+  "stage71RegistrySha256": "9d4a2d0b31002273fe5f8aaa51765716da4b6cc9de74fc2aa639cf6b463d61ff",
+  "sourceVersion": "WDI-2026-12-16-921e25bd81c51a40ec453299",
+  "referenceLedgerSha256": "20b23379a6b27433d17703ea6d9f5dbd31a5578ad37ad302cb70f2d30e926626",
+  "legacyLedgerSha256": "f16d97afee24f46a0828f3d0716785c750d0752578ea81b49c16a99974b3ed76",
+  "year": 2024,
+  "economies": ["IDN", "IND", "JPN", "SGP", "ZAF"],
+  "series": ["NV.SRV.TOTL.ZS", "NY.GDP.MKTP.KD.ZG"],
+  "commonQuestions": ["providerName", "providerRelease", "recordIdentifier", "compilationChain", "redistributionBasis"],
+  "followupQuestions": ["identityConflict", "fieldConflict", "sharedArtifact"],
+  "maxBatchBytes": 131072,
+  "maxTextBytes": 16384
+}
