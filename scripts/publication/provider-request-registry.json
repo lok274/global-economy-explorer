@@ -1,0 +1,26 @@
+{
+  "id": "wdi-provider-evidence-request-planning-1",
+  "state": "private-unsent-request-planning-only",
+  "stage70Base": "a8c4881fab40ee9e7d288c37077f1e97e443a1d8",
+  "stage70RegistrySha256": "6be6cbd1e04362ed4c8faf7aac36c1737be8a842a6a0e7175695969146d2b5b7",
+  "stage68RegistrySha256": "ee9265e314d7d26ac822a16ddf6b8a81a879702009adc0f073c82e57940cedb5",
+  "sourceVersion": "WDI-2026-12-16-921e25bd81c51a40ec453299",
+  "referenceLedgerSha256": "20b23379a6b27433d17703ea6d9f5dbd31a5578ad37ad302cb70f2d30e926626",
+  "legacyLedgerSha256": "f16d97afee24f46a0828f3d0716785c750d0752578ea81b49c16a99974b3ed76",
+  "year": 2024,
+  "economies": ["IDN", "IND", "JPN", "SGP", "ZAF"],
+  "series": ["NV.SRV.TOTL.ZS", "NY.GDP.MKTP.KD.ZG"],
+  "helpdesk": "https://datahelpdesk.worldbank.org/knowledgebase",
+  "questions": {
+    "providerName": "Which original provider was responsible for this exact observation?",
+    "providerRelease": "What is the exact original source release, edition or revision?",
+    "recordIdentifier": "What official source record identifier or precise source location identifies this observation?",
+    "compilationChain": "Which compilation, estimation or transformation steps connect that original record to the WDI observation?",
+    "redistributionBasis": "Which version-specific terms, conditions and third-party restrictions apply to redistribution of this exact observation? Please identify the authoritative document and applicable scope.",
+    "identityConflict": "Please clarify the authoritative source and record identity if multiple records or releases are possible.",
+    "fieldConflict": "Please resolve any differing declarations by citing the authoritative row-specific evidence.",
+    "sharedArtifact": "Please identify the exact row or scope in the supporting document; evidence for another observation is not sufficient."
+  },
+  "maxPlanBytes": 131072,
+  "maxPacketBytes": 32768
+}
