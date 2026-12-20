@@ -1409,3 +1409,6 @@ Use the fixed official acquisition plan and private replay in `docs/stage57-sour
 
 ### Stage 58 evidence qualification boundary
 Use the Stage 58 code-owned observed metadata digest registry and exact machine qualification tools (`docs/stage58-evidence-qualification.md`). Distinguish source license declarations, series unit/range, narrowly corroborated country periods, exact Stage 55 rights/scope and row-status proofs. Never infer actual from blank status or a different indicator's country metadata. Captured bytes remain private; do not grant publication or install a release from a qualification bundle.
+
+### Stage 59 exact source proof boundary
+Use the fixed pilot citation and dimensional replay tools (`docs/stage59-source-proof.md`). A blank World Bank flag is source-published-status-unspecified only when exact evidence is corroborated; it never means reported/actual. Bind rights and scope context to existing exact keys, but never treat the diagnostic dossier or queue as formal permission. Private evidence stays outside the checkout; no new publication policy, reviewer, formal data write, or deployment authorization.
