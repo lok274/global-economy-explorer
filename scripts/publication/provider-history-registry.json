@@ -1,0 +1,13 @@
+{
+  "id": "wdi-provider-evidence-history-1",
+  "state": "private-append-only-unregistered-evidence",
+  "stage68Base": "1f9434a147e1848f9e71c9e3a48aff04e4f69e43",
+  "stage68RegistrySha256": "ee9265e314d7d26ac822a16ddf6b8a81a879702009adc0f073c82e57940cedb5",
+  "sourceVersion": "WDI-2026-12-16-921e25bd81c51a40ec453299",
+  "referenceLedgerSha256": "20b23379a6b27433d17703ea6d9f5dbd31a5578ad37ad302cb70f2d30e926626",
+  "legacyLedgerSha256": "f16d97afee24f46a0828f3d0716785c750d0752578ea81b49c16a99974b3ed76",
+  "maxEntries": 16,
+  "maxResponses": 64,
+  "maxArtifactBytes": 262144,
+  "maxTotalArtifactBytes": 2097152
+}
