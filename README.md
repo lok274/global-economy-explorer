@@ -266,3 +266,5 @@ Human and AI independent review, signer registration, GitHub queues and authoriz
 [Stage 65 — Multi-Indicator Evidence Contract & Reference Release Rehearsal](docs/stage65-multi-reference.md) registers a v3 draft and replays a private 5 → 15 → 5 → 15 migration. The active v2 release still contains five GDP references. The ten percentage records remain drafts.
 
 [Stage 66 — Series-Specific Rights Qualification and Publication Readiness](docs/stage66-series-rights.md) binds both percentage series to exact captured declarations, retries fixed official endpoints and produces private row-specific rights evidence queues. It grants no redistribution permissions, activates no schema and installs no data.
+
+[Stage 67 — Observation-Level Provider Provenance & Evidence Requests](docs/stage67-observation-provider.md) adds private observation/footnote receipts, exact dual-query replay and a version-specific original-provider evidence request queue. Source recapture does not confer permission; the ten drafts and the five published GDP references remain unchanged.
