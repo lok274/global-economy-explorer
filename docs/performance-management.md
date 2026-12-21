@@ -43,3 +43,12 @@ node scripts/performance-management.js --collect release-output > performance-ou
 ### Stage 44 逐階段基線
 
 保留 v1–v18 原始不可變基線，新增 v19（Stage 42）及 v20（Stage 43 合併前已驗證的本機三環境套件實測報告），以無損 delta 保存及重算 SHA-256。預設評估與最近完成的 Stage 43 比較；既有相對 10% 及整體固定上限、舊報告驗證契約維持不變。這並非實際使用者網絡效能或正式站點測量。
+
+
+## Stage 81 — Performance Assessment Efficiency
+
+`node scripts/performance-management.js --collect PACKAGE_ROOT` 維持原有操作介面。每次評估仍獨立完整核驗 production、preview、development 的套件 envelope/READY、逐檔內容與 scope／commit／配置版本；量度圖形前仍逐套件讀取並核對相關檔案的實際大小和 SHA-256。只在**同一次**量度期間，對相同已核驗 SHA-256 及檔案大小重用 level-6 gzip 長度，不共用檔案內容、可信狀態、路徑、依賴圖或其他量度。每個頁面仍對自身載入的全部資源逐項加總原來的 gzip 長度，即使相同內容有多個路徑也不扣減頁面實際估算容量。單一套件與三環境批次各自建立全新的記憶體 Map；沒有磁碟快取、跨 run 重用或新服務，核驗失敗即退出且不產生成功報告。
+
+以已部署 Stage 80 的正式 commit `1b5882fb74b2510310c4da9b118abef23c909378` 同一次驗收的完整三環境套件實測，level-6 gzip 計算由 495 次降至 133 次（362 次重複計算不再執行），三環境靜態量度的 JSON 完全一致。此為該版本的實際計算次數樣本，不代表網絡下載容量、整體 CI 時間或帳單按同一比例下降。原效能政策與全部不可變歷史基線、語意及容量上限、報告 schema／digest、合成負載測試、CI 工件與 Stage 77 生產核驗不變。
+
+專項測試使用小型三環境暫存 fixture 檢查每頁 gzip 加總、相同內容不同路徑及環境共用、每次量度獨立重新計算、三環境核驗入口及 warm memo 不能掩蓋同長度內容篡改或套件核驗失敗；CI 保持使用真實完整套件核驗。

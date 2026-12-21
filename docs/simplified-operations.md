@@ -99,3 +99,8 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 80 — Hosting Rehearsal Efficiency
 
 例行 [Firebase 本機託管演練](hosting-readiness.md#stage-80--hosting-rehearsal-efficiency) 使用 `--prepare-and-rehearse`，一個指令取代三個、完整套件核驗五次減至三次。來源核驗、複製後 bytes 驗證、READY 寫入後的完全獨立候選重新核驗及原本兩種 mount 的 HTTP 正向／負向與安全標頭檢查全部保留。獨立既有命令、報告 schema/路徑、工件保留及 Stage 77 生產核驗不變。只做本機演練，不連雲端、不部署 Firebase、不改研究數據。
+
+
+## Stage 81 — Performance Assessment Efficiency
+
+[效能評估](performance-management.md#stage-81--performance-assessment-efficiency) 在同一次三環境量度中只共用已核驗相同 SHA-256 及大小內容的 level-6 gzip 長度。所有套件仍獨立完整核驗、每項量度資源仍重新讀取並核對 bytes、每頁估算加總不變；全新記憶體 Map 無跨執行快取。不改變現有命令、全量歷史效能基線、預算、報告、合成負載或 CI 生產核驗。Stage 80 正式套件樣本由 495 次 gzip 計算降至 133 次，靜態評估完全一致；不是總耗時或費用減幅保證。
