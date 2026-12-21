@@ -1,3 +1,5 @@
+> **現行維護入口：** [精簡操作手冊](simplified-operations.md)。下方 Stage 19 feature flags 是歷史版本契約，不能重新啟用 Stage 58 已退役的日常匯出功能。Stage 75 只整合 Node 維護配置，不新增或修改任何 feature flag revision。
+
 # Stage 19 — Configuration & Feature Flag Management
 
 ## Scope and environment isolation
@@ -49,3 +51,12 @@ For an existing earlier revision, `node scripts/configuration-management.js --pl
 ## Verification
 
 `node scripts/configuration-management.js --verify` checks exact generated artifacts; `--verify-history PRIOR_SHA` verifies append-only history. `--inspect FILE` and `--plan-rollback REVISION` are read-only. Real ESM tests cover production and isolated disabled/fallback values, typed inputs, actions and direct handlers, immutable history, candidate changes/rollback and simulated DOM. Stage 18 regression profile stays unchanged (v1 report identity); its legacy feature-behavior tests use the original enabled revision as explicit test-only fixtures to keep testing the feature even when disabled. The new configuration test also loads the actual committed production profile and tests both disabled and fallback scenarios, preserving operational kill-switch changes. Configuration test is an additional required CI/full-suite check. No additional npm dependencies. Actual browser visual testing is separate.
+
+
+## Stage 75 — Configuration & Documentation Consolidation
+
+Node 工具共同使用 `scripts/site-manifest.js` 中不可變的 `RUNTIME_PAGES`（18 個 HTML 入口、canonical ESM、runtime kind、WDI 版本化 CSS）。過去 runtime 生成、acceptance source normalization、HTML entry resolution 各自維護同一套入口與版本路徑；現在由同一表產生 exact path patterns。主站歷史 `scope-<16 hex>` 與現行內容 `asset-<24 hex>`、其他 24 hex prefix 及 WDI CSS 規則不變。只有指定頁面的 bootstrap／WDI stylesheet 被正規化，無法匹配的路徑不被改寫。
+
+`release/policy.js` 的發布頁面白名單及安全工具的頁面清單保持獨立，避免一個 build registry 的錯誤靜默縮小安全／發布覆蓋；原有 runtime growth 測試同時核對兩者、既有歷史路徑及所有現行 HTML。無新依賴、瀏覽器配置、權限、資料來源、CI 觸發器或工作流程；不改動 immutable runtime、正式研究數據與安全／備份政策。
+
+日常改版及測試命令只看 [精簡操作手冊](simplified-operations.md#本機改版與提交)。README 亦納入 acceptance scope，所有既有 scope inputs 保留。Stage 75 候選只更新現行 scope token 和各頁 scope 屬性，預期不新增任何 runtime 檔案。

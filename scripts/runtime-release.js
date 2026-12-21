@@ -1,7 +1,7 @@
 // Publish separate exact ESM closures under immutable content-scoped URLs.
 // Prevent stale cached modules from linking to a newer lazy feature (or vice versa).
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
-const {root,read,reachableModuleGraph}=require('./site-manifest');
+const {root,read,reachableModuleGraph,RUNTIME_PAGES,entryPattern,stylesheetPattern}=require('./site-manifest');
 const {bindPageScope,projectRuntimeFile}=require('./runtime-scope');
 const args=process.argv.slice(2),writing=args[0]==='--write',planning=args[0]==='--plan';
 if(args.length>1||args.length===1&&!writing&&!planning)throw Error('Use --write | --plan | no arguments');
@@ -9,17 +9,18 @@ const growth={newRoots:0,newFiles:0,newBytes:0,updatedPages:0,reusedRoots:0};
 execFileSync(process.execPath,[path.join(root,'scripts/acceptance-release.js')],{cwd:root,stdio:'inherit'});
 const scope=read('data/acceptance-release.js').match(/"(?<scope>scope-[0-9a-f]{16})"/)?.groups.scope;
 if(!scope)throw Error('Invalid release scope.');
-function verifyRuntime({main,html,kind,entryPattern,stylesheet}){
+function verifyRuntime(page){
+ const {main,html,kind,stylesheet}=page,pattern=entryPattern(page);
  const modules=reachableModuleGraph(main),files=stylesheet?[...modules,stylesheet]:modules,projected=new Map(files.map(file=>[file,projectRuntimeFile(file,fs.readFileSync(path.join(root,file)))])),hash=require('node:crypto').createHash('sha256');
  // Independent content ID includes acceptance-reviews.js without forcing a new review scope.
  for(const file of [...files].sort()){const bytes=projected.get(file);hash.update(file+'\0'+bytes.length+'\0');hash.update(bytes);}
  const assetId=kind+'-'+hash.digest('hex').slice(0,24),prefix='runtime/'+assetId+'/',entry=prefix+main,expected=new Set(files.map(f=>prefix+f));
- const oldHtml=read(html),matches=oldHtml.match(entryPattern);
+ const oldHtml=read(html),matches=oldHtml.match(pattern);
  if(matches?.length!==1)throw Error('Expected exactly one bootstrap for '+html);
- let newHtml=bindPageScope(oldHtml.replace(entryPattern,'src="./'+entry+'"'),scope);
+ let newHtml=bindPageScope(oldHtml.replace(pattern,'src="./'+entry+'"'),scope);
  const exists=fs.existsSync(path.join(root,prefix));if(exists)growth.reusedRoots++;else growth.newRoots++;let missing=0;
  if(stylesheet){
-  const stylePattern=/href="(?:\.\/)?(?:runtime\/review-[0-9a-f]{24}\/)?wdi-review\.css"/g;
+  const stylePattern=stylesheetPattern(page);
   if(oldHtml.match(stylePattern)?.length!==1)throw Error('Expected exactly one WDI stylesheet');
   newHtml=newHtml.replace(stylePattern,'href="./'+prefix+stylesheet+'"');
  }
@@ -59,37 +60,6 @@ function verifyRuntime({main,html,kind,entryPattern,stylesheet}){
  if(newHtml!==oldHtml){growth.updatedPages++;if(writing)fs.writeFileSync(path.join(root,html),newHtml);else if(!planning)throw Error('HTML runtime scope is stale. Run node scripts/runtime-release.js --write.');}
  if(!planning)console.log('Immutable '+kind+' runtime release verified: '+assetId+' (acceptance '+scope+'); '+modules.length+' versioned ESM files'+(stylesheet?' and a stylesheet.':'.'));
 }
-verifyRuntime({main:'app/core/bootstrap.js',html:'index.html',kind:'asset',entryPattern:/src="\.\/(?:runtime\/(?:scope-[0-9a-f]{16}|asset-[0-9a-f]{24})\/)?app\/core\/bootstrap\.js"/g});
-verifyRuntime({main:'wdi-review.js',html:'wdi-review.html',kind:'review',stylesheet:'wdi-review.css',entryPattern:/src="\.\/(?:runtime\/review-[0-9a-f]{24}\/)?wdi-review\.js"/g});
-
-verifyRuntime({main:'governance/console.js',html:'governance.html',kind:'governance',entryPattern:/src="\.\/(?:runtime\/governance-[0-9a-f]{24}\/)?governance\/console\.js"/g});
-
-verifyRuntime({main:'monitoring/console.js',html:'monitoring.html',kind:'monitoring',entryPattern:/src="\.\/(?:runtime\/monitoring-[0-9a-f]{24}\/)?monitoring\/console\.js"/g});
-
-verifyRuntime({main:'security/console.js',html:'security.html',kind:'security',entryPattern:/src="\.\/(?:runtime\/security-[0-9a-f]{24}\/)?security\/console\.js"/g});
-
-verifyRuntime({main:'lineage/console.js',html:'lineage.html',kind:'lineage',entryPattern:/src="\.\/(?:runtime\/lineage-[0-9a-f]{24}\/)?lineage\/console\.js"/g});
-
-verifyRuntime({main:'metadata/console.js',html:'metadata.html',kind:'metadata',entryPattern:/src="\.\/(?:runtime\/metadata-[0-9a-f]{24}\/)?metadata\/console\.js"/g});
-
-verifyRuntime({main:'contracts/console.js',html:'contracts.html',kind:'contracts',entryPattern:/src="\.\/(?:runtime\/contracts-[0-9a-f]{24}\/)?contracts\/console\.js"/g});
-
-verifyRuntime({main:'migration/console.js',html:'migration.html',kind:'migration',entryPattern:/src="\.\/(?:runtime\/migration-[0-9a-f]{24}\/)?migration\/console\.js"/g});
-
-verifyRuntime({main:'regression/console.js',html:'regression.html',kind:'regression',entryPattern:/src="\.\/(?:runtime\/regression-[0-9a-f]{24}\/)?regression\/console\.js"/g});
-
-verifyRuntime({main:'configuration/console.js',html:'configuration.html',kind:'configuration',entryPattern:/src="\.\/(?:runtime\/configuration-[0-9a-f]{24}\/)?configuration\/console\.js"/g});
-
-verifyRuntime({main:'release/console.js',html:'release.html',kind:'release',entryPattern:/src="\.\/(?:runtime\/release-[0-9a-f]{24}\/)?release\/console\.js"/g});
-
-verifyRuntime({main:'recovery/console.js',html:'recovery.html',kind:'recovery',entryPattern:/src="\.\/(?:runtime\/recovery-[0-9a-f]{24}\/)?recovery\/console\.js"/g});
-
-verifyRuntime({main:'incidents/console.js',html:'incidents.html',kind:'incidents',entryPattern:/src="\.\/(?:runtime\/incidents-[0-9a-f]{24}\/)?incidents\/console\.js"/g});
-
-verifyRuntime({main:'changes/console.js',html:'changes.html',kind:'changes',entryPattern:/src="\.\/(?:runtime\/changes-[0-9a-f]{24}\/)?changes\/console\.js"/g});
-
-verifyRuntime({main:'finops/console.js',html:'finops.html',kind:'finops',entryPattern:/src="\.\/(?:runtime\/finops-[0-9a-f]{24}\/)?finops\/console\.js"/g});
-verifyRuntime({main:'performance/console.js',html:'performance.html',kind:'performance',entryPattern:/src="\.\/(?:runtime\/performance-[0-9a-f]{24}\/)?performance\/console\.js"/g});
-verifyRuntime({main:'services/console.js',html:'services.html',kind:'services',entryPattern:/src="\.\/(?:runtime\/services-[0-9a-f]{24}\/)?services\/console\.js"/g});
+for(const page of RUNTIME_PAGES)verifyRuntime(page);
 
 if(planning||writing)console.log(JSON.stringify(growth));
