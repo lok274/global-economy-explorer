@@ -557,9 +557,12 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
         await key('Enter');
         add('map-exact-sample',await wait("document.querySelectorAll('table[aria-label=地圖同年原始數據] tbody tr').length===3&&document.querySelector('[data-map-code=HKG]').getAttribute('data-map-state')==='value'&&document.querySelector('[data-map-code=USA]').getAttribute('data-map-state')==='value'&&document.querySelector('[data-map-code=JPN]').getAttribute('data-map-state')==='forecast'"));
         add('map-bounded-read',chartRequests===8);
+        add('map-year-snapshot-exact',await evalJS("(()=>{const rows=[...document.querySelectorAll('.map-snapshot tbody tr')];return rows.map(r=>r.dataset.snapshotCode).join(',')==='HKG,USA,JPN'&&rows.map(r=>r.dataset.snapshotState).join(',')==='value,value,forecast'&&rows[0].cells[3].textContent==='3'&&rows[1].cells[3].textContent==='22'&&rows[2].cells[3].textContent==='33'&&rows[2].cells[1].textContent==='F 預測'&&rows[2].querySelectorAll('[data-snapshot-bar]').length===0})()"));
+        add('map-snapshot-shared-zero',await evalJS("(()=>{const bars=[...document.querySelectorAll('.map-snapshot [data-snapshot-bar]')];return bars.length===2&&bars.every(r=>Number(r.getAttribute('x'))===5)&&Math.abs(Number(bars[0].getAttribute('width'))/200-3/22)<1e-8&&Number(bars[1].getAttribute('width'))===200})()"));
+        add('map-snapshot-contained-no-extra-read',chartRequests===8&&await evalJS("document.querySelector('.map-snapshot').parentElement.getBoundingClientRect().width<=document.documentElement.clientWidth&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"));
         add('map-narrow-contained',await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&getComputedStyle(document.querySelector('.map-scroll')).overflowX==='auto'"));
-        await evalJS("(()=>{const y=document.getElementById('map-year');y.value='2024';y.dispatchEvent(new Event('change'))})()");
-        add('map-stale-cleared-no-api',chartRequests===8&&await evalJS("!document.querySelector('table[aria-label=地圖同年原始數據]')&&document.querySelector('[data-map-code=USA]').getAttribute('data-map-state')==='unqueried'"));
+        await evalJS("(()=>{const y=document.getElementById('map-year');y.value='2024';y.dispatchEvent(new Event('input'))})()");
+        add('map-stale-cleared-no-api',chartRequests===8&&await evalJS("!document.querySelector('.map-snapshot')&&!document.querySelector('table[aria-label=地圖同年原始數據]')&&document.querySelector('[data-map-code=USA]').getAttribute('data-map-state')==='unqueried'"));
 
 
        }finally{chartTesting=false}

@@ -77,3 +77,9 @@ World Bank API 指引：https://datahelpdesk.worldbank.org/knowledgebase/article
 - 地理來源：Natural Earth v5.1.2 物理陸地 https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_land.geojson （[公開領域條款](https://www.naturalearthdata.com/about/terms-of-use/)；原件 SHA-256 9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9）。用 720×360 等距圓柱投影，像素量化及 0.75px 簡化後以相對 SVG 路徑儲存，省略無法形成可用輪廓的微小多邊形。
 - World Bank [Country API](https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries) 回應 https://api.worldbank.org/v2/country?format=json&per_page=400 （原件 SHA-256 c9acf3932785191a649cbc04c3056af4cf64a236e5c3b49d49be25ddb0440bce，2026-12-20 擷取），只固定現有白名單內的經濟體位置（經緯度四捨五入至三位小數）及城市名稱，不引入外部經濟數值或變更正式研究資料；[來源使用條款](https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets) 依原來源。
 - 初始兩 JS 模組仍限制 12,000 bytes，地圖相關三模組延遲載入；僅符合該初始條件的現行 WDI 頁可達 JS 額外額度由 40 KiB 增至 68 KiB。一般發布 12,000 檔、256 MiB、19,000 檔本機全歷史相容上限及 CSP、API 白名單、資料隔離和備份復原不變。正式網站位元核驗增加三個版本化地圖模組。
+
+## Stage 66 — Same-year Economy Snapshot Comparison
+
+- 成功讀取既有地圖樣本後，原始表格加入同年度快照橫條圖欄，依選取順序（不是排名）排列。每列標示原始值、指標單位及來源狀態，沿用原始表格的個別來源、更新／擷取時間及註記；不額外擷取，不宣稱為完整全球排名或已核准正式實績。
+- 只有本次非 F 有值納入共同零基準座標（下界為 min(0, 最低值)，上界為 max(0, 最高值)）。負值向左、正值向右、真實零值以獨立點表示。全部為零時只顯示零點；無可繪製值則明示。極端有限值先正規化，避免溢位；文字保留原值，不以視覺長度補值或四捨五入。F 預測仍顯示原值但不畫柱；來源缺值、未回傳、失敗及未查詢分開，均不補零。
+- 地圖篩選及縮放並不改變樣本；變更樣本、指標、年份（包括編輯年份時）或清除即移除舊比較及來源表。沒有新 API／第三方依賴、儲存、匯出、排名或正式資料修改；原始快照、CSP、安全、備份復原及初始兩個 JS 模組 12,000 bytes、可達 JS 和 CSS 限制保持。為保留全部既有 immutable runtime，只調整本機全歷史相容封裝檔案上限 19,000 → 19,200；一般發布 12,000 檔及 256 MiB 不變。
