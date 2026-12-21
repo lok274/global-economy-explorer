@@ -28,7 +28,7 @@ function mountRecoveryConsole(doc,{digest}={}){
   try{
    const {manifest:m,report:r}=await inspectFiles(get('manifest-file').files?.[0],get('report-file').files?.[0],{digest});if(n!==generation)return;
    text('status','記錄結構及清單雜湊一致（未驗證真實復原或身分）');get('summary').hidden=false;
-   text('snapshot-id',m.snapshotId);text('commit',m.sourceCommit||'未綁定 Git commit');text('captured',m.createdAt);text('snapshot-scope',m.scope);text('size',m.files.length+' 個檔案 · '+m.totalBytes.toLocaleString('en-US')+' bytes');
+   text('snapshot-id',m.snapshotId);text('commit',m.sourceCommit||'未綁定 Git commit');text('captured',m.createdAt);text('snapshot-scope',m.scope);text('size',m.files.length+' 個檔案 · '+m.totalBytes.toLocaleString('en-US')+' bytes'+(m.storage?' · 去重 '+m.storage.objects.toLocaleString('en-US')+' 個內容物件 / '+m.storage.bytes.toLocaleString('en-US')+' bytes':' · 舊版完整檔案格式'));
    if(r){get('report-summary').hidden=false;text('rehearsal-at',r.startedAt);text('age',r.assessment.checkpointAgeMs===null?'未知':(r.assessment.checkpointAgeMs/3600000).toFixed(2)+' 小時');text('age-result',label(r.assessment.checkpointTarget));text('duration',(r.assessment.isolatedRestoreMs/1000).toFixed(2)+' 秒');text('duration-result',label(r.assessment.restoreTarget))}
    text('feedback','僅在記憶體檢查 JSON；未讀取實際備份檔案、核驗可信 GitHub Actions 或正式站。');
   }catch(e){if(n===generation)text('feedback','拒絕匯入：'+e.message)}

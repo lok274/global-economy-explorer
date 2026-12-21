@@ -18,6 +18,7 @@ Requires Node 22+ and Git for bound snapshots. Start from a trusted clean checko
 
 ```sh
 node scripts/disaster-recovery.js --verify-policy
+node scripts/disaster-recovery.js --capacity
 node scripts/disaster-recovery.js --backup ../source-snapshot
 node scripts/disaster-recovery.js --verify ../source-snapshot
 node scripts/disaster-recovery.js --drill ../source-snapshot ../recovery-rehearsal
@@ -26,7 +27,7 @@ node scripts/disaster-recovery.js --verify ../source-snapshot SNAPSHOT_ID
 node scripts/disaster-recovery.js --drill ../source-snapshot ../second-rehearsal SNAPSHOT_ID
 ```
 
-The snapshot directory contains source/, manifest.json and READY. The Git inventory comes from git ls-tree of exact clean HEAD; every tracked record is classified and scanned, SHA-1 Git blob checked, plus SHA-256 and byte count. No tracked symlinks, submodules, unknown paths or oversized payloads; case-sensitive POSIX paths, no silent omission. Capture time, source commit (null for unbound scratch), scope, sorted records, digest and snapshot ID are bound. The envelope verifier checks actual files, classification, full byte inventory and READY; missing, extra, symlink, malformed, altered or wrong expected-ID inputs fail. Output destinations are new, never overwrite source or a snapshot. Full recovery copies verified contents into a new source/ folder, rechecks every byte and public scan, writes report.json and READY only after success. No Git remote, code execution, server or publishing. Failed operations may leave incomplete directories, never use these; review and clean them manually. SHA-256 and expected ID are integrity, not digital signatures. Keep trusted independent run/commit and ID evidence; file modes restore from manifest. 
+Stage 69 defaults to the **v2** snapshot directory: objects/ (one regular file named by SHA-256 per distinct payload), manifest.json and READY. The manifest maps every original path to its byte count, SHA-256, Git mode and Git blob; its storage count and bytes are independently recomputed. The Git inventory comes from git ls-tree of exact clean HEAD. Every logical path is classified and scanned, SHA-1 Git blob checked, plus SHA-256 and byte count. No tracked symlinks, submodules, unknown paths or oversized payloads; case-sensitive POSIX paths, no silent omission. Capture time, source commit (null for unbound scratch), scope, sorted records, digest, storage statistics and snapshot ID are bound. The envelope verifier checks the exact object set, actual bytes and each logical path's security rules (including path-specific JSON/ledger scans); missing, extra, symlink, malformed, altered or wrong expected-ID inputs fail. Restore materializes separate regular files, preserves Git executable bits on POSIX, and rechecks all bytes and paths before writing READY. Output destinations are new, never overwrite source or a snapshot. Legacy v1 source/ envelopes and reports remain verifiable/restorable under their original bounds, without rewriting them. Neither format authenticates origin. No Git remote, code execution, server or publishing. Failed operations may leave incomplete directories; never use them, and review and clean them manually. Keep trusted independent run/commit and expected-ID evidence.
 Existing acceptance workflow performs the same actual snapshot + restore after all gates. PR stores manifest/report only; successful trusted gh-pages push or manual workflow also retains verified public snapshot artifact for 30 days. The artifact includes allowed hidden source files such as .github, never .git; no extra permissions. Download and extract artifacts to new isolated directories; verify independently (GitHub artifact ZIP is not the manifest). CI run artifact retention is not independent off-site backup. Maintain downloaded copies outside GitHub and full private history bundles.
 ```sh
 node scripts/security-backup.js --create ../private-history
@@ -46,3 +47,21 @@ For host failure: verified release candidates may provide local read-only refere
 
 ## Console limits
 recovery.html displays policy / targets and the runbook, imports bounded canonical snapshot manifest and optional paired drill report in memory. It checks shape, digest and derived metrics; no file verification, GitHub authority, live monitoring or production RPO/RTO claim. The real CLI verifies all payload bytes. No browser localStorage, network calls or automatic restoration.
+
+
+## Stage 69 — Backup capacity optimization
+
+The Stage 68 Git tree had 19,954 paths, 258,540,337 logical bytes and 946 distinct Git blobs (15,588,284 bytes). Immutable runtime closures are intentionally retained. V2 uses content-addressed objects inside each self-contained snapshot, not shared mutable storage, Git history removal, or an incremental chain. Identical content across paths is backed up once; every path is restored independently. No compression or new dependency is required.
+
+| Bound | Legacy v1 | V2 |
+| --- | ---: | ---: |
+| Logical source paths | 20,000 | 40,000 |
+| Logical restored payload | 320 MiB | 640 MiB |
+| Physical payload objects | 20,000 | 20,000 |
+| Physical payload bytes | 320 MiB | 320 MiB |
+| Single payload | 32 MiB | 32 MiB |
+| Canonical manifest | 8 MiB | 24 MiB |
+
+The --capacity command is read-only and requires the same clean bound checkout, inventory and security validation as capture. It reports logical source and unique physical object counts/bytes, manifest bytes, headroom, saved payload bytes, and an 80% warning per bound. Exceeding a hard limit blocks capture; warnings do not bypass security/restore checks. The count excludes the two envelope files when reporting payload objects; payload bytes exclude manifest and READY. Storage provider compression, disk allocation, actual billing, Git/hosting sizes and live RPO/RTO are not measured by this metric. Allow adequate disk space for the expanded restore. Existing runtime source audit limits (30,000 runtime files and 2,000 roots) and deployment package budgets remain independent and unchanged.
+
+CI retains the existing trusted-branch-only classified snapshot upload, 30-day retention, and read-only workflow permissions. It now also retains a capacity report with the manifest and restore report. No repository history, credentials, private Git bundle or ignored output is included in the snapshot. A v2 backup must be verified/restored with Stage 69 or a compatible later tool (older tools cannot read v2); keep trusted recovery tooling alongside backup evidence. Existing v1 snapshots can still be read using their original tooling or the new reader.
