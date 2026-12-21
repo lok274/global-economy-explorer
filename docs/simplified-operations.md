@@ -37,13 +37,16 @@
 使用 Node 22+，不需安裝 npm 套件。本機以 HTTP 預覽（例如 `python -m http.server 8000`），不要使用 file://。以最新已核驗 gh-pages 建立獨立分支，套用變更後於儲存庫根目錄執行：
 
 ```sh
-node scripts/acceptance-release.js --write
-node scripts/runtime-release.js --plan
-node scripts/runtime-release.js --write
-npm test
+npm run maintenance:prepare
 ```
 
-先檢查 plan：只有文件或 Node 維護工具改動而 browser closure 完全相同時，新 runtime 應為 0。再檢查 Git diff，確認沒有非預期研究數據、CSP、權限、歷史 runtime 或快照改動。提交 Draft PR，核驗精確最新 commit 的完整 CI；沒有授權不得合併或部署。不得自行恢復已退役的獨立覆核、CSV 及資料發布流程。
+此指令依舊有順序更新衍生投影與 acceptance token，然後只預覽 runtime 計劃（不寫入 runtime 或 HTML）。先檢查 plan：只有文件或 Node 維護工具改動而 browser closure 完全相同時，新 runtime 應為 0。確認符合預期後才執行：
+
+```sh
+npm run maintenance:apply
+```
+
+檢查 Git diff，確認沒有非預期研究數據、CSP、權限、歷史 runtime 或快照改動，建立本機候選 commit（完整驗收要求乾淨 checkout），再執行 `npm test`。通過後才提交 Draft PR，核驗精確最新 commit 的完整 CI；沒有授權不得合併或部署。這些 npm 指令不會自動提交、推送或部署。不得自行恢復已退役的獨立覆核、CSV 及資料發布流程。
 
 ### 合併後的正式核驗（另獲授權）
 
@@ -112,3 +115,8 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 83 — Source Inventory Optimization
 
 [來源 Runtime 歷史清單](runtime-lifecycle.md#stage-83--source-inventory-optimization) 的受保護根目錄核驗及容量摘要改為各自單次精確分組，而非每個根目錄重掃全部清單；保留每次獨立讀檔、SHA-256、順序、逐根摘要及缺失／異動拒絕。20,392 筆真實來源記錄的完整 audit 根目錄分組工作從 31,913,480 次全清單成員判斷降至 40,784 筆單次分組造訪（兩次獨立分組），不代表總耗時、讀檔或帳單減幅。不持久化、不共享核驗結果，不改動正式資料、歷史根目錄、發布與備份／復原、安全及 CI 政策。
+
+
+## Stage 84 — Maintenance Workflow Consolidation
+
+日常改版集中為兩個 npm 維護入口（prepare／apply），保留 plan 審查閘門及所有舊 CLI。`npm test` 以單一明確有序指令表執行原有 66 個測試檔及各專用 CLI；本機及 CI 移除一次重覆的獨立 acceptance token 檢查，因 runtime 核驗在讀取 scope、核驗或寫入任何 runtime 之前已執行同一檢查，失敗即中止。CI 其餘驗收、報告、工件、權限及分支閘門不變，不新增套件、服務、網頁 runtime 或正式研究資料改動。

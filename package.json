@@ -1,1 +1,1 @@
-{"name":"global-economy-explorer","private":true,"type":"module","scripts":{"test":"node scripts/run-tests.js"}}
+{"name":"global-economy-explorer","private":true,"type":"module","scripts":{"test":"node scripts/run-tests.js","maintenance:prepare":"node scripts/acceptance-release.js --write && node scripts/runtime-release.js --plan","maintenance:apply":"node scripts/runtime-release.js --write"}}

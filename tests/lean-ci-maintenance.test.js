@@ -97,6 +97,54 @@ function verifyCoverage(source,suites,files){
  const {SUITES}=await import('../regression/suites.js');
  const files=fs.readdirSync(path.join(root,'tests')).filter(f=>f.endsWith('.test.js')).map(f=>'tests/'+f);
  const counts=verifyCoverage(workflow,SUITES,files);
+ // Stage 84: preserve every local CLI argument and test owner, removing only
+ // the standalone acceptance check already required by runtime-release.js.
+ const commands=require('../scripts/run-tests');
+ const runtime=step('Validate immutable runtime release assets');
+ assert.ok(!/^        if:/m.test(runtime));
+ assert.ok(runtime.split('\n').includes('        run: node scripts/runtime-release.js'));
+ assert.ok(!/^ +(?:run: )?node scripts\/acceptance-release\.js$/m.test(workflow));
+ const packageScripts=JSON.parse(read('package.json')).scripts;
+ assert.equal(packageScripts.test,'node scripts/run-tests.js');
+ assert.equal(packageScripts['maintenance:prepare'],'node scripts/acceptance-release.js --write && node scripts/runtime-release.js --plan');
+ assert.equal(packageScripts['maintenance:apply'],'node scripts/runtime-release.js --write');
+ const expected=[
+  'scripts/runtime-release.js',
+  'scripts/accessibility-management.js --verify-static',
+  'scripts/governance-index.js',
+  'scripts/lineage-index.js --verify',
+  'scripts/metadata-catalog.js --verify',
+  'scripts/contract-lifecycle.js --verify',
+  'scripts/evidence-migration.js --verify',
+  'scripts/regression-framework.js --verify',
+  'scripts/configuration-management.js --verify',
+  'scripts/release-management.js --verify',
+  'scripts/disaster-recovery.js --verify-policy',
+  'scripts/incident-management.js --verify-policy',
+  'scripts/change-management.js --verify-policy',
+  'scripts/finops-management.js --verify-policy',
+  'scripts/performance-management.js --verify-policy',
+  'scripts/service-level-management.js --verify-policy',
+  'scripts/security-framework.js --verify',
+  ...[...files].sort().map(f=>'--experimental-vm-modules '+f),
+  'scripts/partition-inventory.js',
+  'scripts/export-evidence-schema.js',
+  'scripts/validate-wdi-core.js',
+  'scripts/observability.js --verify-baseline',
+  'scripts/wdi-etl.js verify-registered',
+  'scripts/wdi-review.js validate-submissions'
+ ];
+ assert.deepEqual(commands.buildCommands().map(args=>args.join(' ')),expected);
+ for(const [status,stop] of [[0,expected.length],[7,2],[null,1]]){
+  const seen=[];
+  const result=commands.runTests({log:()=>{},spawn:(exe,args,options)=>{
+   assert.equal(exe,process.execPath);assert.deepEqual(options,{cwd:root,stdio:'inherit'});
+   seen.push(args.join(' '));
+   return {status:seen.length===stop?status:0};
+  }});
+  assert.equal(result,status??1);assert.deepEqual(seen,expected.slice(0,stop));
+ }
+ console.log('Stage 84: '+expected.length+' ordered local checks, maintenance commands, consolidated CI gate and fail-fast exit handling verified.');
  // The former mixed steps still execute their distinct real-data CLI checks.
  for(const [name,cmd] of [
   ['Validate offline ETL, registered drafts and publication isolation','node scripts/wdi-etl.js verify-registered'],
