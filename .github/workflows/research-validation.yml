@@ -128,6 +128,8 @@ jobs:
         env:
           PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/configuration-management.js --verify-history "$PRIOR_SHA"
+      # The fixed profile owns its 14 test files; run all other test files once below/above.
+      # Keep independent CLI validation and history/security gates. Never skip the profile.
       - name: Execute fixed historical and cross-module data regression profile
         run: |
           mkdir -p regression-output
@@ -144,8 +146,6 @@ jobs:
         run: node tests/regression-framework.test.js
       - name: Validate acyclic native module graph and bootstrap
         run: node --experimental-vm-modules tests/module-boundaries.test.js
-      - name: Validate unified data access, immutable snapshots and scoped providers
-        run: node tests/repository.test.js
       - name: Validate lazy route graph, cache, errors and navigation races
         run: node tests/lazy-loading.test.js
       - name: Validate unified state store and atomic state contracts
@@ -159,16 +159,11 @@ jobs:
       - name: Validate unified cache lifecycle, isolation, eviction and invalidation
         run: node --experimental-vm-modules tests/cache-management.test.js
       - name: Validate offline ETL, registered drafts and publication isolation
-        run: |
-          node tests/etl-pipeline.test.js
-          node scripts/wdi-etl.js verify-registered
+        run: node scripts/wdi-etl.js verify-registered
       - name: Validate data quality and review workflow, submissions and formal WDI publication gate
-        run: |
-          node tests/quality-review.test.js
-          node scripts/wdi-review.js validate-submissions
+        run: node scripts/wdi-review.js validate-submissions
       - name: Replay formal publication ledger locally
         run: |
-          node tests/publication-pipeline.test.js
           node tests/release-rehearsal.test.js
           node tests/machine-quality.test.js
           node tests/retained-reference.test.js
@@ -194,26 +189,18 @@ jobs:
           node scripts/governance-index.js
           node tests/governance-console.test.js
       - name: Verify registered data lineage, pinned shards and evidence graph
-        run: |
-          node scripts/lineage-index.js --verify
-          node tests/lineage.test.js
+        run: node scripts/lineage-index.js --verify
       - name: Verify metadata catalog, registered mappings and coverage
-        run: |
-          node scripts/metadata-catalog.js --verify
-          node tests/metadata-catalog.test.js
+        run: node scripts/metadata-catalog.js --verify
       - name: Verify contract registry, structural compatibility and schema drift
-        run: |
-          node scripts/contract-lifecycle.js --verify
-          node tests/contract-lifecycle.test.js
+        run: node scripts/contract-lifecycle.js --verify
       - name: Prevent contract registry and archive history rewrites
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
           PRIOR_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/contract-lifecycle.js --verify-history "$PRIOR_SHA"
       - name: Verify registered version readers and isolated migration rehearsal
-        run: |
-          node scripts/evidence-migration.js --verify
-          node tests/evidence-migration.test.js
+        run: node scripts/evidence-migration.js --verify
       - name: Verify observability baseline, rule contracts and isolation
         run: |
           node scripts/observability.js --verify-baseline
@@ -227,29 +214,15 @@ jobs:
         run: node scripts/acceptance-release.js
       - name: Validate immutable runtime release assets
         run: node scripts/runtime-release.js
-      - name: Validate research coverage
-        run: node --experimental-vm-modules tests/research-coverage.test.js
       - name: Validate progress and phase acceptance
         run: node --experimental-vm-modules tests/research-progress.test.js
-      - name: Validate cross-economy comparison engine
-        run: node --experimental-vm-modules tests/comparison-engine.test.js
       - name: Validate saved comparison sets and manual year controls
         run: node --experimental-vm-modules tests/comparison-workspace.test.js
 
-      - name: Validate CSV export contract and spreadsheet safety
-        run: node --experimental-vm-modules tests/csv-export.test.js
-
-      - name: Validate whole-site data isolation
-        run: node --experimental-vm-modules tests/data-isolation.test.js
-
       - name: Validate generated evidence schema
         run: node scripts/export-evidence-schema.js
-      - name: Validate Source, Citation, Claim and Observation contracts
-        run: node --experimental-vm-modules tests/evidence-contracts.test.js
       - name: Validate official WDI staging snapshots and draft evidence isolation
         run: node scripts/validate-wdi-core.js
-      - name: Validate M12 scoped retrieval and precise citations
-        run: node --experimental-vm-modules tests/m12-retrieval.test.js
 
       - name: Prepare verified static release candidates for all environments
         run: |

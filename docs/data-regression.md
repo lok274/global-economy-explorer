@@ -36,3 +36,12 @@ npm test
 ## 控制台
 
 regression.html 顯示固定歷史摘要及測試清單，不聲稱是 live CI。匯入 Actions artifact 中 report.json（UTF-8、64 KiB 上限），在本機記憶體核對 schema/profile、驗收 scope、baseline digest、執行識別、精確 suite 集合順序、個別 exit code 及整體結果。拒絕不相符或矛盾報告；清除／切換檔案會重置結果。報告自述的 GitHub run、commit、時間不構成簽名或已核驗身分；上方 GitHub Actions 連結提供原始執行記錄。其他部署版本的報告刻意不接受，應回到對應版本審查；本機 scope token 非 Git 簽章。Node 子程序測試不等同實際瀏覽器、跨平台或真實新版正式遷移驗收。
+
+
+## Stage 79 — CI & Regression Test Optimization
+
+`data-regression-v1` 已逐組完整執行 14 個既有測試檔及固定歷史 WDI 重播。研究驗收 workflow 不再於 profile 後重複獨立執行這 14 個測試檔：CI 測試檔調用 80 → 66 次（52 個直接執行、14 個由 profile 執行），另保留歷史重播。這是消除重複調用，不是抽樣、路徑篩選、跳過或改寫測試；所有 PR、push 及手動驗收皆執行同一 profile，保留原本的逾時、輸出上限、非零失敗及逐組結果。
+
+未移除獨立的 ETL 已註冊快照、覆核提交、正式發布 machine audit／ledger 核驗、lineage、metadata、contract、migration CLI 檢查、歷史防改寫、安全分類、其他測試、三環境套件、瀏覽器、效能、備份還原及 Stage 77 生產核驗。報告格式、固定基線、30 日工件留存及失敗報告不變。`npm test` 仍直接執行每個測試檔；專項 profile 和單一測試均可獨立執行。
+
+維護時由 `tests/lean-ci-maintenance.test.js` 比對實際 `tests/*.test.js`、workflow 直接調用與固定 suite 清單，要求每個測試檔只有一個 CI 執行入口，拒絕缺漏、重複、條件跳過及允許失敗；`tests/regression-framework.test.js` 驗證 profile 使用完整測試檔、VM 支援及原安全限制。新增測試時放入一個入口即可。個別重複測試不再有獨立 Actions 步驟日誌；如 profile 失敗，從同一 run 的 regression report 查 suite ID，再本機單獨執行該測試取得詳細錯誤。實際 CI 總耗時及帳單仍受網路、runner 與工件影響，不保證固定比例下降。

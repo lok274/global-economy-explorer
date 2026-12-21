@@ -89,3 +89,8 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 78 — Recovery Rehearsal Efficiency
 
 日常來源備份及隔離復原演練優先使用 [批次備份及演練](disaster-recovery.md#stage-78--recovery-rehearsal-efficiency)：一個指令取代三個，省去與復原演練重複的獨立快照核驗。完整安全／runtime 預檢、寫入後快照核驗、指定 ID 重新開啟磁碟快照、逐檔隔離復原及檔案模式核驗全部保留；成功後才輸出原有容量報告。保留單獨核驗與復原舊快照指令、兩代備份格式、容量預算、CI 工件路徑與留存規則。Stage 77 生產核驗輸入不變，不新增權限、服務、前端 runtime 或研究資料修改。
+
+
+## Stage 79 — CI & Regression Test Optimization
+
+同一研究驗收 run 中，[固定回歸 profile](data-regression.md#stage-79--ci--regression-test-optimization) 成為 14 個回歸測試檔的唯一執行入口；其餘 52 個測試檔仍獨立執行，保留固定歷史 WDI 重播及所有專用 CLI／安全／資料完整性／發布／歷史防改寫／瀏覽器／備份驗證。66 個測試檔的唯一入口由 CI 測試核對，避免日後重複或漏測。原回歸報告、失敗閘門、30 日工件與手動生產核驗保持不變；本機 `npm test` 指令不變。不增加服務、權限、套件或網頁 runtime。
