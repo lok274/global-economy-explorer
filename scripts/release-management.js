@@ -43,20 +43,30 @@ function markHtml(html,environment){
  ensure(/<html\b[^>]*>/i.test(html)&&/<body\b[^>]*>/i.test(html),'Page marker cannot be applied');
  return html.replace(/<html\b([^>]*)>/i,'<html$1 data-release-environment="'+environment+'">').replace(/<title>/i,'<title>['+environment.toUpperCase()+'] ').replace(/<body\b([^>]*)>/i,'<body$1><div role="status" style="padding:10px 16px;background:#fff4d6;color:#653b00;font-weight:700;font-size:14px;border-bottom:1px solid #d9b36c">'+label+' · 本機隔離套件 · 非正式部署；治理頁為來源版本參考，禁止提交測試覆核封包。</div>');
 }
-async function createPlan(environment,{commit=sourceCommit(),base=root,files=null,configuration=null,fullCompatibility=false}={}){
+// Standalone planning never accepts a caller-supplied history audit; only the
+// clean, exact-source batch below may share its freshly verified inventory.
+async function createPlan(environment,options={}){return planRelease(environment,options);}
+async function planRelease(environment,{commit=sourceCommit(),base=root,files=null,configuration=null,fullCompatibility=false}={},batchSource=null){
  const {TARGETS,PAGES,PAGE_MAIN,ROOT_FILES,payloadPath,RELEASE_POLICY}=await import('../release/policy.js');
  const {validateManifest}=await import('../release/manifest.js');
  ensure(TARGETS.some(t=>t.id===environment),'Unknown release target');
- const b=configuration||await config.build(),inventory=files||repoFiles({base}),sourceScope=safeRead(base,'data/acceptance-release.js').toString('utf8').match(/"(?<id>scope-[a-f0-9]{16})"/)?.groups.id;
+ const b=configuration||await config.build(),inventory=batchSource?.files||files||repoFiles({base}),sourceScope=safeRead(base,'data/acceptance-release.js').toString('utf8').match(/"(?<id>scope-[a-f0-9]{16})"/)?.groups.id;
  ensure(sourceScope,'Invalid source acceptance scope');
  const pageInfo=PAGES.map(page=>{const html=safeRead(base,page).toString('utf8'),entry=currentBootstrap(html,PAGE_MAIN[page]);return {page,html,bootstrap:entry,prefix:entry.slice(0,-PAGE_MAIN[page].length)}});
- const active=pageInfo.map(p=>p.prefix),history=lifecycle.sourceInventory(base,inventory),{selected,retention}=lifecycle.selection(history,active,environment,fullCompatibility);
+ const active=pageInfo.map(p=>p.prefix),history=batchSource?.history||lifecycle.sourceInventory(base,inventory),{selected,retention}=lifecycle.selection(history,active,environment,fullCompatibility);
  const contents=new Map();
  for(const p of inventory){
   if(!payloadPath(p))continue;
   if(!mayPublish(p))throw Error('Unclassified release path: '+p);
   if(p.startsWith('runtime/')&&!selected.some(prefix=>p.startsWith(prefix)))continue;
-  contents.set(p,safeRead(base,p));
+  const bytes=safeRead(base,p);
+  // Never use cached source bytes. Bind every selected runtime read to the
+  // shared audit before any preview/development transformation or packaging.
+  if(batchSource&&p.startsWith('runtime/')){
+   const expected=batchSource.records.get(p);
+   ensure(expected&&bytes.length===expected.bytes&&hash(bytes)===expected.sha256,'Runtime source changed since batch audit: '+p);
+  }
+  contents.set(p,bytes);
  }
  for(const p of ROOT_FILES)ensure(contents.has(p),'Missing release root file: '+p);
  const wdi=pageInfo.find(p=>p.page==='wdi-review.html');
@@ -170,9 +180,10 @@ async function verifyPackage(dir){
  ensure(json(m)===bytes.toString('utf8')&&safeRead(dest,'READY',256).toString('utf8')===hash(bytes)+'\n','Manifest canonical bytes or READY mismatch');
  await validateManifest(m,{digest});await verifyPayload(dest,m);return m;
 }
-// One shared source preflight, then the same independent plan/write/verify
-// pipeline for every environment. A batch is only successful after all payloads
-// and READY envelopes have passed final verification against the same clean SHA.
+// One shared source preflight and full runtime history audit, then independent
+// plan/write/verify for each environment. Only digest records are shared; all
+// selected bytes are re-read. Final READY verification still binds each package
+// to the same clean SHA, with no persisted audit or cross-batch reuse.
 async function packageAll(dir){
  const {TARGETS}=await import('../release/policy.js'),base=path.resolve(dir);
  ensure(fs.existsSync(base)&&fs.realpathSync(base)===base&&fs.lstatSync(base).isDirectory(),'Batch destination must be an existing real directory');
@@ -182,9 +193,13 @@ async function packageAll(dir){
  ensure(commit,'Batch preparation requires a clean exact Git checkout');
  const checkSource=()=>ensure(sourceCommit({requireClean:true})===commit,'Batch source changed during preparation');
  preflight();checkSource();
+ const files=repoFiles(),history=lifecycle.sourceInventory(root,files);
+ const batchSource={files,history,records:new Map(history.records.map(r=>[r.path,r]))};
+ checkSource();
  const planned=[];
  for(const t of targets){
-  const p=await createPlan(t.environment,{commit});
+  checkSource();
+  const p=await planRelease(t.environment,{commit},batchSource);
   checkSource();
   if(planned.length)ensure(p.manifest.sourceScope===planned[0].sourceScope&&p.manifest.configurationRevision===planned[0].configurationRevision&&p.manifest.configurationSha256===planned[0].configurationSha256,'Batch source scope or configuration changed');
   planned.push(await writePackage(p,t.dir));

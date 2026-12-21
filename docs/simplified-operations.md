@@ -104,3 +104,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 81 — Performance Assessment Efficiency
 
 [效能評估](performance-management.md#stage-81--performance-assessment-efficiency) 在同一次三環境量度中只共用已核驗相同 SHA-256 及大小內容的 level-6 gzip 長度。所有套件仍獨立完整核驗、每項量度資源仍重新讀取並核對 bytes、每頁估算加總不變；全新記憶體 Map 無跨執行快取。不改變現有命令、全量歷史效能基線、預算、報告、合成負載或 CI 生產核驗。Stage 80 正式套件樣本由 495 次 gzip 計算降至 133 次，靜態評估完全一致；不是總耗時或費用減幅保證。
+
+## Stage 82 — Release Package Optimization
+
+[三環境套件批次](release-management.md#stage-82--release-package-optimization) 在同一個乾淨、固定 Git 提交只做一次完整受保護 runtime 歷史清單核驗，取代三次重覆來源掃描。僅在單次批次記憶體共享摘要與清單；每個環境仍重新讀取所選 runtime 並核對摘要，獨立生成、寫入核驗、標記 READY 及重新開啟完整套件核驗。保留獨立命令、歷史版本、正式資料、既有 CI 工件及 Stage 77 生產核驗；沒有部署、權限或前端變更。

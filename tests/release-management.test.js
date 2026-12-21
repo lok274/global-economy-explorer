@@ -21,11 +21,28 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   const busy=path.join(tmp,'busy');fs.mkdirSync(busy);fs.writeFileSync(path.join(busy,'keep.txt'),'keep');
   await reject(()=>packageAll(busy),/empty/);eq(fs.readFileSync(path.join(busy,'keep.txt'),'utf8'),'keep');fs.rmSync(busy,{recursive:true});
   const linked=path.join(tmp,'linked');fs.symlinkSync(tmp,linked);await reject(()=>packageAll(linked),/existing real directory/);fs.unlinkSync(linked);
-  const batch=await packageAll(tmp);eq(batch.status,'all-candidates-verified-not-deployed');eq(batch.sourcePreflightRuns,1);eq(batch.sourceCommit,commit);eq(batch.sourceScope,prod.manifest.sourceScope);
+  // Count actual history scans, not a self-reported summary. The batch must
+  // match separately planned package IDs without retaining global audit state.
+  const lifecycle=require('../scripts/runtime-lifecycle'),audit=lifecycle.sourceInventory;
+  let audits=0,batch;
+  lifecycle.sourceInventory=(...args)=>{audits++;return audit(...args)};
+  try{batch=await packageAll(tmp)}finally{lifecycle.sourceInventory=audit}
+  eq(audits,1);eq(batch.status,'all-candidates-verified-not-deployed');eq(batch.sourcePreflightRuns,1);eq(batch.sourceCommit,commit);eq(batch.sourceScope,prod.manifest.sourceScope);
   eq(batch.packages.map(x=>x.environment),TARGETS.map(t=>t.id));
   eq(batch.packages.map(x=>x.packageId),plans.map(p=>p.manifest.packageId));
   eq(fs.readdirSync(tmp).sort(),TARGETS.map(t=>t.id).sort());
   await reject(()=>packageAll(tmp),/empty/);
+  // Inject a changed selected runtime read AFTER the fresh full audit, without
+  // mutating any repository file. No READY envelope may be written for it.
+  const changedRoot=fs.mkdtempSync(path.join(os.tmpdir(),'gese-release-drift-'));
+  const selected=path.join(require('../scripts/site-manifest').root,prod.manifest.pages[0].bootstrap),readFile=fs.readFileSync;
+  let armed=false,intercepted=false;
+  lifecycle.sourceInventory=(...args)=>{audits++;const result=audit(...args);armed=true;return result};
+  fs.readFileSync=function(file,...args){const bytes=readFile.call(this,file,...args);if(armed&&file===selected&&!intercepted){intercepted=true;return Buffer.concat([bytes,Buffer.from('drift')])}return bytes};
+  try{
+   await reject(()=>packageAll(changedRoot),/Runtime source changed since batch audit/);
+   ok(intercepted);eq(audits,2);eq(fs.readdirSync(changedRoot),[]);
+  }finally{fs.readFileSync=readFile;lifecycle.sourceInventory=audit;fs.rmSync(changedRoot,{recursive:true,force:true})}
   eq(TARGETS.map(t=>t.port),[8122,8120,8121]);eq(prod.manifest.pages.length,PAGES.length);
   const legacy=structuredClone(prod.manifest),recoveryPage=legacy.pages.find(p=>p.page==='recovery.html'),recoveryPrefix=recoveryPage.bootstrap.split('/').slice(0,2).join('/')+'/',incidentPrefix=legacy.pages.find(p=>p.page==='incidents.html').bootstrap.split('/').slice(0,2).join('/')+'/',changePrefix=legacy.pages.find(p=>p.page==='changes.html').bootstrap.split('/').slice(0,2).join('/')+'/',servicePrefix=legacy.pages.find(p=>p.page==='services.html').bootstrap.split('/').slice(0,2).join('/')+'/',performancePrefix=legacy.pages.find(p=>p.page==='performance.html').bootstrap.split('/').slice(0,2).join('/')+'/',finopsPrefix=legacy.pages.find(p=>p.page==='finops.html').bootstrap.split('/').slice(0,2).join('/')+'/';
   delete legacy.runtimeRetention;legacy.policyVersion='release-environment-v1';legacy.pages=legacy.pages.filter(p=>!['recovery.html','incidents.html','changes.html','services.html','performance.html','finops.html'].includes(p.page));legacy.files=legacy.files.filter(r=>!['recovery.html','recovery.css','incidents.html','incidents.css','changes.html','changes.css','services.html','services.css','performance.html','performance.css','finops.html','finops.css'].includes(r.path)&&!r.path.startsWith(recoveryPrefix)&&!r.path.startsWith(incidentPrefix)&&!r.path.startsWith(changePrefix)&&!r.path.startsWith(servicePrefix)&&!r.path.startsWith(performancePrefix)&&!r.path.startsWith(finopsPrefix));
