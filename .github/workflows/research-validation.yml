@@ -7,6 +7,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# A newer revision of the SAME PR supersedes its earlier validation. Trusted
+# push/manual runs have unique groups so source snapshots are never coalesced.
+concurrency:
+  group: research-validation-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  RETAIN_FULL_RELEASE: ${{ github.repository == 'lok274/global-economy-explorer' && github.ref == 'refs/heads/gh-pages' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'yes' || 'no' }}
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -212,6 +219,8 @@ jobs:
           node scripts/observability.js --verify-baseline
           node tests/observability.test.js
           node tests/simple-operations.test.js
+      - name: Validate lean CI retention and run isolation
+        run: node tests/lean-ci-maintenance.test.js
       - name: Validate scope version
         run: node scripts/acceptance-release.js
       - name: Validate immutable runtime release assets
@@ -249,11 +258,11 @@ jobs:
           node scripts/release-management.js --verify-package release-output/production
           node scripts/release-management.js --verify-package release-output/preview
           node scripts/release-management.js --verify-package release-output/development
-      - name: Store release candidates without deployment
+      - name: Store release verification manifests or trusted full candidates (no deployment)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
         with:
-          name: release-candidates-${{ github.run_id }}-${{ github.run_attempt }}
-          path: release-output/
+          name: ${{ env.RETAIN_FULL_RELEASE == 'yes' && 'release-candidates' || 'release-manifests' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.RETAIN_FULL_RELEASE == 'yes' && 'release-output/' || 'release-output/*/manifest.json' }}
           if-no-files-found: error
           retention-days: 30
       - name: Prepare and rehearse Firebase hosting candidate without deployment
