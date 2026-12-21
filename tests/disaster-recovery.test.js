@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{createHash,webcrypto}=require('node:crypto'),{execFileSync}=require('node:child_process');
-const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-manifest'),{capture,writeSnapshot,verifySnapshot,drill,verifyPolicy,treeInventory}=require('../scripts/disaster-recovery'),{classify}=require('../scripts/security/classification');
+const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-manifest'),{capture,writeSnapshot,verifySnapshot,drill,verifyPolicy,treeInventory,capacity}=require('../scripts/disaster-recovery'),{classify}=require('../scripts/security/classification');
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringify(x,null,2)+'\n';
 (async()=>{
  let n=0;const ok=x=>{assert.ok(x);n++},eq=(a,b)=>{assert.deepEqual(a,b);n++},reject=async(fn,pattern)=>{await assert.rejects(fn,pattern);n++};
- const {POLICY,OBJECTIVES,CRITICAL,assessment}=await import('../recovery/policy.js'),{validateManifest,validateReport,snapshotPath}=await import('../recovery/contract.js'),{inspectFiles,mountRecoveryConsole}=await import('../recovery/console.js'),digest=webcrypto.subtle;
+ const {POLICY,OBJECTIVES,CRITICAL,assessment,MAX_MANIFEST,MAX_FILES,MAX_TOTAL,MAX_OBJECTS,MAX_OBJECT_BYTES,LEGACY_MAX_FILES,LEGACY_MAX_TOTAL}=await import('../recovery/policy.js'),{validateManifest,validateReport,snapshotPath,objectInventory}=await import('../recovery/contract.js'),{inspectFiles,mountRecoveryConsole}=await import('../recovery/console.js'),digest=webcrypto.subtle;
  eq((await verifyPolicy()).policy,POLICY);eq(OBJECTIVES,{checkpointAgeMs:86400000,isolatedRestoreMs:3600000});
  const T='2026-01-01T00:00:00.000Z',later='2026-01-02T00:00:00.000Z';
  eq(assessment(T,later,3600000).checkpointTarget,'within-target');eq(assessment(T,later,3600000).restoreTarget,'within-target');
@@ -23,10 +23,12 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   ok(fs.existsSync(path.join(out,'READY')));ok(!fs.existsSync(path.join(out,'source','.git')));eq(fs.readFileSync(path.join(out,'source','data/publication-ledger.json')),plan.contents.get('data/publication-ledger.json'));
   eq(fs.readFileSync(path.join(out,'source','.github/workflows/research-validation.yml')),plan.contents.get('.github/workflows/research-validation.yml'));
   await reject(()=>drill(dir,out),/new/);await reject(()=>drill(dir,path.join(dir,'nested')),/separate/);await reject(()=>writeSnapshot(plan,path.join(root,'forbidden-recovery')),/outside/);
-  const f=path.join(dir,'source','styles.css'),original=fs.readFileSync(f);
+  eq(m.schemaVersion,'2.0.0');eq(m.storage.format,'sha256-objects');eq(m.storage.objects,fs.readdirSync(path.join(dir,'objects')).length);ok(m.storage.objects<m.files.length);ok(m.storage.bytes<m.totalBytes);ok(!fs.existsSync(path.join(dir,'source')));
+  const cap=await capacity(m);eq(cap.usage.logicalFiles,m.files.length);eq(cap.usage.objects,m.storage.objects);eq(cap.remaining.logicalFiles,MAX_FILES-m.files.length);eq(cap.payloadBytesAvoided,m.totalBytes-m.storage.bytes);
+  const f=path.join(dir,'objects',m.files.find(x=>x.path==='styles.css').sha256),original=fs.readFileSync(f);
   fs.appendFileSync(f,'tamper');await reject(()=>verifySnapshot(dir),/integrity mismatch/);const failed=path.join(temp,'failed');await reject(()=>drill(dir,failed),/integrity mismatch/);ok(!fs.existsSync(path.join(failed,'READY')));fs.writeFileSync(f,original);
   fs.unlinkSync(f);await reject(()=>verifySnapshot(dir),/missing or extra/);fs.writeFileSync(f,original);
-  const extra=path.join(dir,'source','extra.js');fs.writeFileSync(extra,'x');await reject(()=>verifySnapshot(dir),/missing or extra/);fs.unlinkSync(extra);
+  const extra=path.join(dir,'objects','extra.js');fs.writeFileSync(extra,'x');await reject(()=>verifySnapshot(dir),/missing or extra/);fs.unlinkSync(extra);
   fs.symlinkSync(f,extra);await reject(()=>verifySnapshot(dir),/Symlink/);fs.unlinkSync(extra);
   const ready=path.join(dir,'READY'),readyBytes=fs.readFileSync(ready);fs.unlinkSync(ready);await reject(()=>verifySnapshot(dir),/Incomplete/);fs.writeFileSync(ready,readyBytes);fs.appendFileSync(ready,'x');await reject(()=>verifySnapshot(dir),/READY/);fs.writeFileSync(ready,readyBytes);
   const rest=m.files.map(x=>({...x}));rest[0].path='../x.js';await reject(()=>validateManifest({...m,files:rest},{digest}),/record/);
@@ -39,21 +41,37 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   for(const p of CRITICAL){const dest=path.join(fixture,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,p),dest)}
   const git=args=>execFileSync('git',args,{cwd:fixture,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
   git(['init','-q']);git(['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','add','.']);git(['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture']);
-  const commit=git(['rev-parse','HEAD']);const bound=await capture({base:fixture,commit});eq(bound.manifest.sourceCommit,commit);eq(bound.manifest.captureKind,'git-tree');ok(bound.manifest.files.every(x=>/^[a-f0-9]{40}$/.test(x.gitBlob)));eq(treeInventory(fixture,commit).length,CRITICAL.length);
+  // Duplicated content may have different Git executable modes; restore separate regular files.
+  fs.mkdirSync(path.join(fixture,'scripts'),{recursive:true});fs.copyFileSync(path.join(fixture,'README.md'),path.join(fixture,'scripts','plain.txt'));fs.copyFileSync(path.join(fixture,'README.md'),path.join(fixture,'scripts','run.txt'));fs.chmodSync(path.join(fixture,'scripts','run.txt'),0o700);git(['add','.']);git(['update-index','--chmod=+x','scripts/run.txt']);git(['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','duplicate modes']);
+  const commit=git(['rev-parse','HEAD']);const bound=await capture({base:fixture,commit});eq(bound.manifest.sourceCommit,commit);eq(bound.manifest.captureKind,'git-tree');ok(bound.manifest.files.every(x=>/^[a-f0-9]{40}$/.test(x.gitBlob)));eq(treeInventory(fixture,commit).length,CRITICAL.length+2);
+  const packedDir=path.join(temp,'fixture-packed'),packedOut=path.join(temp,'fixture-out');await writeSnapshot(bound,packedDir);await drill(packedDir,packedOut);
+  const a=path.join(packedOut,'source','scripts','plain.txt'),b=path.join(packedOut,'source','scripts','run.txt');eq(fs.readFileSync(a),fs.readFileSync(b));ok(fs.statSync(a).ino!==fs.statSync(b).ino||process.platform==='win32');if(process.platform!=='win32'){eq(fs.statSync(a).mode&0o100,0);eq(fs.statSync(b).mode&0o100,0o100)}
+  // Genuine legacy envelope and report compatibility; do not rewrite old backups.
+  const {storage:unused,snapshotId:oldId,...legacyBody}=bound.manifest;legacyBody.schemaVersion='1.0.0';legacyBody.policyVersion='continuity-v1';const legacy={...legacyBody,snapshotId:'snapshot-'+hash(JSON.stringify(legacyBody))};
+  const legacyDir=path.join(temp,'legacy'),legacyOut=path.join(temp,'legacy-out');await writeSnapshot({manifest:legacy,contents:bound.contents},legacyDir);ok(fs.existsSync(path.join(legacyDir,'source')));eq((await verifySnapshot(legacyDir)).manifest,legacy);const legacyReport=await drill(legacyDir,legacyOut);eq(legacyReport.policyVersion,'continuity-v1');eq(validateReport(legacyReport,legacy),legacyReport);eq((await inspectFiles(new Blob([json(legacy)]),new Blob([json(legacyReport)]),{digest})).manifest,legacy);
+  // Bound object metadata and physical/expanded capacity independently.
+  await reject(()=>validateManifest({...m,storage:{...m.storage,objects:m.storage.objects+1}},{digest}),/storage metadata/);
+  const repeated=[{sha256:'a'.repeat(64),bytes:1,gitBlob:null},{sha256:'a'.repeat(64),bytes:2,gitBlob:null}];assert.throws(()=>objectInventory(repeated),/Conflicting/);n++;
+  assert.throws(()=>objectInventory(Array.from({length:MAX_OBJECTS+1},(_,i)=>({sha256:i.toString(16).padStart(64,'0'),bytes:0,gitBlob:null}))),/physical object limit/);n++;
+  assert.throws(()=>objectInventory([{sha256:'a'.repeat(64),bytes:MAX_OBJECT_BYTES+1,gitBlob:null}]),/physical object limit/);n++;
+  await reject(()=>validateManifest({...m,files:Array(MAX_FILES+1).fill(m.files[0])},{digest}),/file count/);
+  await reject(()=>validateManifest({...legacy,files:Array(LEGACY_MAX_FILES+1).fill(legacy.files[0])},{digest}),/file count/);
+  const expanded=Array.from({length:21},(_,i)=>({path:'docs/f'+String(i).padStart(2,'0')+'.md',bytes:32*1024*1024,sha256:'b'.repeat(64),gitBlob:null,mode:'100644'}));await reject(()=>validateManifest({...m,captureKind:'unbound-local',sourceCommit:null,files:expanded},{digest}),/payload limit/);
+  const wrap=path.join(temp,'wrong-envelope');fs.mkdirSync(wrap);fs.copyFileSync(path.join(packedDir,'manifest.json'),path.join(wrap,'manifest.json'));fs.copyFileSync(path.join(packedDir,'READY'),path.join(wrap,'READY'));fs.mkdirSync(path.join(wrap,'source'));await reject(()=>verifySnapshot(wrap),/format\/envelope/);
   fs.appendFileSync(path.join(fixture,'README.md'),'dirty');await reject(()=>capture({base:fixture,commit}),/clean exact/);
   // UI imports both records, never files or remote state; reject malformed/unrelated reports.
   const asBlob=x=>new Blob([json(x)]);
   eq((await inspectFiles(asBlob(m),asBlob(report),{digest})).report,report);
   eq((await inspectFiles(asBlob(m),null,{digest})).report,null);
   await reject(()=>inspectFiles(asBlob(m),new Blob(['{}']),{digest}),/正規化/);
-  await reject(()=>inspectFiles(new Blob(['x'.repeat(8*1024*1024+1)]),null,{digest}),/大小/);
+  await reject(()=>inspectFiles(new Blob(['x'.repeat(MAX_MANIFEST+1)]),null,{digest}),/大小/);
   class El{constructor(){this.children=[];this.events={};this.textContent='';this.value='';this.files=[]}appendChild(e){this.children.push(e)}replaceChildren(...x){this.children=x}addEventListener(e,f){this.events[e]=f}}
   const nodes=new Map(),doc={getElementById:id=>{if(!nodes.has(id))nodes.set(id,new El());return nodes.get(id)},createElement:()=>new El()},get=doc.getElementById;
   mountRecoveryConsole(doc,{digest});ok(get('summary').hidden);eq(get('runbook-list').children.length,5);eq(get('scenario-list').children.length,4);
   get('manifest-file').files=[asBlob(m)];get('report-file').files=[asBlob(report)];await get('inspect').events.click();ok(!get('summary').hidden);ok(!get('report-summary').hidden);ok(get('feedback').textContent.includes('未讀取實際'));get('clear').events.click();ok(get('summary').hidden);ok(get('report-summary').hidden);
   get('manifest-file').files=[new Blob(['bad'])];await get('inspect').events.click();ok(get('feedback').textContent.includes('拒絕'));
   const graph=reachableModuleGraph('recovery/console.js');ok(graph.every(p=>p.startsWith('recovery/')||p==='data/acceptance-release.js'));ok(!reachableModuleGraph('app/core/bootstrap.js').some(p=>p.startsWith('recovery/')));eq(htmlEntries(read('recovery.html'))[0].file,'recovery/console.js');
-  const wf=read('.github/workflows/research-validation.yml');ok(wf.includes('--backup recovery-output/snapshot'));ok(wf.includes('--drill recovery-output/snapshot recovery-output/restored'));ok(wf.includes('include-hidden-files: true'));ok(wf.includes('continuity-source-'));ok(!wf.includes('contents: write'));ok(!wf.includes('scripts/security-backup.js --create'));
-  console.log('Disaster recovery: '+n+' checks passed; actual '+m.files.length+' source files, '+m.totalBytes+' bytes, verified restore '+report.assessment.isolatedRestoreMs+' ms; Git fixture, tamper rejection, simulated DOM. No deployment.');
+  const wf=read('.github/workflows/research-validation.yml');ok(wf.includes('--backup recovery-output/snapshot'));ok(wf.includes('recovery-output/capacity.json'));ok(wf.includes('--drill recovery-output/snapshot recovery-output/restored'));ok(wf.includes('include-hidden-files: true'));ok(wf.includes('continuity-source-'));ok(!wf.includes('contents: write'));ok(!wf.includes('scripts/security-backup.js --create'));
+  console.log('Disaster recovery: '+n+' checks passed; actual '+m.files.length+' source files, '+m.totalBytes+' bytes, '+m.storage.objects+' objects / '+m.storage.bytes+' object bytes, verified restore '+report.assessment.isolatedRestoreMs+' ms; Git fixture, tamper rejection, simulated DOM. No deployment.');
  }finally{fs.rmSync(temp,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -300,7 +300,8 @@ jobs:
       - name: Create verified source snapshot and rehearse isolated restoration
         run: |
           mkdir -p recovery-output
-          node scripts/disaster-recovery.js --backup recovery-output/snapshot
+          node scripts/disaster-recovery.js --backup recovery-output/snapshot > recovery-output/capacity.json
+          cat recovery-output/capacity.json
           node scripts/disaster-recovery.js --verify recovery-output/snapshot
           node scripts/disaster-recovery.js --drill recovery-output/snapshot recovery-output/restored
       - name: Store recovery rehearsal evidence (not deployment)
@@ -309,6 +310,7 @@ jobs:
           name: recovery-rehearsal-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             recovery-output/snapshot/manifest.json
+            recovery-output/capacity.json
             recovery-output/restored/report.json
           if-no-files-found: error
           retention-days: 30

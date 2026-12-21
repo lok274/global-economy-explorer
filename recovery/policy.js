@@ -1,7 +1,9 @@
 // Code-owned objectives for rehearsal, not a measured production SLA.
-const POLICY='continuity-v1';
+const LEGACY_POLICY='continuity-v1',POLICY='continuity-v2';
 const OBJECTIVES=Object.freeze({checkpointAgeMs:24*60*60*1000,isolatedRestoreMs:60*60*1000});
-const MAX_FILES=20000,MAX_TOTAL=320*1024*1024,MAX_FILE=32*1024*1024,MAX_MANIFEST=8*1024*1024,MAX_REPORT=16384;
+// Bound logical restore expansion separately from physical, deduplicated backup payload.
+const LEGACY_MAX_FILES=20000,LEGACY_MAX_TOTAL=320*1024*1024,LEGACY_MAX_MANIFEST=8*1024*1024;
+const MAX_FILES=40000,MAX_TOTAL=640*1024*1024,MAX_OBJECTS=20000,MAX_OBJECT_BYTES=320*1024*1024,MAX_FILE=32*1024*1024,MAX_MANIFEST=24*1024*1024,MAX_REPORT=16384;
 const CRITICAL=Object.freeze(['.github/workflows/research-validation.yml','.gitignore','README.md','agent.md','index.html','styles.css','package.json','scripts/run-tests.js','scripts/release-management.js','scripts/disaster-recovery.js','data/acceptance-release.js','data/publication-ledger.json','data/official-observations.js','data/evidence-registry.js','data/configuration/registry.json','schemas/contracts/registry.json','recovery.html']);
 const RUNBOOK=Object.freeze([
  ['01','界定事故','記錄故障位置、觀測時間 UTC、影響及維護負責人。停止新的發布或資料晉升；已有事故時勿刪除舊檔。'],
@@ -22,4 +24,4 @@ function assessment(createdAt,startedAt,elapsedMs){
  const age=Date.parse(startedAt)-Date.parse(createdAt);
  return {checkpointAgeMs:age<0?null:age,checkpointTarget:age<0?'unknown':age<=OBJECTIVES.checkpointAgeMs?'within-target':'outside-target',isolatedRestoreMs:elapsedMs,restoreTarget:elapsedMs<=OBJECTIVES.isolatedRestoreMs?'within-target':'outside-target',productionRpo:'not-measured',productionRto:'not-measured'};
 }
-export { POLICY, OBJECTIVES, CRITICAL, RUNBOOK, SCENARIOS, MAX_FILES, MAX_TOTAL, MAX_FILE, MAX_MANIFEST, MAX_REPORT, validTime, assessment };
+export { POLICY, LEGACY_POLICY, LEGACY_MAX_FILES, LEGACY_MAX_TOTAL, LEGACY_MAX_MANIFEST, MAX_OBJECTS, MAX_OBJECT_BYTES, OBJECTIVES, CRITICAL, RUNBOOK, SCENARIOS, MAX_FILES, MAX_TOTAL, MAX_FILE, MAX_MANIFEST, MAX_REPORT, validTime, assessment };

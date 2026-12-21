@@ -36,7 +36,7 @@ function preflight(){
  for(const args of [['scripts/runtime-release.js'],['scripts/security-framework.js','--verify']])execFileSync(process.execPath,args,{cwd:root,timeout:120000,maxBuffer:8*1024*1024,stdio:['ignore','pipe','pipe']});
 }
 async function capture({base=root,commit=sourceCommit({requireClean:true}),createdAt=new Date().toISOString()}={}){
- const {POLICY,MAX_FILES,MAX_TOTAL}=await import('../recovery/policy.js'),{snapshotPath,validateManifest}=await import('../recovery/contract.js');
+ const {POLICY,MAX_FILES,MAX_TOTAL,MAX_OBJECTS,MAX_OBJECT_BYTES}=await import('../recovery/policy.js'),{snapshotPath,validateManifest,objectInventory}=await import('../recovery/contract.js');
  need(fs.realpathSync(base)===base,'Source path is not canonical');
  // A real Git checkout must be clean and tied to its exact tree, not silently downgraded.
  if(fs.existsSync(path.join(base,'.git'))){need(commit&&git(base,['rev-parse','HEAD']).trim()===commit&&git(base,['status','--porcelain','--untracked-files=all'])==='','Backup requires a clean exact Git checkout')}
@@ -44,73 +44,113 @@ async function capture({base=root,commit=sourceCommit({requireClean:true}),creat
  const inventory=commit?treeInventory(base,commit):repoFiles({base,preferGit:false}).map(p=>({path:p,mode:'100644',gitBlob:null}));
  need(inventory.length<=MAX_FILES,'Snapshot file count limit');
  need(inventory.every(f=>snapshotPath(f.path)&&mayPublish(f.path)),'Unclassified or private snapshot member');
- const scan=scanPublicTree({base,files:inventory.map(f=>f.path)});need(scan.findings.length===0,'Source security preflight failed');
- const contents=new Map(),files=[];let totalBytes=0;
- for(const f of inventory){const b=read(base,f.path);need(!f.gitBlob||blob(b)===f.gitBlob,'Working bytes differ from Git blob');totalBytes+=b.length;need(totalBytes<=MAX_TOTAL,'Snapshot byte limit');contents.set(f.path,b);files.push({path:f.path,bytes:b.length,sha256:hash(b),mode:f.mode,gitBlob:f.gitBlob})}
+ const contents=new Map(),objects=new Map(),files=[];let totalBytes=0,objectBytes=0;
+ for(const f of inventory){
+  const b=read(base,f.path);need(!f.gitBlob||blob(b)===f.gitBlob,'Working bytes differ from Git blob');
+  totalBytes+=b.length;need(totalBytes<=MAX_TOTAL,'Snapshot byte limit');
+  const sha256=hash(b),existing=objects.get(sha256);
+  if(existing)need(existing.equals(b),'SHA-256 collision');
+  else {objectBytes+=b.length;objects.set(sha256,b);need(objects.size<=MAX_OBJECTS&&objectBytes<=MAX_OBJECT_BYTES,'Snapshot physical object limit')}
+  contents.set(f.path,objects.get(sha256));files.push({path:f.path,bytes:b.length,sha256,mode:f.mode,gitBlob:f.gitBlob});
+ }
+ const scan=scanPublicTree({base,files:inventory.map(f=>f.path),contents});need(scan.findings.length===0,'Source security preflight failed');
  const scope=contents.get('data/acceptance-release.js')?.toString('utf8').match(/"(scope-[a-f0-9]{16})"/)?.[1];
- const body={schemaVersion:'1.0.0',policyVersion:POLICY,scope,sourceCommit:commit,captureKind:commit?'git-tree':'unbound-local',createdAt,files,totalBytes,payloadSha256:hash(JSON.stringify(files))};
+ const {storage}=objectInventory(files);
+ const body={schemaVersion:'2.0.0',policyVersion:POLICY,scope,sourceCommit:commit,captureKind:commit?'git-tree':'unbound-local',createdAt,files,totalBytes,payloadSha256:hash(JSON.stringify(files)),storage};
  const manifest={...body,snapshotId:'snapshot-'+hash(JSON.stringify(body))};await validateManifest(manifest,{digest});return {manifest,contents};
 }
-async function verifyPayload(base,m){
+async function verifyPayload(base,m,{restored=false}={}){
  const {snapshotPath}=await import('../recovery/contract.js');
  need(fs.realpathSync(base)===base&&fs.lstatSync(base).isDirectory(),'Unsafe snapshot source folder');
  need(json(listTree(base).sort())===json(m.files.map(f=>f.path)),'Snapshot missing or extra files');
- const contents=new Map();
+ const contents=new Map(),objects=new Map();
  for(const f of m.files){
   need(snapshotPath(f.path)&&mayPublish(f.path),'Blocked snapshot path');
-  const b=read(base,f.path);need(b.length===f.bytes&&hash(b)===f.sha256&&(!f.gitBlob||blob(b)===f.gitBlob),'Snapshot byte integrity mismatch: '+f.path);contents.set(f.path,b);
+  const b=read(base,f.path);need(b.length===f.bytes&&hash(b)===f.sha256&&(!f.gitBlob||blob(b)===f.gitBlob),'Snapshot byte integrity mismatch: '+f.path);
+  if(restored&&process.platform!=='win32')need(Boolean(fs.statSync(path.join(base,f.path)).mode&0o100)===(f.mode==='100755'),'Restored executable mode mismatch');
+  const existing=objects.get(f.sha256);if(existing)need(existing.equals(b),'SHA-256 collision');else objects.set(f.sha256,b);contents.set(f.path,objects.get(f.sha256));
  }
  need(contents.get('data/acceptance-release.js')?.toString('utf8').includes('"'+m.scope+'"'),'Snapshot scope mismatch');
- need(scanPublicTree({base,files:m.files.map(f=>f.path)}).findings.length===0,'Restored public-content scan failed');
+ need(scanPublicTree({base,files:m.files.map(f=>f.path),contents}).findings.length===0,'Restored public-content scan failed');
+ return contents;
+}
+async function verifyObjects(base,m){
+ const {objectInventory,snapshotPath}=await import('../recovery/contract.js');
+ need(fs.realpathSync(base)===base&&fs.lstatSync(base).isDirectory(),'Unsafe object folder');
+ const {objects}=objectInventory(m.files);
+ const actual=listTree(base).sort();need(json(actual)===json([...objects.keys()].sort()),'Snapshot missing or extra objects');
+ const verified=new Map(),contents=new Map();
+ for(const [key,f] of objects){
+  const b=read(base,key);need(b.length===f.bytes&&hash(b)===key&&(!f.gitBlob||blob(b)===f.gitBlob),'Snapshot object integrity mismatch: '+key);verified.set(key,b);
+ }
+ for(const f of m.files){need(snapshotPath(f.path)&&mayPublish(f.path),'Blocked snapshot path');contents.set(f.path,verified.get(f.sha256))}
+ need(contents.get('data/acceptance-release.js')?.toString('utf8').includes('"'+m.scope+'"'),'Snapshot scope mismatch');
+ need(scanPublicTree({base,files:m.files.map(f=>f.path),contents}).findings.length===0,'Restored public-content scan failed');
  return contents;
 }
 function writeSource(dest,m,contents){
  const source=path.join(dest,'source');fs.mkdirSync(source,{mode:0o700});
- for(const f of m.files){need(mayPublish(f.path),'Blocked snapshot path');const p=path.resolve(source,f.path);need(inside(source,p)&&p!==source,'Snapshot path escaped');fs.mkdirSync(path.dirname(p),{recursive:true,mode:0o700});fs.writeFileSync(p,contents.get(f.path),{flag:'wx',mode:f.mode==='100755'?0o700:0o600})}
+ for(const f of m.files){need(mayPublish(f.path),'Blocked snapshot path');const p=path.resolve(source,f.path);need(inside(source,p)&&p!==source,'Snapshot path escaped');fs.mkdirSync(path.dirname(p),{recursive:true,mode:0o700});fs.writeFileSync(p,contents.get(f.path),{flag:'wx',mode:f.mode==='100755'?0o700:0o600});if(process.platform!=='win32')fs.chmodSync(p,f.mode==='100755'?0o700:0o600)}
  return source;
 }
 async function writeSnapshot(plan,dir){
- const {validateManifest}=await import('../recovery/contract.js');await validateManifest(plan.manifest,{digest});
+ const {validateManifest,objectInventory}=await import('../recovery/contract.js');const m=await validateManifest(plan.manifest,{digest});
  const dest=newDestination(dir,'snapshot');fs.mkdirSync(dest,{mode:0o700});
- const source=writeSource(dest,plan.manifest,plan.contents),m=json(plan.manifest);
- fs.writeFileSync(path.join(dest,'manifest.json'),m,{flag:'wx',mode:0o600});
- await verifyPayload(source,plan.manifest);
- fs.writeFileSync(path.join(dest,'READY'),hash(m)+'\n',{flag:'wx',mode:0o600});
- return plan.manifest;
+ const raw=json(m);
+ if(m.schemaVersion==='2.0.0'){
+  const base=path.join(dest,'objects');fs.mkdirSync(base,{mode:0o700});
+  for(const [key,f] of objectInventory(m.files).objects)fs.writeFileSync(path.join(base,key),plan.contents.get(f.path),{flag:'wx',mode:0o600});
+  await verifyObjects(base,m);
+ }else{const source=writeSource(dest,m,plan.contents);await verifyPayload(source,m)}
+ fs.writeFileSync(path.join(dest,'manifest.json'),raw,{flag:'wx',mode:0o600});
+ fs.writeFileSync(path.join(dest,'READY'),hash(raw)+'\n',{flag:'wx',mode:0o600});
+ return m;
 }
 async function verifySnapshot(dir,expectedId=null){
  const {MAX_MANIFEST}=await import('../recovery/policy.js'),{validateManifest}=await import('../recovery/contract.js'),dest=path.resolve(dir);
- need(fs.realpathSync(dest)===dest&&json(fs.readdirSync(dest).sort())===json(['READY','manifest.json','source']),'Incomplete or unexpected backup envelope');
+ need(fs.realpathSync(dest)===dest&&fs.lstatSync(dest).isDirectory(),'Unsafe backup folder');
+ const entries=fs.readdirSync(dest).sort();
+ need(json(entries)===json(['READY','manifest.json','source'])||json(entries)===json(['READY','manifest.json','objects']),'Incomplete or unexpected backup envelope');
  const raw=read(dest,'manifest.json',MAX_MANIFEST),m=JSON.parse(raw.toString('utf8'));need(json(m)===raw.toString('utf8')&&read(dest,'READY',256).toString('utf8')===hash(raw)+'\n','Manifest or READY mismatch');
  await validateManifest(m,{digest});need(!expectedId||m.snapshotId===expectedId,'Expected snapshot ID mismatch');
- return {manifest:m,contents:await verifyPayload(path.join(dest,'source'),m)};
+ const packed=m.schemaVersion==='2.0.0',payload=packed?'objects':'source';
+ need(entries.includes(payload),'Snapshot format/envelope mismatch');
+ return {manifest:m,contents:packed?await verifyObjects(path.join(dest,payload),m):await verifyPayload(path.join(dest,payload),m)};
 }
 async function drill(dir,out,expectedId=null){
- const {POLICY,assessment}=await import('../recovery/policy.js'),{validateReport}=await import('../recovery/contract.js');
+ const {assessment}=await import('../recovery/policy.js'),{validateReport}=await import('../recovery/contract.js');
  const startedAt=new Date().toISOString(),start=performance.now(),dest=newDestination(out,'restored',path.resolve(dir));
  const {manifest:m,contents}=await verifySnapshot(dir,expectedId);
  fs.mkdirSync(dest,{mode:0o700});
- const source=writeSource(dest,m,contents);await verifyPayload(source,m);
+ const source=writeSource(dest,m,contents);await verifyPayload(source,m,{restored:true});
  const elapsed=Math.max(0,Math.ceil(performance.now()-start)),completedAt=new Date().toISOString();
- const report={schemaVersion:'1.0.0',policyVersion:POLICY,snapshotId:m.snapshotId,sourceCommit:m.sourceCommit,scope:m.scope,startedAt,completedAt,status:'verified-isolated-restore',filesVerified:m.files.length,bytesVerified:m.totalBytes,assessment:assessment(m.createdAt,startedAt,elapsed)};
+ const report={schemaVersion:m.schemaVersion,policyVersion:m.policyVersion,snapshotId:m.snapshotId,sourceCommit:m.sourceCommit,scope:m.scope,startedAt,completedAt,status:'verified-isolated-restore',filesVerified:m.files.length,bytesVerified:m.totalBytes,assessment:assessment(m.createdAt,startedAt,elapsed)};
  validateReport(report,m);const raw=json(report);
  fs.writeFileSync(path.join(dest,'report.json'),raw,{flag:'wx',mode:0o600});fs.writeFileSync(path.join(dest,'READY'),hash(raw)+'\n',{flag:'wx',mode:0o600});
  return report;
 }
 async function verifyPolicy(){
  const {POLICY,OBJECTIVES,CRITICAL,RUNBOOK,SCENARIOS}=await import('../recovery/policy.js'),{snapshotPath}=await import('../recovery/contract.js');
- need(POLICY==='continuity-v1'&&OBJECTIVES.checkpointAgeMs===86400000&&OBJECTIVES.isolatedRestoreMs===3600000&&RUNBOOK.length===5&&SCENARIOS.length===4,'Invalid continuity policy');
+ need(POLICY==='continuity-v2'&&OBJECTIVES.checkpointAgeMs===86400000&&OBJECTIVES.isolatedRestoreMs===3600000&&RUNBOOK.length===5&&SCENARIOS.length===4,'Invalid continuity policy');
  need(CRITICAL.every(p=>snapshotPath(p)&&mayPublish(p)&&fs.existsSync(path.join(root,p))),'Continuity critical path missing');
  return {policy:POLICY,objectives:OBJECTIVES,criticalFiles:CRITICAL.length,productionRecovery:'not-measured'};
+}
+async function capacity(m){
+ const {MAX_FILES,MAX_TOTAL,MAX_OBJECTS,MAX_OBJECT_BYTES,MAX_MANIFEST}=await import('../recovery/policy.js');
+ const usage={logicalFiles:m.files.length,logicalBytes:m.totalBytes,objects:m.storage.objects,objectBytes:m.storage.bytes,manifestBytes:Buffer.byteLength(json(m))};
+ const limits={logicalFiles:MAX_FILES,logicalBytes:MAX_TOTAL,objects:MAX_OBJECTS,objectBytes:MAX_OBJECT_BYTES,manifestBytes:MAX_MANIFEST};
+ const remaining=Object.fromEntries(Object.keys(limits).map(k=>[k,limits[k]-usage[k]]));
+ return {usage,limits,remaining,status:Object.keys(limits).some(k=>usage[k]>=limits[k]*0.8)?'warning':'within-budget',payloadBytesAvoided:usage.logicalBytes-usage.objectBytes};
 }
 async function main(){
  const [cmd,...args]=process.argv.slice(2);let r;
  if(cmd==='--verify-policy'&&!args.length)r=await verifyPolicy();
- else if(cmd==='--backup'&&args.length===1){preflight();r=await writeSnapshot(await capture(),args[0]);r={snapshotId:r.snapshotId,sourceCommit:r.sourceCommit,captureKind:r.captureKind,files:r.files.length,bytes:r.totalBytes,createdAt:r.createdAt,status:'verified-source-snapshot'};}
- else if(cmd==='--verify'&&(args.length===1||args.length===2)){const {manifest:m}=await verifySnapshot(...args);r={snapshotId:m.snapshotId,sourceCommit:m.sourceCommit,files:m.files.length,bytes:m.totalBytes,status:'verified-actual-bytes-not-authenticated'};}
+ else if(cmd==='--capacity'&&!args.length){const {manifest:m}=await capture();r={sourceCommit:m.sourceCommit,...await capacity(m)};}
+ else if(cmd==='--backup'&&args.length===1){preflight();r=await writeSnapshot(await capture(),args[0]);r={snapshotId:r.snapshotId,sourceCommit:r.sourceCommit,captureKind:r.captureKind,files:r.files.length,bytes:r.totalBytes,createdAt:r.createdAt,storage:r.storage,capacity:await capacity(r),status:'verified-source-snapshot'};}
+ else if(cmd==='--verify'&&(args.length===1||args.length===2)){const {manifest:m}=await verifySnapshot(...args);r={snapshotId:m.snapshotId,sourceCommit:m.sourceCommit,files:m.files.length,bytes:m.totalBytes,storage:m.storage??{format:'source-tree',objects:m.files.length,bytes:m.totalBytes},status:'verified-actual-bytes-not-authenticated'};}
  else if(cmd==='--drill'&&(args.length===2||args.length===3))r=await drill(...args);
- else throw Error('Use --verify-policy | --backup NEW_DIR | --verify SNAPSHOT [EXPECTED_ID] | --drill SNAPSHOT NEW_DIR [EXPECTED_ID]');
+ else throw Error('Use --verify-policy | --capacity | --backup NEW_DIR | --verify SNAPSHOT [EXPECTED_ID] | --drill SNAPSHOT NEW_DIR [EXPECTED_ID]');
  console.log(json(r));
 }
 if(require.main===module)main().catch(e=>{console.error('Recovery blocked: '+e.message);process.exitCode=1});
-module.exports={capture,writeSnapshot,verifySnapshot,drill,verifyPolicy,treeInventory};
+module.exports={capture,writeSnapshot,verifySnapshot,drill,verifyPolicy,treeInventory,capacity};
