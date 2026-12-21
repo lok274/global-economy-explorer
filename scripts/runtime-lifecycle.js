@@ -26,7 +26,9 @@ function rootRecord(p,records){return aggregateRoot(p,records.filter(r=>r.path.s
 function indexRoots(records){
  const grouped=new Map();
  for(const r of records){
-  const file=r.path,p=prefix(file);
+  const file=r.path;
+  if(!file.startsWith('runtime/'))continue;
+  const p=prefix(file);
   if(!file.startsWith(p))continue;
   const files=grouped.get(p);
   if(files)files.push(r);else grouped.set(p,[r]);
@@ -98,4 +100,4 @@ async function main(){
  console.log(JSON.stringify(summarize(sourceInventory(),active),null,2));
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={REGISTRY,rootRecord,readRegistry,sourceInventory,selection,verifyRetention,summarize};
+module.exports={REGISTRY,rootRecord,runtimeRoot:prefix,indexRoots,readRegistry,sourceInventory,selection,verifyRetention,summarize};
