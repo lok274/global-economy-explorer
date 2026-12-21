@@ -238,9 +238,7 @@ jobs:
       - name: Prepare and rehearse Firebase hosting candidate without deployment
         run: |
           mkdir -p hosting-output
-          node scripts/hosting-readiness.js --prepare release-output/production hosting-output/firebase-candidate
-          node scripts/hosting-readiness.js --verify hosting-output/firebase-candidate
-          node scripts/hosting-readiness.js --rehearse hosting-output/firebase-candidate > hosting-output/hosting-assessment.json
+          node scripts/hosting-readiness.js --prepare-and-rehearse release-output/production hosting-output/firebase-candidate > hosting-output/hosting-assessment.json
       - name: Store hosting readiness evidence without cloud deployment
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)

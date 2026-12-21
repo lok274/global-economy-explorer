@@ -94,3 +94,8 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 79 — CI & Regression Test Optimization
 
 同一研究驗收 run 中，[固定回歸 profile](data-regression.md#stage-79--ci--regression-test-optimization) 成為 14 個回歸測試檔的唯一執行入口；其餘 52 個測試檔仍獨立執行，保留固定歷史 WDI 重播及所有專用 CLI／安全／資料完整性／發布／歷史防改寫／瀏覽器／備份驗證。66 個測試檔的唯一入口由 CI 測試核對，避免日後重複或漏測。原回歸報告、失敗閘門、30 日工件與手動生產核驗保持不變；本機 `npm test` 指令不變。不增加服務、權限、套件或網頁 runtime。
+
+
+## Stage 80 — Hosting Rehearsal Efficiency
+
+例行 [Firebase 本機託管演練](hosting-readiness.md#stage-80--hosting-rehearsal-efficiency) 使用 `--prepare-and-rehearse`，一個指令取代三個、完整套件核驗五次減至三次。來源核驗、複製後 bytes 驗證、READY 寫入後的完全獨立候選重新核驗及原本兩種 mount 的 HTTP 正向／負向與安全標頭檢查全部保留。獨立既有命令、報告 schema/路徑、工件保留及 Stage 77 生產核驗不變。只做本機演練，不連雲端、不部署 Firebase、不改研究數據。

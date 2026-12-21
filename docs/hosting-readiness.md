@@ -33,3 +33,16 @@ CI generates the verified candidate and retains the configuration, manifest and 
 
 Official provider configuration reference: https://firebase.google.com/docs/hosting/full-config . The loopback server rehearses the generated policy, not Firebase's routing engine, CDN, HTTPS, actual billing or deploy behavior; these remain unverified. No actual Firebase deployment or cost claim.
 
+
+
+## Stage 80 — Hosting Rehearsal Efficiency
+
+日常本機及 CI 使用單一批次指令（來源須為已驗證的 production package，目的地為全新、獨立且合規的目錄）：
+
+```sh
+node scripts/hosting-readiness.js --prepare-and-rehearse /tmp/gese-production-package /tmp/gese-firebase-candidate
+```
+
+原流程 `--prepare`、`--verify`、`--rehearse` 共五次完整套件核驗。批次保留三次：核驗來源、核驗複製套件後才寫入候選 READY、獨立重新開啟並完整核驗已寫入的候選 envelope/READY/配置/套件與原始 package ID。立即使用這一次**重新讀取磁碟**後的候選執行原本兩種 mount 的本機 HTTP 演練；原獨立驗證和 rehearse 程序入口仍可單獨使用。沒有以舊的記憶體來源計畫或上次執行快取替代正式核驗。HTTP 伺服器仍核對實際讀取的逐檔內容及摘要；全部正向、負向請求、安全標頭及政策不變。
+
+批次只在兩種 mount 全部通過才輸出相同 schema 與 digest 的 hosting-assessment 報告；非零退出或部分輸出目錄不代表成功，不覆寫既有目的地，不改動來源。CI 仍保留原報告、Firebase 配置及 hosting manifest 路徑與 30 日保留規則，Stage 77 核驗輸入不變。測試核對實際完整套件驗證次數、批次與獨立報告逐位元組一致、來源／複製／候選 envelope／核驗後 HTTP 內容損壞拒絕。由三個指令整合為一個，五次全量套件核驗減至三次；不新增服務、權限或依賴，沒有 Firebase 部署或雲端帳單保證。

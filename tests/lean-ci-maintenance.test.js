@@ -46,6 +46,11 @@ for(const name of [
  'Store recovery rehearsal evidence (not deployment)',
  'Store data regression report even when checks fail'
 ])assert.ok(step(name).includes('retention-days: 30'));
+const hosting=step('Prepare and rehearse Firebase hosting candidate without deployment');
+assert.ok(hosting.includes('mkdir -p hosting-output')&&hosting.includes('node scripts/hosting-readiness.js --prepare-and-rehearse release-output/production hosting-output/firebase-candidate > hosting-output/hosting-assessment.json'));
+assert.equal((hosting.match(/node scripts\/hosting-readiness\.js/g)||[]).length,1,'One batch with full source/copy/envelope and HTTP checks');
+const hostingArtifact=step('Store hosting readiness evidence without cloud deployment');
+assert.ok(hostingArtifact.includes('if: always()')&&hostingArtifact.includes('hosting-output/hosting-assessment.json')&&hostingArtifact.includes('hosting-output/firebase-candidate/firebase.json')&&hostingArtifact.includes('hosting-output/firebase-candidate/hosting-manifest.json')&&hostingArtifact.includes('retention-days: 30'));
 const recovery=step('Create verified source snapshot and rehearse isolated restoration');
 assert.ok(recovery.includes('node scripts/disaster-recovery.js --backup-and-drill recovery-output/snapshot recovery-output/restored > recovery-output/capacity.json'));
 assert.equal((recovery.match(/node scripts\/disaster-recovery\.js/g)||[]).length,1,'One full backup + exact-ID disk reopen + restore; no redundant independent verify invocation');
