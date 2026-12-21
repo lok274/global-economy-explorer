@@ -1,3 +1,5 @@
+> **Stage 72：** [Runtime 增長優化](docs/runtime-lifecycle.md#stage-72--runtime-growth-optimization)：保留全站驗收識別，透過對應 HTML 綁定 runtime 執行時的驗收 scope；僅改 CI／手冊等非瀏覽器程式碼時重用完全相同的 immutable closure。首次遷移新增獨立版本，所有舊檔案繼續保留。
+
 > **Stage 71：** [精簡 CI 及維護](docs/simplified-operations.md#stage-71--lean-ci--maintenance)：PR 仍建立及驗證全部三個環境套件，長期只保留驗證清單與測試證據；正式分支 push／手動驗收仍保存完整候選及可復原備份。同一 PR 的舊驗收可由新提交取代，互不影響其他 PR 或正式驗收。
 
 > **Stage 70：** 簡化災難復原頁面為備份、核對記錄、事故復原三項日常操作；完整命令、復原目標及應變程序按需展開。保留 v1/v2 驗證、去重備份、容量預警與完整復原。
