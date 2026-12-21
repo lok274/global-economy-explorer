@@ -38,3 +38,8 @@
 清單含 commit／scope、package ID、逐檔大小與 SHA-256、版本及容量摘要；**不是可直接部署或復原的套件**。PR 完成後以精確 commit 的驗收結果審查；真正合併後再從 gh-pages 成功驗收取得完整候選及源碼備份並核驗正式網址。若要重建 PR 套件，可 checkout 精確 commit 對應的乾淨工作樹，使用既有 `node scripts/release-management.js --package ENV NEW_DIR` 和 `--verify-package DIR`；不新增額外部署權限或秘密。
 
 Stage 70 實際合併驗收的三環境 ZIP 約 10.17 MB，同一批三份 manifest 重新壓縮約 0.091 MB（約 99.1% 的該工件體積減少）。僅為歷史樣本估算，不是總 CI 帳單、全部工件或執行時間節省承諾；正式分支的完整候選及備份保留原樣。維護者仍須確認最新 commit 的 CI 全部適用檢查成功後才合併，取消的舊 run 不代表成功。
+
+
+## Stage 74 — Monitoring Simplification
+
+監控日常入口及 33 項實際檢查全部不變；每天一次及手動完整監控繼續可用。只有指定研究資料、監控／ETL 或安全發布輸入更新才額外在 push 觸發監控；UI、文件、scope token 與 runtime 單獨改動由原無路徑過濾的 acceptance CI 驗證。移除監控 job 冗餘 fixtures 及未使用的 token／權限；安全及完整性警報仍按舊規則處理，失敗報告保存 30 日。詳見 [監控手冊](observability-monitoring.md#stage-74--monitoring-simplification)。

@@ -67,5 +67,30 @@ const etl=require('../scripts/etl/wdi'),{probe}=require('../scripts/monitoring/s
  ok(!main.some(f=>f.startsWith('monitoring/')||f.includes('monitoring-baseline')));
  eq(htmlEntries(read('monitoring.html'))[0].file,'monitoring/console.js');ok(read('governance.html').includes('./monitoring.html'));
  const wf=read('.github/workflows/data-observability.yml');ok(wf.includes("cron: '17 3 * * *'"));ok(wf.includes('contents: read'));ok(!/contents: write|issues: write|git push|wdi-etl\.js register|publication\.js apply/.test(wf));ok(wf.includes('persist-credentials: false'));
+ // Stage 74: guard the deliberately small ordered path contract, not a general GitHub glob parser.
+ // Only exact paths, directory/** and one negative exact path are allowed here.
+ const expectedPaths=['data/**','!data/acceptance-release.js','schemas/**','coverage-matrix.js','monitoring/**','scripts/monitoring/**','scripts/observability.js','scripts/etl/**','scripts/wdi-etl.js','scripts/validate-wdi-core.js','scripts/review/packet.js','scripts/publication/**','scripts/wdi-publication.js','scripts/security/**','scripts/security-framework.js','security/**','.github/workflows/data-observability.yml','.github/workflows/wdi-etl.yml'];
+ const triggerBlock=wf.slice(wf.indexOf('    paths:\n'),wf.indexOf('permissions:\n'));
+ const patterns=[...triggerBlock.matchAll(/^      - '([^']+)'$/gm)].map(m=>m[1]);
+ eq(patterns,expectedPaths);
+ const matches=(file,pattern)=>pattern.endsWith('/**')?file.startsWith(pattern.slice(0,-2)):file===pattern;
+ const watched=file=>patterns.reduce((yes,p)=>matches(file,p.startsWith('!')?p.slice(1):p)?!p.startsWith('!'):yes,false);
+ const shouldRun=files=>files.some(watched);
+ const maintenance=['data/acceptance-release.js','index.html','security.html','monitoring.html','recovery.html','styles.css','app/core/bootstrap.js','review/query-chart.js','runtime/asset-123/app/core/bootstrap.js','scripts/runtime-release.js','scripts/acceptance-release.js','scripts/release-management.js','docs/simplified-operations.md','README.md','agent.md','tests/observability.test.js'];
+ for(const name of maintenance)eq(watched(name),false);
+ eq(shouldRun(maintenance),false);
+ for(const name of ['data/imports/wdi-core-001/manifest.json','data/partitions/published/reported.js','data/monitoring-baseline.js','data/publication-ledger.json','data/reference-publication-ledger.json','schemas/evidence-bundle.schema.json','coverage-matrix.js','monitoring/rules.js','scripts/monitoring/source.js','scripts/observability.js','scripts/etl/wdi.js','scripts/wdi-etl.js','scripts/validate-wdi-core.js','scripts/review/packet.js','scripts/publication/machine-quality.js','scripts/wdi-publication.js','scripts/security/classification.js','scripts/security-framework.js','security/review-retirement.js','.github/workflows/data-observability.yml','.github/workflows/wdi-etl.yml'])eq(watched(name),true);
+ eq(shouldRun([...maintenance,'data/imports/wdi-core-001/manifest.json']),true);
+ eq(shouldRun([...maintenance,'.github/workflows/data-observability.yml']),true);
+ ok(wf.includes("  schedule:\n    - cron: '17 3 * * *'\n  workflow_dispatch:\n  push:\n    branches: [gh-pages]"));
+ ok(wf.includes("permissions:\n  contents: read\nconcurrency:"));
+ ok(wf.includes("github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'"));
+ ok(!/GITHUB_TOKEN|pull-requests: read|issues: read|tests\/(observability|source-resilience)\.test\.js/.test(wf));
+ ok(wf.includes('      - name: Run live source and read-only repository checks\n        run: node scripts/observability.js --run'));
+ ok(wf.includes('      - name: Store monitor report even when checks fail\n        if: always()')&&wf.includes('path: monitoring-output/')&&wf.includes('retention-days: 30'));
+ const acceptance=read('.github/workflows/research-validation.yml');
+ ok(acceptance.includes('  push:\n    branches: [gh-pages]\n  pull_request:\n    branches: [gh-pages]\n  workflow_dispatch:'));
+ ok(acceptance.includes('      - name: Validate bounded WDI source resilience and diagnostic replay\n        run: node tests/source-resilience.test.js'));
+ ok(acceptance.includes('      - name: Verify observability baseline, rule contracts and isolation\n        run: |\n          node scripts/observability.js --verify-baseline\n          node tests/observability.test.js'));
  console.log('Observability: '+n+' checks passed (network fixtures only, no live-source or human-approval claim).');
 })().catch(e=>{console.error(e);process.exitCode=1});
