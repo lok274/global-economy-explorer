@@ -1,7 +1,7 @@
 // Offline physical land map; explicit bounded WDI query only on request.
 import { ECONOMIES,ECONOMY_GROUPS,INDICATORS,fetchQuery,statusLabel,querySpec } from "./simple-query.js";
 import { LAND,LOCATIONS } from "./economy-map-data.js";
-import { REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale } from "./economy-map-model.js";
+import { REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale,snapshotBars } from "./economy-map-model.js";
 const NS='http://www.w3.org/2000/svg',LABELS={unqueried:'未查詢',unreturned:'未回傳',missing:'來源缺值',forecast:'F 預測',failed:'查詢失敗',value:'有值（非 F）'};
 function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
  const doc=host.ownerDocument,get=id=>doc.getElementById(id),el=(t,v='',cls='')=>{const e=doc.createElement(t);e.textContent=v;if(cls)e.className=cls;return e};
@@ -62,19 +62,25 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
   if(!ids.includes(active))active=ids[0]||'';list.s.value=active;zoomed=false;draw();
  }
  function renderResults(){
-  if(!scope)return;const t=el('table','','query-table'),head=el('thead'),hr=el('tr'),body=el('tbody');
-  for(const label of ['經濟體','年份','原始值','單位','來源狀態','備註','來源更新／擷取（UTC）','來源']){const th=el('th',label);th.setAttribute('scope','col');hr.append(th)}head.append(hr);
-  for(const code of selected){const result=results.find(r=>r.economy===code),p=result?.rows[0],row=el('tr'),th=el('th',ECONOMIES[code]);th.setAttribute('scope','row');row.append(th);
+  if(!scope)return;const t=el('table','','query-table map-snapshot'),head=el('thead'),hr=el('tr'),body=el('tbody'),m=snapshotBars(selected,results,failed);
+  for(const label of ['經濟體','零基準比較','年份','原始值','單位','來源狀態','備註','來源更新／擷取（UTC）','來源']){const th=el('th',label);th.setAttribute('scope','col');hr.append(th)}head.append(hr);
+  for(const r of m.rows){const code=r.code,result=results.find(r=>r.economy===code),p=result?.rows[0],row=el('tr'),th=el('th',ECONOMIES[code]);th.setAttribute('scope','row');row.append(th);
+   row.setAttribute('data-snapshot-code',code);row.setAttribute('data-snapshot-state',r.state);
+   const cell=el('td');
+   if(r.end===null)cell.textContent=LABELS[r.state];
+   else{const x=5+200*m.zero,e=5+200*r.end,g=svg('svg',{width:210,height:18,viewBox:'0 0 210 18','aria-hidden':'true'});
+    g.append(svg('line',{x1:x,x2:x,y1:0,y2:18,stroke:'#607185'}),r.value===0?svg('circle',{cx:x,cy:9,r:3,fill:'#155868','data-snapshot-zero':'true'}):svg('rect',{x:Math.min(x,e),y:3,width:Math.abs(x-e),height:12,fill:'#155868','data-snapshot-bar':'true'}));cell.append(g)}
+   row.append(cell);
    const link=el('a','原始來源 ↗');link.href=querySpec({economy:code,indicator:scope.indicator,from:scope.year,to:scope.year},now()).url;link.target='_blank';link.rel='noopener noreferrer';
    for(const v of [scope.year,p&&p.value!==null?String(p.value):'—',INDICATORS[scope.indicator][1],p?statusLabel(p):'查詢失敗',p?.footnote||'—',result?(result.updated||'未提供')+'／'+result.fetchedAt:'—'])row.append(el('td',v));const td=el('td');td.append(link);row.append(td);body.append(row)
   }
-  t.setAttribute('aria-label','地圖同年原始數據');t.append(head,body);const scroll=el('div','','scroll trend-insight-scroll');scroll.setAttribute('tabindex','0');scroll.append(t);resultsHost.replaceChildren(scroll)
+  t.setAttribute('aria-label','地圖同年原始數據');t.append(head,body);const scroll=el('div','','scroll trend-insight-scroll');scroll.setAttribute('tabindex','0');scroll.append(t);resultsHost.replaceChildren(el('h4','同年度經濟體快照比較'),el('p','按選取順序；'+m.count+' / '+selected.length+' 個非 F 有值。'+(m.count?'零基準 '+m.min+' 至 '+m.max:'無可繪製值')+'；非 F 不保證為確認實績。','trend-note'),scroll)
  }
  region.s.addEventListener('change',populate);search.addEventListener('input',populate);list.s.addEventListener('change',()=>choose(list.s.value));zoom.addEventListener('click',()=>{zoomed=true;draw()});world.addEventListener('click',()=>{zoomed=false;draw()});
  apply.addEventListener('click',()=>{const control=get('query-economy');if(!control||!active)return;if(control.disabled){info.textContent='主要查詢進行中；稍後再套用。';return}control.value=active;control.dispatchEvent(new Event('input',{bubbles:true}));control.dispatchEvent(new Event('change',{bubbles:true}));info.textContent=ECONOMIES[active]+' 已套用至主要查詢；請按查詢數據。'});
  add.addEventListener('click',()=>{if(busy||!Object.hasOwn(LOCATIONS,active))return;if(selected.includes(active))selected=selected.filter(c=>c!==active);else if(selected.length<5)selected.push(active);reset();draw()});
  clear.addEventListener('click',()=>{if(busy)return;selected=[];reset();draw()});
- for(const c of [ind.s,year])c.addEventListener('change',()=>{if(!busy){reset();draw()}});
+ for(const [c,event] of [[ind.s,'change'],[year,'input'],[year,'change']])c.addEventListener(event,()=>{if(!busy){reset();draw()}});
  run.addEventListener('click',async()=>{
   if(busy)return;let s;try{s=mapSpec(ind.s.value,year.value,selected,now())}catch(e){status.textContent=e.message;return}
   busy=true;reset();scope={indicator:s[0].indicator,year:String(s[0].first)};ind.s.disabled=year.disabled=true;draw();status.textContent='正在讀取地圖數據…';

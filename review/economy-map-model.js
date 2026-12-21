@@ -32,4 +32,15 @@ function sampleScale(results){
  const f=Math.max(Math.abs(lo||0),Math.abs(hi||0))||1;
  return {lo,hi,ratio:v=>lo===hi||lo===null ? .5 : Math.max(0,Math.min(1,(v/f-lo/f)/(hi/f-lo/f)))};
 }
-export { REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale };
+// Shared zero baseline; normalize first to avoid signed extremes overflowing.
+function snapshotBars(codes,results,failed=[]){
+ const rows=codes.map(code=>{
+  const r=results.find(r=>r.economy===code),state=failed.includes(code)?'failed':mapState(r);
+  return {code,state,value:(state==='value'||state==='forecast')?r.rows[0].value:null};
+ });
+ const values=rows.filter(r=>r.state==='value').map(r=>r.value);
+ const min=values.length?Math.min(0,...values):null,max=values.length?Math.max(0,...values):null,f=Math.max(Math.abs(min||0),Math.abs(max||0))||1;
+ const ratio=v=>min===max ? .5 : (v/f-min/f)/(max/f-min/f);
+ return {min,max,zero:values.length?ratio(0):null,count:values.length,rows:rows.map(r=>({...r,end:r.state==='value'?ratio(r.value):null}))};
+}
+export { REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale,snapshotBars };
