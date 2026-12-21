@@ -5,63 +5,30 @@ on:
   workflow_dispatch:
   push:
     branches: [gh-pages]
+    # Acceptance CI validates every push; live monitoring runs immediately only
+    # for monitored data, provider, monitoring, security or publication changes.
+    # The generated acceptance scope changes on maintenance-only releases too.
     paths:
       - 'data/**'
-      - 'scripts/**'
-      - 'monitoring/**'
-      - 'app/**'
-      - 'index.html'
-      - 'wdi-review.html'
-      - 'governance.css'
-      - 'wdi-review.css'
-      - 'finops/**'
-      - 'finops.html'
-      - 'finops.css'
-      - 'performance/**'
-      - 'performance.html'
-      - 'performance.css'
-      - 'services/**'
-      - 'services.html'
-      - 'services.css'
-      - 'changes/**'
-      - 'changes.html'
-      - 'changes.css'
-      - 'incidents/**'
-      - 'incidents.html'
-      - 'incidents.css'
-      - 'recovery/**'
-      - 'recovery.html'
-      - 'recovery.css'
-      - 'release/**'
-      - 'release.html'
-      - 'release.css'
-      - 'configuration/**'
-      - 'config/**'
-      - 'configuration.html'
-      - 'configuration.css'
-      - 'regression/**'
-      - 'regression.html'
-      - 'regression.css'
-      - 'migration/**'
-      - 'migration.html'
-      - 'migration.css'
-      - 'contracts/**'
-      - 'contracts.html'
-      - 'contracts.css'
+      - '!data/acceptance-release.js'
       - 'schemas/**'
-      - 'metadata/**'
-      - 'metadata.html'
-      - 'metadata.css'
-      - 'lineage/**'
-      - 'lineage.html'
-      - 'lineage.css'
-      - 'monitoring.html'
-      - 'monitoring.css'
+      - 'coverage-matrix.js'
+      - 'monitoring/**'
+      - 'scripts/monitoring/**'
+      - 'scripts/observability.js'
+      - 'scripts/etl/**'
+      - 'scripts/wdi-etl.js'
+      - 'scripts/validate-wdi-core.js'
+      - 'scripts/review/packet.js'
+      - 'scripts/publication/**'
+      - 'scripts/wdi-publication.js'
+      - 'scripts/security/**'
+      - 'scripts/security-framework.js'
+      - 'security/**'
       - '.github/workflows/data-observability.yml'
+      - '.github/workflows/wdi-etl.yml'
 permissions:
   contents: read
-  pull-requests: read
-  issues: read
 concurrency:
   group: data-observability-gh-pages
   cancel-in-progress: false
@@ -77,13 +44,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
-      - name: Validate monitoring rules offline
-        run: |
-          node tests/observability.test.js
-          node tests/source-resilience.test.js
+      # Synthetic regression fixtures run unconditionally in the separate
+      # acceptance workflow on every PR and push. Run all actual monitoring
+      # checks here without repeating those tests or exposing an unused token.
       - name: Run live source and read-only repository checks
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/observability.js --run
       - name: Store monitor report even when checks fail
         if: always()

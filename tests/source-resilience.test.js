@@ -81,6 +81,6 @@ const resign=o=>{const {sha256,...body}=o;return {...body,sha256:crypto.createHa
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
  for(const entry of ['app/core/bootstrap.js','wdi-review.js','monitoring/console.js','security/console.js'])ok(!reachableModuleGraph(entry).some(p=>p.startsWith('scripts/monitoring/')||p.includes('wdi-source-diagnostics')));
  ok(!JSON.stringify(all).includes('https://'));ok(!JSON.stringify(all).includes('countryiso3code'));
- const wf=read('.github/workflows/data-observability.yml');ok(wf.includes('node tests/source-resilience.test.js'));ok(wf.includes('path: monitoring-output/'));ok(!/contents: write|continue-on-error|git push/.test(wf));
+ const wf=read('.github/workflows/data-observability.yml'),ci=read('.github/workflows/research-validation.yml');ok(ci.includes('      - name: Validate bounded WDI source resilience and diagnostic replay\n        run: node tests/source-resilience.test.js'));ok(wf.includes('run: node scripts/observability.js --run')&&!wf.includes('node tests/source-resilience.test.js'));ok(wf.includes('path: monitoring-output/'));ok(!/contents: write|continue-on-error|git push/.test(wf));
  console.log('Stage 49 source resilience: '+n+' checks passed; fixed endpoints, retry/deadline, diagnostics and bounded replay. Synthetic fixtures only; no live availability claim.');
 })().catch(e=>{console.error(e);process.exitCode=1});

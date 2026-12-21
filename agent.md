@@ -1,3 +1,5 @@
+> **Stage 74 方向：** 只精簡監控冗餘 push 觸發、合成 fixtures 重跑及未使用權限；保留每天、手動、監控輸入的 push 核驗、全部 33 項實際檢查及 12 個固定端點、警報、30 日診斷及完整 acceptance CI。生成 scope／runtime 與單純 UI 文件更新不可再次觸發非必要 live monitor；不得降低安全或品質閘門。
+
 > **Stage 73 方向：** 更新是手動、唯讀、草稿限定；adaptive 僅以近期已核驗完整雙查詢基線、固定來源日及元資料 SHA-256 相等作七日內節流，絕不等同逐筆核驗。年份擴展、來源修改或超期須完整擷取；full 隨時強制 17 端點。不得更新歷史基線時間、跳過安全／品質測試、增加排程或發布正式資料。
 
 > **Stage 72 方向：** 全站 acceptance scope 仍核對完整既有來源；瀏覽器驗收識別由完整性核驗過的對應 HTML 綁定，immutable runtime 的內容 ID 只跟隨實際 projected bytes；只允許生成的 acceptance 模組使用固定 adapter，不可以此跳過測試、混用資料或刪除歷史。保留舊 literal 版本與備份；維護改動用 read-only --plan 確認增長，正式發布仍須獨立授權。
