@@ -331,7 +331,12 @@ jobs:
           retention-days: 30
       - name: Manually probe deployed production bytes on trusted branch
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'
-        run: node scripts/release-management.js --probe-production > release-output/production-probe.json
+        run: >-
+          node scripts/production-verification.js --verify "$GITHUB_SHA"
+          release-output accessibility-output/frontend-quality.json
+          performance-output/performance-assessment.json hosting-output/hosting-assessment.json
+          recovery-output/snapshot recovery-output/restored/report.json
+          > release-output/production-probe.json
       - name: Store manual production probe report
         if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)

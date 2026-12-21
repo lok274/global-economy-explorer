@@ -102,6 +102,40 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   const styleDrift=await probeProduction(prod,{fetcher:async url=>url.endsWith('/wdi-review.css')?new Response('old CSS'):new Response(prod.contents.get(url.slice(PRODUCTION_URL.length)))});eq(styleDrift.status,'unverified');eq(styleDrift.checks.find(c=>c.path.endsWith('/wdi-review.css')).status,'mismatch');
   const refDrift=await probeProduction(prod,{fetcher:async url=>url.endsWith('/data/reference-publication.js')?new Response('wrong'):new Response(prod.contents.get(url.slice(PRODUCTION_URL.length)))});eq(refDrift.status,'unverified');eq(refDrift.reference.status,'unverified');
   const unavailable=await probeProduction(prod,{fetcher:async()=>new Response('',{status:503})});eq(unavailable.status,'unverified');ok(unavailable.checks.every(c=>c.status==='unavailable'));
+  // Stage 77: exact manifest selection and bounded live fixtures, never a live PR request.
+  const {selectTargets,probeTargets,validateEvidence}=require('../scripts/production-verification');
+  const selection=await selectTargets(prod.manifest,p=>prod.contents.get(p));
+  ok(selection.files.length>54&&selection.files.length<=256);
+  ok(PAGES.every(page=>selection.files.some(f=>f.path===page)&&selection.files.some(f=>f.path===prod.manifest.pages.find(p=>p.page===page).bootstrap)));
+  ok(prod.manifest.runtimeRetention.compatibilityRoots.every(root=>selection.files.some(f=>f.path.startsWith(root))));
+  const broken=structuredClone(prod.manifest);broken.files=broken.files.filter(f=>f.path!=='data/publication-ledger.json');
+  await reject(()=>selectTargets(broken,p=>prod.contents.get(p)),/Missing required production target/);
+  await reject(()=>selectTargets(preview.manifest,p=>preview.contents.get(p)),/Only production/);
+  let active=0,maximum=0;
+  const mock=async(url,opts)=>{ok(url.startsWith(PRODUCTION_URL));eq(opts.redirect,'error');eq(opts.credentials,'omit');active++;maximum=Math.max(maximum,active);await new Promise(r=>setImmediate(r));active--;return new Response(prod.contents.get(url.slice(PRODUCTION_URL.length)))};
+  const automated=await probeTargets(selection,{fetcher:mock});eq(automated.status,'match');eq(automated.total,selection.files.length);eq(automated.reference.status,'match');ok(maximum>1&&maximum<=8);
+  const corrupt=await probeTargets(selection,{fetcher:async(url,opts)=>url.endsWith('/data/reference-publication.js')?new Response(Buffer.alloc(prod.contents.get(url.slice(PRODUCTION_URL.length)).length+1)):url.endsWith('index.html')?new Response(null,{status:503}):mock(url,opts)});
+  eq(corrupt.status,'unverified');eq(corrupt.reference.status,'unverified');eq(corrupt.checks.find(c=>c.path==='index.html').status,'unavailable');ok(corrupt.checks.some(c=>c.status==='mismatch'));
+  const malicious=structuredClone(selection);malicious.files[0].path='../outside';await reject(()=>probeTargets(malicious,{fetcher:()=>{throw Error('must not fetch')}}),/Invalid bounded probe/);
+  const over=structuredClone(selection);over.files[0].bytes=25*1024*1024;await reject(()=>probeTargets(over,{fetcher:()=>{throw Error('must not fetch')}}),/Invalid bounded probe/);
+  // Reports are tied to all three real package plans; simulated browser/hosting/recovery evidence is explicitly a fixture.
+  const {measureManifest,workloads}=require('../scripts/performance-management'),{createReport}=await import('../performance/engine.js'),{assessment}=await import('../recovery/policy.js');
+  const ms=plans.map(p=>p.manifest),scope=prod.manifest.sourceScope,seal=r=>({...r,reportSha256:hash(JSON.stringify(r))}),check=[{id:'fixture',passed:true}];
+  const frontBody={kind:'accessibility-browser-quality',sourceCommit:commit,sourceScope:scope,packageId:preview.manifest.packageId,staticStatus:'pass',staticPages:PAGES.map(page=>({page,passed:true,checks:check})),browser:{status:'pass',viewports:[{id:'desktop'},{id:'narrow'}],checks:PAGES.flatMap(page=>['desktop','narrow'].map(viewport=>({page,viewport,passed:true,checks:check,exceptions:0,failedResources:0,interceptErrors:0})))}};
+  const hostBody={kind:'hosting-readiness-assessment',environment:'production',sourceCommit:commit,sourceScope:scope,packageId:prod.manifest.packageId,payloadSha256:prod.manifest.payloadSha256,files:prod.manifest.files.length,totalBytes:prod.manifest.totalBytes,status:'pass',deployment:'not-performed',providerVerification:'not-run',mounts:['/','/global-economy-explorer/'].map(mount=>({mount,status:'pass',pages:PAGES.length,verifiedHttpTargets:1}))};
+  const perf=await createReport(plans.map(p=>measureManifest(p.manifest,f=>p.contents.get(f))),await workloads());
+  const now='2026-01-01T00:00:00.000Z',snap={schemaVersion:'2.0.0',policyVersion:'continuity-v2',sourceCommit:commit,scope,captureKind:'git-tree',snapshotId:'snapshot-'+hash('fixture'),createdAt:now,files:[{}],totalBytes:1};
+  const restore={schemaVersion:snap.schemaVersion,policyVersion:snap.policyVersion,snapshotId:snap.snapshotId,sourceCommit:commit,scope,startedAt:now,completedAt:now,status:'verified-isolated-restore',filesVerified:1,bytesVerified:1,assessment:assessment(now,now,1)};
+  const validated=await validateEvidence(commit,ms,snap,restore,seal(frontBody),perf,seal(hostBody));eq(validated.browserChecks,36);ok(validated.performanceChecks>0);eq(validated.productionRto,'not-measured');
+  await reject(()=>validateEvidence('a'.repeat(40),ms,snap,restore,seal(frontBody),perf,seal(hostBody)),/Package identity/);
+  await reject(()=>validateEvidence(commit,[ms[0],ms[0],ms[2]],snap,restore,seal(frontBody),perf,seal(hostBody)),/three independent/);
+  await reject(()=>validateEvidence(commit,ms,snap,{...restore,filesVerified:0},seal(frontBody),perf,seal(hostBody)),/Invalid rehearsal/);
+  await reject(()=>validateEvidence(commit,ms,snap,restore,seal({...frontBody,packageId:prod.manifest.packageId}),perf,seal(hostBody)),/Frontend evidence/);
+  await reject(()=>validateEvidence(commit,ms,snap,restore,seal({...frontBody,browser:{...frontBody.browser,checks:frontBody.browser.checks.slice(1)}}),perf,seal(hostBody)),/Incomplete browser/);
+  await reject(()=>validateEvidence(commit,ms,snap,restore,seal(frontBody),{...perf,budgetStatus:'fail'},seal(hostBody)),/報告/);
+  await reject(()=>validateEvidence(commit,ms,snap,restore,seal(frontBody),perf,seal({...hostBody,deployment:'performed'})),/Hosting evidence/);
+  await reject(()=>validateEvidence(commit,ms,snap,restore,{...seal(frontBody),staticStatus:'fail'},perf,seal(hostBody)),/digest mismatch/);
+
   // Manifest-only browser controller, size checks and local diff rendering.
   const blob=m=>new Blob([json(m)],{type:'application/json'});eq(await readManifest(blob(pm),{digest}),pm);
   await reject(()=>readManifest(new Blob(['x'.repeat(4*1024*1024+1)]),{digest}),/4 MiB/);await reject(()=>readManifest(new Blob(['{}']),{digest}),/UTF-8 JSON/);
