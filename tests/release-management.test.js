@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{createHash,webcrypto}=require('node:crypto'),{pathToFileURL}=require('node:url'),{once}=require('node:events');
 const {read,reachableModuleGraph,htmlEntries}=require('../scripts/site-manifest');
-const {createPlan,writePackage,verifyPackage,rollbackPlan,servePackage,probeProduction}=require('../scripts/release-management');
+const {sourceCommit,createPlan,writePackage,verifyPackage,packageAll,rollbackPlan,servePackage,probeProduction}=require('../scripts/release-management');
 const {classify}=require('../scripts/security/classification');
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringify(x,null,2)+'\n',digest=webcrypto.subtle;
 (async()=>{
@@ -12,18 +12,31 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
  const profiles=(await import('../data/configuration-index.js')).CONFIGURATION_INDEX.profiles;
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'gese-release-test-'));let server;
  try{
-  const plans=await Promise.all(TARGETS.map(t=>createPlan(t.id,{commit:null}))),[prod,preview,dev]=plans;
+  const commit=sourceCommit({requireClean:true});ok(commit&&/^[a-f0-9]{40}$/.test(commit));
+  const plans=await Promise.all(TARGETS.map(t=>createPlan(t.id,{commit}))),[prod,preview,dev]=plans;
+  // Retain the lower-level API's explicit unbound fixture contract.
+  const unbound=await createPlan('production',{commit:null});eq(unbound.manifest.sourceCommit,null);eq(unbound.manifest.files,prod.manifest.files);ok(unbound.manifest.packageId!==prod.manifest.packageId);
+  // Validate unsafe/occupied destinations before any candidate output.
+  await reject(()=>packageAll(path.join(tmp,'missing')),/existing real directory/);
+  const busy=path.join(tmp,'busy');fs.mkdirSync(busy);fs.writeFileSync(path.join(busy,'keep.txt'),'keep');
+  await reject(()=>packageAll(busy),/empty/);eq(fs.readFileSync(path.join(busy,'keep.txt'),'utf8'),'keep');fs.rmSync(busy,{recursive:true});
+  const linked=path.join(tmp,'linked');fs.symlinkSync(tmp,linked);await reject(()=>packageAll(linked),/existing real directory/);fs.unlinkSync(linked);
+  const batch=await packageAll(tmp);eq(batch.status,'all-candidates-verified-not-deployed');eq(batch.sourcePreflightRuns,1);eq(batch.sourceCommit,commit);eq(batch.sourceScope,prod.manifest.sourceScope);
+  eq(batch.packages.map(x=>x.environment),TARGETS.map(t=>t.id));
+  eq(batch.packages.map(x=>x.packageId),plans.map(p=>p.manifest.packageId));
+  eq(fs.readdirSync(tmp).sort(),TARGETS.map(t=>t.id).sort());
+  await reject(()=>packageAll(tmp),/empty/);
   eq(TARGETS.map(t=>t.port),[8122,8120,8121]);eq(prod.manifest.pages.length,PAGES.length);
   const legacy=structuredClone(prod.manifest),recoveryPage=legacy.pages.find(p=>p.page==='recovery.html'),recoveryPrefix=recoveryPage.bootstrap.split('/').slice(0,2).join('/')+'/',incidentPrefix=legacy.pages.find(p=>p.page==='incidents.html').bootstrap.split('/').slice(0,2).join('/')+'/',changePrefix=legacy.pages.find(p=>p.page==='changes.html').bootstrap.split('/').slice(0,2).join('/')+'/',servicePrefix=legacy.pages.find(p=>p.page==='services.html').bootstrap.split('/').slice(0,2).join('/')+'/',performancePrefix=legacy.pages.find(p=>p.page==='performance.html').bootstrap.split('/').slice(0,2).join('/')+'/',finopsPrefix=legacy.pages.find(p=>p.page==='finops.html').bootstrap.split('/').slice(0,2).join('/')+'/';
   delete legacy.runtimeRetention;legacy.policyVersion='release-environment-v1';legacy.pages=legacy.pages.filter(p=>!['recovery.html','incidents.html','changes.html','services.html','performance.html','finops.html'].includes(p.page));legacy.files=legacy.files.filter(r=>!['recovery.html','recovery.css','incidents.html','incidents.css','changes.html','changes.css','services.html','services.css','performance.html','performance.css','finops.html','finops.css'].includes(r.path)&&!r.path.startsWith(recoveryPrefix)&&!r.path.startsWith(incidentPrefix)&&!r.path.startsWith(changePrefix)&&!r.path.startsWith(servicePrefix)&&!r.path.startsWith(performancePrefix)&&!r.path.startsWith(finopsPrefix));
   legacy.totalBytes=legacy.files.reduce((n,r)=>n+r.bytes,0);legacy.payloadSha256=hash(JSON.stringify(legacy.files));const {packageId:oldId,...oldBody}=legacy;legacy.packageId='release-'+hash(JSON.stringify(oldBody));eq(await validateManifest(legacy,{digest}),legacy);
 
-  eq(prod.manifest, (await createPlan('production',{commit:null})).manifest);
+  eq(prod.manifest, (await createPlan('production',{commit})).manifest);
   for(const plan of plans){
-   const m=plan.manifest;eq(await validateManifest(m,{digest}),m);eq(m.sourceCommit,null);
+   const m=plan.manifest;eq(await validateManifest(m,{digest}),m);eq(m.sourceCommit,commit);
    ok(!m.files.some(f=>/^(?:scripts|tests|\.github|release-output)\//.test(f.path)));
    ok(m.files.every(f=>payloadPath(f.path)));eq(m.totalBytes,m.files.reduce((s,r)=>s+r.bytes,0));
-   const dst=path.join(tmp,m.environment);await writePackage(plan,dst);eq(await verifyPackage(dst),m);
+   const dst=path.join(tmp,m.environment);eq(await verifyPackage(dst),m);
    const site=path.join(dst,'site'),main=m.pages.find(p=>p.page==='index.html').bootstrap,prefix=main.slice(0,-'app/core/bootstrap.js'.length);
    const scoped=await import(pathToFileURL(path.join(site,prefix,'app/core/configuration.js')).href);
    const env=await import(pathToFileURL(path.join(site,prefix,'config/environment.js')).href);
@@ -101,7 +114,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   const graph=reachableModuleGraph('release/console.js'),main=reachableModuleGraph('app/core/bootstrap.js');
   ok(graph.every(f=>f.startsWith('release/')||f==='data/acceptance-release.js'));ok(!main.some(f=>f.startsWith('release/')));
   eq(htmlEntries(read('release.html'))[0].file,'release/console.js');
-  const wf=read('.github/workflows/research-validation.yml');ok(wf.includes('--package production'));ok(wf.includes('--package preview'));ok(wf.includes('--package development'));ok(wf.includes("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/gh-pages'"));ok(!wf.includes('contents: write'));
-  console.log('Release management: '+n+' checks passed (actual packages, isolated ESM profiles, loopback HTTP, rollback/probe fixtures, simulated DOM; no deployment).');
+  const wf=read('.github/workflows/research-validation.yml');ok(wf.includes('--package-all release-output'));ok(wf.includes("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/gh-pages'"));ok(!wf.includes('contents: write'));
+  console.log('Release management: '+n+' checks passed (one source preflight with three exact independently verified packages, isolated ESM profiles, loopback HTTP, rollback/probe fixtures, simulated DOM; no deployment).');
  }finally{if(server)await new Promise(r=>server.close(r));fs.rmSync(tmp,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

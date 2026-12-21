@@ -9,14 +9,13 @@
 ```sh
 node scripts/performance-management.js --verify-policy
 node tests/performance-management.test.js
-node scripts/release-management.js --package production release-output/production
-node scripts/release-management.js --package preview release-output/preview
-node scripts/release-management.js --package development release-output/development
+mkdir release-output
+node scripts/release-management.js --package-all release-output
 mkdir -p performance-output
 node scripts/performance-management.js --collect release-output > performance-output/performance-assessment.json
 ```
 
-CI 從同一候選 checkout 建立及驗證三個環境的套件，核對 manifest payload bytes、hash、環境與 Git commit，再分析。預算超標會輸出失敗報告並以非零狀態結束；synthetic benchmark 計時超出提示值只警告。下載驗收 workflow 的 performance-assessment artifact（保留 30 天），於 performance.html 匯入並切換環境。匯入做完整性及重算，不是簽章或工作流查證。報告不應提交至 Git；沒有儲存、遠端上傳、部署、發佈或寫入正式資料。
+使用乾淨 Git checkout 及全新空目錄；參閱 [發布準備效率優化](release-management.md#stage-76--release-preparation-efficiency)。CI 從同一候選 checkout 建立及驗證三個環境的套件，核對 manifest payload bytes、hash、環境與 Git commit，再分析。預算超標會輸出失敗報告並以非零狀態結束；synthetic benchmark 計時超出提示值只警告。下載驗收 workflow 的 performance-assessment artifact（保留 30 天），於 performance.html 匯入並切換環境。匯入做完整性及重算，不是簽章或工作流查證。報告不應提交至 Git；沒有儲存、遠端上傳、部署、發佈或寫入正式資料。
 
 ## 量度及門檻
 
