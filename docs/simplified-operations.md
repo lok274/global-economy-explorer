@@ -108,3 +108,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 82 — Release Package Optimization
 
 [三環境套件批次](release-management.md#stage-82--release-package-optimization) 在同一個乾淨、固定 Git 提交只做一次完整受保護 runtime 歷史清單核驗，取代三次重覆來源掃描。僅在單次批次記憶體共享摘要與清單；每個環境仍重新讀取所選 runtime 並核對摘要，獨立生成、寫入核驗、標記 READY 及重新開啟完整套件核驗。保留獨立命令、歷史版本、正式資料、既有 CI 工件及 Stage 77 生產核驗；沒有部署、權限或前端變更。
+
+## Stage 83 — Source Inventory Optimization
+
+[來源 Runtime 歷史清單](runtime-lifecycle.md#stage-83--source-inventory-optimization) 的受保護根目錄核驗及容量摘要改為各自單次精確分組，而非每個根目錄重掃全部清單；保留每次獨立讀檔、SHA-256、順序、逐根摘要及缺失／異動拒絕。20,392 筆真實來源記錄的完整 audit 根目錄分組工作從 31,913,480 次全清單成員判斷降至 40,784 筆單次分組造訪（兩次獨立分組），不代表總耗時、讀檔或帳單減幅。不持久化、不共享核驗結果，不改動正式資料、歷史根目錄、發布與備份／復原、安全及 CI 政策。

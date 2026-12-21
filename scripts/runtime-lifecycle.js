@@ -15,10 +15,23 @@ const distinct=a=>[...new Set(a)].sort();
 function readSafe(base,p,max=32*1024*1024){
  const f=path.resolve(base,p),s=fs.lstatSync(f);need(f.startsWith(base+path.sep)&&fs.realpathSync(f)===f&&s.isFile()&&s.size<=max,'unsafe file '+p);return fs.readFileSync(f);
 }
-function rootRecord(p,records){
- const files=records.filter(r=>r.path.startsWith(p));
+function aggregateRoot(p,files){
  need(files.length>0,'empty or missing root '+p);
  return {root:p,files:files.length,bytes:files.reduce((n,r)=>n+r.bytes,0),sha256:sha(json(files.map(r=>[r.path.slice(p.length),r.bytes,r.sha256])))};
+}
+// Keep the standalone prefix helper's existing semantics and digest format.
+function rootRecord(p,records){return aggregateRoot(p,records.filter(r=>r.path.startsWith(p)))}
+// Exact root membership in a single pass. Preserve incoming record order for
+// the historical aggregate digest; keep no persistent or cross-audit index.
+function indexRoots(records){
+ const grouped=new Map();
+ for(const r of records){
+  const file=r.path,p=prefix(file);
+  if(!file.startsWith(p))continue;
+  const files=grouped.get(p);
+  if(files)files.push(r);else grouped.set(p,[r]);
+ }
+ return grouped;
 }
 function readRegistry(bytes){
  need(bytes.length<=256*1024,'registry too large');
@@ -40,8 +53,8 @@ function readRegistry(bytes){
 }
 function compatibilityRoots(r){return distinct(r.generations.flatMap(g=>g.roots))}
 function checkProtected(r,records,roots=r.protectedRoots.map(x=>x.root)){
- const expected=new Map(r.protectedRoots.map(x=>[x.root,x]));
- for(const p of roots)need(json(rootRecord(p,records))===json(expected.get(p)),'protected root changed or missing '+p);
+ const expected=new Map(r.protectedRoots.map(x=>[x.root,x])),grouped=indexRoots(records);
+ for(const p of roots)need(json(aggregateRoot(p,grouped.get(p)||[]))===json(expected.get(p)),'protected root changed or missing '+p);
 }
 function sourceInventory(base=root,files=repoFiles({base})){
  const bytes=readSafe(base,REGISTRY,256*1024);need(sha(bytes)===SOURCE_REGISTRY_SHA,'source registry differs from reviewed anchor');
@@ -74,7 +87,8 @@ function verifyRetention(m,bytes){
 }
 function summarize(inventory,active){
  const retain=selection(inventory,active,'production'),sets={active:new Set(active),retained:new Set(retain.retention.compatibilityRoots)},totals={active:{roots:0,files:0,bytes:0},compatibility:{roots:0,files:0,bytes:0},archived:{roots:0,files:0,bytes:0}};
- for(const p of inventory.roots){const x=rootRecord(p,inventory.records),t=totals[sets.active.has(p)?'active':sets.retained.has(p)?'compatibility':'archived'];t.roots++;t.files+=x.files;t.bytes+=x.bytes}
+ const grouped=indexRoots(inventory.records);
+ for(const p of inventory.roots){const x=aggregateRoot(p,grouped.get(p)||[]),t=totals[sets.active.has(p)?'active':sets.retained.has(p)?'compatibility':'archived'];t.roots++;t.files+=x.files;t.bytes+=x.bytes}
  return {policy:POLICY,baseCommit:inventory.registry.baseCommit,registrySha256:inventory.registrySha256,protectedRoots:inventory.registry.protectedRoots.length,sourceInventorySha256:sha(json(inventory.records)),...totals,status:'source-history-verified-candidate-only'};
 }
 async function main(){
