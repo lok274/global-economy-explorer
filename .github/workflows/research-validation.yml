@@ -306,10 +306,9 @@ jobs:
       - name: Create verified source snapshot and rehearse isolated restoration
         run: |
           mkdir -p recovery-output
-          node scripts/disaster-recovery.js --backup recovery-output/snapshot > recovery-output/capacity.json
+          node scripts/disaster-recovery.js --backup-and-drill recovery-output/snapshot recovery-output/restored > recovery-output/capacity.json
           cat recovery-output/capacity.json
-          node scripts/disaster-recovery.js --verify recovery-output/snapshot
-          node scripts/disaster-recovery.js --drill recovery-output/snapshot recovery-output/restored
+          cat recovery-output/restored/report.json
       - name: Store recovery rehearsal evidence (not deployment)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
         with:

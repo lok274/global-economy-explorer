@@ -69,3 +69,15 @@ CI retains the existing trusted-branch-only classified snapshot upload, 30-day r
 ## Stage 70 — Simple recovery console
 
 The recovery page now opens with three primary tasks: daily backup, local record inspection and incident recovery. Commands, exercise objectives, exact manifest identifiers and full incident procedures remain available in collapsed native disclosures; the main summary shows logical file size and deduplicated payload size when applicable (MiB, not compressed upload size). The page is intentionally not a live backup monitor. It never uploads records, authenticates origin, restores production or mutates data. The original v1/v2 contracts, CLI, capacity limits, trusted-branch retention and security rules remain unchanged. Browser regression exercises keyboard disclosures, accepted synthetic manifests and reports, rejection and clear/reset on both viewports.
+
+## Stage 78 — Recovery Rehearsal Efficiency
+
+Use one command for routine backup and isolated recovery rehearsal from a clean exact Git checkout:
+
+```sh
+node scripts/disaster-recovery.js --backup-and-drill ../source-snapshot ../recovery-rehearsal
+```
+
+Both destinations must be new, distinct, disjoint, with existing real parent directories outside the live source tree (or the exact existing ignored CI destinations). The batch retains the full security/runtime preflight and exact-commit checks, captures the classified source, verifies the written snapshot payload before `READY`, then independently reopens the complete on-disk snapshot using its expected snapshot ID through the existing drill. The drill verifies actual payload bytes again, materializes separate restored files and rechecks every byte, Git executable mode, path and public-content rule before the restore report and `READY`. The batch prints the unchanged backup/capacity JSON only after the entire drill and source identity checks succeed. The paired restore report still lives in the restore directory.
+
+The previous routine CI sequence (`--backup`, standalone `--verify`, `--drill`) becomes one invocation. The standalone middle pass duplicated the drill's complete snapshot verification; removing it reduces snapshot-payload verification passes from three to two, while keeping the separate restored-tree verification. No verification is replaced by a cached in-memory plan. Legacy v1/v2 reading and all standalone commands remain available for independent verification, capacity assessment, and restoration of existing backups. Any failure is nonzero; a partial output is not successful batch evidence, and existing directories are never overwritten. CI keeps the same manifest, capacity and restore report paths, full snapshot trust gate, 30-day evidence retention, permissions and Stage 77 post-deployment inputs. No new dependency, runtime, publication or deployment; actual RPO/RTO and provider billing are not measured by this optimization.

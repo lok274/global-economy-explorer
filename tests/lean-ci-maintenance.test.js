@@ -46,6 +46,12 @@ for(const name of [
  'Store recovery rehearsal evidence (not deployment)',
  'Store data regression report even when checks fail'
 ])assert.ok(step(name).includes('retention-days: 30'));
+const recovery=step('Create verified source snapshot and rehearse isolated restoration');
+assert.ok(recovery.includes('node scripts/disaster-recovery.js --backup-and-drill recovery-output/snapshot recovery-output/restored > recovery-output/capacity.json'));
+assert.equal((recovery.match(/node scripts\/disaster-recovery\.js/g)||[]).length,1,'One full backup + exact-ID disk reopen + restore; no redundant independent verify invocation');
+assert.ok(recovery.includes('cat recovery-output/capacity.json')&&recovery.includes('cat recovery-output/restored/report.json'));
+const rehearsal=step('Store recovery rehearsal evidence (not deployment)');
+assert.ok(rehearsal.includes('recovery-output/snapshot/manifest.json')&&rehearsal.includes('recovery-output/capacity.json')&&rehearsal.includes('recovery-output/restored/report.json'));
 const backup=step('Retain classified public source snapshot on trusted branch only');
 assert.ok(backup.includes("github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"));
 assert.ok(backup.includes('path: recovery-output/snapshot/')&&backup.includes('include-hidden-files: true')&&backup.includes('retention-days: 30'));
