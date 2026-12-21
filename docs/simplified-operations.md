@@ -24,3 +24,17 @@
 1. 平日只用簡易查詢、成本及系統管理；遇到錯誤時開啟該次 Actions 詳情。
 2. 每次改版在獨立分支執行 `npm test`，依既有流程核對版本化 runtime、發布套件和不可變歷史後才合併。
 3. 重大更新後按 [安全備份指引](security-framework.md) 及 [災難復原指引](disaster-recovery.md) 私下保留可驗證的獨立副本，先在隔離目錄演練復原；勿將私人備份或憑證提交到公開儲存庫。CI 的合成復原演練不是已建立的外部真實備份。
+
+## Stage 71 — Lean CI & Maintenance
+
+日常維護不需另外建立帳號、服務或操作介面。驗收流程及安全、資料發布、備份復原、效能容量上限均不變。發佈候選在每次驗收中仍完整建置、逐檔核驗 production、preview、development；Firebase 演練、瀏覽器驗收、容量評估及隔離復原仍使用相同已驗證套件，不按事件刪減測試，原有受信任分支限定步驟不變。
+
+| 驗收類型 | 套件工件（30 日） | 其他證據 | 取消規則 |
+|---|---|---|---|
+| PR | `release-manifests-<run>-<attempt>`，三環境的 manifest.json | 保留變更、回歸、託管、瀏覽器、效能及復原證據 | 同一 PR 新驗收可取代舊驗收，不影響其他 PR |
+| 正式儲存庫 gh-pages push／手動驗收 | `release-candidates-<run>-<attempt>`，三環境完整候選 | 同上，另保留完整去重源碼快照 `continuity-source-…` | 每次 run 使用獨立組，PR 不會取消正式備份 |
+| 其他儲存庫／不受信任的手動執行 | 只保存三環境清單，不保存完整候選或完整源碼快照 | 同上，依既有安全條件 | 獨立 run（PR 除外） |
+
+清單含 commit／scope、package ID、逐檔大小與 SHA-256、版本及容量摘要；**不是可直接部署或復原的套件**。PR 完成後以精確 commit 的驗收結果審查；真正合併後再從 gh-pages 成功驗收取得完整候選及源碼備份並核驗正式網址。若要重建 PR 套件，可 checkout 精確 commit 對應的乾淨工作樹，使用既有 `node scripts/release-management.js --package ENV NEW_DIR` 和 `--verify-package DIR`；不新增額外部署權限或秘密。
+
+Stage 70 實際合併驗收的三環境 ZIP 約 10.17 MB，同一批三份 manifest 重新壓縮約 0.091 MB（約 99.1% 的該工件體積減少）。僅為歷史樣本估算，不是總 CI 帳單、全部工件或執行時間節省承諾；正式分支的完整候選及備份保留原樣。維護者仍須確認最新 commit 的 CI 全部適用檢查成功後才合併，取消的舊 run 不代表成功。
