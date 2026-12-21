@@ -1,5 +1,26 @@
 > **現行政策更新：** 獨立真人／AI 覆核、登記及授權流程已退役。下方歷史流程不再適用；現行使用唯讀機器品質核驗，正式發布暫停。參閱 machine-quality-publication.md。
 
+## Stage 73 — Data Refresh Optimization（現行手動更新）
+
+GitHub Actions 新增兩種模式，**adaptive（預設）**與 **full（強制完整擷取）**。不新增排程、雲端服務、依賴、前端 JavaScript 或快取檔案；正式發布仍暫停，原始／歷史／正式研究資料不變。
+
+- 每次先完整驗證已登記的歷史快照及契約。adaptive 先讀取一個固定 World Bank WDI 來源元資料端點，比較來源日期與已固定的前後元資料 SHA-256。
+- 只有最近一次已登記的完整雙查詢快照距今**未滿 7 日**、資料年份範圍不變、來源日期不變、最新元資料 bytes 與前後兩份已固定元資料完全吻合，才暫緩完整擷取。輸出 `deferred-metadata-match`、基線識別與元資料雜湊；不生成新候選、不標記數據已更新、不寫入登記冊，也不重置已登記基線的擷取時間。
+- 來源日或元資料 bytes 有變、年份增加、基線不具完整第二次查詢、時間到期或時鐘異常，均須完整擷取。來源日期倒退、在未來、格式錯誤或 API 不可用即失敗，不能作為暫緩依據。完整流程保留第一個元資料回應並作為正式擷取的第一份原始 bytes，然後執行其餘 16 個端點及最後來源日核對，不額外重問第一個端點。
+- 同源日期或元資料吻合**並不證明資料列未修訂**（來源可能同日變動、指標定義也可能變動）。暫緩只是七日內的成本節流，不是資料品質通過。需要即時核對、追查歷史修訂或新資料時選 full。未登記的候選不延長七日判斷；每次超期的 adaptive 都會完整驗證。未新增自動擷取頻率。
+- full 永遠執行 17 個固定端點、完整歷史格點與第二次查詢，維持既有重試、原始 SHA-256、不可覆寫、品質契約和發布隔離。過去的 CLI `run` 預設仍是 full。兩種模式均不會 register、發布或部署。
+- Actions 保留 30 日草稿／執行紀錄，run-log.txt 的 JSON 結果包括狀態、基線、原因、端點數及是否完成全量核驗。數字為無重試時的邏輯端點數，實際請求量可能隨失敗重試增加。完整擷取不增加端點，暫緩時由 17 減至 1（約 94.1%）。不把節流結果當作成本帳單或網絡效能實測。
+- 現有工作流測試已包含已登記快照驗證，而 run 在任何 live 請求前再次完整驗證，移除工作流中多餘的一次獨立 `verify-registered`；基線及離線 fixture 測試仍須執行。
+
+操作：在 Actions 手動選 gh-pages，選 adaptive 或 full、可選 last_year；執行後先查閱 run-log.txt。若有新候選才核驗其批次目錄；無候選時不建立空資料包。CLI：
+
+```bash
+node scripts/wdi-etl.js run --mode adaptive --out etl-output
+node scripts/wdi-etl.js run --mode full --out etl-output --last-year 2025
+```
+
+下文保留 v1 歷史資料及既有完整擷取契約，歷史覆核與發布描述不代表現在啟用。
+
 # 統一資料更新與 ETL Pipeline v1
 
 ## 範圍與狀態
@@ -30,8 +51,8 @@
 ### GitHub Actions
 
 1. 開啟 [Actions → WDI draft data update (ETL)](https://github.com/lok274/global-economy-explorer/actions/workflows/wdi-etl.yml)。
-2. Run workflow，選 gh-pages；last_year 留空預設上一完整 UTC 曆年，或指定例如 2025。
-3. 先跑離線測試和已登記批次檢查；再向世界銀行擷取。工作成功才上傳 artifact `wdi-draft-<run>-<attempt>`，包括 run-log 及新候選目錄（若已登記同一內容，僅輸出 no-op 日誌）。保存 30 日；須下載需長期保留的未登記候選。
+2. Run workflow，選 gh-pages；mode 選 adaptive（預設）或 full。last_year 留空預設上一完整 UTC 曆年，或指定例如 2025。
+3. 先跑離線測試和已登記批次檢查；按 Stage 73 模式決定向世界銀行擷取範圍。工作成功才上傳 artifact `wdi-draft-<run>-<attempt>`，包括 run-log 及新候選目錄（若已登記同一內容，僅輸出 no-op 日誌）。保存 30 日；須下載需長期保留的未登記候選。
 4. 下載 artifact，檢查 quality.json、changes.json、draft-review.csv、manifest.json 及原始來源。Run workflow 並不修改 Git 分支、不批准觀測、不部署。失敗不生成可用候選，查閱 Actions log 後再執行。
 
 只有手動觸發；自動排程頻率未經使用者確認，不啟用 cron。Workflow 只授權 contents: read，不設定 GitHub 寫入權限或秘密；不允許任意 API URL 輸入。同一流程群組串行。CLI 開發者須用乾淨工作樹，避免同時 register。距上次更新時間不代表資料失效，來源更新日、擷取日及發布日分開。
