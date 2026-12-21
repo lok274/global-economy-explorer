@@ -40,7 +40,11 @@ async function prepare(input,output){
  fs.writeFileSync(path.join(dest,'firebase.json'),json(config),{flag:'wx'});
  const body=json(hostingManifest(m,config));fs.writeFileSync(path.join(dest,'hosting-manifest.json'),body,{flag:'wx'});
  fs.writeFileSync(path.join(dest,'READY'),sha(body)+'\n',{flag:'wx'});
- return verifyCandidate(dest);
+ // Reopen the complete written envelope after READY. Bind the independently
+ // verified copy to the exact package originally accepted.
+ const candidate=await verifyCandidate(dest);
+ need(candidate.manifest.packageId===m.packageId,'Copied release differs');
+ return candidate;
 }
 async function verifyCandidate(dir){
  const base=path.resolve(dir);need(fs.realpathSync(base)===base&&json(fs.readdirSync(base).sort())===json(['READY','firebase.json','hosting-manifest.json','release']),'Invalid hosting envelope');
@@ -80,8 +84,10 @@ async function serveCandidate(candidate,mount){
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  return {origin:'http://127.0.0.1:'+server.address().port,close:()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve)})};
 }
-async function rehearse(dir){
- const c=await verifyCandidate(dir),site=path.join(c.base,'release','site'),inventory=new Map(c.manifest.files.map(x=>[x.path,x])),results=[];
+async function rehearseVerified(c){
+ // Private helper: c must come from a fresh, complete verifyCandidate pass
+ // in this invocation. The server still hashes every actual HTTP payload.
+ const site=path.join(c.base,'release','site'),inventory=new Map(c.manifest.files.map(x=>[x.path,x])),results=[];
  for(const mount of MOUNTS){
   const plan=shellTargets(c.manifest,p=>member(site,p).toString('utf8'),mount),server=await serveCandidate(c,mount);
   let requests=0,bytesChecked=0;
@@ -102,13 +108,21 @@ async function rehearse(dir){
  const report={...c.body,kind:'hosting-readiness-assessment',coverage:'local-http-policy-rehearsal-not-provider-emulator',providerVerification:'not-run',deployment:'not-performed',mounts:results,status:'pass'};
  return {...report,reportSha256:sha(JSON.stringify(report))};
 }
+async function rehearse(dir){return rehearseVerified(await verifyCandidate(dir));}
+async function prepareAndRehearse(input,output){
+ // prepare verifies the source, checks the copy before READY, and independently
+ // reopens the finished candidate. Use that final disk verification immediately
+ // for the same two-mount HTTP rehearsal, not two additional full passes.
+ return rehearseVerified(await prepare(input,output));
+}
 async function main(){
  const [op,...args]=process.argv.slice(2);let result;
- if(op==='--prepare'&&args.length===2)result=(await prepare(...args)).body;
+ if(op==='--prepare-and-rehearse'&&args.length===2)result=await prepareAndRehearse(...args);
+ else if(op==='--prepare'&&args.length===2)result=(await prepare(...args)).body;
  else if(op==='--verify'&&args.length===1)result=(await verifyCandidate(args[0])).body;
  else if(op==='--rehearse'&&args.length===1)result=await rehearse(args[0]);
- else throw Error('Use --prepare VERIFIED_PRODUCTION NEW_DIR | --verify DIR | --rehearse DIR');
+ else throw Error('Use --prepare-and-rehearse VERIFIED_PRODUCTION NEW_DIR | --prepare VERIFIED_PRODUCTION NEW_DIR | --verify DIR | --rehearse DIR');
  console.log(json(result));
 }
 if(require.main===module)main().catch(e=>{console.error('Hosting preparation rejected: '+e.message);process.exitCode=1});
-module.exports={firebaseConfig,responseHeaders,verifyPolicy,prepare,verifyCandidate,shellTargets,serveCandidate,rehearse,MOUNTS};
+module.exports={firebaseConfig,responseHeaders,verifyPolicy,prepare,verifyCandidate,shellTargets,serveCandidate,rehearse,prepareAndRehearse,MOUNTS};
