@@ -10,8 +10,8 @@ const expectedOfflineRequest=(page,request)=>page==='monitoring.html'&&request.m
 const CHART_URL='https://api.worldbank.org/v2/country/HKG/indicator/NY.GDP.MKTP.CD?source=2&date=2019:2025&format=json&per_page=100&footnote=y';
 function chartFixture(request){
  // Stage 65: exact single-year geography sample; never fetch in the smoke.
- const mapValues={HKG:3,USA:22,JPN:33},mapCode=Object.keys(mapValues).find(code=>request.url===CHART_URL.replace('/HKG/','/'+code+'/').replace('2019:2025','2025:2025'));
- if(request.method==='GET'&&mapCode)return JSON.stringify([{sourceid:'2',page:1,pages:1,total:1,lastupdated:'2025-12-01'},[{indicator:{id:'NY.GDP.MKTP.CD'},countryiso3code:mapCode,date:'2025',value:mapValues[mapCode],obs_status:mapCode==='JPN'?'F':'',footnote:''}]]);
+ const mapValues={HKG:3,USA:22,JPN:33},mapYear=['2025','2024'].find(y=>Object.keys(mapValues).some(code=>request.url===CHART_URL.replace('/HKG/','/'+code+'/').replace('2019:2025',y+':'+y))),mapCode=mapYear&&Object.keys(mapValues).find(code=>request.url===CHART_URL.replace('/HKG/','/'+code+'/').replace('2019:2025',mapYear+':'+mapYear));
+ if(request.method==='GET'&&mapCode)return JSON.stringify([{sourceid:'2',page:1,pages:1,total:1,lastupdated:'2025-12-01'},[{indicator:{id:'NY.GDP.MKTP.CD'},countryiso3code:mapCode,date:mapYear,value:mapValues[mapCode],obs_status:mapCode==='JPN'&&mapYear==='2025'?'F':'',footnote:''}]]);
 
  const extras={
   'NY.GDP.PCAP.CD':[10,12,null,16,18,20,22],
@@ -76,7 +76,7 @@ async function launch(browser){
 async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowser=launch}={}){
  if(!browser)return {status:'not-run',reason:'no-working-installed-chromium',browser:null,viewports:VIEWPORTS,checks:[]};
  const proc=await launchBrowser(browser);if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,viewports:VIEWPORTS,checks:[]};
- let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,chartTesting=false,chartRequests=0;
+ let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,chartTesting=false,chartRequests=0,mapRetryAttempts=0;
  const evalJS=async expression=>{const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation error');return r.result.value};
  const wait=async expression=>{for(let i=0;i<100;i++){try{if(await evalJS(expression))return true}catch{}await sleep(80)}return false};
  const key=async(key,modifiers=0)=>{for(const params of keyEvents(key,modifiers))await c.send('Input.dispatchKeyEvent',params)};
@@ -87,7 +87,7 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
   // Block every external request. All tested pages and modules are the verified package.
   c.on('Fetch.requestPaused',ev=>{
    const fixture=chartTesting?chartFixture(ev.request):null;
-   if(fixture!==null){chartRequests++;c.send('Fetch.fulfillRequest',{requestId:ev.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'*'}],body:Buffer.from(fixture).toString('base64')}).catch(()=>interceptErrors++);return}
+   if(fixture!==null){chartRequests++;const fail=ev.request.url===CHART_URL.replace('/HKG/','/USA/').replace('2019:2025','2024:2024')&&++mapRetryAttempts===1;c.send('Fetch.fulfillRequest',{requestId:ev.requestId,responseCode:fail?503:200,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'*'}],body:Buffer.from(fixture).toString('base64')}).catch(()=>interceptErrors++);return}
    const url=ev.request.url,local=url.startsWith(server.origin+'/')||/^(?:data|blob):/.test(url);if(!local){if(expectedOfflineRequest(currentPage,ev.request))expectedBlocked++;else blocked++}c.send(local?'Fetch.continueRequest':'Fetch.failRequest',local?{requestId:ev.requestId}:{requestId:ev.requestId,errorReason:'BlockedByClient'}).catch(()=>interceptErrors++)});
   for(const m of ['Page.enable','Runtime.enable','Network.enable'])await c.send(m);await c.send('Fetch.enable',{patterns:[{urlPattern:'*'}]});
   await c.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -493,7 +493,7 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        // Stage 61.1: test the public simple-query path, computed CSS (not just SVG nodes),
        // and the signed/zero/gap/forecast fixture in the actual packaged browser.
        const simpleUrl=url+'?query=1#simple-query';
-       chartTesting=true;chartRequests=0;
+       chartTesting=true;chartRequests=0;mapRetryAttempts=0;
        try{
         await c.send('Page.navigate',{url:simpleUrl});
         add('simple-query-ready',await wait("location.href==="+JSON.stringify(simpleUrl)+"&&document.readyState==='complete'&&document.getElementById('query-economy').options.length===66&&document.getElementById('query-indicator').options.length===35&&document.getElementById('legacy-review').hidden"));
@@ -563,6 +563,18 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
         add('map-narrow-contained',await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&getComputedStyle(document.querySelector('.map-scroll')).overflowX==='auto'"));
         await evalJS("(()=>{const y=document.getElementById('map-year');y.value='2024';y.dispatchEvent(new Event('input'))})()");
         add('map-stale-cleared-no-api',chartRequests===8&&await evalJS("!document.querySelector('.map-snapshot')&&!document.querySelector('table[aria-label=地圖同年原始數據]')&&document.querySelector('[data-map-code=USA]').getAttribute('data-map-state')==='unqueried'"));
+        // Stage 67: first USA 2024 read returns HTTP 503; only its explicit retry is successful.
+        await evalJS("document.getElementById('map-run').click()");
+        add('map-partial-failure',await wait("document.querySelector('[data-snapshot-code=USA]')?.dataset.snapshotState==='failed'&&!document.getElementById('map-retry').disabled"));
+        add('map-safe-failure-bounded',chartRequests===11&&mapRetryAttempts===1&&await evalJS("(()=>{const r=document.querySelector('[data-snapshot-code=USA]');return r.cells[5].textContent==='HTTP 503'&&!r.querySelector('[data-snapshot-bar]')&&!document.getElementById('map-retry').hidden&&document.querySelector('[data-snapshot-code=HKG]').cells[3].textContent==='3'})()"));
+        const retainedBefore=await evalJS("JSON.stringify([...document.querySelectorAll('.map-snapshot tbody tr')].filter(r=>r.dataset.snapshotCode!=='USA').map(r=>[...r.cells].slice(2,8).map(c=>c.textContent)))");
+        await evalJS("document.getElementById('map-retry').click()");
+        add('map-recovery',await wait("document.querySelector('[data-snapshot-code=USA]')?.dataset.snapshotState==='value'&&document.getElementById('map-retry').hidden"));
+        add('map-retry-only-failure',chartRequests===12&&mapRetryAttempts===2&&await evalJS("(()=>{const rows=[...document.querySelectorAll('.map-snapshot tbody tr')];return rows.map(r=>r.dataset.snapshotCode).join(',')==='HKG,USA,JPN'&&rows.every(r=>r.dataset.snapshotState==='value')&&rows[1].cells[3].textContent==='22'&&document.getElementById('map-retry').disabled&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1})()"));
+        add('map-retains-original-values-times',retainedBefore===await evalJS("JSON.stringify([...document.querySelectorAll('.map-snapshot tbody tr')].filter(r=>r.dataset.snapshotCode!=='USA').map(r=>[...r.cells].slice(2,8).map(c=>c.textContent)))"));
+        await evalJS("document.getElementById('map-clear').click()");
+        add('map-retry-clear-no-api',chartRequests===12&&await evalJS("!document.querySelector('.map-snapshot')&&document.getElementById('map-retry').hidden&&document.getElementById('map-retry').disabled"));
+
 
 
        }finally{chartTesting=false}

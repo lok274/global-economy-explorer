@@ -11,6 +11,11 @@ function mapSpec(indicator,year,codes,now=new Date()){
  if(!Object.hasOwn(INDICATORS,indicator)||!Array.isArray(codes)||!codes.length||codes.length>5||new Set(codes).size!==codes.length||codes.some(c=>!Object.hasOwn(LOCATIONS,c)))throw Error('選擇 1–5 個不同、有代表位置的經濟體及有效指標。');
  return codes.map(economy=>querySpec({economy,indicator,from:String(year),to:String(year)},now));
 }
+// Use fixed labels; never display arbitrary error text from an external response.
+function failureLabel(e){
+ const http=/^來源暫不可用（HTTP ([1-5]\d\d)）。$/.exec(e?.message);
+ return http?'HTTP '+http[1]:e?.name==='TimeoutError'||e?.name==='AbortError'?'逾時／中止':/^(來源|地圖比較範圍不符)/.test(e?.message)?'來源驗證失敗':e?.name==='TypeError'?'連線／讀取失敗':'查詢失敗';
+}
 async function fetchMap(indicator,year,codes,query=fetchQuery,now=new Date()){
  const specs=mapSpec(indicator,year,codes,now);
  const settled=await Promise.allSettled(specs.map(async s=>{
@@ -18,7 +23,9 @@ async function fetchMap(indicator,year,codes,query=fetchQuery,now=new Date()){
   if(r.economy!==s.economy||r.indicator!==s.indicator||r.first!==s.first||r.last!==s.last||r.rows.length!==1||r.rows[0].year!==s.first)throw Error('地圖比較範圍不符');
   return r;
  }));
- return {results:settled.filter(r=>r.status==='fulfilled').map(r=>r.value),failed:specs.filter((_,i)=>settled[i].status==='rejected').map(s=>s.economy)};
+ const results=[],failed=[],errors={};
+ settled.forEach((r,i)=>{const code=specs[i].economy;if(r.status==='fulfilled')results.push(r.value);else{failed.push(code);errors[code]=failureLabel(r.reason)}});
+ return {results,failed,errors};
 }
 function mapState(result){
  if(!result)return 'unqueried';const p=result.rows[0];
