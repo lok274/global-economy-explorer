@@ -10,3 +10,36 @@
 .recovery-controls input{display:block;margin-top:5px;max-width:100%}
 #summary dd{overflow-wrap:anywhere}
 @media(max-width:700px){.objective-grid,.command-grid{grid-template-columns:1fr}}
+
+/* Stage 70: compact everyday workflow; technical material is available on demand. */
+#main{max-width:1080px;gap:14px}
+#main .page-head,#main .recovery-notice{margin-bottom:0}
+.recovery-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.recovery-heading .btn{flex-shrink:0}
+.recovery-controls{align-items:flex-end;gap:12px}
+.recovery-actions,.recovery-links{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+.recovery-details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;min-width:0}
+.recovery-details summary{cursor:pointer;font-weight:650;color:var(--accent-deep);line-height:1.5}
+.recovery-details[open] summary{margin-bottom:10px}
+.recovery-facts{display:grid;grid-template-columns:minmax(100px,auto) minmax(0,1fr);gap:8px 12px;margin:12px 0}
+.recovery-facts dt{font-weight:600;color:var(--muted)}
+.recovery-facts dd{margin:0;overflow-wrap:anywhere}
+.record-status{padding:10px 12px;background:#f5f8f7;border-radius:8px;overflow-wrap:anywhere}
+.record-status p{margin:4px 0 0}
+.record-status p:empty{margin:0}
+.recovery-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.recovery-metrics>div{border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.recovery-metrics dt{font-size:12px;color:var(--muted);font-weight:600}
+.recovery-metrics dd{margin:6px 0 0;font-size:16px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.recovery-metrics dd.recovery-result{font-size:12px;font-weight:600;color:var(--muted)}
+#report-summary{margin-top:16px}
+.recovery-steps,.recovery-full-steps{padding-left:22px;margin:12px 0;line-height:1.65}
+.recovery-steps li,.recovery-full-steps li{margin:6px 0}
+@media(max-width:700px){
+  .recovery-metrics{grid-template-columns:1fr}
+  .recovery-controls label{flex-basis:100%}
+  .recovery-actions{width:100%}
+  .recovery-actions .btn{flex:1}
+  .recovery-facts{grid-template-columns:1fr;gap:3px}
+  .recovery-facts dd{margin-bottom:8px}
+}

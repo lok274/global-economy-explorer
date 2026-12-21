@@ -65,11 +65,20 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   eq((await inspectFiles(asBlob(m),null,{digest})).report,null);
   await reject(()=>inspectFiles(asBlob(m),new Blob(['{}']),{digest}),/正規化/);
   await reject(()=>inspectFiles(new Blob(['x'.repeat(MAX_MANIFEST+1)]),null,{digest}),/大小/);
-  class El{constructor(){this.children=[];this.events={};this.textContent='';this.value='';this.files=[]}appendChild(e){this.children.push(e)}replaceChildren(...x){this.children=x}addEventListener(e,f){this.events[e]=f}}
-  const nodes=new Map(),doc={getElementById:id=>{if(!nodes.has(id))nodes.set(id,new El());return nodes.get(id)},createElement:()=>new El()},get=doc.getElementById;
+  class El{constructor(tagName=''){this.tagName=tagName;this.children=[];this.events={};this.textContent='';this.value='';this.files=[];this.open=false}appendChild(e){this.children.push(e)}replaceChildren(...x){this.children=x}addEventListener(e,f){this.events[e]=f}}
+  const nodes=new Map(),doc={getElementById:id=>{if(!nodes.has(id))nodes.set(id,new El());return nodes.get(id)},createElement:tag=>new El(tag)},get=doc.getElementById;
   mountRecoveryConsole(doc,{digest});ok(get('summary').hidden);eq(get('runbook-list').children.length,5);eq(get('scenario-list').children.length,4);
   get('manifest-file').files=[asBlob(m)];get('report-file').files=[asBlob(report)];await get('inspect').events.click();ok(!get('summary').hidden);ok(!get('report-summary').hidden);ok(get('feedback').textContent.includes('未讀取實際'));get('clear').events.click();ok(get('summary').hidden);ok(get('report-summary').hidden);
   get('manifest-file').files=[new Blob(['bad'])];await get('inspect').events.click();ok(get('feedback').textContent.includes('拒絕'));
+  // Stage 70: default view is brief; detailed evidence is accessible, and stale details never remain visible.
+  const html=read('recovery.html');
+  for(const id of ['cli-commands','objectives','record-details','runbook-details'])ok(new RegExp('<details id="'+id+'" class="recovery-details">').test(html));
+  for(const id of ['commands','evidence','runbook','manifest-file','report-file','inspect','clear','size','storage-size','snapshot-id','payload-bytes','storage-bytes'])ok(html.includes('id="'+id+'"'));
+  eq(get('runbook-list').children[0].tagName,'li');eq(get('scenario-list').children[0].tagName,'li');
+  get('manifest-file').files=[asBlob(m)];get('report-file').files=[];await get('inspect').events.click();ok(!get('summary').hidden&&get('report-summary').hidden);ok(get('size').textContent.includes('MiB'));ok(get('storage-size').textContent.includes('去重物件'));eq(get('payload-bytes').textContent,m.totalBytes.toLocaleString('en-US')+' bytes');eq(get('storage-bytes').textContent,m.storage.bytes.toLocaleString('en-US')+' bytes');
+  eq(get('snapshot-id').textContent,m.snapshotId);get('record-details').open=true;get('report-file').events.change();ok(get('summary').hidden&&get('report-summary').hidden&&!get('record-details').open);
+  get('manifest-file').files=[asBlob(legacy)];get('report-file').files=[asBlob(legacyReport)];await get('inspect').events.click();ok(get('storage-size').textContent.includes('舊版完整檔案'));ok(!get('report-summary').hidden);eq(get('storage-bytes').textContent,legacy.totalBytes.toLocaleString('en-US')+' bytes');
+  get('manifest-file').files=[asBlob(m)];await get('inspect').events.click();ok(get('summary').hidden&&get('report-summary').hidden);ok(get('feedback').textContent.includes('拒絕'));
   const graph=reachableModuleGraph('recovery/console.js');ok(graph.every(p=>p.startsWith('recovery/')||p==='data/acceptance-release.js'));ok(!reachableModuleGraph('app/core/bootstrap.js').some(p=>p.startsWith('recovery/')));eq(htmlEntries(read('recovery.html'))[0].file,'recovery/console.js');
   const wf=read('.github/workflows/research-validation.yml');ok(wf.includes('--backup recovery-output/snapshot'));ok(wf.includes('recovery-output/capacity.json'));ok(wf.includes('--drill recovery-output/snapshot recovery-output/restored'));ok(wf.includes('include-hidden-files: true'));ok(wf.includes('continuity-source-'));ok(!wf.includes('contents: write'));ok(!wf.includes('scripts/security-backup.js --create'));
   console.log('Disaster recovery: '+n+' checks passed; actual '+m.files.length+' source files, '+m.totalBytes+' bytes, '+m.storage.objects+' objects / '+m.storage.bytes+' object bytes, verified restore '+report.assessment.isolatedRestoreMs+' ms; Git fixture, tamper rejection, simulated DOM. No deployment.');
