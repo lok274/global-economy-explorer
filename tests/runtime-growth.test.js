@@ -96,6 +96,24 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   verifyScopeBinding(html,scope,files.includes(SCOPE_FILE)?PAGE_SCOPE_MODULE:undefined,fs.readFileSync(path.join(root,SCOPE_FILE)),{bound:true,primary:page==='index.html'});
  }
  assert.ok(consumers>0);
+ // Stage 84: the consolidated runtime gate must fail closed before reading
+ // scope or touching runtime assets, even in explicit generation modes.
+ for(const flags of [[],['--plan'],['--write']]){
+  execFileSync(process.execPath,['-e',`
+   const assert=require('node:assert/strict'),cp=require('node:child_process'),path=require('node:path');
+   const script=path.resolve('scripts/runtime-release.js');
+   process.argv=[process.execPath,script,...${JSON.stringify(flags)}];
+   const fault=new Error('Synthetic acceptance failure');let calls=0;
+   cp.execFileSync=(exe,args,options)=>{
+    calls++;assert.equal(exe,process.execPath);
+    assert.deepEqual(args,[path.resolve('scripts/acceptance-release.js')]);
+    assert.deepEqual(options,{cwd:process.cwd(),stdio:'inherit'});
+    throw fault;
+   };
+   assert.throws(()=>require(script),error=>error===fault);
+   assert.equal(calls,1);
+  `],{cwd:root,stdio:'inherit',timeout:120000});
+ }
  const plan=JSON.parse(execFileSync(process.execPath,['scripts/runtime-release.js','--plan'],{cwd:root,encoding:'utf8',timeout:120000}).trim().split('\n').at(-1));
  assert.deepEqual(plan,{newRoots:0,newFiles:0,newBytes:0,updatedPages:0,reusedRoots:PAGES.length});
  console.log('Runtime growth: full page scope binding, '+consumers+' consumers, projected module execution, legacy compatibility, malformed scope rejection, stable runtime ID, shared page registry parity and zero-growth clean plan verified.');

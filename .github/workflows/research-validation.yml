@@ -210,8 +210,6 @@ jobs:
         run: node tests/lean-ci-maintenance.test.js
       - name: Validate stable runtime scope binding and growth
         run: node --experimental-vm-modules tests/runtime-growth.test.js
-      - name: Validate scope version
-        run: node scripts/acceptance-release.js
       - name: Validate immutable runtime release assets
         run: node scripts/runtime-release.js
       - name: Validate progress and phase acceptance
