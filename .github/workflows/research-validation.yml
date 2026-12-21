@@ -254,12 +254,7 @@ jobs:
       - name: Prepare verified static release candidates for all environments
         run: |
           mkdir -p release-output
-          node scripts/release-management.js --package production release-output/production
-          node scripts/release-management.js --package preview release-output/preview
-          node scripts/release-management.js --package development release-output/development
-          node scripts/release-management.js --verify-package release-output/production
-          node scripts/release-management.js --verify-package release-output/preview
-          node scripts/release-management.js --verify-package release-output/development
+          node scripts/release-management.js --package-all release-output
       - name: Store release verification manifests or trusted full candidates (no deployment)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
         with:

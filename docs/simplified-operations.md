@@ -76,3 +76,8 @@ Stage 70 實際合併驗收的三環境 ZIP 約 10.17 MB，同一批三份 manif
 ## Stage 75 — Configuration & Documentation Consolidation
 
 日常 README 與代理開發規格改為導向本手冊；Stage 74 完整紀錄以固定 Git 版本保留，專題及 v2 原始設計文件仍在。Node 端 runtime 入口表集中於 `scripts/site-manifest.js` 的 `RUNTIME_PAGES`，供 runtime 產生、驗收 scope 正規化及模組入口解析使用。詳見 [配置管理](configuration-management.md#stage-75--configuration--documentation-consolidation)；現行安全、發布及備份規則不變。
+
+
+## Stage 76 — Release Preparation Efficiency
+
+CI 及本機三環境候選一律優先使用 [批次發布準備](release-management.md#stage-76--release-preparation-efficiency)：乾淨 checkout、空的輸出目錄、共用一次完整來源預檢。保留 production／preview／development 各自完整建置、逐檔核對和最終獨立完整套件驗證；其他安全、研究、瀏覽器、效能、備份復原、工件留存和手動部署閘門不變。這項精簡只降低重複工作，不授權部署、不發布正式數據。

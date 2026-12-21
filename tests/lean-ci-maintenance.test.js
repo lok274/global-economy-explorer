@@ -20,10 +20,9 @@ assert.ok(workflow.includes('  RETAIN_FULL_RELEASE: '+expression(trust+" && 'yes
 assert.equal((workflow.match(/RETAIN_FULL_RELEASE:/g)||[]).length,1);
 const build=step('Prepare verified static release candidates for all environments');
 assert.ok(!/^        if:/m.test(build),'Package creation/verification must not be event gated');
-for(const env of ['production','preview','development']){
- assert.ok(build.includes('node scripts/release-management.js --package '+env+' release-output/'+env));
- assert.ok(build.includes('node scripts/release-management.js --verify-package release-output/'+env));
-}
+assert.ok(build.includes('mkdir -p release-output'));
+assert.ok(build.includes('node scripts/release-management.js --package-all release-output'));
+assert.equal((build.match(/node scripts\/release-management\.js/g)||[]).length,1,'One batch with three independent full package validations');
 const store=step('Store release verification manifests or trusted full candidates (no deployment)');
 assert.ok(!/^        if:/m.test(store),'Each validated run must keep the appropriate evidence');
 assert.ok(store.includes('name: '+expression("env.RETAIN_FULL_RELEASE == 'yes' && 'release-candidates' || 'release-manifests'")+'-'+expression('github.run_id')+'-'+expression('github.run_attempt')));

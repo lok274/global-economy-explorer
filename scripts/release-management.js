@@ -170,6 +170,35 @@ async function verifyPackage(dir){
  ensure(json(m)===bytes.toString('utf8')&&safeRead(dest,'READY',256).toString('utf8')===hash(bytes)+'\n','Manifest canonical bytes or READY mismatch');
  await validateManifest(m,{digest});await verifyPayload(dest,m);return m;
 }
+// One shared source preflight, then the same independent plan/write/verify
+// pipeline for every environment. A batch is only successful after all payloads
+// and READY envelopes have passed final verification against the same clean SHA.
+async function packageAll(dir){
+ const {TARGETS}=await import('../release/policy.js'),base=path.resolve(dir);
+ ensure(fs.existsSync(base)&&fs.realpathSync(base)===base&&fs.lstatSync(base).isDirectory(),'Batch destination must be an existing real directory');
+ ensure(fs.readdirSync(base).length===0,'Batch destination must be empty');
+ const targets=TARGETS.map(({id})=>({environment:id,dir:destination(path.join(base,id),id)}));
+ const commit=sourceCommit({requireClean:true});
+ ensure(commit,'Batch preparation requires a clean exact Git checkout');
+ const checkSource=()=>ensure(sourceCommit({requireClean:true})===commit,'Batch source changed during preparation');
+ preflight();checkSource();
+ const planned=[];
+ for(const t of targets){
+  const p=await createPlan(t.environment,{commit});
+  checkSource();
+  if(planned.length)ensure(p.manifest.sourceScope===planned[0].sourceScope&&p.manifest.configurationRevision===planned[0].configurationRevision&&p.manifest.configurationSha256===planned[0].configurationSha256,'Batch source scope or configuration changed');
+  planned.push(await writePackage(p,t.dir));
+ }
+ const packages=[];
+ for(const [i,t] of targets.entries()){
+  const m=await verifyPackage(t.dir);
+  ensure(m.packageId===planned[i].packageId&&m.environment===t.environment&&m.sourceCommit===commit,'Batch verification differs from expected package identity');
+  packages.push({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,status:'integrity-verified-not-deployed'});
+ }
+ checkSource();
+ ensure(fs.readdirSync(base).sort().join('\0')===targets.map(t=>t.environment).sort().join('\0'),'Unexpected batch output');
+ return {sourceCommit:commit,sourceScope:planned[0].sourceScope,sourcePreflightRuns:1,status:'all-candidates-verified-not-deployed',packages};
+}
 async function rollbackPlan(target,current){
  const {compareManifests}=await import('../release/manifest.js');
  const a=await verifyPackage(target),b=await verifyPackage(current);ensure(a.packageId!==b.packageId,'No release difference');
@@ -230,12 +259,13 @@ async function main(){
  if(flag==='--serve'&&args.length===1){await servePackage(args[0]);return}
  if(flag==='--verify'&&!args.length){preflight();for(const e of ['production','preview','development']){const p=await createPlan(e);console.log('Release '+e+': '+p.manifest.files.length+' files, '+p.manifest.totalBytes+' bytes, manifest verified.')}return}
  if(flag==='--package-full-compat'&&args.length===1){preflight();const p=await createPlan('production',{commit:sourceCommit({requireClean:true}),fullCompatibility:true});const m=await writePackage(p,args[0]);await verifyPackage(args[0]);console.log(json({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,status:'full-compatibility-candidate-not-deployed'}));return}
+ if(flag==='--package-all'&&args.length===1){console.log(json(await packageAll(args[0])));return}
  if(flag==='--package'&&args.length===2){preflight();const p=await createPlan(args[0],{commit:sourceCommit({requireClean:true})});const m=await writePackage(p,args[1]);await verifyPackage(args[1]);console.log(json({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,status:'candidate-not-deployed'}));return}
  if(flag==='--probe-production'&&!args.length){
   if(process.env.GITHUB_ACTIONS==='true')ensure(process.env.GITHUB_REF==='refs/heads/gh-pages'&&process.env.GITHUB_EVENT_NAME==='workflow_dispatch','Production probe requires trusted manual workflow');
   preflight();execFileSync(process.execPath,['tests/retained-reference.test.js'],{cwd:root,stdio:'pipe'});const r=await probeProduction(await createPlan('production'));console.log(json(r));if(r.status!=='match')process.exitCode=1;return
  }
- throw Error('Use --verify | --package ENV NEW_DIR | --package-full-compat NEW_DIR | --verify-package DIR | --serve DIR | --plan-rollback TARGET_DIR CURRENT_DIR | --probe-production');
+ throw Error('Use --verify | --package-all EMPTY_DIR | --package ENV NEW_DIR | --package-full-compat NEW_DIR | --verify-package DIR | --serve DIR | --plan-rollback TARGET_DIR CURRENT_DIR | --probe-production');
 }
 if(require.main===module)main().catch(e=>{console.error('Release blocked: '+e.message);process.exitCode=1});
-module.exports={sourceCommit,createPlan,writePackage,verifyPackage,rollbackPlan,servePackage,probeProduction,referenceProbeTargets,runtimeId};
+module.exports={sourceCommit,createPlan,writePackage,verifyPackage,packageAll,rollbackPlan,servePackage,probeProduction,referenceProbeTargets,runtimeId};

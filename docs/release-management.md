@@ -19,16 +19,15 @@ Node 22+, no dependencies. Run these in the repo after the original acceptance g
 ```sh
 node scripts/release-management.js --verify
 npm test
-node scripts/release-management.js --package production ../production-release
-node scripts/release-management.js --package preview ../preview-release
-node scripts/release-management.js --package development ../development-release
-node scripts/release-management.js --verify-package ../production-release
-node scripts/release-management.js --serve ../preview-release
+mkdir ../release-candidates
+node scripts/release-management.js --package-all ../release-candidates
+node scripts/release-management.js --verify-package ../release-candidates/production
+node scripts/release-management.js --serve ../release-candidates/preview
 ```
 
 Choose new directories with existing nonsymlink parents; output outside repo, or the exact ignored CI release-output/ENV path. Never commit artifacts. The package contains manifest.json, READY and site/. It is a curated static projection, not a Git repository, source build workspace or backup: all pages, required root style/prepaint, public data and schemas, docs, examples, review submissions and runtime are included, but .git, CI, scripts, tests and private files are not included. Production v8 defaults to a bounded candidate with current and explicitly pinned Stage 48–49 runtime closures. All older immutable bytes remain in the source repository, not in this candidate; old cached HTML may request omitted URLs. Use the explicit full-compatibility export for complete source runtime coverage subject to hard envelope limits. Neither mode authorizes publishing; do not replace the branch or migrate hosting without a reviewed URL compatibility/recovery decision. See [runtime lifecycle](runtime-lifecycle.md).
 
-Preflight executes config, runtime/acceptance and security validation. CI runs all existing tests first, binds the candidate to a clean exact checked-out Git commit, then packages and verifies all environments; local dirty/non-Git workspace is explicitly unbound. Manifest includes policy, environment, commit (or null), acceptance scope, configuration revision/digest, page bootstrap mappings and every payload path, byte length and SHA-256; sorted records aggregate SHA-256 and package ID are deterministic for the same source/environment. READY is written only after verifying exact payload. The read-only verifier recomputes actual content, checks manifest consistency, selected content-scoped runtime IDs, environment markers and exact registered configuration/profile and acceptance scope, rejects missing/extra paths, symlinks and mismatches. SHA-256 detects differences, but a self-authored manifest is not a signature or approval. Keep GitHub run artifact and source commit together.
+Preflight executes config, runtime/acceptance and security validation. CI runs all existing tests first, binds the candidate to a clean exact checked-out Git commit, then packages and verifies all environments. The batch command requires a clean Git checkout; the legacy individual local package command still permits explicitly unbound dirty/non-Git output. Manifest includes policy, environment, commit (or null), acceptance scope, configuration revision/digest, page bootstrap mappings and every payload path, byte length and SHA-256; sorted records aggregate SHA-256 and package ID are deterministic for the same source/environment. READY is written only after verifying exact payload. The read-only verifier recomputes actual content, checks manifest consistency, selected content-scoped runtime IDs, environment markers and exact registered configuration/profile and acceptance scope, rejects missing/extra paths, symlinks and mismatches. SHA-256 detects differences, but a self-authored manifest is not a signature or approval. Keep GitHub run artifact and source commit together.
 
 The local server validates entire package first, binds only the fixed loopback port for its environment, serves only inventoried GET/HEAD bytes with MIME type and no-store, rechecks hashes for changed files. Not an internet deployment service. No directory listing or mutations.
 
@@ -56,3 +55,12 @@ Plan checks both exact payloads, inventories changed files and marks data/schema
 ## Console
 
 release.html displays source acceptance scope, local target ports, imports a bounded canonical manifest and optionally another production manifest to compare. Web Crypto verifies list digest and package ID; manifest-only check is not actual file verification or GitHub identity. Browser stores nothing and never deploys. Test suite covers source/alternate environment isolation, true ESM snapshot and storage key resolution, package byte integrity, path rejection, recovery planning, HTTP loopback smoke check, fixed endpoint probe using fixtures, and simulated DOM. Real browser visual and live provider verification remain separate.
+
+
+## Stage 76 — Release Preparation Efficiency
+
+`--package-all EMPTY_DIR` is the default three-environment release preparation command for CI and local maintenance. It uses the existing fixed production, preview and development targets, with one complete shared configuration/runtime/security/public-content preflight. It requires a clean exact Git checkout and an existing empty, nonsymlink output directory outside the repository or the exact ignored `release-output/` directory. Recheck source identity throughout; compare all three package source scopes and configuration revisions/digests. No existing destination is overwritten.
+
+Each environment still gets its own complete plan, payload, manifest, READY and exact environment/runtime checks. After all three writes, independently reopen and verify all three complete envelopes and confirm each expected package ID and source commit. Only then output `all-candidates-verified-not-deployed` with the three package summaries; a nonzero exit or a partial output directory is not a successful batch. No top-level artifact or package format change. Use a fresh empty directory when retrying. CI replaces six CLI invocations with one, reducing repeated source preflight calls from three to one; downstream Firebase rehearsal, browser, performance, source backup, isolated restore, artifact retention/trust gates and manual production probe remain unchanged. No automatic deployment, new dependency, permission, data publication or runtime changes.
+
+For a single environment or previous package, the original `--package ENV NEW_DIR` and `--verify-package DIR` remain available. For history/forward recovery use the existing verified tools; do not overwrite earlier data, packages, or runtime.
