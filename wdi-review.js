@@ -1,12 +1,6 @@
 import {mountSimpleQuery} from "./review/simple-query.js";
-
-// Simple lookup keeps the legacy graph isolated.
 mountSimpleQuery();
-if(new URLSearchParams(location.search).get("query")==="1"){
- document.getElementById("legacy-review").hidden=true;
-}else{
- document.getElementById("legacy-review").hidden=false;
- import("./review/legacy-review.js").catch(()=>{
-  document.getElementById("load-status").textContent="歷史資料工具未能載入；請重新整理。簡易數據查詢仍可使用。";
- });
-}
+const $=id=>document.getElementById(id),m=$('economy-map');let loaded=false;
+m.ontoggle=async()=>{if(m.open&&!loaded){loaded=true;try{(await import('./review/economy-map.js')).mountEconomyMap(m.lastElementChild)}catch{loaded=false;m.lastElementChild.textContent='地圖失敗，收合重試'}}};const simple=new URLSearchParams(location.search).get("query")==="1";
+$('legacy-review').hidden=simple;
+if(!simple)import("./review/legacy-review.js").catch(()=>{$('load-status').textContent="歷史工具失敗。"});
