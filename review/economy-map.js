@@ -14,17 +14,17 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
  const zoom=button('map-focus-region','放大目前地區'),world=button('map-world-view','世界全圖'),apply=button('map-apply','套用至主要查詢'),add=button('map-add','加入地圖數據'),clear=button('map-clear','清除地圖數據');
  const info=el('p','','map-selection'),picked=el('p','','map-selection'),status=el('p','','trend-note'),graphHost=el('div','','query-chart-scroll map-scroll'),legend=el('p','','trend-note'),resultsHost=el('div');
  const ind=field('map-indicator','地圖指標',Object.entries(INDICATORS).map(([code,[name]])=>[code,name])),year=el('input'),yearLabel=el('label','共同年份');year.id='map-year';year.type='number';year.min='1960';year.max=String(now().getUTCFullYear());year.step='1';year.value=String(now().getUTCFullYear()-1);yearLabel.setAttribute('for',year.id);yearLabel.append(year);
- const run=button('map-run','查詢地圖數據');status.setAttribute('role','status');info.setAttribute('aria-live','polite');
+ const run=button('map-run','查詢地圖數據'),retry=button('map-retry','重試失敗項目');status.setAttribute('role','status');info.setAttribute('aria-live','polite');
  const filters=el('div','','trend-selects'),actions=el('div','','map-actions'),fields=el('div','','trend-selects'),dataActions=el('div','','map-actions');
- filters.append(region.l,searchLabel,list.l);actions.append(zoom,world,apply,add);fields.append(ind.l,yearLabel);dataActions.append(run,clear);
+ filters.append(region.l,searchLabel,list.l);actions.append(zoom,world,apply,add);fields.append(ind.l,yearLabel);dataActions.append(run,retry,clear);
  const source=el('p','地圖底圖：'),ne=el('a','Natural Earth（公開領域）'),wb=el('a','World Bank 經濟體位置資料');
  ne.href='https://www.naturalearthdata.com/downloads/110m-physical-vectors/';wb.href='https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries';for(const a of [ne,wb]){a.target='_blank';a.rel='noopener noreferrer'}source.append(ne,el('span','；位置：'),wb,el('span','。陸地輪廓及代表位置僅作地理導覽，不表示行政邊界、政治立場或統計覆蓋面積。'));
- host.replaceChildren(el('p','65 個有代表位置的 WDI 經濟體；歐盟聚合可從清單選取，沒有獨立點位。點選或搜尋後可套用至主要查詢；不會自動讀取數據。'),filters,actions,info,graphHost,legend,source,el('h3','地圖數據（最多五個經濟體）'),picked,fields,dataActions,status,resultsHost);
+ host.replaceChildren(el('p','65 個 WDI 經濟體有代表位置；歐盟聚合只列於清單。點選或搜尋後可套用至主要查詢，不會自動讀取數據。'),filters,actions,info,graphHost,legend,source,el('h3','地圖數據（最多五個經濟體）'),picked,fields,dataActions,status,resultsHost);
  let active=get('query-economy')?.value||'HKG';if(!Object.hasOwn(ECONOMIES,active))active='HKG';
- let selected=Object.hasOwn(LOCATIONS,active)?[active]:[],results=[],failed=[],busy=false,zoomed=false,scope=null;
+ let selected=Object.hasOwn(LOCATIONS,active)?[active]:[],results=[],failed=[],errors={},busy=false,zoomed=false,scope=null;
  region.s.value='';ind.s.value=get('query-indicator')?.value||'NY.GDP.MKTP.CD';if(!Object.hasOwn(INDICATORS,ind.s.value))ind.s.value='NY.GDP.MKTP.CD';
  const visible=()=>mapChoices(region.s.value,search.value||'');
- function reset(){results=[];failed=[];scope=null;resultsHost.replaceChildren();status.textContent='選擇指標及同一年份，按查詢才讀取。'}
+ function reset(){results=[];failed=[];errors={};scope=null;resultsHost.replaceChildren();status.textContent='選擇指標及同一年份，按查詢才讀取。'}
  function markerState(code){if(failed.includes(code))return 'failed';return mapState(results.find(r=>r.economy===code))}
  function markerColor(state,v,scale){
   if(state==='value'){const t=scale.ratio(v);return 'rgb('+Math.round(178-148*t)+','+Math.round(219-118*t)+','+Math.round(219-108*t)+')'}
@@ -54,7 +54,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
   info.textContent=active?ECONOMIES[active]+'（'+active+'） · '+(REGIONS[active]||'')+(LOCATIONS[active]?(LOCATIONS[active][2]?' · '+LOCATIONS[active][2]:' · 世界銀行代表位置'):' · 區域聚合，無獨立點位')+(scope?' · '+LABELS[state]+(p&&p.value!==null?' '+p.value+' '+INDICATORS[scope.indicator][1]:''):''):'沒有符合搜尋的經濟體。';
   picked.textContent='已選 '+selected.length+' / 5：'+(selected.map(c=>ECONOMIES[c]).join('、')||'未選擇');
   apply.disabled=!active;add.disabled=busy||!Object.hasOwn(LOCATIONS,active)||(!selected.includes(active)&&selected.length>=5);add.textContent=selected.includes(active)?'移除地圖數據':'加入地圖數據';
-  run.disabled=busy||!selected.length;clear.disabled=busy||!selected.length;zoom.disabled=!dots.length;world.disabled=!zoomed;
+  run.disabled=clear.disabled=busy||!selected.length;retry.hidden=!failed.length;retry.disabled=busy||retry.hidden;zoom.disabled=!dots.length;world.disabled=!zoomed;
   legend.textContent='白色：未查詢；藍綠：非 F 有值（只按本次樣本最小至最大著色）；黃：F 預測；灰：缺值／未回傳；紅：失敗。'+(scope?' '+scope.year+' · '+INDICATORS[scope.indicator][0]+'（'+INDICATORS[scope.indicator][1]+'）'+(scale.lo!==null?'；本次樣本範圍 '+scale.lo+' 至 '+scale.hi:''):'');
  }
  function populate(){
@@ -72,7 +72,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
     g.append(svg('line',{x1:x,x2:x,y1:0,y2:18,stroke:'#607185'}),r.value===0?svg('circle',{cx:x,cy:9,r:3,fill:'#155868','data-snapshot-zero':'true'}):svg('rect',{x:Math.min(x,e),y:3,width:Math.abs(x-e),height:12,fill:'#155868','data-snapshot-bar':'true'}));cell.append(g)}
    row.append(cell);
    const link=el('a','原始來源 ↗');link.href=querySpec({economy:code,indicator:scope.indicator,from:scope.year,to:scope.year},now()).url;link.target='_blank';link.rel='noopener noreferrer';
-   for(const v of [scope.year,p&&p.value!==null?String(p.value):'—',INDICATORS[scope.indicator][1],p?statusLabel(p):'查詢失敗',p?.footnote||'—',result?(result.updated||'未提供')+'／'+result.fetchedAt:'—'])row.append(el('td',v));const td=el('td');td.append(link);row.append(td);body.append(row)
+   for(const v of [scope.year,p&&p.value!==null?String(p.value):'—',INDICATORS[scope.indicator][1],p?statusLabel(p):errors[code]||'查詢失敗',p?.footnote||'—',result?(result.updated||'未提供')+'／'+result.fetchedAt:'—'])row.append(el('td',v));const td=el('td');td.append(link);row.append(td);body.append(row)
   }
   t.setAttribute('aria-label','地圖同年原始數據');t.append(head,body);const scroll=el('div','','scroll trend-insight-scroll');scroll.setAttribute('tabindex','0');scroll.append(t);resultsHost.replaceChildren(el('h4','同年度經濟體快照比較'),el('p','按選取順序；'+m.count+' / '+selected.length+' 個非 F 有值。'+(m.count?'零基準 '+m.min+' 至 '+m.max:'無可繪製值')+'；非 F 不保證為確認實績。','trend-note'),scroll)
  }
@@ -81,13 +81,17 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
  add.addEventListener('click',()=>{if(busy||!Object.hasOwn(LOCATIONS,active))return;if(selected.includes(active))selected=selected.filter(c=>c!==active);else if(selected.length<5)selected.push(active);reset();draw()});
  clear.addEventListener('click',()=>{if(busy)return;selected=[];reset();draw()});
  for(const [c,event] of [[ind.s,'change'],[year,'input'],[year,'change']])c.addEventListener(event,()=>{if(!busy){reset();draw()}});
- run.addEventListener('click',async()=>{
-  if(busy)return;let s;try{s=mapSpec(ind.s.value,year.value,selected,now())}catch(e){status.textContent=e.message;return}
-  busy=true;reset();scope={indicator:s[0].indicator,year:String(s[0].first)};ind.s.disabled=year.disabled=true;draw();status.textContent='正在讀取地圖數據…';
-  try{const r=await fetchMap(scope.indicator,scope.year,selected,query,now());results=r.results;failed=r.failed;renderResults();status.textContent='成功讀取 '+results.length+' / '+selected.length+' 個經濟體；只展示本次選取樣本。'+(failed.length?' 失敗：'+failed.map(c=>ECONOMIES[c]).join('、'):'')}
-  catch{status.textContent='地圖查詢未能完成；沒有舊數據。'}
+ async function runSample(onlyFailed=false){
+  if(busy)return;
+  if(onlyFailed&&(!failed.length||scope?.year!==year.value||scope.indicator!==ind.s.value))return;
+  const codes=onlyFailed?failed:selected;let s;try{s=mapSpec(ind.s.value,year.value,codes,now())}catch(e){status.textContent=e.message;return}
+  busy=true;if(!onlyFailed){reset();scope={indicator:s[0].indicator,year:String(s[0].first)}}
+  ind.s.disabled=year.disabled=true;draw();status.textContent=onlyFailed?'重試中…保留成功結果。':'正在讀取地圖數據…';
+  try{const r=await fetchMap(scope.indicator,scope.year,codes,query,now());results.push(...r.results);failed=r.failed;errors=r.errors;renderResults();status.textContent='已讀取 '+results.length+' / '+selected.length+' 個經濟體；'+(onlyFailed?'保留各列原擷取時間。':'只展示本次選取樣本。')+(failed.length?' 失敗：'+failed.map(c=>ECONOMIES[c]).join('、'):'')}
+  catch{status.textContent=onlyFailed?'重試未完成；保留原樣本。':'地圖查詢未能完成；沒有舊數據。'}
   finally{busy=false;ind.s.disabled=year.disabled=false;draw()}
- });
+ }
+ run.addEventListener('click',()=>runSample());retry.addEventListener('click',()=>runSample(true));
  reset();populate();
 }
 export { mountEconomyMap };
