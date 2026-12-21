@@ -23,10 +23,38 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   const linked=path.join(tmp,'linked');fs.symlinkSync(tmp,linked);await reject(()=>packageAll(linked),/existing real directory/);fs.unlinkSync(linked);
   // Count actual history scans, not a self-reported summary. The batch must
   // match separately planned package IDs without retaining global audit state.
-  const lifecycle=require('../scripts/runtime-lifecycle'),audit=lifecycle.sourceInventory;
-  let audits=0,batch;
+  const lifecycle=require('../scripts/runtime-lifecycle'),audit=lifecycle.sourceInventory,rootPrefix=lifecycle.runtimeRoot,indexRoots=lifecycle.indexRoots;
+  // Stage 85: compare every selected runtime path with the old exhaustive
+  // prefix algorithm on the real inventory, including environment rewrites.
+  const sourceRuntime=require('../scripts/security-framework').repoFiles().filter(p=>p.startsWith('runtime/')&&payloadPath(p));
+  const sourcePages=prod.manifest.pages.map(p=>[p.page,rootPrefix(p.bootstrap)]),sourceByPage=new Map(sourcePages);
+  let legacyComparisons=0;
+  for(const plan of plans){
+   const m=plan.manifest,selected=[...new Set([...sourcePages.map(x=>x[1]),...m.runtimeRetention.compatibilityRoots])].sort();
+   const legacy=sourceRuntime.filter(file=>selected.some(prefix=>{legacyComparisons++;return file.startsWith(prefix)}));
+   const projectedToSource=new Map(m.pages.map(p=>[rootPrefix(p.bootstrap),sourceByPage.get(p.page)]));
+   const actual=m.files.filter(r=>r.path.startsWith('runtime/')).map(r=>{
+    const prefix=rootPrefix(r.path);return (projectedToSource.get(prefix)||prefix)+r.path.slice(prefix.length);
+   }).sort();
+   eq(actual,[...legacy].sort());
+   const groups=indexRoots(m.files);
+   for(const p of m.pages){const prefix=rootPrefix(p.bootstrap);eq(groups.get(prefix),m.files.filter(r=>r.path.startsWith(prefix)));}
+  }
+  const first='runtime/asset-'+'a'.repeat(24)+'/',sibling='runtime/asset-'+'a'.repeat(24)+'-alias-'+'b'.repeat(24)+'/';
+  const sample=[{path:first+'app/one.js'},{path:sibling+'app/one.js'},{path:'docs/app/one.js'},{path:first+'two.js'}];
+  eq(rootPrefix(sample[0].path),first);eq(rootPrefix(sample[1].path),sibling);
+  const grouped=indexRoots(sample);eq([...grouped.keys()],[first,sibling]);eq(grouped.get(first),[sample[0],sample[3]]);eq(grouped.get(sibling),[sample[1]]);
+  // Instrument real batch selection and payload verification, not a report
+  // counter. One root lookup per candidate source path; one independent
+  // manifest grouping per write-time verification and each final reopen.
+  let audits=0,batch,lookups=0,groups=0,groupVisits=0;
   lifecycle.sourceInventory=(...args)=>{audits++;return audit(...args)};
-  try{batch=await packageAll(tmp)}finally{lifecycle.sourceInventory=audit}
+  lifecycle.runtimeRoot=file=>{lookups++;return rootPrefix(file)};
+  lifecycle.indexRoots=records=>{groups++;groupVisits+=records.length;return indexRoots(records)};
+  try{batch=await packageAll(tmp)}finally{lifecycle.sourceInventory=audit;lifecycle.runtimeRoot=rootPrefix;lifecycle.indexRoots=indexRoots}
+  eq(lookups,sourceRuntime.length*plans.length);eq(groups,plans.length*2);eq(groupVisits,plans.reduce((n,p)=>n+p.manifest.files.length*2,0));
+  ok(legacyComparisons>lookups);
+  console.log('Stage 85: '+legacyComparisons+' legacy prefix comparisons -> '+lookups+' exact root lookups; '+groups+' independent payload groupings of '+groupVisits+' records; membership parity verified.');
   eq(audits,1);eq(batch.status,'all-candidates-verified-not-deployed');eq(batch.sourcePreflightRuns,1);eq(batch.sourceCommit,commit);eq(batch.sourceScope,prod.manifest.sourceScope);
   eq(batch.packages.map(x=>x.environment),TARGETS.map(t=>t.id));
   eq(batch.packages.map(x=>x.packageId),plans.map(p=>p.manifest.packageId));
@@ -79,6 +107,20 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   }
   eq(classify('release-output/preview/site/index.html'),'private-never-commit');eq(classify('release.html'),'public-code');ok(!payloadPath('data/../private/secret.json'));ok(!payloadPath('data/.env'));ok(!payloadPath('scripts/wdi-publication.js'));
   await reject(()=>writePackage(preview,dir),/new/);
+  // Grouping must not replace the independent disk reads. Verify the same
+  // active entry on each call, then reject same-length byte corruption in
+  // both active and pinned historical runtime members.
+  const observed=path.join(site,pm.pages[0].bootstrap);let diskReads=0;
+  fs.readFileSync=function(file,...args){if(file===observed)diskReads++;return readFile.call(this,file,...args)};
+  try{eq(await verifyPackage(dir),pm);eq(diskReads,2);eq(await verifyPackage(dir),pm);eq(diskReads,4)}finally{fs.readFileSync=readFile}
+  const pinned=prod.manifest.files.find(r=>r.bytes>0&&prod.manifest.runtimeRetention.compatibilityRoots.includes(rootPrefix(r.path))&&!sourcePages.some(x=>x[1]===rootPrefix(r.path)));
+  ok(pinned);
+  for(const [packageDir,member] of [[dir,pm.pages[0].bootstrap],[path.join(tmp,'production'),pinned.path]]){
+   const file=path.join(packageDir,'site',member),before=fs.readFileSync(file),corrupt=Buffer.from(before);ok(corrupt.length>0);corrupt[0]^=1;
+   fs.writeFileSync(file,corrupt);
+   try{await reject(()=>verifyPackage(packageDir),/Payload integrity mismatch/)}finally{fs.writeFileSync(file,before)}
+   eq(await verifyPackage(packageDir),packageDir===dir?pm:prod.manifest);
+  }
   const html=path.join(site,'index.html'),bytes=fs.readFileSync(html);
   fs.writeFileSync(html,Buffer.concat([bytes,Buffer.from('tamper')]));await reject(()=>verifyPackage(dir),/integrity mismatch/);fs.writeFileSync(html,bytes);
   fs.unlinkSync(html);await reject(()=>verifyPackage(dir),/missing or extra/);fs.writeFileSync(html,bytes);

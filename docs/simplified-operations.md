@@ -120,3 +120,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 84 — Maintenance Workflow Consolidation
 
 日常改版集中為兩個 npm 維護入口（prepare／apply），保留 plan 審查閘門及所有舊 CLI。`npm test` 以單一明確有序指令表執行原有 66 個測試檔及各專用 CLI；本機及 CI 移除一次重覆的獨立 acceptance token 檢查，因 runtime 核驗在讀取 scope、核驗或寫入任何 runtime 之前已執行同一檢查，失敗即中止。CI 其餘驗收、報告、工件、權限及分支閘門不變，不新增套件、服務、網頁 runtime 或正式研究資料改動。
+
+## Stage 85 — Release Inventory Selection & Verification Optimization
+
+[發布套件清單](release-management.md#stage-85--release-inventory-selection--verification-optimization) 使用單次精確根目錄索引選取 runtime，並於每次獨立套件驗證建立一份新根目錄分組，避免反覆掃描；保留逐檔讀取和 SHA-256、active closure 再讀與內容 ID、正式資料、歷史保護、設定及頁面 scope 核驗。Stage 84 三環境樣本的來源成員搜尋由 1,701,281 次 prefix 比較轉為 61,176 次精確 lookup，並非總耗時或帳單減幅保證。保留所有容量上限、舊套件驗證、CI、安全、復原及 Stage 77 生產核驗，不新增前端 runtime 或正式資料修改。

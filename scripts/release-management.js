@@ -54,11 +54,13 @@ async function planRelease(environment,{commit=sourceCommit(),base=root,files=nu
  ensure(sourceScope,'Invalid source acceptance scope');
  const pageInfo=PAGES.map(page=>{const html=safeRead(base,page).toString('utf8'),entry=currentBootstrap(html,PAGE_MAIN[page]);return {page,html,bootstrap:entry,prefix:entry.slice(0,-PAGE_MAIN[page].length)}});
  const active=pageInfo.map(p=>p.prefix),history=batchSource?.history||lifecycle.sourceInventory(base,inventory),{selected,retention}=lifecycle.selection(history,active,environment,fullCompatibility);
- const contents=new Map();
+ // Every source runtime path and selected root was validated by the history
+ // inventory. Use exact root membership rather than scanning the root array.
+ const selectedRoots=new Set(selected),contents=new Map();
  for(const p of inventory){
   if(!payloadPath(p))continue;
   if(!mayPublish(p))throw Error('Unclassified release path: '+p);
-  if(p.startsWith('runtime/')&&!selected.some(prefix=>p.startsWith(prefix)))continue;
+  if(p.startsWith('runtime/')&&!selectedRoots.has(lifecycle.runtimeRoot(p)))continue;
   const bytes=safeRead(base,p);
   // Never use cached source bytes. Bind every selected runtime read to the
   // shared audit before any preview/development transformation or packaging.
@@ -150,10 +152,15 @@ async function verifyPayload(dir,m){
   const bytes=safeRead(site,r.path);ensure(bytes.length===r.bytes&&hash(bytes)===r.sha256,'Payload integrity mismatch: '+r.path);
  }
  if(m.policyVersion===RELEASE_POLICY)lifecycle.verifyRetention(m,safeRead(site,lifecycle.REGISTRY,256*1024));
+ // Build root membership once per disk verification; never reuse file bytes
+ // or verification results. Re-read every active closure exactly as before.
+ const runtimeGroups=lifecycle.indexRoots(m.files);
  const sourceScopeBytes=safeRead(site,SCOPE_FILE),bound=readPageScope(safeRead(site,'index.html').toString('utf8'))!==null;
  for(const p of m.pages){
   const html=safeRead(site,p.page).toString('utf8');ensure(currentBootstrap(html,PAGE_MAIN[p.page])===p.bootstrap,'Page points to different runtime');
-  const prefix=p.bootstrap.slice(0,-PAGE_MAIN[p.page].length),owned=new Map(m.files.filter(r=>r.path.startsWith(prefix)).map(r=>[r.path.slice(prefix.length),safeRead(site,r.path)]));
+  const prefix=p.bootstrap.slice(0,-PAGE_MAIN[p.page].length),members=runtimeGroups.get(prefix);
+  ensure(members?.length,'Missing active runtime group: '+p.page);
+  const owned=new Map(members.map(r=>[r.path.slice(prefix.length),safeRead(site,r.path)]));
   ensure(prefix.endsWith('-'+runtimeId(owned)+'/'),'Runtime content ID mismatch: '+p.page);
   verifyScopeBinding(html,m.sourceScope,owned.get(SCOPE_FILE),sourceScopeBytes,{bound,primary:p.page==='index.html'});
   if(p.page==='wdi-review.html')verifyWdiStylesheet(html,prefix,owned,safeRead(site,'wdi-review.css'));
