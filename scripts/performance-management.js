@@ -2,9 +2,12 @@
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),{gzipSync}=require('node:zlib'),{performance}=require('node:perf_hooks');
 const {verifyPackage}=require('./release-management'),{root}=require('./site-manifest');
 const digest=s=>createHash('sha256').update(s).digest('hex'),need=(o,m)=>{if(!o)throw Error(m)};
-function measureManifest(m,read){
+function measureVerifiedManifest(m,read,gzipSizes){
  const inventory=new Map(m.files.map(r=>[r.path,r])),roots=m.pages.map(p=>p.bootstrap.split('/').slice(0,2).join('/')+'/'),cache=new Map();
  const file=p=>{const r=inventory.get(p);need(r,'Package resource missing');if(!cache.has(p)){const b=read(p);need(b.length===r.bytes&&digest(b)===r.sha256,'Resource changed after package verification');cache.set(p,b)}return cache.get(p)};
+ // Only memoize the deterministic level-6 gzip length, never verification or
+ // file bytes across packages. Check this package's actual bytes even on a hit.
+ const gzipBytes=p=>{const b=file(p),r=inventory.get(p),key=r.sha256+':'+r.bytes;if(!gzipSizes.has(key))gzipSizes.set(key,gzipSync(b,{level:6}).length);return gzipSizes.get(key)};
  const local=(from,ref,ext)=>{need(typeof ref==='string'&&/^(?:\.\.?\/)?[A-Za-z0-9_./-]+(?:\?v=[A-Za-z0-9_.-]+)?$/.test(ref)&&!ref.includes('//')&&!ref.startsWith('/'),'Unexpected resource ref');const rel=path.posix.normalize(path.posix.join(path.posix.dirname(from),ref.split('?')[0]));need(!rel.startsWith('../')&&rel.endsWith(ext)&&inventory.has(rel),'Missing or out-of-package resource');return rel};
  const jsDeps=(p,dynamic)=>{const s=file(p).toString('utf8'),stat=[...s.matchAll(/^import\s+\{[^}]+\}\s+from\s+["']([^"']+)["'];\s*$/gm)].map(m=>m[1]),dyn=[...s.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)].map(m=>m[1]);need(stat.length===(s.match(/^import\b/gm)||[]).length&&dyn.length===(s.match(/\bimport\s*\(/g)||[]).length,'Unsupported import syntax');return [...stat,...(dynamic?dyn:[])].map(ref=>{need(/^\.\.?\//.test(ref),'Non-relative import');const f=local(p,ref,'.js');need(f.startsWith(p.split('/').slice(0,2).join('/')+'/'),'Module escaped scoped runtime');return f})};
  const walk=(entries,all)=>{const seen=new Set(),visit=p=>{if(seen.has(p))return;seen.add(p);for(const d of jsDeps(p,all))visit(d)};entries.forEach(visit);return seen};
@@ -21,17 +24,22 @@ function measureManifest(m,read){
   }
   const start=[...mods];if(page==='index.html'){const explore=bootstrap.slice(0,-'app/core/bootstrap.js'.length)+'app/features/explore.js';need(inventory.has(explore),'Missing default Explore route');start.push(explore)}
   const initial=new Set([...classic,...walk(start,false)]),reachable=new Set([...classic,...walk(start,true)]),largestResources=[...reachable].map(p=>({path:p.startsWith('runtime/')?p.split('/').slice(2).join('/'):p,bytes:file(p).length})).sort((a,b)=>b.bytes-a.bytes||a.path.localeCompare(b.path)).slice(0,3);
-  return {page,htmlBytes:file(page).length,cssBytes:bytes(css),initialJsBytes:bytes(initial),reachableJsBytes:bytes(reachable),initialJsGzipEstimate:[...initial].reduce((n,p)=>n+gzipSync(file(p),{level:6}).length,0),initialJsFiles:initial.size,reachableJsFiles:reachable.size,largestResources};
+  return {page,htmlBytes:file(page).length,cssBytes:bytes(css),initialJsBytes:bytes(initial),reachableJsBytes:bytes(reachable),initialJsGzipEstimate:[...initial].reduce((n,p)=>n+gzipBytes(p),0),initialJsFiles:initial.size,reachableJsFiles:reachable.size,largestResources};
  });
  const capacity={packageBytes:m.totalBytes,packageFiles:m.files.length,activeRuntimeBytes:0,activeRuntimeFiles:0,historicalRuntimeBytes:0,historicalRuntimeFiles:0,dataBytes:0,dataFiles:0,otherBytes:0,otherFiles:0,uniqueContentBytes:0},seen=new Set();
  for(const r of m.files){const g=r.path.startsWith('runtime/')?(roots.some(p=>r.path.startsWith(p))?'activeRuntime':'historicalRuntime'):r.path.startsWith('data/')?'data':'other';capacity[g+'Bytes']+=r.bytes;capacity[g+'Files']++;if(!seen.has(r.sha256)){seen.add(r.sha256);capacity.uniqueContentBytes+=r.bytes}}
  return {environment:m.environment,packageId:m.packageId,sourceScope:m.sourceScope,sourceCommit:m.sourceCommit,capacity,pages};
 }
-async function measurePackage(dir){
- const full=path.resolve(dir),m=await verifyPackage(full);return measureManifest(m,p=>fs.readFileSync(path.join(full,'site',p)));
+function measureManifest(m,read){return measureVerifiedManifest(m,read,new Map())}
+async function measureVerifiedPackage(dir,gzipSizes){
+ const full=path.resolve(dir),m=await verifyPackage(full);return measureVerifiedManifest(m,p=>fs.readFileSync(path.join(full,'site',p)),gzipSizes);
 }
+async function measurePackage(dir){return measureVerifiedPackage(dir,new Map())}
 async function measureAll(dir){
- const {ENVIRONMENTS}=await import('../performance/policy.js');const results=[];for(const env of ENVIRONMENTS)results.push(await measurePackage(path.join(dir,env)));return results;
+ // Fresh, bounded in-memory metadata for this one three-environment assessment.
+ // Each package is independently verified and each measured resource reread.
+ const {ENVIRONMENTS}=await import('../performance/policy.js');const results=[],gzipSizes=new Map();
+ for(const env of ENVIRONMENTS)results.push(await measureVerifiedPackage(path.join(dir,env),gzipSizes));return results;
 }
 function percentile(xs,q){const sorted=[...xs].sort((a,b)=>a-b);return sorted[Math.ceil(q*sorted.length)-1]}
 async function workloads(){
