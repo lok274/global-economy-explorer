@@ -1,11 +1,50 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFileSync}=require('node:child_process');
-const {root,read,reachableModuleGraph}=require('../scripts/site-manifest');
+const {root,read,reachableModuleGraph,RUNTIME_PAGES,entryPattern,stylesheetPattern,sourceBootstrap,normalizeRuntimeSource,htmlEntries}=require('../scripts/site-manifest');
 const {SCOPE_FILE,PAGE_SCOPE_MODULE,validScope,readPageScope,normalizePageScope,bindPageScope,projectRuntimeFile,verifyScopeBinding}=require('../scripts/runtime-scope');
 const {runtimeId}=require('../scripts/release-management');
 const a='scope-0123456789abcdef',b='scope-fedcba9876543210',base='<html lang="zh-HK"><head></head><body>Example</body></html>';
 const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { ACCEPTANCE_RELEASE_ID };\n');
 (async()=>{
  const {PAGES,PAGE_MAIN}=await import('../release/policy.js');
+
+ // Stage 75: the single build registry must not silently narrow independent
+ // release or security coverage. Test exact canonical and legacy path handling.
+ const securityPages=require('../scripts/security-framework').PAGES;
+ assert.ok(Object.isFrozen(RUNTIME_PAGES)&&RUNTIME_PAGES.every(Object.isFrozen));
+ assert.equal(new Set(RUNTIME_PAGES.map(p=>p.html)).size,RUNTIME_PAGES.length);
+ assert.equal(new Set(RUNTIME_PAGES.map(p=>p.kind)).size,RUNTIME_PAGES.length);
+ assert.deepEqual(RUNTIME_PAGES.map(p=>p.html).sort(),[...PAGES].sort());
+ assert.deepEqual(RUNTIME_PAGES.map(p=>p.html).sort(),[...securityPages].sort());
+ for(const page of RUNTIME_PAGES){
+  assert.equal(page.main,PAGE_MAIN[page.html]);
+  const current='runtime/'+page.kind+'-'+'a'.repeat(24)+'/'+page.main,source='src="./'+page.main+'"',versioned='src="./'+current+'"';
+  assert.equal(sourceBootstrap(current),page.main);
+  assert.equal(sourceBootstrap(page.main),page.main);
+  assert.deepEqual(source.match(entryPattern(page)),[source]);
+  assert.deepEqual(versioned.match(entryPattern(page,{versionedOnly:true})),[versioned]);
+  assert.equal(normalizeRuntimeSource(page.html,versioned),source);
+  assert.equal(normalizeRuntimeSource(page.html,source),source);
+  assert.equal(normalizeRuntimeSource('unrelated.html',versioned),versioned);
+  for(const bad of ['runtime/other-'+'a'.repeat(24)+'/'+page.main,'runtime/'+page.kind+'-'+'a'.repeat(23)+'/'+page.main,current+'.extra']){
+   assert.equal(sourceBootstrap(bad),bad);
+   assert.equal(normalizeRuntimeSource(page.html,'src="./'+bad+'"'),'src="./'+bad+'"');
+  }
+  const actual=read(page.html),normalized=normalizeRuntimeSource(page.html,actual);
+  assert.equal(actual.match(entryPattern(page)).length,1);
+  assert.equal(normalizeRuntimeSource(page.html,normalized),normalized);
+  assert.equal(htmlEntries(actual).filter(e=>e.role==='bootstrap'&&e.type==='module')[0].file,page.main);
+  if(page.stylesheet){
+   const versioned='href="./runtime/review-'+'b'.repeat(24)+'/wdi-review.css"';
+   assert.equal(normalized.match(stylesheetPattern(page)).length,1);
+   assert.equal(normalizeRuntimeSource(page.html,versioned),'href="wdi-review.css"');
+   assert.equal(normalizeRuntimeSource(page.html,'href="./wdi-review.css"'),'href="wdi-review.css"');
+   assert.equal(normalizeRuntimeSource(page.html,'href="./runtime/other-'+'b'.repeat(24)+'/wdi-review.css"'),'href="./runtime/other-'+'b'.repeat(24)+'/wdi-review.css"');
+  }
+ }
+ const old='runtime/scope-'+'c'.repeat(16)+'/app/core/bootstrap.js';
+ assert.equal(sourceBootstrap(old),'app/core/bootstrap.js');
+ assert.equal(normalizeRuntimeSource('index.html','src="./'+old+'"'),'src="./app/core/bootstrap.js"');
+ assert.equal(normalizeRuntimeSource('wdi-review.html','src="./'+old+'"'),'src="./'+old+'"');
  const {ACCEPTANCE_RELEASE_ID:scope}=await import('../data/acceptance-release.js');
  assert.ok(validScope(scope));assert.ok(!validScope(a+'\n'));assert.ok(!validScope(null));
  assert.equal(normalizePageScope(bindPageScope(base,a)),base);
@@ -59,5 +98,5 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
  assert.ok(consumers>0);
  const plan=JSON.parse(execFileSync(process.execPath,['scripts/runtime-release.js','--plan'],{cwd:root,encoding:'utf8',timeout:120000}).trim().split('\n').at(-1));
  assert.deepEqual(plan,{newRoots:0,newFiles:0,newBytes:0,updatedPages:0,reusedRoots:PAGES.length});
- console.log('Runtime growth: full page scope binding, '+consumers+' consumers, projected module execution, legacy compatibility, malformed scope rejection, stable runtime ID and zero-growth clean plan verified.');
+ console.log('Runtime growth: full page scope binding, '+consumers+' consumers, projected module execution, legacy compatibility, malformed scope rejection, stable runtime ID, shared page registry parity and zero-growth clean plan verified.');
 })().catch(e=>{console.error(e);process.exitCode=1});

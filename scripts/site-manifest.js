@@ -3,6 +3,39 @@
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+
+// One Node-side registry for runtime generation, acceptance normalization and
+// source-graph resolution. The public release/security policies remain independent
+// and are checked against this registry by the existing runtime regression test.
+const RUNTIME_PAGES=Object.freeze([
+ {html:'index.html',main:'app/core/bootstrap.js',kind:'asset'},
+ {html:'wdi-review.html',main:'wdi-review.js',kind:'review',stylesheet:'wdi-review.css'},
+ ...['governance','monitoring','security','lineage','metadata','contracts','migration','regression','configuration','release','recovery','incidents','changes','finops','performance','services'].map(kind=>({html:kind+'.html',main:kind+'/console.js',kind}))
+].map(Object.freeze));
+const escapeRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const versionDirectory=page=>page.kind==='asset'?'(?:scope-[0-9a-f]{16}|asset-[0-9a-f]{24})':escapeRegex(page.kind)+'-[0-9a-f]{24}';
+const versionPrefix=page=>'runtime/'+versionDirectory(page)+'/';
+function entryPattern(page,{versionedOnly=false}={}){
+ const prefix=versionPrefix(page);
+ return new RegExp('src="\\./'+(versionedOnly?prefix:'(?:'+prefix+')?')+escapeRegex(page.main)+'"','g');
+}
+function stylesheetPattern(page){
+ if(!page.stylesheet)throw Error('No versioned stylesheet for '+page.html);
+ return new RegExp('href="(?:\\./)?(?:'+versionPrefix(page)+')?'+escapeRegex(page.stylesheet)+'"','g');
+}
+function sourceBootstrap(file){
+ for(const page of RUNTIME_PAGES)
+  if(new RegExp('^'+versionPrefix(page)+escapeRegex(page.main)+'$').test(file))return page.main;
+ return file;
+}
+function normalizeRuntimeSource(file,source){
+ const page=RUNTIME_PAGES.find(p=>p.html===file);
+ if(!page)return source;
+ let result=source.replace(entryPattern(page,{versionedOnly:true}),'src="./'+page.main+'"');
+ if(page.stylesheet)result=result.replace(stylesheetPattern(page),'href="'+page.stylesheet+'"');
+ return result;
+}
+
 function moduleImports(file){
  const text=read(file);
  const imports=[...text.matchAll(/^import\s+\{[^}]+\}\s+from\s+["']([^"']+)["'];\s*$/gm)].map(m=>m[1]);
@@ -25,7 +58,7 @@ function htmlEntries(html=read('index.html')){
   if(!m||body.trim()||m[1].split('/').includes('..')||/\b(?:defer|async)\b/.test(attrs))throw Error('Unexpected script: '+attrs);
   const type=attrs.match(/\btype="([^"]+)"/)?.[1]||'classic';
   const role=attrs.match(/\bdata-site-role="([^"]+)"/)?.[1]||(type==='module'?'bootstrap':'runtime');
-  const file=role==='bootstrap'&&type==='module'?m[1].replace(/^runtime\/(?:scope-[0-9a-f]{16}|asset-[0-9a-f]{24})\/(?=app\/core\/bootstrap\.js$)/,'').replace(/^runtime\/review-[0-9a-f]{24}\/(?=wdi-review\.js$)/,'').replace(/^runtime\/governance-[0-9a-f]{24}\/(?=governance\/console\.js$)/,'').replace(/^runtime\/monitoring-[0-9a-f]{24}\/(?=monitoring\/console\.js$)/,'').replace(/^runtime\/security-[0-9a-f]{24}\/(?=security\/console\.js$)/,'').replace(/^runtime\/finops-[0-9a-f]{24}\/(?=finops\/console\.js$)/,'').replace(/^runtime\/performance-[0-9a-f]{24}\/(?=performance\/console\.js$)/,'').replace(/^runtime\/services-[0-9a-f]{24}\/(?=services\/console\.js$)/,'').replace(/^runtime\/changes-[0-9a-f]{24}\/(?=changes\/console\.js$)/,'').replace(/^runtime\/incidents-[0-9a-f]{24}\/(?=incidents\/console\.js$)/,'').replace(/^runtime\/recovery-[0-9a-f]{24}\/(?=recovery\/console\.js$)/,'').replace(/^runtime\/release-[0-9a-f]{24}\/(?=release\/console\.js$)/,'').replace(/^runtime\/configuration-[0-9a-f]{24}\/(?=configuration\/console\.js$)/,'').replace(/^runtime\/regression-[0-9a-f]{24}\/(?=regression\/console\.js$)/,'').replace(/^runtime\/migration-[0-9a-f]{24}\/(?=migration\/console\.js$)/,'').replace(/^runtime\/contracts-[0-9a-f]{24}\/(?=contracts\/console\.js$)/,'').replace(/^runtime\/metadata-[0-9a-f]{24}\/(?=metadata\/console\.js$)/,'').replace(/^runtime\/lineage-[0-9a-f]{24}\/(?=lineage\/console\.js$)/,''):m[1];
+  const file=role==='bootstrap'&&type==='module'?sourceBootstrap(m[1]):m[1];
   if(!fs.existsSync(path.join(root,file)))throw Error('Missing script '+file);
   return {file,role,type};
  });
@@ -68,4 +101,4 @@ function siteScripts(html=read('index.html')){
 }
 // Source-text aggregate for *static assertions only*, not executable concatenation.
 function siteTestSource(){return siteScripts().filter(s=>s.role==='runtime').map(s=>read(s.file)).join('\n');}
-module.exports={root,read,moduleImports,resolveImport,htmlEntries,moduleGraph,dynamicImports,reachableModuleGraph,siteScripts,siteTestSource};
+module.exports={root,read,RUNTIME_PAGES,entryPattern,stylesheetPattern,sourceBootstrap,normalizeRuntimeSource,moduleImports,resolveImport,htmlEntries,moduleGraph,dynamicImports,reachableModuleGraph,siteScripts,siteTestSource};

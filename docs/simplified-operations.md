@@ -19,11 +19,39 @@
 
 每日監察保留原有排程、來源探測、基線與重要完整性、安全預檢、引證、Schema、發布／復原等檢查，以及失敗時仍上傳原監察報告；移除重複的歷史 FinOps、SLO、事故政策驗證及 SLO 樣本自動生成／上傳。相關歷史模型和測試仍由研究驗收 CI 及本機全套測試核驗；保留變更依賴索引檢查以維持舊 SLO 報告規則相容。不是移除正式資料保護或部署容量限制。正常生產套件仍為 12,000 檔及 256 MiB 上限；只對本機明確選擇的全歷史相容套件將檔案數上限由 16,500 調至 17,000，保留追加的不可變 runtime，總容量限制不變。
 
-## 最小維護流程
+## 最小維護流程（現行操作）
 
-1. 平日只用簡易查詢、成本及系統管理；遇到錯誤時開啟該次 Actions 詳情。
-2. 每次改版在獨立分支執行 `npm test`，依既有流程核對版本化 runtime、發布套件和不可變歷史後才合併。
-3. 重大更新後按 [安全備份指引](security-framework.md) 及 [災難復原指引](disaster-recovery.md) 私下保留可驗證的獨立副本，先在隔離目錄演練復原；勿將私人備份或憑證提交到公開儲存庫。CI 的合成復原演練不是已建立的外部真實備份。
+本節是日常維護指引的唯一入口；專題手冊記錄詳情及歷史版本，不需在 README 或代理規格重複維護命令。
+
+| 需要處理的工作 | 入口／指引 |
+| --- | --- |
+| 日常查詢、圖表與比較 | [簡易 WDI 操作](simple-wdi-query.md) |
+| 來源更新或資料質量問題 | [手動 ETL](etl-pipeline.md#stage-73--data-refresh-optimization現行手動更新)；[現行發布政策](machine-quality-publication.md) |
+| 網站或來源異常 | [監控手冊](observability-monitoring.md#stage-74--monitoring-simplification)；[Actions](https://github.com/lok274/global-economy-explorer/actions) |
+| 系統配置 | [配置管理](configuration-management.md#stage-75--configuration--documentation-consolidation) |
+| 發布、部署與核驗 | [發布手冊](release-management.md)、[runtime 生命週期](runtime-lifecycle.md) |
+| 安全與備份復原 | [安全指引](security-framework.md)、[災難復原指引](disaster-recovery.md) |
+
+### 本機改版與提交
+
+使用 Node 22+，不需安裝 npm 套件。本機以 HTTP 預覽（例如 `python -m http.server 8000`），不要使用 file://。以最新已核驗 gh-pages 建立獨立分支，套用變更後於儲存庫根目錄執行：
+
+```sh
+node scripts/acceptance-release.js --write
+node scripts/runtime-release.js --plan
+node scripts/runtime-release.js --write
+npm test
+```
+
+先檢查 plan：只有文件或 Node 維護工具改動而 browser closure 完全相同時，新 runtime 應為 0。再檢查 Git diff，確認沒有非預期研究數據、CSP、權限、歷史 runtime 或快照改動。提交 Draft PR，核驗精確最新 commit 的完整 CI；沒有授權不得合併或部署。不得自行恢復已退役的獨立覆核、CSV 及資料發布流程。
+
+### 合併後的正式核驗（另獲授權）
+
+等待 gh-pages 精確合併版本的成功驗收及既有 GitHub Pages 部署完成。保留該 run 的三環境完整候選、驗證報告及完整去重源碼備份。按 [發布手冊](release-management.md#ci-and-manual-deployment-check) 核對實際公開網站 bytes 與版本；瀏覽器測試和本機 Firebase 演練不是 live provider 核驗。監控有失敗或未執行時明示，不能以舊成功紀錄替代。
+
+### 日常數據更新與復原
+
+WDI 即時查詢只讀；批次更新是手動 draft ETL，adaptive 的七日節流不是逐筆資料確認，必要時選 full。不得自動修改正式數據或發布。重大更新後私下保留可驗證獨立副本，按 [災難復原指引](disaster-recovery.md) 在隔離目錄驗證及復原；勿提交私人備份或憑證。30 日 CI 工件、合成復原演練及隔離測量都不代表已有獨立私人備份或量得正式環境 RPO／RTO。
 
 ## Stage 71 — Lean CI & Maintenance
 
@@ -43,3 +71,8 @@ Stage 70 實際合併驗收的三環境 ZIP 約 10.17 MB，同一批三份 manif
 ## Stage 74 — Monitoring Simplification
 
 監控日常入口及 33 項實際檢查全部不變；每天一次及手動完整監控繼續可用。只有指定研究資料、監控／ETL 或安全發布輸入更新才額外在 push 觸發監控；UI、文件、scope token 與 runtime 單獨改動由原無路徑過濾的 acceptance CI 驗證。移除監控 job 冗餘 fixtures 及未使用的 token／權限；安全及完整性警報仍按舊規則處理，失敗報告保存 30 日。詳見 [監控手冊](observability-monitoring.md#stage-74--monitoring-simplification)。
+
+
+## Stage 75 — Configuration & Documentation Consolidation
+
+日常 README 與代理開發規格改為導向本手冊；Stage 74 完整紀錄以固定 Git 版本保留，專題及 v2 原始設計文件仍在。Node 端 runtime 入口表集中於 `scripts/site-manifest.js` 的 `RUNTIME_PAGES`，供 runtime 產生、驗收 scope 正規化及模組入口解析使用。詳見 [配置管理](configuration-management.md#stage-75--configuration--documentation-consolidation)；現行安全、發布及備份規則不變。
