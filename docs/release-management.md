@@ -64,3 +64,17 @@ release.html displays source acceptance scope, local target ports, imports a bou
 Each environment still gets its own complete plan, payload, manifest, READY and exact environment/runtime checks. After all three writes, independently reopen and verify all three complete envelopes and confirm each expected package ID and source commit. Only then output `all-candidates-verified-not-deployed` with the three package summaries; a nonzero exit or a partial output directory is not a successful batch. No top-level artifact or package format change. Use a fresh empty directory when retrying. CI replaces six CLI invocations with one, reducing repeated source preflight calls from three to one; downstream Firebase rehearsal, browser, performance, source backup, isolated restore, artifact retention/trust gates and manual production probe remain unchanged. No automatic deployment, new dependency, permission, data publication or runtime changes.
 
 For a single environment or previous package, the original `--package ENV NEW_DIR` and `--verify-package DIR` remain available. For history/forward recovery use the existing verified tools; do not overwrite earlier data, packages, or runtime.
+
+## Stage 77 — Production Verification Automation
+
+After the separately authorized deployment and exact gh-pages CI run have succeeded, dispatch the existing **Research Validation** workflow manually on trusted gh-pages. The existing production-probe artifact now consolidates the independent three-environment package byte verification, source commit/scope/configuration bindings, preview browser/static pass, performance budget, local hosting rehearsal, classified source snapshot bytes, isolated restore report and bounded live HTTPS comparison.
+
+For downloaded artifacts, use the exact deployed commit and local paths from the **same successful run**:
+
+```sh
+node scripts/production-verification.js --verify COMMIT RELEASE_ROOT FRONTEND_JSON PERFORMANCE_JSON HOSTING_JSON SNAPSHOT_DIR RESTORE_JSON
+```
+
+Use `--verify-evidence` with the same seven arguments for an entirely offline integrity check. This reports `not-run` for live verification, never a production match. Evidence copies are integrity-checked, not authenticated attestations; independently verify run identity, CI success and provider deployment. The legacy `--probe-production` remains available as a narrower 22-path diagnostic.
+
+The fixed GitHub Pages host is checked only after input validation, with all 18 pages, active entrypoints, root styles, available scoped acceptance markers, retained candidate compatibility entrypoints, selected operational docs and official publication files; every target must have identical package and verified source snapshot bytes. Limits: 256 paths, 24 MiB planned bytes, eight concurrent requests, 10-second timeout per request, no redirects, credentials, retry or write. Each target reports HTTP status, expected/actual byte count and SHA-256 when complete. Missing evidence, mismatch or unavailable response blocks success via a nonzero exit; investigate and explicitly rerun after deployment/caching settles. No automatic rollback, deployment, mutation, or live probe in PR/push CI. Verification is bounded, not whole-site or full historical Git coverage; preview browser and local hosting are not live browser/provider certification, and production RPO/RTO remain unmeasured.

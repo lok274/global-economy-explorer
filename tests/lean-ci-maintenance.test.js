@@ -51,6 +51,8 @@ assert.ok(backup.includes("github.ref == 'refs/heads/gh-pages' && github.reposit
 assert.ok(backup.includes('path: recovery-output/snapshot/')&&backup.includes('include-hidden-files: true')&&backup.includes('retention-days: 30'));
 const probe=step('Manually probe deployed production bytes on trusted branch');
 assert.ok(probe.includes("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'"));
+assert.ok(probe.includes('node scripts/production-verification.js --verify "$GITHUB_SHA"')&&probe.includes('recovery-output/snapshot recovery-output/restored/report.json')&&probe.includes('release-output/production-probe.json'));
+assert.equal((workflow.match(/production-verification\.js --verify /g)||[]).length,1,'No automatic live verification on push or PR');
 assert.ok(monitor.includes("cron: '17 3 * * *'")&&monitor.includes('cancel-in-progress: false'));
 assert.ok(workflow.includes('persist-credentials: false')&&workflow.includes('tests/lean-ci-maintenance.test.js'));
 console.log('Lean CI maintenance: exact trust gates, per-PR cancellation, unique production runs, all three packages, unchanged safety/quality/backup evidence, manifest-only PR storage verified.');

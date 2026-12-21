@@ -81,3 +81,7 @@ Stage 70 實際合併驗收的三環境 ZIP 約 10.17 MB，同一批三份 manif
 ## Stage 76 — Release Preparation Efficiency
 
 CI 及本機三環境候選一律優先使用 [批次發布準備](release-management.md#stage-76--release-preparation-efficiency)：乾淨 checkout、空的輸出目錄、共用一次完整來源預檢。保留 production／preview／development 各自完整建置、逐檔核對和最終獨立完整套件驗證；其他安全、研究、瀏覽器、效能、備份復原、工件留存和手動部署閘門不變。這項精簡只降低重複工作，不授權部署、不發布正式數據。
+
+## Stage 77 — Production Verification Automation
+
+正式部署另獲授權且精確版本 CI／Pages 部署成功後，只需在受信任 gh-pages 手動執行既有驗收工作流程，取得整合的 production-probe 報告。或按 [發布手冊](release-management.md#stage-77--production-verification-automation) 使用同一次成功 run 的下載工件執行唯讀命令。三環境、瀏覽器、效能、本機託管演練、完整來源備份及隔離復原證據必須匹配同一版本；再核驗範圍有界的正式網站資源。任何不符／無法連線均不宣告成功；保留原有人工部署授權與復原措施。PR／push 不存取正式網站，不增加工作流程、權限、執行期模組或正式研究資料修改。
