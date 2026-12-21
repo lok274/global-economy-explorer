@@ -26,6 +26,16 @@ const {immutableChanges}=require('../scripts/security-framework');
  for(const [result,status,code] of [[{status:0},'pass',0],[{status:1},'fail',1],[{status:null,error:{code:'ETIMEDOUT'}},'timeout',null],[{status:null,signal:'SIGTERM'},'error',null],[{status:null,error:{code:'ENOBUFS'}},'error',null]]){
   const check=runCheck(SUITES[0],{spawn:mockSpawn(result)});eq(check.status,status);eq(check.exitCode,code);ok(check.durationMs>=0);
  }
+ // Stage 79: CI now delegates these files exclusively to this runner. Verify
+ // that each receives the same complete test entry point and VM support.
+ for(const suite of SUITES.filter(s=>s.file.startsWith('tests/'))){
+  const check=runCheck(suite,{spawn:(binary,args,options)=>{
+   eq(binary,process.execPath);eq(args,['--experimental-vm-modules',suite.file]);eq(options.timeout,120000);
+   eq(options.maxBuffer,2*1024*1024);eq(options.stdio,['ignore','pipe','pipe']);ok(!Object.hasOwn(options.env,'GITHUB_TOKEN'));
+   return {status:0};
+  }});
+  eq(check.id,suite.id);eq(check.status,'pass');eq(check.exitCode,0);
+ }
  const context={releaseId:ACCEPTANCE_RELEASE_ID,baselineSha256:REGRESSION_INDEX.baselineSha256};
  const local={origin:'local',commit:null,runId:null,attempt:null};
  const check=(s,status='pass')=>({id:s.id,status,exitCode:status==='pass'?0:1,durationMs:10});

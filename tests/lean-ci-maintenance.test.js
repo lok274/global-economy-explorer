@@ -1,13 +1,13 @@
 // Guard the exact reviewed workflow contract without an additional YAML dependency.
-const assert=require('node:assert/strict'),{read}=require('../scripts/site-manifest');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{root,read}=require('../scripts/site-manifest');
 const workflow=read('.github/workflows/research-validation.yml'),monitor=read('.github/workflows/data-observability.yml');
 const trust="github.repository == 'lok274/global-economy-explorer' && github.ref == 'refs/heads/gh-pages' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')";
 const expression=s=>'${{ '+s+' }}';
-const step=name=>{
- const marker='      - name: '+name+'\n',start=workflow.indexOf(marker);
+const step=(name,source=workflow)=>{
+ const marker='      - name: '+name+'\n',start=source.indexOf(marker);
  assert.ok(start>=0,'Missing CI step: '+name);
- const next=workflow.indexOf('\n      - ',start+marker.length);
- return workflow.slice(start,next<0?undefined:next);
+ const next=source.indexOf('\n      - ',start+marker.length);
+ return source.slice(start,next<0?undefined:next);
 };
 assert.ok(workflow.includes("  pull_request:\n    branches: [gh-pages]"));
 assert.ok(workflow.includes('  push:\n    branches: [gh-pages]'));
@@ -61,4 +61,63 @@ assert.ok(probe.includes('node scripts/production-verification.js --verify "$GIT
 assert.equal((workflow.match(/production-verification\.js --verify /g)||[]).length,1,'No automatic live verification on push or PR');
 assert.ok(monitor.includes("cron: '17 3 * * *'")&&monitor.includes('cancel-in-progress: false'));
 assert.ok(workflow.includes('persist-credentials: false')&&workflow.includes('tests/lean-ci-maintenance.test.js'));
-console.log('Lean CI maintenance: exact trust gates, per-PR cancellation, unique production runs, all three packages, unchanged safety/quality/backup evidence, manifest-only PR storage verified.');
+// Scope: the fixed workflow's deliberately simple run-step syntax. A test file
+// belongs either to the existing fail-closed regression profile OR to a direct
+// unconditional step, never both. Discover every checked-in top-level test.
+const profileName='Execute fixed historical and cross-module data regression profile';
+const directPattern=/^ +(?:run: )?node (?:--experimental-vm-modules )?(tests\/[a-z0-9-]+\.test\.js)$/gm;
+function verifyCoverage(source,suites,files){
+ assert.ok(!/^ +continue-on-error:/m.test(source),'Acceptance failures must block CI');
+ const profile=step(profileName,source);
+ assert.ok(!/^        if:/m.test(profile),'Regression profile must always run');
+ assert.ok(profile.includes('run: |\n          mkdir -p regression-output\n          node scripts/regression-framework.js --run > regression-output/report.json'),'Fixed runner and report required');
+ assert.equal((source.match(/regression-framework\.js --run\b/g)||[]).length,1,'Run the profile once');
+ const artifact=step('Store data regression report even when checks fail',source);
+ assert.ok(artifact.includes('if: always()')&&artifact.includes('path: regression-output/report.json')&&artifact.includes('retention-days: 30'),'Preserve failure evidence');
+ const history=suites.filter(s=>!s.file.startsWith('tests/'));
+ assert.deepEqual(history.map(s=>[s.id,s.file,s.args]),[['history','scripts/regression-framework.js',['--verify']]],'Retain historical replay');
+ const owned=suites.filter(s=>s.file.startsWith('tests/'));
+ assert.ok(owned.every(s=>s.args.length===0),'Regression-owned tests must run the complete test file');
+ const direct=[];
+ for(const block of source.split(/(?=^      - )/m).slice(1)){
+  const found=[...block.matchAll(directPattern)].map(m=>m[1]);
+  if(found.length)assert.ok(!/^        if:/m.test(block),'Direct tests must always run');
+  direct.push(...found);
+ }
+ // Sorted multisets catch missing, duplicate, unknown and cross-owner files.
+ assert.deepEqual([...direct,...owned.map(s=>s.file)].sort(),[...files].sort(),'Every test file must have exactly one CI owner');
+ return {direct:direct.length,regression:owned.length};
+}
+(async()=>{
+ const {SUITES}=await import('../regression/suites.js');
+ const files=fs.readdirSync(path.join(root,'tests')).filter(f=>f.endsWith('.test.js')).map(f=>'tests/'+f);
+ const counts=verifyCoverage(workflow,SUITES,files);
+ // The former mixed steps still execute their distinct real-data CLI checks.
+ for(const [name,cmd] of [
+  ['Validate offline ETL, registered drafts and publication isolation','node scripts/wdi-etl.js verify-registered'],
+  ['Validate data quality and review workflow, submissions and formal WDI publication gate','node scripts/wdi-review.js validate-submissions'],
+  ['Replay formal publication ledger locally','node scripts/wdi-publication.js machine-audit'],
+  ['Replay formal publication ledger locally','node scripts/wdi-publication.js verify'],
+  ['Verify registered data lineage, pinned shards and evidence graph','node scripts/lineage-index.js --verify'],
+  ['Verify metadata catalog, registered mappings and coverage','node scripts/metadata-catalog.js --verify'],
+  ['Verify contract registry, structural compatibility and schema drift','node scripts/contract-lifecycle.js --verify'],
+  ['Verify registered version readers and isolated migration rehearsal','node scripts/evidence-migration.js --verify']
+ ]){
+  const block=step(name);
+  assert.ok(!/^        if:/m.test(block)&&block.split('\n').some(l=>l.trim()===cmd||l.trim()==='run: '+cmd),'Independent CLI check missing: '+cmd);
+ }
+ const direct='        run: node tests/source-resilience.test.js';
+ const mustReject=bad=>assert.throws(()=>verifyCoverage(bad,SUITES,files));
+ mustReject(workflow.replace(direct,'        run: |\n          node tests/source-resilience.test.js\n          node tests/repository.test.js'));
+ mustReject(workflow.replace(direct,'        run: echo skipped'));
+ mustReject(workflow.replace(direct,'        if: false\n'+direct));
+ mustReject(workflow.replace(direct,'        continue-on-error: true\n'+direct));
+ mustReject(workflow.replace('      - name: '+profileName+'\n','      - name: '+profileName+'\n        if: false\n'));
+ mustReject(workflow.replace('regression-framework.js --run','regression-framework.js --verify'));
+ mustReject(workflow.replace('      - name: Store data regression report even when checks fail\n        if: always()','      - name: Store data regression report even when checks fail\n        if: success()'));
+ assert.throws(()=>verifyCoverage(workflow,SUITES.slice(1),files));
+ assert.throws(()=>verifyCoverage(workflow,SUITES.slice(0,-1),files));
+ assert.throws(()=>verifyCoverage(workflow,[...SUITES,SUITES[1]],files));
+ console.log('Lean CI maintenance: exact trust gates, per-PR cancellation, unique production runs, all three packages, unchanged safety/quality/backup evidence, manifest-only PR storage verified.');
+ console.log('Stage 79: '+files.length+'/'+files.length+' test files owned exactly once ('+counts.direct+' direct, '+counts.regression+' regression), plus historical replay; conditional, missing, duplicate and nonblocking runs rejected.');
+})().catch(e=>{console.error(e);process.exitCode=1});
