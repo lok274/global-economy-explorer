@@ -107,6 +107,30 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
       await key('Enter');
       add('skip-focus-target',await wait("document.activeElement===document.querySelector('main')"));
       row.horizontalOverflowPx=await evalJS('Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)');
+      if(page==='recovery.html'){
+       // Stage 70: exercise only synthetic, local JSON metadata in both viewports.
+       add('simple-recovery-default',await wait("document.getElementById('policy').textContent==='continuity-v2'&&['cli-commands','objectives','runbook-details','record-details'].every(id=>!document.getElementById(id).open)&&document.getElementById('summary').hidden&&document.getElementById('report-summary').hidden"));
+       await evalJS("document.querySelector('#cli-commands summary').focus()");await key('Enter');
+       add('simple-recovery-disclosure',await wait("document.getElementById('cli-commands').open&&document.querySelector('#cli-commands pre').textContent.includes('--backup')"));
+       await key('Enter');add('simple-recovery-collapse',await wait("!document.getElementById('cli-commands').open"));
+       await evalJS("document.getElementById('inspect').focus()");await key('Enter');
+       add('simple-recovery-missing-record',await wait("document.getElementById('feedback').textContent.includes('拒絕匯入')&&document.getElementById('summary').hidden"));
+       const {CRITICAL,assessment}=await import('../recovery/policy.js'),hash=v=>require('node:crypto').createHash('sha256').update(v).digest('hex'),time='2026-01-01T00:00:00.000Z',sha=hash('x');
+       const files=[...CRITICAL].sort().map(path=>({path,bytes:1,sha256:sha,mode:'100644',gitBlob:null}));
+       const body={schemaVersion:'2.0.0',policyVersion:'continuity-v2',scope:manifest.sourceScope,sourceCommit:null,captureKind:'unbound-local',createdAt:time,files,totalBytes:files.length,payloadSha256:hash(JSON.stringify(files)),storage:{format:'sha256-objects',objects:1,bytes:1}};
+       const fixture={...body,snapshotId:'snapshot-'+hash(JSON.stringify(body))};
+       const rehearsal={schemaVersion:fixture.schemaVersion,policyVersion:fixture.policyVersion,snapshotId:fixture.snapshotId,sourceCommit:null,scope:fixture.scope,startedAt:time,completedAt:'2026-01-01T00:00:01.000Z',status:'verified-isolated-restore',filesVerified:files.length,bytesVerified:files.length,assessment:assessment(time,time,1000)};
+       const choose=async(id,value)=>evalJS("(()=>{const t=new DataTransfer();t.items.add(new File(["+JSON.stringify(JSON.stringify(value,null,2)+'\n')+"],'synthetic.json',{type:'application/json'}));const input=document.getElementById("+JSON.stringify(id)+");input.files=t.files;input.dispatchEvent(new Event('change'));return true})()");
+       await choose('manifest-file',fixture);await choose('report-file',rehearsal);await evalJS("document.getElementById('inspect').click()");
+       add('simple-recovery-record-summary',await wait("!document.getElementById('summary').hidden&&!document.getElementById('report-summary').hidden&&document.getElementById('storage-size').textContent.includes('1 個去重物件')&&document.getElementById('duration').textContent==='1.00 秒'&&document.getElementById('feedback').textContent.includes('未讀取實際備份')&&!document.getElementById('record-details').open"));
+       await evalJS("document.querySelector('#record-details summary').focus()");await key('Enter');
+       add('simple-recovery-detail-on-demand',await wait("document.getElementById('record-details').open&&document.getElementById('snapshot-id').textContent.startsWith('snapshot-')"));
+       await choose('manifest-file',{...fixture,storage:{...fixture.storage,objects:2}});await evalJS("document.getElementById('inspect').click()");
+       add('simple-recovery-reject-tamper',await wait("document.getElementById('feedback').textContent.includes('拒絕匯入')&&document.getElementById('summary').hidden&&document.getElementById('report-summary').hidden"));
+       await evalJS("document.getElementById('clear').focus()");await key('Enter');
+       add('simple-recovery-clear',await wait("document.getElementById('manifest-file').files.length===0&&document.getElementById('report-file').files.length===0&&document.getElementById('summary').hidden&&document.getElementById('report-summary').hidden&&!document.getElementById('record-details').open"));
+       add('simple-recovery-responsive',await evalJS('document.documentElement.scrollWidth<=document.documentElement.clientWidth+1'));
+      }
       if(page==='monitoring.html'){
        add('monitoring-offline-fallback',await wait("document.getElementById('monitor-detail').textContent.includes('未能讀取 GitHub 紀錄')&&document.getElementById('ci-detail').textContent.includes('未能讀取 GitHub 紀錄')"));
        add('monitoring-expected-request-blocked',expectedBlocked===2);
