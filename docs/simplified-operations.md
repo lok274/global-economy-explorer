@@ -85,3 +85,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 77 — Production Verification Automation
 
 正式部署另獲授權且精確版本 CI／Pages 部署成功後，只需在受信任 gh-pages 手動執行既有驗收工作流程，取得整合的 production-probe 報告。或按 [發布手冊](release-management.md#stage-77--production-verification-automation) 使用同一次成功 run 的下載工件執行唯讀命令。三環境、瀏覽器、效能、本機託管演練、完整來源備份及隔離復原證據必須匹配同一版本；再核驗範圍有界的正式網站資源。任何不符／無法連線均不宣告成功；保留原有人工部署授權與復原措施。PR／push 不存取正式網站，不增加工作流程、權限、執行期模組或正式研究資料修改。
+
+## Stage 78 — Recovery Rehearsal Efficiency
+
+日常來源備份及隔離復原演練優先使用 [批次備份及演練](disaster-recovery.md#stage-78--recovery-rehearsal-efficiency)：一個指令取代三個，省去與復原演練重複的獨立快照核驗。完整安全／runtime 預檢、寫入後快照核驗、指定 ID 重新開啟磁碟快照、逐檔隔離復原及檔案模式核驗全部保留；成功後才輸出原有容量報告。保留單獨核驗與復原舊快照指令、兩代備份格式、容量預算、CI 工件路徑與留存規則。Stage 77 生產核驗輸入不變，不新增權限、服務、前端 runtime 或研究資料修改。

@@ -129,6 +129,37 @@ async function drill(dir,out,expectedId=null){
  fs.writeFileSync(path.join(dest,'report.json'),raw,{flag:'wx',mode:0o600});fs.writeFileSync(path.join(dest,'READY'),hash(raw)+'\n',{flag:'wx',mode:0o600});
  return report;
 }
+// The routine batch still independently verifies the just-written payload before
+// READY, then reopens the complete envelope from disk through drill(). That
+// separate drill verifies the source again and rechecks all restored files/modes.
+function recoveryDestinations(dir,out){
+ const snapshot=newDestination(dir,'snapshot'),restored=newDestination(out,'restored',snapshot);
+ return {snapshot,restored};
+}
+async function writeAndDrill(plan,dir,out){
+ const {snapshot,restored}=recoveryDestinations(dir,out);
+ const manifest=await writeSnapshot(plan,snapshot);
+ const report=await drill(snapshot,restored,manifest.snapshotId);
+ return {manifest,report};
+}
+async function backupSummary(m){
+ return {snapshotId:m.snapshotId,sourceCommit:m.sourceCommit,captureKind:m.captureKind,files:m.files.length,bytes:m.totalBytes,createdAt:m.createdAt,storage:m.storage,capacity:await capacity(m),status:'verified-source-snapshot'};
+}
+async function backupAndDrill(dir,out){
+ // Reject occupied or overlapping destinations before expensive source work.
+ const {snapshot,restored}=recoveryDestinations(dir,out);
+ const commit=sourceCommit({requireClean:true});
+ need(commit,'Batch recovery requires a clean exact Git checkout');
+ const checkSource=()=>need(sourceCommit({requireClean:true})===commit,'Batch recovery source changed');
+ preflight();checkSource();
+ const plan=await capture({commit});checkSource();
+ const {manifest,report}=await writeAndDrill(plan,snapshot,restored);
+ checkSource();
+ // drill() already validates report identity, counts and measurements. Publish
+ // the same capacity summary as --backup only once the entire routine succeeds.
+ need(manifest.sourceCommit===commit&&report.sourceCommit===commit&&report.snapshotId===manifest.snapshotId,'Batch recovery identity mismatch');
+ return backupSummary(manifest);
+}
 async function verifyPolicy(){
  const {POLICY,OBJECTIVES,CRITICAL,RUNBOOK,SCENARIOS}=await import('../recovery/policy.js'),{snapshotPath}=await import('../recovery/contract.js');
  need(POLICY==='continuity-v2'&&OBJECTIVES.checkpointAgeMs===86400000&&OBJECTIVES.isolatedRestoreMs===3600000&&RUNBOOK.length===5&&SCENARIOS.length===4,'Invalid continuity policy');
@@ -146,11 +177,12 @@ async function main(){
  const [cmd,...args]=process.argv.slice(2);let r;
  if(cmd==='--verify-policy'&&!args.length)r=await verifyPolicy();
  else if(cmd==='--capacity'&&!args.length){const {manifest:m}=await capture();r={sourceCommit:m.sourceCommit,...await capacity(m)};}
- else if(cmd==='--backup'&&args.length===1){preflight();r=await writeSnapshot(await capture(),args[0]);r={snapshotId:r.snapshotId,sourceCommit:r.sourceCommit,captureKind:r.captureKind,files:r.files.length,bytes:r.totalBytes,createdAt:r.createdAt,storage:r.storage,capacity:await capacity(r),status:'verified-source-snapshot'};}
+ else if(cmd==='--backup'&&args.length===1){preflight();r=await backupSummary(await writeSnapshot(await capture(),args[0]));}
+ else if(cmd==='--backup-and-drill'&&args.length===2)r=await backupAndDrill(...args);
  else if(cmd==='--verify'&&(args.length===1||args.length===2)){const {manifest:m}=await verifySnapshot(...args);r={snapshotId:m.snapshotId,sourceCommit:m.sourceCommit,files:m.files.length,bytes:m.totalBytes,storage:m.storage??{format:'source-tree',objects:m.files.length,bytes:m.totalBytes},status:'verified-actual-bytes-not-authenticated'};}
  else if(cmd==='--drill'&&(args.length===2||args.length===3))r=await drill(...args);
- else throw Error('Use --verify-policy | --capacity | --backup NEW_DIR | --verify SNAPSHOT [EXPECTED_ID] | --drill SNAPSHOT NEW_DIR [EXPECTED_ID]');
+ else throw Error('Use --verify-policy | --capacity | --backup NEW_DIR | --backup-and-drill NEW_SNAPSHOT NEW_RESTORE | --verify SNAPSHOT [EXPECTED_ID] | --drill SNAPSHOT NEW_DIR [EXPECTED_ID]');
  console.log(json(r));
 }
 if(require.main===module)main().catch(e=>{console.error('Recovery blocked: '+e.message);process.exitCode=1});
-module.exports={capture,writeSnapshot,verifySnapshot,drill,verifyPolicy,treeInventory,capacity};
+module.exports={capture,writeSnapshot,verifySnapshot,drill,writeAndDrill,backupSummary,backupAndDrill,verifyPolicy,treeInventory,capacity};
