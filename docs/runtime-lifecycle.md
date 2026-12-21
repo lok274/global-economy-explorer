@@ -25,3 +25,24 @@ v8 manifest binds the exact registry bytes and retention mode/pin set to the pac
 Reassess retained generations and source limits before every hosting migration. Stage 50 pins two prior releases by policy (not age). A future policy revision must preserve old anchor entries, append newly protected roots and explicitly review compatibility before advancing pins. Source archive growth is still tracked; bounded packages do not reduce Git repository storage.
 
 Stage 69: the historical source inventory now exceeds the optional full-compatibility deployment envelope of 19,800 files. In this case the actual export must fail rather than silently omit archive roots or raise release limits. The standard active-plus-pinned production candidate and isolated preview/development packages retain their original budgets. The complete source backup is independently recoverable using the deduplicated Stage 69 continuity snapshot; it is not a hosting package. The runtime lifecycle test checks rejection of the real oversized export and exercises legacy full compatibility with a bounded test-only projection containing all protected roots and active closures.
+
+## Stage 72 — Runtime Growth Optimization
+
+Previously the full acceptance scope changed when any scoped source, test, CI or documentation file changed. Its generated literal module was embedded in numerous content-addressed browser closures; changing only that one value caused each affected closure to be copied in full. Stage 71 added 246 runtime files despite changing only CI storage policy.
+
+Stage 72 preserves the complete existing acceptance input list (plus the new tooling, tests and guide). Its canonical `data/acceptance-release.js` still holds the exact computed token for CLI checks, full source snapshots, release manifests and evidence. Every current page is emitted with one canonical `data-release-scope` attribute on its root HTML element; only this generated attribute and the already-normalized versioned bootstrap URLs are excluded from acceptance hashing to avoid self-reference. Package verification binds every page to the manifest scope and checks exact module bytes.
+
+The single special runtime projection is the generated acceptance token module: in a content-addressed browser closure it becomes a fixed, dependency-free adapter reading that page's scoped HTML ID once at module evaluation, rejecting missing or malformed values. No network request, storage, global mutable token, extra script, cross-runtime import, CSP relaxation or new service is added. All other files are copied byte-for-byte; the actual projected file bytes determine the existing SHA-256 content ID. Browser tests compare the page and runtime scope with the verified package manifest. Evidence and query receipt contracts retain the full acceptance scope semantics, including stale-version detection. The token is a version reference, not an authentication credential or signature.
+
+The first migration creates new content-addressed roots for affected closures; it does not edit or delete any historical root. Old cached pages still load their original immutable literal scope. New cached HTML continues to carry its own scope while reusing identical code; it does not silently read the latest mutable token. The current verifier also accepts old literal-scope packages; older verifier versions can reject the new adapter, so use the Stage 72 or newer verifier for new packages. Actual browser code/data changes still create a new runtime ID and immutable closure; only scope-only changes can reuse it.
+
+### Plan a maintenance change
+```sh
+node scripts/acceptance-release.js --write
+node scripts/runtime-release.js --plan
+node scripts/runtime-release.js --write
+node scripts/runtime-release.js
+npm test
+node scripts/runtime-lifecycle.js --audit
+```
+The plan is read-only, shows new roots/files/bytes, existing roots and pages requiring a scope or bootstrap update. It requires an up-to-date acceptance token; always inspect actual changes before using --write. A CI/documentation-only acceptance update with identical runtime inputs should report zero new files/bytes and updated HTML markers. A genuine runtime source modification still changes the closure. Existing source/runtime, release and backup limits, Stage 48/49 protected roots and retention policies are unchanged. The optional full-history hosting export can still exceed its existing limit and must fail; use the deduplicated source backup for recovery, not as a hosting package.

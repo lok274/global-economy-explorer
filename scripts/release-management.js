@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{createHash,webcrypto}=require('node:crypto'),{execFileSync}=require('node:child_process');
 const {root,read}=require('./site-manifest'),{repoFiles,scanPublicTree}=require('./security-framework'),{mayPublish}=require('./security/classification');
 const config=require('./configuration-management'),lifecycle=require('./runtime-lifecycle');
+const {SCOPE_FILE,readPageScope,verifyScopeBinding}=require('./runtime-scope');
 const json=x=>JSON.stringify(x,null,2)+'\n',canonical=JSON.stringify,hash=b=>createHash('sha256').update(b).digest('hex');
 const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
 const digest=webcrypto.subtle;
@@ -84,6 +85,8 @@ async function createPlan(environment,{commit=sourceCommit(),base=root,files=nul
    p.html=markHtml(p.html,environment);contents.set(p.page,Buffer.from(p.html));
   }
  }
+ const scopeBytes=contents.get(SCOPE_FILE),bound=readPageScope(pageInfo.find(p=>p.page==='index.html').html)!==null;
+ for(const p of pageInfo)verifyScopeBinding(p.html,sourceScope,contents.get(p.bootstrap.slice(0,-PAGE_MAIN[p.page].length)+SCOPE_FILE),scopeBytes,{bound,primary:p.page==='index.html'});
  const records=[...contents].map(([p,bytes])=>({path:p,bytes:bytes.length,sha256:hash(bytes)})).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
  const body={schemaVersion:'1.0.0',policyVersion:RELEASE_POLICY,environment,sourceCommit:commit,sourceScope,configurationRevision:b.runtime.revision,configurationSha256:b.runtime.revisionSha256,pages:pageInfo.map(p=>({page:p.page,bootstrap:p.bootstrap})),files:records,totalBytes:records.reduce((n,r)=>n+r.bytes,0),payloadSha256:hash(canonical(records)),runtimeRetention:retention};
  const manifest={...body,packageId:'release-'+hash(canonical(body))};
@@ -137,10 +140,12 @@ async function verifyPayload(dir,m){
   const bytes=safeRead(site,r.path);ensure(bytes.length===r.bytes&&hash(bytes)===r.sha256,'Payload integrity mismatch: '+r.path);
  }
  if(m.policyVersion===RELEASE_POLICY)lifecycle.verifyRetention(m,safeRead(site,lifecycle.REGISTRY,256*1024));
+ const sourceScopeBytes=safeRead(site,SCOPE_FILE),bound=readPageScope(safeRead(site,'index.html').toString('utf8'))!==null;
  for(const p of m.pages){
   const html=safeRead(site,p.page).toString('utf8');ensure(currentBootstrap(html,PAGE_MAIN[p.page])===p.bootstrap,'Page points to different runtime');
   const prefix=p.bootstrap.slice(0,-PAGE_MAIN[p.page].length),owned=new Map(m.files.filter(r=>r.path.startsWith(prefix)).map(r=>[r.path.slice(prefix.length),safeRead(site,r.path)]));
   ensure(prefix.endsWith('-'+runtimeId(owned)+'/'),'Runtime content ID mismatch: '+p.page);
+  verifyScopeBinding(html,m.sourceScope,owned.get(SCOPE_FILE),sourceScopeBytes,{bound,primary:p.page==='index.html'});
   if(p.page==='wdi-review.html')verifyWdiStylesheet(html,prefix,owned,safeRead(site,'wdi-review.css'));
   ensure(m.environment==='production'?!/data-release-environment="(?:preview|development)"/.test(html):html.includes('data-release-environment="'+m.environment+'"'),'Page environment marker mismatch');
  }
@@ -154,7 +159,6 @@ async function verifyPayload(dir,m){
    ensure(resolved.status==='valid'&&resolved.revision===m.configurationRevision&&resolved.revisionSha256===m.configurationSha256,'Scoped configuration identity mismatch');
    const expected={schemaVersion:registered.active.schemaVersion,revision:registered.active.revision,revisionSha256:registered.activeDigest,environment:m.environment,...registered.active.profiles[m.environment]};
    ensure(canonical(c)===canonical(expected),'Scoped profile differs from registered environment');
-   ensure(safeRead(site,prefix+'data/acceptance-release.js').toString('utf8')===safeRead(site,'data/acceptance-release.js').toString('utf8'),'Runtime acceptance scope differs from source');
   }
  }
  return true;

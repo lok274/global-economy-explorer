@@ -2,18 +2,22 @@
 // Prevent stale cached modules from linking to a newer lazy feature (or vice versa).
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 const {root,read,reachableModuleGraph}=require('./site-manifest');
-const writing=process.argv.includes('--write');
+const {bindPageScope,projectRuntimeFile}=require('./runtime-scope');
+const args=process.argv.slice(2),writing=args[0]==='--write',planning=args[0]==='--plan';
+if(args.length>1||args.length===1&&!writing&&!planning)throw Error('Use --write | --plan | no arguments');
+const growth={newRoots:0,newFiles:0,newBytes:0,updatedPages:0,reusedRoots:0};
 execFileSync(process.execPath,[path.join(root,'scripts/acceptance-release.js')],{cwd:root,stdio:'inherit'});
 const scope=read('data/acceptance-release.js').match(/"(?<scope>scope-[0-9a-f]{16})"/)?.groups.scope;
 if(!scope)throw Error('Invalid release scope.');
 function verifyRuntime({main,html,kind,entryPattern,stylesheet}){
- const modules=reachableModuleGraph(main),files=stylesheet?[...modules,stylesheet]:modules,hash=require('node:crypto').createHash('sha256');
+ const modules=reachableModuleGraph(main),files=stylesheet?[...modules,stylesheet]:modules,projected=new Map(files.map(file=>[file,projectRuntimeFile(file,fs.readFileSync(path.join(root,file)))])),hash=require('node:crypto').createHash('sha256');
  // Independent content ID includes acceptance-reviews.js without forcing a new review scope.
- for(const file of [...files].sort()){const bytes=fs.readFileSync(path.join(root,file));hash.update(file+'\0'+bytes.length+'\0');hash.update(bytes);}
+ for(const file of [...files].sort()){const bytes=projected.get(file);hash.update(file+'\0'+bytes.length+'\0');hash.update(bytes);}
  const assetId=kind+'-'+hash.digest('hex').slice(0,24),prefix='runtime/'+assetId+'/',entry=prefix+main,expected=new Set(files.map(f=>prefix+f));
  const oldHtml=read(html),matches=oldHtml.match(entryPattern);
  if(matches?.length!==1)throw Error('Expected exactly one bootstrap for '+html);
- let newHtml=oldHtml.replace(entryPattern,'src="./'+entry+'"');
+ let newHtml=bindPageScope(oldHtml.replace(entryPattern,'src="./'+entry+'"'),scope);
+ const exists=fs.existsSync(path.join(root,prefix));if(exists)growth.reusedRoots++;else growth.newRoots++;let missing=0;
  if(stylesheet){
   const stylePattern=/href="(?:\.\/)?(?:runtime\/review-[0-9a-f]{24}\/)?wdi-review\.css"/g;
   if(oldHtml.match(stylePattern)?.length!==1)throw Error('Expected exactly one WDI stylesheet');
@@ -34,8 +38,10 @@ function verifyRuntime({main,html,kind,entryPattern,stylesheet}){
   if(kind!=='migration'&&file.startsWith('migration/'))throw Error('Migration rehearsal leaked into other runtime '+file);
   if(kind==='asset'&&/wdi-review|wdi-core-staging|wdi-batch-catalog|quality-review|review\/workspace|repositories\/staging|providers\/wdi-staging|\/imports\//.test(file))throw Error('Staging leaked into main runtime '+file);
   if((kind==='review'||kind==='governance'||kind==='monitoring'||kind==='security'||kind==='lineage'||kind==='metadata'||kind==='contracts'||kind==='migration')&&/partitions\/(?:teaching|published)|repositories\/evidence\.js|evidence-registry|official-observations|\/imports\//.test(file))throw Error('Publication or teaching data leaked into review runtime '+file);
-  const source=fs.readFileSync(path.join(root,file)),dest=path.join(root,prefix,file);
+  const source=projected.get(file),dest=path.join(root,prefix,file);
   if(!fs.existsSync(dest)){
+    missing++;growth.newFiles++;growth.newBytes+=source.length;
+    if(planning)continue;
     if(!writing)throw Error('Missing versioned asset '+prefix+file);
     fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,source,{flag:'wx'});
   }
@@ -48,12 +54,10 @@ function verifyRuntime({main,html,kind,entryPattern,stylesheet}){
    else if(!e.isFile()||!expected.has(p))throw Error('Unexpected published runtime asset '+p);
   }
  }
- visit(prefix);
- const graph=reachableModuleGraph(entry);
- if(graph.length!==modules.length||graph.some(f=>!expected.has(f)))throw Error('Versioned assets import outside their scope.');
- if(writing)fs.writeFileSync(path.join(root,html),newHtml);
- else if(newHtml!==oldHtml)throw Error('HTML runtime scope is stale. Run node scripts/runtime-release.js --write.');
- console.log('Immutable '+kind+' runtime release verified: '+assetId+' (acceptance '+scope+'); '+modules.length+' versioned ESM files'+(stylesheet?' and a stylesheet.':'.'));
+ if(fs.existsSync(path.join(root,prefix)))visit(prefix);
+ if(!planning||!missing){const graph=reachableModuleGraph(entry);if(graph.length!==modules.length||graph.some(f=>!expected.has(f)))throw Error('Versioned assets import outside their scope.');}
+ if(newHtml!==oldHtml){growth.updatedPages++;if(writing)fs.writeFileSync(path.join(root,html),newHtml);else if(!planning)throw Error('HTML runtime scope is stale. Run node scripts/runtime-release.js --write.');}
+ if(!planning)console.log('Immutable '+kind+' runtime release verified: '+assetId+' (acceptance '+scope+'); '+modules.length+' versioned ESM files'+(stylesheet?' and a stylesheet.':'.'));
 }
 verifyRuntime({main:'app/core/bootstrap.js',html:'index.html',kind:'asset',entryPattern:/src="\.\/(?:runtime\/(?:scope-[0-9a-f]{16}|asset-[0-9a-f]{24})\/)?app\/core\/bootstrap\.js"/g});
 verifyRuntime({main:'wdi-review.js',html:'wdi-review.html',kind:'review',stylesheet:'wdi-review.css',entryPattern:/src="\.\/(?:runtime\/review-[0-9a-f]{24}\/)?wdi-review\.js"/g});
@@ -87,3 +91,5 @@ verifyRuntime({main:'changes/console.js',html:'changes.html',kind:'changes',entr
 verifyRuntime({main:'finops/console.js',html:'finops.html',kind:'finops',entryPattern:/src="\.\/(?:runtime\/finops-[0-9a-f]{24}\/)?finops\/console\.js"/g});
 verifyRuntime({main:'performance/console.js',html:'performance.html',kind:'performance',entryPattern:/src="\.\/(?:runtime\/performance-[0-9a-f]{24}\/)?performance\/console\.js"/g});
 verifyRuntime({main:'services/console.js',html:'services.html',kind:'services',entryPattern:/src="\.\/(?:runtime\/services-[0-9a-f]{24}\/)?services\/console\.js"/g});
+
+if(planning||writing)console.log(JSON.stringify(growth));

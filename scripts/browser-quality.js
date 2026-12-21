@@ -1,6 +1,7 @@
 // Optional real Chromium smoke using DevTools Protocol; no npm dependencies or live website access.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn,spawnSync}=require('node:child_process');
 const {verifyPackage}=require('./release-management');
+const {readPageScope,SCOPE_FILE}=require('./runtime-scope');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),need=(ok,msg)=>{if(!ok)throw Error(msg)};
 const VIEWPORTS=Object.freeze([{id:'desktop',width:1280,height:800},{id:'narrow',width:390,height:844}]);
 // The simplified operations console tries two fixed public read-only API requests on initial load.
@@ -94,7 +95,7 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
   await c.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   for(const viewport of VIEWPORTS){
    await c.send('Emulation.setDeviceMetricsOverride',{width:viewport.width,height:viewport.height,deviceScaleFactor:1,mobile:false});
-   for(const {page} of manifest.pages){
+   for(const {page,bootstrap} of manifest.pages){
     const row={page,viewport:viewport.id,checks:[],horizontalOverflowPx:null,exceptions:0,failedResources:0,blockedExternalRequests:0,expectedOfflineRequests:0,interceptErrors:0};const add=(id,pass)=>row.checks.push({id,passed:Boolean(pass)});exceptions=failedResources=blocked=expectedBlocked=interceptErrors=0;currentPage=page;
     const url=server.origin+'/'+page;
     try{
@@ -102,6 +103,11 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
      const ready=await wait("location.href==="+JSON.stringify(url)+"&&document.readyState==='complete'&&!!document.querySelector('main h1')"+(page==='index.html'?"&&document.querySelector('main').getAttribute('aria-busy')==='false'&&document.querySelector('[data-nav=explore]').getAttribute('aria-current')==='page'&&!document.getElementById('route-retry')":page==='wdi-review.html'?"&&!document.getElementById('review-content').hidden":""));
      add('document-ready',ready);
      if(ready){
+      if(readPageScope(fs.readFileSync(path.join(dir,'site',page),'utf8'))!==null){
+       add('page-acceptance-scope',await evalJS('document.documentElement.dataset.releaseScope==='+JSON.stringify(manifest.sourceScope)));
+       const scopePath=bootstrap.split('/').slice(0,2).join('/')+'/'+SCOPE_FILE;
+       if(manifest.files.some(f=>f.path===scopePath))add('runtime-acceptance-scope',await evalJS('import('+JSON.stringify('./'+scopePath)+').then(m=>m.ACCEPTANCE_RELEASE_ID==='+JSON.stringify(manifest.sourceScope)+')'));
+      }
       await c.send('Page.bringToFront');await key('Tab');
       add('first-keyboard-focus',await evalJS("document.activeElement?.matches('a.skip[href]')===true"));
       await key('Enter');

@@ -55,6 +55,13 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   const extra=path.join(site,'unexpected.txt');fs.writeFileSync(extra,'extra');await reject(()=>verifyPackage(dir),/missing or extra/);fs.unlinkSync(extra);
   fs.symlinkSync(html,extra);await reject(()=>verifyPackage(dir),/Symlink/);fs.unlinkSync(extra);
   const ready=path.join(dir,'READY'),readyBytes=fs.readFileSync(ready);fs.unlinkSync(ready);await reject(()=>verifyPackage(dir),/Incomplete/);fs.writeFileSync(ready,readyBytes);eq(await verifyPackage(dir),pm);
+  // A recomputed self-authored manifest must not be able to detach page scope from its runtime.
+  const badScope={manifest:structuredClone(preview.manifest),contents:new Map(preview.contents)};
+  const badPage='recovery.html',wrong=Buffer.from(badScope.contents.get(badPage).toString('utf8').replace('data-release-scope="'+badScope.manifest.sourceScope+'"','data-release-scope="scope-0000000000000000"'));
+  badScope.contents.set(badPage,wrong);
+  const badRecord=badScope.manifest.files.find(r=>r.path===badPage);badRecord.bytes=wrong.length;badRecord.sha256=hash(wrong);
+  const {packageId:discard,...badBody}=badScope.manifest;badBody.totalBytes=badBody.files.reduce((n,r)=>n+r.bytes,0);badBody.payloadSha256=hash(JSON.stringify(badBody.files));badScope.manifest={...badBody,packageId:'release-'+hash(JSON.stringify(badBody))};
+  await reject(()=>writePackage(badScope,path.join(tmp,'bad-scope')),/page scope differs/);
   // Compare two actual integrity-checked production packages. The altered target is a synthetic local fixture only.
   const altered={manifest:structuredClone(prod.manifest),contents:new Map(prod.contents)},record=altered.manifest.files.find(r=>r.path==='styles.css'),modified=Buffer.concat([altered.contents.get('styles.css'),Buffer.from('\n/* isolated older style fixture */\n')]);
   altered.contents.set('styles.css',modified);record.bytes=modified.length;record.sha256=hash(modified);

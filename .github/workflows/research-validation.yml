@@ -221,6 +221,8 @@ jobs:
           node tests/simple-operations.test.js
       - name: Validate lean CI retention and run isolation
         run: node tests/lean-ci-maintenance.test.js
+      - name: Validate stable runtime scope binding and growth
+        run: node --experimental-vm-modules tests/runtime-growth.test.js
       - name: Validate scope version
         run: node scripts/acceptance-release.js
       - name: Validate immutable runtime release assets
