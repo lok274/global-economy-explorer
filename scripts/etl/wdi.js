@@ -12,6 +12,7 @@ const hex=/^[a-f0-9]{64}$/;
 const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 const folderPattern=/^wdi-core-(?:001|[a-f0-9]{24})$/;
 const etlVersion='wdi-etl-1.0.0';
+const REFRESH_MAX_AGE_MS=7*24*60*60*1000;
 const legacyHash='a5418722f1bab5781b6fc4f9e4d5b14302fce005138518a3e5f4a705f403a83f';
 const config=()=>{const b=fs.readFileSync(path.join(baselineDir,'manifest.json'));requireOk(sha(b)===legacyHash,'Legacy configuration was changed');return parse(b,'legacy manifest')};
 const readFile=(dir,file)=>{
@@ -74,9 +75,26 @@ async function extract(first,last,options={}){
   const snapshots=new Map();
   for(const r of requests(first,last)){
     options.log?.('Extract '+r.file);
-    snapshots.set(r.file,await fetchBytes(r.url,options));
+    snapshots.set(r.file,r.file==='metadata/source.json'&&options.initialSource!==undefined?options.initialSource:await fetchBytes(r.url,options));
   }
   return snapshots;
+}
+// An unchanged source timestamp/metadata is only a bounded scheduling hint, not proof of unchanged rows.
+function refreshDecision(previous,lastYear,now,initialSource){
+  const m=previous.manifest,sourceLastUpdated=sourceDate(parse(initialSource,'refresh source'));
+  requireOk(Number.isFinite(+now)&&sourceLastUpdated>=m.sourceLastUpdated&&sourceLastUpdated<=now.toISOString().slice(0,10),'Source refresh date regressed or is in the future');
+  const acquired=Date.parse(m.retrievedAtUtc),age=+now-acquired;
+  const comparable=m.etlVersion===etlVersion&&m.series.every(s=>s.crosscheck)&&hex.test(m.sourceMetadataAfterSha256||'');
+  let reason='recent-verified-source-metadata-match';
+  if(lastYear!==m.lastYear)reason='annual-coverage-expanded';
+  else if(!comparable)reason='full-verification-required';
+  else if(sourceLastUpdated!==m.sourceLastUpdated)reason='source-date-changed';
+  else if(sha(initialSource)!==m.sourceMetadataSha256||sha(initialSource)!==m.sourceMetadataAfterSha256)reason='source-metadata-bytes-changed';
+  else if(!Number.isFinite(age)||age<0||age>=REFRESH_MAX_AGE_MS)reason='full-verification-due';
+  return {policy:'wdi-refresh-v1',action:reason==='recent-verified-source-metadata-match'?'defer':'full',reason,
+    checkedAt:now.toISOString(),baselineId:previous.entry.id,baselineManifestSha256:previous.entry.manifestSha256,
+    baselineRetrievedAtUtc:m.retrievedAtUtc??null,sourceLastUpdated,sourceMetadataSha256:sha(initialSource),requestedLastYear:lastYear,
+    maxAgeDays:REFRESH_MAX_AGE_MS/86400000};
 }
 function manifestFor(snapshots,first,last,retrievedAtUtc,previous){
   const c=params(first,last),req=requests(first,last),get=f=>{const b=snapshots.get(f);requireOk(Buffer.isBuffer(b),'Missing snapshot '+f);return b};
@@ -185,18 +203,34 @@ function writeNew(dir,files){
     fs.renameSync(temp,dir);
   }finally{fs.rmSync(temp,{recursive:true,force:true})}
 }
-async function run({out,lastYear,clock=()=>new Date(),extractor=extract,log=console.log}){
+async function run({out,lastYear,clock=()=>new Date(),extractor=extract,log=console.log,mode='full',fetcher=globalThis.fetch,wait}){
+  requireOk(mode==='full'||mode==='adaptive','Refresh mode must be full or adaptive');
   const entries=await catalog();await verifyRegistered(entries);
   const previous=getRegistered(entries.at(-1)),first=previous.manifest.firstYear,start=clock();
   lastYear??=start.getUTCFullYear()-1;
   requireOk(lastYear>=previous.manifest.lastYear&&lastYear<start.getUTCFullYear(),'Year must include previous coverage and be a completed UTC calendar year');
-  const snapshots=await extractor(first,lastYear,{log}),m=manifestFor(snapshots,first,lastYear,clock().toISOString(),previous),folder=m.batchId.toLowerCase();
+  const plan=requests(first,lastYear),options={log,fetcher,wait};
+  let refresh={policy:'wdi-refresh-v1',action:'full',reason:'explicit-full-refresh',baselineId:previous.entry.id,requestedLastYear:lastYear};
+  if(mode==='adaptive'){
+    const initialSource=await fetchBytes(plan[0].url,options);
+    refresh=refreshDecision(previous,lastYear,clock(),initialSource);
+    if(refresh.action==='defer'){
+      log('Deferred full acquisition: source metadata matches recent verified baseline; row freshness NOT checked.');
+      return {status:'deferred-metadata-match',reused:false,refresh:{...refresh,mode,endpointCount:1,fullDataCheck:'not-performed',publicationStatus:'not-published'}};
+    }
+    options.initialSource=initialSource;
+  }
+  const snapshots=await extractor(first,lastYear,options);
+  if(options.initialSource)requireOk(snapshots.get(plan[0].file)?.equals(options.initialSource),'Full refresh must retain the initial source response');
+  const m=manifestFor(snapshots,first,lastYear,clock().toISOString(),previous),folder=m.batchId.toLowerCase();
+  refresh={...refresh,mode,endpointCount:plan.length,fullDataCheck:'verified',sourceLastUpdated:m.sourceLastUpdated,publicationStatus:'draft'};
+  const result=(dir,reused)=>({status:reused?'verified-existing-draft':'verified-new-draft',dir,reused,refresh});
   const registered=entries.find(e=>e.id===m.batchId);
-  if(registered){const dir=path.join(imports,registered.folder);await verify(dir,entries);log('Already registered; no new batch: '+m.batchId);return {dir,reused:true}}
+  if(registered){const dir=path.join(imports,registered.folder);await verify(dir,entries);log('Already registered; no new batch: '+m.batchId);return result(dir,true)}
   const dir=path.resolve(out,folder);
-  if(fs.existsSync(dir)){const result=await verify(dir,entries);requireOk(result.manifest.snapshotVersion===m.snapshotVersion&&result.manifest.previousBatch.id===previous.entry.id,'Existing batch fingerprint or baseline mismatch');log('Existing verified draft reused: '+dir);return {dir,reused:true}}
+  if(fs.existsSync(dir)){const existing=await verify(dir,entries);requireOk(existing.manifest.snapshotVersion===m.snapshotVersion&&existing.manifest.previousBatch.id===previous.entry.id,'Existing batch fingerprint or baseline mismatch');log('Existing verified draft reused: '+dir);return result(dir,true)}
   const files=await derive(m,snapshots,previous);
-  writeNew(dir,files);await verify(dir,entries);log('Stored verified DRAFT: '+dir);return {dir,reused:false};
+  writeNew(dir,files);await verify(dir,entries);log('Stored verified DRAFT: '+dir);return result(dir,false);
 }
 async function register(dir){
   const entries=await catalog(),result=await verify(path.resolve(dir),entries),m=result.manifest,folder=m.batchId.toLowerCase();
@@ -220,4 +254,4 @@ async function verifyRegistered(entries=undefined){
   }
   return entries.length;
 }
-module.exports={config,requests,fetchBytes,extract,manifestFor,derive,verify,run,register,verifyRegistered,catalog,getRegistered,sha,writeNew,diffRows};
+module.exports={config,requests,fetchBytes,extract,manifestFor,derive,verify,run,register,verifyRegistered,catalog,getRegistered,sha,writeNew,diffRows,refreshDecision,REFRESH_MAX_AGE_MS};

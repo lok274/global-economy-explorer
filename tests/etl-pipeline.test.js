@@ -1,7 +1,7 @@
 // Offline regression only: synthetic, deterministic response variants stay in OS temp.
 // Do not register fixture artifacts in the real repository.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
-const {config,requests,fetchBytes,manifestFor,derive,verify,run,catalog,getRegistered,sha,writeNew,verifyRegistered}=require('../scripts/etl/wdi');
+const {config,requests,fetchBytes,manifestFor,derive,verify,run,catalog,getRegistered,sha,writeNew,verifyRegistered,refreshDecision,REFRESH_MAX_AGE_MS}=require('../scripts/etl/wdi');
 const root=path.resolve(__dirname,'..'),baseDir=path.join(root,'data/imports/wdi-core-001');
 const clock=()=>new Date('2026-12-18T02:00:00.000Z');
 const read=(p)=>fs.readFileSync(path.join(baseDir,p));
@@ -84,6 +84,83 @@ const throws=(fn,pattern)=>{assert.throws(fn,pattern);checks++};
    const runClone=execFileSync(process.execPath,['-e',
     'const fs=require("node:fs"),path=require("node:path");const {run,requests}=require("./scripts/etl/wdi");const source=process.argv[1];const snap=new Map(requests(2015,2025).map(r=>[r.file,fs.readFileSync(path.join(source,r.file))]));run({out:process.argv[2],lastYear:2025,clock:()=>new Date("2026-12-18T02:00:00.000Z"),extractor:async()=>snap,log:()=>{}}).then(r=>console.log(JSON.stringify(r))).catch(e=>{console.error(e);process.exitCode=1})',fixture,out],{cwd:clone,encoding:'utf8'});
    eq(JSON.parse(runClone).reused,true,'already registered snapshot reused, no overwrite');
+   // Stage 73: real registered bytes are immutable fixtures; never contact the API.
+   {
+   const latest=getRegistered(entries.at(-1)),lm=latest.manifest,fullYear=lm.lastYear;
+   const freshNow=new Date(Date.parse(lm.retrievedAtUtc)+60*60*1000),freshClock=()=>freshNow;
+   const raw=fs.readFileSync(path.join(latest.dir,'metadata/source.json'));
+   const after=fs.readFileSync(path.join(latest.dir,'metadata/source-after.json'));
+   // Use actual latest registered bytes, and both source responses, for every mocked network call.
+   const plan=requests(lm.firstYear,fullYear),urls=[];
+   const fetcher=async url=>{
+     const r=url===plan[0].url?(urls.includes(url)?plan.at(-1):plan[0]):plan.find(p=>p.url===url);
+     urls.push(url);ok(r,'only pinned request URLs');
+     return new Response(fs.readFileSync(path.join(latest.dir,r.file)));
+   };
+   const same=refreshDecision(latest,fullYear,freshNow,raw);
+   // The frozen Stage 73 baseline has byte-identical before/after metadata. Future baselines
+   // with differing metadata must conservatively fall back to full.
+   eq(same.action,raw.equals(after)?'defer':'full');
+   const deferredOut=path.join(temp,'adaptive');
+   if(raw.equals(after)){
+     const deferred=await run({out:deferredOut,lastYear:fullYear,mode:'adaptive',clock:freshClock,fetcher,log:()=>{}});
+     eq(deferred.status,'deferred-metadata-match');eq(deferred.refresh.endpointCount,1);eq(deferred.refresh.fullDataCheck,'not-performed');
+     eq(urls,[plan[0].url]);eq(fs.existsSync(deferredOut),false,'no draft or output directory on defer');
+   }
+   eq(refreshDecision(latest,fullYear+1,freshNow,raw).reason,'annual-coverage-expanded');
+   const vintage=new Date(Date.parse(lm.retrievedAtUtc)+REFRESH_MAX_AGE_MS);
+   eq(refreshDecision(latest,fullYear,vintage,raw).action,'full','exact expiry requires complete fetch');
+   const changedMetadata=Buffer.concat([raw,Buffer.from(' ')]);
+   eq(refreshDecision(latest,fullYear,freshNow,changedMetadata).reason,'source-metadata-bytes-changed','same-date byte changes trigger full');
+   const changedSource=JSON.parse(raw);
+   changedSource[1][0].lastupdated=new Date(Date.parse(lm.sourceLastUpdated)+86400000).toISOString().slice(0,10);
+   const later=new Date(Math.max(+freshNow,Date.parse(changedSource[1][0].lastupdated)+86400000));
+   eq(refreshDecision(latest,fullYear,later,buffer(changedSource)).reason,'source-date-changed');
+   changedSource[1][0].lastupdated='2014-01-01';
+   throws(()=>refreshDecision(latest,fullYear,freshNow,buffer(changedSource)),/regressed/);
+   throws(()=>refreshDecision(latest,fullYear,freshNow,buffer([])),/Invalid WDI source metadata/);
+   changedSource[1][0].lastupdated='2099-01-01';
+   throws(()=>refreshDecision(latest,fullYear,freshNow,buffer(changedSource)),/future/);
+   eq(refreshDecision({...latest,manifest:{...lm,etlVersion:'legacy'}},fullYear,freshNow,raw).reason,'full-verification-required');
+   urls.length=0;
+   const forced=await run({out:path.join(temp,'forced'),mode:'full',lastYear:fullYear,clock:freshClock,fetcher,log:()=>{}});
+   eq(urls,plan.map(r=>r.url),'explicit full retains all 17 requests');eq(forced.status,'verified-existing-draft');eq(forced.refresh.fullDataCheck,'verified');
+   urls.length=0;
+   const due=await run({out:path.join(temp,'due'),mode:'adaptive',lastYear:fullYear,clock:()=>vintage,fetcher,log:()=>{}});
+   eq(urls,plan.map(r=>r.url),'adaptive complete refresh reuses first probe, no 18th request');eq(due.refresh.endpointCount,17);eq(due.refresh.fullDataCheck,'verified');
+   urls.length=0;
+   const revisedOut=path.join(temp,'metadata-revision');
+   const revised=await run({out:revisedOut,mode:'adaptive',lastYear:fullYear,clock:freshClock,log:()=>{},fetcher:async url=>{
+     if(url===plan[0].url){urls.push(url);return new Response(changedMetadata)}
+     return fetcher(url);
+   }});
+   eq(urls,plan.map(r=>r.url),'same-date source metadata byte change triggers exactly 17 calls');
+   eq(revised.status,'verified-new-draft');eq(revised.refresh.reason,'source-metadata-bytes-changed');
+   const revisedArtifact=await verify(revised.dir,entries);
+   eq(revisedArtifact.manifest.publicationStatus,'draft');
+   eq(revisedArtifact.manifest.sourceMetadataSha256,sha(changedMetadata),'original initial metadata retained in full draft');
+   eq(JSON.parse(revisedArtifact.files.get('changes.json')).counts.unchanged,lm.series.length*lm.economyIds.length*(fullYear-lm.firstYear+1));
+   eq(JSON.parse(revisedArtifact.files.get('quality.json')).approvedForFormalUse,false);
+   urls.length=0;
+   const dest=path.join(temp,'failed-refresh');
+   await rejects(()=>run({out:dest,mode:'adaptive',lastYear:fullYear,clock:freshClock,fetcher:async()=>{urls.push('failed');return new Response('no',{status:404})},log:()=>{}}),/HTTP 404/);
+   eq(urls.length,1);eq(fs.existsSync(dest),false);
+   urls.length=0;
+   // Drift after the initial metadata call must fail even when full extraction returns all rows.
+   await rejects(()=>run({out:dest,mode:'adaptive',lastYear:fullYear,clock:()=>vintage,log:()=>{},fetcher:async url=>{
+     if(url===plan[0].url&&urls.includes(url)){changedSource[1][0].lastupdated=new Date(Date.parse(lm.sourceLastUpdated)+86400000).toISOString().slice(0,10);return new Response(buffer(changedSource))}
+     return fetcher(url);
+   }}),/updated during extraction/);
+   eq(fs.existsSync(dest),false);
+   // CLI/workflow keep full mode available and all existing trust gates; no new scheduled or write paths.
+   const wf=fs.readFileSync(path.join(root,'.github/workflows/wdi-etl.yml'),'utf8');
+   ok(wf.includes('default: adaptive')&&wf.includes('options: [adaptive, full]')&&wf.includes('--mode "$REFRESH_MODE"'));
+   ok(wf.includes('contents: read')&&wf.includes("github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'"));
+   ok(wf.includes('persist-credentials: false')&&wf.includes('cancel-in-progress: false')&&wf.includes('retention-days: 30'));
+   ok(!/schedule:|contents: write|git push|\bregister\s/.test(wf),'no new cron or write paths');
+   throws(()=>execFileSync(process.execPath,['scripts/wdi-etl.js','run','--out',dest,'--mode','invalid'],{cwd:root,stdio:'pipe'}),/Command failed/);
+   throws(()=>execFileSync(process.execPath,['scripts/wdi-etl.js','run','--out',dest,'--mode','full','--mode','adaptive'],{cwd:root,stdio:'pipe'}),/Command failed/);
+   }
    eq(await verifyRegistered(),entries.length,'real catalog is unchanged');
    console.log('Offline WDI ETL verified: '+checks+' checks. Synthetic fixtures were not registered or published in the real repository.');
  }finally{fs.rmSync(temp,{recursive:true,force:true})}

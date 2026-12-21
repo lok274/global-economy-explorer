@@ -2,6 +2,12 @@ name: WDI draft data update (ETL)
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Adaptive: defer recent matching source metadata; full: always verify all rows'
+        type: choice
+        options: [adaptive, full]
+        default: adaptive
+        required: true
       last_year:
         description: 'Last completed UTC calendar year (blank = previous year)'
         required: false
@@ -25,23 +31,23 @@ jobs:
           node-version: '22'
       - name: Verify baseline and run offline ETL tests
         run: |
-          node scripts/wdi-etl.js verify-registered
           node scripts/validate-wdi-core.js
           node tests/etl-pipeline.test.js
       - name: Extract official World Bank API into immutable draft artifact
         env:
           LAST_YEAR: ${{ inputs.last_year }}
+          REFRESH_MODE: ${{ inputs.mode }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p etl-output
-          args=(run --out etl-output)
+          args=(run --out etl-output --mode "$REFRESH_MODE")
           if [[ -n "$LAST_YEAR" ]]; then
             args+=(--last-year "$LAST_YEAR")
           fi
           node scripts/wdi-etl.js "${args[@]}" | tee etl-output/run-log.txt
           echo '### WDI update finished — DRAFT ONLY' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Download the artifact and review quality.json, changes.json, raw snapshots and draft-review.csv. No repository data or formal publications were changed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Read run-log.txt for the decision. A deferred metadata match did NOT check rows or create a draft; choose full to verify all rows. A new draft includes quality.json, changes.json and raw snapshots. No publication or repository changes.' >> "$GITHUB_STEP_SUMMARY"
       - name: Store draft artifact (no publication)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
         with:
