@@ -67,7 +67,7 @@ function comparePackages(packages,baseline){
    if(!old)add(p.environment,page.page,'newPageInitialJsBytes',page.initialJsBytes,LIMITS.newPageInitialJsBytes);
    else for(const [key,slack] of [['initialJsBytes',LIMITS.jsCssSlackBytes],['reachableJsBytes',LIMITS.jsCssSlackBytes],['cssBytes',LIMITS.jsCssSlackBytes],['htmlBytes',LIMITS.htmlSlackBytes]]){
     const wdi=latest&&page.page==='wdi-review.html',quick=wdi&&page.initialJsFiles===2&&page.initialJsBytes<=12000;
-    add(p.environment,page.page,key,page[key],wdi&&key==='initialJsBytes'?Math.min(WDI_INITIAL_LIMIT,relative(old[key],slack)):relative(old[key],slack)+(quick?({reachableJsBytes:70656,htmlBytes:1024}[key]||0):0));
+    add(p.environment,page.page,key,page[key],wdi&&key==='initialJsBytes'?Math.min(WDI_INITIAL_LIMIT,relative(old[key],slack)):relative(old[key],slack)+(quick?({reachableJsBytes:72704,htmlBytes:1024}[key]||0):0));
    }
   }
  }

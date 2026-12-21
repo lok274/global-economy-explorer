@@ -15,15 +15,16 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery}={}){
  box.append(el('summary','多指標經濟比較（同一經濟體）'),el('p',ECONOMIES[primary.economy]+' · '+primary.first+'–'+primary.last+' 年 · 主要指標：'+INDICATORS[primary.indicator][0]+'。最多增加四項不同指標；按查詢才讀取。'));
  const theme=select('indicator-theme','主題組合',[['','自訂'],...Object.entries(THEMES).map(([k,v])=>[k,v[0]])]);
  const inputs=Array.from({length:4},(_,i)=>select('indicator-extra-'+(i+1),'比較指標 '+(i+1),[['','不選擇'],...Object.entries(INDICATORS).filter(([c])=>c!==primary.indicator).map(([c,v])=>[c,v[0]])]));
- controls.append(theme.l,...inputs.map(x=>x.l));const run=btn('indicator-compare-run','查詢指標'),clear=btn('indicator-compare-clear','清除比較');
- box.append(controls,run,clear,state,out);panel.append(box);
- let busy=false,series=[primary],failed=[];
+ controls.append(theme.l,...inputs.map(x=>x.l));const run=btn('indicator-compare-run','查詢指標'),clear=btn('indicator-compare-clear','清除比較'),retry=btn('indicator-compare-retry','重試失敗指標');
+ box.append(controls,run,retry,clear,state,out);panel.append(box);
+ let busy=false,series=[primary],failed=[],displayMode='raw';
  const active=()=>Array.from(host.children).includes(panel),selection=()=>inputs.map(x=>x.s.value).filter(Boolean);
+ function retryState(){retry.hidden=!failed.length;retry.disabled=busy||retry.hidden}
  function refresh(){
-  clear.disabled=busy||!selection().length;try{const codes=indicatorCodes(primary.indicator,selection());run.disabled=busy||!codes.length;state.textContent=codes.length?'選項已變更；按查詢才讀取。':''}
+  retryState();clear.disabled=busy||!selection().length;try{const codes=indicatorCodes(primary.indicator,selection());run.disabled=busy||!codes.length;state.textContent=codes.length?'選項已變更；按查詢才讀取。':''}
   catch{run.disabled=true;state.textContent='請選擇不同的指標。'}
  }
- function reset(){series=[primary];failed=[];out.replaceChildren()}
+ function reset(){series=[primary];failed=[];displayMode='raw';out.replaceChildren()}
  function table(headers,rows,caption){
   const t=el('table','','query-table'),head=el('thead'),tr=el('tr'),body=el('tbody');
   for(const label of headers){const th=el('th',label);th.setAttribute('scope','col');tr.append(th)}head.append(tr);
@@ -70,7 +71,7 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery}={}){
   const coverage=series.map(r=>{const [name,unit]=INDICATORS[r.indicator],v=summarizeCoverage(r.rows,unit,r.first,r.last);return [name,unit,v.nonForecast+' / '+v.total,String(v.forecast),String(v.missing),String(v.notReturned),r.updated||'未提供',r.fetchedAt,source(r)]});
   out.append(table(['指標','單位','非 F 有值／年數','F 預測','來源缺值','未回傳','來源更新','擷取時間（UTC）','來源'],coverage,'多指標覆蓋及原始來源'));
   const mode=select('indicator-mode','趨勢顯示',[['raw','各指標獨立原值圖'],['index','共同起始年 = 100']]),plots=el('div','','indicator-plots');
-  out.append(el('h3','多指標趨勢'),mode.l,plots);mode.s.value='raw';
+  out.append(el('h3','多指標趨勢'),mode.l,plots);mode.s.value=displayMode;
   function graphs(){
    plots.replaceChildren();
    if(mode.s.value==='raw'){
@@ -83,23 +84,25 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery}={}){
     else plots.append(graph(included,'指數',true));
    }
   }
-  mode.s.addEventListener('change',graphs);graphs();
+  mode.s.addEventListener('change',()=>{displayMode=mode.s.value;graphs()});graphs();
   const evidence=el('details','','trend-sources');evidence.append(el('summary','查看各指標完整原值及來源'));
   for(const r of series){const [name,unit]=INDICATORS[r.indicator],d=el('details');d.append(el('summary',name),el('p','單位：'+unit),table(['年份','原始值','來源狀態','備註'],r.rows.map(p=>[String(p.year),exact(p.value),statusLabel(p),p.footnote||'—']),name+' 原始資料'),source(r));evidence.append(d)}out.append(evidence)
  }
- theme.s.value='';inputs.forEach(x=>{x.s.value='';x.s.addEventListener('change',()=>{theme.s.value='';reset();refresh()})});
- theme.s.addEventListener('change',()=>{const codes=theme.s.value?themeCodes(primary.indicator,theme.s.value):[];inputs.forEach((x,i)=>x.s.value=codes[i]||'');reset();refresh()});
+ theme.s.value='';inputs.forEach(x=>{x.s.value='';x.s.addEventListener('change',()=>{if(!busy){theme.s.value='';reset();refresh()}})});
+ theme.s.addEventListener('change',()=>{if(busy)return;const codes=theme.s.value?themeCodes(primary.indicator,theme.s.value):[];inputs.forEach((x,i)=>x.s.value=codes[i]||'');reset();refresh()});
  clear.addEventListener('click',()=>{if(busy)return;theme.s.value='';inputs.forEach(x=>x.s.value='');reset();refresh()});
- run.addEventListener('click',async()=>{
-  if(busy)return;let codes;try{codes=indicatorCodes(primary.indicator,selection())}catch{return}if(!codes.length)return;
-  busy=true;reset();[theme,...inputs].forEach(x=>x.s.disabled=true);run.disabled=clear.disabled=true;state.textContent='正在讀取比較指標…';
+ async function runComparison(again=false){
+  if(busy||!active())return;let codes;try{codes=indicatorCodes(primary.indicator,selection())}catch{return}
+  const pending=again?failed:codes;if(!pending.length||pending.some(c=>!codes.includes(c)))return;
+  busy=true;if(!again)reset();[theme,...inputs].forEach(x=>x.s.disabled=true);run.disabled=clear.disabled=true;retryState();state.textContent=again?'重試中；保留成功結果。':'正在讀取比較指標…';
   try{
-   const result=await fetchIndicators(primary,codes,query);if(!active())return;
-   series=[primary,...result.results];failed=result.failed;render();
-   state.textContent='成功讀取 '+result.results.length+' / '+codes.length+' 項額外指標。'+(failed.length?' 失敗：'+failed.map(c=>INDICATORS[c][0]).join('、')+'。不顯示舊結果。':'');
-  }catch{if(active())state.textContent='比較未能完成；保留主要查詢。'}
-  finally{busy=false;[theme,...inputs].forEach(x=>x.s.disabled=false);run.disabled=clear.disabled=false}
- });
+   const r=await fetchIndicators(primary,pending,query);if(!active())return;
+   series.push(...r.results);series.sort((a,b)=>codes.indexOf(a.indicator)-codes.indexOf(b.indicator));failed=r.failed;render();
+   state.textContent='成功讀取 '+(series.length-1)+' / '+codes.length+' 項額外指標。'+(failed.length?' 失敗：'+failed.map(c=>INDICATORS[c][0]).join('、')+'。不顯示舊結果。':'')+(again?' 保留各列原擷取時間。':'');
+  }catch{if(active())state.textContent='比較未能完成；保留已讀取結果。'}
+  finally{busy=false;[theme,...inputs].forEach(x=>x.s.disabled=false);run.disabled=clear.disabled=false;retryState()}
+ }
+ run.addEventListener('click',()=>runComparison());retry.addEventListener('click',()=>runComparison(true));
  refresh();
 }
 export { mountIndicatorComparison };

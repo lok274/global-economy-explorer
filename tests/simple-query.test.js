@@ -123,7 +123,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.equal(summarizeCoverage([mk(2019,0)],'%',2019,2019).change,null);
  const primary={...trend,rows:level.map(r=>({...r,returned:true,footnote:''})),url:'fixture',fetchedAt:'2026-12-20T00:00:00Z'};
  let compareCalls=[];
- const alternate=async input=>{compareCalls.push(input);if(input.economy==='JPN')throw Error('source unavailable');return {...primary,economy:input.economy,rows:level.map(r=>({...r,value:r.value===null?null:r.value*2,returned:true,footnote:''}))}};
+ let japanRecovered=false,trendDelay=null;const alternate=async input=>{compareCalls.push(input);if(input.economy==='JPN'&&trendDelay)return trendDelay;if(input.economy==='JPN'&&!japanRecovered)throw Error('source unavailable');return {...primary,economy:input.economy,rows:level.map(r=>({...r,value:r.value===null?null:r.value*2,returned:true,footnote:''}))}};
  const partial=await fetchComparisons(primary,['USA','JPN'],alternate);assert.equal(partial.results.length,1);assert.deepEqual(partial.failed,['JPN']);assert.deepEqual(compareCalls.map(x=>x.economy),['USA','JPN']);assert.ok(compareCalls.every(x=>x.indicator===primary.indicator&&x.from==='2019'&&x.to==='2025'));
  const mismatched=await fetchComparisons(primary,['USA'],async()=>primary);assert.deepEqual(mismatched.failed,['USA']);assert.equal(mismatched.results.length,0);
  compareCalls=[];await assert.rejects(()=>fetchComparisons(primary,['USA','USA'],alternate));assert.equal(compareCalls.length,0);
@@ -132,7 +132,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const insightRows=()=>flatten(flatten(chart).find(e=>e.tag==='table'&&e.attributes['aria-label']?.startsWith('趨勢摘要'))).filter(e=>e.tag==='tr').slice(1).map(e=>e.children.map(c=>c.textContent));
  const initialInsight=insightRows();assert.deepEqual(initialInsight,[['香港','5 / 7','1','1','0','100（2019）','6（2025）','0（2023）','150（2022）','-94 %']]);
 
- assert.equal(compareCalls.length,0);assert.equal(byId('trend-compare-run').disabled,true);assert.equal(byId('trend-mode').value,'raw');
+ assert.equal(compareCalls.length,0);assert.equal(byId('trend-compare-run').disabled,true);assert.equal(byId('trend-compare-retry').hidden,true);assert.equal(byId('trend-mode').value,'raw');
  byId('trend-mode').value='growth';byId('trend-mode').events.change();assert.equal(compareCalls.length,0);assert.deepEqual(insightRows(),initialInsight);assert.ok(nodes('title').some(e=>e.textContent.includes('2025 年：100 %')));
  byId('trend-mode').value='index';byId('trend-mode').events.change();assert.ok(nodes('title').some(e=>e.textContent.includes('2019 年：100 指數')));
  byId('trend-mode').value='raw';byId('trend-mode').events.change();
@@ -143,7 +143,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  byId('trend-series-1').events.click();assert.equal(nodes('circle').length,6);assert.deepEqual(insightRows(),initialInsight);byId('trend-series-1').events.click();assert.equal(nodes('circle').length,12);assert.equal(insightRows().length,2);
  byId('trend-year').value='2020';byId('trend-year').events.change();assert.ok(flatten(chart).some(e=>e.textContent==='2020 年'));assert.ok(flatten(chart).some(e=>e.textContent.includes('美國：240')));
  assert.ok(nodes('line','query-trend').some(e=>e.attributes.stroke==='#ba5a22'));assert.ok(nodes('line','query-trend').some(e=>e.attributes['stroke-dasharray']==='8 4'));assert.equal(compareCalls.length,2);
- byId('trend-compare-clear').events.click();assert.equal(nodes('circle').length,6);assert.deepEqual(insightRows(),initialInsight);assert.equal(byId('trend-compare-run').disabled,true);
+ // Stage 68: compare retry retains accepted rows, selected order, legend/mode and per-source fetch time.
+ const trendSources=()=>flatten(chart).find(e=>e.className==='trend-sources');
+ const usaBefore=JSON.stringify(flatten(trendSources().children[0]).map(e=>e.textContent));
+ assert.equal(byId('trend-compare-retry').hidden,false);await byId('trend-compare-retry').events.click();assert.equal(compareCalls.length,3);assert.equal(compareCalls.at(-1).economy,'JPN');assert.equal(byId('trend-compare-retry').hidden,false);assert.equal(JSON.stringify(flatten(trendSources().children[0]).map(e=>e.textContent)),usaBefore);
+ let finishJapan;trendDelay=new Promise(resolve=>{finishJapan=resolve});
+ const retryTrend=byId('trend-compare-retry').events.click();assert.equal(compareCalls.length,4);assert.equal(byId('trend-compare-retry').disabled,true);await byId('trend-compare-retry').events.click();await byId('trend-compare-run').events.click();assert.equal(compareCalls.length,4);
+ finishJapan({...primary,economy:'JPN',fetchedAt:'2026-12-20T00:01:00Z'});await retryTrend;trendDelay=null;japanRecovered=true;
+ assert.equal(byId('trend-compare-retry').hidden,true);assert.equal(byId('trend-compare-retry').disabled,true);assert.deepEqual(insightRows().map(r=>r[0]),['香港','美國','日本']);
+ assert.equal(JSON.stringify(flatten(trendSources().children[0]).map(e=>e.textContent)),usaBefore);
+ assert.ok(flatten(trendSources()).some(e=>e.textContent.includes('00:01:00Z')));assert.equal(byId('trend-year').value,'2020');await byId('trend-compare-retry').events.click();assert.equal(compareCalls.length,4);
+ // Full explicit rerun may refresh every selected series; changing selection removes retry eligibility.
+ japanRecovered=false;await byId('trend-compare-run').events.click();assert.equal(compareCalls.length,6);assert.equal(byId('trend-compare-retry').hidden,false);
+ byId('trend-economy-2').value='';byId('trend-economy-2').events.change();assert.equal(byId('trend-compare-retry').hidden,true);await byId('trend-compare-retry').events.click();assert.equal(compareCalls.length,6);
+ byId('trend-compare-clear').events.click();assert.equal(nodes('circle').length,6);assert.deepEqual(insightRows(),initialInsight);assert.equal(byId('trend-compare-run').disabled,true);assert.equal(byId('trend-compare-retry').disabled,true);
  // Superseded comparison must never overwrite a later primary result.
  let finish;renderChart(chart,primary,'美元',false,{query:()=>new Promise(r=>finish=r)});byId('trend-economy-1').value='USA';byId('trend-economy-1').events.change();const waiting=byId('trend-compare-run').events.click();renderChart(chart,{...primary,economy:'GBR'},'美元');finish({...primary,economy:'USA'});await waiting;assert.equal(byId('trend-series-0').textContent,'1. 英國');assert.equal(byId('trend-series-1'),undefined);
  renderChart(chart,primary,'%',false);assert.ok(!byId('trend-mode').children.some(e=>e.value==='index'));
@@ -158,7 +171,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   [POP]:{...indPrimary,indicator:POP,rows:indPrimary.rows.map(r=>({...r,value:r.year===2024?null:100+r.year-2019,status:''}))},
   [RATE]:{...indPrimary,indicator:RATE,rows:indPrimary.rows.map(r=>({...r,value:r.year===2022?null:2,status:''}))}
  };
- let reads=[];const indQuery=async input=>{reads.push(input);if(!indResults[input.indicator])throw Error('fixture unavailable');return indResults[input.indicator]};
+ let reads=[],indicatorDelay=null;const indQuery=async input=>{reads.push(input);if(input.indicator==='SP.POP.GROW'&&indicatorDelay)return indicatorDelay;if(!indResults[input.indicator])throw Error('fixture unavailable');return indResults[input.indicator]};
  assert.deepEqual(commonYears([indPrimary,indResults[PC],indResults[POP],indResults[RATE]]),[2019,2020,2025]);
  assert.deepEqual(commonYears([indPrimary,{...indResults[PC],rows:indResults[PC].rows.map(r=>({...r,status:'F'}))}]),[]);
  assert.throws(()=>commonYears([indPrimary,{...indResults[PC],economy:'USA'}]));
@@ -168,7 +181,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.deepEqual((await fetchIndicators(indPrimary,[PC],async()=>({...indResults[PC],economy:'USA'}))).failed,[PC]);
  reads=[];await assert.rejects(()=>fetchIndicators(indPrimary,[PC,PC],indQuery));assert.equal(reads.length,0);
  renderChart(chart,indPrimary,'美元',false,{query:indQuery});
- assert.equal(byId('indicator-compare-run').disabled,true);assert.equal(reads.length,0);
+ assert.equal(byId('indicator-compare-run').disabled,true);assert.equal(reads.length,0);assert.equal(byId('indicator-compare-retry').hidden,true);
  byId('indicator-theme').value='growth';byId('indicator-theme').events.change();assert.equal(reads.length,0);assert.equal(byId('indicator-extra-1').value,RATE);
  byId('indicator-extra-1').value=PC;byId('indicator-extra-1').events.change();assert.equal(byId('indicator-compare-run').disabled,true);
  byId('indicator-extra-2').value=POP;byId('indicator-extra-2').events.change();byId('indicator-extra-3').value=RATE;byId('indicator-extra-3').events.change();
@@ -182,6 +195,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  // A partial failure does not masquerade as a complete common-year comparison.
  byId('indicator-extra-1').value=PC;byId('indicator-extra-1').events.change();byId('indicator-extra-2').value='SP.POP.GROW';byId('indicator-extra-2').events.change();await byId('indicator-compare-run').events.click();
  assert.equal(byId('indicator-year'),undefined);assert.ok(flatten(indOut()).some(e=>e.textContent.includes('完整共同年份比較不可用')));assert.equal(flatten(indPlots()).filter(e=>e.tag==='svg').length,2);
+ // Failed-first selection restores original ordering and only completes common-year analysis after all succeed.
+ const popGrowth='SP.POP.GROW';byId('indicator-extra-1').value=popGrowth;byId('indicator-extra-1').events.change();byId('indicator-extra-2').value=PC;byId('indicator-extra-2').events.change();
+ await byId('indicator-compare-run').events.click();const beforeRead=reads.length;
+ const coverageRows=()=>flatten(flatten(indOut()).find(e=>e.tag==='table'&&e.attributes['aria-label']==='多指標覆蓋及原始來源')).filter(e=>e.tag==='tr').slice(1).map(r=>r.children.map(c=>c.textContent));
+ const pcBefore=coverageRows()[1];assert.equal(byId('indicator-compare-retry').hidden,false);assert.equal(byId('indicator-year'),undefined);
+ byId('indicator-mode').value='index';byId('indicator-mode').events.change();await byId('indicator-compare-retry').events.click();assert.equal(reads.length,beforeRead+1);assert.equal(reads.at(-1).indicator,popGrowth);assert.equal(byId('indicator-year'),undefined);assert.deepEqual(coverageRows()[1],pcBefore);assert.equal(byId('indicator-mode').value,'index');
+ let finishIndicator;indicatorDelay=new Promise(resolve=>{finishIndicator=resolve});const iretry=byId('indicator-compare-retry').events.click();assert.equal(byId('indicator-compare-retry').disabled,true);await byId('indicator-compare-retry').events.click();await byId('indicator-compare-run').events.click();assert.equal(reads.length,beforeRead+2);
+ finishIndicator({...indResults[RATE],indicator:popGrowth,fetchedAt:'2026-12-20T00:02:00Z'});await iretry;indicatorDelay=null;
+ assert.equal(reads.at(-1).indicator,popGrowth);assert.equal(byId('indicator-compare-retry').hidden,true);assert.equal(byId('indicator-year').value,'2025');assert.equal(byId('indicator-mode').value,'index');assert.equal(coverageRows()[1][7],'2026-12-20T00:02:00Z');assert.deepEqual(coverageRows()[2],pcBefore);
+ await byId('indicator-compare-retry').events.click();assert.equal(reads.length,beforeRead+2);
+ await byId('indicator-compare-run').events.click();assert.equal(byId('indicator-compare-retry').hidden,false);byId('indicator-theme').value='growth';byId('indicator-theme').events.change();assert.equal(byId('indicator-compare-retry').hidden,true);assert.equal(indOut().children.length,0);
+
  let resolveInd;renderChart(chart,indPrimary,'美元',false,{query:()=>new Promise(r=>resolveInd=r)});byId('indicator-extra-1').value=PC;byId('indicator-extra-1').events.change();const pendingInd=byId('indicator-compare-run').events.click();
  renderChart(chart,{...indPrimary,economy:'USA'},'美元',false);resolveInd(indResults[PC]);await pendingInd;assert.equal(indOut().children.length,0);
  // Stage 65: verified geography, bounded map sample, no automatic API access.
@@ -252,5 +277,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const {reachableModuleGraph}=require('../scripts/site-manifest');
  assert.ok(reachableModuleGraph('wdi-review.js').includes('review/simple-query.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/trend-model.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/indicator-model.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/indicator-comparison.js'));for(const f of ['economy-map.js','economy-map-model.js','economy-map-data.js'])assert.ok(reachableModuleGraph('wdi-review.js').includes('review/'+f));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/trend-model.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/query-chart.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/legacy-review.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/simple-query.js'));
  const html=fs.readFileSync('wdi-review.html','utf8');const prefix=html.match(/src="\.\/(runtime\/review-[a-f0-9]{24}\/)wdi-review\.js"/)[1];assert.ok(html.includes('href="./'+prefix+'wdi-review.css"'));assert.deepEqual(fs.readFileSync(prefix+'wdi-review.css'),fs.readFileSync('wdi-review.css'));assert.ok(html.includes('<option value="latest">近 40 年內最新有值（含今年）</option>'));assert.ok(html.includes('id="query-chart" hidden'));assert.ok(html.includes('id="legacy-review" hidden'));assert.ok(!html.split('id="legacy-review"')[0].includes(' download'));assert.ok(html.includes("connect-src 'self' https://api.worldbank.org;"));assert.match(fs.readFileSync('index.html','utf8'),/wdi-review\.html\?query=1#simple-query/);
- console.log('Simple WDI query passed: bounded source, exact rows, zero/null/missing, malformed responses, source links, no auto-fetch, last-success UI, lazy chart, gap/forecast/zero geometry, stale chunk rejection, isolated graph, bounded optional comparisons, annual growth/percentage points, shared-base index, stale comparison isolation, raw trend summary, exact coverage partition, bounded indicator themes, common non-F years, independent-axis/index comparison, offline geography, bounded map sample, filtering and data-state isolation, zero-based same-year snapshot bars, forecast and failed rows, exact values and stale snapshot removal, safe failure classification, bounded failure-only retry, preserved values and timestamps.');
+ console.log('Simple WDI query passed: bounded source, exact rows, zero/null/missing, malformed responses, source links, no auto-fetch, last-success UI, lazy chart, gap/forecast/zero geometry, stale chunk rejection, isolated graph, bounded optional comparisons, annual growth/percentage points, shared-base index, stale comparison isolation, raw trend summary, exact coverage partition, bounded indicator themes, common non-F years, independent-axis/index comparison, offline geography, bounded map sample, filtering and data-state isolation, zero-based same-year snapshot bars, forecast and failed rows, exact values and stale snapshot removal, safe failure classification, bounded failure-only retry, preserved values and timestamps, comparison-only recovery, common-year completion and duplicate request rejection.');
 })().catch(e=>{console.error(e);process.exitCode=1});
