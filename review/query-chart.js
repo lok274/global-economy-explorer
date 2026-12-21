@@ -33,10 +33,10 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
  const compare=html('details','','trend-compare'),comparisons=html('div','','trend-selects'),message=html('p','','trend-note'),evidence=html('div','','trend-sources');
  message.setAttribute('role','status');compare.append(html('summary','比較其他經濟體（最多 4 個）'),html('p','與上方查詢使用同一指標及年份；選擇後按查詢才讀取。'));
  const inputs=Array.from({length:4},(_,i)=>select('比較經濟體 '+(i+1),[['','不選擇'],...Object.entries(ECONOMIES).filter(([k])=>k!==result.economy)],'trend-economy-'+(i+1)));
- inputs.forEach(({l})=>comparisons.append(l));const run=btn('查詢比較','trend-compare-run'),clear=btn('清除比較','trend-compare-clear');run.disabled=true;clear.disabled=true;
- compare.append(comparisons,run,clear,message,evidence);panel.append(compare);host.append(panel);host.hidden=false;
+ inputs.forEach(({l})=>comparisons.append(l));const run=btn('查詢比較','trend-compare-run'),clear=btn('清除比較','trend-compare-clear'),retry=btn('重試失敗經濟體','trend-compare-retry');
+ compare.append(comparisons,run,retry,clear,message,evidence);panel.append(compare);host.append(panel);host.hidden=false;
  if(Object.hasOwn(ECONOMIES,result.economy)&&result.indicator)mountIndicatorComparison(panel,host,result,{query});
- let series=[result],hidden=new Set(),busy=false;
+ let series=[result],hidden=new Set(),failed=[],busy=false;
  const active=()=>Array.from(host.children).includes(panel);
  const selection=()=>inputs.map(({s})=>s.value).filter(Boolean);
  const fmt=(v,m)=>v===null?'—':m==='raw'?String(v):derived.format(v);
@@ -116,22 +116,26 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
   }
  }
  function resetComparisons(){
-  series=[result];hidden.clear();sourceTables();redrawLegend();draw();
+  series=[result];failed=[];hidden.clear();sourceTables();redrawLegend();draw();
  }
+ function retryState(){retry.hidden=!failed.length;retry.disabled=busy||retry.hidden}
  function refresh(){
-  clear.disabled=busy||selection().length===0;try{const codes=comparisonCodes(result.economy,selection());run.disabled=busy||!codes.length;message.textContent=codes.length?'比較選項已變更；按查詢更新。':''}catch{run.disabled=true;message.textContent='請選擇不同的比較經濟體。'}
+  retryState();clear.disabled=busy||selection().length===0;try{const codes=comparisonCodes(result.economy,selection());run.disabled=busy||!codes.length;message.textContent=codes.length?'比較選項已變更；按查詢更新。':''}catch{run.disabled=true;message.textContent='請選擇不同的比較經濟體。'}
  }
- inputs.forEach(({s})=>{s.value='';s.addEventListener('change',()=>{resetComparisons();refresh()})});
+ inputs.forEach(({s})=>{s.value='';s.addEventListener('change',()=>{if(!busy){resetComparisons();refresh()}})});
  clear.addEventListener('click',()=>{if(busy)return;inputs.forEach(({s})=>s.value='');resetComparisons();refresh()});
- run.addEventListener('click',async()=>{
-  if(busy)return;let codes;try{codes=comparisonCodes(result.economy,selection())}catch{return}if(!codes.length)return;
-  busy=true;resetComparisons();inputs.forEach(({s})=>s.disabled=true);run.disabled=clear.disabled=true;message.textContent='正在讀取比較數據…';
+ async function runComparison(again=false){
+  if(busy||!active())return;let codes;try{codes=comparisonCodes(result.economy,selection())}catch{return}
+  const pending=again?failed:codes;if(!pending.length||pending.some(c=>!codes.includes(c)))return;
+  busy=true;if(!again)resetComparisons();inputs.forEach(({s})=>s.disabled=true);run.disabled=clear.disabled=true;retryState();message.textContent=again?'重試中；保留成功結果。':'正在讀取比較數據…';
   try{
-   const {results,failed}=await fetchComparisons(result,codes,query);if(!active())return;
-   series=[result,...results];sourceTables();redrawLegend();draw();message.textContent='成功讀取 '+results.length+' / '+codes.length+' 個比較經濟體。'+(failed.length?' 查詢失敗：'+failed.map(c=>ECONOMIES[c]).join('、')+'；不顯示失敗對象舊資料。':'');
-  }catch{if(active())message.textContent='比較查詢未能完成；保留主要查詢。'}
-  finally{busy=false;inputs.forEach(({s})=>s.disabled=false);run.disabled=false;clear.disabled=false}
- });
+   const r=await fetchComparisons(result,pending,query);if(!active())return;
+   series.push(...r.results);series.sort((a,b)=>codes.indexOf(a.economy)-codes.indexOf(b.economy));failed=r.failed;sourceTables();redrawLegend();draw();
+   message.textContent='成功讀取 '+(series.length-1)+' / '+codes.length+' 個比較經濟體。'+(failed.length?' 查詢失敗：'+failed.map(c=>ECONOMIES[c]).join('、')+'；不顯示失敗對象舊資料。':'')+(again?' 保留各列原擷取時間。':'');
+  }catch{if(active())message.textContent='比較查詢未能完成；保留已讀取結果。'}
+  finally{busy=false;inputs.forEach(({s})=>s.disabled=false);run.disabled=clear.disabled=false;retryState()}
+ }
+ run.addEventListener('click',()=>runComparison());retry.addEventListener('click',()=>runComparison(true));refresh();
  mode.s.addEventListener('change',draw);year.s.addEventListener('change',()=>showYear(year.s.value));redrawLegend();draw();
 }
 export {renderChart};

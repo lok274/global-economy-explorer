@@ -16,10 +16,11 @@ function chartFixture(request){
  const extras={
   'NY.GDP.PCAP.CD':[10,12,null,16,18,20,22],
   'SP.POP.TOTL':[100,120,140,160,180,200,220],
-  'NY.GDP.MKTP.KD.ZG':[2,3,4,null,5,6,7]
+  'NY.GDP.MKTP.KD.ZG':[2,3,4,null,5,6,7],
+  'SP.POP.GROW':[1,2,3,4,5,6,7]
  };
  const indicator=Object.keys(extras).find(code=>request.url===CHART_URL.replace('/NY.GDP.MKTP.CD?', '/'+code+'?'))||'NY.GDP.MKTP.CD';
- const economy=request.url===CHART_URL||Object.hasOwn(extras,indicator)?'HKG':request.url===CHART_URL.replace('/HKG/','/USA/')?'USA':null;
+ const economy=request.url===CHART_URL||Object.hasOwn(extras,indicator)?'HKG':request.url===CHART_URL.replace('/HKG/','/USA/')?'USA':request.url===CHART_URL.replace('/HKG/','/JPN/')?'JPN':null;
  if(request.method!=='GET'||!economy)return null;
  const values=extras[indicator]||(economy==='HKG'?[-2,0,null,4,5,-1,3]:[10,12,14,16,18,20,22]),rows=values.map((value,i)=>({indicator:{id:indicator},countryiso3code:economy,date:String(2019+i),value,obs_status:economy==='HKG'&&indicator==='NY.GDP.MKTP.CD'&&i===4?'F':'',footnote:''}));
  return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
@@ -76,7 +77,7 @@ async function launch(browser){
 async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowser=launch}={}){
  if(!browser)return {status:'not-run',reason:'no-working-installed-chromium',browser:null,viewports:VIEWPORTS,checks:[]};
  const proc=await launchBrowser(browser);if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,viewports:VIEWPORTS,checks:[]};
- let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,chartTesting=false,chartRequests=0,mapRetryAttempts=0;
+ let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,chartTesting=false,chartRequests=0,mapRetryAttempts=0,trendRetryAttempts=0,indicatorRetryAttempts=0;
  const evalJS=async expression=>{const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation error');return r.result.value};
  const wait=async expression=>{for(let i=0;i<100;i++){try{if(await evalJS(expression))return true}catch{}await sleep(80)}return false};
  const key=async(key,modifiers=0)=>{for(const params of keyEvents(key,modifiers))await c.send('Input.dispatchKeyEvent',params)};
@@ -87,7 +88,7 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
   // Block every external request. All tested pages and modules are the verified package.
   c.on('Fetch.requestPaused',ev=>{
    const fixture=chartTesting?chartFixture(ev.request):null;
-   if(fixture!==null){chartRequests++;const fail=ev.request.url===CHART_URL.replace('/HKG/','/USA/').replace('2019:2025','2024:2024')&&++mapRetryAttempts===1;c.send('Fetch.fulfillRequest',{requestId:ev.requestId,responseCode:fail?503:200,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'*'}],body:Buffer.from(fixture).toString('base64')}).catch(()=>interceptErrors++);return}
+   if(fixture!==null){chartRequests++;const fail=ev.request.url===CHART_URL.replace('/HKG/','/USA/').replace('2019:2025','2024:2024')&&++mapRetryAttempts===1||ev.request.url===CHART_URL.replace('/HKG/','/JPN/')&&++trendRetryAttempts===1||ev.request.url===CHART_URL.replace('/NY.GDP.MKTP.CD?', '/SP.POP.GROW?')&&++indicatorRetryAttempts===1;c.send('Fetch.fulfillRequest',{requestId:ev.requestId,responseCode:fail?503:200,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'*'}],body:Buffer.from(fixture).toString('base64')}).catch(()=>interceptErrors++);return}
    const url=ev.request.url,local=url.startsWith(server.origin+'/')||/^(?:data|blob):/.test(url);if(!local){if(expectedOfflineRequest(currentPage,ev.request))expectedBlocked++;else blocked++}c.send(local?'Fetch.continueRequest':'Fetch.failRequest',local?{requestId:ev.requestId}:{requestId:ev.requestId,errorReason:'BlockedByClient'}).catch(()=>interceptErrors++)});
   for(const m of ['Page.enable','Runtime.enable','Network.enable'])await c.send(m);await c.send('Fetch.enable',{patterns:[{urlPattern:'*'}]});
   await c.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -493,7 +494,7 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
        // Stage 61.1: test the public simple-query path, computed CSS (not just SVG nodes),
        // and the signed/zero/gap/forecast fixture in the actual packaged browser.
        const simpleUrl=url+'?query=1#simple-query';
-       chartTesting=true;chartRequests=0;mapRetryAttempts=0;
+       chartTesting=true;chartRequests=0;mapRetryAttempts=trendRetryAttempts=indicatorRetryAttempts=0;
        try{
         await c.send('Page.navigate',{url:simpleUrl});
         add('simple-query-ready',await wait("location.href==="+JSON.stringify(simpleUrl)+"&&document.readyState==='complete'&&document.getElementById('query-economy').options.length===66&&document.getElementById('query-indicator').options.length===35&&document.getElementById('legacy-review').hidden"));
@@ -574,6 +575,26 @@ async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowse
         add('map-retains-original-values-times',retainedBefore===await evalJS("JSON.stringify([...document.querySelectorAll('.map-snapshot tbody tr')].filter(r=>r.dataset.snapshotCode!=='USA').map(r=>[...r.cells].slice(2,8).map(c=>c.textContent)))"));
         await evalJS("document.getElementById('map-clear').click()");
         add('map-retry-clear-no-api',chartRequests===12&&await evalJS("!document.querySelector('.map-snapshot')&&document.getElementById('map-retry').hidden&&document.getElementById('map-retry').disabled"));
+        // Stage 68: explicit failed-only recovery for comparison queries, using synthetic HTTP 503.
+        await evalJS("(()=>{const a=document.getElementById('trend-economy-1'),b=document.getElementById('trend-economy-2');a.value='JPN';a.dispatchEvent(new Event('change'));b.value='USA';b.dispatchEvent(new Event('change'));document.getElementById('trend-compare-run').click()})()");
+        add('trend-partial-failure',await wait("!document.getElementById('trend-compare-retry').hidden&&!document.getElementById('trend-compare-retry').disabled&&document.getElementById('trend-series-1').textContent.includes('美國')"));
+        add('trend-failure-bounded',chartRequests===14&&trendRetryAttempts===1);
+        const trendBefore=await evalJS("document.querySelector('.trend-sources details').textContent");
+        await evalJS("document.getElementById('trend-compare-retry').click()");
+        add('trend-failure-recovery',await wait("document.getElementById('trend-compare-retry').hidden&&document.getElementById('trend-series-1')?.textContent.includes('日本')&&document.getElementById('trend-series-2')?.textContent.includes('美國')"));
+        add('trend-retry-only-failure',chartRequests===15&&trendRetryAttempts===2&&trendBefore===await evalJS("document.querySelectorAll('.trend-sources details')[1].textContent"));
+        await evalJS("document.getElementById('trend-compare-clear').click()");
+        add('trend-retry-clear-no-api',chartRequests===15&&await evalJS("document.getElementById('trend-compare-retry').hidden&&!document.getElementById('trend-series-1')"));
+        await evalJS("(()=>{const a=document.getElementById('indicator-extra-1'),b=document.getElementById('indicator-extra-2');a.value='SP.POP.GROW';a.dispatchEvent(new Event('change'));b.value='NY.GDP.PCAP.CD';b.dispatchEvent(new Event('change'));document.getElementById('indicator-compare-run').click()})()");
+        add('indicator-partial-failure',await wait("!document.getElementById('indicator-compare-retry').hidden&&!document.getElementById('indicator-compare-retry').disabled&&!document.getElementById('indicator-year')"));
+        add('indicator-failure-bounded',chartRequests===17&&indicatorRetryAttempts===1);
+        const indBefore=await evalJS("document.querySelector('table[aria-label=多指標覆蓋及原始來源] tbody tr:nth-child(2)').textContent");
+        await evalJS("document.getElementById('indicator-compare-retry').click()");
+        add('indicator-failure-recovery',await wait("document.getElementById('indicator-compare-retry').hidden&&document.getElementById('indicator-year')?.value==='2025'&&document.querySelectorAll('.indicator-common tbody tr').length===3"));
+        add('indicator-retry-only-failure',chartRequests===18&&indicatorRetryAttempts===2&&indBefore===await evalJS("document.querySelector('table[aria-label=多指標覆蓋及原始來源] tbody tr:nth-child(3)').textContent"));
+        await evalJS("document.getElementById('indicator-compare-clear').click()");
+        add('indicator-retry-clear-no-api',chartRequests===18&&await evalJS("document.getElementById('indicator-compare-retry').hidden&&document.querySelector('.indicator-out').children.length===0&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"));
+
 
 
 
