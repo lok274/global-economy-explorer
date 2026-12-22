@@ -114,6 +114,54 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
    assert.equal(calls,1);
   `],{cwd:root,stdio:'inherit',timeout:120000});
  }
+ // Stage 87: compare the production split-word implementation with the
+ // original BigInt algorithm, including exact ordering and UTF-16 framing.
+ const {scopeFiles,releaseToken,read:readScope}=require('../scripts/acceptance-release');
+ function legacyToken(read,files){
+  let h=0xcbf29ce484222325n;
+  for(const file of files){
+   const input=file+'\0'+read(file).replace(/\r\n/g,'\n')+'\0';
+   for(let i=0;i<input.length;i++){h^=BigInt(input.charCodeAt(i));h=BigInt.asUintN(64,h*0x100000001b3n);}
+  }
+  return 'scope-'+h.toString(16).padStart(16,'0');
+ }
+ const allCodeUnits=Array.from({length:65536},(_,i)=>String.fromCharCode(i)).join('');
+ const cases=[
+  [],[['','']], [['a','']], [['中文/檔案.js','經濟📈\r\nGDP\rGNI\n\0']],
+  [['a','a'],['b','bc']], [['b','bc'],['a','a']], [['surrogates','\ud800\udfff\ud800']],
+  [['all-code-units',allCodeUnits]], [['many-carries','\uffff'.repeat(100000)]]
+ ];
+ // Fixed-seed mixed-length samples include arbitrary code units and boundaries.
+ let seed=0x12345678;
+ for(let n=0;n<128;n++){
+  let sample='';
+  for(let i=0;i<n*3;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;sample+=String.fromCharCode(seed>>>16);}
+  cases.push([['sample-'+n,sample],['empty','']]);
+ }
+ for(const entries of cases){
+  const data=new Map(entries),paths=entries.map(([name])=>name),seen=[];
+  const actual=releaseToken(name=>{seen.push(name);return data.get(name);},paths);
+  assert.equal(actual,legacyToken(name=>data.get(name),paths));
+  assert.match(actual,/^scope-[a-f0-9]{16}$/);
+  assert.deepEqual(seen,paths,'Read each path once, in original order');
+ }
+ assert.equal(releaseToken(()=>'',[]),'scope-cbf29ce484222325');
+ assert.equal(releaseToken(()=> 'a\r\nb',['file']),releaseToken(()=> 'a\nb',['file']));
+ assert.notEqual(releaseToken(()=> 'a\rb',['file']),releaseToken(()=> 'a\nb',['file']));
+ assert.notEqual(releaseToken(()=> 'same',['a','b']),releaseToken(()=> 'same',['b','a']));
+ assert.notEqual(releaseToken(()=> 'ab',['a']),releaseToken(()=> 'ab',['b']));
+ const fault=new Error('missing scoped file');
+ assert.throws(()=>releaseToken(()=>{throw fault;},['missing']),error=>error===fault);
+ const scoped=scopeFiles();
+ assert.equal(new Set(scoped).size,scoped.length);
+ assert.ok(scoped.includes('scripts/acceptance-release.js')&&scoped.includes('tests/runtime-growth.test.js'));
+ assert.ok(!scoped.includes(SCOPE_FILE)&&!scoped.includes('data/acceptance-reviews.js'));
+ assert.deepEqual(scopeFiles(),scoped,'Fresh scope discovery preserves exact order');
+ const sourceReads=[];
+ assert.equal(releaseToken(file=>{sourceReads.push(file);return readScope(file);},scoped),scope);
+ assert.deepEqual(sourceReads,scoped);
+ assert.equal(legacyToken(readScope,scoped),scope,'Full normalized source must match original algorithm and published token');
+ console.log('Stage 87: '+cases.length+' fixture parity checks, all 65,536 UTF-16 code units, input ordering, missing-file failure and '+scoped.length+' complete real scope inputs match the legacy token.');
  const plan=JSON.parse(execFileSync(process.execPath,['scripts/runtime-release.js','--plan'],{cwd:root,encoding:'utf8',timeout:120000}).trim().split('\n').at(-1));
  assert.deepEqual(plan,{newRoots:0,newFiles:0,newBytes:0,updatedPages:0,reusedRoots:PAGES.length});
  console.log('Runtime growth: full page scope binding, '+consumers+' consumers, projected module execution, legacy compatibility, malformed scope rejection, stable runtime ID, shared page registry parity and zero-growth clean plan verified.');
