@@ -156,3 +156,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 93 — Legacy Validation Scope Optimization
 
 [歷史相容驗收範圍](data-regression.md#stage-93--legacy-validation-scope-optimization) 將 13 個早期覆核／結案及 4 個進階研究憑證測試的 17 個獨立 CI 步驟整合成兩個固定順序、明確 fail-fast 的 Bash 步驟；每檔仍以獨立 Node process 完整執行，不以現行 UI 隱藏或歷史標籤作跳過依據。所有 66 個測試檔、15 項固定回歸、正式數據／歷史／安全／復原／套件與生產核驗閘門、工件保留、權限及本機指令完全保留。守門測試拒絕漏測、重覆、改序、條件略過或掩蓋失敗。只減少 15 個流程 wrapper，並非測試覆蓋或整體成本的減幅；不新增前端 Runtime、不修改正式研究數據。
+
+## Stage 94 — Operational Evidence Consolidation
+
+[統一營運核驗摘要](release-management.md#stage-94--operational-evidence-consolidation)：在全部既有驗收與工件上傳成功後，於同一次 GitHub Actions Summary 集中顯示版本、三環境套件、變更影響、固定回歸、靜態／真實瀏覽器、效能、主機及隔離復原，並列原有工件名稱。PR／push 不執行 live probe；只有可信正式分支的手動 CI 可顯示正式站逐 byte 核驗結果，瀏覽器不可用仍明示 not-run。摘要只讀有界 JSON 元資料並檢查關聯，不重做封裝、讀取備份 payload、連線或建立新工件；缺漏／錯配顯示 unverified 並阻止成功。保留既有 30 日留存、正式數據、安全、歷史 Runtime、備份與生產核驗閘門；不新增前端 Runtime 或部署。改善人工查看成本，不宣稱降低 CI 帳單。

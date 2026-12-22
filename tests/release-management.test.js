@@ -195,6 +195,59 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   await reject(()=>validateEvidence(commit,ms,snap,restore,seal(frontBody),perf,seal({...hostBody,deployment:'performed'})),/Hosting evidence/);
   await reject(()=>validateEvidence(commit,ms,snap,restore,{...seal(frontBody),staticStatus:'fail'},perf,seal(hostBody)),/digest mismatch/);
 
+  // Stage 94: real package metadata, explicitly synthetic operational reports.
+  // A successful summary never calls a provider, opens payloads or changes evidence.
+  const {operationalSummary}=require('../scripts/production-verification'),{CRITICAL}=await import('../recovery/policy.js'),{objectInventory}=await import('../recovery/contract.js');
+  const sf=CRITICAL.slice().sort().map(p=>({path:p,bytes:1,sha256:hash(p),mode:'100644',gitBlob:'a'.repeat(40)}));
+  const {snapshotId:unusedId,...snapshotBody}={...snap,files:sf,totalBytes:sf.length,payloadSha256:hash(JSON.stringify(sf)),storage:objectInventory(sf).storage};
+  const summarySnap={...snapshotBody,snapshotId:'snapshot-'+hash(JSON.stringify(snapshotBody))};
+  const summaryRestore={...restore,snapshotId:summarySnap.snapshotId,filesVerified:sf.length,bytesVerified:sf.length};
+  const summaryEvidence=await validateEvidence(commit,ms,summarySnap,summaryRestore,seal(frontBody),perf,seal(hostBody));
+  const summaryRoot=path.join(tmp,'summary-fixtures');
+  const put=(p,value)=>{const dest=path.join(summaryRoot,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,json(value))};
+  const frontendFile='accessibility-output/frontend-quality.json',regressionFile='regression-output/report.json',impactFile='change-output/impact.json',probeFile='release-output/production-probe.json';
+  ms.forEach(m=>put('release-output/'+m.environment+'/manifest.json',m));
+  put('recovery-output/snapshot/manifest.json',summarySnap);put('recovery-output/restored/report.json',summaryRestore);
+  put(frontendFile,seal(frontBody));put('performance-output/performance-assessment.json',perf);put('hosting-output/hosting-assessment.json',seal(hostBody));
+  const context={GITHUB_SHA:commit,GITHUB_EVENT_NAME:'pull_request',GITHUB_RUN_ID:'12345',GITHUB_RUN_ATTEMPT:'2',GITHUB_REPOSITORY:'lok274/global-economy-explorer',GITHUB_REF:'refs/pull/999/merge',RETAIN_FULL_RELEASE:'no'};
+  const regression=await require('../scripts/regression-framework').run({context:{origin:'workflow',commit,runId:'12345',attempt:'2'},execute:s=>({id:s.id,status:'pass',exitCode:0,durationMs:1})});
+  put(regressionFile,regression);
+  const {createReport:createImpact}=await import('../changes/impact.js');
+  const impact=await createImpact([{path:'docs/release-management.md',status:'M'}],{origin:'git-diff',baseCommit:commit==='a'.repeat(40)?'b'.repeat(40):'a'.repeat(40),headCommit:commit,digest});
+  put(impactFile,impact);
+  // A stale live report in an untrusted context must not even be parsed.
+  put(probeFile,{status:'match',unexpected:'<script>not rendered</script>'});
+  const pr=await operationalSummary(summaryRoot,context);
+  ok(pr.includes('release-manifests-12345-2')&&pr.includes('15/15 pass')&&pr.includes('36 checks pass')&&pr.includes('not-run (trusted manual probe only)')&&!pr.includes('production-probe-')&&!pr.includes('<script>')&&!pr.includes('continuity-source-'));
+  eq(await operationalSummary(summaryRoot,context),pr);
+  const push={...context,GITHUB_EVENT_NAME:'push',GITHUB_REF:'refs/heads/gh-pages',RETAIN_FULL_RELEASE:'yes'};
+  const pushSummary=await operationalSummary(summaryRoot,push);ok(pushSummary.includes('release-candidates-12345-2')&&pushSummary.includes('continuity-source-12345-2')&&!pushSummary.includes('production-probe-'));
+  const manual={...push,GITHUB_EVENT_NAME:'workflow_dispatch'};
+  await reject(()=>operationalSummary(summaryRoot,manual),/Live probe identity/);
+  const liveReport={kind:'production-verification',sourceCommit:commit,sourceScope:scope,packageId:ms[0].packageId,deployment:'not-performed',evidence:summaryEvidence,...automated};
+  put(probeFile,liveReport);
+  const manualSummary=await operationalSummary(summaryRoot,manual);ok(manualSummary.includes(automated.total+'/'+automated.total+' match; reference match')&&manualSummary.includes('production-probe-12345-2')&&!manualSummary.includes('change-impact-'));
+  put(probeFile,{...liveReport,checks:liveReport.checks.map((c,i)=>i?c:{...c,sha256:'a'.repeat(64)})});
+  await reject(()=>operationalSummary(summaryRoot,manual),/Live probe target/);
+  put(probeFile,liveReport);
+  const noBrowser=seal({...frontBody,browser:{status:'not-run',reason:'browser-launch-unavailable',checks:[],viewports:frontBody.browser.viewports}});
+  put(frontendFile,noBrowser);
+  ok((await operationalSummary(summaryRoot,context)).includes('not-run (browser unavailable)'));
+  await reject(()=>operationalSummary(summaryRoot,manual),/Frontend evidence/);
+  await reject(()=>validateEvidence(commit,ms,summarySnap,summaryRestore,noBrowser,perf,seal(hostBody)),/Frontend evidence/);
+  put(frontendFile,seal({...frontBody,browser:{...frontBody.browser,status:'fail'}}));await reject(()=>operationalSummary(summaryRoot,context),/Frontend evidence/);
+  put(frontendFile,seal({...frontBody,sourceCommit:'b'.repeat(40)}));await reject(()=>operationalSummary(summaryRoot,context),/Frontend evidence/);
+  put(frontendFile,seal(frontBody));
+  await reject(()=>operationalSummary(summaryRoot,{...context,GITHUB_RUN_ATTEMPT:'3'}),/Regression run identity/);
+  await reject(()=>operationalSummary(summaryRoot,{...context,RETAIN_FULL_RELEASE:'yes'}),/retention context/);
+  await reject(()=>operationalSummary(summaryRoot,{...context,GITHUB_RUN_ID:'1|fake'}),/workflow context/);
+  put(regressionFile,{...regression,status:'fail'});await reject(()=>operationalSummary(summaryRoot,context),/結果/);put(regressionFile,regression);
+  put(impactFile,{...impact,reportId:'a'.repeat(64)});await reject(()=>operationalSummary(summaryRoot,context),/報告/);put(impactFile,impact);
+  fs.unlinkSync(path.join(summaryRoot,frontendFile));await reject(()=>operationalSummary(summaryRoot,context),/ENOENT/);
+  fs.symlinkSync(path.join(summaryRoot,regressionFile),path.join(summaryRoot,frontendFile));await reject(()=>operationalSummary(summaryRoot,context),/Unsafe/);
+  fs.unlinkSync(path.join(summaryRoot,frontendFile));put(frontendFile,seal(frontBody));
+  console.log('Stage 94: exact run/scope evidence summary, PR/push/manual isolation, explicit browser not-run, stale/missing/tampered evidence rejection verified.');
+
   // Manifest-only browser controller, size checks and local diff rendering.
   const blob=m=>new Blob([json(m)],{type:'application/json'});eq(await readManifest(blob(pm),{digest}),pm);
   await reject(()=>readManifest(new Blob(['x'.repeat(4*1024*1024+1)]),{digest}),/4 MiB/);await reject(()=>readManifest(new Blob(['{}']),{digest}),/UTF-8 JSON/);

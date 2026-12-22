@@ -307,3 +307,6 @@ jobs:
           path: release-output/production-probe.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Consolidate operational evidence in job summary
+        if: success()
+        run: node scripts/production-verification.js --summary >> "$GITHUB_STEP_SUMMARY"
