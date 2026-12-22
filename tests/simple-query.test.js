@@ -281,6 +281,40 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 
  let resolveInd;renderChart(chart,indPrimary,'美元',false,{query:()=>new Promise(r=>resolveInd=r)});byId('indicator-extra-1').value=PC;byId('indicator-extra-1').events.change();const pendingInd=byId('indicator-compare-run').events.click();
  renderChart(chart,{...indPrimary,economy:'USA'},'美元',false);resolveInd(indResults[PC]);await pendingInd;assert.equal(indOut().children.length,0);
+ // Stage 105: two independently active panels share implementation, not state.
+ const {comparisonDOM,plotScale}=await import('../review/comparison-ui.js');
+ const canonicalSource=comparisonDOM(doc).source({...indPrimary,url:'https://other.invalid'});
+ assert.equal(canonicalSource.href,querySpec({economy:'HKG',indicator:GDP,from:'2019',to:'2025'}).url);
+ assert.equal(canonicalSource.target,'_blank');assert.equal(canonicalSource.rel,'noopener noreferrer');
+ assert.throws(()=>comparisonDOM(doc).source({...indPrimary,indicator:'../untrusted'}));
+ const extreme=plotScale([-Number.MAX_VALUE,Number.MAX_VALUE],2019,2025,105,580,16,150);
+ assert.deepEqual([extreme.x(2019),extreme.x(2025),extreme.y(-Number.MAX_VALUE),extreme.y(Number.MAX_VALUE)],[105,580,150,16]);
+ assert.ok(extreme.ticks.every(v=>Number.isFinite(extreme.y(v))));
+ const constant=plotScale([0,0],2025,2025,105,580,16,150);assert.equal(constant.x(2025),105);assert.equal(constant.y(0),83);
+ const close=plotScale([1000000,1000001],2019,2025,105,580,16,150);assert.deepEqual(close.labels,close.ticks.map(String));
+ let resolveEconomy,rejectIndicator,combinedReads=[];
+ renderChart(chart,indPrimary,'美元',false,{query:input=>{
+  combinedReads.push(input);
+  if(input.economy==='USA')return new Promise(resolve=>resolveEconomy=resolve);
+  if(combinedReads.length===2)return new Promise((_,reject)=>rejectIndicator=reject);
+  return Promise.resolve(indResults[PC]);
+ }});
+ byId('trend-economy-1').value='USA';byId('trend-economy-1').events.change();
+ byId('indicator-extra-1').value=PC;byId('indicator-extra-1').events.change();assert.equal(combinedReads.length,0);
+ const economyPending=byId('trend-compare-run').events.click();
+ assert.equal(byId('trend-compare-run').disabled,true);assert.equal(byId('indicator-compare-run').disabled,false);
+ const indicatorPending=byId('indicator-compare-run').events.click();
+ assert.deepEqual(combinedReads.map(r=>[r.economy,r.indicator]),[['USA',GDP],['HKG',PC]]);
+ await byId('trend-compare-run').events.click();await byId('indicator-compare-run').events.click();
+ assert.equal(combinedReads.length,2);rejectIndicator(Error('source unavailable'));await indicatorPending;
+ assert.equal(byId('indicator-compare-retry').hidden,false);assert.equal(byId('trend-compare-retry').hidden,true);
+ assert.equal(byId('trend-compare-run').disabled,true);resolveEconomy({...indPrimary,economy:'USA'});await economyPending;
+ assert.equal(byId('trend-common-year').disabled,false);assert.equal(byId('indicator-year'),undefined);
+ await byId('indicator-compare-retry').events.click();assert.equal(combinedReads.length,3);assert.equal(combinedReads.at(-1).indicator,PC);
+ assert.equal(byId('indicator-year').value,'2025');assert.equal(byId('trend-common-year').disabled,false);
+ byId('indicator-compare-clear').events.click();assert.equal(indOut().children.length,0);assert.equal(byId('trend-common-year').disabled,false);
+ byId('trend-compare-clear').events.click();assert.equal(byId('trend-common-year').hidden,true);assert.equal(combinedReads.length,3);
+
  // Stage 65: verified geography, bounded map sample, no automatic API access.
  const {LAND,LOCATIONS}=await import('../review/economy-map-data.js');
  const {REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale,snapshotBars}=await import('../review/economy-map-model.js');
@@ -349,6 +383,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const {reachableModuleGraph}=require('../scripts/site-manifest');
  const coldGraph=require('../scripts/site-manifest').moduleGraph('wdi-review.js');assert.equal(coldGraph.length,2);assert.ok(!coldGraph.includes('review/query-result.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/query-result.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/query-result.js'));
  assert.ok(reachableModuleGraph('wdi-review.js').includes('review/simple-query.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/trend-model.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/indicator-model.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/indicator-comparison.js'));for(const f of ['economy-map.js','economy-map-model.js','economy-map-data.js'])assert.ok(reachableModuleGraph('wdi-review.js').includes('review/'+f));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/trend-model.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/query-chart.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/legacy-review.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/simple-query.js'));
+ const comparisonModule='review/comparison-ui.js',comparisonFiles=['review/query-chart.js','review/indicator-comparison.js',comparisonModule];
+ assert.ok(!coldGraph.includes(comparisonModule));assert.ok(!require('../scripts/site-manifest').moduleGraph('review/query-result.js').includes(comparisonModule));
+ assert.ok(reachableModuleGraph('wdi-review.js').includes(comparisonModule));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes(comparisonModule));
+ assert.ok(comparisonFiles.reduce((sum,p)=>sum+fs.statSync(p).size,0)<=24500,'Keep consolidated comparison payload below Stage 104 (25,551 bytes)');
  const html=fs.readFileSync('wdi-review.html','utf8');const prefix=html.match(/src="\.\/(runtime\/review-[a-f0-9]{24}\/)wdi-review\.js"/)[1];assert.ok(html.includes('href="./'+prefix+'wdi-review.css"'));assert.deepEqual(fs.readFileSync(prefix+'wdi-review.css'),fs.readFileSync('wdi-review.css'));assert.ok(html.includes('<option value="latest">近 40 年內最新有值（含今年）</option>'));assert.ok(html.includes('<option value="latest-nf">近 40 年內最新非 F 有值（含今年）</option>'));assert.ok(html.includes('id="query-chart" hidden'));assert.ok(html.includes('id="legacy-review" hidden'));assert.ok(!html.split('id="legacy-review"')[0].includes(' download'));assert.ok(html.includes("connect-src 'self' https://api.worldbank.org;"));assert.match(fs.readFileSync('index.html','utf8'),/wdi-review\.html\?query=1#simple-query/);
  console.log('Simple WDI query passed: bounded source, exact rows, zero/null/missing, malformed responses, source links, no auto-fetch, last-success UI, lazy chart, gap/forecast/zero geometry, stale chunk rejection, isolated graph, bounded optional comparisons, annual growth/percentage points, shared-base index, stale comparison isolation, raw trend summary, exact coverage partition, bounded indicator themes, common non-F years, independent-axis/index comparison, offline geography, bounded map sample, filtering and data-state isolation, zero-based same-year snapshot bars, forecast and failed rows, exact values and stale snapshot removal, safe failure classification, bounded failure-only retry, preserved values and timestamps, comparison-only recovery, common-year completion and duplicate request rejection.');
 })().catch(e=>{console.error(e);process.exitCode=1});

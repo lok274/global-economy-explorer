@@ -559,6 +559,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("(()=>{const i=document.getElementById('query-indicator-search');i.value='no-match';i.dispatchEvent(new Event('input'));document.getElementById('query-run').click()})()");
         add('query-no-match-no-read',chartRequests===0&&await evalJS("document.getElementById('query-run').disabled&&document.getElementById('query-indicator').options.length===1"));
         add('query-result-no-load-on-search',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/query-result.js'))"));
+        add('comparison-ui-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/comparison-ui.js'))"));
         await evalJS("(()=>{for(const id of ['query-economy','query-indicator']){const q=document.getElementById(id+'-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById(id);s.value=id==='query-economy'?'HKG':'NY.GDP.MKTP.CD';s.dispatchEvent(new Event('input'))}})()");
 
 
@@ -567,6 +568,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('simple-query-chart-visible',await wait("!document.getElementById('query-chart').hidden&&!!document.querySelector('#query-chart svg')"));
         add('simple-query-single-read',chartRequests===1);
         add('query-result-loaded-on-read',chartRequests===1&&await evalJS("performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/query-result.js'))&&document.querySelectorAll('#query-rows tr').length===7"));
+        add('comparison-ui-loaded-on-chart',chartRequests===1&&await evalJS("performance.getEntriesByType('resource').filter(r=>r.name.endsWith('/review/comparison-ui.js')).length===1"));
         add('simple-query-geometry',await evalJS("document.querySelectorAll('#query-chart .query-trend').length===2&&document.querySelectorAll('#query-chart circle').length===6&&document.querySelectorAll('#query-chart .query-forecast').length===1&&document.querySelectorAll('#query-chart .query-zero').length===1&&document.querySelectorAll('#query-rows tr').length===7&&!document.querySelector('#query-chart [data-year=\"2021\"]')"));
         add('simple-query-computed-styles',await evalJS("(()=>{const marks=[...document.querySelectorAll('#query-chart .query-trend,#query-chart .query-axis,#query-chart .query-grid,#query-chart .query-zero')],f=document.querySelector('#query-chart .query-forecast'),d=document.querySelector('#query-chart .query-dot');return marks.length>0&&marks.every(e=>{const s=getComputedStyle(e);return s.stroke!=='none'&&parseFloat(s.strokeWidth)>0})&&!!f&&!!d&&getComputedStyle(f).fill!==getComputedStyle(d).fill&&getComputedStyle(f).stroke!=='none'})()"));
         // Stage 62: exercise the explicit secondary read and client-only modes.
