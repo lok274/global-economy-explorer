@@ -80,3 +80,13 @@ Node 22+；本機啟動 python -m http.server 8000，瀏覽 http://localhost:800
 架構重構第六步：16 個教學分區、正式觀測三狀態分檔及唯讀發布／目錄／覆蓋索引，見 [資料分區與索引](data-partitions.md)。不改寫產品 Phase 1–5 的驗收規則。
 
 架構重構第七步：[統一資料快取與失效](cache-management.md)，共用 cache-store 與主站 cache-registry；WDI 待覆核不保留完成快取，主站與 WDI 入口分別生成獨立版本化 ESM 閉包。
+
+## Stage 88 — Module Graph Traversal Optimization
+
+依賴分析仍從實際 HTML 入口、具名 static import 與固定 literal dynamic import 推導，保留原本依賴優先順序、單一 canonical path、完整靜態閉包的循環及檔案存在檢查、動態循環的合法性、錯誤處理與資料模式隔離。
+
+每次獨立 `reachableModuleGraph` 呼叫只讀取每個實際可達模組一次：先從這次讀取的文字解析 static imports，保留尚未輸出的檔案及其依賴於暫時 Map；完整靜態閉包驗證後，按原順序輸出，使用同一份文字驗證 dynamic imports 並釋放該項目。只有已輸出且其全部靜態依賴也已驗證並輸出的節點，才可在後續靜態遍歷跳過。尚未輸出的重疊閉包仍需檢查；合法 dynamic back-edge 不遮蔽非法 static cycle。單獨 `moduleGraph`、`moduleImports` 及 `dynamicImports` 的規則不變。
+
+Map 只存於單次同步遍歷內，沒有跨入口、跨呼叫、跨程序或持久快取；下次獨立分析重新讀取當時的來源。發布及 runtime 工具的獨立 source/versioned closure 分析、逐檔讀取、內容 ID、SHA-256、歷史與安全驗證不合併、不刪減。此分析不是原子檔案系統快照或來源完整性證明。
+
+以 Stage 87 真實 39 個入口（18 個現用來源、3 個 legacy 來源、18 個現用版本化入口）量度，舊遍歷實際讀檔 2,974 次，新遍歷 689 次（減少約 76.8%），每個入口完全有序清單與舊算法一致。原有模組邊界測試增加 142 個合成相容／拒絕案例，涵蓋重疊靜態閉包、動態回接、靜態循環、非法路徑、遺漏及變更來源與固定種子圖譜。這是模組分析讀檔次數，不是總 CI 執行時間、瀏覽器網絡請求或帳單減幅；不改前端 runtime、正式研究數據及發布、備份與安全政策。

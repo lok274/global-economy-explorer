@@ -36,13 +36,13 @@ function normalizeRuntimeSource(file,source){
  return result;
 }
 
-function moduleImports(file){
- const text=read(file);
+function staticImports(file,text){
  const imports=[...text.matchAll(/^import\s+\{[^}]+\}\s+from\s+["']([^"']+)["'];\s*$/gm)].map(m=>m[1]);
  const count=(text.match(/^import\b/gm)||[]).length;
  if(count!==imports.length)throw Error('Unsupported import declaration in '+file+' (use explicit named imports)');
  return imports.map(ref=>resolveImport(file,ref));
 }
+function moduleImports(file){return staticImports(file,read(file));}
 function resolveImport(file,ref){
  if(!/^\.\.?\/[a-zA-Z0-9_./-]+\.js$/.test(ref)||ref.includes('//'))throw Error('Nonlocal or noncanonical import '+ref+' in '+file);
  const resolved=path.posix.normalize(path.posix.join(path.posix.dirname(file),ref));
@@ -64,32 +64,45 @@ function htmlEntries(html=read('index.html')){
  });
  return entries;
 }
-function moduleGraph(entry){
+function staticClosure(entry,imports,accepted){
  const seen=new Set(),active=new Set(),files=[];
  function walk(file){
   if(active.has(file))throw Error('Circular dependency: '+[...active,file].join(' -> '));
-  if(seen.has(file))return;
-  active.add(file);for(const dep of moduleImports(file))walk(dep);
+  if(seen.has(file)||accepted?.has(file))return;
+  active.add(file);for(const dep of imports(file))walk(dep);
   active.delete(file);seen.add(file);files.push(file);
  }
  walk(entry);return files;
 }
-function dynamicImports(file){
- const src=read(file);
+function moduleGraph(entry){return staticClosure(entry,moduleImports);}
+function literalImports(file,src){
  const refs=[...src.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)].map(m=>m[1]);
  const count=(src.match(/\bimport\s*\(/g)||[]).length;
  if(refs.length!==count)throw Error('Only literal dynamic import paths are allowed in '+file);
  return refs.map(ref=>resolveImport(file,ref));
 }
+function dynamicImports(file){return literalImports(file,read(file));}
 function reachableModuleGraph(entry){
  // Dynamic back-edges are legal (e.g. router -> lazy feature -> router).
- // Each static closure must independently be acyclic.
- const seen=new Set();
+ // Validate the static closure before following any of its dynamic imports.
+ // Only files already emitted have a completely validated, emitted static
+ // dependency closure, so later visits can stop at them without hiding a
+ // static cycle. Keep first-read source/dependencies only within this call.
+ const seen=new Set(),pending=new Map();
+ function imports(file){
+  if(!pending.has(file)){
+   const source=read(file);
+   pending.set(file,{source,imports:staticImports(file,source)});
+  }
+  return pending.get(file).imports;
+ }
  function visit(start){
-  for(const file of moduleGraph(start)){
+  for(const file of staticClosure(start,imports,seen)){
    if(seen.has(file))continue;
+   const {source}=pending.get(file);
+   pending.delete(file);
    seen.add(file);
-   for(const dep of dynamicImports(file))visit(dep);
+   for(const dep of literalImports(file,source))visit(dep);
   }
  }
  visit(entry);return [...seen].filter(f=>f!==entry).concat(entry);
