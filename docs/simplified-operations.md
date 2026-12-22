@@ -144,3 +144,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 90 — Runtime History Digest Optimization
 
 [歷史 Runtime 內容摘要](runtime-lifecycle.md#stage-90--runtime-history-digest-optimization) 僅於每次獨立來源 audit 內，以檔案大小篩選候選並完整逐 byte 比較，確認與當次已 SHA-256 核驗的代表內容完全一致才重用摘要。每個路徑仍獨立讀取及核對，保留歷史根摘要、registry、正式數據、安全、三環境套件及備份復原驗證。記憶體上限 1,024 份／16 MiB，每大小分組 128 份／1 MiB，超限或不同內容仍獨立雜湊；無跨次快取或 Git 摘要信任。Stage 89 真實來源 20,392 次讀檔不變，內容 SHA-256 由 20,392 次降至 667 次；四次交替暖機本機比較完整 inventory 中位數 0.832 秒降至 0.688 秒，不代表整體 CI 或帳單減幅。無新增 Runtime、正式研究資料、依賴、權限或部署政策變更。
+
+## Stage 91 — Browser Validation Resilience
+
+[真實瀏覽器驗收](accessibility-management.md#stage-91--browser-validation-resilience) 針對 Stage 90 首次正式 CI 啟動瀏覽器不可用而需重跑（第二次工作 168 秒）的實況，保留固定已安裝命令順序及 sandbox，正常路徑只探測並啟動首個可用命令；首次未取得 CDP session 才最多多一次啟動（下一個已安裝命令，沒有則原命令新 profile）。最多四次版本探測與兩次啟動，保留隔離、逾時、清理、816 項真實瀏覽器檢查及報告格式；兩次未啟動仍為 not-run，一旦取得 session 後任何測試或協定錯誤不得重試掩蓋。僅在備援成功時可避免整套 CI 重跑，不保證成本或耗時減幅。無改動正式研究資料、歷史 Runtime、權限、安全、復原或部署政策。

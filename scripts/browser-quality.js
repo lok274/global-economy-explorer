@@ -32,14 +32,14 @@ function keyEvents(key,modifiers=0){
  // Enter activates native buttons through the character-producing keyDown event.
  return [{...base,type:'keyDown',...(key==='Enter'?{text:'\r',unmodifiedText:'\r'}:{})},{...base,type:'keyUp'}];
 }
-function discoverBrowser(run=spawnSync){
- // Only installed standard browser commands; never download/install software.
+function* discoverBrowsers(run=spawnSync){
+ // Lazy, fixed installed commands only; never download/install software.
  for(const name of ['google-chrome','chromium','chromium-browser','google-chrome-stable']){
   const r=run(name,['--version'],{encoding:'utf8',timeout:5000,stdio:['ignore','pipe','ignore']});
-  if(r.status===0&&/Chrom(?:ium|e)/i.test(r.stdout||''))return {name,version:r.stdout.trim().slice(0,100)}
+  if(r.status===0&&/Chrom(?:ium|e)/i.test(r.stdout||''))yield {name,version:r.stdout.trim().slice(0,100)}
  }
- return null;
 }
+function discoverBrowser(run=spawnSync){return discoverBrowsers(run).next().value??null}
 async function serveVerifiedFiles(dir,manifest){
  const sites=path.join(path.resolve(dir),'site'),allowed=new Map(manifest.files.map(f=>[f.path,f])),mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.md':'text/plain; charset=utf-8'};
  const server=http.createServer((req,res)=>{
@@ -75,9 +75,21 @@ async function launch(browser){
   return {cdp:await connect(url.href),close};
  }catch{await close();return null}
 }
-async function browserSmoke(dir,manifest,{browser=discoverBrowser(),launchBrowser=launch}={}){
+async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch,run=spawnSync}={}){
+ const candidates=(preferred===undefined?discoverBrowsers(run):preferred?[preferred]:[])[Symbol.iterator]();
+ let browser=candidates.next().value;
  if(!browser)return {status:'not-run',reason:'no-working-installed-chromium',browser:null,viewports:VIEWPORTS,checks:[]};
- const proc=await launchBrowser(browser);if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,viewports:VIEWPORTS,checks:[]};
+ let proc=await launchBrowser(browser);
+ // Stage 91: a null launch result means no usable CDP session was acquired
+ // and launch() has already completed its cleanup path. Try at most one
+ // more installed command (or the same command with a fresh profile). A
+ // working first launch never probes another command. After acquisition all
+ // protocol, server, resource and page-test failures remain hard failures.
+ if(!proc){
+  browser=candidates.next().value||browser;
+  proc=await launchBrowser(browser);
+ }
+ if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,viewports:VIEWPORTS,checks:[]};
  let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,chartTesting=false,chartRequests=0,mapRetryAttempts=0,trendRetryAttempts=0,indicatorRetryAttempts=0;
  const evalJS=async expression=>{const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation error');return r.result.value};
  const wait=async expression=>{for(let i=0;i<100;i++){try{if(await evalJS(expression))return true}catch{}await sleep(80)}return false};
