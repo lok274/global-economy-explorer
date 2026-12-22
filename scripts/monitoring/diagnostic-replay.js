@@ -1,6 +1,6 @@
 // Replay of bounded observations, NOT a signature and NOT replay of discarded WDI response bodies.
 const {createHash}=require('node:crypto');
-const {POLICY,options,CODES,RETRYABLE,need}=require('./probe-policy');
+const {POLICY,LEGACY_VERSION,options,CODES,RETRYABLE,need}=require('./probe-policy');
 const {fixedInputs}=require('./probe-engine');
 const {statusCode}=require('./failure-classifier');
 const hash=v=>createHash('sha256').update(JSON.stringify(v),'utf8').digest('hex');
@@ -69,8 +69,9 @@ function validateRows(manifest,rows,p,elapsedMs){
   need(r.contract===expected,'Inconsistent data version state');
  }
 }
-function createDiagnostic(manifest,{policy,elapsedMs,rows,startedAt,completedAt,context={origin:'local',commit:null,runId:null,attempt:null}}){
+function createDiagnostic(manifest,{policy,policyVersion=POLICY.version,elapsedMs,rows,startedAt,completedAt,context={origin:'local',commit:null,runId:null,attempt:null}}){
  const p=options(policy);
+ need([LEGACY_VERSION,POLICY.version].includes(policyVersion),'Unsupported diagnostic policy version');
  need(exact(policy,['timeoutMs','attempts','budgetMs'])&&integer(elapsedMs,0,p.budgetMs)&&stamp(startedAt)&&stamp(completedAt)&&completedAt>=startedAt,'Invalid probe time/policy');
  need(exact(context,['origin','commit','runId','attempt'])&&['local','workflow'].includes(context.origin)&&(context.commit===null||validSha(context.commit)),'Invalid probe context');
  need(context.origin==='workflow'?validSha(context.commit)&&integer(context.runId,1,Number.MAX_SAFE_INTEGER)&&integer(context.attempt,1,Number.MAX_SAFE_INTEGER):context.runId===null&&context.attempt===null,'Invalid workflow identity');
@@ -78,13 +79,13 @@ function createDiagnostic(manifest,{policy,elapsedMs,rows,startedAt,completedAt,
  // Rebuild nested objects in fixed key order (no arbitrary keys or input-controlled serialization).
  rows=rows.map(({id,attempts,transport,contract,sourceDate})=>({id,attempts:attempts.map(({code,httpStatus,elapsedMs,backoffMs})=>({code,httpStatus,elapsedMs,backoffMs})),transport,contract,sourceDate}));
  context={origin:context.origin,commit:context.commit,runId:context.runId,attempt:context.attempt};
- const body={kind:'gese-wdi-source-diagnostic',schemaVersion:'1.0.0',policyVersion:POLICY.version,scope:scopeFor(manifest),context,policy:p,startedAt,completedAt,elapsedMs,rows,summary:derive(manifest,rows,elapsedMs),evidenceTrust:'unattested-operational-metadata-only'};
+ const body={kind:'gese-wdi-source-diagnostic',schemaVersion:'1.0.0',policyVersion,scope:scopeFor(manifest),context,policy:p,startedAt,completedAt,elapsedMs,rows,summary:derive(manifest,rows,elapsedMs),evidenceTrust:'unattested-operational-metadata-only'};
  const report={...body,sha256:hash(body)};
  need(Buffer.byteLength(JSON.stringify(report))+1<=POLICY.maxReportBytes,'Diagnostic report exceeds size limit');return report;
 }
 function verifyDiagnostic(manifest,value){
  need(exact(value,['kind','schemaVersion','policyVersion','scope','context','policy','startedAt','completedAt','elapsedMs','rows','summary','evidenceTrust','sha256'])&&Buffer.byteLength(JSON.stringify(value))<=POLICY.maxReportBytes,'Invalid diagnostic format');
- const expected=createDiagnostic(manifest,{policy:value.policy,elapsedMs:value.elapsedMs,rows:value.rows,startedAt:value.startedAt,completedAt:value.completedAt,context:value.context});
+ const expected=createDiagnostic(manifest,{policy:value.policy,policyVersion:value.policyVersion,elapsedMs:value.elapsedMs,rows:value.rows,startedAt:value.startedAt,completedAt:value.completedAt,context:value.context});
  need(JSON.stringify(value)===JSON.stringify(expected),'Diagnostic differs from exact bounded replay');return expected;
 }
 function compareRecovery(manifest,prior,current){

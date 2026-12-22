@@ -164,3 +164,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 95 — Public Content Scan Optimization
 
 [公開內容安全預檢](security-framework.md#stage-95--public-content-scan-optimization) 只在單次獨立掃描內，重用逐 byte 相同且已經完全通過 UTF-8、NUL 及所有原有憑證形狀檢查的 runtime 內容。所有路徑仍獨立分類、檔名及種類檢查和安全讀取；非 runtime、不同內容、非法文字、憑證警訊、超出有界記憶體均維持原有檢查；保留 JSON／Base64 解碼後的證據掃描及路徑遮蔽。Stage 94 真實 runtime 20,399 次讀取不變，完整內容掃描降至 669 次，四次交替暖機全樹預檢中位數約 1.532 秒降至 0.799 秒，報告完全一致。不是總 CI 或帳單減幅保證，不新增前端 runtime、依賴、工件或改動正式資料、備份復原、部署及安全政策。
+
+## Stage 96 — WDI Probe Budget & Retry Optimization
+
+[上游資料來源探測預算](source-resilience.md#stage-96--wdi-probe-budget--retry-optimization) 在原有固定 12 角色及 180 秒總上限內，對每個端點一次性預留後續端點的首次嘗試時間，只有退避後仍有足夠重試窗口（最多 5 秒的最低窗口）才重試，避免慢端點耗盡整輪。既有依序 source-before／source-after、15 秒逾時、最多三次嘗試、Retry-After、契約與版本判定不變。v2 診斷保留 v1 離線核驗相容性；合成慢來源場景探測覆蓋 8/12 至 12/12、預算用量 180 秒至 150 秒，未通過端點仍明示，不能宣稱整體健康。實際網路/CI 成本未量測；不新增併發、依賴、權限、工件、前端 Runtime 或正式研究資料變動。

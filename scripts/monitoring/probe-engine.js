@@ -17,14 +17,25 @@ async function withinDeadline(task,ms){
  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{const e=new Error('Probe timed out');e.name='TimeoutError';controller.abort(e);reject(e)},ms)});
  try{return await Promise.race([Promise.resolve().then(()=>task(controller.signal)),timeout])}finally{clearTimeout(timer);controller.abort()}
 }
+// A role owns only the remaining time minus the first-attempt reserve for later
+// roles. Fix this reserve at entry: a retry must not rebalance and consume it.
+// A small caller-supplied budget can reduce the reserve, never increase a cap.
+function roleWindow(policy,remaining,rolesLeft,totalRoles){
+ const left=Math.max(0,remaining);
+ const share=Math.min(policy.timeoutMs,Math.floor(policy.budgetMs/totalRoles),Math.floor(left/rolesLeft));
+ return left-share*(rolesLeft-1);
+}
 async function runEndpoints(manifest,opts={}){
  const {fetcher=globalThis.fetch,wait=ms=>new Promise(r=>setTimeout(r,ms)),clock=()=>performance.now(),wallClock=()=>Date.now()}=opts;
  const policy=options(opts),inputs=fixedInputs(manifest),started=clock(),results=[];
- for(const req of inputs){
+ const minimumRetry=Math.min(POLICY.minRetryWindowMs,policy.timeoutMs);
+ for(let index=0;index<inputs.length;index++){
+  const req=inputs[index],offset=elapsed(clock,started);
+  const deadline=Math.min(policy.budgetMs,offset+roleWindow(policy,policy.budgetMs-offset,inputs.length-index,inputs.length));
   const attempts=[];let body,code='BUDGET_EXCEEDED';
   for(let i=0;i<policy.attempts;i++){
-   const remaining=policy.budgetMs-elapsed(clock,started);
-   if(remaining<=0){code='BUDGET_EXCEEDED';break}
+   const remaining=deadline-elapsed(clock,started);
+   if(remaining<=0||(i>0&&remaining<minimumRetry)){code='BUDGET_EXCEEDED';break}
    const ms=Math.min(policy.timeoutMs,remaining),at=clock();let httpStatus=null,retryAfter=null,attemptedCode;
    try{
     body=await withinDeadline(async signal=>{
@@ -45,12 +56,13 @@ async function runEndpoints(manifest,opts={}){
    if(code==='OK'||!RETRYABLE.includes(code)||i+1>=policy.attempts)break;
    const delay=retryDelay(code,i+1,retryAfter,wallClock());
    if(delay===null)break;
-   const left=policy.budgetMs-elapsed(clock,started);
-   if(left<=delay){code='BUDGET_EXCEEDED';break}
+   const left=deadline-elapsed(clock,started);
+   // Do not spend a backoff merely to launch a near-zero-time request.
+   if(left<delay+minimumRetry){code='BUDGET_EXCEEDED';break}
    try{await withinDeadline(()=>wait(delay),left);a.backoffMs=delay}catch{code='BUDGET_EXCEEDED';break}
   }
   results.push({id:req.file,attempts,transport:code,body});
  }
  return {policy,elapsedMs:Math.min(policy.budgetMs,elapsed(clock,started)),results};
 }
-module.exports={fixedInputs,runEndpoints};
+module.exports={fixedInputs,roleWindow,runEndpoints};
