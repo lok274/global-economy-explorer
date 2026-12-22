@@ -63,10 +63,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await assert.rejects(()=>fetchQuery(input,{now,fetcher:async()=>new Response('x'.repeat(600000))}),/過大/);
  class El{
   constructor(tag='',doc){this.tag=tag;this.ownerDocument=doc;this.children=[];this.value='';this.disabled=false;this.hidden=true;this.textContent='';this.attributes={};this.events={};}
-  append(...xs){this.children.push(...xs)}replaceChildren(...xs){this.children=xs.flatMap(x=>x.tag==='fragment'?x.children:[x])}setAttribute(k,v){this.attributes[k]=v}addEventListener(k,v){this.events[k]=v}
+  append(...xs){this.children.push(...xs)}replaceChildren(...xs){this.children=xs.flatMap(x=>x.tag==='fragment'?x.children:[x])}setAttribute(k,v){this.attributes[k]=v}getAttribute(k){return this.attributes[k]??null}focus(){this.ownerDocument.activeElement=this}addEventListener(k,v){this.events[k]=v}
  }
- let optionCreations=0,groupCreations=0;
- const els=new Map(),doc={getElementById:id=>{if(!els.has(id))els.set(id,new El('',doc));return els.get(id)},createElement:tag=>{if(tag==='option')optionCreations++;if(tag==='optgroup')groupCreations++;return new El(tag,doc)},createElementNS:(ns,tag)=>{assert.equal(ns,'http://www.w3.org/2000/svg');return new El(tag,doc)},createDocumentFragment:()=>new El('fragment',doc)};
+ let optionCreations=0,groupCreations=0,svgCreations=0;
+ const els=new Map(),doc={getElementById:id=>{if(!els.has(id))els.set(id,new El('',doc));return els.get(id)},createElement:tag=>{if(tag==='option')optionCreations++;if(tag==='optgroup')groupCreations++;return new El(tag,doc)},createElementNS:(ns,tag)=>{assert.equal(ns,'http://www.w3.org/2000/svg');svgCreations++;return new El(tag,doc)},createDocumentFragment:()=>new El('fragment',doc)};
  const {renderChart}=await import('../review/query-chart.js');const get=id=>doc.getElementById(id);let fail=false,chartFail=false,chartCalls=0,queryCount=0,expected=input,result=fetched,delayed=null;
  mountSimpleQuery(doc,{now,loadChart:()=>{chartCalls++;return chartFail?Promise.reject(Error('offline chunk')):delayed||Promise.resolve({renderChart})},query:async(input)=>{queryCount++;assert.deepEqual(input,expected);if(fail)throw Error('failure');return result}});
  assert.equal(queryCount,0,'no network before click');assert.equal(chartCalls,0,'no chart module before success');
@@ -374,6 +374,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.equal(Object.keys(LOCATIONS).length,85);assert.deepEqual(Object.keys(LOCATIONS).sort(),Object.keys(ECONOMIES).filter(c=>c!=='EUU').sort());
  assert.ok(/^M[-0-9, lZM]+Z$/.test(LAND));assert.ok(LAND.length>10000);assert.deepEqual(LOCATIONS.HKG.slice(0,2),[114.109,22.396]);assert.equal(LOCATIONS.EUU,undefined);
  for(const [lon,lat] of Object.values(LOCATIONS)){const [x,y]=project(lon,lat);assert.ok(x>=0&&x<=720&&y>=0&&y<=360)}
+ // Stage 108: exact ordered discovery parity for every catalog code, name and city.
+ const legacyMapChoices=(region,q)=>Object.keys(ECONOMIES).filter(c=>(!region||REGIONS[c]===region)&&(!q.trim()||(c+' '+ECONOMIES[c]+' '+(LOCATIONS[c]?.[2]||'')).toLocaleLowerCase().includes(q.trim().toLocaleLowerCase())));
+ const mapNormalize=String.prototype.normalize,mapKeys=new Set(Object.keys(ECONOMIES).map(c=>(c+' '+ECONOMIES[c]+' '+(LOCATIONS[c]?.[2]||'')).trim()));let mapKeyCalls=0;
+ String.prototype.normalize=function(form){if(mapKeys.has(String(this)))mapKeyCalls++;return mapNormalize.call(this,form)};
+ try{
+  assert.deepEqual(mapChoices(''),Object.keys(ECONOMIES));assert.equal(mapKeyCalls,0);
+  for(const [c,name] of Object.entries(ECONOMIES)){
+   for(const q of [c.toLowerCase(),name,LOCATIONS[c]?.[2]].filter(Boolean))assert.deepEqual(mapChoices('',q),legacyMapChoices('',q),q);
+   assert.deepEqual(mapChoices(REGIONS[c],c),legacyMapChoices(REGIONS[c],c));
+  }
+  assert.equal(mapKeyCalls,86);
+  assert.deepEqual(mapChoices('',' ＦＪＩ '),['FJI']);assert.deepEqual(mapChoices('','Ｗａｓｈｉｎｇｔｏｎ Ｄ．Ｃ．'),['USA']);
+ }finally{String.prototype.normalize=mapNormalize}
  assert.deepEqual(mapChoices('','hong kong'),[]);assert.deepEqual(mapChoices('',' HKG '),['HKG']);assert.deepEqual(mapChoices('','Washington D.C.'),['USA']);
  assert.deepEqual(mapChoices('','Suva'),['FJI']);assert.deepEqual(mapChoices('','盧旺達'),['RWA']);assert.ok(mapChoices(REGIONS.HKG).includes('HKG'));assert.ok(!mapChoices(REGIONS.HKG).includes('USA'));
  const mapFixture=(economy,value,status='',returned=true)=>({economy,indicator:GDP,first:2025,last:2025,rows:[{year:2025,value,status,returned,footnote:''}],updated:'2025-12-01',fetchedAt:'2026-12-20T00:00:00Z'});
@@ -406,10 +419,31 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const {mountEconomyMap}=await import('../review/economy-map.js');const mapHost=new El('div',doc),mid=id=>flatten(mapHost).find(e=>e.id===id),markers=()=>flatten(mapHost).filter(e=>e.attributes['data-map-code']);
  get('query-economy').value='HKG';get('query-indicator').value=GDP;
  mountEconomyMap(mapHost,{query:mapQuery,now});assert.equal(markers().length,85);assert.equal(mapReads.length,0);assert.equal(mid('map-retry').hidden,true);
+ // Persistent map geometry, list nodes, and live keyboard navigation over filtered dots.
+ const originalMap=flatten(mapHost).find(e=>e.tag==='svg'),originalLand=flatten(originalMap).find(e=>e.tag==='path'),originalDots=new Map(markers().map(e=>[e.attributes['data-map-code'],e]));
+ const originalMapOptions=[...mid('map-economy').children],allocations=[optionCreations,svgCreations];
+ const mapSearch=q=>{mid('map-search').value=q;mid('map-search').events.input()};
+ mapSearch('USA');const filteredLayer=originalMap.children[2].children,filteredOptions=mid('map-economy').children;
+ assert.equal(markers()[0],originalDots.get('USA'));assert.equal(filteredOptions[0],originalMapOptions.find(o=>o.value==='USA'));
+ for(const q of [' ＵＳＡ ','Washington D.C.']){mapSearch(q);assert.equal(originalMap.children[2].children,filteredLayer);assert.equal(mid('map-economy').children,filteredOptions)}
+ mid('map-focus-region').events.click();assert.notEqual(originalMap.attributes.viewBox,'0 0 720 360');mapSearch('USA');assert.equal(originalMap.attributes.viewBox,'0 0 720 360');assert.equal(originalMap.children[2].children,filteredLayer);
+ mapSearch('not-a-place');assert.equal(markers().length,0);assert.equal(mid('map-apply').disabled,true);const emptyLayer=originalMap.children[2].children;mapSearch('another-no-match');assert.equal(originalMap.children[2].children,emptyLayer);
+ mapSearch('EUU');assert.equal(markers().length,0);assert.equal(mid('map-economy').value,'EUU');assert.equal(mid('map-add').disabled,true);
+ mapSearch('');assert.equal(mid('map-economy').value,'EUU');assert.equal(markers()[0].attributes.tabindex,'0');
+ mid('map-economy').value='HKG';mid('map-economy').events.change();
+ mid('map-region').value=REGIONS.HKG;mid('map-region').events.change();
+ const keyEvent=key=>({key,preventDefault(){}});
+ originalDots.get('HKG').events.keydown(keyEvent('ArrowRight'));assert.equal(mid('map-economy').value,'CHN');assert.equal(doc.activeElement,originalDots.get('CHN'));assert.equal(originalDots.get('CHN').attributes['aria-pressed'],'true');
+ originalDots.get('CHN').events.keydown(keyEvent('ArrowLeft'));assert.equal(mid('map-economy').value,'HKG');assert.equal(doc.activeElement,originalDots.get('HKG'));
+ mid('map-region').value='';mid('map-region').events.change();
+ assert.equal(flatten(mapHost).find(e=>e.tag==='svg'),originalMap);assert.equal(flatten(originalMap).find(e=>e.tag==='path'),originalLand);
+ assert.ok(markers().every(e=>e===originalDots.get(e.attributes['data-map-code'])));assert.ok(mid('map-economy').children.every((e,i)=>e===originalMapOptions[i]));
+ assert.deepEqual([optionCreations,svgCreations],allocations);assert.equal(mapReads.length,0);
+
  mid('map-region').value=REGIONS.HKG;mid('map-region').events.change();assert.equal(markers().length,mapChoices(REGIONS.HKG).length);mid('map-focus-region').events.click();assert.ok(flatten(mapHost).find(e=>e.tag==='svg').attributes.viewBox!=='0 0 720 360');mid('map-world-view').events.click();assert.equal(flatten(mapHost).find(e=>e.tag==='svg').attributes.viewBox,'0 0 720 360');
  mid('map-region').value='';mid('map-region').events.change();mid('map-search').value='USA';mid('map-search').events.input();assert.equal(markers().length,1);assert.equal(mid('map-economy').value,'USA');mid('map-add').events.click();assert.equal(mapReads.length,0);
  mid('map-search').value='';mid('map-search').events.input();mid('map-economy').value='EUU';mid('map-economy').events.change();assert.equal(mid('map-add').disabled,true);assert.equal(mapReads.length,0);
- await mid('map-run').events.click();assert.equal(mapReads.length,2);assert.equal(markers().find(e=>e.attributes['data-map-code']==='USA').attributes['data-map-state'],'value');assert.ok(flatten(mapHost).some(e=>e.textContent==='20'));assert.equal(markers().find(e=>e.attributes['data-map-code']==='JPN').attributes['data-map-state'],'unqueried');
+ await mid('map-run').events.click();assert.equal(mapReads.length,2);assert.equal(flatten(mapHost).find(e=>e.tag==='svg'),originalMap);assert.equal(markers().find(e=>e.attributes['data-map-code']==='USA'),originalDots.get('USA'));assert.equal(markers().find(e=>e.attributes['data-map-code']==='USA').attributes['data-map-state'],'value');assert.ok(flatten(mapHost).some(e=>e.textContent==='20'));assert.equal(markers().find(e=>e.attributes['data-map-code']==='JPN').attributes['data-map-state'],'unqueried');
  const snapshot=()=>flatten(mapHost).find(e=>e.className?.includes('map-snapshot')),snapshotRows=()=>flatten(snapshot()).filter(e=>e.attributes['data-snapshot-code']);
  assert.deepEqual(snapshotRows().map(e=>e.attributes['data-snapshot-code']),['HKG','USA']);
  assert.equal(flatten(snapshot()).filter(e=>e.attributes['data-snapshot-zero']).length,1);assert.equal(flatten(snapshot()).filter(e=>e.attributes['data-snapshot-bar']).length,1);

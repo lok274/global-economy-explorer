@@ -641,6 +641,30 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("document.getElementById('economy-map').open=true");
         add('map-85-offline-points',await wait("document.querySelectorAll('.map-vector circle').length===85&&document.querySelector('.map-vector path').getAttribute('d').length>10000&&document.getElementById('map-economy').options.length===86"));
         add('map-open-no-api',chartRequests===5);
+        // Stage 108: reuse native list, physical land, projected dots and keyboard focus.
+        add('map-render-node-reuse',chartRequests===5&&await evalJS(`(()=>{
+         const g=document.querySelector('.map-vector'),land=g.querySelector('path'),s=document.getElementById('map-economy'),q=document.getElementById('map-search'),dots=[...g.querySelectorAll('circle')],opts=[...s.options];
+         const search=v=>{q.value=v;q.dispatchEvent(new Event('input'))};
+         search('USA');const us=g.querySelector('circle'),opt=s.options[0],observer=new MutationObserver(()=>{});
+         observer.observe(g,{childList:true,attributes:true,subtree:true});observer.observe(s,{childList:true,subtree:true});
+         search(' ＵＳＡ ');search('Washington D.C.');const unchanged=observer.takeRecords().length===0;
+         observer.disconnect();document.getElementById('map-focus-region').click();search('USA');
+         const reset=g.getAttribute('viewBox')==='0 0 720 360'&&g.querySelector('circle')===us&&s.options[0]===opt;
+         search('no-match');const none=s.options.length===0&&g.querySelectorAll('circle').length===0&&document.getElementById('map-apply').disabled;
+         search('EUU');const eu=s.value==='EUU'&&g.querySelectorAll('circle').length===0&&document.getElementById('map-add').disabled;
+         search('');const restored=document.querySelector('.map-vector')===g&&g.querySelector('path')===land&&dots.every((d,i)=>d===g.querySelectorAll('circle')[i])&&opts.every((o,i)=>o===s.options[i]);
+         s.value='HKG';s.dispatchEvent(new Event('change'));
+         return unchanged&&reset&&none&&eu&&restored&&us===dots.find(d=>d.dataset.mapCode==='USA');
+        })()`));
+        add('map-render-keyboard-filter-order',chartRequests===5&&await evalJS(`(()=>{
+         const region=document.getElementById('map-region'),s=document.getElementById('map-economy'),g=document.querySelector('.map-vector');
+         region.value='東亞及東南亞';region.dispatchEvent(new Event('change'));
+         const hk=g.querySelector('[data-map-code=HKG]'),cn=g.querySelector('[data-map-code=CHN]'),key=(d,k)=>d.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
+         hk.focus();key(hk,'ArrowRight');const forward=document.activeElement===cn&&s.value==='CHN'&&cn.getAttribute('aria-pressed')==='true'&&hk.getAttribute('tabindex')==='-1';
+         key(cn,'ArrowLeft');const back=document.activeElement===hk&&s.value==='HKG'&&hk.getAttribute('tabindex')==='0';
+         region.value='';region.dispatchEvent(new Event('change'));return forward&&back&&g.querySelector('[data-map-code=HKG]')===hk&&g.querySelectorAll('circle').length===85;
+        })()`));
+
         await evalJS("(()=>{const r=document.getElementById('map-region');r.value='東亞及東南亞';r.dispatchEvent(new Event('change'));document.getElementById('map-focus-region').click()})()");
         add('map-region-zoom',await evalJS("document.querySelectorAll('.map-vector circle').length===15&&document.querySelector('.map-vector').getAttribute('viewBox')!=='0 0 720 360'"));
         await evalJS("(()=>{document.getElementById('map-world-view').click();const r=document.getElementById('map-region');r.value='';r.dispatchEvent(new Event('change'));const q=document.getElementById('map-search');q.value='USA';q.dispatchEvent(new Event('input'))})()");
