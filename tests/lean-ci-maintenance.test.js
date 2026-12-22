@@ -9,6 +9,51 @@ const step=(name,source=workflow)=>{
  const next=source.indexOf('\n      - ',start+marker.length);
  return source.slice(start,next<0?undefined:next);
 };
+// Stage 93: consolidate historical/advanced compatibility step wrappers only.
+// Keep every complete test in its original order and independent Node process.
+const legacyGroups=[
+ ['Validate legacy review and closure compatibility',[
+  'closure-bundle','modular-review-tools','remediation-progress',
+  'handoff-audit-receipt','followup-manifest','conflict-followup',
+  'findings-reconciliation','review-findings','collection-snapshot',
+  'worklist-collection','gap-plan','worklist-audit','review-plan'
+ ]],
+ ['Validate advanced research receipt compatibility',[
+  'audit-receipt-crosscheck','audit-report-review','receipt-batch-audit','comparison-receipt'
+ ]]
+];
+function verifyLegacyGroups(source){
+ for(const [name,files] of legacyGroups){
+  const marker='      - name: '+name+'\n';
+  assert.equal(source.split(marker).length-1,1,'Exactly one legacy compatibility group');
+  const expected=marker+'        shell: bash\n        run: |\n          set -euo pipefail\n'+files.map(f=>'          node tests/'+f+'.test.js').join('\n');
+  assert.equal(step(name,source).trimEnd(),expected,'Keep the complete ordered fail-closed compatibility group: '+name);
+ }
+ const names=[
+  'Validate bounded WDI source resilience and diagnostic replay',
+  legacyGroups[0][0],
+  'Validate isolated official-data release readiness and research activation',
+  legacyGroups[1][0],
+  'Validate research query sharing and version reproducibility'
+ ];
+ const positions=names.map(name=>{step(name,source);return source.indexOf('      - name: '+name+'\n')});
+ assert.deepEqual(positions,[...positions].sort((a,b)=>a-b),'Keep independent source, activation and query gates in place');
+}
+verifyLegacyGroups(workflow);
+for(const [name,files] of legacyGroups){
+ const original=step(name),line='          node tests/'+files[0]+'.test.js',second='          node tests/'+files[1]+'.test.js';
+ const rejectBlock=changed=>assert.throws(()=>verifyLegacyGroups(workflow.replace(original,changed)));
+ for(const gate of ['if: false','continue-on-error: true'])rejectBlock(original.replace('        shell: bash','        '+gate+'\n        shell: bash'));
+ rejectBlock(original.replace('shell: bash','shell: sh'));
+ rejectBlock(original.replace('          set -euo pipefail\n',''));
+ rejectBlock(original.replace(line+'\n',''));
+ rejectBlock(original.replace(line,line+' || true'));
+ rejectBlock(original.replace(line,line+'\n'+line));
+ rejectBlock(original.replace(line+'\n'+second,second+'\n'+line));
+ rejectBlock(original.replace(line,line.replace('node tests/','node --no-warnings tests/')));
+ assert.throws(()=>verifyLegacyGroups(workflow.replace(original,original+original)));
+}
+console.log('Stage 93: 17 full compatibility test processes in two ordered fail-closed groups; missing, duplicate, reordered, conditional or masked execution rejected.');
 assert.ok(workflow.includes("  pull_request:\n    branches: [gh-pages]"));
 assert.ok(workflow.includes('  push:\n    branches: [gh-pages]'));
 assert.ok(workflow.includes('  workflow_dispatch:'));

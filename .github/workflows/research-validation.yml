@@ -27,42 +27,35 @@ jobs:
           node-version: '22'
       - name: Validate bounded WDI source resilience and diagnostic replay
         run: node tests/source-resilience.test.js
-      - name: Validate private closure evidence bundle and independent replay
-        run: node tests/closure-bundle.test.js
-      - name: Validate modular review tools and cold-load boundaries
-        run: node tests/modular-review-tools.test.js
-      - name: Validate verified remediation progress and coverage closure
-        run: node tests/remediation-progress.test.js
-      - name: Validate handoff audit receipt replay and missing-only remediation
-        run: node tests/handoff-audit-receipt.test.js
-      - name: Validate follow-up manifest and exact handoff coverage audit
-        run: node tests/followup-manifest.test.js
-      - name: Validate exact reconciliation replay and conflict follow-up
-        run: node tests/conflict-followup.test.js
-      - name: Validate multi-report review findings and conflict analysis
-        run: node tests/findings-reconciliation.test.js
-      - name: Validate scoped review findings and evidence adjudication
-        run: node tests/review-findings.test.js
-      - name: Validate portable worklist collection snapshot and restore
-        run: node tests/collection-snapshot.test.js
-      - name: Validate full-batch worklist collection and coverage reconciliation
-        run: node tests/worklist-collection.test.js
-      - name: Validate coverage gap planning and follow-up handoff
-        run: node tests/gap-plan.test.js
-      - name: Validate review worklist reconciliation and coverage audit
-        run: node tests/worklist-audit.test.js
-      - name: Validate bounded evidence review worklist and handoff
-        run: node tests/review-plan.test.js
+      # Stage 93: one fail-closed shell step, each full test retains its own Node process.
+      - name: Validate legacy review and closure compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/closure-bundle.test.js
+          node tests/modular-review-tools.test.js
+          node tests/remediation-progress.test.js
+          node tests/handoff-audit-receipt.test.js
+          node tests/followup-manifest.test.js
+          node tests/conflict-followup.test.js
+          node tests/findings-reconciliation.test.js
+          node tests/review-findings.test.js
+          node tests/collection-snapshot.test.js
+          node tests/worklist-collection.test.js
+          node tests/gap-plan.test.js
+          node tests/worklist-audit.test.js
+          node tests/review-plan.test.js
       - name: Validate isolated official-data release readiness and research activation
         run: node --experimental-vm-modules tests/release-readiness.test.js
-      - name: Validate research receipt audit cross-check
-        run: node tests/audit-receipt-crosscheck.test.js
-      - name: Validate research audit report review and comparison
-        run: node tests/audit-report-review.test.js
-      - name: Validate bounded batch research receipt audits
-        run: node tests/receipt-batch-audit.test.js
-      - name: Validate comparison result fingerprint receipts
-        run: node tests/comparison-receipt.test.js
+      # Stage 93: one fail-closed shell step, each full test retains its own Node process.
+      - name: Validate advanced research receipt compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/audit-receipt-crosscheck.test.js
+          node tests/audit-report-review.test.js
+          node tests/receipt-batch-audit.test.js
+          node tests/comparison-receipt.test.js
       - name: Validate research query sharing and version reproducibility
         run: node tests/research-link.test.js
       - name: Validate private workspace backup and restore
