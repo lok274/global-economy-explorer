@@ -18,11 +18,40 @@ assert.ok(workflow.includes('  group: research-validation-'+expression("github.e
 assert.ok(workflow.includes('  cancel-in-progress: '+expression("github.event_name == 'pull_request'")));
 assert.ok(workflow.includes('  RETAIN_FULL_RELEASE: '+expression(trust+" && 'yes' || 'no'")));
 assert.equal((workflow.match(/RETAIN_FULL_RELEASE:/g)||[]).length,1);
-const build=step('Prepare verified static release candidates for all environments');
-assert.ok(!/^        if:/m.test(build),'Package creation/verification must not be event gated');
-assert.ok(build.includes('mkdir -p release-output'));
-assert.ok(build.includes('node scripts/release-management.js --package-all release-output'));
-assert.equal((build.match(/node scripts\/release-management\.js/g)||[]).length,1,'One batch with three independent full package validations');
+// Stage 89: the real package batch supersedes the standalone read-only
+// verification in CI, not the independent release/history regression tests.
+const releaseContractsName='Validate release environment isolation, package and recovery contracts';
+const releaseBuildName='Prepare verified static release candidates for all environments';
+const releaseContractCommands=[
+ 'node --experimental-vm-modules tests/release-management.test.js',
+ 'node scripts/runtime-lifecycle.js --audit',
+ 'node tests/runtime-lifecycle.test.js'
+];
+function verifyReleaseCost(source){
+ const contracts=step(releaseContractsName,source),build=step(releaseBuildName,source);
+ for(const block of [contracts,build])assert.ok(!/^        (?:if|continue-on-error):/m.test(block),'Release contracts and actual package validation must block CI on every event');
+ const commands=block=>block.split('\n').filter(line=>/^ {10}[^ #]/.test(line)).map(line=>line.trim());
+ assert.ok(contracts.includes('        run: |\n'));
+ assert.ok(build.includes('        run: |\n'));
+ assert.deepEqual(commands(contracts),releaseContractCommands,'Keep independent release and full history audit tests');
+ assert.deepEqual(commands(build),['mkdir -p release-output','node scripts/release-management.js --package-all release-output'],'Keep the mandatory full three-environment package batch');
+ assert.equal((source.match(/^ +(?:run: )?node scripts\/release-management\.js --package-all\b/gm)||[]).length,1);
+ assert.ok(!/^ +(?:run: )?node scripts\/release-management\.js --verify(?: |$)/m.test(source),'Do not repeat the read-only preflight and three plans in CI');
+ assert.ok(source.indexOf(contracts)<source.indexOf(build),'Run independent release contracts before package creation');
+}
+verifyReleaseCost(workflow);
+const rejectRelease=bad=>assert.throws(()=>verifyReleaseCost(bad));
+for(const name of [releaseContractsName,releaseBuildName]){
+ for(const gate of ['if: false','continue-on-error: true']){
+  const marker='      - name: '+name+'\n';
+  rejectRelease(workflow.replace(marker,marker+'        '+gate+'\n'));
+ }
+}
+for(const command of releaseContractCommands)rejectRelease(workflow.replace('          '+command+'\n',''));
+rejectRelease(workflow.replace('node scripts/release-management.js --package-all release-output','node scripts/release-management.js --verify'));
+rejectRelease(workflow.replace('          mkdir -p release-output\n','          mkdir -p release-output\n          node scripts/release-management.js --verify\n'));
+rejectRelease(workflow.replace('          mkdir -p release-output\n','          mkdir -p release-output\n          node scripts/release-management.js --package-all release-output\n'));
+console.log('Stage 89: mandatory independent release/history checks and one fail-closed three-environment package batch; duplicate or weakened validation rejected.');
 const store=step('Store release verification manifests or trusted full candidates (no deployment)');
 assert.ok(!/^        if:/m.test(store),'Each validated run must keep the appropriate evidence');
 assert.ok(store.includes('name: '+expression("env.RETAIN_FULL_RELEASE == 'yes' && 'release-candidates' || 'release-manifests'")+'-'+expression('github.run_id')+'-'+expression('github.run_attempt')));
