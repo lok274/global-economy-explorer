@@ -6,11 +6,11 @@ Global Economy & Society Explorer 是繁體中文的跨學科研究及學習工�
 
 | 入口 | 用途 |
 | --- | --- |
-| [全球經濟體探索](https://lok274.github.io/global-economy-explorer/) | 經濟體資料、比較及研究；正式資料、估計、預測、教學模式分開 |
-| [官方數據查詢](https://lok274.github.io/global-economy-explorer/wdi-review.html?query=1#simple-query) | World Bank WDI：65 個經濟體（另有歐盟聚合）、35 項指標；趨勢圖、同年地圖及進階比較 |
-| [簡易成本預算](https://lok274.github.io/global-economy-explorer/finops.html) | 手動計算同幣別月度成本與餘額 |
-| [簡易系統管理](https://lok274.github.io/global-economy-explorer/monitoring.html) | 監控、測試、安全、資料基線與進階工具 |
-| [備份及復原](https://lok274.github.io/global-economy-explorer/recovery.html) | 核對備份與隔離復原 |
+| [全球經濟數據查詢](https://lok274.github.io/global-economy-explorer/) | 個人日常首頁，直接進入 World Bank WDI：85 個經濟體及歐盟聚合、50 項指標；精確原值、趨勢圖、多經濟體／多指標比較及地圖 |
+| [已存研究數據](https://lok274.github.io/global-economy-explorer/index.html?archive=1) | 按需開啟既有研究工作區，保留正式、估計、預測及示範模式隔離 |
+| [備份及復原](https://lok274.github.io/global-economy-explorer/recovery.html) | 核對備份與隔離復原；基本安全工具保留 |
+
+成本預算及企業級營運管理不再是日常功能。舊管理 URL 預設返回數據查詢；明確附加 `?archive=1` 才載入封存相容工具。這並非私人存取控制；網站仍為公開靜態託管。日常查詢不載入舊控制台、研究工作區或歷史覆核工具。
 
 [數據查詢操作說明](docs/simple-wdi-query.md)。
 

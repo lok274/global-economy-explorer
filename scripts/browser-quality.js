@@ -51,7 +51,7 @@ function discoverBrowser(run=spawnSync){return discoverBrowsers(run).next().valu
 async function serveVerifiedFiles(dir,manifest){
  const sites=path.join(path.resolve(dir),'site'),allowed=new Map(manifest.files.map(f=>[f.path,f])),mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.md':'text/plain; charset=utf-8'};
  const server=http.createServer((req,res)=>{
-  let rel;try{const u=new URL(req.url,'http://127.0.0.1');rel=decodeURIComponent(u.pathname.slice(1));}catch{res.writeHead(400).end();return}
+  let rel;try{const u=new URL(req.url,'http://127.0.0.1');rel=decodeURIComponent(u.pathname.slice(1))||'index.html';}catch{res.writeHead(400).end();return}
   if(req.method!=='GET'||!allowed.has(rel)){res.writeHead(404).end();return}
   res.writeHead(200,{'Content-Type':mime[path.extname(rel)]||'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
   const stream=fs.createReadStream(path.join(sites,rel));stream.on('error',()=>res.destroy());stream.pipe(res)
@@ -98,13 +98,14 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
   proc=await launchBrowser(browser);
  }
  if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,viewports:VIEWPORTS,checks:[]};
- let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,chartTesting=false,chartRequests=0,mapRetryAttempts=0,trendRetryAttempts=0,indicatorRetryAttempts=0;
+ let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,retiredBootstrap=null,retiredRequests=0,chartTesting=false,chartRequests=0,mapRetryAttempts=0,trendRetryAttempts=0,indicatorRetryAttempts=0;
  const evalJS=async expression=>{const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation error');return r.result.value};
  const wait=async expression=>{for(let i=0;i<100;i++){try{if(await evalJS(expression))return true}catch{}await sleep(80)}return false};
  const key=async(key,modifiers=0)=>{for(const params of keyEvents(key,modifiers))await c.send('Input.dispatchKeyEvent',params)};
  try{
   server=await serveVerifiedFiles(dir,manifest);
   c.on('Runtime.exceptionThrown',()=>exceptions++);
+  c.on('Network.requestWillBeSent',ev=>{if(retiredBootstrap&&ev.request.url===retiredBootstrap)retiredRequests++});
   c.on('Network.responseReceived',ev=>{if(ev.response.url.startsWith(server.origin+'/')&&ev.response.status>=400&&['Document','Script','Stylesheet'].includes(ev.type))failedResources++});
   // Block every external request. All tested pages and modules are the verified package.
   c.on('Fetch.requestPaused',ev=>{
@@ -117,8 +118,15 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
    await c.send('Emulation.setDeviceMetricsOverride',{width:viewport.width,height:viewport.height,deviceScaleFactor:1,mobile:false});
    for(const {page,bootstrap} of manifest.pages){
     const row={page,viewport:viewport.id,checks:[],horizontalOverflowPx:null,exceptions:0,failedResources:0,blockedExternalRequests:0,expectedOfflineRequests:0,interceptErrors:0};const add=(id,pass)=>row.checks.push({id,passed:Boolean(pass)});exceptions=failedResources=blocked=expectedBlocked=interceptErrors=0;currentPage=page;
-    const url=server.origin+'/'+page;
+    const archived=fs.readFileSync(path.join(dir,'site',page),'utf8').includes('type="application/x-gese-archive"'),url=server.origin+'/'+page+(archived||page==='wdi-review.html'?'?archive=1':'');
     try{
+     if(archived){
+      retiredBootstrap=server.origin+'/'+bootstrap;retiredRequests=0;
+      await c.send('Page.navigate',{url:server.origin+'/'+(page==='index.html'?'':page)});
+      add('personal-default-query',await wait("location.href==="+JSON.stringify(server.origin+'/wdi-review.html')+"&&document.readyState==='complete'&&document.getElementById('legacy-review')?.hidden&&document.getElementById('query-economy')?.options.length===86&&document.getElementById('query-indicator')?.options.length===50"));
+      add('retired-module-not-requested',retiredRequests===0&&blocked===0&&expectedBlocked===0);
+      retiredBootstrap=null;
+     }
      const nav=await c.send('Page.navigate',{url});need(!nav.errorText,'Browser navigation failed');
      const ready=await wait("location.href==="+JSON.stringify(url)+"&&document.readyState==='complete'&&!!document.querySelector('main h1')"+(page==='index.html'?"&&document.querySelector('main').getAttribute('aria-busy')==='false'&&document.querySelector('[data-nav=explore]').getAttribute('aria-current')==='page'&&!document.getElementById('route-retry')":page==='wdi-review.html'?"&&!document.getElementById('review-content').hidden":""));
      add('document-ready',ready);
@@ -543,10 +551,11 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
 
        // Stage 61.1: test the public simple-query path, computed CSS (not just SVG nodes),
        // and the signed/zero/gap/forecast fixture in the actual packaged browser.
-       const simpleUrl=url+'?query=1#simple-query';
+       const simpleUrl=server.origin+'/wdi-review.html?query=1#simple-query';
        chartTesting=true;chartRequests=0;mapRetryAttempts=trendRetryAttempts=indicatorRetryAttempts=0;
        try{
         await c.send('Page.navigate',{url:simpleUrl});
+        add('personal-query-navigation',await wait("document.querySelector('header')?.querySelector('a[href=\"./index.html?archive=1\"]')&&!!document.querySelector('header a[href=\"./recovery.html\"]')&&!document.querySelector('header a[href*=\"finops.html\"],header a[href*=\"monitoring.html\"]')"));
         add('simple-query-ready',await wait("location.href==="+JSON.stringify(simpleUrl)+"&&document.readyState==='complete'&&document.getElementById('query-economy').options.length===86&&document.getElementById('query-indicator').options.length===50&&document.getElementById('legacy-review').hidden"));
         const reviewPrefix=manifest.pages.find(p=>p.page==='wdi-review.html').bootstrap.slice(0,-'wdi-review.js'.length);
         const catalogHash=async()=>require('node:crypto').createHash('sha256').update(await evalJS("JSON.stringify(['query-economy','query-indicator'].map(id=>[...document.getElementById(id).children].map(g=>[g.label,[...g.children].map(o=>[o.value,o.textContent])])))")).digest('hex');
@@ -752,7 +761,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
        const storedProduction=await evalJS("localStorage.getItem('gese_phase4_workspace_v1')");
        await evalJS("location.hash="+JSON.stringify(share)+";true");
        add('research-link-hash-navigation',await wait("document.getElementById('research-link-status')?.textContent.includes('版本參考一致')&&document.getElementById('research-link').open"));
-       await c.send('Page.reload');
+       await c.send('Page.navigate',{url:server.origin+'/index.html'+share});
        add('research-link-cold-preview',await wait("document.readyState==='complete'&&document.getElementById('research-link-status')?.textContent.includes('版本參考一致')&&document.getElementById('compare-indicator-select')?.value==='gdp_growth'&&document.getElementById('compare-year-mode')?.value==='common'"));
        const pasteLink=fragment=>evalJS("(()=>{const input=document.getElementById('research-link-input');input.value="+JSON.stringify(fragment)+";input.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('research-link-preview').click();return true})()");
        await pasteLink(wrongEnv);

@@ -58,7 +58,7 @@ function shellTargets(manifest,read,mount){
  for(const {page} of manifest.pages){
   for(const n of parseShell(read(page))){
    need(n.name!=='base'&&!Object.hasOwn(n.attr,'srcset'),'Unsupported shell URL behavior');
-   for(const k of ['href','src']){
+   for(const k of ['href','src',...(n.name==='script'&&n.attr.type==='application/x-gese-archive'?['data-src']:[])]){
     if(!Object.hasOwn(n.attr,k))continue;const s=n.attr[k];references++;
     if(k==='href'&&n.name==='a'&&s.startsWith('https://')){externalAnchors++;continue}
     if(s.startsWith('#')&&k==='href'&&n.name==='a')continue;

@@ -39,7 +39,7 @@ function showDetail(o){
   selectedDetailId=o.id;
   const c=citationMap.get(o.primaryCitationId),s=bundle.sources[0],d=$('detail-fields');d.replaceChildren();
   const field=(name,value)=>{d.append(text('dt',name));const dd=text('dd','');if(value instanceof Node)dd.append(value);else dd.textContent=value;d.append(dd);};
-  field('Observation ID',o.id);field('Citation ID',c.id);field('資料血緣',link('開啟指定觀測的完整血緣 ↗','./lineage.html?batch='+encodeURIComponent(manifest.batchId)+'&observation='+encodeURIComponent(o.id)+'#explore'));field('快照狀態','draft · 原始待覆核快照（不代表目前正式版本）');field('覆核者','此原始快照不包含正式覆核結果');
+  field('Observation ID',o.id);field('Citation ID',c.id);field('資料血緣',link('開啟指定觀測的完整血緣 ↗','./lineage.html?archive=1&batch='+encodeURIComponent(manifest.batchId)+'&observation='+encodeURIComponent(o.id)+'#explore'));field('快照狀態','draft · 原始待覆核快照（不代表目前正式版本）');field('覆核者','此原始快照不包含正式覆核結果');
   field('原始數值',fmt(o.rawValue)+' '+o.rawUnit);field('標準值',fmt(o.value)+' '+o.unit);field('轉換',o.transformation.note);
   field('期間（擬定）',dateSpan(o)+' · '+o.periodNote);field('口徑',o.geographyScope+'；'+o.populationScope+'；'+o.sectorScope);
   field('來源版本',s.version+' · 資料庫更新 '+s.releaseDate+' · 擷取 '+s.retrievedAt);

@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-HK" data-release-scope="scope-6422872003247b5a"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-HK" data-release-scope="scope-fd5e1f594d6fd821"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer"><title>設定與功能開關管理 | Global Economy Explorer</title>
-<link rel="stylesheet" href="./governance.css"><link rel="stylesheet" href="./configuration.css"><script type="module" src="./runtime/configuration-298bd6e59baee71900b72742/configuration/console.js"></script></head>
+<link rel="stylesheet" href="./governance.css"><link rel="stylesheet" href="./configuration.css"><script type="application/x-gese-archive" data-src="./runtime/configuration-298bd6e59baee71900b72742/configuration/console.js"></script></head>
 <body><a class="skip" href="#main">跳至主要內容</a><div class="shell"><aside class="sidebar">
 <a class="brand" href="./index.html"><span class="brand-icon">G</span><span><b>GLOBAL ECONOMY</b><small>EXPLORER</small></span></a>
 <p class="nav-label">CONFIGURATION</p><nav aria-label="設定管理"><a href="#active">部署設定</a><a href="#preview">環境與功能預演</a><a href="#history">修訂記錄</a><a href="#operations">變更操作</a></nav>
-<div class="side-bottom">只讀部署設定<small>候選設定不會直接生效</small><a href="./governance.html">← 資料治理</a></div></aside>
-<div class="main-col"><header class="topbar"><div><span class="breadcrumb">研究平台 / 資料治理 / 設定</span><strong>Configuration &amp; Feature Flag Management</strong></div><div class="header-links"><a href="./release.html">發布管理</a><a href="./regression.html">資料測試</a><a href="./security.html">資料安全</a><a href="./monitoring.html">監控</a><a href="./governance.html">治理</a><a class="btn secondary" href="https://github.com/lok274/global-economy-explorer/pulls" target="_blank" rel="noopener noreferrer">GitHub PR ↗</a></div></header>
+<div class="side-bottom">只讀部署設定<small>候選設定不會直接生效</small><a href="./governance.html?archive=1">← 資料治理</a></div></aside>
+<div class="main-col"><header class="topbar"><div><span class="breadcrumb">研究平台 / 資料治理 / 設定</span><strong>Configuration &amp; Feature Flag Management</strong></div><div class="header-links"><a href="./release.html?archive=1">發布管理</a><a href="./regression.html?archive=1">資料測試</a><a href="./security.html">資料安全</a><a href="./monitoring.html?archive=1">監控</a><a href="./governance.html?archive=1">治理</a><a class="btn secondary" href="https://github.com/lok274/global-economy-explorer/pulls" target="_blank" rel="noopener noreferrer">GitHub PR ↗</a></div></header>
 <main id="main" tabindex="-1"><div class="page-head"><div><h1>設定與功能開關管理</h1><p>版本化公開設定、環境差異及候選變更。</p></div></div>
 <div class="notice">正式網站只使用經 Git 審查、驗證及部署的 production 快照。此處的開關操作只在記憶體預演，不會改動正式網站、瀏覽器工作區或發布資料；功能開關並非安全權限。</div>
 <section id="active" class="panel"><h2>目前部署設定</h2><div class="configuration-metrics"><div class="metric"><small>正式修訂</small><strong id="revision">—</strong></div><div class="metric"><small>正式功能開關已啟用</small><strong id="enabled-count">—</strong></div></div>
@@ -20,4 +20,4 @@
 </section>
 <section id="history" class="panel"><h2>不可變修訂記錄</h2><p>依 Git 已登記版本顯示。歷史修訂不可覆寫；回復需透過新修訂精確恢復較舊設定，經審查後才部署。</p><div class="table-wrap"><table><thead><tr><th>修訂</th><th>理由</th><th>回復至</th><th>差異數</th><th>SHA-256</th></tr></thead><tbody id="history-list"></tbody></table></div></section>
 <section id="operations" class="panel"><h2>驗證與變更</h2><div class="config-commands"><div><h3>驗證現有設定</h3><pre>node scripts/configuration-management.js --verify</pre></div><div><h3>驗證候選（不會啟用）</h3><pre>node scripts/configuration-management.js --inspect ../configuration-candidate-0002.json</pre></div></div><p>將有效候選加入新修訂及更新 registry，重建驗收與不可變 runtime，經 npm test、GitHub Actions、獨立 PR 審查後才可部署。預覽及開發 profile 不是已部署的網站。</p><a href="./docs/configuration-management.md">開發及回復操作手冊</a></section>
-</main></div></div></body></html>
+</main></div></div><script src="./app/core/archive-entry.js" data-site-role="archive-gate"></script></body></html>
