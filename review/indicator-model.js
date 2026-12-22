@@ -27,10 +27,10 @@ async function fetchIndicators(primary,codes,query=fetchQuery){
  return {results:settled.filter(r=>r.status==='fulfilled').map(r=>r.value),failed:selected.filter((_,i)=>settled[i].status==='rejected')};
 }
 const usable=r=>r&&r.returned!==false&&r.value!==null&&Number.isFinite(r.value)&&r.status!=='F';
-function commonYears(series){
+function commonYears(series,crossEconomy=false){
  if(!series.length)return [];
- const {first,last}=series[0],years=[];
- if(series.some(r=>r.first!==first||r.last!==last||r.economy!==series[0].economy))throw Error('比較範圍不符');
+ const {first,last}=series[0],years=[],key=crossEconomy?'indicator':'economy';
+ if(series.some(r=>r.first!==first||r.last!==last||r[key]!==series[0][key]))throw Error('比較範圍不符');
  for(let y=first;y<=last;y++)if(series.every(r=>usable(r.rows.find(p=>p.year===y))))years.push(y);
  return years;
 }

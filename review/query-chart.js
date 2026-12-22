@@ -1,6 +1,7 @@
 // Same-origin optional trend UI, loaded only after a successful primary WDI read.
 import { ECONOMIES,fetchQuery,statusLabel,querySpec } from "./simple-query.js";
 import { comparisonCodes,fetchComparisons,projectRows,trendUnit,summarizeCoverage } from "./trend-model.js";
+import { commonYears } from "./indicator-model.js";
 import { mountIndicatorComparison } from "./indicator-comparison.js";
 const NS='http://www.w3.org/2000/svg';
 const PALETTE=['#176c76','#ba5a22','#4a5faf','#8a4b83','#356e32'],DASH=['','8 4','3 3','10 3 2 3','2 5'];
@@ -29,9 +30,11 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
  const year=select('查看年份',Array.from({length:result.last-result.first+1},(_,i)=>[String(result.first+i),String(result.first+i)]),'trend-year');year.s.value=String(result.last);mode.s.value='raw';
  const caption=html('p','','query-chart-caption'),method=html('p','','trend-note'),insights=html('details','','trend-insights'),summary=html('div');detail.setAttribute('aria-live','polite');
  insights.open=true;insights.append(html('summary','趨勢摘要與數據覆蓋'),html('p','原始單位：'+unit+'；只統計非 F（非來源標示預測）有值年份的高低及首末數值，不代表已確認實績。期間變化只用所選首末年（百分比指標用百分點，其餘用相對變化），不推算缺值。'),summary);
- toolbar.append(mode.l,year.l);panel.append(html('h3','進階趨勢圖'),toolbar,caption,legend,plot,detail,method,insights);
+ const common=btn('','trend-common-year');
+ common.title='全部已選經濟體（包括隱藏者）的非 F 有值交集；切換至原始數值。';
+ toolbar.append(mode.l,year.l,common);panel.append(html('h3','進階趨勢圖'),toolbar,caption,legend,plot,detail,method,insights);
  const compare=html('details','','trend-compare'),comparisons=html('div','','trend-selects'),message=html('p','','trend-note'),evidence=html('div','','trend-sources');
- message.setAttribute('role','status');compare.append(html('summary','比較其他經濟體（最多 4 個）'),html('p','與上方查詢使用同一指標及年份；選擇後按查詢才讀取。'));
+ message.setAttribute('role','status');compare.append(html('summary','比較其他經濟體（最多 4 個）'),html('p','與上方查詢使用同一指標及年份；選擇後按查詢才讀取。共同年份包括隱藏經濟體。'));
  const inputs=Array.from({length:4},(_,i)=>select('比較經濟體 '+(i+1),[['','不選擇'],...Object.entries(ECONOMIES).filter(([k])=>k!==result.economy)],'trend-economy-'+(i+1)));
  inputs.forEach(({l})=>comparisons.append(l));const run=btn('查詢比較','trend-compare-run'),clear=btn('清除比較','trend-compare-clear'),retry=btn('重試失敗經濟體','trend-compare-retry');
  compare.append(comparisons,run,retry,clear,message,evidence);panel.append(compare);host.append(panel);host.hidden=false;
@@ -68,7 +71,11 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
   table.append(head,body);
   const scroll=html('div','','scroll trend-insight-scroll');scroll.setAttribute('tabindex','0');scroll.append(table);summary.replaceChildren(scroll);
  }
+ const complete=()=>series.length>1&&series.length===selection().length+1;
+ function commonYear(){return complete()?commonYears(series,true).at(-1):undefined}
+ common.addEventListener('click',()=>{const y=commonYear();if(y!==undefined){mode.s.value='raw';year.s.value=String(y);draw()}});
  function draw(){
+  const shared=commonYear();common.hidden=!selection().length;common.disabled=shared===undefined;common.textContent=shared!==undefined?'全組最新共同非 F 年份：'+shared:complete()?'全組無共同非 F 年份':'先完成全組比較查詢';
   const m=mode.s.value,u=trendUnit(m,unit);caption.textContent='數據趨勢 · '+u;
   method.textContent=(m==='growth'?(unit==='%'?'相鄰年度原值相減（百分點）。':'相鄰年度（本年／上年 − 1）× 100；上年須為正值、本年非負。'):m==='index'?'同一起始年 '+result.first+' = 100；起始年須為非預測正值，本年非負。':'原始數值及來源單位。')+' 缺值及 F 預測點不連線；空心點為預測。衍生值僅供即時趨勢參考，不屬正式統計。';
   plot.replaceChildren();showInsights();

@@ -146,13 +146,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const insightRows=()=>flatten(flatten(chart).find(e=>e.tag==='table'&&e.attributes['aria-label']?.startsWith('趨勢摘要'))).filter(e=>e.tag==='tr').slice(1).map(e=>e.children.map(c=>c.textContent));
  const initialInsight=insightRows();assert.deepEqual(initialInsight,[['香港','5 / 7','1','1','0','100（2019）','6（2025）','0（2023）','150（2022）','-94 %']]);
 
- assert.equal(compareCalls.length,0);assert.equal(byId('trend-compare-run').disabled,true);assert.equal(byId('trend-compare-retry').hidden,true);assert.equal(byId('trend-mode').value,'raw');
+ assert.equal(compareCalls.length,0);assert.equal(byId('trend-common-year').hidden,true);assert.equal(byId('trend-common-year').disabled,true);assert.equal(byId('trend-compare-run').disabled,true);assert.equal(byId('trend-compare-retry').hidden,true);assert.equal(byId('trend-mode').value,'raw');
  byId('trend-mode').value='growth';byId('trend-mode').events.change();assert.equal(compareCalls.length,0);assert.deepEqual(insightRows(),initialInsight);assert.ok(nodes('title').some(e=>e.textContent.includes('2025 年：100 %')));
  byId('trend-mode').value='index';byId('trend-mode').events.change();assert.ok(nodes('title').some(e=>e.textContent.includes('2019 年：100 指數')));
  byId('trend-mode').value='raw';byId('trend-mode').events.change();
  byId('trend-economy-1').value='USA';byId('trend-economy-1').events.change();byId('trend-economy-2').value='USA';byId('trend-economy-2').events.change();assert.equal(byId('trend-compare-run').disabled,true);assert.equal(compareCalls.length,0);
  byId('trend-economy-2').value='JPN';byId('trend-economy-2').events.change();assert.equal(byId('trend-compare-run').disabled,false);
- await byId('trend-compare-run').events.click();assert.equal(compareCalls.length,2);assert.equal(nodes('circle').length,12);assert.equal(byId('trend-series-1').textContent,'2. 美國');assert.ok(flatten(chart).some(e=>e.textContent.includes('查詢失敗：日本')));
+ await byId('trend-compare-run').events.click();assert.equal(compareCalls.length,2);assert.equal(nodes('circle').length,12);assert.equal(byId('trend-series-1').textContent,'2. 美國');assert.ok(flatten(chart).some(e=>e.textContent.includes('查詢失敗：日本')));assert.equal(byId('trend-common-year').disabled,true);byId('trend-common-year').events.click();assert.equal(compareCalls.length,2);
  assert.equal(insightRows().length,2);assert.deepEqual(insightRows()[1],['美國','5 / 7','1','1','0','200（2019）','12（2025）','0（2023）','300（2022）','-94 %']);assert.ok(flatten(chart).some(e=>e.textContent==='美國 · 即時 WDI 來源數值'));assert.ok(flatten(chart).some(e=>typeof e.href==='string'&&e.href.includes('/country/USA/indicator/')));
  byId('trend-series-1').events.click();assert.equal(nodes('circle').length,6);assert.deepEqual(insightRows(),initialInsight);byId('trend-series-1').events.click();assert.equal(nodes('circle').length,12);assert.equal(insightRows().length,2);
  byId('trend-year').value='2020';byId('trend-year').events.change();assert.ok(flatten(chart).some(e=>e.textContent==='2020 年'));assert.ok(flatten(chart).some(e=>e.textContent.includes('美國：240')));
@@ -166,11 +166,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  finishJapan({...primary,economy:'JPN',fetchedAt:'2026-12-20T00:01:00Z'});await retryTrend;trendDelay=null;japanRecovered=true;
  assert.equal(byId('trend-compare-retry').hidden,true);assert.equal(byId('trend-compare-retry').disabled,true);assert.deepEqual(insightRows().map(r=>r[0]),['香港','美國','日本']);
  assert.equal(JSON.stringify(flatten(trendSources().children[0]).map(e=>e.textContent)),usaBefore);
- assert.ok(flatten(trendSources()).some(e=>e.textContent.includes('00:01:00Z')));assert.equal(byId('trend-year').value,'2020');await byId('trend-compare-retry').events.click();assert.equal(compareCalls.length,4);
+ assert.ok(flatten(trendSources()).some(e=>e.textContent.includes('00:01:00Z')));assert.equal(byId('trend-common-year').disabled,false);assert.match(byId('trend-common-year').textContent,/2025/);assert.equal(byId('trend-year').value,'2020');await byId('trend-compare-retry').events.click();assert.equal(compareCalls.length,4);
  // Full explicit rerun may refresh every selected series; changing selection removes retry eligibility.
  japanRecovered=false;await byId('trend-compare-run').events.click();assert.equal(compareCalls.length,6);assert.equal(byId('trend-compare-retry').hidden,false);
  byId('trend-economy-2').value='';byId('trend-economy-2').events.change();assert.equal(byId('trend-compare-retry').hidden,true);await byId('trend-compare-retry').events.click();assert.equal(compareCalls.length,6);
- byId('trend-compare-clear').events.click();assert.equal(nodes('circle').length,6);assert.deepEqual(insightRows(),initialInsight);assert.equal(byId('trend-compare-run').disabled,true);assert.equal(byId('trend-compare-retry').disabled,true);
+ byId('trend-compare-clear').events.click();assert.equal(byId('trend-common-year').hidden,true);assert.equal(byId('trend-common-year').disabled,true);assert.equal(nodes('circle').length,6);assert.deepEqual(insightRows(),initialInsight);assert.equal(byId('trend-compare-run').disabled,true);assert.equal(byId('trend-compare-retry').disabled,true);
  // Superseded comparison must never overwrite a later primary result.
  let finish;renderChart(chart,primary,'美元',false,{query:()=>new Promise(r=>finish=r)});byId('trend-economy-1').value='USA';byId('trend-economy-1').events.change();const waiting=byId('trend-compare-run').events.click();renderChart(chart,{...primary,economy:'GBR'},'美元');finish({...primary,economy:'USA'});await waiting;assert.equal(byId('trend-series-0').textContent,'1. 英國');assert.equal(byId('trend-series-1'),undefined);
  renderChart(chart,primary,'%',false);assert.ok(!byId('trend-mode').children.some(e=>e.value==='index'));
@@ -189,6 +189,25 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.deepEqual(commonYears([indPrimary,indResults[PC],indResults[POP],indResults[RATE]]),[2019,2020,2025]);
  assert.deepEqual(commonYears([indPrimary,{...indResults[PC],rows:indResults[PC].rows.map(r=>({...r,status:'F'}))}]),[]);
  assert.throws(()=>commonYears([indPrimary,{...indResults[PC],economy:'USA'}]));
+ // Stage 102: same-indicator intersection must exclude missing/not-returned/F, not zero or negative values.
+ const sparse={...primary,economy:'USA',rows:[mk(2019,-4),mk(2020,12),mk(2021,7),mk(2022,null),mk(2023,-3),mk(2024,8),{...mk(2025,99),returned:false}]};
+ assert.deepEqual(commonYears([primary,sparse],true),[2019,2020,2023]);
+ assert.throws(()=>commonYears([primary,{...sparse,indicator:PC}],true));
+ assert.throws(()=>commonYears([primary,{...sparse,last:2024}],true));
+ assert.deepEqual(commonYears([primary,{...sparse,rows:sparse.rows.map(r=>({...r,status:'F'}))}],true),[]);
+ let sharedReads=0,allForecast=false;
+ const sharedQuery=async()=>{sharedReads++;return allForecast?{...sparse,rows:sparse.rows.map(r=>({...r,status:'F'}))}:sparse};
+ renderChart(chart,primary,'美元',false,{query:sharedQuery});
+ byId('trend-economy-1').value='USA';byId('trend-economy-1').events.change();
+ assert.equal(byId('trend-common-year').disabled,true);assert.equal(sharedReads,0);
+ await byId('trend-compare-run').events.click();assert.match(byId('trend-common-year').textContent,/2023/);assert.equal(byId('trend-common-year').disabled,false);
+ byId('trend-mode').value='index';byId('trend-mode').events.change();
+ byId('trend-common-year').events.click();assert.equal(byId('trend-year').value,'2023');assert.equal(byId('trend-mode').value,'raw');
+ assert.ok(flatten(chart).some(e=>e.textContent==='香港：0 美元'));assert.ok(flatten(chart).some(e=>e.textContent==='美國：-3 美元'));
+ byId('trend-series-1').events.click();assert.match(byId('trend-common-year').textContent,/2023/);assert.equal(sharedReads,1);
+ allForecast=true;await byId('trend-compare-run').events.click();assert.equal(byId('trend-common-year').disabled,true);assert.match(byId('trend-common-year').textContent,/無共同/);assert.equal(sharedReads,2);
+ byId('trend-economy-1').value='JPN';byId('trend-economy-1').events.change();assert.equal(byId('trend-common-year').disabled,true);assert.match(byId('trend-common-year').textContent,/先完成/);assert.equal(sharedReads,2);
+
  const indices=indexProjection([indPrimary,indResults[PC],indResults[RATE]],2019);assert.deepEqual(indices.included.map(r=>r.indicator),[GDP,PC]);assert.equal(indices.included[1].rows[0].value,100);assert.equal(indices.included[1].rows[4].status,'F');assert.equal(indices.excluded[0].indicator,RATE);
  assert.equal(indexProjection([{...indPrimary,rows:indPrimary.rows.map(r=>({...r,value:r.year===2019?0:r.value}))}],2019).included.length,0);
  const indPartial=await fetchIndicators(indPrimary,[PC,'SP.POP.GROW'],indQuery);assert.deepEqual(indPartial.results.map(r=>r.indicator),[PC]);assert.deepEqual(indPartial.failed,['SP.POP.GROW']);assert.ok(reads.every(r=>r.economy==='HKG'&&r.from==='2019'&&r.to==='2025'));
