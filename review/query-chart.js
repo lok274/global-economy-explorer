@@ -32,10 +32,16 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
  if(Object.hasOwn(ECONOMIES,result.economy)&&result.indicator)mountIndicatorComparison(panel,host,result,{query});
  const hidden=new Set(),active=()=>Array.from(host.children).includes(panel);
  const comparison=comparisonControls({primary:result,query,inputs,run,clear,retry,message,active,resetView(){hidden.clear();update()},render:update});
- function update(){sourceTables();redrawLegend();draw()}
+ // One current projection and raw summary per active panel; discard on any series change.
+ let projected,projectedMode,summaries,shared;
+ function update(){projected=summaries=undefined;shared=complete()?commonYears(comparison.series,true).at(-1):undefined;sourceTables();redrawLegend();draw()}
  const {selection}=comparison;
  const fmt=(v,m)=>v===null?'—':m==='raw'?String(v):derived.format(v);
- function points(){return comparison.series.map((r,i)=>({r,i,rows:projectRows(r.rows,mode.s.value,unit,result.first)}))}
+ function points(){
+  const m=mode.s.value;
+  if(!projected||projectedMode!==m){projectedMode=m;projected=comparison.series.map((r,i)=>({r,i,rows:projectRows(r.rows,m,unit,result.first)}))}
+  return projected;
+ }
  function showYear(y){
   year.s.value=String(y);
   const items=html('ul');for(const {r,rows} of points()){
@@ -47,14 +53,14 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
   detail.replaceChildren(html('strong',y+' 年'),items);
  }
  function showInsights(){
-  const visible=comparison.series.filter(r=>!hidden.has(r.economy));
+  const visible=(summaries??=comparison.series.map(r=>({r,q:summarizeCoverage(r.rows,unit,result.first,result.last)}))).filter(({r})=>!hidden.has(r.economy));
   if(!visible.length){summary.replaceChildren(html('p','未選擇顯示的經濟體。'));return}
   const table=html('table','','query-table'),head=html('thead'),tr=html('tr'),body=html('tbody');
   const headers=['經濟體','非 F 有值／總年數','F 預測','來源缺值','未回傳','最早非 F 值','最新非 F 值','最低非 F 值','最高非 F 值',result.first+'–'+result.last+' 變化'];
   for(const label of headers){const th=html('th',label);th.setAttribute('scope','col');tr.append(th)}head.append(tr);
   const value=r=>r?String(r.value)+'（'+r.year+'）':'—';
-  for(const r of visible){
-   const q=summarizeCoverage(r.rows,unit,result.first,result.last),row=html('tr'),name=html('th',labelFor(r));name.setAttribute('scope','row');row.append(name);
+  for(const {r,q} of visible){
+   const row=html('tr'),name=html('th',labelFor(r));name.setAttribute('scope','row');row.append(name);
    const change=q.change===null?'—（'+q.reason+'）':derived.format(q.change)+' '+trendUnit('growth',unit);
    for(const v of [q.nonForecast+' / '+q.total,q.forecast,q.missing,q.notReturned,value(q.earliest),value(q.latest),value(q.min),value(q.max),change])row.append(html('td',String(v)));
    body.append(row);
@@ -64,10 +70,9 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
   const scroll=html('div','','scroll trend-insight-scroll');scroll.setAttribute('tabindex','0');scroll.append(table);summary.replaceChildren(scroll);
  }
  const complete=()=>comparison.series.length>1&&comparison.series.length===selection().length+1;
- function commonYear(){return complete()?commonYears(comparison.series,true).at(-1):undefined}
- common.addEventListener('click',()=>{const y=commonYear();if(y!==undefined){mode.s.value='raw';year.s.value=String(y);draw()}});
+ common.addEventListener('click',()=>{if(shared!==undefined){mode.s.value='raw';year.s.value=String(shared);draw()}});
  function draw(){
-  const shared=commonYear();common.hidden=!selection().length;common.disabled=shared===undefined;common.textContent=shared!==undefined?'全組最新共同非 F 年份：'+shared:complete()?'全組無共同非 F 年份':'先完成全組比較查詢';
+  common.hidden=!selection().length;common.disabled=shared===undefined;common.textContent=shared!==undefined?'全組最新共同非 F 年份：'+shared:complete()?'全組無共同非 F 年份':'先完成全組比較查詢';
   const m=mode.s.value,u=trendUnit(m,unit);caption.textContent='數據趨勢 · '+u;
   method.textContent=(m==='growth'?(unit==='%'?'相鄰年度原值相減（百分點）。':'相鄰年度（本年／上年 − 1）× 100；上年須為正值、本年非負。'):m==='index'?'同一起始年 '+result.first+' = 100；起始年須為非預測正值，本年非負。':'原始數值及來源單位。')+' 缺值及 F 預測點不連線；空心點為預測。衍生值僅供即時趨勢參考，不屬正式統計。';
   plot.replaceChildren();showInsights();
