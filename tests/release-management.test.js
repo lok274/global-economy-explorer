@@ -1,6 +1,17 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{createHash,webcrypto}=require('node:crypto'),{pathToFileURL}=require('node:url'),{once}=require('node:events');
 const {read,reachableModuleGraph,htmlEntries}=require('../scripts/site-manifest');
-const {sourceCommit,createPlan,writePackage,verifyPackage,packageAll,rollbackPlan,servePackage,probeProduction}=require('../scripts/release-management');
+// Observe single-buffer SHA-256 calls on exact selected source reads during
+// batch planning. Multi-part runtime content IDs are separate integrity checks.
+const crypto=require('node:crypto');let trackedDigests=null,release;
+crypto.createHash=(...args)=>{
+ const h=createHash(...args);if(!trackedDigests||args[0]!=='sha256')return h;
+ const update=h.update,digest=h.digest;let updates=0,only;
+ h.update=function(b,...rest){updates++;only=updates===1?b:null;return update.call(this,b,...rest)};
+ h.digest=function(...rest){const value=digest.apply(this,rest);if(updates===1&&trackedDigests?.has(only))trackedDigests.set(only,trackedDigests.get(only)+1);return value};
+ return h;
+};
+try{release=require('../scripts/release-management')}finally{crypto.createHash=createHash}
+const {sourceCommit,createPlan,writePackage,verifyPackage,packageAll,rollbackPlan,servePackage,probeProduction}=release;
 const {classify}=require('../scripts/security/classification');
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringify(x,null,2)+'\n',digest=webcrypto.subtle;
 (async()=>{
@@ -27,8 +38,8 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   // Stage 85: compare every selected runtime path with the old exhaustive
   // prefix algorithm on the real inventory, including environment rewrites.
   const sourceRuntime=require('../scripts/security-framework').repoFiles().filter(p=>p.startsWith('runtime/')&&payloadPath(p));
-  const sourcePages=prod.manifest.pages.map(p=>[p.page,rootPrefix(p.bootstrap)]),sourceByPage=new Map(sourcePages);
-  let legacyComparisons=0;
+  const sourcePages=prod.manifest.pages.map(p=>[p.page,rootPrefix(p.bootstrap)]),sourceByPage=new Map(sourcePages),sourceRecords=new Map(prod.manifest.files.map(r=>[r.path,r]));
+  let legacyComparisons=0,transformedRuntime=0;
   for(const plan of plans){
    const m=plan.manifest,selected=[...new Set([...sourcePages.map(x=>x[1]),...m.runtimeRetention.compatibilityRoots])].sort();
    const legacy=sourceRuntime.filter(file=>selected.some(prefix=>{legacyComparisons++;return file.startsWith(prefix)}));
@@ -37,6 +48,13 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
     const prefix=rootPrefix(r.path);return (projectedToSource.get(prefix)||prefix)+r.path.slice(prefix.length);
    }).sort();
    eq(actual,[...legacy].sort());
+   // The independently planned production candidate includes every selected
+   // source runtime. Compare its digests rather than repeating file reads.
+   for(const r of m.files.filter(r=>r.path.startsWith('runtime/'))){
+    const prefix=rootPrefix(r.path),source=(projectedToSource.get(prefix)||prefix)+r.path.slice(prefix.length);
+    const originalRecord=sourceRecords.get(source);ok(originalRecord);
+    if(r.sha256!==originalRecord.sha256)transformedRuntime++;
+   }
    const groups=indexRoots(m.files);
    for(const p of m.pages){const prefix=rootPrefix(p.bootstrap);eq(groups.get(prefix),m.files.filter(r=>r.path.startsWith(prefix)));}
   }
@@ -47,14 +65,21 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   // Instrument real batch selection and payload verification, not a report
   // counter. One root lookup per candidate source path; one independent
   // manifest grouping per write-time verification and each final reopen.
-  let audits=0,batch,lookups=0,groups=0,groupVisits=0;
-  lifecycle.sourceInventory=(...args)=>{audits++;return audit(...args)};
+  let audits=0,batch,lookups=0,groups=0,groupVisits=0,afterAudit=false;
+  const readFile=fs.readFileSync,sourceRoot=path.join(require('../scripts/site-manifest').root,'runtime')+path.sep,selectedDigests=new Map();
+  trackedDigests=selectedDigests;
+  lifecycle.sourceInventory=(...args)=>{audits++;const result=audit(...args);afterAudit=true;return result};
   lifecycle.runtimeRoot=file=>{lookups++;return rootPrefix(file)};
   lifecycle.indexRoots=records=>{groups++;groupVisits+=records.length;return indexRoots(records)};
-  try{batch=await packageAll(tmp)}finally{lifecycle.sourceInventory=audit;lifecycle.runtimeRoot=rootPrefix;lifecycle.indexRoots=indexRoots}
+  fs.readFileSync=function(file,...args){const bytes=readFile.call(this,file,...args);if(afterAudit&&typeof file==='string'&&file.startsWith(sourceRoot)&&Buffer.isBuffer(bytes))selectedDigests.set(bytes,0);return bytes};
+  try{batch=await packageAll(tmp)}finally{trackedDigests=null;fs.readFileSync=readFile;lifecycle.sourceInventory=audit;lifecycle.runtimeRoot=rootPrefix;lifecycle.indexRoots=indexRoots}
   eq(lookups,sourceRuntime.length*plans.length);eq(groups,plans.length*2);eq(groupVisits,plans.reduce((n,p)=>n+p.manifest.files.length*2,0));
   ok(legacyComparisons>lookups);
   console.log('Stage 85: '+legacyComparisons+' legacy prefix comparisons -> '+lookups+' exact root lookups; '+groups+' independent payload groupings of '+groupVisits+' records; membership parity verified.');
+  const selectedRuntimeCount=plans.reduce((n,p)=>n+p.manifest.files.filter(r=>r.path.startsWith('runtime/')).length,0);
+  eq(selectedDigests.size,selectedRuntimeCount);ok([...selectedDigests.values()].every(n=>n===1));eq(transformedRuntime,6);
+  console.log('Stage 98: '+selectedRuntimeCount+' freshly read runtime buffers, each independently SHA-256 hashed once; '+transformedRuntime+' transformed runtime payloads rehashed. Runtime planning content digests: '+(2*selectedRuntimeCount)+' -> '+(selectedRuntimeCount+transformedRuntime)+'; independent package identity parity and disk verification retained.');
+  selectedDigests.clear();
   eq(audits,1);eq(batch.status,'all-candidates-verified-not-deployed');eq(batch.sourcePreflightRuns,1);eq(batch.sourceCommit,commit);eq(batch.sourceScope,prod.manifest.sourceScope);
   eq(batch.packages.map(x=>x.environment),TARGETS.map(t=>t.id));
   eq(batch.packages.map(x=>x.packageId),plans.map(p=>p.manifest.packageId));
@@ -63,10 +88,10 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   // Inject a changed selected runtime read AFTER the fresh full audit, without
   // mutating any repository file. No READY envelope may be written for it.
   const changedRoot=fs.mkdtempSync(path.join(os.tmpdir(),'gese-release-drift-'));
-  const selected=path.join(require('../scripts/site-manifest').root,prod.manifest.pages[0].bootstrap),readFile=fs.readFileSync;
+  const selected=path.join(require('../scripts/site-manifest').root,prod.manifest.pages[0].bootstrap);
   let armed=false,intercepted=false;
   lifecycle.sourceInventory=(...args)=>{audits++;const result=audit(...args);armed=true;return result};
-  fs.readFileSync=function(file,...args){const bytes=readFile.call(this,file,...args);if(armed&&file===selected&&!intercepted){intercepted=true;return Buffer.concat([bytes,Buffer.from('drift')])}return bytes};
+  fs.readFileSync=function(file,...args){const bytes=readFile.call(this,file,...args);if(armed&&file===selected&&!intercepted){intercepted=true;const altered=Buffer.from(bytes);altered[0]^=1;return altered}return bytes};
   try{
    await reject(()=>packageAll(changedRoot),/Runtime source changed since batch audit/);
    ok(intercepted);eq(audits,2);eq(fs.readdirSync(changedRoot),[]);
