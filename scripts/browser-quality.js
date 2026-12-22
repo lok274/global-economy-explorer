@@ -603,6 +603,14 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await key('Enter');
         add('trend-comparison-visible',await wait("document.querySelectorAll('#query-chart circle').length===13&&!!document.getElementById('trend-series-1')&&document.querySelector('.trend-sources a').href.includes('/country/USA/')"));
         add('trend-comparison-bounded',chartRequests===2);
+        // Stage 109: real pointer and year interactions preserve geometry and exact local values.
+        add('trend-interaction-projection-consistency',chartRequests===2&&await evalJS(`(()=>{
+          const graph=document.querySelector('#query-chart .trend-panel svg'),summary=document.querySelector('.trend-insights table'),dot=graph.querySelector('[data-economy="USA"][data-year="2020"]'),year=document.getElementById('trend-year');
+          dot.dispatchEvent(new Event('pointerenter'));const hovered=year.value==='2020'&&document.querySelector('.trend-detail').textContent.includes('美國：12');
+          year.value='2025';year.dispatchEvent(new Event('change'));
+          return hovered&&document.querySelector('.trend-detail').textContent.includes('美國：22')&&graph===document.querySelector('#query-chart .trend-panel svg')&&summary===document.querySelector('.trend-insights table');
+        })()`));
+
         add('trend-common-year-ready',await evalJS("!document.getElementById('trend-common-year').disabled&&document.getElementById('trend-common-year').textContent.includes('2025')"));
         await evalJS("document.getElementById('trend-mode').value='growth';document.getElementById('trend-mode').dispatchEvent(new Event('change'));document.getElementById('trend-year').value='2020';document.getElementById('trend-year').dispatchEvent(new Event('change'));document.getElementById('trend-common-year').click()");
         add('trend-common-year-jump',chartRequests===2&&await evalJS("document.getElementById('trend-mode').value==='raw'&&document.getElementById('trend-year').value==='2025'&&document.querySelector('.trend-detail').textContent.includes('香港：3')&&document.querySelector('.trend-detail').textContent.includes('美國：22')"));

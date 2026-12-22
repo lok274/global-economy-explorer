@@ -264,6 +264,47 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  // Superseded comparison must never overwrite a later primary result.
  let finish;renderChart(chart,primary,'美元',false,{query:()=>new Promise(r=>finish=r)});byId('trend-economy-1').value='USA';byId('trend-economy-1').events.change();const waiting=byId('trend-compare-run').events.click();renderChart(chart,{...primary,economy:'GBR'},'美元');finish({...primary,economy:'USA'});await waiting;assert.equal(byId('trend-series-0').textContent,'1. 英國');assert.equal(byId('trend-series-1'),undefined);
  renderChart(chart,primary,'%',false);assert.ok(!byId('trend-mode').children.some(e=>e.value==='index'));
+ // Stage 109: 5 x 40 years; count original row traversals rather than wall-clock timings.
+ {
+  const counts={maps:0,finds:0},codes=['HKG','USA','JPN','SGP','GBR'];let reads=0,generation=0,failJapan=false;
+  const tracked=code=>{
+   const i=codes.indexOf(code),rows=Array.from({length:40},(_,j)=>Object.freeze({...mk(1986+j,100*(i+1)+j+(i?generation*1000:0),code==='JPN'&&j===39&&!generation?'F':''),returned:true}));
+   for(const [method,key] of [['map','maps'],['find','finds']])Object.defineProperty(rows,method,{value(...args){counts[key]++;return Array.prototype[method].apply(this,args)}});
+   return Object.freeze({...primary,economy:code,first:1986,last:2025,rows:Object.freeze(rows)});
+  };
+  const initial=tracked('HKG'),read=async({economy})=>{reads++;if(failJapan&&economy==='JPN')throw Error('offline');return tracked(economy)};
+  renderChart(chart,initial,'美元',false,{query:read});assert.deepEqual(counts,{maps:2,finds:1});
+  for(const [i,code] of codes.slice(1).entries()){byId('trend-economy-'+(i+1)).value=code;byId('trend-economy-'+(i+1)).events.change()}
+  await byId('trend-compare-run').events.click();assert.equal(reads,4);assert.equal(nodes('circle').length,200);assert.match(byId('trend-common-year').textContent,/2024/);
+  const afterRead={...counts},rawSummary=insightRows();
+  for(let y=1986;y<=2025;y++){
+   byId('trend-year').value=String(y);byId('trend-year').events.change();
+   const dot=nodes('circle').find(e=>e.attributes['data-year']===String(y));dot.events.pointerenter();dot.events.click();
+   assert.ok(flatten(chart).some(e=>e.textContent===y+' 年'));
+   assert.ok(flatten(chart).some(e=>e.textContent.includes('美國：'+(200+y-1986)+' 美元')));
+  }
+  assert.deepEqual(counts,afterRead,'120 year/point interactions must not traverse original rows again');
+  for(let i=0;i<5;i++)byId('trend-series-'+i).events.click();
+  assert.equal(nodes('circle').length,0);assert.equal(byId('trend-common-year').disabled,false);
+  byId('trend-common-year').events.click();assert.equal(byId('trend-year').value,'2024');
+  for(let i=0;i<5;i++)byId('trend-series-'+i).events.click();
+  assert.deepEqual(counts,afterRead,'visibility and common-year jump must reuse projection, coverage and intersection');assert.deepEqual(insightRows(),rawSummary);
+  for(const mode of ['growth','index','raw']){
+   const before={...counts};byId('trend-mode').value=mode;byId('trend-mode').events.change();
+   assert.deepEqual(counts,{maps:before.maps+5,finds:before.finds+5},'one projection per series, no raw-summary or common-year recalculation');
+   byId('trend-year').value='2020';byId('trend-year').events.change();
+   assert.deepEqual(counts,{maps:before.maps+5,finds:before.finds+5});
+   assert.deepEqual(insightRows(),rawSummary);
+  }
+  assert.equal(reads,4,'display changes never request data');
+  generation++;failJapan=true;await byId('trend-compare-run').events.click();
+  assert.equal(reads,8);assert.equal(byId('trend-common-year').disabled,true);assert.equal(nodes('circle').length,160);
+  assert.ok(flatten(chart).some(e=>e.textContent.includes('美國：1234 美元')));
+  failJapan=false;await byId('trend-compare-retry').events.click();assert.equal(reads,9);assert.equal(nodes('circle').length,200);assert.match(byId('trend-common-year').textContent,/2025/);
+  byId('trend-common-year').events.click();assert.ok(flatten(chart).some(e=>e.textContent.includes('日本：1339 美元')));
+  byId('trend-compare-clear').events.click();assert.equal(byId('trend-common-year').disabled,true);assert.equal(nodes('circle').length,40);assert.equal(insightRows().length,1);
+  renderChart(chart,tracked('GBR'),'美元',false,{query:read});assert.equal(nodes('circle').length,40);assert.equal(byId('trend-series-0').textContent,'1. 英國');assert.equal(reads,9);
+ }
  // Stage 64: indicator selection uses the existing whitelist and bounded same-economy scope.
  const {THEMES,indicatorCodes,themeCodes,fetchIndicators,commonYears,indexProjection}=await import('../review/indicator-model.js');
  const GDP='NY.GDP.MKTP.CD',PC='NY.GDP.PCAP.CD',POP='SP.POP.TOTL',RATE='NY.GDP.MKTP.KD.ZG';
