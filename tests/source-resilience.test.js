@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process');
 const etl=require('../scripts/etl/wdi');
-const {POLICY,options}=require('../scripts/monitoring/probe-policy');
+const {POLICY,LEGACY_VERSION,options}=require('../scripts/monitoring/probe-policy');
 const {classify,retryDelay}=require('../scripts/monitoring/failure-classifier');
-const {fixedInputs,runEndpoints}=require('../scripts/monitoring/probe-engine');
+const {fixedInputs,roleWindow,runEndpoints}=require('../scripts/monitoring/probe-engine');
 const {probeWithDiagnostics}=require('../scripts/monitoring/source');
 const {verifyDiagnostic,compareRecovery,createDiagnostic}=require('../scripts/monitoring/diagnostic-replay');
 const {readReport}=require('../scripts/wdi-source-diagnostics');
@@ -45,6 +45,70 @@ const resign=o=>{const {sha256,...body}=o;return {...body,sha256:crypto.createHa
  let clock=0;
  const budget=await pack({budgetMs:10,timeoutMs:10,attempts:3,clock:()=>clock,wait:async ms=>{clock+=ms},fetcher:async()=>{clock+=10;return new Response('down',{status:503})}});
  eq(budget.summary.unattempted,11);eq(budget.rows[0].transport,'BUDGET_EXCEEDED');eq(budget.summary.attempts,1);eq(budget.summary.health,'UNAVAILABLE');eq(budget.summary.availability,'fail');
+ // Stage 96: reserve a first-attempt window for unvisited roles, without
+ // relaxing the original caps or changing the fixed source-before/after order.
+ const defaults=options();
+ eq(roleWindow(defaults,180000,12,12),15000);
+ eq(roleWindow(defaults,180000,11,12),30000);
+ eq(roleWindow(defaults,1000,3,12),334);
+ eq(roleWindow(defaults,1000,1,12),1000);
+ eq(roleWindow(options({budgetMs:10}),10,12,12),10);
+ eq(roleWindow(defaults,0,12,12),0);
+ eq(POLICY.minRetryWindowMs,5000);
+ const timeoutError=()=>Object.assign(new Error('synthetic timeout'),{name:'TimeoutError'});
+ let fairClock=0;const fairCalls=[],fairSleeps=[],bySeries=new Map(),slowUrls=new Set(inputs.filter(r=>!r.file.startsWith('metadata/')).map(r=>r.url));
+ const fair=await pack({attempts:3,timeoutMs:15000,clock:()=>fairClock,wait:async ms=>{fairSleeps.push(ms);fairClock+=ms},fetcher:async(u,i)=>{
+  fairCalls.push(u);
+  if(slowUrls.has(u)){const count=(bySeries.get(u)||0)+1;bySeries.set(u,count);fairClock+=count===1?15000:14000;throw timeoutError()}
+  return fixture(u,i);
+ }});
+ // Each slow endpoint consumes at most its initial 15s + one 14s retry
+ // and 1s backoff. All metadata including source-after is still inspected.
+ eq(fair.summary.expected,12);eq(fair.summary.attempts,17);eq(fair.summary.retried,5);
+ eq(fair.summary.unattempted,0);eq(fair.summary.reachable,7);eq(fair.summary.elapsedMs,150000);
+ eq(fair.summary.availability,'fail');eq(fair.summary.freshness,'pass');eq(fair.summary.schema,'unknown');eq(fair.summary.health,'DEGRADED');
+ eq(fair.rows.at(-1).id,'metadata/source-after.json');eq(fair.rows.at(-1).contract,'OK');
+eq(fairCalls,inputs.flatMap(r=>slowUrls.has(r.url)?[r.url,r.url]:[r.url]));
+ eq(fairSleeps,[1000,1000,1000,1000,1000]);
+ ok(fair.rows.filter(r=>!r.id.startsWith('metadata/')).every(r=>r.attempts.length===2&&r.attempts.every(a=>a.code==='TIMEOUT')&&r.transport==='BUDGET_EXCEEDED'&&r.contract==='UNKNOWN'));
+ eq(verifyDiagnostic(manifest,fair),fair);
+ // A short retry window is skipped before any backoff; even the first role
+ // cannot consume another role's reserve. Both following and final roles run.
+ let shortClock=0,shortCalls=0,shortSleeps=[];
+ const short=await pack({attempts:3,timeoutMs:15000,clock:()=>shortClock,wait:async ms=>{shortSleeps.push(ms);shortClock+=ms},fetcher:async(u,i)=>{
+  if(u===sourceUrl&&++shortCalls===1){shortClock+=12000;throw timeoutError()}
+  return fixture(u,i);
+ }});
+ eq(short.summary.attempts,12);eq(short.summary.unattempted,0);eq(shortCalls,2);eq(shortSleeps,[]);
+ eq(short.rows[0].transport,'BUDGET_EXCEEDED');eq(short.rows[0].attempts,[{code:'TIMEOUT',httpStatus:null,elapsedMs:12000,backoffMs:0}]);
+ eq(short.summary.health,'DEGRADED');eq(short.summary.freshness,'unknown');
+ // A retry with exactly the required window is allowed; if waiting itself
+ // overruns the useful window, no near-zero request is launched afterwards.
+ for(const overrun of [false,true]){
+  let k=0,c=0,delays=[];
+  const boundary=await pack({attempts:3,timeoutMs:15000,clock:()=>k,wait:async ms=>{delays.push(ms);k+=ms+(overrun?100:0)},fetcher:async(u,i)=>{
+   if(u===sourceUrl){c++;if(c===1){k+=9000;throw timeoutError()}if(c===2&&!overrun)k+=5000}
+   return fixture(u,i);
+  }});
+  eq(delays,[1000]);eq(boundary.rows[0].attempts.length,overrun?1:2);eq(boundary.rows[0].transport,overrun?'BUDGET_EXCEEDED':'OK');
+  eq(boundary.summary.health,overrun?'DEGRADED':'HEALTHY');eq(boundary.summary.unattempted,0);
+  eq(c,overrun?2:3);eq(verifyDiagnostic(manifest,boundary),boundary);
+ }
+ // Retry-After is honored without spending another role's reserve; both
+ // capped and non-retryable errors retain their original classifications.
+ let limitedClock=0,limitedWaits=0,limitedCalls=0;
+ const limited=await pack({attempts:3,timeoutMs:15000,clock:()=>limitedClock,wait:async ms=>{limitedWaits++;limitedClock+=ms},fetcher:async(u,i)=>{
+  if(u===sourceUrl&&++limitedCalls===1){limitedClock+=6000;return new Response('limit',{status:429,headers:{'Retry-After':'5'}})}
+  return fixture(u,i);
+ }});
+ eq(limitedWaits,0);eq(limitedCalls,2);eq(limited.rows[0].attempts[0].code,'RATE_LIMITED');eq(limited.rows[0].transport,'BUDGET_EXCEEDED');eq(limited.summary.unattempted,0);
+ // Legacy diagnostics remain byte-identically replayable and can be compared
+ // with a newer v2 recovery, but unknown policy versions are rejected.
+ eq(all.policyVersion,POLICY.version);
+ const legacy=createDiagnostic(manifest,{policyVersion:LEGACY_VERSION,policy:partial.policy,elapsedMs:partial.elapsedMs,rows:partial.rows,startedAt:partial.startedAt,completedAt:partial.completedAt,context:partial.context});
+ eq(legacy.policyVersion,'wdi-source-resilience-v1');eq(verifyDiagnostic(manifest,legacy),legacy);eq(compareRecovery(manifest,legacy,recovery).recovered,true);
+ throws(()=>verifyDiagnostic(manifest,resign({...all,policyVersion:'unknown-policy'})),/Unsupported diagnostic policy/);
+ console.log('Stage 96: bounded fair first-probe reserve, useful retry window, source-after retention and v1/v2 replay verified; synthetic slow-source fixture 12/12 roles attempted, 150s budget use, 7/12 reachable (never falsely healthy).');
  const shape=await pack({fetcher:async(u,i)=>{if(u!==target.url)return fixture(u,i);const data=await (await fixture(u,i)).json();delete data[1][0].countryiso3code;return new Response(JSON.stringify(data))}});
  eq(shape.summary.reachable,12);eq(shape.summary.schema,'fail');eq(shape.rows.find(r=>r.id===target.file).contract,'SCHEMA_MISMATCH');
  let sourceCalls=0;
