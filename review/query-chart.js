@@ -8,7 +8,7 @@ const PALETTE=['#176c76','#ba5a22','#4a5faf','#8a4b83','#356e32'],DASH=['','8 4'
 const compact=new Intl.NumberFormat('zh-HK',{notation:'compact',maximumSignificantDigits:4});
 const derived=new Intl.NumberFormat('zh-HK',{maximumSignificantDigits:8,useGrouping:false});
 function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
- const doc=host.ownerDocument,values=result.rows.filter(r=>r.value!==null);
+ const doc=host.ownerDocument,values=result.rows.filter(r=>r.value!==null&&(latest!=='latest-nf'||r.status!=='F'));
  host.hidden=true;host.replaceChildren();
  if(!values.length)return;
  const labelFor=r=>ECONOMIES[r.economy]||'經濟體';
@@ -21,7 +21,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
  function btn(text,id){const b=html('button',text,'outline');b.type='button';b.id=id;return b}
  if(latest||values.length===1){
   const r=values.at(-1),box=html('div','','query-value');
-  box.append(html('p',(latest?'區間內最新有值：':'區間內唯一有值：')+r.year+' 年'),html('strong',String(r.value)+' '+unit));
+  box.append(html('p',(latest==='latest-nf'?'區間內最新非 F 有值：':latest?'區間內最新有值：':'區間內唯一有值：')+r.year+' 年'),html('strong',String(r.value)+' '+unit));
   if(r.status==='F')box.append(html('p','來源標示 F（預測）'));
   host.append(box);host.hidden=false;if(latest)return;
  }

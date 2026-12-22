@@ -94,8 +94,8 @@ function statusLabel(row){
  return '來源狀態：'+row.status;
 }
 function periodYears(period,now=new Date()){
- const latest=period==='latest',last=now.getUTCFullYear()-(latest?0:1);
- if(!['5','10','20','latest'].includes(period))throw Error('不支援的年份範圍。');
+ const latest=period==='latest'||period==='latest-nf',last=now.getUTCFullYear()-(latest?0:1);
+ if(!latest&&!['5','10','20'].includes(period))throw Error('不支援的年份範圍。');
  return {from:String(Math.max(1960,last-(latest?40:Number(period))+1)),to:String(last)};
 }
 function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),loadChart=()=>import('./query-chart.js')}={}){
@@ -134,15 +134,14 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
   try{
    if(period.value!=='custom')applyPeriod();
    const result=await query({economy:economy.value,indicator:indicator.value,from:from.value,to:to.value});
-   const valid=result.rows.filter(r=>r.value!==null),latest=period.value==='latest',unit=INDICATORS[result.indicator][1],frag=doc.createDocumentFragment();
-   for(const row of latest?valid.slice(-1):result.rows){
+   const latest=period.value.startsWith('latest')&&period.value,nf=latest==='latest-nf',valid=result.rows.filter(r=>r.value!==null&&(!nf||r.status!=='F')),unit=INDICATORS[result.indicator][1];
+   body.replaceChildren(...(latest?valid.slice(-1):result.rows).map(row=>{
     const tr=doc.createElement('tr');
     for(const value of [String(row.year),row.value===null?'—':String(row.value),unit,statusLabel(row),row.footnote||'—']){
      const td=doc.createElement('td');td.textContent=value;tr.append(td);
     }
-    frag.append(tr);
-   }
-   body.replaceChildren(frag);
+    return tr;
+   }));
    $('query-title').textContent=ECONOMIES[result.economy]+' · '+INDICATORS[result.indicator][0]+' · '+result.first+'–'+result.last;
    $('query-source-date').textContent='來源更新：'+(result.updated||'未提供')+'；擷取時間（UTC）：'+result.fetchedAt;
    $('query-source').href=result.url;
@@ -150,7 +149,8 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
    section.hidden=false;last=result;
    const chart=$('query-chart');chart.hidden=true;
    if(valid.length)loadChart().then(m=>{if(last===result)m.renderChart(chart,result,unit,latest)}).catch(()=>{if(last===result){chart.textContent='圖表未能載入。';chart.hidden=false}});
-   status.textContent='已讀取 '+valid.length+' / '+result.rows.length+' 年有值數據。'+(latest?(valid.length?'（僅顯示最新有值）':'（範圍內無有值年份）'):'');
+   const kind=nf?'非 F 有值':'有值';
+   status.textContent='已讀取 '+valid.length+' / '+result.rows.length+' 年'+kind+'數據。'+(latest?(valid.length?'（僅顯示最新'+kind+'）':'（範圍內無'+kind+'年份）'):'');
   }catch{
    status.textContent='查詢失敗：請確認年度範圍或稍後重試。'+(last?' 下方保留上一次成功查詢（不是本次更新）。':'');
   }finally{running=false;controls.forEach(c=>c.disabled=false);button.disabled=!valid();section.setAttribute('aria-busy','false');}

@@ -192,3 +192,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 102 — Latest Comparable Year
 
 [最新共同年份](simple-wdi-query.md#stage-102--latest-comparable-year) 對跨經濟體同指標完整選取組合重用多指標共同非 F 年份交集算法，無額外 API 呼叫；有失敗或無共同年份即禁用，重試成功後重新判定。一鍵切換共同年及原始數值，不增資料來源、依賴、維護入口或正式資料寫入；保留既有安全、效能預算及備份復原。
+
+## Stage 103 — Latest Non-F Query
+
+[最新非 F 有值](simple-wdi-query.md#stage-103--latest-non-f-query) 保留可含預測的原有最新模式，新增明確排除 F、null 及未回傳的近 40 年有界單次查詢顯示方式；接受零及負值，無合資格年份不替代，表格與摘要一致。無額外 API 呼叫、依賴、正式研究數據寫入、容量預算放寬或新維護指令。

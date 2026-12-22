@@ -10,6 +10,14 @@ const expectedOfflineRequest=(page,request)=>page==='monitoring.html'&&request.m
 // A deliberately synthetic WDI response (never sent to World Bank or formal data).
 const CHART_URL='https://api.worldbank.org/v2/country/HKG/indicator/NY.GDP.MKTP.CD?source=2&date=2019:2025&format=json&per_page=100&footnote=y';
 function chartFixture(request){
+ // Stage 103: dynamic bounded latest window, with later F and an entirely forecast-only series.
+ const year=new Date().getUTCFullYear(),latestURL=CHART_URL.replace('2019:2025',Math.max(1960,year-39)+':'+year);
+ const latestCode=request.url===latestURL?'HKG':request.url===latestURL.replace('/HKG/','/JPN/')?'JPN':null;
+ if(request.method==='GET'&&latestCode){
+  const rows=[{date:String(year-2),value:0,obs_status:latestCode==='JPN'?'F':''},{date:String(year-1),value:9,obs_status:'F'},{date:String(year),value:null,obs_status:''}].map(row=>({...row,indicator:{id:'NY.GDP.MKTP.CD'},countryiso3code:latestCode,footnote:''}));
+  return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
+ }
+
  // Stage 65: exact single-year geography sample; never fetch in the smoke.
  const mapValues={HKG:3,USA:22,JPN:33},mapYear=['2025','2024'].find(y=>Object.keys(mapValues).some(code=>request.url===CHART_URL.replace('/HKG/','/'+code+'/').replace('2019:2025',y+':'+y))),mapCode=mapYear&&Object.keys(mapValues).find(code=>request.url===CHART_URL.replace('/HKG/','/'+code+'/').replace('2019:2025',mapYear+':'+mapYear));
  if(request.method==='GET'&&mapCode)return JSON.stringify([{sourceid:'2',page:1,pages:1,total:1,lastupdated:'2025-12-01'},[{indicator:{id:'NY.GDP.MKTP.CD'},countryiso3code:mapCode,date:mapYear,value:mapValues[mapCode],obs_status:mapCode==='JPN'&&mapYear==='2025'?'F':'',footnote:''}]]);
@@ -649,6 +657,17 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('indicator-retry-only-failure',chartRequests===18&&indicatorRetryAttempts===2&&indBefore===await evalJS("document.querySelector('table[aria-label=多指標覆蓋及原始來源] tbody tr:nth-child(3)').textContent"));
         await evalJS("document.getElementById('indicator-compare-clear').click()");
         add('indicator-retry-clear-no-api',chartRequests===18&&await evalJS("document.getElementById('indicator-compare-retry').hidden&&document.querySelector('.indicator-out').children.length===0&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"));
+        await evalJS("(()=>{const e=document.getElementById('query-economy'),p=document.getElementById('query-period');e.value='HKG';e.dispatchEvent(new Event('input'));p.value='latest-nf';p.dispatchEvent(new Event('input'));p.dispatchEvent(new Event('change'))})()");
+        add('query-non-f-explicit',chartRequests===18&&await evalJS("document.getElementById('query-status').textContent.includes('上一次查詢')&&document.getElementById('query-to').value===String(new Date().getUTCFullYear())"));
+        await evalJS("document.getElementById('query-run').click()");
+        add('query-non-f-latest',await wait("document.querySelector('#query-rows tr td:nth-child(2)')?.textContent==='0'&&document.querySelector('#query-chart .query-value strong')?.textContent==='0 美元'&&document.querySelector('#query-chart .query-value p')?.textContent.includes('最新非 F 有值')&&document.querySelector('#query-rows tr td:first-child')?.textContent===String(new Date().getUTCFullYear()-2)"));
+        add('query-non-f-single-read',chartRequests===19&&await evalJS("document.getElementById('query-status').textContent.includes('1 / 40 年非 F 有值')"));
+        await evalJS("(()=>{const e=document.getElementById('query-economy');e.value='JPN';e.dispatchEvent(new Event('input'));document.getElementById('query-run').click()})()");
+        add('query-non-f-forecast-only',await wait("document.getElementById('query-chart').hidden&&document.querySelector('#query-rows').children.length===0&&document.getElementById('query-status').textContent.includes('無非 F 有值年份')"));
+        await evalJS("(()=>{const p=document.getElementById('query-period');p.value='latest';p.dispatchEvent(new Event('input'));p.dispatchEvent(new Event('change'));document.getElementById('query-run').click()})()");
+        add('query-legacy-latest-forecast',await wait("document.querySelector('#query-rows tr td:nth-child(2)')?.textContent==='9'&&document.querySelector('#query-rows tr td:nth-child(4)')?.textContent.includes('預測')&&document.querySelector('#query-chart .query-value strong')?.textContent==='9 美元'"));
+        add('query-latest-bounded-and-contained',chartRequests===21&&await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"));
+
 
 
 
