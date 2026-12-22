@@ -3,9 +3,12 @@ import { ECONOMIES,ECONOMY_GROUPS,INDICATORS,querySpec,fetchQuery } from "./simp
 import { LOCATIONS } from "./economy-map-data.js";
 const REGIONS=Object.freeze(Object.fromEntries(ECONOMY_GROUPS.flatMap(([region,items])=>Object.keys(items).map(id=>[id,region]))));
 function project(lon,lat){return [(lon+180)*2,(90-lat)*2]}
+const CODES=Object.keys(ECONOMIES),normalize=s=>s.trim().normalize('NFKC').toLocaleLowerCase();
+let searchKeys;
 function mapChoices(region='',search=''){
- const q=search.trim().toLocaleLowerCase();
- return Object.keys(ECONOMIES).filter(id=>(!region||REGIONS[id]===region)&&(!q||(id+' '+ECONOMIES[id]+' '+(LOCATIONS[id]?.[2]||'')).toLocaleLowerCase().includes(q)));
+ const q=normalize(search);
+ if(q&&!searchKeys)searchKeys=CODES.map(id=>normalize(id+' '+ECONOMIES[id]+' '+(LOCATIONS[id]?.[2]||'')));
+ return CODES.filter((id,i)=>(!region||REGIONS[id]===region)&&(!q||searchKeys[i].includes(q)));
 }
 function mapSpec(indicator,year,codes,now=new Date()){
  if(!Object.hasOwn(INDICATORS,indicator)||!Array.isArray(codes)||!codes.length||codes.length>5||new Set(codes).size!==codes.length||codes.some(c=>!Object.hasOwn(LOCATIONS,c)))throw Error('選擇 1–5 個不同、有代表位置的經濟體及有效指標。');
