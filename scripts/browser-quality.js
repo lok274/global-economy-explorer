@@ -564,6 +564,10 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await key('Enter');
         add('trend-comparison-visible',await wait("document.querySelectorAll('#query-chart circle').length===13&&!!document.getElementById('trend-series-1')&&document.querySelector('.trend-sources a').href.includes('/country/USA/')"));
         add('trend-comparison-bounded',chartRequests===2);
+        add('trend-common-year-ready',await evalJS("!document.getElementById('trend-common-year').disabled&&document.getElementById('trend-common-year').textContent.includes('2025')"));
+        await evalJS("document.getElementById('trend-mode').value='growth';document.getElementById('trend-mode').dispatchEvent(new Event('change'));document.getElementById('trend-year').value='2020';document.getElementById('trend-year').dispatchEvent(new Event('change'));document.getElementById('trend-common-year').click()");
+        add('trend-common-year-jump',chartRequests===2&&await evalJS("document.getElementById('trend-mode').value==='raw'&&document.getElementById('trend-year').value==='2025'&&document.querySelector('.trend-detail').textContent.includes('香港：3')&&document.querySelector('.trend-detail').textContent.includes('美國：22')"));
+
         add('trend-summary-exact-coverage',await evalJS("(()=>{const rows=[...document.querySelectorAll('.trend-insights tbody tr')].map(r=>[...r.cells].map(c=>c.textContent));return rows.length===2&&JSON.stringify(rows[0].slice(0,9))===JSON.stringify(['香港','5 / 7','1','1','0','-2（2019）','3（2025）','-2（2019）','4（2022）'])&&rows[0][9].includes('首年非正值')&&JSON.stringify(rows[1].slice(0,9))===JSON.stringify(['美國','7 / 7','0','0','0','10（2019）','22（2025）','10（2019）','22（2025）'])&&rows[1][9]==='120 %'})()"));
 
         add('trend-palette-visible',await evalJS("new Set([...document.querySelectorAll('#query-chart circle.query-dot')].map(x=>getComputedStyle(x).fill)).size===2"));
@@ -628,12 +632,14 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("(()=>{const a=document.getElementById('trend-economy-1'),b=document.getElementById('trend-economy-2');a.value='JPN';a.dispatchEvent(new Event('change'));b.value='USA';b.dispatchEvent(new Event('change'));document.getElementById('trend-compare-run').click()})()");
         add('trend-partial-failure',await wait("!document.getElementById('trend-compare-retry').hidden&&!document.getElementById('trend-compare-retry').disabled&&document.getElementById('trend-series-1').textContent.includes('美國')"));
         add('trend-failure-bounded',chartRequests===14&&trendRetryAttempts===1);
+        add('trend-common-year-blocks-partial',await evalJS("document.getElementById('trend-common-year').disabled"));
         const trendBefore=await evalJS("document.querySelector('.trend-sources details').textContent");
         await evalJS("document.getElementById('trend-compare-retry').click()");
         add('trend-failure-recovery',await wait("document.getElementById('trend-compare-retry').hidden&&document.getElementById('trend-series-1')?.textContent.includes('日本')&&document.getElementById('trend-series-2')?.textContent.includes('美國')"));
+        add('trend-common-year-after-retry',await evalJS("!document.getElementById('trend-common-year').disabled"));
         add('trend-retry-only-failure',chartRequests===15&&trendRetryAttempts===2&&trendBefore===await evalJS("document.querySelectorAll('.trend-sources details')[1].textContent"));
         await evalJS("document.getElementById('trend-compare-clear').click()");
-        add('trend-retry-clear-no-api',chartRequests===15&&await evalJS("document.getElementById('trend-compare-retry').hidden&&!document.getElementById('trend-series-1')"));
+        add('trend-retry-clear-no-api',chartRequests===15&&await evalJS("document.getElementById('trend-compare-retry').hidden&&!document.getElementById('trend-series-1')&&document.getElementById('trend-common-year').hidden"));
         await evalJS("(()=>{const a=document.getElementById('indicator-extra-1'),b=document.getElementById('indicator-extra-2');a.value='SP.POP.GROW';a.dispatchEvent(new Event('change'));b.value='NY.GDP.PCAP.CD';b.dispatchEvent(new Event('change'));document.getElementById('indicator-compare-run').click()})()");
         add('indicator-partial-failure',await wait("!document.getElementById('indicator-compare-retry').hidden&&!document.getElementById('indicator-compare-retry').disabled&&!document.getElementById('indicator-year')"));
         add('indicator-failure-bounded',chartRequests===17&&indicatorRetryAttempts===1);

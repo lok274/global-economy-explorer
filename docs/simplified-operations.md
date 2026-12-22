@@ -188,3 +188,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 101 — WDI Coverage & Query Discovery
 
 [簡易數據查詢](simple-wdi-query.md#stage-101--wdi-coverage--query-discovery) 白名單由 65 個獨立經濟體、35 項指標擴至 85／50（另保留歐盟聚合），主查詢新增繁體名稱／代碼本機篩選；地圖及比較同用白名單。選項搜尋不擷取資料，明確查詢仍採固定 WDI GET、年期／超時／大小限制，原始引證、缺值及預測提示保留。初始兩個模組限 12,000 bytes；效能 v22 僅調整 WDI 延遲可達 JS 額度，舊報告維持相容。保留正式研究數據、原有 runtime、安全、發布及完整備份復原；不新增維護指令、套件或資料服務。
+
+## Stage 102 — Latest Comparable Year
+
+[最新共同年份](simple-wdi-query.md#stage-102--latest-comparable-year) 對跨經濟體同指標完整選取組合重用多指標共同非 F 年份交集算法，無額外 API 呼叫；有失敗或無共同年份即禁用，重試成功後重新判定。一鍵切換共同年及原始數值，不增資料來源、依賴、維護入口或正式資料寫入；保留既有安全、效能預算及備份復原。
