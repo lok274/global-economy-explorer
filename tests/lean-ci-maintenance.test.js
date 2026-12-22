@@ -138,6 +138,17 @@ const probe=step('Manually probe deployed production bytes on trusted branch');
 assert.ok(probe.includes("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/gh-pages' && github.repository == 'lok274/global-economy-explorer'"));
 assert.ok(probe.includes('node scripts/production-verification.js --verify "$GITHUB_SHA"')&&probe.includes('recovery-output/snapshot recovery-output/restored/report.json')&&probe.includes('release-output/production-probe.json'));
 assert.equal((workflow.match(/production-verification\.js --verify /g)||[]).length,1,'No automatic live verification on push or PR');
+// Stage 94: a single final presentation step, not an artifact or replacement gate.
+const summaryName='Consolidate operational evidence in job summary';
+const summaryStep='      - name: '+summaryName+'\n        if: success()\n        run: node scripts/production-verification.js --summary >> "$GITHUB_STEP_SUMMARY"';
+function verifySummary(source){
+ assert.equal(source.split('      - name: '+summaryName+'\n').length-1,1);
+ assert.equal(step(summaryName,source).trimEnd(),summaryStep);
+ assert.ok(source.trimEnd().endsWith(summaryStep),'Summary must follow all independent evidence and upload steps');
+ assert.equal((source.match(/uses: actions\/upload-artifact@/g)||[]).length,9,'No new or removed evidence artifacts');
+}
+verifySummary(workflow);
+for(const changed of [summaryStep.replace('if: success()','if: always()'),summaryStep.replace('if: success()','continue-on-error: true'),summaryStep+' || true','',summaryStep+'\n'+summaryStep])assert.throws(()=>verifySummary(workflow.replace(summaryStep,changed)));
 assert.ok(monitor.includes("cron: '17 3 * * *'")&&monitor.includes('cancel-in-progress: false'));
 assert.ok(workflow.includes('persist-credentials: false')&&workflow.includes('tests/lean-ci-maintenance.test.js'));
 // Scope: the fixed workflow's deliberately simple run-step syntax. A test file
