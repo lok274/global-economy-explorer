@@ -44,13 +44,22 @@ async function capture({base=root,commit=sourceCommit({requireClean:true}),creat
  const inventory=commit?treeInventory(base,commit):repoFiles({base,preferGit:false}).map(p=>({path:p,mode:'100644',gitBlob:null}));
  need(inventory.length<=MAX_FILES,'Snapshot file count limit');
  need(inventory.every(f=>snapshotPath(f.path)&&mayPublish(f.path)),'Unclassified or private snapshot member');
- const contents=new Map(),objects=new Map(),files=[];let totalBytes=0,objectBytes=0;
+ const contents=new Map(),objects=new Map(),verifiedGit=new Map(),files=[];let totalBytes=0,objectBytes=0;
  for(const f of inventory){
-  const b=read(base,f.path);need(!f.gitBlob||blob(b)===f.gitBlob,'Working bytes differ from Git blob');
-  totalBytes+=b.length;need(totalBytes<=MAX_TOTAL,'Snapshot byte limit');
-  const sha256=hash(b),existing=objects.get(sha256);
-  if(existing)need(existing.equals(b),'SHA-256 collision');
-  else {objectBytes+=b.length;objects.set(sha256,b);need(objects.size<=MAX_OBJECTS&&objectBytes<=MAX_OBJECT_BYTES,'Snapshot physical object limit')}
+  const b=read(base,f.path);totalBytes+=b.length;need(totalBytes<=MAX_TOTAL,'Snapshot byte limit');
+  // A trusted exact Git inventory provides the expected blob ID, not the
+  // bytes. Read every path and compare duplicates byte-for-byte against a
+  // freshly hash-verified representative; never trust the ID alone.
+  const prior=f.gitBlob?verifiedGit.get(f.gitBlob):null;let sha256;
+  if(prior){
+   need(prior.bytes.equals(b),'Working bytes differ from Git blob');sha256=prior.sha256;
+  }else{
+   need(!f.gitBlob||blob(b)===f.gitBlob,'Working bytes differ from Git blob');
+   sha256=hash(b);const existing=objects.get(sha256);
+   if(existing)need(existing.equals(b),'SHA-256 collision');
+   else {objectBytes+=b.length;objects.set(sha256,b);need(objects.size<=MAX_OBJECTS&&objectBytes<=MAX_OBJECT_BYTES,'Snapshot physical object limit')}
+   if(f.gitBlob)verifiedGit.set(f.gitBlob,{sha256,bytes:objects.get(sha256)});
+  }
   contents.set(f.path,objects.get(sha256));files.push({path:f.path,bytes:b.length,sha256,mode:f.mode,gitBlob:f.gitBlob});
  }
  const scan=scanPublicTree({base,files:inventory.map(f=>f.path),contents});need(scan.findings.length===0,'Source security preflight failed');
@@ -66,9 +75,15 @@ async function verifyPayload(base,m,{restored=false}={}){
  const contents=new Map(),objects=new Map();
  for(const f of m.files){
   need(snapshotPath(f.path)&&mayPublish(f.path),'Blocked snapshot path');
-  const b=read(base,f.path);need(b.length===f.bytes&&hash(b)===f.sha256&&(!f.gitBlob||blob(b)===f.gitBlob),'Snapshot byte integrity mismatch: '+f.path);
+  const b=read(base,f.path),prior=objects.get(f.sha256),message='Snapshot byte integrity mismatch: '+f.path;
+  need(b.length===f.bytes,message);
+  // Each verifyPayload call independently hash-verifies the first actual
+  // buffer of each digest. A later path still reads its own bytes and must
+  // match that buffer AND the expected Git metadata, including legacy v1.
+  if(prior)need(prior.gitBlob===f.gitBlob&&prior.bytes.equals(b),message);
+  else {need(hash(b)===f.sha256&&(!f.gitBlob||blob(b)===f.gitBlob),message);objects.set(f.sha256,{bytes:b,gitBlob:f.gitBlob})}
   if(restored&&process.platform!=='win32')need(Boolean(fs.statSync(path.join(base,f.path)).mode&0o100)===(f.mode==='100755'),'Restored executable mode mismatch');
-  const existing=objects.get(f.sha256);if(existing)need(existing.equals(b),'SHA-256 collision');else objects.set(f.sha256,b);contents.set(f.path,objects.get(f.sha256));
+  contents.set(f.path,objects.get(f.sha256).bytes);
  }
  need(contents.get('data/acceptance-release.js')?.toString('utf8').includes('"'+m.scope+'"'),'Snapshot scope mismatch');
  need(scanPublicTree({base,files:m.files.map(f=>f.path),contents}).findings.length===0,'Restored public-content scan failed');

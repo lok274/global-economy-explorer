@@ -124,3 +124,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 85 — Release Inventory Selection & Verification Optimization
 
 [發布套件清單](release-management.md#stage-85--release-inventory-selection--verification-optimization) 使用單次精確根目錄索引選取 runtime，並於每次獨立套件驗證建立一份新根目錄分組，避免反覆掃描；保留逐檔讀取和 SHA-256、active closure 再讀與內容 ID、正式資料、歷史保護、設定及頁面 scope 核驗。Stage 84 三環境樣本的來源成員搜尋由 1,701,281 次 prefix 比較轉為 61,176 次精確 lookup，並非總耗時或帳單減幅保證。保留所有容量上限、舊套件驗證、CI、安全、復原及 Stage 77 生產核驗，不新增前端 runtime 或正式資料修改。
+
+## Stage 86 — Recovery Digest Optimization
+
+[備份及復原摘要運算](disaster-recovery.md#stage-86--recovery-digest-optimization) 在精確 Git 來源捕捉及每次獨立完整檔案樹核驗內，每份已驗證相同內容只計算一次 SHA-256／Git blob SHA-1；每個邏輯檔案仍單獨讀取、核對 bytes、長度及 Git metadata，復原執行權限及分類／秘密掃描保留。無 Git 來源仍逐檔計算摘要；備份封裝、物件核驗及獨立重開、v1/v2、容量預算、CI 與生產核驗不變。Stage 85 樣本每個來源捕捉或完整復原樹階段由 20,942 次內容摘要降至 959 次（不含 envelope 摘要），並非總耗時或費用減幅。不新增前端 runtime 或正式研究資料修改。

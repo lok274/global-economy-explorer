@@ -1,5 +1,16 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{createHash,webcrypto}=require('node:crypto'),{execFileSync}=require('node:child_process');
-const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-manifest'),{capture,writeSnapshot,verifySnapshot,drill,writeAndDrill,backupSummary,backupAndDrill,verifyPolicy,treeInventory,capacity}=require('../scripts/disaster-recovery'),{classify}=require('../scripts/security/classification');
+const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-manifest'),{classify}=require('../scripts/security/classification');
+// Count actual Node hash construction in the recovery CLI, not self-reported
+// statistics. Restore the crypto API immediately after loading the module.
+const crypto=require('node:crypto');let hashCounts=null;
+const recovery=(()=>{
+ crypto.createHash=(algorithm,...args)=>{if(hashCounts)hashCounts[algorithm]=(hashCounts[algorithm]||0)+1;return createHash(algorithm,...args)};
+ try{return require('../scripts/disaster-recovery')}finally{crypto.createHash=createHash}
+})();
+const {capture,writeSnapshot,verifySnapshot,drill,writeAndDrill,backupSummary,backupAndDrill,verifyPolicy,treeInventory,capacity}=recovery;
+async function countHashes(fn){
+ hashCounts={sha1:0,sha256:0};try{return {value:await fn(),counts:{...hashCounts}}}finally{hashCounts=null}
+}
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringify(x,null,2)+'\n';
 (async()=>{
  let n=0;const ok=x=>{assert.ok(x);n++},eq=(a,b)=>{assert.deepEqual(a,b);n++},reject=async(fn,pattern)=>{await assert.rejects(fn,pattern);n++};
@@ -13,13 +24,26 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'gese-recovery-test-'));
  try{
   // Actual complete source tree, not a toy fixture. CI binds to checkout; scratch remains unbound.
-  const plan=await capture(),m=plan.manifest,dir=path.join(temp,'snapshot'),out=path.join(temp,'restored');
+  const {value:plan,counts:captureHashes}=await countHashes(()=>capture()),m=plan.manifest,dir=path.join(temp,'snapshot'),out=path.join(temp,'restored');
+  const boundSource=m.captureKind==='git-tree',uniqueGit=new Set(m.files.map(f=>f.gitBlob)).size;
+  eq(captureHashes,{sha1:boundSource?uniqueGit:0,sha256:(boundSource?uniqueGit:m.files.length)+2});
+  if(boundSource){eq(uniqueGit,m.storage.objects);ok(uniqueGit<m.files.length)}
   eq(await validateManifest(m,{digest}),m);ok(m.files.length>1000);ok(m.totalBytes>1000000);ok(CRITICAL.every(p=>plan.contents.has(p)));
   for(const p of ['.github/workflows/research-validation.yml','.gitignore','tests/disaster-recovery.test.js','scripts/run-tests.js','data/publication-ledger.json'])ok(plan.contents.has(p));
   ok(m.files.some(f=>f.path.startsWith('runtime/')));ok(!m.files.some(f=>f.path.startsWith('.git/')||f.path.startsWith('recovery-output/')));
   // The batch uses the complete source tree, pre-READY write validation and
   // the independent, exact-ID disk reopen + isolated restore in the same routine.
-  const result=await writeAndDrill(plan,dir,out),report=result.report;
+  // The write-time object verification, independent reopen, and expanded
+  // restore each verify a fresh representative. Envelope SHA-256s: 3.
+  // Count every restored logical path read, not merely unique objects.
+  const restoredRoot=path.join(out,'source'),restoredReads=new Map(),readFile=fs.readFileSync;
+  fs.readFileSync=function(file,...args){if(typeof file==='string'&&file.startsWith(restoredRoot+path.sep)){const relative=path.relative(restoredRoot,file).split(path.sep).join('/');restoredReads.set(relative,(restoredReads.get(relative)||0)+1)}return readFile.call(this,file,...args)};
+  let result,drillHashes;
+  try{({value:result,counts:drillHashes}=await countHashes(()=>writeAndDrill(plan,dir,out)))}finally{fs.readFileSync=readFile}
+  eq(drillHashes,{sha1:boundSource?3*m.storage.objects:0,sha256:3*m.storage.objects+3});
+  eq([...restoredReads.keys()].sort(),m.files.map(f=>f.path));ok([...restoredReads.values()].every(n=>n===1));
+  console.log('Stage 86: capture '+m.files.length+' logical paths; '+captureHashes.sha1+' Git blob and '+(captureHashes.sha256-2)+' SHA-256 content computations. Three independent disk phases: '+(drillHashes.sha256-3)+' content hashes; all '+restoredReads.size+' restored paths reread.');
+  const report=result.report;
   eq(result.manifest,m);eq(JSON.parse(fs.readFileSync(path.join(out,'report.json'),'utf8')),report);
   eq(fs.readFileSync(path.join(out,'READY'),'utf8'),hash(json(report))+'\n');
   const verified=await verifySnapshot(dir,m.snapshotId);eq(verified.manifest,m);eq(verified.contents.size,m.files.length);
@@ -57,6 +81,12 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   // Duplicated content may have different Git executable modes; restore separate regular files.
   fs.mkdirSync(path.join(fixture,'scripts'),{recursive:true});fs.copyFileSync(path.join(fixture,'README.md'),path.join(fixture,'scripts','plain.txt'));fs.copyFileSync(path.join(fixture,'README.md'),path.join(fixture,'scripts','run.txt'));fs.chmodSync(path.join(fixture,'scripts','run.txt'),0o700);git(['add','.']);git(['update-index','--chmod=+x','scripts/run.txt']);git(['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','duplicate modes']);
   const commit=git(['rev-parse','HEAD']);const bound=await capture({base:fixture,commit});eq(bound.manifest.sourceCommit,commit);eq(bound.manifest.captureKind,'git-tree');ok(bound.manifest.files.every(x=>/^[a-f0-9]{40}$/.test(x.gitBlob)));eq(treeInventory(fixture,commit).length,CRITICAL.length+2);
+  // Inject same-length corruption only in a later duplicate read after the
+  // clean Git check; a matching expected blob ID must never skip that read.
+  const dup=path.join(fixture,'scripts','run.txt');let injected=false;
+  fs.readFileSync=function(file,...args){const bytes=readFile.call(this,file,...args);if(file===dup){injected=true;const wrong=Buffer.from(bytes);wrong[0]^=1;return wrong}return bytes};
+  try{await reject(()=>capture({base:fixture,commit}),/Working bytes differ from Git blob/);ok(injected)}finally{fs.readFileSync=readFile}
+  eq((await capture({base:fixture,commit,createdAt:bound.manifest.createdAt})).manifest,bound.manifest);
   // A corrupted captured payload is rejected before READY; the batch never
   // fabricates a restore or capacity success from a failed first phase.
   const corrupt={manifest:bound.manifest,contents:new Map(bound.contents)},tamperedPath=bound.manifest.files[0].path;
@@ -69,6 +99,22 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   // Genuine legacy envelope and report compatibility; do not rewrite old backups.
   const {storage:unused,snapshotId:oldId,...legacyBody}=bound.manifest;legacyBody.schemaVersion='1.0.0';legacyBody.policyVersion='continuity-v1';const legacy={...legacyBody,snapshotId:'snapshot-'+hash(JSON.stringify(legacyBody))};
   const legacyDir=path.join(temp,'legacy'),legacyOut=path.join(temp,'legacy-out');await writeSnapshot({manifest:legacy,contents:bound.contents},legacyDir);ok(fs.existsSync(path.join(legacyDir,'source')));eq((await verifySnapshot(legacyDir)).manifest,legacy);const legacyReport=await drill(legacyDir,legacyOut);eq(legacyReport.policyVersion,'continuity-v1');eq(validateReport(legacyReport,legacy),legacyReport);eq((await inspectFiles(new Blob([json(legacy)]),new Blob([json(legacyReport)]),{digest})).manifest,legacy);
+  // Exercise duplicate corruption in the expanded restore and v1 file tree;
+  // every verification starts fresh and failure must not publish READY.
+  const duplicateRestore=path.join(temp,'duplicate-corrupt-out'),duplicatePath=path.join(duplicateRestore,'source','scripts','run.txt');let duplicateRead=false;
+  fs.readFileSync=function(file,...args){const bytes=readFile.call(this,file,...args);if(file===duplicatePath){duplicateRead=true;const wrong=Buffer.from(bytes);wrong[0]^=1;return wrong}return bytes};
+  try{await reject(()=>drill(packedDir,duplicateRestore),/Snapshot byte integrity mismatch: scripts\/run.txt/);ok(duplicateRead);ok(!fs.existsSync(path.join(duplicateRestore,'READY')))}finally{fs.readFileSync=readFile}
+  const oldDuplicate=path.join(legacyDir,'source','scripts','run.txt'),oldBytes=fs.readFileSync(oldDuplicate),wrongBytes=Buffer.from(oldBytes);wrongBytes[0]^=1;
+  fs.writeFileSync(oldDuplicate,wrongBytes);try{await reject(()=>verifySnapshot(legacyDir),/Snapshot byte integrity mismatch: scripts\/run.txt/)}finally{fs.writeFileSync(oldDuplicate,oldBytes)}
+  eq((await verifySnapshot(legacyDir)).manifest,legacy);
+  // A legacy manifest can describe conflicting Git metadata for the same
+  // SHA-256; the disk verifier must still reject it (v2 validates metadata earlier).
+  const {snapshotId:ignoredId,...conflictingBody}=legacy;conflictingBody.files=legacy.files.map(f=>f.path==='scripts/run.txt'?{...f,gitBlob:'0'.repeat(40)}:f);conflictingBody.payloadSha256=hash(JSON.stringify(conflictingBody.files));
+  const conflicting={...conflictingBody,snapshotId:'snapshot-'+hash(JSON.stringify(conflictingBody))};eq(await validateManifest(conflicting,{digest}),conflicting);
+  const conflictDir=path.join(temp,'legacy-conflict');await reject(()=>writeSnapshot({manifest:conflicting,contents:bound.contents},conflictDir),/Snapshot byte integrity mismatch: scripts\/run.txt/);ok(!fs.existsSync(path.join(conflictDir,'READY')));
+  // Unbound source has no trustworthy predeclared Git ID: hash every path.
+  const {value:unbound,counts:unboundHashes}=await countHashes(()=>capture({base:path.join(legacyDir,'source'),commit:null,createdAt:T}));
+  eq(unboundHashes,{sha1:0,sha256:unbound.manifest.files.length+2});eq(unbound.manifest.files.map(f=>[f.path,f.bytes,f.sha256]),legacy.files.map(f=>[f.path,f.bytes,f.sha256]));eq(unbound.manifest.captureKind,'unbound-local');
   // Bound object metadata and physical/expanded capacity independently.
   await reject(()=>validateManifest({...m,storage:{...m.storage,objects:m.storage.objects+1}},{digest}),/storage metadata/);
   const repeated=[{sha256:'a'.repeat(64),bytes:1,gitBlob:null},{sha256:'a'.repeat(64),bytes:2,gitBlob:null}];assert.throws(()=>objectInventory(repeated),/Conflicting/);n++;
