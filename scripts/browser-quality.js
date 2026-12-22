@@ -688,7 +688,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         })()`));
 
         await evalJS("(()=>{const r=document.getElementById('map-region');r.value='東亞及東南亞';r.dispatchEvent(new Event('change'));document.getElementById('map-focus-region').click()})()");
-        add('map-region-zoom',await evalJS("document.querySelectorAll('.map-vector circle').length===15&&document.querySelector('.map-vector').getAttribute('viewBox')!=='0 0 720 360'"));
+        add('map-region-zoom',await evalJS("document.querySelectorAll('.map-vector circle').length===18&&['MAC','TLS','PRK'].every(c=>document.querySelector('[data-map-code='+c+']'))&&document.querySelector('.map-vector').getAttribute('viewBox')!=='0 0 720 360'"));
         await evalJS("(()=>{document.getElementById('map-world-view').click();const r=document.getElementById('map-region');r.value='';r.dispatchEvent(new Event('change'));const q=document.getElementById('map-search');q.value='USA';q.dispatchEvent(new Event('input'))})()");
         add('map-search-selection',await evalJS("document.querySelectorAll('.map-vector circle').length===1&&document.getElementById('map-economy').value==='USA'"));
         await evalJS("(()=>{document.getElementById('map-apply').click();document.getElementById('map-add').click();const q=document.getElementById('map-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById('map-economy');s.value='JPN';s.dispatchEvent(new Event('change'));document.getElementById('map-add').click();const y=document.getElementById('map-year');y.value='2025';y.dispatchEvent(new Event('change'));document.getElementById('map-run').focus()})()");
