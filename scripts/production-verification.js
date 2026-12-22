@@ -5,6 +5,7 @@ const {verifySnapshot}=require('./disaster-recovery');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const need=(ok,msg)=>{if(!ok)throw Error(msg)};
 const ENV=['production','preview','development'],CONCURRENCY=8,MAX_TARGETS=256,MAX_BYTES=24*1024*1024;
+const RETRY_HTTP=[502,503,504],RETRY_DELAY_MS=1000;
 const FIXED=['README.md','agent.md','SECURITY.md','app/core/theme-prepaint.js','app/styles/theme.css',
  'docs/release-management.md','docs/simplified-operations.md','docs/disaster-recovery.md','docs/incident-management.md','docs/configuration-management.md','docs/observability-monitoring.md','docs/performance-management.md','docs/etl-pipeline.md',
  'data/acceptance-release.js','data/monitoring-baseline.js','data/wdi-batch-catalog.js','data/publication-ledger.json','data/reference-publication-ledger.json','data/reference-publication.js','data/official-observations.js',
@@ -93,24 +94,39 @@ async function probeTargets(selection,{fetcher=fetch}={}){
  const {PRODUCTION_URL,safePath}=await import('../release/policy.js');
  const {files,reference}=selection;
  need(files.length>0&&files.length<=MAX_TARGETS&&new Set(files.map(f=>f.path)).size===files.length&&files.every(f=>safePath(f.path)&&Number.isSafeInteger(f.bytes)&&f.bytes>=0&&/^[a-f0-9]{64}$/.test(f.sha256))&&files.reduce((n,f)=>n+f.bytes,0)<=MAX_BYTES,'Invalid bounded probe');
- const checks=new Array(files.length);let next=0;
- async function worker(){
-  while(next<files.length){
-   const i=next++,f=files[i],c={path:f.path,expectedBytes:f.bytes,expectedSha256:f.sha256,status:'unavailable',http:null,bytes:0,sha256:null};
-   try{
-    const res=await fetcher(PRODUCTION_URL+f.path,{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000),headers:{'Cache-Control':'no-cache'}});
-    c.http=res.status;
-    if(res.status===200&&res.body){
-     const h=createHash('sha256'),reader=res.body.getReader();
-     for(;;){const part=await reader.read();if(part.done)break;c.bytes+=part.value.byteLength;if(c.bytes>f.bytes){await reader.cancel();break}h.update(part.value)}
-     if(c.bytes===f.bytes)c.sha256=h.digest('hex');
-     c.status=c.bytes===f.bytes&&c.sha256===f.sha256?'match':'mismatch';
-    }else if(res.body)await res.body.cancel();
-   }catch{/* Fail closed. No remote body or exception text in the report. */}
-   checks[i]=c;
-  }
+ const results=new Array(files.length);let next=0;
+ async function probeFile(f){
+  const c={path:f.path,expectedBytes:f.bytes,expectedSha256:f.sha256,status:'unavailable',http:null,bytes:0,sha256:null};
+  let retryable=false;
+  try{
+   const res=await fetcher(PRODUCTION_URL+f.path,{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000),headers:{'Cache-Control':'no-cache'}});
+   c.http=res.status;
+   if(res.status===200&&res.body&&!res.redirected){
+    const h=createHash('sha256'),reader=res.body.getReader();
+    for(;;){const part=await reader.read();if(part.done)break;c.bytes+=part.value.byteLength;if(c.bytes>f.bytes){await reader.cancel();break}h.update(part.value)}
+    if(c.bytes===f.bytes)c.sha256=h.digest('hex');
+    c.status=c.bytes===f.bytes&&c.sha256===f.sha256?'match':'mismatch';
+   }else{
+    if(res.body)await res.body.cancel();
+    // Retry only explicit transient gateway/service errors, never body drift,
+    // rate limits, transport exceptions, redirects or a server-requested wait.
+    retryable=!res.redirected&&RETRY_HTTP.includes(c.http)&&!res.headers.has('retry-after');
+   }
+  }catch{/* Fail closed. No remote body or exception text in the report. */}
+  return {check:c,retryable};
  }
+ async function worker(){while(next<files.length){const i=next++;results[i]=await probeFile(files[i])}}
  await Promise.all(Array.from({length:Math.min(CONCURRENCY,files.length)},worker));
+ const checks=results.map(r=>r.check),failed=results.flatMap((r,i)=>r.check.status==='match'?[]:[i]);
+ // One additional wave at most, only if it could finish the entire verification.
+ // First-pass success is retained; do not retry a whole package or read error bodies.
+ if(failed.length>0&&failed.length<=CONCURRENCY&&failed.every(i=>results[i].retryable)){
+  await new Promise(resolve=>setTimeout(resolve,RETRY_DELAY_MS));
+  await Promise.all(failed.map(async i=>{
+   const {check}=await probeFile(files[i]);
+   checks[i]={...check,retryFromHttp:checks[i].http};
+  }));
+ }
  const matched=checks.filter(c=>c.status==='match').length;
  return {status:matched===checks.length?'match':'unverified',matched,total:checks.length,reference:{expectedReleaseId:reference.expectedReleaseId,expectedCount:reference.expectedCount,status:reference.files.length&&reference.files.every(p=>checks.some(c=>c.path===p&&c.status==='match'))?'match':'unverified'},checks};
 }
@@ -163,8 +179,8 @@ async function operationalSummary(root,env){
  if(probe){
   const inventory=new Map(prod.files.map(f=>[f.path,f]));
   need(probe.kind==='production-verification'&&probe.sourceCommit===commit&&probe.sourceScope===scope&&probe.packageId===prod.packageId&&probe.deployment==='not-performed'&&probe.status==='match'&&probe.reference?.status==='match'&&JSON.stringify(probe.evidence)===JSON.stringify(evidence),'Live probe identity or result mismatch');
-  need(Array.isArray(probe.checks)&&probe.total>0&&probe.total<=MAX_TARGETS&&probe.matched===probe.total&&probe.checks.length===probe.total&&new Set(probe.checks.map(c=>c.path)).size===probe.total&&probe.checks.every(c=>{
-   const f=inventory.get(c.path);return f&&c.status==='match'&&c.http===200&&c.expectedBytes===f.bytes&&c.bytes===f.bytes&&c.expectedSha256===f.sha256&&c.sha256===f.sha256;
+  need(Array.isArray(probe.checks)&&probe.total>0&&probe.total<=MAX_TARGETS&&probe.matched===probe.total&&probe.checks.length===probe.total&&new Set(probe.checks.map(c=>c.path)).size===probe.total&&probe.checks.filter(c=>Object.hasOwn(c,'retryFromHttp')).length<=CONCURRENCY&&probe.checks.every(c=>{
+   const f=inventory.get(c.path);return f&&c.status==='match'&&c.http===200&&c.expectedBytes===f.bytes&&c.bytes===f.bytes&&c.expectedSha256===f.sha256&&c.sha256===f.sha256&&(!Object.hasOwn(c,'retryFromHttp')||RETRY_HTTP.includes(c.retryFromHttp));
   }),'Live probe target result mismatch');
  }
  const artifact=name=>'\x60'+name+'-'+runId+'-'+attempt+'\x60';
@@ -183,7 +199,7 @@ async function operationalSummary(root,env){
   row('Hosting', 'pass (local rehearsal; provider not-run)','hosting-readiness'),
   row('Isolated source restore',evidence.restoredFiles+' files / '+evidence.restoredBytes+' bytes verified','recovery-rehearsal'),
   row('Full source snapshot',trusted?'retained on trusted branch':'not retained (manifest and rehearsal only)',trusted?'continuity-source':null),
-  row('Deployed production bytes',probe?probe.matched+'/'+probe.total+' match; reference match':'not-run (trusted manual probe only)',probe?'production-probe':null),
+  row('Deployed production bytes',probe?probe.matched+'/'+probe.total+' match; reference match; '+probe.checks.filter(c=>Object.hasOwn(c,'retryFromHttp')).length+' transient retries recovered':'not-run (trusted manual probe only)',probe?'production-probe':null),
   '', 'Original artifacts remain the evidence. This summary reflects a successful CI evidence collection step, not an authenticated attestation, deployment, publication approval, whole-site verification or measured production RPO/RTO.'];
  return lines.join('\n')+'\n';
 }
