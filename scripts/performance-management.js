@@ -3,13 +3,27 @@ const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node
 const {verifyPackage}=require('./release-management'),{root}=require('./site-manifest');
 const digest=s=>createHash('sha256').update(s).digest('hex'),need=(o,m)=>{if(!o)throw Error(m)};
 function measureVerifiedManifest(m,read,gzipSizes){
- const inventory=new Map(m.files.map(r=>[r.path,r])),roots=m.pages.map(p=>p.bootstrap.split('/').slice(0,2).join('/')+'/'),cache=new Map();
+ const inventory=new Map(m.files.map(r=>[r.path,r])),roots=m.pages.map(p=>p.bootstrap.split('/').slice(0,2).join('/')+'/'),cache=new Map(),dependencies=new Map();
  const file=p=>{const r=inventory.get(p);need(r,'Package resource missing');if(!cache.has(p)){const b=read(p);need(b.length===r.bytes&&digest(b)===r.sha256,'Resource changed after package verification');cache.set(p,b)}return cache.get(p)};
  // Only memoize the deterministic level-6 gzip length, never verification or
  // file bytes across packages. Check this package's actual bytes even on a hit.
  const gzipBytes=p=>{const b=file(p),r=inventory.get(p),key=r.sha256+':'+r.bytes;if(!gzipSizes.has(key))gzipSizes.set(key,gzipSync(b,{level:6}).length);return gzipSizes.get(key)};
  const local=(from,ref,ext)=>{need(typeof ref==='string'&&/^(?:\.\.?\/)?[A-Za-z0-9_./-]+(?:\?v=[A-Za-z0-9_.-]+)?$/.test(ref)&&!ref.includes('//')&&!ref.startsWith('/'),'Unexpected resource ref');const rel=path.posix.normalize(path.posix.join(path.posix.dirname(from),ref.split('?')[0]));need(!rel.startsWith('../')&&rel.endsWith(ext)&&inventory.has(rel),'Missing or out-of-package resource');return rel};
- const jsDeps=(p,dynamic)=>{const s=file(p).toString('utf8'),stat=[...s.matchAll(/^import\s+\{[^}]+\}\s+from\s+["']([^"']+)["'];\s*$/gm)].map(m=>m[1]),dyn=[...s.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)].map(m=>m[1]);need(stat.length===(s.match(/^import\b/gm)||[]).length&&dyn.length===(s.match(/\bimport\s*\(/g)||[]).length,'Unsupported import syntax');return [...stat,...(dynamic?dyn:[])].map(ref=>{need(/^\.\.?\//.test(ref),'Non-relative import');const f=local(p,ref,'.js');need(f.startsWith(p.split('/').slice(0,2).join('/')+'/'),'Module escaped scoped runtime');return f})};
+ const resolveDeps=(p,refs)=>refs.map(ref=>{need(/^\.\.?\//.test(ref),'Non-relative import');const f=local(p,ref,'.js');need(f.startsWith(p.split('/').slice(0,2).join('/')+'/'),'Module escaped scoped runtime');return f});
+ // Cache only this assessment's exact path dependency metadata, derived from
+ // verified bytes. Preserve separate static-only and full reachable walks.
+ // The same bytes at another path can have different relative dependencies.
+ const jsDeps=(p,dynamic)=>{
+  let d=dependencies.get(p);
+  if(!d){
+   const s=file(p).toString('utf8'),stat=[...s.matchAll(/^import\s+\{[^}]+\}\s+from\s+["']([^"']+)["'];\s*$/gm)].map(m=>m[1]),dyn=[...s.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)].map(m=>m[1]);
+   need(stat.length===(s.match(/^import\b/gm)||[]).length&&dyn.length===(s.match(/\bimport\s*\(/g)||[]).length,'Unsupported import syntax');
+   d={stat:resolveDeps(p,stat),dyn,all:null};dependencies.set(p,d);
+  }
+  if(!dynamic)return d.stat;
+  if(!d.all)d.all=[...d.stat,...resolveDeps(p,d.dyn)];
+  return d.all;
+ };
  const walk=(entries,all)=>{const seen=new Set(),visit=p=>{if(seen.has(p))return;seen.add(p);for(const d of jsDeps(p,all))visit(d)};entries.forEach(visit);return seen};
  const bytes=paths=>[...paths].reduce((n,p)=>n+file(p).length,0);
  const pages=m.pages.map(({page,bootstrap})=>{

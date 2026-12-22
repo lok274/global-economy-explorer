@@ -176,3 +176,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 98 — Release Planning Digest Optimization
 
 [三環境發布規劃](release-management.md#stage-98--release-planning-digest-optimization) 只在單次環境同步規劃內，以剛完成歷史清單逐 byte 摘要核驗的原始私有 Buffer 身分重用 SHA-256；重新命名的未變內容沿用、環境及配置新 Buffer 獨立雜湊；非 Runtime 檔案及獨立規劃維持原本核驗。每路徑仍重新讀取及檢查大小和 SHA-256，所有 manifest／環境 ID、寫入核驗及獨立重開驗證保留，無跨環境快取或新增持久化內容。Stage 97 三環境 1,470 個選定 Runtime Buffer、六個環境替換 Buffer 的規劃內容摘要由 2,940 次降至 1,476 次，省去 1,464 次重複運算；不是總 CI 耗時或帳單減幅。無新增 Runtime、依賴、工件、權限或正式研究資料修改。
+
+## Stage 99 — Performance Dependency Analysis Optimization
+
+[效能依賴量度](performance-management.md#stage-99--performance-dependency-analysis-optimization) 只在單次獨立套件量度，以已核驗 bytes 的精確路徑共用模組解析及靜態／動態依賴 metadata；每頁初始、完整可達圖各自遍歷，保留每檔讀取與 SHA-256、相對路徑檢查、gzip 加總、容量政策及報告。Stage 98 三環境正式發布工件解析次數 1,401 降至 909（少 492 次），相關資源每環境仍讀取 341 次，三份靜態量度完全相同；並非整體 CI 耗時或帳單減幅。無跨環境／跨 run 依賴快取，不新增 Runtime、依賴、工件、權限或正式研究資料修改。

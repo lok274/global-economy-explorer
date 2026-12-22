@@ -17,11 +17,39 @@ const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{cla
  // must retain their full individual gzip totals, while only estimating once.
  paths['second.html']=paths['example.html'].replace('runtime/test/','runtime/second/');
  for(const name of ['main.js','static.js','lazy.js'])paths['runtime/second/'+name]=paths['runtime/test/'+name];
+ // Identical entry bytes at different paths must resolve relative imports
+ // separately. A dynamic back-edge also exercises each walk's own visited set.
+ paths['runtime/test/lazy.js']='import { run } from "./main.js";\nexport const b=2;';
+ paths['runtime/second/lazy.js']='import { run } from "./main.js";\nexport const b=2000000000;';
  const buffers=Object.fromEntries(Object.entries(paths).map(([k,v])=>[k,Buffer.from(v)])),files=Object.entries(buffers).map(([path,b])=>({path,bytes:b.length,sha256:createHash('sha256').update(b).digest('hex')})),m={environment:'production',packageId:'fixture',sourceScope:'fixture',sourceCommit:null,pages:[{page:'example.html',bootstrap:'runtime/test/main.js'},{page:'second.html',bootstrap:'runtime/second/main.js'}],files,totalBytes:files.reduce((a,b)=>a+b.bytes,0)};
- const beforeMeasure=gzipCalls,measured=measureManifest(m,p=>buffers[p]);eq(gzipCalls-beforeMeasure,2);
+ function observeMeasurement(manifest,readBytes){
+  const parses=new Map(),reads=new Map();
+  const result=measureManifest(manifest,p=>{
+   reads.set(p,(reads.get(p)||0)+1);const original=readBytes(p);if(!p.endsWith('.js'))return original;
+   const b=Buffer.from(original),toString=b.toString.bind(b);
+   b.toString=(...args)=>{parses.set(p,(parses.get(p)||0)+1);return toString(...args)};return b;
+  });
+  return {result,parses,reads};
+ }
+ const beforeMeasure=gzipCalls,observed=observeMeasurement(m,p=>buffers[p]),measured=observed.result;eq(gzipCalls-beforeMeasure,2);
+ eq(observed.parses.size,6);ok([...observed.parses.values()].every(n=>n===1));ok([...observed.reads.values()].every(n=>n===1));ok(!observed.parses.has('runtime/old/old.js'));
+ // Every invocation starts with a fresh path graph, even for identical input.
+ const repeat=observeMeasurement(m,p=>buffers[p]);eq(repeat.result,measured);eq(repeat.parses,observed.parses);
  const expectedGzip=['runtime/test/main.js','runtime/test/static.js'].reduce((n,p)=>n+realGzip(buffers[p],{level:6}).length,0);
  eq(measured.pages.map(p=>p.initialJsGzipEstimate),[expectedGzip,expectedGzip]);
  eq(measured.pages[0].initialJsFiles,2);eq(measured.pages[0].reachableJsFiles,3);eq(measured.pages[0].cssBytes,buffers['style.css'].length);eq(measured.capacity.historicalRuntimeFiles,1);eq(measured.capacity.packageBytes,m.totalBytes);assert.throws(()=>measureManifest(m,p=>p==='style.css'?Buffer.from('tamper'):buffers[p]),/changed/);n++;
+ eq(measured.pages.map(p=>p.reachableJsBytes),['test','second'].map(root=>['main.js','static.js','lazy.js'].reduce((n,f)=>n+buffers['runtime/'+root+'/'+f].length,0)));
+ // The full dynamic graph must still fail closed even if the static closure
+ // is valid; no stale parsed metadata may survive a different input.
+ for(const [source,error] of [
+  ['export const run=()=>import("./missing.js");',/Missing or out-of-package/],
+  ['export const run=()=>import("../second/lazy.js");',/Module escaped scoped runtime/],
+  ['export const run=()=>import("library");',/Non-relative import/],
+  ['export const run=x=>import(x);',/Unsupported import syntax/]
+ ]){
+  const p='runtime/test/main.js',b=Buffer.from(source),bad=structuredClone(m),r=bad.files.find(r=>r.path===p);bad.totalBytes+=b.length-r.bytes;r.bytes=b.length;r.sha256=createHash('sha256').update(b).digest('hex');
+  assert.throws(()=>measureManifest(bad,f=>f===p?b:buffers[f]),error);n++;
+ }
  // Bounded temporary manifests and bytes model the three environments; the
  // real package verifier is exercised by release tests and acceptance CI.
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'gese-perf-memo-')),fixtureManifests=new Map();
@@ -54,7 +82,9 @@ const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{cla
   verifyReads.length=0;verifyFixture=dir=>{if(dir===dirs[2])throw Error('fixture independent verifier failed');return fixtureManifests.get(dir)};
   await reject(()=>measureAll(tmp),/fixture independent verifier failed/);eq(verifyReads,dirs);
  }finally{verifyFixture=null;fs.rmSync(tmp,{recursive:true,force:true})}
- const packages=[];for(const env of ENVIRONMENTS){const p=await createPlan(env,{commit:null});packages.push(measureManifest(p.manifest,x=>p.contents.get(x)))}
+ const packages=[];let parsedModules=0;
+ for(const env of ENVIRONMENTS){const p=await createPlan(env,{commit:null}),o=observeMeasurement(p.manifest,x=>p.contents.get(x));ok([...o.parses.values()].every(n=>n===1));ok([...o.reads.values()].every(n=>n===1));parsedModules+=o.parses.size;packages.push(o.result)}
+ console.log('Stage 99: '+parsedModules+' exact module-path parses across three independent real package plans; no duplicate parsing or measured file reads within a plan.');
  const w=await workloads(),report=await createReport(packages,w);eq(report.budgetStatus,'pass');ok(report.packages.every(p=>p.pages.find(x=>x.page==='wdi-review.html').initialJsBytes<=12000));ok(report.checks.length>180);eq(report.packages[0].pages.length,PAGES.length);ok(report.packages[0].pages[0].initialJsBytes<=LIMITS.mainInitialJsBytes);eq(w.map(x=>x.verifiedOperations),[200,20]);eq(percentile([7,1,2,3],.95),7);eq(percentile([7,1,2,3],.5),2);
  eq(report.policyVersion,'performance-capacity-v21');const stage46=await validateBaseline({version:'performance-capacity-v21'});eq(stage46.packages[0].capacity.packageFiles,8891);const stage43=await validateBaseline({version:'performance-capacity-v20'});eq(stage43.packages[0].capacity.packageFiles,8135);const stage42=await validateBaseline({version:'performance-capacity-v19'});eq(stage42.packages[0].capacity.packageFiles,7905);eq(await validateReport(await createReport(stage43.packages,w,{version:'performance-capacity-v19'})),await createReport(stage43.packages,w,{version:'performance-capacity-v19'}));const stage41=await validateBaseline({version:'performance-capacity-v18'});eq(stage41.packages[0].capacity.packageFiles,7627);const v17=await createReport(stage41.packages,w,{version:'performance-capacity-v17'});eq(await validateReport(v17),v17);const stage40=await validateBaseline({version:'performance-capacity-v17'});eq(stage40.packages[0].capacity.packageFiles,7353);const v16=await createReport(stage40.packages,w,{version:'performance-capacity-v16'});eq(await validateReport(v16),v16);const stage39=await validateBaseline({version:'performance-capacity-v16'});eq(stage39.packages[0].capacity.packageFiles,7083);const v15=await createReport(stage39.packages,w,{version:'performance-capacity-v15'});eq(await validateReport(v15),v15);const stage38=await validateBaseline({version:'performance-capacity-v15'});eq(stage38.packages[0].capacity.packageFiles,6817);const v14=await createReport(stage38.packages,w,{version:'performance-capacity-v14'});eq(await validateReport(v14),v14);const stage37=await validateBaseline({version:'performance-capacity-v14'});eq(stage37.packages[0].capacity.packageFiles,6554);const v13=await createReport(stage37.packages,w,{version:'performance-capacity-v13'});eq(await validateReport(v13),v13);const stage36=await validateBaseline({version:'performance-capacity-v13'});eq(stage36.packages[0].capacity.packageFiles,6295);const v12=await createReport(stage36.packages,w,{version:'performance-capacity-v12'});eq(await validateReport(v12),v12);const stage35=await validateBaseline({version:'performance-capacity-v12'});eq(stage35.packages[0].capacity.packageFiles,6040);const v11=await createReport(stage35.packages,w,{version:'performance-capacity-v11'});eq(await validateReport(v11),v11);const stage34=await validateBaseline({version:'performance-capacity-v11'});eq(stage34.packages[0].capacity.packageFiles,5773);const v10=await createReport(stage34.packages,w,{version:'performance-capacity-v10'});eq(await validateReport(v10),v10);const stage33=await validateBaseline({version:'performance-capacity-v10'});eq(stage33.packages[0].capacity.packageFiles,5526);const v9=await createReport(stage33.packages,w,{version:'performance-capacity-v9'});eq(await validateReport(v9),v9);const stage32=await validateBaseline({version:'performance-capacity-v9'});eq(stage32.packages[0].capacity.packageFiles,5283);const v8=await createReport(stage32.packages,w,{version:'performance-capacity-v8'});eq(await validateReport(v8),v8);const stage31=await validateBaseline({version:'performance-capacity-v8'});eq(stage31.packages[0].capacity.packageFiles,5044);const v7=await createReport(stage31.packages,w,{version:'performance-capacity-v7'});eq(await validateReport(v7),v7);const stage30=await validateBaseline({version:'performance-capacity-v7'});eq(stage30.packages[0].capacity.packageFiles,4807);const stage29=await validateBaseline({version:'performance-capacity-v6'});eq(stage29.packages[0].capacity.packageFiles,4578);const stage28=await validateBaseline({version:'performance-capacity-v5'});eq(stage28.packages[0].capacity.packageFiles,4353);const stage27=await validateBaseline({version:'performance-capacity-v4'});eq(stage27.packages[0].capacity.packageFiles,4132);eq(await validateReport(await createReport(stage27.packages,w,{version:'performance-capacity-v3'})),await createReport(stage27.packages,w,{version:'performance-capacity-v3'}));const latest=await validateBaseline({version:'performance-capacity-v3'});eq(latest.packages[0].capacity.packageFiles,3913);const v2=await createReport(latest.packages,w,{version:'performance-capacity-v2'});eq(await validateReport(v2),v2);eq(await validateReport(report),report);const historical=await createReport(prior.packages,w);eq(historical.policyVersion,'performance-capacity-v1');eq(await validateReport(historical),historical);eq(await readReport(new Blob([JSON.stringify(report)])),report);await reject(()=>readReport(new Blob(['{'])),/JSON/);await reject(()=>readReport(new Blob(['x'.repeat(MAX_REPORT_BYTES+1)])),/2 MiB/);
  await reject(()=>validateReport({...report,budgetStatus:'fail'}),/不一致/);await reject(()=>validateReport({...report,reportSha256:'0'.repeat(64)}),/不一致/);await reject(()=>createReport([packages[0],packages[0],packages[2]],w),/混合/);
