@@ -234,6 +234,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   const {selectTargets,probeTargets,validateEvidence}=require('../scripts/production-verification');
   const selection=await selectTargets(prod.manifest,p=>prod.contents.get(p));
   ok(selection.files.length>54&&selection.files.length<=256);
+  ok(selection.files.some(f=>f.path.endsWith('/review/query-result.js')),'Deferred query result must be production-probed');
   ok(PAGES.every(page=>selection.files.some(f=>f.path===page)&&selection.files.some(f=>f.path===prod.manifest.pages.find(p=>p.page===page).bootstrap)));
   ok(prod.manifest.runtimeRetention.compatibilityRoots.every(root=>selection.files.some(f=>f.path.startsWith(root))));
   const broken=structuredClone(prod.manifest);broken.files=broken.files.filter(f=>f.path!=='data/publication-ledger.json');

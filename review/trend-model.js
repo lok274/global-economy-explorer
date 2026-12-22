@@ -1,15 +1,17 @@
 // Derived illustrations over the selected interval; never official observations.
-import { ECONOMIES,fetchQuery } from "./simple-query.js";
+import { ECONOMIES,INDICATORS,fetchQuery } from "./simple-query.js";
 const MODES=['raw','growth','index'];
-function comparisonCodes(primary,codes){
- if(!Object.hasOwn(ECONOMIES,primary)||!Array.isArray(codes)||codes.length>4||new Set(codes).size!==codes.length||codes.some(c=>c===primary||!Object.hasOwn(ECONOMIES,c)))throw Error('最多選擇四個不同的其他經濟體。');
+function comparisonCodes(primary,codes,byIndicator=false){
+ const allowed=byIndicator?INDICATORS:ECONOMIES;
+ if(!Object.hasOwn(allowed,primary)||!Array.isArray(codes)||codes.length>4||new Set(codes).size!==codes.length||codes.some(c=>c===primary||!Object.hasOwn(allowed,c)))throw Error('最多選擇四個不同的其他'+(byIndicator?'指標':'經濟體')+'。');
  return [...codes];
 }
-async function fetchComparisons(primary,codes,query=fetchQuery){
- const selected=comparisonCodes(primary.economy,codes);
- const settled=await Promise.allSettled(selected.map(async economy=>{
-  const r=await query({economy,indicator:primary.indicator,from:String(primary.first),to:String(primary.last)});
-  if(r.economy!==economy||r.indicator!==primary.indicator||r.first!==primary.first||r.last!==primary.last)throw Error('比較範圍不符');
+async function fetchComparisons(primary,codes,query=fetchQuery,byIndicator=false){
+ const selected=comparisonCodes(primary[byIndicator?'indicator':'economy'],codes,byIndicator),{first,last}=primary;
+ const settled=await Promise.allSettled(selected.map(async code=>{
+  const economy=byIndicator?primary.economy:code,indicator=byIndicator?code:primary.indicator;
+  const r=await query({economy,indicator,from:String(first),to:String(last)});
+  if(r.economy!==economy||r.indicator!==indicator||r.first!==first||r.last!==last)throw Error('比較範圍不符');
   return r;
  }));
  return {results:settled.filter(r=>r.status==='fulfilled').map(r=>r.value),failed:selected.filter((_,i)=>settled[i].status==='rejected')};
