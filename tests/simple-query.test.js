@@ -20,7 +20,26 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.equal(INDICATORS['NY.GDP.PCAP.PP.CD'][1],'國際元／人');assert.equal(INDICATORS['NY.GDP.MKTP.PP.CD'][1],'國際元');
  assert.equal(INDICATORS['SP.POP.TOTL'][1],'人');assert.equal(INDICATORS['SP.DYN.LE00.IN'][1],'年');assert.equal(INDICATORS['SP.DYN.TFRT.IN'][1],'每名女性子女數');
  assert.match(INDICATORS['GC.DOD.TOTL.GD.ZS'][0],/中央政府/);assert.match(INDICATORS['SL.EMP.TOTL.SP.ZS'][0],/ILO/);
- assert.ok(fs.statSync('review/simple-query.js').size+fs.statSync('wdi-review.js').size<=12000);
+ // Stage 106: the compact source must decode to the exact Stage 105 catalog, including order, labels and units.
+ const {createHash}=require('node:crypto'),{gzipSync}=require('node:zlib');
+ const catalogDigest=createHash('sha256').update(JSON.stringify([ECONOMY_GROUPS,INDICATOR_GROUPS])).digest('hex');
+ assert.equal(catalogDigest,'f32247690d30687f166c54fafe3268c9ed7a6ace370f143be9d6ddd616c44d59');
+ for(const [groups,lookup,indicator] of [[ECONOMY_GROUPS,ECONOMIES,false],[INDICATOR_GROUPS,INDICATORS,true]]){
+  assert.equal(Object.getPrototypeOf(lookup),null);assert.ok(Object.isFrozen(lookup)&&Object.isFrozen(groups));
+  for(const group of groups){
+   assert.ok(Object.isFrozen(group)&&Object.isFrozen(group[1]));
+   for(const [code,value] of Object.entries(group[1])){
+    assert.match(code,indicator?/^[A-Z0-9]+(?:\.[A-Z0-9]+)+$/:/^[A-Z]{3}$/);
+    assert.equal(lookup[code],value);
+    if(indicator){assert.ok(Array.isArray(value)&&Object.isFrozen(value)&&value.length===2&&value.every(v=>typeof v==='string'&&v.length>0))}
+    else assert.ok(typeof value==='string'&&value.length>0);
+   }
+  }
+ }
+ const initialPayload=['review/simple-query.js','wdi-review.js'].map(p=>fs.readFileSync(p));
+ assert.ok(initialPayload.reduce((n,b)=>n+b.length,0)<=10500,'Keep catalog-optimized two-module raw payload below Stage 105');
+ assert.ok(initialPayload.reduce((n,b)=>n+gzipSync(b,{level:6}).length,0)<=5461,'Do not increase Stage 105 gzip estimate');
+
  for(const patch of [{economy:'https://other.invalid'},{economy:'__proto__'},{economy:'ZZZ'},{indicator:'constructor'},{indicator:'UNKNOWN'},{indicator:'../bad'},{from:'1959'},{to:'2027'},{from:'2026'},{from:'1960'},{from:'2022.0'}])assert.throws(()=>querySpec({...input,...patch},now()));
  assert.equal(INDICATORS['SE.SEC.ENRR'][1],'%');assert.match(INDICATORS['SE.SEC.ENRR'][0],/毛入學/);
  assert.equal(INDICATORS['NY.GDP.MKTP.KD'][1],'2015 年不變美元');
@@ -56,6 +75,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  }
  // Search is local, case/full-width insensitive, and never starts a query.
  const es=get('query-economy-search'),is=get('query-indicator-search');
+ // All 136 original selectors remain discoverable by code and complete localized name; no source read.
+ for(const [search,select,lookup] of [[es,get('query-economy'),ECONOMIES],[is,get('query-indicator'),INDICATORS]]){
+  for(const [code,value] of Object.entries(lookup)){
+   for(const q of [code.toLowerCase(),Array.isArray(value)?value[0]:value]){
+    search.value=q;search.events.input();
+    assert.ok(select.children.flatMap(g=>g.children).some(o=>o.value===code),q+' must find '+code);
+   }
+  }
+  search.value='';search.events.input();
+ }
+ assert.equal(queryCount,0);assert.equal(chartCalls,0);
+ get('query-economy').value='HKG';get('query-indicator').value='NY.GDP.MKTP.CD';get('query-economy').events.input();
  es.value='ＦＪＩ';es.events.input();assert.equal(get('query-economy').children[0].children[0].value,'FJI');assert.equal(get('query-run').disabled,true);
  get('query-economy').value='FJI';get('query-economy').events.input();assert.equal(get('query-run').disabled,false);
  is.value='基本飲用水';is.events.input();assert.equal(get('query-indicator').children[0].children[0].value,'SH.H2O.BASW.ZS');assert.equal(get('query-run').disabled,true);
