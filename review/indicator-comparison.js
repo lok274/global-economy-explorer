@@ -1,15 +1,11 @@
 // Lazy graph: reached only after primary WDI query, no additional reads without explicit action.
-import { INDICATORS,ECONOMIES,fetchQuery,querySpec,statusLabel } from "./simple-query.js";
+import { INDICATORS,ECONOMIES,fetchQuery,statusLabel } from "./simple-query.js";
 import { summarizeCoverage } from "./trend-model.js";
-import { THEMES,indicatorCodes,themeCodes,fetchIndicators,commonYears,indexProjection } from "./indicator-model.js";
-const NS='http://www.w3.org/2000/svg',COLORS=['#176c76','#ba5a22','#4a5faf','#8a4b83','#356e32'],DASH=['','8 4','3 3','10 3 2 3','2 5'];
-const exact=v=>v===null?'—':String(v),short=new Intl.NumberFormat('zh-HK',{notation:'compact',maximumSignificantDigits:4}),indexed=new Intl.NumberFormat('zh-HK',{maximumSignificantDigits:8,useGrouping:false});
+import { THEMES,themeCodes,commonYears,indexProjection } from "./indicator-model.js";
+import {COLORS,DASH,derived as indexed,comparisonDOM,plotScale,comparisonControls} from './comparison-ui.js';
+const exact=v=>v===null?'—':String(v);
 function mountIndicatorComparison(panel,host,primary,{query=fetchQuery}={}){
- const doc=host.ownerDocument,el=(t,v='',cls='')=>{const e=doc.createElement(t);e.textContent=v;if(cls)e.className=cls;return e};
- const opt=(v,t)=>{const e=el('option',t);e.value=v;return e};
- const select=(id,label,items)=>{const l=el('label',label),s=el('select');s.id=id;l.setAttribute('for',id);for(const [v,t] of items)s.append(opt(v,t));l.append(s);return {l,s}};
- const btn=(id,label)=>{const b=el('button',label,'outline');b.id=id;b.type='button';return b};
- const svg=(t,attrs,txt)=>{const e=doc.createElementNS(NS,t);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(txt!==undefined)e.textContent=txt;return e};
+ const {html:el,svg,select,btn,source}=comparisonDOM(host.ownerDocument);
  const box=el('details','','trend-compare indicator-compare'),controls=el('div','','trend-selects'),state=el('p','','trend-note'),out=el('div','','indicator-out');
  state.setAttribute('role','status');
  box.append(el('summary','多指標經濟比較（同一經濟體）'),el('p',ECONOMIES[primary.economy]+' · '+primary.first+'–'+primary.last+' 年 · 主要指標：'+INDICATORS[primary.indicator][0]+'。最多增加四項不同指標；按查詢才讀取。'));
@@ -17,33 +13,23 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery}={}){
  const inputs=Array.from({length:4},(_,i)=>select('indicator-extra-'+(i+1),'比較指標 '+(i+1),[['','不選擇'],...Object.entries(INDICATORS).filter(([c])=>c!==primary.indicator).map(([c,v])=>[c,v[0]])]));
  controls.append(theme.l,...inputs.map(x=>x.l));const run=btn('indicator-compare-run','查詢指標'),clear=btn('indicator-compare-clear','清除比較'),retry=btn('indicator-compare-retry','重試失敗指標');
  box.append(controls,run,retry,clear,state,out);panel.append(box);
- let busy=false,series=[primary],failed=[],displayMode='raw';
- const active=()=>Array.from(host.children).includes(panel),selection=()=>inputs.map(x=>x.s.value).filter(Boolean);
- function retryState(){retry.hidden=!failed.length;retry.disabled=busy||retry.hidden}
- function refresh(){
-  retryState();clear.disabled=busy||!selection().length;try{const codes=indicatorCodes(primary.indicator,selection());run.disabled=busy||!codes.length;state.textContent=codes.length?'選項已變更；按查詢才讀取。':''}
-  catch{run.disabled=true;state.textContent='請選擇不同的指標。'}
- }
- function reset(){series=[primary];failed=[];displayMode='raw';out.replaceChildren()}
+ let displayMode='raw';
+ const comparison=comparisonControls({primary,byIndicator:true,query,inputs,extra:[theme],run,clear,retry,message:state,
+  active:()=>Array.from(host.children).includes(panel),resetView(){displayMode='raw';out.replaceChildren()},render});
  function table(headers,rows,caption){
   const t=el('table','','query-table'),head=el('thead'),tr=el('tr'),body=el('tbody');
   for(const label of headers){const th=el('th',label);th.setAttribute('scope','col');tr.append(th)}head.append(tr);
   for(const items of rows){const r=el('tr');for(const [i,value] of items.entries()){const cell=el(i===0?'th':'td');if(!i)cell.setAttribute('scope','row');if(typeof value==='string')cell.textContent=value;else cell.append(value);r.append(cell)}body.append(r)}
   t.setAttribute('aria-label',caption);t.append(head,body);const scroll=el('div','','scroll trend-insight-scroll');scroll.setAttribute('tabindex','0');scroll.append(t);return scroll;
  }
- function source(r){
-  const a=el('a','原始來源 ↗');a.href=querySpec({economy:r.economy,indicator:r.indicator,from:String(r.first),to:String(r.last)}).url;a.target='_blank';a.rel='noopener noreferrer';return a
- }
  function graph(sets,unit,normalized=false){
   const wrap=el('div','','query-chart-scroll indicator-graph'),vals=sets.flatMap(r=>r.rows.filter(p=>p.value!==null).map(p=>p.value));
   if(!vals.length){wrap.append(el('p','沒有可繪製數據。'));return wrap}
-  const lo=Math.min(...vals),hi=Math.max(...vals),factor=Math.max(Math.abs(lo),Math.abs(hi))||1,a=lo/factor,b=hi/factor,L=105,R=580,T=16,B=150;
-  const x=y=>L+(y-primary.first)/(primary.last-primary.first||1)*(R-L),y=v=>a===b?(T+B)/2:B-((v/factor-a)/(b-a))*(B-T);
+  const L=105,R=580,T=16,B=150,{x,y,ticks,labels}=plotScale(vals,primary.first,primary.last,L,R,T,B);
   const g=svg('svg',{viewBox:'0 0 600 187',role:'img','aria-label':unit+' · '+sets.map(r=>INDICATORS[r.indicator][0]).join('、')});
   const line=(x1,y1,x2,y2,stroke,width=1,dash='')=>g.append(svg('line',{x1,y1,x2,y2,stroke,'stroke-width':width,...(dash?{'stroke-dasharray':dash}:{})}));
   const label=(s,px,py,anchor)=>g.append(svg('text',{x:px,y:py,'text-anchor':anchor,'font-size':12,fill:'#182638'},s));
-  const ticks=a===b?[lo]:[hi,((a+b)/2)*factor,lo],labels=ticks.map(v=>short.format(v)),unique=new Set(labels).size===labels.length;
-  ticks.forEach((n,i)=>{line(L,y(n),R,y(n),'#dce4ed');label(unique?labels[i]:String(n),L-6,y(n)+4,'end')});
+  ticks.forEach((n,i)=>{line(L,y(n),R,y(n),'#dce4ed');label(labels[i],L-6,y(n)+4,'end')});
   line(L,B,R,B,'#607185');line(L,T,L,B,'#607185');
   for(const yr of new Set([primary.first,Math.round((primary.first+primary.last)/2),primary.last]))label(String(yr),x(yr),B+23,'middle');
   sets.forEach((r,i)=>{let prev=null;for(const p of r.rows){
@@ -57,6 +43,7 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery}={}){
  }
  function render(){
   out.replaceChildren();
+  const {series,failed}=comparison;
   const years=failed.length?[]:commonYears(series),year=select('indicator-year','共同非 F 有值年份',years.map(y=>[String(y),String(y)])),common=el('div','','indicator-common');
   out.append(el('h3','共同年份比較'));
   function showYear(){
@@ -88,21 +75,8 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery}={}){
   const evidence=el('details','','trend-sources');evidence.append(el('summary','查看各指標完整原值及來源'));
   for(const r of series){const [name,unit]=INDICATORS[r.indicator],d=el('details');d.append(el('summary',name),el('p','單位：'+unit),table(['年份','原始值','來源狀態','備註'],r.rows.map(p=>[String(p.year),exact(p.value),statusLabel(p),p.footnote||'—']),name+' 原始資料'),source(r));evidence.append(d)}out.append(evidence)
  }
- theme.s.value='';inputs.forEach(x=>{x.s.value='';x.s.addEventListener('change',()=>{if(!busy){theme.s.value='';reset();refresh()}})});
- theme.s.addEventListener('change',()=>{if(busy)return;const codes=theme.s.value?themeCodes(primary.indicator,theme.s.value):[];inputs.forEach((x,i)=>x.s.value=codes[i]||'');reset();refresh()});
- clear.addEventListener('click',()=>{if(busy)return;theme.s.value='';inputs.forEach(x=>x.s.value='');reset();refresh()});
- async function runComparison(again=false){
-  if(busy||!active())return;let codes;try{codes=indicatorCodes(primary.indicator,selection())}catch{return}
-  const pending=again?failed:codes;if(!pending.length||pending.some(c=>!codes.includes(c)))return;
-  busy=true;if(!again)reset();[theme,...inputs].forEach(x=>x.s.disabled=true);run.disabled=clear.disabled=true;retryState();state.textContent=again?'重試中；保留成功結果。':'正在讀取比較指標…';
-  try{
-   const r=await fetchIndicators(primary,pending,query);if(!active())return;
-   series.push(...r.results);series.sort((a,b)=>codes.indexOf(a.indicator)-codes.indexOf(b.indicator));failed=r.failed;render();
-   state.textContent='成功讀取 '+(series.length-1)+' / '+codes.length+' 項額外指標。'+(failed.length?' 失敗：'+failed.map(c=>INDICATORS[c][0]).join('、')+'。不顯示舊結果。':'')+(again?' 保留各列原擷取時間。':'');
-  }catch{if(active())state.textContent='比較未能完成；保留已讀取結果。'}
-  finally{busy=false;[theme,...inputs].forEach(x=>x.s.disabled=false);run.disabled=clear.disabled=false;retryState()}
- }
- run.addEventListener('click',()=>runComparison());retry.addEventListener('click',()=>runComparison(true));
- refresh();
+ theme.s.value='';inputs.forEach(x=>{x.s.value='';x.s.addEventListener('change',()=>{if(!comparison.busy){theme.s.value='';comparison.changed()}})});
+ theme.s.addEventListener('change',()=>{if(comparison.busy)return;const codes=theme.s.value?themeCodes(primary.indicator,theme.s.value):[];inputs.forEach((x,i)=>x.s.value=codes[i]||'');comparison.changed()});
+ comparison.refresh();
 }
 export { mountIndicatorComparison };
