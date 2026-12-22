@@ -61,6 +61,7 @@ async function selectTargets(manifest,read){
  need(manifest.environment==='production','Only production may be probed');
  const inventory=new Map(manifest.files.map(f=>[f.path,f])),targets=new Set([...FIXED,...PAGES,...ROOT_FILES.filter(p=>p.endsWith('.css'))]);
  const add=p=>targets.add(p),has=p=>inventory.has(p);
+ if(has('app/core/archive-entry.js'))add('app/core/archive-entry.js');
  const prefixes=new Set();
  for(const {page,bootstrap} of manifest.pages){
   const main=PAGE_MAIN[page];

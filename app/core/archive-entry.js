@@ -1,0 +1,1 @@
+let d=document,l=location,a=d.querySelector('[data-src]');if(/[?&]archive=1(&|$)/.test(l.search)||a.id&&/^#gese-compare-/.test(l.hash)){let s=d.createElement('script');s.type='module';s.src=a.dataset.src;d.head.append(s)}else l.replace('wdi-review.html')

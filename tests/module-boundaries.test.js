@@ -5,8 +5,8 @@ const {createModuleHarness}=require('./esm-harness');
 (async()=>{
 const html=read('index.html'),scripts=siteScripts(html),entries=htmlEntries(html);
 let checks=0;const ok=(v,message)=>{assert.ok(v,message);checks++;};
-ok(entries.length===2&&entries[0].file==='app/core/theme-prepaint.js'&&entries[0].role==='prepaint'&&entries[0].type==='classic','isolated theme before first paint');
-ok(entries[1].file==='app/core/bootstrap.js'&&entries[1].type==='module','single native module entry');
+ok(entries.length===3&&entries[0].file==='app/core/theme-prepaint.js'&&entries[0].role==='prepaint'&&entries[0].type==='classic','isolated theme before first paint');
+ok(entries[1].file==='app/core/bootstrap.js'&&entries[1].type==='module'&&entries[1].archived===true&&entries[2].role==='archive-gate','single gated native module entry');
 ok(scripts.at(-1).file==='app/core/bootstrap.js','dependency-first graph');
 ok(!/<style\b|<script\s*>/.test(html)&&html.includes('app/styles/theme.css'),'no inline style or script blocks');
 ok(!scripts.some(s=>/wdi-core-staging|\/imports\/|wdi-review/.test(s.file)),'review staging cannot load into main application');

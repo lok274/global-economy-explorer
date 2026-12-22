@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant" data-release-scope="scope-6422872003247b5a">
+<html lang="zh-Hant" data-release-scope="scope-fd5e1f594d6fd821">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light">
 <title>資料治理及審計管理控制台 | Global Economy Explorer</title>
 <link rel="stylesheet" href="./governance.css">
-<script type="module" src="./runtime/governance-9c6e932e58dc1aa6eece8403/governance/console.js"></script>
+<script type="application/x-gese-archive" data-src="./runtime/governance-9c6e932e58dc1aa6eece8403/governance/console.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">跳至主要內容</a>
@@ -28,7 +28,7 @@
     <div class="side-bottom"><span class="status-dot"></span>唯讀治理控制台<small>不會修改資料或發布權限</small><a href="./index.html">← 返回研究平台</a></div>
   </aside>
   <div class="main-col">
-    <header class="topbar"><div><span class="breadcrumb">研究平台 / 資料治理</span><strong>Data Governance & Audit Console</strong></div><div class="header-links"><a href="./finops.html">成本管理</a><a href="./performance.html">效能容量</a><a href="./services.html">服務水平</a><a href="./changes.html">變更管理</a><a href="./incidents.html">事故管理</a><a href="./recovery.html">災難復原</a><a href="./release.html">發布管理</a><a href="./configuration.html">設定管理</a><a href="./regression.html">資料測試</a><a href="./migration.html">資料遷移</a><a href="./contracts.html">資料契約</a><a href="./security.html">資料安全 ↗</a><a href="./metadata.html">資料目錄 ↗</a><a href="./lineage.html">資料血緣 ↗</a><a href="./monitoring.html">資料監控 ↗</a><a href="./wdi-review.html">覆核工作台</a><a class="btn secondary" href="https://github.com/lok274/global-economy-explorer/actions" target="_blank" rel="noopener noreferrer">GitHub 工作流 ↗</a></div></header>
+    <header class="topbar"><div><span class="breadcrumb">研究平台 / 資料治理</span><strong>Data Governance & Audit Console</strong></div><div class="header-links"><a href="./finops.html?archive=1">成本管理</a><a href="./performance.html?archive=1">效能容量</a><a href="./services.html?archive=1">服務水平</a><a href="./changes.html?archive=1">變更管理</a><a href="./incidents.html?archive=1">事故管理</a><a href="./recovery.html">災難復原</a><a href="./release.html?archive=1">發布管理</a><a href="./configuration.html?archive=1">設定管理</a><a href="./regression.html?archive=1">資料測試</a><a href="./migration.html?archive=1">資料遷移</a><a href="./contracts.html?archive=1">資料契約</a><a href="./security.html">資料安全 ↗</a><a href="./metadata.html?archive=1">資料目錄 ↗</a><a href="./lineage.html?archive=1">資料血緣 ↗</a><a href="./monitoring.html?archive=1">資料監控 ↗</a><a href="./wdi-review.html?archive=1">覆核工作台</a><a class="btn secondary" href="https://github.com/lok274/global-economy-explorer/actions" target="_blank" rel="noopener noreferrer">GitHub 工作流 ↗</a></div></header>
     <main id="main" tabindex="-1">
       <div class="page-head"><div><h1 id="page-title">資料治理總覽</h1><p id="page-description">掌握官方資料批次、機器品質、人工覆核及正式發布狀態。</p></div><span class="chip neutral" id="console-version">唯讀 · 版本化快照</span></div>
       <div class="notice" id="global-notice" role="status">正在載入驗證過的治理索引…</div>
@@ -46,7 +46,7 @@
         <section class="panel"><div class="panel-head"><div><h2>逐筆覆核佇列</h2><p>按指定批次重新驗證原始 SHA-256、證據契約及機器品質；只讀取本機草稿狀態。</p></div><button id="queue-reload" class="btn secondary">重新驗證批次</button></div>
         <div class="filters"><label>資料批次<select id="queue-batch"></select></label><label>搜尋觀測 ID／經濟體／指標<input id="queue-search" type="search" placeholder="HKG、GDP、2025"></label><label>研究對象<select id="queue-economy"></select></label><label>統計系列<select id="queue-series"></select></label><label>年份<select id="queue-year"></select></label><label>品質<select id="queue-grade"><option value="">全部</option><option>A</option><option>B</option><option>C</option></select></label><label>覆核／發布狀態<select id="queue-state"></select></label><label>異常類型<select id="queue-exception"></select></label><button id="queue-clear" class="btn secondary">清除篩選</button></div>
         <p class="feedback" id="queue-status" role="status"></p><div id="queue-table"></div><div class="pager"><button id="queue-prev" class="btn secondary">上一頁</button><span id="queue-page"></span><button id="queue-next" class="btn secondary">下一頁</button></div>
-        <a id="queue-review-link" class="btn primary" href="./wdi-review.html">前往現有覆核工作台 ↗</a></section>
+        <a id="queue-review-link" class="btn primary" href="./wdi-review.html?archive=1">前往現有覆核工作台 ↗</a></section>
         <section class="panel"><h2>已登記覆核封包</h2><p>此列表不包含尚未合併的 PR 或其他裝置本機封包；不能作為 GitHub 身分證明。</p><div id="packet-list"></div></section>
       </section>
       <section id="lineage" class="view" hidden><section class="panel"><div class="panel-head"><div><h2>Observation → Citation → Source → Raw</h2><p>從已驗證的批次還原原始記錄，查看正式版本是否包含該觀測。</p></div></div><div class="filters"><label>批次<select id="lineage-batch"></select></label><label>研究對象<select id="lineage-economy"></select></label><label>系列<select id="lineage-series"></select></label><label>年份<select id="lineage-year"></select></label><button id="lineage-find" class="btn primary">查閱血緣</button></div><p id="lineage-status" class="feedback" role="status"></p><div id="lineage-detail"></div></section></section>
@@ -62,5 +62,5 @@
     </main>
   </div>
 </div>
-</body>
+<script src="./app/core/archive-entry.js" data-site-role="archive-gate"></script></body>
 </html>

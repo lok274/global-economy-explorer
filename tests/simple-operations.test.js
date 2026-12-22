@@ -26,10 +26,38 @@ const assert=require('node:assert/strict'),{htmlEntries,read,reachableModuleGrap
  const {file}=htmlEntries(read('monitoring.html'))[0];assert.equal(file,'monitoring/console.js');
  const files=reachableModuleGraph(file);assert.ok(!files.includes('monitoring/legacy-console.js'));assert.ok(!files.some(f=>/^(?:governance|security|recovery|release|performance|services|changes|incidents)\//.test(f)));
  const html=read('monitoring.html'),archive=html.slice(html.indexOf('<details'),html.indexOf('</details>'));
- for(const name of ['governance','security','lineage','metadata','contracts','migration','regression','configuration','release','recovery','incidents','changes','services','performance'])assert.ok(archive.includes('href="./'+name+'.html"'));
- for(const page of ['index.html','wdi-review.html','finops.html']){
-  const text=read(page);assert.ok(text.includes('href="./monitoring.html"'));assert.ok(!/href="\.\/(?:performance|services|incidents|changes|release|configuration|regression|migration|contracts)\.html"/.test(text.slice(0,text.indexOf('</header>')+9)||text.slice(0,4500)));
+ for(const name of ['governance','security','lineage','metadata','contracts','migration','regression','configuration','release','recovery','incidents','changes','services','performance'])assert.ok(archive.includes('href="./'+name+'.html'+(['security','recovery'].includes(name)?'':'?archive=1')+'"'));
+ for(const page of ['index.html','wdi-review.html']){
+  const text=read(page);assert.ok(!/href="\.\/(?:finops|monitoring|performance|services|incidents|changes|release|configuration|regression|migration|contracts)\.html/.test(text.slice(0,text.indexOf('</header>')+9)));
  }
+ assert.ok(htmlEntries(read('finops.html'))[0].archived);
+ // Stage 110: inactive data blocks never start a legacy browser module unless explicitly requested.
+ const vm=require('node:vm'),gate=read('app/core/archive-entry.js');
+ const retired=['index','governance','monitoring','lineage','metadata','contracts','migration','regression','configuration','release','incidents','changes','services','performance','finops'];
+ for(const name of retired){
+  const html=read(name+'.html'),entries=htmlEntries(html),main=entries.find(e=>e.type==='module');
+  assert.equal(main.archived,true);assert.equal(entries.at(-1).file,'app/core/archive-entry.js');
+  assert.equal((html.match(/<script type="application\/x-gese-archive" data-src=/g)||[]).length,1);
+  assert.ok(!/<script[^>]*type="module"[^>]*src=/.test(html));
+  assert.throws(()=>htmlEntries(html.replace(/<script src="\.\/app\/core\/archive-entry\.js"[^>]*><\/script>/,'')),/Invalid archived page entry/);
+ }
+ for(const name of ['wdi-review','recovery','security'])assert.ok(!htmlEntries(read(name+'.html')).some(e=>e.archived));
+ const route=(search,hash='',research=false)=>{
+  const loads=[],redirects=[],loc={search,hash,replace:u=>redirects.push(u)},bootstrap='./runtime/test/console.js';
+  const doc={querySelector:()=>({id:research?'research-archive':'',dataset:{src:bootstrap}}),createElement:t=>{assert.equal(t,'script');return {}},head:{append:e=>loads.push(e)}};
+  vm.runInNewContext(gate,{document:doc,location:loc});
+  return {loads,redirects};
+ };
+ for(const search of ['', '?archive=0','?archive=10','?archive=1x','?xarchive=1','?query=1','?other=archive=1']){
+  const q=route(search);assert.deepEqual(q.redirects,['wdi-review.html']);assert.equal(q.loads.length,0);
+ }
+ for(const search of ['?archive=1','?archive=1&batch=example','?x=2&archive=1']){
+  const q=route(search);assert.equal(q.redirects.length,0);assert.equal(q.loads.length,1);assert.equal(q.loads[0].type,'module');assert.equal(q.loads[0].src,'./runtime/test/console.js');
+ }
+ assert.equal(route('','#gese-compare-v1=x',true).loads.length,1);assert.deepEqual(route('','#gese-compare-v1=x').redirects,['wdi-review.html']);
+ assert.ok(read('wdi-review.js').includes('get("archive")!=="1"'));
+ assert.ok(read('wdi-review.html').includes('href="./index.html?archive=1"')&&read('wdi-review.html').includes('href="./recovery.html"'));
+ assert.ok(read('release/policy.js').includes("p==='app/core/archive-entry.js'"));
  // The automated core controls remain; obsolete samples and redundant daily checks stop.
  const workflow=read('.github/workflows/data-observability.yml'),checks=read('scripts/observability.js'),ci=read('.github/workflows/research-validation.yml');
  assert.ok(workflow.includes("cron: '17 3 * * *'")&&workflow.includes('contents: read')&&workflow.includes('persist-credentials: false')&&workflow.includes('path: monitoring-output/'));

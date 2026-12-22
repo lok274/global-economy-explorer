@@ -30,7 +30,7 @@ function measureVerifiedManifest(m,read,gzipSizes){
   const html=file(page).toString('utf8'),classic=[],mods=[],css=new Set();
   for(const [,attrs] of html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script>/gi)){
    const src=attrs.match(/\bsrc="([^"]+)"/)?.[1];need(src,'Inline script not supported');
-   const p=local(page,src,'.js');if(/\btype="module"/.test(attrs))mods.push(p);else classic.push(p);
+   const p=local(page,src,'.js');if(/\btype="(?:module|application\/x-gese-archive)"/.test(attrs))mods.push(p);else classic.push(p);
   }
   need(mods.length===1&&mods[0]===bootstrap,'Unexpected bootstrap entry');
   for(const [,attrs] of html.matchAll(/<link\b([^>]*)>/gi))if(/\brel="stylesheet"/.test(attrs)){

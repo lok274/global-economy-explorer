@@ -54,16 +54,22 @@ function resolveImport(file,ref){
 }
 function htmlEntries(html=read('index.html')){
  const entries=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].map(([,attrs,body])=>{
-  const m=attrs.match(/(?:^|\s)src="(?:\.\/)?([a-zA-Z0-9_./-]+\.js)(?:\?v=[^"]+)?"(?=\s|$)/);
-  if(!m||body.trim()||m[1].split('/').includes('..')||/\b(?:defer|async)\b/.test(attrs))throw Error('Unexpected script: '+attrs);
-  const type=attrs.match(/\btype="([^"]+)"/)?.[1]||'classic';
+  const m=attrs.match(/(?:^|\s)(src|data-src)="(?:\.\/)?([a-zA-Z0-9_./-]+\.js)(?:\?v=[^"]+)?"(?=\s|$)/);
+  const archived=attrs.includes('type="application/x-gese-archive"');
+  if(!m||body.trim()||m[2].split('/').includes('..')||/\b(?:defer|async)\b/.test(attrs)||(m[1]==='data-src')!==archived)throw Error('Unexpected script: '+attrs);
+  const type=archived?'module':attrs.match(/\btype="([^"]+)"/)?.[1]||'classic';
   const role=attrs.match(/\bdata-site-role="([^"]+)"/)?.[1]||(type==='module'?'bootstrap':'runtime');
-  const file=role==='bootstrap'&&type==='module'?sourceBootstrap(m[1]):m[1];
+  const file=role==='bootstrap'&&type==='module'?sourceBootstrap(m[2]):m[2];
   if(!fs.existsSync(path.join(root,file)))throw Error('Missing script '+file);
-  return {file,role,type};
+  return {file,role,type,...(archived?{archived:true}:{})};
  });
+ const archived=entries.filter(e=>e.archived),gates=entries.filter(e=>e.role==='archive-gate');
+ if(archived.length||gates.length){
+  if(archived.length!==1||gates.length!==1||gates[0].type!=='classic'||gates[0].file!=='app/core/archive-entry.js'||entries.at(-1)!==gates[0]||entries.filter(e=>e.type==='module').length!==1)throw Error('Invalid archived page entry');
+ }
  return entries;
 }
+
 function staticClosure(entry,imports,accepted){
  const seen=new Set(),active=new Set(),files=[];
  function walk(file){
@@ -109,8 +115,8 @@ function reachableModuleGraph(entry){
 }
 function siteScripts(html=read('index.html')){
  const entries=htmlEntries(html);
- if(entries.length!==2||entries[0].type!=='classic'||entries[0].role!=='prepaint'||entries[1].type!=='module'||entries[1].role!=='bootstrap')throw Error('Expected isolated classic prepaint and one native module entry');
- return [entries[0],...reachableModuleGraph(entries[1].file).map(file=>({file,role:file===entries[1].file?'bootstrap':'runtime',type:'module'}))];
+ if(entries.length!==2&&entries.length!==3||entries[0].type!=='classic'||entries[0].role!=='prepaint'||entries[1].type!=='module'||entries[1].role!=='bootstrap'||entries.length===3&&entries[2].role!=='archive-gate')throw Error('Expected isolated classic prepaint and one native module entry');
+ return [entries[0],...entries.slice(2),...reachableModuleGraph(entries[1].file).map(file=>({file,role:file===entries[1].file?'bootstrap':'runtime',type:'module'}))];
 }
 // Source-text aggregate for *static assertions only*, not executable concatenation.
 function siteTestSource(){return siteScripts().filter(s=>s.role==='runtime').map(s=>read(s.file)).join('\n');}
