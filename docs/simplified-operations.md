@@ -132,3 +132,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 87 — Acceptance Scope Optimization
 
 [驗收 scope 運算](runtime-lifecycle.md#stage-87--acceptance-scope-optimization) 以精確的兩個 32-bit word 運算取代每個 UTF-16 code unit 的 BigInt 運算，完整輸入清單、順序、正規化、64-bit token 及舊版本相容性不變。每次仍重新發現並讀取全部 scope 資料，九個既有衍生投影按原順序更新，過期 token 仍阻止驗收。無跨次快取、額外套件、服務、前端 runtime、正式研究數據或政策變更；降低摘要運算負擔不代表整個 CI 或帳單等比例下降。
+
+## Stage 88 — Module Graph Traversal Optimization
+
+[模組依賴分析](module-architecture.md#stage-88--module-graph-traversal-optimization) 改為每次獨立可達圖遍歷只重新讀取每個模組一次，重用當次未輸出節點的來源文字及靜態依賴，已輸出且完整靜態閉包已驗證後才可跳過。保留原本有序圖、靜態循環拒絕、合法動態回接、canonical 路徑、獨立來源／版本化 runtime 核驗及逐檔內容 ID、SHA-256。Stage 87 39 個真實入口的讀檔由 2,974 次降至 689 次，不代表總 CI 時間、網絡請求或帳單減幅。無跨次快取、新依賴、前端 runtime、正式研究資料或政策變更。
