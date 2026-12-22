@@ -180,3 +180,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 99 — Performance Dependency Analysis Optimization
 
 [效能依賴量度](performance-management.md#stage-99--performance-dependency-analysis-optimization) 只在單次獨立套件量度，以已核驗 bytes 的精確路徑共用模組解析及靜態／動態依賴 metadata；每頁初始、完整可達圖各自遍歷，保留每檔讀取與 SHA-256、相對路徑檢查、gzip 加總、容量政策及報告。Stage 98 三環境正式發布工件解析次數 1,401 降至 909（少 492 次），相關資源每環境仍讀取 341 次，三份靜態量度完全相同；並非整體 CI 耗時或帳單減幅。無跨環境／跨 run 依賴快取，不新增 Runtime、依賴、工件、權限或正式研究資料修改。
+
+## Stage 100 — Release Payload Verification Optimization
+
+[發布套件內容核驗](release-management.md#stage-100--release-payload-verification-optimization) 重用 Stage 90 既有有界逐 byte 內容摘要工具，每次獨立磁碟核驗建立新 memo；保留每路徑安全讀取、種類／大小／SHA-256 核對，及 active closure 獨立再讀、內容 ID、READY 與重新開啟閘門。Stage 99 三環境正式工件每輪 1,470 次 Runtime payload 摘要降至 743 次（少 727 次，49.5%），全部套件 ID 與原核驗一致，Runtime 讀取次數不變。不是總 CI 耗時或費用減幅。無跨套件／跨次快取、額外依賴、前端 Runtime、工件、權限、備份復原、安全政策或正式研究數據修改；維持現行兩個維護入口及 `npm test`，不增加操作步驟。

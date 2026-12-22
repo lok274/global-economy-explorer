@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{createHash,webcrypto}=require('node:crypto'),{pathToFileURL}=require('node:url'),{once}=require('node:events');
 const {read,reachableModuleGraph,htmlEntries}=require('../scripts/site-manifest');
 // Observe single-buffer SHA-256 calls on exact selected source reads during
-// batch planning. Multi-part runtime content IDs are separate integrity checks.
+// batch planning and independently read package payloads. Multi-part runtime
+// content IDs are separate integrity checks.
 const crypto=require('node:crypto');let trackedDigests=null,release;
 crypto.createHash=(...args)=>{
  const h=createHash(...args);if(!trackedDigests||args[0]!=='sha256')return h;
@@ -126,6 +127,49 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
    }else eq(fs.readFileSync(path.join(site,'index.html'),'utf8'),read('index.html'));
   }
   eq(original.environment,'production');ok(prod.manifest.files.length>preview.manifest.files.length);
+  // Stage 100: instrument the first disk read per runtime path (the full
+  // payload pass) separately from subsequent active closure reads. A second
+  // independent verification must redo the same work, not share the memo.
+  let payloadReads=0,payloadHashes=0;
+  for(const {manifest:m} of plans){
+   const dst=path.join(tmp,m.environment),sitePrefix=path.join(dst,'site')+path.sep;
+   const runtimeRecords=m.files.filter(r=>r.path.startsWith('runtime/'));
+   const counts=[];
+   for(let pass=0;pass<2;pass++){
+    const seen=new Set(),firstBuffers=new Map();trackedDigests=firstBuffers;
+    fs.readFileSync=function(file,...args){
+     const b=readFile.call(this,file,...args);
+     if(typeof file==='string'&&file.startsWith(sitePrefix+'runtime'+path.sep)&&Buffer.isBuffer(b)&&!seen.has(file)){
+      seen.add(file);firstBuffers.set(b,0);
+     }
+     return b;
+    };
+    try{eq(await verifyPackage(dst),m)}finally{fs.readFileSync=readFile;trackedDigests=null}
+    eq([...seen].sort(),runtimeRecords.map(r=>path.join(dst,'site',r.path)).sort());
+    ok([...firstBuffers.values()].every(n=>n===0||n===1));
+    const hashes=[...firstBuffers.values()].reduce((a,b)=>a+b,0);
+    ok(hashes>=new Set(runtimeRecords.map(r=>r.sha256)).size&&hashes<=runtimeRecords.length);
+    counts.push(hashes);
+   }
+   eq(counts[0],counts[1]);payloadReads+=runtimeRecords.length;payloadHashes+=counts[0];
+  }
+  ok(payloadHashes<payloadReads);
+  console.log('Stage 100: '+payloadReads+' independent runtime payload reads per three-environment pass; '+payloadHashes+' content SHA-256 computations (legacy '+payloadReads+'); repeated independent verification parity verified.');
+  // A duplicate manifest digest is not evidence: corrupt a later duplicate
+  // after the earlier content was already verified. Also reject it before
+  // READY during write-time verification, without mutating source buffers.
+  const byDigest=new Map();let repeated;
+  for(const r of prod.manifest.files.filter(r=>r.path.startsWith('runtime/')&&r.bytes>0&&r.bytes<1024*1024)){
+   if(byDigest.has(r.sha256)){repeated=r;break}byDigest.set(r.sha256,r);
+  }
+  ok(repeated);
+  const repeatedFile=path.join(tmp,'production','site',repeated.path),repeatBytes=fs.readFileSync(repeatedFile),wrongRepeat=Buffer.from(repeatBytes);wrongRepeat[0]^=1;
+  fs.writeFileSync(repeatedFile,wrongRepeat);
+  try{await reject(()=>verifyPackage(path.join(tmp,'production')), /Payload integrity mismatch/)}finally{fs.writeFileSync(repeatedFile,repeatBytes)}
+  eq(await verifyPackage(path.join(tmp,'production')),prod.manifest);
+  const damagedPlan={manifest:prod.manifest,contents:new Map(prod.contents)},damagedDir=path.join(tmp,'bad-duplicate');
+  damagedPlan.contents.set(repeated.path,wrongRepeat);
+  await reject(()=>writePackage(damagedPlan,damagedDir),/Payload integrity mismatch/);ok(!fs.existsSync(path.join(damagedDir,'READY')));
   const pm=preview.manifest,dir=path.join(tmp,'preview'),site=path.join(dir,'site');
   for(const bad of [{...pm,environment:'production'},{...pm,sourceScope:'invalid'},{...pm,totalBytes:0},{...pm,payloadSha256:'0'.repeat(64)},{...pm,packageId:'release-'+'0'.repeat(64)},{...pm,files:pm.files.slice(1)},{...pm,files:[{...pm.files[0],path:'../escape'},...pm.files.slice(1)]},{...pm,pages:[{...pm.pages[0],bootstrap:prod.manifest.pages[0].bootstrap},...pm.pages.slice(1)]}]){
    await reject(()=>validateManifest(bad,{digest}),/./);

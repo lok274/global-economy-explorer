@@ -154,13 +154,17 @@ async function verifyPayload(dir,m){
  ensure(scope===m.sourceScope,'Manifest acceptance scope differs from package');
  const files=walkSite(site).sort(),expected=m.files.map(r=>r.path);
  ensure(json(files)===json(expected),'Payload missing or extra paths');
+ // Stage 100: use the existing bounded, byte-equality content digest only
+ // within this independent disk verification. Never trust a manifest digest
+ // or reuse an earlier package's bytes. Non-runtime files still hash directly.
+ const runtimeDigest=lifecycle.createContentDigest();
  for(const r of m.files){
   ensure(payloadPath(r.path)&&mayPublish(r.path),'Blocked payload path');
-  const bytes=safeRead(site,r.path);ensure(bytes.length===r.bytes&&hash(bytes)===r.sha256,'Payload integrity mismatch: '+r.path);
+  const bytes=safeRead(site,r.path);ensure(bytes.length===r.bytes&&(r.path.startsWith('runtime/')?runtimeDigest(bytes):hash(bytes))===r.sha256,'Payload integrity mismatch: '+r.path);
  }
  if(m.policyVersion===RELEASE_POLICY)lifecycle.verifyRetention(m,safeRead(site,lifecycle.REGISTRY,256*1024));
- // Build root membership once per disk verification; never reuse file bytes
- // or verification results. Re-read every active closure exactly as before.
+ // Build root membership once per disk verification; do not reuse the
+ // payload digest memo for closure checks. Re-read every active closure.
  const runtimeGroups=lifecycle.indexRoots(m.files);
  const sourceScopeBytes=safeRead(site,SCOPE_FILE),bound=readPageScope(safeRead(site,'index.html').toString('utf8'))!==null;
  for(const p of m.pages){
