@@ -549,6 +549,11 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await c.send('Page.navigate',{url:simpleUrl});
         add('simple-query-ready',await wait("location.href==="+JSON.stringify(simpleUrl)+"&&document.readyState==='complete'&&document.getElementById('query-economy').options.length===86&&document.getElementById('query-indicator').options.length===50&&document.getElementById('legacy-review').hidden"));
         const reviewPrefix=manifest.pages.find(p=>p.page==='wdi-review.html').bootstrap.slice(0,-'wdi-review.js'.length);
+        const catalogHash=async()=>require('node:crypto').createHash('sha256').update(await evalJS("JSON.stringify(['query-economy','query-indicator'].map(id=>[...document.getElementById(id).children].map(g=>[g.label,[...g.children].map(o=>[o.value,o.textContent])])))")).digest('hex');
+        const stage105CatalogHash='c4af2dcb5daf4e5b02f2bd3d9d8e33bee76223145c1a7dd1efebff446b161276';
+        add('query-catalog-parity',chartRequests===0&&await catalogHash()===stage105CatalogHash);
+        await evalJS("(()=>{const q=document.getElementById('query-indicator-search');q.value='名義 ＧＤＰ（現價美元）';q.dispatchEvent(new Event('input'))})()");
+        add('query-catalog-normalized-name',chartRequests===0&&await evalJS("document.getElementById('query-indicator').options.length===1&&document.getElementById('query-indicator').value==='NY.GDP.MKTP.CD'"));
         add('simple-query-versioned-css',await evalJS("(()=>{const href="+JSON.stringify(server.origin+'/'+reviewPrefix+'wdi-review.css')+";const css=[...document.styleSheets].find(s=>s.href===href);return !!css&&[...css.cssRules].some(r=>r.selectorText==='.query-trend')&&!performance.getEntriesByType('resource').some(r=>r.name==="+JSON.stringify(server.origin+'/wdi-review.css')+")})()"));
         add('simple-query-lazy-chart',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/query-chart.js'))"));
         add('map-lazy-cold',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/economy-map.js')||r.name.endsWith('/review/economy-map-data.js'))"));
@@ -561,6 +566,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('query-result-no-load-on-search',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/query-result.js'))"));
         add('comparison-ui-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/comparison-ui.js'))"));
         await evalJS("(()=>{for(const id of ['query-economy','query-indicator']){const q=document.getElementById(id+'-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById(id);s.value=id==='query-economy'?'HKG':'NY.GDP.MKTP.CD';s.dispatchEvent(new Event('input'))}})()");
+        add('query-catalog-restored-parity',chartRequests===0&&await catalogHash()===stage105CatalogHash);
 
 
         await evalJS("document.getElementById('query-period').value='custom';document.getElementById('query-period').dispatchEvent(new Event('change'));document.getElementById('query-from').value='2019';document.getElementById('query-to').value='2025';document.getElementById('query-run').focus()");

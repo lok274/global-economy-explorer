@@ -1,78 +1,155 @@
 const API='https://api.worldbank.org/v2/';
 const ECONOMY_GROUPS=[
-['東亞及東南亞',{HKG:'香港',CHN:'中國內地',JPN:'日本',KOR:'南韓',SGP:'新加坡',MYS:'馬來西亞',IDN:'印尼',THA:'泰國',PHL:'菲律賓',VNM:'越南',KHM:'柬埔寨',MNG:'蒙古',LAO:'老撾',MMR:'緬甸',BRN:'汶萊'}],
-['南亞及中亞',{IND:'印度',BGD:'孟加拉',PAK:'巴基斯坦',LKA:'斯里蘭卡',NPL:'尼泊爾',KAZ:'哈薩克',UZB:'烏茲別克',BTN:'不丹',MDV:'馬爾代夫'}],
-['大洋洲',{AUS:'澳洲',NZL:'新西蘭',FJI:'斐濟',PNG:'巴布亞新幾內亞'}],
-['歐洲及土耳其',{GBR:'英國',DEU:'德國',FRA:'法國',ITA:'意大利',ESP:'西班牙',NLD:'荷蘭',BEL:'比利時',CHE:'瑞士',AUT:'奧地利',DNK:'丹麥',SWE:'瑞典',NOR:'挪威',FIN:'芬蘭',IRL:'愛爾蘭',POL:'波蘭',CZE:'捷克',PRT:'葡萄牙',GRC:'希臘',HUN:'匈牙利',ROU:'羅馬尼亞',UKR:'烏克蘭',TUR:'土耳其',ISL:'冰島',SRB:'塞爾維亞',BGR:'保加利亞'}],
-['美洲',{USA:'美國',CAN:'加拿大',MEX:'墨西哥',BRA:'巴西',ARG:'阿根廷',CHL:'智利',COL:'哥倫比亞',PER:'秘魯',URY:'烏拉圭',CRI:'哥斯達黎加',ECU:'厄瓜多爾',BOL:'玻利維亞',PAN:'巴拿馬'}],
-['中東及非洲',{SAU:'沙特阿拉伯',ARE:'阿聯酋',QAT:'卡塔爾',ISR:'以色列',EGY:'埃及',MAR:'摩洛哥',TUN:'突尼斯',ZAF:'南非',NGA:'尼日利亞',KEN:'肯尼亞',ETH:'埃塞俄比亞',GHA:'加納',KWT:'科威特',OMN:'阿曼',JOR:'約旦',TZA:'坦桑尼亞',RWA:'盧旺達',CIV:'科特迪瓦',SEN:'塞內加爾'}],
-['區域聚合（非個別經濟體）',{EUU:'歐盟（WDI 合成區域）'}]
+['東亞及東南亞',`HKG|香港
+CHN|中國內地
+JPN|日本
+KOR|南韓
+SGP|新加坡
+MYS|馬來西亞
+IDN|印尼
+THA|泰國
+PHL|菲律賓
+VNM|越南
+KHM|柬埔寨
+MNG|蒙古
+LAO|老撾
+MMR|緬甸
+BRN|汶萊`],
+['南亞及中亞',`IND|印度
+BGD|孟加拉
+PAK|巴基斯坦
+LKA|斯里蘭卡
+NPL|尼泊爾
+KAZ|哈薩克
+UZB|烏茲別克
+BTN|不丹
+MDV|馬爾代夫`],
+['大洋洲',`AUS|澳洲
+NZL|新西蘭
+FJI|斐濟
+PNG|巴布亞新幾內亞`],
+['歐洲及土耳其',`GBR|英國
+DEU|德國
+FRA|法國
+ITA|意大利
+ESP|西班牙
+NLD|荷蘭
+BEL|比利時
+CHE|瑞士
+AUT|奧地利
+DNK|丹麥
+SWE|瑞典
+NOR|挪威
+FIN|芬蘭
+IRL|愛爾蘭
+POL|波蘭
+CZE|捷克
+PRT|葡萄牙
+GRC|希臘
+HUN|匈牙利
+ROU|羅馬尼亞
+UKR|烏克蘭
+TUR|土耳其
+ISL|冰島
+SRB|塞爾維亞
+BGR|保加利亞`],
+['美洲',`USA|美國
+CAN|加拿大
+MEX|墨西哥
+BRA|巴西
+ARG|阿根廷
+CHL|智利
+COL|哥倫比亞
+PER|秘魯
+URY|烏拉圭
+CRI|哥斯達黎加
+ECU|厄瓜多爾
+BOL|玻利維亞
+PAN|巴拿馬`],
+['中東及非洲',`SAU|沙特阿拉伯
+ARE|阿聯酋
+QAT|卡塔爾
+ISR|以色列
+EGY|埃及
+MAR|摩洛哥
+TUN|突尼斯
+ZAF|南非
+NGA|尼日利亞
+KEN|肯尼亞
+ETH|埃塞俄比亞
+GHA|加納
+KWT|科威特
+OMN|阿曼
+JOR|約旦
+TZA|坦桑尼亞
+RWA|盧旺達
+CIV|科特迪瓦
+SEN|塞內加爾`],
+['區域聚合（非個別經濟體）',`EUU|歐盟（WDI 合成區域）`]
 ];
 const INDICATOR_GROUPS=[
-['經濟規模及增長',{
-'NY.GDP.MKTP.CD':['名義 GDP（現價美元）','美元'],
-'NY.GDP.MKTP.KD.ZG':['實質 GDP 增長率','%'],
-'NY.GDP.PCAP.CD':['人均 GDP（現價美元）','美元／人'],
-'NY.GDP.PCAP.KD.ZG':['實質人均 GDP 增長率','%'],
-'NY.GNP.PCAP.CD':['人均 GNI（Atlas 法、現價美元）','美元／人'],
-'NY.GDP.MKTP.PP.CD':['GDP（PPP、現價國際元）','國際元'],
-'NY.GDP.PCAP.PP.CD':['人均 GDP（PPP、現價國際元）','國際元／人'],
-'NY.GDP.MKTP.KD':['實質 GDP（2015 年不變美元）','2015 年不變美元'],
-'NY.GDP.PCAP.KD':['實質人均 GDP（2015 年不變美元）','2015 年不變美元／人']}],
-['物價及勞動市場',{
-'FP.CPI.TOTL.ZG':['消費物價通脹率','%'],
-'SL.UEM.TOTL.ZS':['失業率（ILO 模型估計）','%'],
-'SL.TLF.CACT.ZS':['勞動參與率（15 歲以上，ILO 模型估計）','%'],
-'SL.EMP.TOTL.SP.ZS':['就業人口比率（15 歲以上，ILO 模型估計）','%'],
-'SL.UEM.1524.ZS':['青年失業率（15–24 歲，ILO 模型估計）','%'],
-'SL.TLF.CACT.FE.ZS':['女性勞動參與率（15 歲以上，ILO 模型估計）','%']}],
-['人口及社會',{
-'SP.POP.TOTL':['總人口','人'],
-'SP.POP.GROW':['人口增長率','%'],
-'SP.URB.TOTL.IN.ZS':['城市人口佔比','%'],
-'SP.POP.65UP.TO.ZS':['65 歲及以上人口佔比','%'],
-'SP.DYN.LE00.IN':['出生時預期壽命','年'],
-'SP.DYN.TFRT.IN':['總和生育率','每名女性子女數'],
-'IT.NET.USER.ZS':['互聯網使用人口佔比','%'],
-'EG.ELC.ACCS.ZS':['電力可及人口佔比','%'],
-'SH.XPD.CHEX.GD.ZS':['經常性醫療開支佔 GDP 比重','%'],
-'SP.POP.0014.TO.ZS':['0–14 歲人口佔比','%'],
-'SE.SEC.ENRR':['中學毛入學率','%'],
-'SH.DYN.MORT':['五歲以下死亡率','每千名活產嬰兒'],
-'SH.XPD.CHEX.PC.CD':['人均經常性醫療開支（現價美元）','美元／人'],
-'SH.H2O.BASW.ZS':['至少基本飲用水服務使用人口佔比','%']}],
-['產業及投資',{
-'NV.AGR.TOTL.ZS':['農林漁業增加值佔 GDP 比重','%'],
-'NV.IND.TOTL.ZS':['工業（包括建造業）增加值佔 GDP 比重','%'],
-'NV.IND.MANF.ZS':['製造業增加值佔 GDP 比重','%'],
-'NV.SRV.TOTL.ZS':['服務業增加值佔 GDP 比重','%'],
-'NE.GDI.TOTL.ZS':['資本形成總額佔 GDP 比重','%'],
-'NY.GNS.ICTR.ZS':['國民總儲蓄佔 GDP 比重','%'],
-'GB.XPD.RSDV.GD.ZS':['研發開支佔 GDP 比重','%']}],
-['國際貿易及收支',{
-'NE.TRD.GNFS.ZS':['貿易（貨物及服務進出口總額）佔 GDP 比重','%'],
-'NE.EXP.GNFS.ZS':['貨物及服務出口佔 GDP 比重','%'],
-'NE.IMP.GNFS.ZS':['貨物及服務進口佔 GDP 比重','%'],
-'BX.KLT.DINV.WD.GD.ZS':['外商直接投資淨流入佔 GDP 比重','%'],
-'BN.CAB.XOKA.GD.ZS':['經常帳結餘佔 GDP 比重','%'],
-'TX.VAL.TECH.MF.ZS':['高科技出口佔製成品出口比重','%'],
-'BX.TRF.PWKR.DT.GD.ZS':['收到的個人匯款佔 GDP 比重','%']}],
-['金融及公共財政',{
-'FM.LBL.BMNY.GD.ZS':['廣義貨幣供應佔 GDP 比重','%'],
-'FR.INR.LEND':['貸款利率','%'],
-'GC.DOD.TOTL.GD.ZS':['中央政府債務總額佔 GDP 比重','%'],
-'GC.TAX.TOTL.GD.ZS':['稅收收入佔 GDP 比重','%']}],
-['能源及環境',{
-'EG.FEC.RNEW.ZS':['可再生能源佔最終能源消耗比重','%'],
-'EG.USE.PCAP.KG.OE':['人均能源使用量','公斤油當量／人'],
-'AG.LND.AGRI.ZS':['農業用地佔土地面積比重','%']}]
+['經濟規模及增長',`NY.GDP.MKTP.CD|名義 GDP（現價美元）|美元
+NY.GDP.MKTP.KD.ZG|實質 GDP 增長率|%
+NY.GDP.PCAP.CD|人均 GDP（現價美元）|美元／人
+NY.GDP.PCAP.KD.ZG|實質人均 GDP 增長率|%
+NY.GNP.PCAP.CD|人均 GNI（Atlas 法、現價美元）|美元／人
+NY.GDP.MKTP.PP.CD|GDP（PPP、現價國際元）|國際元
+NY.GDP.PCAP.PP.CD|人均 GDP（PPP、現價國際元）|國際元／人
+NY.GDP.MKTP.KD|實質 GDP（2015 年不變美元）|2015 年不變美元
+NY.GDP.PCAP.KD|實質人均 GDP（2015 年不變美元）|2015 年不變美元／人`],
+['物價及勞動市場',`FP.CPI.TOTL.ZG|消費物價通脹率|%
+SL.UEM.TOTL.ZS|失業率（ILO 模型估計）|%
+SL.TLF.CACT.ZS|勞動參與率（15 歲以上，ILO 模型估計）|%
+SL.EMP.TOTL.SP.ZS|就業人口比率（15 歲以上，ILO 模型估計）|%
+SL.UEM.1524.ZS|青年失業率（15–24 歲，ILO 模型估計）|%
+SL.TLF.CACT.FE.ZS|女性勞動參與率（15 歲以上，ILO 模型估計）|%`],
+['人口及社會',`SP.POP.TOTL|總人口|人
+SP.POP.GROW|人口增長率|%
+SP.URB.TOTL.IN.ZS|城市人口佔比|%
+SP.POP.65UP.TO.ZS|65 歲及以上人口佔比|%
+SP.DYN.LE00.IN|出生時預期壽命|年
+SP.DYN.TFRT.IN|總和生育率|每名女性子女數
+IT.NET.USER.ZS|互聯網使用人口佔比|%
+EG.ELC.ACCS.ZS|電力可及人口佔比|%
+SH.XPD.CHEX.GD.ZS|經常性醫療開支佔 GDP 比重|%
+SP.POP.0014.TO.ZS|0–14 歲人口佔比|%
+SE.SEC.ENRR|中學毛入學率|%
+SH.DYN.MORT|五歲以下死亡率|每千名活產嬰兒
+SH.XPD.CHEX.PC.CD|人均經常性醫療開支（現價美元）|美元／人
+SH.H2O.BASW.ZS|至少基本飲用水服務使用人口佔比|%`],
+['產業及投資',`NV.AGR.TOTL.ZS|農林漁業增加值佔 GDP 比重|%
+NV.IND.TOTL.ZS|工業（包括建造業）增加值佔 GDP 比重|%
+NV.IND.MANF.ZS|製造業增加值佔 GDP 比重|%
+NV.SRV.TOTL.ZS|服務業增加值佔 GDP 比重|%
+NE.GDI.TOTL.ZS|資本形成總額佔 GDP 比重|%
+NY.GNS.ICTR.ZS|國民總儲蓄佔 GDP 比重|%
+GB.XPD.RSDV.GD.ZS|研發開支佔 GDP 比重|%`],
+['國際貿易及收支',`NE.TRD.GNFS.ZS|貿易（貨物及服務進出口總額）佔 GDP 比重|%
+NE.EXP.GNFS.ZS|貨物及服務出口佔 GDP 比重|%
+NE.IMP.GNFS.ZS|貨物及服務進口佔 GDP 比重|%
+BX.KLT.DINV.WD.GD.ZS|外商直接投資淨流入佔 GDP 比重|%
+BN.CAB.XOKA.GD.ZS|經常帳結餘佔 GDP 比重|%
+TX.VAL.TECH.MF.ZS|高科技出口佔製成品出口比重|%
+BX.TRF.PWKR.DT.GD.ZS|收到的個人匯款佔 GDP 比重|%`],
+['金融及公共財政',`FM.LBL.BMNY.GD.ZS|廣義貨幣供應佔 GDP 比重|%
+FR.INR.LEND|貸款利率|%
+GC.DOD.TOTL.GD.ZS|中央政府債務總額佔 GDP 比重|%
+GC.TAX.TOTL.GD.ZS|稅收收入佔 GDP 比重|%`],
+['能源及環境',`EG.FEC.RNEW.ZS|可再生能源佔最終能源消耗比重|%
+EG.USE.PCAP.KG.OE|人均能源使用量|公斤油當量／人
+AG.LND.AGRI.ZS|農業用地佔土地面積比重|%`]
 ];
-function catalog(groups){
-for(const entry of groups){Object.freeze(entry[1]);for(const v of Object.values(entry[1]))if(Array.isArray(v))Object.freeze(v);Object.freeze(entry)}
-Object.freeze(groups);
-return Object.freeze(Object.assign(Object.create(null),...groups.map(([,items])=>items)));
+function catalog(groups,indicator=false){
+ const lookup=Object.create(null);
+ for(const g of groups){
+  g[1]=Object.freeze(Object.fromEntries(g[1].split('\n').map(row=>{
+   const [code,...fields]=row.split('|');
+   return [code,lookup[code]=indicator?Object.freeze(fields):fields[0]];
+  })));Object.freeze(g)
+ }
+ Object.freeze(groups);return Object.freeze(lookup);
 }
-const ECONOMIES=catalog(ECONOMY_GROUPS),INDICATORS=catalog(INDICATOR_GROUPS);
+const ECONOMIES=catalog(ECONOMY_GROUPS),INDICATORS=catalog(INDICATOR_GROUPS,true);
 function querySpec({economy,indicator,from,to},now=new Date()){
  const first=Number(from),last=Number(to);
  if(!Object.hasOwn(ECONOMIES,economy)||!Object.hasOwn(INDICATORS,indicator)||
@@ -106,7 +183,7 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
  function choices(select,groups,q=''){
   const prior=select.value;select.replaceChildren();let found=false,n=0;
   for(const [label,items] of groups){const g=doc.createElement('optgroup');g.label=label;
-   for(const [id,value] of Object.entries(items)){const name=Array.isArray(value)?value[0]:value;if(!(id+' '+name).toLowerCase().includes(q))continue;
+   for(const [id,value] of Object.entries(items)){const name=Array.isArray(value)?value[0]:value;if(q&&!(id+' '+name).normalize('NFKC').toLowerCase().includes(q))continue;
     g.append(option(id,name));n++;found||=id===prior;}
    if(g.children.length)select.append(g);
   }
