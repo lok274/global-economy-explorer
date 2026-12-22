@@ -152,3 +152,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 92 — Change Impact Classification Optimization
 
 [變更影響分類](change-management.md#stage-92--change-impact-classification-optimization) 重用既有驗收 scope 中精確列明的公開文件、腳本、測試及工作流程路徑，避免維護第二份名單。維護腳本／測試／政策檔仍屬高風險並保留全部適用檢查；真正未列明的路徑、刪除及受保護歷史規則不放寬。直接依賴邊改用檔案列索引編碼，載入時完整還原原有路徑及次序，減少重複字串而不改報告結構或日誌契約。只更新變更管理頁的 Runtime，其他頁沿用原有 Runtime；不改正式研究資料、CI、安全、備份復原或預算上限。
+
+## Stage 93 — Legacy Validation Scope Optimization
+
+[歷史相容驗收範圍](data-regression.md#stage-93--legacy-validation-scope-optimization) 將 13 個早期覆核／結案及 4 個進階研究憑證測試的 17 個獨立 CI 步驟整合成兩個固定順序、明確 fail-fast 的 Bash 步驟；每檔仍以獨立 Node process 完整執行，不以現行 UI 隱藏或歷史標籤作跳過依據。所有 66 個測試檔、15 項固定回歸、正式數據／歷史／安全／復原／套件與生產核驗閘門、工件保留、權限及本機指令完全保留。守門測試拒絕漏測、重覆、改序、條件略過或掩蓋失敗。只減少 15 個流程 wrapper，並非測試覆蓋或整體成本的減幅；不新增前端 Runtime、不修改正式研究數據。
