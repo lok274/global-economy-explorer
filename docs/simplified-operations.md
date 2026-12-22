@@ -172,3 +172,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 97 — Production Probe Retry Optimization
 
 [生產核驗](release-management.md#stage-97--production-probe-retry-optimization) 針對 Stage 96 首次 161/162 吻合、一個 HTTP 503 而需再次完整核驗的實況：完整首輪後，只有所有失敗皆為未要求 Retry-After 的 HTTP 502/503/504 且最多八個時，等待一秒後只重試該批失敗項一次；不重查已吻合項，不重試內容不符、其他 HTTP 狀態、網絡／讀取例外或大範圍故障。新報告保留 `retryFromHttp`，營運摘要顯示恢復數，舊報告相容。保留 256 個目標、24 MiB、八併發、每次 10 秒、逐檔 SHA-256、三環境及備份復原、人工部署閘門；最多額外八次請求。以 Stage 96 單一 503 的 162 項合成情境比較，兩次完整核驗 324 次請求降為 163 次，僅為可恢復短暫錯誤的情境，不代表總 CI 帳單或正式站可用性改善實測。不新增依賴、工件、Runtime、權限或正式研究資料修改。
+
+## Stage 98 — Release Planning Digest Optimization
+
+[三環境發布規劃](release-management.md#stage-98--release-planning-digest-optimization) 只在單次環境同步規劃內，以剛完成歷史清單逐 byte 摘要核驗的原始私有 Buffer 身分重用 SHA-256；重新命名的未變內容沿用、環境及配置新 Buffer 獨立雜湊；非 Runtime 檔案及獨立規劃維持原本核驗。每路徑仍重新讀取及檢查大小和 SHA-256，所有 manifest／環境 ID、寫入核驗及獨立重開驗證保留，無跨環境快取或新增持久化內容。Stage 97 三環境 1,470 個選定 Runtime Buffer、六個環境替換 Buffer 的規劃內容摘要由 2,940 次降至 1,476 次，省去 1,464 次重複運算；不是總 CI 耗時或帳單減幅。無新增 Runtime、依賴、工件、權限或正式研究資料修改。

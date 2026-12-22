@@ -56,7 +56,7 @@ async function planRelease(environment,{commit=sourceCommit(),base=root,files=nu
  const active=pageInfo.map(p=>p.prefix),history=batchSource?.history||lifecycle.sourceInventory(base,inventory),{selected,retention}=lifecycle.selection(history,active,environment,fullCompatibility);
  // Every source runtime path and selected root was validated by the history
  // inventory. Use exact root membership rather than scanning the root array.
- const selectedRoots=new Set(selected),contents=new Map();
+ const selectedRoots=new Set(selected),contents=new Map(),verifiedRuntimeDigests=new WeakMap();
  for(const p of inventory){
   if(!payloadPath(p))continue;
   if(!mayPublish(p))throw Error('Unclassified release path: '+p);
@@ -67,6 +67,10 @@ async function planRelease(environment,{commit=sourceCommit(),base=root,files=nu
   if(batchSource&&p.startsWith('runtime/')){
    const expected=batchSource.records.get(p);
    ensure(expected&&bytes.length===expected.bytes&&hash(bytes)===expected.sha256,'Runtime source changed since batch audit: '+p);
+   // Remember the digest of this freshly read, private buffer, not a path or
+   // the historical inventory alone. Planning is synchronous from here to
+   // manifest construction: transformations replace buffers, never mutate them.
+   verifiedRuntimeDigests.set(bytes,expected.sha256);
   }
   contents.set(p,bytes);
  }
@@ -99,7 +103,10 @@ async function planRelease(environment,{commit=sourceCommit(),base=root,files=nu
  }
  const scopeBytes=contents.get(SCOPE_FILE),bound=readPageScope(pageInfo.find(p=>p.page==='index.html').html)!==null;
  for(const p of pageInfo)verifyScopeBinding(p.html,sourceScope,contents.get(p.bootstrap.slice(0,-PAGE_MAIN[p.page].length)+SCOPE_FILE),scopeBytes,{bound,primary:p.page==='index.html'});
- const records=[...contents].map(([p,bytes])=>({path:p,bytes:bytes.length,sha256:hash(bytes)})).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+ // Re-keyed, unchanged runtime buffers keep their freshly verified digest.
+ // Newly generated environment/configuration buffers and every other payload
+ // still hash independently; both write-time and reopened disk checks rehash.
+ const records=[...contents].map(([p,bytes])=>({path:p,bytes:bytes.length,sha256:verifiedRuntimeDigests.get(bytes)??hash(bytes)})).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
  const body={schemaVersion:'1.0.0',policyVersion:RELEASE_POLICY,environment,sourceCommit:commit,sourceScope,configurationRevision:b.runtime.revision,configurationSha256:b.runtime.revisionSha256,pages:pageInfo.map(p=>({page:p.page,bootstrap:p.bootstrap})),files:records,totalBytes:records.reduce((n,r)=>n+r.bytes,0),payloadSha256:hash(canonical(records)),runtimeRetention:retention};
  const manifest={...body,packageId:'release-'+hash(canonical(body))};
  await validateManifest(manifest,{digest});return {manifest,contents};
