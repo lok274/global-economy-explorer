@@ -113,9 +113,10 @@ jobs:
         run: |
           node scripts/disaster-recovery.js --verify-policy
           node tests/disaster-recovery.test.js
+      # Stage 89: the mandatory --package-all step below repeats the source preflight
+      # and all three manifest plans, and independently verifies every written package.
       - name: Validate release environment isolation, package and recovery contracts
         run: |
-          node scripts/release-management.js --verify
           node --experimental-vm-modules tests/release-management.test.js
           node scripts/runtime-lifecycle.js --audit
           node tests/runtime-lifecycle.test.js

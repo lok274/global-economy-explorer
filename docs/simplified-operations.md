@@ -136,3 +136,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 88 — Module Graph Traversal Optimization
 
 [模組依賴分析](module-architecture.md#stage-88--module-graph-traversal-optimization) 改為每次獨立可達圖遍歷只重新讀取每個模組一次，重用當次未輸出節點的來源文字及靜態依賴，已輸出且完整靜態閉包已驗證後才可跳過。保留原本有序圖、靜態循環拒絕、合法動態回接、canonical 路徑、獨立來源／版本化 runtime 核驗及逐檔內容 ID、SHA-256。Stage 87 39 個真實入口的讀檔由 2,974 次降至 689 次，不代表總 CI 時間、網絡請求或帳單減幅。無跨次快取、新依賴、前端 runtime、正式研究資料或政策變更。
+
+## Stage 89 — Validation Pipeline Cost Optimization
+
+[發布驗收流程](release-management.md#stage-89--validation-pipeline-cost-optimization) 移除 CI 中與後續必跑三環境完整套件批次重覆的唯讀 `--verify` 指令；保留本機 `npm test`、獨立發布／runtime 歷史測試及 audit、來源預檢、逐環境 manifest／寫入／獨立磁碟核驗及所有其他驗收與留存閘門。Stage 88 樣本避免三次全歷史清單掃描（61,176 筆 runtime 記錄造訪）；移除指令三次本機測量的中位數為 6.94 秒，並非總 CI 時間或帳單減幅保證。新增維護測試拒絕重覆指令、漏測或弱化套件閘門；無前端 runtime、正式研究資料、權限、備份復原或部署政策變更。
