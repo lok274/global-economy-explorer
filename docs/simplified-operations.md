@@ -160,3 +160,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 94 — Operational Evidence Consolidation
 
 [統一營運核驗摘要](release-management.md#stage-94--operational-evidence-consolidation)：在全部既有驗收與工件上傳成功後，於同一次 GitHub Actions Summary 集中顯示版本、三環境套件、變更影響、固定回歸、靜態／真實瀏覽器、效能、主機及隔離復原，並列原有工件名稱。PR／push 不執行 live probe；只有可信正式分支的手動 CI 可顯示正式站逐 byte 核驗結果，瀏覽器不可用仍明示 not-run。摘要只讀有界 JSON 元資料並檢查關聯，不重做封裝、讀取備份 payload、連線或建立新工件；缺漏／錯配顯示 unverified 並阻止成功。保留既有 30 日留存、正式數據、安全、歷史 Runtime、備份與生產核驗閘門；不新增前端 Runtime 或部署。改善人工查看成本，不宣稱降低 CI 帳單。
+
+## Stage 95 — Public Content Scan Optimization
+
+[公開內容安全預檢](security-framework.md#stage-95--public-content-scan-optimization) 只在單次獨立掃描內，重用逐 byte 相同且已經完全通過 UTF-8、NUL 及所有原有憑證形狀檢查的 runtime 內容。所有路徑仍獨立分類、檔名及種類檢查和安全讀取；非 runtime、不同內容、非法文字、憑證警訊、超出有界記憶體均維持原有檢查；保留 JSON／Base64 解碼後的證據掃描及路徑遮蔽。Stage 94 真實 runtime 20,399 次讀取不變，完整內容掃描降至 669 次，四次交替暖機全樹預檢中位數約 1.532 秒降至 0.799 秒，報告完全一致。不是總 CI 或帳單減幅保證，不新增前端 runtime、依賴、工件或改動正式資料、備份復原、部署及安全政策。

@@ -1,11 +1,40 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{execFileSync}=require('node:child_process'),{webcrypto}=require('node:crypto');
-const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-manifest'),s=require('../scripts/security-framework'),c=require('../scripts/security/classification'),access=require('../scripts/security/access'),{credentialSignals,assertPublicText}=require('../scripts/security/credential-check'),backup=require('../scripts/security/backup');
+const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-manifest'),s=require('../scripts/security-framework'),c=require('../scripts/security/classification'),access=require('../scripts/security/access'),{credentialSignals,assertPublicText,createPublicTextScanner}=require('../scripts/security/credential-check'),backup=require('../scripts/security/backup');
 (async()=>{
  let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=x=>{assert.ok(x);n++},throws=(f,p)=>{assert.throws(f,p);n++};
  // Construct non-real fixture strings only at runtime; no complete credential-shaped literal in tracked files.
  const fake='gh'+'p_'+'A'.repeat(36),fakePem='-----'+'BEGIN '+'PRIVATE KEY'+'-----';
  eq(credentialSignals(fake),['github-token']);eq(credentialSignals(fakePem),['private-key-marker']);eq(credentialSignals('AK'+'IA'+'Z'.repeat(16)),['aws-access-key']);
  eq(credentialSignals('ordinary WDI Source record'),[]);throws(()=>assertPublicText(fake),/Public content/);
+ // Stage 95: a memo hit demands exact clean bytes, never size alone.
+ const scanner=createPublicTextScanner(),clean=Buffer.from('x'.repeat(fake.length)),bad=Buffer.from(fake);
+ eq(scanner(clean,true),{text:clean.toString(),rules:[],reused:false});
+ eq(scanner(Buffer.from(clean),true),{text:null,rules:[],reused:true});
+ eq(scanner(clean),{text:clean.toString(),rules:[],reused:false}); // Non-runtime paths always get text.
+ eq(scanner(bad,true).rules,['github-token']);eq(scanner(bad,true).reused,false);
+ const mutable=Buffer.from(clean);bad.copy(mutable);eq(scanner(mutable,true).rules,['github-token']);
+ eq(scanner(clean,true).reused,true);eq(createPublicTextScanner()(clean,true).reused,false);
+ const owned=Buffer.from('safe text'),fresh=createPublicTextScanner();
+ eq(fresh(owned,true).reused,false);owned.fill(0);throws(()=>fresh(owned,true),/binary/);
+ eq(fresh(Buffer.from('safe text'),true).reused,true);
+ for(const invalid of [Buffer.from([0xff]),Buffer.from([0xc0,0x80]),Buffer.from([0]),Buffer.alloc(32*1024*1024+1),null,new Uint8Array([97])]){
+  throws(()=>scanner(invalid,true),/invalid|encoded|UTF-8|binary/);throws(()=>scanner(invalid,true),/invalid|encoded|UTF-8|binary/);
+ }
+ eq(scanner(Buffer.from('\ufeffnormal'),true).text,'normal');eq(scanner(Buffer.from('普通資料'),true).text,'普通資料');
+ const bucket=createPublicTextScanner();
+ for(let i=0;i<128;i++)eq(bucket(Buffer.from(String(i).padStart(4,'0')),true).reused,false);
+ eq(bucket(Buffer.from('0128'),true).reused,false);eq(bucket(Buffer.from('0128'),true).reused,false);eq(bucket(Buffer.from('0000'),true).reused,true);
+ const groups=createPublicTextScanner();
+ for(let i=0;i<1024;i++)groups(Buffer.from(String(i%64).padStart(4,'0')+'a'.repeat(1+Math.floor(i/64))),true);
+ const overflow=Buffer.from('9999aaaa');eq(groups(overflow,true).reused,false);eq(groups(overflow,true).reused,false);
+ eq(groups(Buffer.from('0000a'),true).reused,true);
+ const large=createPublicTextScanner(),big1=Buffer.alloc(600*1024,97),big2=Buffer.alloc(600*1024,98);
+ eq(large(big1,true).reused,false);eq(large(big2,true).reused,false);eq(large(big2,true).reused,false);eq(large(big1,true).reused,true);
+ const huge=Buffer.alloc(1024*1024+1,97);eq(large(huge,true).reused,false);eq(large(huge,true).reused,false);
+ const total=createPublicTextScanner();
+ for(let i=0;i<16;i++)eq(total(Buffer.alloc(1024*1024-i,97),true).reused,false);
+ const byteOverflow=Buffer.alloc(1024*1024-16,97);eq(total(byteOverflow,true).reused,false);eq(total(byteOverflow,true).reused,false);
+ eq(total(Buffer.alloc(1024*1024,97),true).reused,true);
  eq(c.classify('data/imports/wdi-core-001/manifest.json'),'public-staging');eq(c.classify('data/publication-ledger.json'),'public-formal');eq(c.classify('review-submissions/sample.json'),'public-review');eq(c.classify('data/partitions/teaching/overview.js'),'public-teaching');eq(c.classify('data/security-index.js'),'public-operations');eq(c.classify('examples/evidence-bundle.synthetic.json'),'public-teaching');ok(!c.mayPublish('examples/unreviewed.json'));
  for(const file of ['private/notes.md','.env.production','scripts/.env','credentials.json','test.pem','data/unknown.json','test.bundle','../../secret','data//catalog.js','data/../data/catalog.js'])ok(!c.mayPublish(file));
  for(const p of ['write','maintain','admin'])ok(access.isReviewerPermission(p));for(const p of ['maintain','admin'])ok(access.isAuthorizerPermission(p));
@@ -47,6 +76,35 @@ const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-mani
   const r=s.scanPublicTree({base:dir,files:['README.md','agent.md','.env','unexpected.json']});
   eq(r.findings.map(x=>x.rule).sort(),['github-token','private-never-commit','unclassified'].sort());ok(!JSON.stringify(r).includes(fake));
   const fakePath='docs/'+fake+'.md';const a=s.scanPublicTree({base:dir,files:[fakePath]});eq(a.findings[0].file,'(redacted credential-shaped path)');ok(!JSON.stringify(a).includes(fake));
+  // Same bytes under a review/ledger identity still receive their original
+  // JSON and base64 semantic checks, not just the runtime body scan.
+  const packet={events:[{note:fake}]},escaped=Buffer.from(JSON.stringify(packet).replace(fake,'\\u0067'+fake.slice(1)));
+  const ledger=Buffer.from(JSON.stringify({transactions:[{packetBase64:Buffer.from(JSON.stringify(packet)).toString('base64')}]}));
+  const bodyMap=new Map([
+   ['runtime/a.js',clean],['runtime/b.js',Buffer.from(clean)],['runtime/c.js',bad],['runtime/d.js',Buffer.from(bad)],
+   ['runtime/e.json',escaped],['review-submissions/sample.json',escaped],
+   ['runtime/f.json',ledger],['data/publication-ledger.json',ledger],
+   ['runtime/binary.js',Buffer.from([0])],['runtime/invalid.js',Buffer.from([255])],
+   ['runtime/private/blocked.js',clean],['runtime/nontext.png',clean],
+   ['runtime/malformed.json',Buffer.from('{')],['review-submissions/malformed.json',Buffer.from('{')],
+   ['runtime/'+fake+'.js',clean]
+  ]);
+  const fixtureReport=s.scanPublicTree({files:[...bodyMap.keys(),'runtime/missing.js'],contents:bodyMap});
+  eq(fixtureReport.findings.map(x=>[x.file,x.rule]),[
+   ['(redacted credential-shaped path)','credential-shaped-filename'],
+   ['data/publication-ledger.json','decoded-github-token'],['review-submissions/malformed.json','invalid-public-review-or-ledger-json'],
+   ['review-submissions/sample.json','decoded-github-token'],
+   ['runtime/binary.js','unreadable-nontext-or-oversized'],['runtime/c.js','github-token'],['runtime/d.js','github-token'],
+   ['runtime/invalid.js','unreadable-nontext-or-oversized'],['runtime/missing.js','unreadable-nontext-or-oversized'],
+   ['runtime/nontext.png','unreviewed-file-type'],['runtime/private/blocked.js','private-never-commit']
+  ]);
+  ok(!JSON.stringify(fixtureReport).includes(fake));
+  const realRuntime=path.join(dir,'runtime');fs.mkdirSync(realRuntime);fs.writeFileSync(path.join(realRuntime,'a.js'),clean);
+  fs.symlinkSync(path.join(realRuntime,'a.js'),path.join(realRuntime,'b.js'));
+  eq(s.scanPublicTree({base:dir,files:['runtime/a.js','runtime/b.js']}).findings,[{file:'runtime/b.js',rule:'unreadable-nontext-or-oversized'}]);
+  fs.writeFileSync(path.join(realRuntime,'a.js'),bad);
+  eq(s.scanPublicTree({base:dir,files:['runtime/a.js']}).findings,[{file:'runtime/a.js',rule:'github-token'}]);
+  console.log('Stage 95: exact clean-body reuse, same-size and mutable collisions, capacity fallbacks, every path/decoded note, and fresh disk checks verified.');
   const repo=path.join(temp,'repo');fs.mkdirSync(repo);
   const git=(...args)=>execFileSync('git',args,{cwd:repo,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
   git('init','-b','gh-pages');git('config','user.email','fixture@example.invalid');git('config','user.name','Security fixture');
