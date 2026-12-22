@@ -180,17 +180,27 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
  if(!$('simple-query'))return;
  const economy=$('query-economy'),indicator=$('query-indicator'),from=$('query-from'),to=$('query-to'),period=$('query-period'),custom=$('query-custom'),button=$('query-run'),status=$('query-status'),section=$('query-result');
  function option(id,text){const o=doc.createElement('option');o.value=id;o.textContent=text;return o}
- function choices(select,groups,q=''){
-  const prior=select.value;select.replaceChildren();let found=false,n=0;
-  for(const [label,items] of groups){const g=doc.createElement('optgroup');g.label=label;
-   for(const [id,value] of Object.entries(items)){const name=Array.isArray(value)?value[0]:value;if(q&&!(id+' '+name).normalize('NFKC').toLowerCase().includes(q))continue;
-    g.append(option(id,name));n++;found||=id===prior;}
-   if(g.children.length)select.append(g);
-  }
-  if(found)select.value=prior;else if(q){select.append(option('',n?'請選擇（'+n+' 項）':'沒有符合選項'));select.value='';}
+ function choices(select,groups,fallback){
+  const rows=groups.map(([label,items])=>{
+   const g=doc.createElement('optgroup');g.label=label;
+   return [g,Object.entries(items).map(([id,v])=>[option(id,Array.isArray(v)?v[0]:v)])];
+  }),blank=option('','');
+  let last,q0,visible,ids;
+  return(q='')=>{
+   if(q!==q0){
+    q0=q;visible=rows.map(([g,items])=>[g,items.filter(r=>!q||(r[1]??=(r[0].value+' '+r[0].textContent).normalize('NFKC').toLowerCase()).includes(q)).map(([o])=>o)]).filter(([,items])=>items.length);
+    ids=visible.flatMap(([,items])=>items.map(o=>o.value));
+   }
+   const prior=select.value,found=ids.includes(prior),missing=!!q&&!found,key=ids.join()+'|'+missing;
+   if(key!==last){
+    last=key;const nodes=visible.map(([g,items])=>{g.replaceChildren(...items);return g});
+    if(missing){blank.textContent=ids.length?'請選擇（'+ids.length+' 項）':'沒有符合選項';nodes.push(blank)}
+    select.replaceChildren(...nodes);
+   }
+   const wanted=found?prior:q?'':fallback;
+   if(select.value!==wanted)select.value=wanted;
+  };
  }
- choices(economy,ECONOMY_GROUPS);choices(indicator,INDICATOR_GROUPS);
- economy.value='HKG';indicator.value='NY.GDP.MKTP.CD';
  from.max=to.max=String(now().getUTCFullYear());
  period.value='5';
  function applyPeriod(){
@@ -203,9 +213,10 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
  const valid=()=>Object.hasOwn(ECONOMIES,economy.value)&&Object.hasOwn(INDICATORS,indicator.value);
  function changed(){button.disabled=running||!valid();if(last)status.textContent='選項已變更；下方為上一次查詢。';}
  for(const c of controls.slice(0,5))c.addEventListener('input',changed);
- for(const [search,select,groups,fallback] of [[es,economy,ECONOMY_GROUPS,'HKG'],[is,indicator,INDICATOR_GROUPS,'NY.GDP.MKTP.CD']])search.addEventListener('input',()=>{
-  const q=search.value.trim().normalize('NFKC').toLowerCase();choices(select,groups,q);if(!q&&!select.value)select.value=fallback;changed();
- });
+ for(const [search,select,groups,fallback] of [[es,economy,ECONOMY_GROUPS,'HKG'],[is,indicator,INDICATOR_GROUPS,'NY.GDP.MKTP.CD']]){
+  const render=choices(select,groups,fallback);render();
+  search.addEventListener('input',()=>{const q=search.value.trim().normalize('NFKC').toLowerCase();render(q);changed()});
+ }
  button.addEventListener('click',async()=>{
   if(running||!valid())return;
   running=true;controls.forEach(c=>c.disabled=true);status.textContent='正在讀取世界銀行數據…';section.setAttribute('aria-busy','true');

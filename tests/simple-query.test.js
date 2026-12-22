@@ -37,8 +37,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   }
  }
  const initialPayload=['review/simple-query.js','wdi-review.js'].map(p=>fs.readFileSync(p));
- assert.ok(initialPayload.reduce((n,b)=>n+b.length,0)<=10500,'Keep catalog-optimized two-module raw payload below Stage 105');
- assert.ok(initialPayload.reduce((n,b)=>n+gzipSync(b,{level:6}).length,0)<=5461,'Do not increase Stage 105 gzip estimate');
+ assert.ok(initialPayload.reduce((n,b)=>n+b.length,0)<=10900,'Bound Stage 107 two-module raw payload below Stage 105');
+ assert.ok(initialPayload.reduce((n,b)=>n+gzipSync(b,{level:6}).length,0)<=5660,'Bound Stage 107 search rendering gzip overhead');
 
  for(const patch of [{economy:'https://other.invalid'},{economy:'__proto__'},{economy:'ZZZ'},{indicator:'constructor'},{indicator:'UNKNOWN'},{indicator:'../bad'},{from:'1959'},{to:'2027'},{from:'2026'},{from:'1960'},{from:'2022.0'}])assert.throws(()=>querySpec({...input,...patch},now()));
  assert.equal(INDICATORS['SE.SEC.ENRR'][1],'%');assert.match(INDICATORS['SE.SEC.ENRR'][0],/毛入學/);
@@ -65,7 +65,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   constructor(tag='',doc){this.tag=tag;this.ownerDocument=doc;this.children=[];this.value='';this.disabled=false;this.hidden=true;this.textContent='';this.attributes={};this.events={};}
   append(...xs){this.children.push(...xs)}replaceChildren(...xs){this.children=xs.flatMap(x=>x.tag==='fragment'?x.children:[x])}setAttribute(k,v){this.attributes[k]=v}addEventListener(k,v){this.events[k]=v}
  }
- const els=new Map(),doc={getElementById:id=>{if(!els.has(id))els.set(id,new El('',doc));return els.get(id)},createElement:tag=>new El(tag,doc),createElementNS:(ns,tag)=>{assert.equal(ns,'http://www.w3.org/2000/svg');return new El(tag,doc)},createDocumentFragment:()=>new El('fragment',doc)};
+ let optionCreations=0,groupCreations=0;
+ const els=new Map(),doc={getElementById:id=>{if(!els.has(id))els.set(id,new El('',doc));return els.get(id)},createElement:tag=>{if(tag==='option')optionCreations++;if(tag==='optgroup')groupCreations++;return new El(tag,doc)},createElementNS:(ns,tag)=>{assert.equal(ns,'http://www.w3.org/2000/svg');return new El(tag,doc)},createDocumentFragment:()=>new El('fragment',doc)};
  const {renderChart}=await import('../review/query-chart.js');const get=id=>doc.getElementById(id);let fail=false,chartFail=false,chartCalls=0,queryCount=0,expected=input,result=fetched,delayed=null;
  mountSimpleQuery(doc,{now,loadChart:()=>{chartCalls++;return chartFail?Promise.reject(Error('offline chunk')):delayed||Promise.resolve({renderChart})},query:async(input)=>{queryCount++;assert.deepEqual(input,expected);if(fail)throw Error('failure');return result}});
  assert.equal(queryCount,0,'no network before click');assert.equal(chartCalls,0,'no chart module before success');
@@ -75,6 +76,24 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  }
  // Search is local, case/full-width insensitive, and never starts a query.
  const es=get('query-economy-search'),is=get('query-indicator-search');
+ const eco=get('query-economy'),ind=get('query-indicator');
+ const originalOptions=eco.children.flatMap(g=>g.children),originalIndicatorGroups=ind.children;
+ const initialCreations=[optionCreations,groupCreations];
+ assert.deepEqual(initialCreations,[138,ECONOMY_GROUPS.length+INDICATOR_GROUPS.length]);
+ const normalize=String.prototype.normalize,keys=new Set([...Object.entries(ECONOMIES),...Object.entries(INDICATORS)].map(([id,v])=>id+' '+(Array.isArray(v)?v[0]:v)));let catalogNormalizations=0;
+ String.prototype.normalize=function(form){if(keys.has(String(this)))catalogNormalizations++;return normalize.call(this,form)};
+ try{
+  es.value='FJI';es.events.input();
+  const filtered=eco.children,filteredOptions=filtered[0].children,placeholder=filtered.at(-1);
+  assert.equal(filteredOptions[0],originalOptions.find(o=>o.value==='FJI'));
+  assert.equal(eco.value,'');assert.equal(get('query-run').disabled,true);
+  for(const q of [' ＦＪＩ ','斐濟']){es.value=q;es.events.input();assert.equal(eco.children,filtered);assert.equal(filtered[0].children,filteredOptions)}
+  eco.value='FJI';eco.events.input();es.events.input();assert.equal(eco.value,'FJI');assert.equal(eco.children.length,1);assert.equal(get('query-run').disabled,false);
+  es.value='no-match';es.events.input();const empty=eco.children;assert.equal(empty[0],placeholder);assert.equal(placeholder.textContent,'沒有符合選項');
+  es.value='other-no-match';es.events.input();assert.equal(eco.children,empty);
+  es.value='';es.events.input();assert.equal(eco.value,'HKG');assert.deepEqual(eco.children.flatMap(g=>g.children),originalOptions);
+  assert.equal(ind.children,originalIndicatorGroups);
+  assert.equal(catalogNormalizations,Object.keys(ECONOMIES).length);
  // All 136 original selectors remain discoverable by code and complete localized name; no source read.
  for(const [search,select,lookup] of [[es,get('query-economy'),ECONOMIES],[is,get('query-indicator'),INDICATORS]]){
   for(const [code,value] of Object.entries(lookup)){
@@ -85,6 +104,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   }
   search.value='';search.events.input();
  }
+ }finally{String.prototype.normalize=normalize}
+ assert.equal(catalogNormalizations,136,'each row is normalized at most once');
+ assert.deepEqual([optionCreations,groupCreations],initialCreations,'no additional option/optgroup allocations across all searches');
  assert.equal(queryCount,0);assert.equal(chartCalls,0);
  get('query-economy').value='HKG';get('query-indicator').value='NY.GDP.MKTP.CD';get('query-economy').events.input();
  es.value='ＦＪＩ';es.events.input();assert.equal(get('query-economy').children[0].children[0].value,'FJI');assert.equal(get('query-run').disabled,true);

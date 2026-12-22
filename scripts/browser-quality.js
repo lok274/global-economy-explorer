@@ -567,6 +567,26 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('comparison-ui-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/comparison-ui.js'))"));
         await evalJS("(()=>{for(const id of ['query-economy','query-indicator']){const q=document.getElementById(id+'-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById(id);s.value=id==='query-economy'?'HKG':'NY.GDP.MKTP.CD';s.dispatchEvent(new Event('input'))}})()");
         add('query-catalog-restored-parity',chartRequests===0&&await catalogHash()===stage105CatalogHash);
+        // Stage 107: native select semantics and DOM reuse, without another WDI request.
+        add('query-search-node-reuse',chartRequests===0&&await evalJS(`(()=>{
+         const q=document.getElementById('query-economy-search'),s=document.getElementById('query-economy'),i=document.getElementById('query-indicator');
+         const original=[...s.options],groups=[...s.children],other=[...i.options],search=v=>{q.value=v;q.dispatchEvent(new Event('input'))};
+         search('FJI');const fiji=s.options[0],blank=s.options[1];
+         if(fiji!==original.find(o=>o.value==='FJI')||s.value!==''||!document.getElementById('query-run').disabled)return false;
+         s.value='FJI';s.dispatchEvent(new Event('input'));search('FJI');
+         if(s.value!=='FJI'||s.options.length!==1||document.getElementById('query-run').disabled)return false;
+         search('no-match');if(s.options[0]!==blank||blank.textContent!=='沒有符合選項'||s.value!=='')return false;
+         search('');return s.value==='HKG'&&original.length===s.options.length&&original.every((o,j)=>o===s.options[j])&&groups.every((g,j)=>g===s.children[j])&&other.every((o,j)=>o===i.options[j]);
+        })()`));
+        add('query-search-equivalent-no-mutation',chartRequests===0&&await evalJS(`(()=>{
+         const q=document.getElementById('query-economy-search'),s=document.getElementById('query-economy'),search=v=>{q.value=v;q.dispatchEvent(new Event('input'))};
+         search('FJI');const observer=new MutationObserver(()=>{});observer.observe(s,{childList:true,subtree:true});
+         search(' ＦＪＩ ');search('斐濟');const same=observer.takeRecords().length===0;
+         search('no-match');observer.takeRecords();search('other-no-match');const empty=observer.takeRecords().length===0;
+         observer.disconnect();search('');return same&&empty&&s.value==='HKG'&&s.options.length===86&&!document.getElementById('query-run').disabled;
+        })()`));
+        add('query-search-restored-catalog',chartRequests===0&&await catalogHash()===stage105CatalogHash);
+
 
 
         await evalJS("document.getElementById('query-period').value='custom';document.getElementById('query-period').dispatchEvent(new Event('change'));document.getElementById('query-from').value='2019';document.getElementById('query-to').value='2025';document.getElementById('query-run').focus()");
