@@ -184,3 +184,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 100 — Release Payload Verification Optimization
 
 [發布套件內容核驗](release-management.md#stage-100--release-payload-verification-optimization) 重用 Stage 90 既有有界逐 byte 內容摘要工具，每次獨立磁碟核驗建立新 memo；保留每路徑安全讀取、種類／大小／SHA-256 核對，及 active closure 獨立再讀、內容 ID、READY 與重新開啟閘門。Stage 99 三環境正式工件每輪 1,470 次 Runtime payload 摘要降至 743 次（少 727 次，49.5%），全部套件 ID 與原核驗一致，Runtime 讀取次數不變。不是總 CI 耗時或費用減幅。無跨套件／跨次快取、額外依賴、前端 Runtime、工件、權限、備份復原、安全政策或正式研究數據修改；維持現行兩個維護入口及 `npm test`，不增加操作步驟。
+
+## Stage 101 — WDI Coverage & Query Discovery
+
+[簡易數據查詢](simple-wdi-query.md#stage-101--wdi-coverage--query-discovery) 白名單由 65 個獨立經濟體、35 項指標擴至 85／50（另保留歐盟聚合），主查詢新增繁體名稱／代碼本機篩選；地圖及比較同用白名單。選項搜尋不擷取資料，明確查詢仍採固定 WDI GET、年期／超時／大小限制，原始引證、缺值及預測提示保留。初始兩個模組限 12,000 bytes；效能 v22 僅調整 WDI 延遲可達 JS 額度，舊報告維持相容。保留正式研究數據、原有 runtime、安全、發布及完整備份復原；不新增維護指令、套件或資料服務。

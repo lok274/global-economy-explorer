@@ -539,11 +539,18 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
        chartTesting=true;chartRequests=0;mapRetryAttempts=trendRetryAttempts=indicatorRetryAttempts=0;
        try{
         await c.send('Page.navigate',{url:simpleUrl});
-        add('simple-query-ready',await wait("location.href==="+JSON.stringify(simpleUrl)+"&&document.readyState==='complete'&&document.getElementById('query-economy').options.length===66&&document.getElementById('query-indicator').options.length===35&&document.getElementById('legacy-review').hidden"));
+        add('simple-query-ready',await wait("location.href==="+JSON.stringify(simpleUrl)+"&&document.readyState==='complete'&&document.getElementById('query-economy').options.length===86&&document.getElementById('query-indicator').options.length===50&&document.getElementById('legacy-review').hidden"));
         const reviewPrefix=manifest.pages.find(p=>p.page==='wdi-review.html').bootstrap.slice(0,-'wdi-review.js'.length);
         add('simple-query-versioned-css',await evalJS("(()=>{const href="+JSON.stringify(server.origin+'/'+reviewPrefix+'wdi-review.css')+";const css=[...document.styleSheets].find(s=>s.href===href);return !!css&&[...css.cssRules].some(r=>r.selectorText==='.query-trend')&&!performance.getEntriesByType('resource').some(r=>r.name==="+JSON.stringify(server.origin+'/wdi-review.css')+")})()"));
         add('simple-query-lazy-chart',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/query-chart.js'))"));
         add('map-lazy-cold',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/economy-map.js')||r.name.endsWith('/review/economy-map-data.js'))"));
+        add('query-transport-lazy',await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/query-transport.js'))"));
+        await evalJS("(()=>{const q=document.getElementById('query-economy-search'),i=document.getElementById('query-indicator-search');q.value='FJI';q.dispatchEvent(new Event('input'));i.value='SH.H2O.BASW.ZS';i.dispatchEvent(new Event('input'))})()");
+        add('query-catalog-search',chartRequests===0&&await evalJS("document.querySelector('#query-economy option[value=FJI]')&&document.querySelector('#query-indicator option[value=\"SH.H2O.BASW.ZS\"]')&&document.getElementById('query-run').disabled"));
+        await evalJS("(()=>{const i=document.getElementById('query-indicator-search');i.value='no-match';i.dispatchEvent(new Event('input'));document.getElementById('query-run').click()})()");
+        add('query-no-match-no-read',chartRequests===0&&await evalJS("document.getElementById('query-run').disabled&&document.getElementById('query-indicator').options.length===1"));
+        await evalJS("(()=>{for(const id of ['query-economy','query-indicator']){const q=document.getElementById(id+'-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById(id);s.value=id==='query-economy'?'HKG':'NY.GDP.MKTP.CD';s.dispatchEvent(new Event('input'))}})()");
+
 
         await evalJS("document.getElementById('query-period').value='custom';document.getElementById('query-period').dispatchEvent(new Event('change'));document.getElementById('query-from').value='2019';document.getElementById('query-to').value='2025';document.getElementById('query-run').focus()");
         await key('Enter');
@@ -589,10 +596,10 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("document.getElementById('indicator-compare-clear').click()");
         add('indicator-clear-no-network',chartRequests===5&&await evalJS("document.querySelector('.indicator-out').children.length===0"));
         await evalJS("document.getElementById('economy-map').open=true");
-        add('map-65-offline-points',await wait("document.querySelectorAll('.map-vector circle').length===65&&document.querySelector('.map-vector path').getAttribute('d').length>10000&&document.getElementById('map-economy').options.length===66"));
+        add('map-85-offline-points',await wait("document.querySelectorAll('.map-vector circle').length===85&&document.querySelector('.map-vector path').getAttribute('d').length>10000&&document.getElementById('map-economy').options.length===86"));
         add('map-open-no-api',chartRequests===5);
         await evalJS("(()=>{const r=document.getElementById('map-region');r.value='東亞及東南亞';r.dispatchEvent(new Event('change'));document.getElementById('map-focus-region').click()})()");
-        add('map-region-zoom',await evalJS("document.querySelectorAll('.map-vector circle').length===12&&document.querySelector('.map-vector').getAttribute('viewBox')!=='0 0 720 360'"));
+        add('map-region-zoom',await evalJS("document.querySelectorAll('.map-vector circle').length===15&&document.querySelector('.map-vector').getAttribute('viewBox')!=='0 0 720 360'"));
         await evalJS("(()=>{document.getElementById('map-world-view').click();const r=document.getElementById('map-region');r.value='';r.dispatchEvent(new Event('change'));const q=document.getElementById('map-search');q.value='USA';q.dispatchEvent(new Event('input'))})()");
         add('map-search-selection',await evalJS("document.querySelectorAll('.map-vector circle').length===1&&document.getElementById('map-economy').value==='USA'"));
         await evalJS("(()=>{document.getElementById('map-apply').click();document.getElementById('map-add').click();const q=document.getElementById('map-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById('map-economy');s.value='JPN';s.dispatchEvent(new Event('change'));document.getElementById('map-add').click();const y=document.getElementById('map-year');y.value='2025';y.dispatchEvent(new Event('change'));document.getElementById('map-run').focus()})()");

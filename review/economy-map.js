@@ -19,7 +19,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
  filters.append(region.l,searchLabel,list.l);actions.append(zoom,world,apply,add);fields.append(ind.l,yearLabel);dataActions.append(run,retry,clear);
  const source=el('p','地圖底圖：'),ne=el('a','Natural Earth（公開領域）'),wb=el('a','World Bank 經濟體位置資料');
  ne.href='https://www.naturalearthdata.com/downloads/110m-physical-vectors/';wb.href='https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries';for(const a of [ne,wb]){a.target='_blank';a.rel='noopener noreferrer'}source.append(ne,el('span','；位置：'),wb,el('span','。陸地輪廓及代表位置僅作地理導覽，不表示行政邊界、政治立場或統計覆蓋面積。'));
- host.replaceChildren(el('p','65 個 WDI 經濟體有代表位置；歐盟聚合只列於清單。點選或搜尋後可套用至主要查詢，不會自動讀取數據。'),filters,actions,info,graphHost,legend,source,el('h3','地圖數據（最多五個經濟體）'),picked,fields,dataActions,status,resultsHost);
+ host.replaceChildren(el('p','85 個 WDI 經濟體有代表位置；歐盟聚合只列於清單。點選或搜尋後可套用至主要查詢，不會自動讀取數據。'),filters,actions,info,graphHost,legend,source,el('h3','地圖數據（最多五個經濟體）'),picked,fields,dataActions,status,resultsHost);
  let active=get('query-economy')?.value||'HKG';if(!Object.hasOwn(ECONOMIES,active))active='HKG';
  let selected=Object.hasOwn(LOCATIONS,active)?[active]:[],results=[],failed=[],errors={},busy=false,zoomed=false,scope=null;
  region.s.value='';ind.s.value=get('query-indicator')?.value||'NY.GDP.MKTP.CD';if(!Object.hasOwn(INDICATORS,ind.s.value))ind.s.value='NY.GDP.MKTP.CD';
@@ -77,7 +77,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
   t.setAttribute('aria-label','地圖同年原始數據');t.append(head,body);const scroll=el('div','','scroll trend-insight-scroll');scroll.setAttribute('tabindex','0');scroll.append(t);resultsHost.replaceChildren(el('h4','同年度經濟體快照比較'),el('p','按選取順序；'+m.count+' / '+selected.length+' 個非 F 有值。'+(m.count?'零基準 '+m.min+' 至 '+m.max:'無可繪製值')+'；非 F 不保證為確認實績。','trend-note'),scroll)
  }
  region.s.addEventListener('change',populate);search.addEventListener('input',populate);list.s.addEventListener('change',()=>choose(list.s.value));zoom.addEventListener('click',()=>{zoomed=true;draw()});world.addEventListener('click',()=>{zoomed=false;draw()});
- apply.addEventListener('click',()=>{const control=get('query-economy');if(!control||!active)return;if(control.disabled){info.textContent='主要查詢進行中；稍後再套用。';return}control.value=active;control.dispatchEvent(new Event('input',{bubbles:true}));control.dispatchEvent(new Event('change',{bubbles:true}));info.textContent=ECONOMIES[active]+' 已套用至主要查詢；請按查詢數據。'});
+ apply.addEventListener('click',()=>{const control=get('query-economy');if(!control||!active)return;if(control.disabled){info.textContent='主要查詢進行中；稍後再套用。';return}const filter=get('query-economy-search');if(filter?.value){filter.value='';filter.dispatchEvent(new Event('input',{bubbles:true}))}control.value=active;control.dispatchEvent(new Event('input',{bubbles:true}));control.dispatchEvent(new Event('change',{bubbles:true}));info.textContent=ECONOMIES[active]+' 已套用至主要查詢；請按查詢數據。'});
  add.addEventListener('click',()=>{if(busy||!Object.hasOwn(LOCATIONS,active))return;if(selected.includes(active))selected=selected.filter(c=>c!==active);else if(selected.length<5)selected.push(active);reset();draw()});
  clear.addEventListener('click',()=>{if(busy)return;selected=[];reset();draw()});
  for(const [c,event] of [[ind.s,'change'],[year,'input'],[year,'change']])c.addEventListener(event,()=>{if(!busy){reset();draw()}});

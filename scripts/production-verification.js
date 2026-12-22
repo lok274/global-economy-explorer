@@ -75,6 +75,7 @@ async function selectTargets(manifest,read){
  reference.files.forEach(add);
  const review=prefix('wdi-review.html');
  for(const p of ['wdi-review.css','review/simple-query.js','review/query-chart.js','review/trend-model.js','review/indicator-model.js','review/indicator-comparison.js','review/economy-map.js','review/economy-map-model.js','review/economy-map-data.js'])add(review+p);
+ if(has(review+'review/query-transport.js'))add(review+'review/query-transport.js');
  // Bounded manifest-defined compatibility entrypoints, not every historical Git file.
  for(const root of manifest.runtimeRetention.compatibilityRoots){
   if(prefixes.has(root))continue;

@@ -1,11 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
- const {querySpec,parseResult,fetchQuery,statusLabel,periodYears,mountSimpleQuery,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS}=await import('../review/simple-query.js');
+ const {querySpec,fetchQuery,statusLabel,periodYears,mountSimpleQuery,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS}=await import('../review/simple-query.js');
+ const {parseResult,readQuery}=await import('../review/query-transport.js');
  const now=()=>new Date('2026-12-20T00:00:00Z'),input={economy:'HKG',indicator:'NY.GDP.MKTP.CD',from:'2022',to:'2025'},spec=querySpec(input,now());
  assert.equal(new URL(spec.url).origin,'https://api.worldbank.org');assert.equal(new URL(spec.url).searchParams.get('source'),'2');
  assert.deepEqual(periodYears('5',now()),{from:'2021',to:'2025'});assert.deepEqual(periodYears('10',now()),{from:'2016',to:'2025'});assert.deepEqual(periodYears('20',now()),{from:'2006',to:'2025'});assert.deepEqual(periodYears('latest',now()),{from:'1987',to:'2026'});assert.deepEqual(periodYears('latest',new Date('1980-01-01T00:00:00Z')),{from:'1960',to:'1980'});assert.throws(()=>periodYears('bad',now()));
- assert.equal(Object.keys(ECONOMIES).length,66);assert.equal(Object.keys(INDICATORS).length,35);
- assert.deepEqual(Object.keys(ECONOMY_GROUPS.at(-1)[1]),['EUU']);assert.equal(Object.keys(ECONOMIES).filter(x=>x!=='EUU').length,65);
+ assert.equal(Object.keys(ECONOMIES).length,86);assert.equal(Object.keys(INDICATORS).length,50);
+ assert.deepEqual(Object.keys(ECONOMY_GROUPS.at(-1)[1]),['EUU']);assert.equal(Object.keys(ECONOMIES).filter(x=>x!=='EUU').length,85);
  for(const [groups,lookup] of [[ECONOMY_GROUPS,ECONOMIES],[INDICATOR_GROUPS,INDICATORS]]){
   const codes=groups.flatMap(([,items])=>Object.keys(items));assert.equal(new Set(codes).size,codes.length);assert.deepEqual(codes,Object.keys(lookup));assert.ok(Object.isFrozen(groups)&&Object.isFrozen(lookup));
  }
@@ -21,6 +22,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.match(INDICATORS['GC.DOD.TOTL.GD.ZS'][0],/中央政府/);assert.match(INDICATORS['SL.EMP.TOTL.SP.ZS'][0],/ILO/);
  assert.ok(fs.statSync('review/simple-query.js').size+fs.statSync('wdi-review.js').size<=12000);
  for(const patch of [{economy:'https://other.invalid'},{economy:'__proto__'},{economy:'ZZZ'},{indicator:'constructor'},{indicator:'UNKNOWN'},{indicator:'../bad'},{from:'1959'},{to:'2027'},{from:'2026'},{from:'1960'},{from:'2022.0'}])assert.throws(()=>querySpec({...input,...patch},now()));
+ assert.equal(INDICATORS['SE.SEC.ENRR'][1],'%');assert.match(INDICATORS['SE.SEC.ENRR'][0],/毛入學/);
+ assert.equal(INDICATORS['NY.GDP.MKTP.KD'][1],'2015 年不變美元');
+ assert.equal(INDICATORS['SH.DYN.MORT'][1],'每千名活產嬰兒');
+ for(const code of ['FJI','LAO','CIV','RWA','ECU','PNG'])assert.ok(ECONOMIES[code]);
+ await assert.rejects(()=>readQuery({economy:'ZZZ',indicator:input.indicator,first:2022,last:2025,url:'https://other.invalid'},{now,fetcher:()=>assert.fail('invalid spec reached network')}));
  const makeRow=(date,value,obs_status='',footnote='')=>({indicator:{id:input.indicator},countryiso3code:input.economy,date,value,obs_status,footnote});
  const payload=[{sourceid:'2',page:1,pages:1,total:3,lastupdated:'2026-12-16'},[makeRow('2025',null),makeRow('2022',0),makeRow('2024',1.23,'F','<b>plain</b>')]];
  const parsed=parseResult(payload,spec);
@@ -48,6 +54,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   assert.deepEqual(get(id).children.map(g=>g.label),groups.map(([label])=>label));
   assert.deepEqual(get(id).children.flatMap(g=>g.children.map(o=>o.value)),groups.flatMap(([,items])=>Object.keys(items)));
  }
+ // Search is local, case/full-width insensitive, and never starts a query.
+ const es=get('query-economy-search'),is=get('query-indicator-search');
+ es.value='ＦＪＩ';es.events.input();assert.equal(get('query-economy').children[0].children[0].value,'FJI');assert.equal(get('query-run').disabled,true);
+ get('query-economy').value='FJI';get('query-economy').events.input();assert.equal(get('query-run').disabled,false);
+ is.value='基本飲用水';is.events.input();assert.equal(get('query-indicator').children[0].children[0].value,'SH.H2O.BASW.ZS');assert.equal(get('query-run').disabled,true);
+ is.value='no-match';is.events.input();assert.equal(get('query-indicator').children[0].textContent,'沒有符合選項');
+ await get('query-run').events.click();assert.equal(queryCount,0);
+ es.value='';es.events.input();is.value='';is.events.input();get('query-economy').value='HKG';get('query-indicator').value='NY.GDP.MKTP.CD';get('query-economy').events.input();assert.equal(get('query-run').disabled,false);assert.equal(queryCount,0);
  assert.equal(get('query-economy').value,'HKG');assert.equal(get('query-indicator').value,'NY.GDP.MKTP.CD');assert.equal(get('query-custom').hidden,true);assert.equal(get('query-from').value,'2021');get('query-period').value='10';get('query-period').events.change();assert.equal(get('query-from').value,'2016');get('query-period').value='custom';get('query-period').events.change();assert.equal(get('query-custom').hidden,false);get('query-from').value='2022';get('query-to').value='2025';
  await get('query-run').events.click();assert.equal(queryCount,1);assert.equal(get('query-result').hidden,false);assert.equal(get('query-rows').children[0].children[1].textContent,'0');assert.equal(get('query-rows').children[2].children[4].textContent,'<b>plain</b>');assert.equal(chartCalls,1);assert.equal(get('query-chart').hidden,false);
  const old=get('query-rows').children;fail=true;await get('query-run').events.click();assert.equal(get('query-rows').children,old);assert.match(get('query-status').textContent,/上一次成功/);assert.equal(chartCalls,1);assert.equal(get('query-chart').hidden,false);
@@ -212,11 +226,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  // Stage 65: verified geography, bounded map sample, no automatic API access.
  const {LAND,LOCATIONS}=await import('../review/economy-map-data.js');
  const {REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale,snapshotBars}=await import('../review/economy-map-model.js');
- assert.equal(Object.keys(LOCATIONS).length,65);assert.deepEqual(Object.keys(LOCATIONS).sort(),Object.keys(ECONOMIES).filter(c=>c!=='EUU').sort());
+ assert.equal(Object.keys(LOCATIONS).length,85);assert.deepEqual(Object.keys(LOCATIONS).sort(),Object.keys(ECONOMIES).filter(c=>c!=='EUU').sort());
  assert.ok(/^M[-0-9, lZM]+Z$/.test(LAND));assert.ok(LAND.length>10000);assert.deepEqual(LOCATIONS.HKG.slice(0,2),[114.109,22.396]);assert.equal(LOCATIONS.EUU,undefined);
  for(const [lon,lat] of Object.values(LOCATIONS)){const [x,y]=project(lon,lat);assert.ok(x>=0&&x<=720&&y>=0&&y<=360)}
  assert.deepEqual(mapChoices('','hong kong'),[]);assert.deepEqual(mapChoices('',' HKG '),['HKG']);assert.deepEqual(mapChoices('','Washington D.C.'),['USA']);
- assert.ok(mapChoices(REGIONS.HKG).includes('HKG'));assert.ok(!mapChoices(REGIONS.HKG).includes('USA'));
+ assert.deepEqual(mapChoices('','Suva'),['FJI']);assert.deepEqual(mapChoices('','盧旺達'),['RWA']);assert.ok(mapChoices(REGIONS.HKG).includes('HKG'));assert.ok(!mapChoices(REGIONS.HKG).includes('USA'));
  const mapFixture=(economy,value,status='',returned=true)=>({economy,indicator:GDP,first:2025,last:2025,rows:[{year:2025,value,status,returned,footnote:''}],updated:'2025-12-01',fetchedAt:'2026-12-20T00:00:00Z'});
  const mapRows={HKG:mapFixture('HKG',0),USA:mapFixture('USA',20),JPN:mapFixture('JPN',30,'F'),SGP:mapFixture('SGP',null),GBR:mapFixture('GBR',null,'',false)};
  for(const ids of [[],['EUU'],['HKG','HKG'],['ZZZ'],['HKG','USA','JPN','SGP','GBR','CHN']])assert.throws(()=>mapSpec(GDP,'2025',ids,now()));
@@ -246,7 +260,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  mapReads=[];await assert.rejects(()=>fetchMap(GDP,'2025',['HKG','HKG'],mapQuery,now()));assert.equal(mapReads.length,0);
  const {mountEconomyMap}=await import('../review/economy-map.js');const mapHost=new El('div',doc),mid=id=>flatten(mapHost).find(e=>e.id===id),markers=()=>flatten(mapHost).filter(e=>e.attributes['data-map-code']);
  get('query-economy').value='HKG';get('query-indicator').value=GDP;
- mountEconomyMap(mapHost,{query:mapQuery,now});assert.equal(markers().length,65);assert.equal(mapReads.length,0);assert.equal(mid('map-retry').hidden,true);
+ mountEconomyMap(mapHost,{query:mapQuery,now});assert.equal(markers().length,85);assert.equal(mapReads.length,0);assert.equal(mid('map-retry').hidden,true);
  mid('map-region').value=REGIONS.HKG;mid('map-region').events.change();assert.equal(markers().length,mapChoices(REGIONS.HKG).length);mid('map-focus-region').events.click();assert.ok(flatten(mapHost).find(e=>e.tag==='svg').attributes.viewBox!=='0 0 720 360');mid('map-world-view').events.click();assert.equal(flatten(mapHost).find(e=>e.tag==='svg').attributes.viewBox,'0 0 720 360');
  mid('map-region').value='';mid('map-region').events.change();mid('map-search').value='USA';mid('map-search').events.input();assert.equal(markers().length,1);assert.equal(mid('map-economy').value,'USA');mid('map-add').events.click();assert.equal(mapReads.length,0);
  mid('map-search').value='';mid('map-search').events.input();mid('map-economy').value='EUU';mid('map-economy').events.change();assert.equal(mid('map-add').disabled,true);assert.equal(mapReads.length,0);

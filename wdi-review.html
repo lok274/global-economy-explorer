@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-Hant" data-release-scope="scope-8aa8d7bbc4795656">
+<html lang="zh-Hant" data-release-scope="scope-c6bd388e89332a43">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.worldbank.org; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>簡易官方數據查詢與歷史快照 | Global Economy Explorer</title>
-<link rel="stylesheet" href="./runtime/review-616c6b4acadda3b3619a55b4/wdi-review.css">
-<script type="module" src="./runtime/review-616c6b4acadda3b3619a55b4/wdi-review.js"></script>
+<link rel="stylesheet" href="./runtime/review-e9cee6e1f9af8bcd0d68ff3f/wdi-review.css">
+<script type="module" src="./runtime/review-e9cee6e1f9af8bcd0d68ff3f/wdi-review.js"></script>
 </head>
 <body>
 <a class="skip" href="#review-main">跳至主要內容</a>
@@ -16,8 +16,8 @@
  <div class="section-head"><div><h1 id="simple-query-heading">簡易數據查詢</h1><p>World Bank · World Development Indicators (WDI)</p></div><a href="./wdi-review.html">歷史快照與品質工具 ↗</a></div>
  <details id="economy-map"><summary>全球經濟體互動地圖</summary><div id="economy-map-content">開啟後載入地圖。</div></details>
  <div class="query-controls">
-  <label>經濟體<select id="query-economy"></select></label>
-  <label>指標<select id="query-indicator"></select></label>
+  <div><label>搜尋經濟體<input type="search" id="query-economy-search" maxlength="80"></label><label>經濟體<select id="query-economy"></select></label></div>
+  <div><label>搜尋指標<input type="search" id="query-indicator-search" maxlength="80"></label><label>指標<select id="query-indicator"></select></label></div>
   <label>年份範圍<select id="query-period"><option value="5">最近 5 個完整年份</option><option value="10">最近 10 個完整年份</option><option value="20">最近 20 個完整年份</option><option value="latest">近 40 年內最新有值（含今年）</option><option value="custom">自訂年份</option></select></label>
   <div id="query-custom" class="query-custom" hidden><label>開始年份<input id="query-from" type="number" min="1960" step="1"></label><label>結束年份<input id="query-to" type="number" min="1960" step="1"></label></div>
   <button class="solid" type="button" id="query-run">查詢數據</button>
