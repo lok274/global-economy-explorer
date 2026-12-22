@@ -58,3 +58,7 @@ node scripts/performance-management.js --collect release-output > performance-ou
 效能評估仍對每個套件獨立完整核驗，並在每次量度重新讀取及比對相關資源大小與 SHA-256。依賴圖解析只在單次、單套件量度記憶體內保留 exact path 的已驗證依賴 metadata：模組來源文字只解析一次，靜態路徑先核對，完整可達遍歷再按需要核對動態路徑；兩個獨立 ordered traversal 及各自 visited set、初始／完整資源集合、每頁容量與 gzip 加總、最大資源排序、所有預算和報告欄位不變。不同路徑（即使同樣 bytes）仍獨立解析及解決相對依賴。不支援語法、缺失、非相對或跨 runtime 根的 import 仍拒絕量度；無跨環境、跨 run 或持久化依賴 cache，亦不改變 Stage 81 gzip memo 的範圍或原始基線。
 
 在 Stage 98 正式 commit `4e6ddd9e0c4b04f21851a28024b0b3ac7f87b3fb` 的同一份 CI 三環境實際發布工件上逐一比較（量度入口不連網；每個相關檔案仍重讀並核對摘要）：每環境 467 次模組解析降至 303 次，三環境合計 1,401 次降至 909 次（少 492 次，約 35.1%）；每環境仍讀取 341 個相關檔案一次，三份靜態量度 JSON 完全一致。此為已驗證套件的解析次數樣本，不代表瀏覽器 JS 執行、網絡請求、完整 CI 耗時或帳單下降比例。測試覆蓋不同路徑相同入口內容、動態回接、兩種遍歷、重複量度隔離及非法動態依賴拒絕。保留全部履歷、政策、安全、資料及備份復原功能，不新增依賴、工件、服務或 Runtime。
+
+## Stage 101 — WDI Coverage & Query Discovery
+
+New v22 assessments retain the exact v21 (Stage 46) fixed baseline and all caps except the WDI page's conditional reachable-JS allowance (71 to 75 KiB above the existing relative cap, only for exactly two initial modules of at most 12,000 bytes). Existing v21 and older reports retain their original comparison rules and digests; no historical baseline is rewritten. The WDI transport is deferred until explicit query. Ordinary package file/byte limits, all other page budgets and the backup and security gates are unchanged.
