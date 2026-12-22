@@ -58,11 +58,32 @@ function checkProtected(r,records,roots=r.protectedRoots.map(x=>x.root)){
  const expected=new Map(r.protectedRoots.map(x=>[x.root,x])),grouped=indexRoots(records);
  for(const p of roots)need(json(aggregateRoot(p,grouped.get(p)||[]))===json(expected.get(p)),'protected root changed or missing '+p);
 }
+// Only a byte-for-byte match may reuse a content digest. Size is a
+// candidate index, not an integrity check. Bound both retained content and
+// the worst-case work of a same-size bucket; a miss always hashes the bytes.
+const MAX_MEMO_ENTRIES=1024,MAX_MEMO_BYTES=16*1024*1024,MAX_BUCKET_ENTRIES=128,MAX_BUCKET_BYTES=1024*1024;
+function createContentDigest(){
+ const bySize=new Map();let entries=0,bytes=0;
+ return b=>{
+  const bucket=bySize.get(b.length);
+  if(bucket)for(const prior of bucket)if(prior.bytes.equals(b))return prior.sha256;
+  const sha256=sha(b),count=bucket?.length||0;
+  if(entries<MAX_MEMO_ENTRIES&&bytes+b.length<=MAX_MEMO_BYTES&&count<MAX_BUCKET_ENTRIES&&(count+1)*b.length<=MAX_BUCKET_BYTES){
+   // Own the representative bytes so even a mutable input buffer cannot
+   // invalidate the digest already associated with this memo.
+   const record={bytes:Buffer.from(b),sha256};
+   if(bucket)bucket.push(record);else bySize.set(b.length,[record]);
+   entries++;bytes+=b.length;
+  }
+  return sha256;
+ };
+}
 function sourceInventory(base=root,files=repoFiles({base})){
  const bytes=readSafe(base,REGISTRY,256*1024);need(sha(bytes)===SOURCE_REGISTRY_SHA,'source registry differs from reviewed anchor');
  const registry=readRegistry(bytes),runtime=files.filter(p=>p.startsWith('runtime/')).sort();
  need(runtime.length<=30000,'source runtime file limit');
- const records=runtime.map(p=>{need(validRoot(prefix(p))&&/^runtime\/[a-z0-9-]+\/[A-Za-z0-9_.\/-]+$/.test(p)&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'),'invalid runtime path');const b=readSafe(base,p);return {path:p,bytes:b.length,sha256:sha(b)}});
+ const digest=createContentDigest();
+ const records=runtime.map(p=>{need(validRoot(prefix(p))&&/^runtime\/[a-z0-9-]+\/[A-Za-z0-9_.\/-]+$/.test(p)&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'),'invalid runtime path');const b=readSafe(base,p);return {path:p,bytes:b.length,sha256:digest(b)}});
  need(distinct(runtime).length===runtime.length,'duplicate source runtime path');
  checkProtected(registry,records);
  const roots=distinct(runtime.map(prefix));need(roots.length<=2000,'source runtime root limit');
@@ -100,4 +121,4 @@ async function main(){
  console.log(JSON.stringify(summarize(sourceInventory(),active),null,2));
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={REGISTRY,rootRecord,runtimeRoot:prefix,indexRoots,readRegistry,sourceInventory,selection,verifyRetention,summarize};
+module.exports={REGISTRY,rootRecord,runtimeRoot:prefix,indexRoots,readRegistry,createContentDigest,sourceInventory,selection,verifyRetention,summarize};
