@@ -22,7 +22,7 @@ function computeImpact(records,index=IMPACT_INDEX){
   const row=known.get(p);
   if(!row||status==='D'){unknownPaths.push(p);index.pages.forEach(x=>pages.add(x));mark(2,'security','data','deployment','affected-pages');continue}
   row.owners.forEach(x=>pages.add(x));
-  if(/^(?:data|schemas|config|configuration|security|release|recovery|\.github)\//.test(p)||/^(?:scripts\/|package\.json$|\.gitignore$)/.test(p)||row.c!=='public-code'){mark(2,'security','data','deployment');if(row.owners.length===0)index.pages.forEach(x=>pages.add(x))}
+  if(/^(?:data|schemas|config|configuration|security|release|recovery|\.github)\//.test(p)||/^(?:scripts\/|tests\/|package\.json$|\.gitignore$)/.test(p)||(p.startsWith('docs/')&&!p.endsWith('.md'))||row.c!=='public-code'){mark(2,'security','data','deployment');if(row.owners.length===0)index.pages.forEach(x=>pages.add(x))}
   else if(/^(?:docs\/|README\.md$|agent\.md$|SECURITY\.md$)/.test(p)){if(p==='SECURITY.md')mark(2,'security')}
   else mark(1);
  }
