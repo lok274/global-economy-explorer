@@ -140,3 +140,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 89 — Validation Pipeline Cost Optimization
 
 [發布驗收流程](release-management.md#stage-89--validation-pipeline-cost-optimization) 移除 CI 中與後續必跑三環境完整套件批次重覆的唯讀 `--verify` 指令；保留本機 `npm test`、獨立發布／runtime 歷史測試及 audit、來源預檢、逐環境 manifest／寫入／獨立磁碟核驗及所有其他驗收與留存閘門。Stage 88 樣本避免三次全歷史清單掃描（61,176 筆 runtime 記錄造訪）；移除指令三次本機測量的中位數為 6.94 秒，並非總 CI 時間或帳單減幅保證。新增維護測試拒絕重覆指令、漏測或弱化套件閘門；無前端 runtime、正式研究資料、權限、備份復原或部署政策變更。
+
+## Stage 90 — Runtime History Digest Optimization
+
+[歷史 Runtime 內容摘要](runtime-lifecycle.md#stage-90--runtime-history-digest-optimization) 僅於每次獨立來源 audit 內，以檔案大小篩選候選並完整逐 byte 比較，確認與當次已 SHA-256 核驗的代表內容完全一致才重用摘要。每個路徑仍獨立讀取及核對，保留歷史根摘要、registry、正式數據、安全、三環境套件及備份復原驗證。記憶體上限 1,024 份／16 MiB，每大小分組 128 份／1 MiB，超限或不同內容仍獨立雜湊；無跨次快取或 Git 摘要信任。Stage 89 真實來源 20,392 次讀檔不變，內容 SHA-256 由 20,392 次降至 667 次；四次交替暖機本機比較完整 inventory 中位數 0.832 秒降至 0.688 秒，不代表整體 CI 或帳單減幅。無新增 Runtime、正式研究資料、依賴、權限或部署政策變更。

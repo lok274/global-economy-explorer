@@ -1,13 +1,100 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{createHash,webcrypto}=require('node:crypto');
 const {root}=require('../scripts/site-manifest');
-const {REGISTRY,readRegistry,sourceInventory,selection,verifyRetention,summarize}=require('../scripts/runtime-lifecycle');
+// Count real SHA-256 constructions inside the lifecycle module while using
+// the original hash implementation as the independent per-file oracle.
+const crypto=require('node:crypto');let hashCount=null;
+const lifecycle=(()=>{
+ crypto.createHash=(algorithm,...args)=>{if(hashCount!==null&&algorithm==='sha256')hashCount++;return createHash(algorithm,...args)};
+ try{return require('../scripts/runtime-lifecycle')}finally{crypto.createHash=createHash}
+})();
+const {REGISTRY,readRegistry,createContentDigest,sourceInventory,selection,verifyRetention,summarize}=lifecycle;
+function countHashes(fn){
+ assert.equal(hashCount,null);hashCount=0;
+ try{return {value:fn(),hashes:hashCount}}finally{hashCount=null}
+}
 const {createPlan,writePackage,verifyPackage,rollbackPlan}=require('../scripts/release-management');
 const sha=b=>createHash('sha256').update(b).digest('hex'),json=JSON.stringify,digest=webcrypto.subtle;
 const rootOf=p=>p.split('/').slice(0,2).join('/')+'/';
 function resign(m){const {packageId,...body}=m;body.totalBytes=body.files.reduce((n,r)=>n+r.bytes,0);body.payloadSha256=sha(json(body.files));return {...body,packageId:'release-'+sha(json(body))}}
 (async()=>{
  const {validateManifest}=await import('../release/manifest.js'),{payloadPath}=await import('../release/policy.js');
- const inv=sourceInventory(),bytes=fs.readFileSync(path.join(root,REGISTRY)),registry=readRegistry(bytes);
+ // Stage 90: independently hash each actual read, prove byte-for-byte
+ // record parity and verify every logical path was read once. No digest
+ // counts or flags are supplied by the production implementation.
+ const legacy=new Map(),readFile=fs.readFileSync,runtimeDir=path.join(root,'runtime')+path.sep;
+ fs.readFileSync=function(file,...args){
+  const b=readFile.call(this,file,...args);
+  if(typeof file==='string'&&file.startsWith(runtimeDir)){
+   const p=path.relative(root,file).split(path.sep).join('/');
+   assert.ok(!legacy.has(p),'runtime path read more than once: '+p);
+   legacy.set(p,{path:p,bytes:b.length,sha256:sha(b)});
+  }
+  return b;
+ };
+ let inv,hashes;
+ try{({value:inv,hashes}=countHashes(()=>sourceInventory()))}finally{fs.readFileSync=readFile}
+ const bytes=fs.readFileSync(path.join(root,REGISTRY)),registry=readRegistry(bytes);
+ assert.deepEqual(inv.records,[...legacy.values()].sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0));
+ const distinctContent=new Map(inv.records.map(r=>[r.sha256,r.bytes])),sizes=new Map();
+ for(const n of distinctContent.values())sizes.set(n,(sizes.get(n)||0)+1);
+ const uniqueBytes=[...distinctContent.values()].reduce((n,b)=>n+b,0),contentHashes=hashes-registry.protectedRoots.length-2;
+ assert.ok(contentHashes>=distinctContent.size&&contentHashes<inv.records.length,'duplicate content must not repeat SHA-256 within the audit');
+ if(distinctContent.size<=1024&&uniqueBytes<=16*1024*1024&&[...sizes].every(([n,k])=>k<=128&&n*k<=1024*1024))
+  assert.equal(contentHashes,distinctContent.size,'compute exactly once for each fitting distinct content');
+ console.log('Stage 90: '+inv.records.length+' independent runtime reads; '+contentHashes+' content SHA-256 computations (legacy '+inv.records.length+'); '+distinctContent.size+' distinct contents; record parity verified.');
+ // Exact equality, not just length; copied representatives resist input
+ // mutation and the next invocation starts with an empty memo.
+ const exact=countHashes(()=>{
+  const memo=createContentDigest(),a=Buffer.from('same size'),b=Buffer.from('diff size');
+  assert.equal(a.length,b.length);
+  assert.equal(memo(a),sha(a));assert.equal(memo(Buffer.from(a)),sha(a));
+  assert.equal(memo(b),sha(b));assert.notEqual(sha(a),sha(b));
+  const original=Buffer.from(a);a[4]=0;
+  assert.equal(memo(a),sha(a));assert.equal(memo(original),sha(original));
+  assert.equal(memo(Buffer.alloc(0)),sha(Buffer.alloc(0)));assert.equal(memo(Buffer.alloc(0)),sha(Buffer.alloc(0)));
+  assert.equal(createContentDigest()(original),sha(original));
+ });
+ assert.equal(exact.hashes,5);
+ // Bounded same-size bucket: the 129th distinct value is hashed on
+ // every call; the first entry still matches its original digest.
+ const bucket=countHashes(()=>{
+  const memo=createContentDigest(),values=Array.from({length:129},(_,i)=>{const b=Buffer.alloc(8);b.writeUInt32LE(i);return b});
+  for(const b of values)assert.equal(memo(b),sha(b));
+  assert.equal(memo(values[128]),sha(values[128]));assert.equal(memo(values[0]),sha(values[0]));
+ });
+ assert.equal(bucket.hashes,130);
+ // Oversized bucket/member, global entry cap and global retained-byte
+ // cap fall back to fresh SHA-256 rather than unbounded memory or comparisons.
+ const large=countHashes(()=>{
+  const memo=createContentDigest(),a=Buffer.alloc(600*1024,1),b=Buffer.alloc(600*1024,2),c=Buffer.alloc(1024*1024+1,3);
+  for(const x of [a,b,c,b,c,a])assert.equal(memo(x),sha(x));
+ });
+ assert.equal(large.hashes,5);
+ const entryCap=countHashes(()=>{
+  const memo=createContentDigest(),values=Array.from({length:1025},(_,i)=>{const b=Buffer.alloc(16+i%16);b.writeUInt32LE(i);return b});
+  for(const b of values)assert.equal(memo(b),sha(b));
+  assert.equal(memo(values[1024]),sha(values[1024]));assert.equal(memo(values[0]),sha(values[0]));
+ });
+ assert.equal(entryCap.hashes,1026);
+ const byteCap=countHashes(()=>{
+  const memo=createContentDigest(),values=Array.from({length:32},(_,i)=>Buffer.alloc(512*1024+i,i));
+  for(const b of values)assert.equal(memo(b),sha(b));
+  assert.equal(memo(values[31]),sha(values[31]));assert.equal(memo(values[0]),sha(values[0]));
+ });
+ assert.equal(byteCap.hashes,33);
+ // Mutate a real protected duplicate on the second independent audit,
+ // without touching disk. Same-size drift must not reuse the earlier digest.
+ const protectedSet=new Set(registry.protectedRoots.map(r=>r.root)),seen=new Set();
+ const target=inv.records.find(r=>{const duplicate=seen.has(r.sha256);seen.add(r.sha256);return duplicate&&r.bytes>0&&protectedSet.has(rootOf(r.path))});
+ assert.ok(target,'expect real protected duplicate');
+ let intercepted=false;
+ fs.readFileSync=function(file,...args){
+  const b=readFile.call(this,file,...args);
+  if(file===path.join(root,target.path)){const changed=Buffer.from(b);changed[Math.floor(changed.length/2)]^=1;intercepted=true;return changed}
+  return b;
+ };
+ try{assert.throws(()=>sourceInventory(),/protected root changed or missing/);assert.ok(intercepted)}finally{fs.readFileSync=readFile}
+ console.log('Stage 90: same-size collisions, mutable input, empty bytes, fresh memo, all capacity fallbacks and protected duplicate drift rejected or independently hashed.');
  assert.equal(registry.protectedRoots.length,495);
  assert.equal(registry.protectedRoots.reduce((n,r)=>n+r.files,0),9422);
  assert.deepEqual(registry.generations.map(g=>g.stage),[48,49]);
