@@ -148,3 +148,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 91 — Browser Validation Resilience
 
 [真實瀏覽器驗收](accessibility-management.md#stage-91--browser-validation-resilience) 針對 Stage 90 首次正式 CI 啟動瀏覽器不可用而需重跑（第二次工作 168 秒）的實況，保留固定已安裝命令順序及 sandbox，正常路徑只探測並啟動首個可用命令；首次未取得 CDP session 才最多多一次啟動（下一個已安裝命令，沒有則原命令新 profile）。最多四次版本探測與兩次啟動，保留隔離、逾時、清理、816 項真實瀏覽器檢查及報告格式；兩次未啟動仍為 not-run，一旦取得 session 後任何測試或協定錯誤不得重試掩蓋。僅在備援成功時可避免整套 CI 重跑，不保證成本或耗時減幅。無改動正式研究資料、歷史 Runtime、權限、安全、復原或部署政策。
+
+## Stage 92 — Change Impact Classification Optimization
+
+[變更影響分類](change-management.md#stage-92--change-impact-classification-optimization) 重用既有驗收 scope 中精確列明的公開文件、腳本、測試及工作流程路徑，避免維護第二份名單。維護腳本／測試／政策檔仍屬高風險並保留全部適用檢查；真正未列明的路徑、刪除及受保護歷史規則不放寬。直接依賴邊改用檔案列索引編碼，載入時完整還原原有路徑及次序，減少重複字串而不改報告結構或日誌契約。只更新變更管理頁的 Runtime，其他頁沿用原有 Runtime；不改正式研究資料、CI、安全、備份復原或預算上限。

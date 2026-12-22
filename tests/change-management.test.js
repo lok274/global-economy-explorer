@@ -1,10 +1,36 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{execFileSync}=require('node:child_process');
-const {verifyIndex,gitRecords}=require('../scripts/change-management'),{classify}=require('../scripts/security/classification'),{isImmutable}=require('../scripts/security-framework'),{htmlEntries,read,reachableModuleGraph}=require('../scripts/site-manifest');
+const {verifyIndex,renderIndex,gitRecords}=require('../scripts/change-management'),{classify}=require('../scripts/security/classification'),{isImmutable}=require('../scripts/security-framework'),{htmlEntries,read,reachableModuleGraph}=require('../scripts/site-manifest');
 (async()=>{
  let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=x=>{assert.ok(x);n++},throws=(f,p)=>{assert.throws(f,p);n++},reject=async(f,p)=>{await assert.rejects(f,p);n++};
  const {createReport,computeImpact,validateReport,immutable}=await import('../changes/impact.js'),{planReference,incidentReference,append,replay,seal,validateJournal,verifyPrefix,MAX_BYTES}=await import('../changes/journal.js'),{mountChangeConsole,loadJSON}=await import('../changes/console.js');
  const index=await verifyIndex();eq(index.pages.length,18);ok(index.edges.some(([from,ds])=>from==='changes/console.js'&&ds.includes('changes/journal.js')));
  const rec=(path,status='M')=>({path,status});
+ // The compact generated representation must reconstruct exactly the logical index,
+ // including every edge and owner. No new maintenance allowlist is kept by hand.
+ const {IMPACT_INDEX}=await import('../changes/impact-index.js'),{scopeFiles}=require('../scripts/acceptance-release'),{mayPublish}=require('../scripts/security/classification');
+ eq(IMPACT_INDEX,index);ok(renderIndex(index).length<JSON.stringify(index).length);
+ throws(()=>renderIndex({...index,edges:[['unknown-endpoint.js',[]]]}),/endpoint missing/);
+ const known=new Map(index.files.map(([p,...row])=>[p,row]));
+ for(const p of scopeFiles().filter(p=>(/^(?:docs|scripts|tests)\//.test(p)||/^\.github\/workflows\/[a-z0-9-]+\.yml$/.test(p))&&mayPublish(p)))ok(known.has(p));
+ eq(new Set(index.files.map(r=>r[0])).size,index.files.length);
+ const allChecks=['tests','rollback','security','data','deployment','affected-pages'];
+ // Stage 91's three real false unknowns become known without lowering script/test gates.
+ const stage91=await createReport(['docs/accessibility-management.md','scripts/browser-quality.js','tests/accessibility-management.test.js'].map(p=>rec(p)));
+ eq(stage91.impact.unknownPaths,[]);eq(stage91.impact.risk,'high');eq(stage91.impact.requiredChecks,allChecks);eq(stage91.impact.affectedPages,index.pages);
+ const guide=await createReport([rec('docs/accessibility-management.md')]);eq(guide.impact.risk,'low');eq(guide.impact.affectedPages,[]);eq(guide.impact.requiredChecks,['tests','rollback']);
+ for(const p of ['scripts/browser-quality.js','tests/accessibility-management.test.js','docs/runtime-retention.json','.github/workflows/research-validation.yml']){
+  const r=await createReport([rec(p)]);eq(r.impact.unknownPaths,[]);eq(r.impact.risk,'high');eq(r.impact.requiredChecks,allChecks);eq(r.impact.affectedPages,index.pages);
+ }
+ for(const p of ['docs/not-in-scope.md','scripts/not-in-scope.js','tests/not-in-scope.test.js','.github/workflows/not-in-scope.yml']){
+  const r=await createReport([rec(p,'A')]);eq(r.impact.unknownPaths,[p]);eq(r.impact.risk,'high');eq(r.impact.requiredChecks,allChecks);eq(r.impact.affectedPages,index.pages);
+ }
+ for(const p of ['docs/accessibility-management.md','scripts/browser-quality.js','tests/accessibility-management.test.js']){
+  const r=await createReport([rec(p,'D')]);eq(r.impact.unknownPaths,[p]);eq(r.impact.requiredChecks,allChecks);eq(r.impact.affectedPages,index.pages);
+ }
+ for(const status of ['M','D']){
+  const p='runtime/changes-'+'a'.repeat(24)+'/changes/console.js',r=await createReport([rec(p,status)]);eq(r.impact.protectedChanges,[p]);eq(r.impact.risk,'high');
+ }
+ eq(await validateReport(stage91),stage91);
  const low=await createReport([rec('docs/change-management.md')]);eq(low.impact.risk,'low');eq(low.impact.affectedPages,[]);
  const med=await createReport([rec('changes.css')]);eq(med.impact.risk,'medium');eq(med.impact.affectedPages,['changes.html']);
  const shared=await createReport([rec('incidents/journal.js')]);eq(shared.impact.risk,'high');ok(shared.impact.affectedPages.includes('changes.html'));ok(shared.impact.affectedPages.includes('incidents.html'));
