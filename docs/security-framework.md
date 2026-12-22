@@ -53,3 +53,9 @@ Bundle 包含 gh-pages ref 及可達 Git 歷史，另有 bytes、SHA-256、commi
 
 ## Authorized workflow retirement
 The repository owner retired the independent evidence attestation and publication workflows. The exact remaining three read-only workflows and 19 pinned action uses are enforced; all other original security policy fields and historical baseline bytes remain unchanged. Ordinary code/security review is unaffected.
+
+## Stage 95 — Public Content Scan Optimization
+
+每次獨立公開樹安全預檢仍逐路徑檢查分類、憑證形狀檔名、檔案種類、regular file／realpath／大小及實際讀取 bytes。只限已通過上述檢查的 `runtime/` 內容，以大小選出候選並完整比較 bytes；與本次已通過 UTF-8、NUL 及全部原有憑證形狀掃描而沒有任何警訊的代表內容完全一致，才可重用無警訊結果。相同大小不是完整性憑證；未命中、超出容量、帶警訊或不合格內容仍獨立掃描，任何異常仍阻擋。其他路徑（尤其發布 ledger 和覆核提交）每次仍獨立取得文字並檢查 JSON 內轉義或 Base64 封裝的內容。工件、回報分類、警訊規則、路徑遮蔽、安全政策及復原/發布閘門不變。
+
+每次掃描新建有界記憶體，僅保存無警訊代表內容的自有複本，最多 1,024 份、16 MiB；每大小分組最多 128 份、1 MiB。不保存警訊中的內容，不持久化、不跨次信任，依然不是完整 DLP 保證。Stage 94 真實 20,399 個 runtime 路徑仍全數讀取，完整 runtime 內容掃描由 20,399 次降至 669 次；19,730 次逐 byte 相同的無警訊結果得以重用。四次交替暖機實際全樹預檢（20,949 路徑）新舊報告完全相同，中位數分別約 0.799 秒及 1.532 秒（本機特定樣本，非總 CI 時間或帳單減幅保證）。無新增 runtime、依賴、權限、部署或正式研究資料變動。

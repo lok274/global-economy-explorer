@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 const {root,read,htmlEntries}=require('./site-manifest');
 const {classify,mayPublish,validPath,PRIVATE_DIRS,CLASSIFICATIONS}=require('./security/classification');
-const {credentialSignals}=require('./security/credential-check');
+const {credentialSignals,createPublicTextScanner}=require('./security/credential-check');
 const {ACCESS_MATRIX}=require('./security/access');
 const {retiredReviewPolicy}=require('../security/review-retirement.js');
 const POLICY='security-framework-1.0.0';
@@ -38,17 +38,17 @@ function safeRead(base,f){
 }
 const textFile=f=>/\.(?:js|json|md|html|css|yml|csv|txt)$/.test(f)||['.gitignore','.nojekyll'].includes(f);
 function scanPublicTree({base=root,files=repoFiles({base}),contents=null}={}){
- const findings=[],counts=Object.create(null);
+ const findings=[],counts=Object.create(null),scanText=createPublicTextScanner();
  const issue=(file,rule)=>findings.push({file:credentialSignals(file).length?'(redacted credential-shaped path)':file,rule});
  for(const f of files){
   if(credentialSignals(f).length){issue(f,'credential-shaped-filename');continue}
   const group=classify(f);counts[group]=(counts[group]||0)+1;
   if(!mayPublish(f)){issue(validPath(f)?f:'(invalid path)',group);continue}
   if(!textFile(f)){issue(f,'unreviewed-file-type');continue}
-  let bytes,text;
-  try{bytes=contents===null?safeRead(base,f):contents.get(f);if(!Buffer.isBuffer(bytes)||bytes.length>32*1024*1024)throw Error('invalid bytes');text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(text.includes('\0'))throw Error('binary')}
+  let text,rules;
+  try{const bytes=contents===null?safeRead(base,f):contents.get(f);({text,rules}=scanText(bytes,f.startsWith('runtime/')))}
   catch{issue(f,'unreadable-nontext-or-oversized');continue}
-  for(const rule of credentialSignals(text))issue(f,rule);
+  for(const rule of rules)issue(f,rule);
   // Review notes may be JSON escaped. Historical ledger stores original packets in base64.
   if(f==='data/publication-ledger.json'||/^review-submissions\/.*\.json$/.test(f)){
    try{
