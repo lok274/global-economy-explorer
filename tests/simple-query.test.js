@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
- const {querySpec,fetchQuery,statusLabel,periodYears,mountSimpleQuery,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS}=await import('../review/simple-query.js');
+ const {querySpec,fetchQuery,statusLabel,periodYears,mountSimpleQuery,searchKey,matches,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS}=await import('../review/simple-query.js');
  const {parseResult,readQuery}=await import('../review/query-transport.js');
  const now=()=>new Date('2026-12-20T00:00:00Z'),input={economy:'HKG',indicator:'NY.GDP.MKTP.CD',from:'2022',to:'2025'},spec=querySpec(input,now());
  assert.equal(new URL(spec.url).origin,'https://api.worldbank.org');assert.equal(new URL(spec.url).searchParams.get('source'),'2');
  assert.deepEqual(periodYears('5',now()),{from:'2021',to:'2025'});assert.deepEqual(periodYears('10',now()),{from:'2016',to:'2025'});assert.deepEqual(periodYears('20',now()),{from:'2006',to:'2025'});assert.deepEqual(periodYears('latest',now()),{from:'1987',to:'2026'});assert.deepEqual(periodYears('latest',new Date('1980-01-01T00:00:00Z')),{from:'1960',to:'1980'});assert.throws(()=>periodYears('bad',now()));assert.deepEqual(periodYears('latest-nf',now()),periodYears('latest',now()));assert.deepEqual(periodYears('latest-nf',new Date('1980-01-01T00:00:00Z')),{from:'1960',to:'1980'});assert.throws(()=>periodYears('latest-invalid',now()));
- assert.equal(Object.keys(ECONOMIES).length,86);assert.equal(Object.keys(INDICATORS).length,50);
- assert.deepEqual(Object.keys(ECONOMY_GROUPS.at(-1)[1]),['EUU']);assert.equal(Object.keys(ECONOMIES).filter(x=>x!=='EUU').length,85);
+ assert.equal(Object.keys(ECONOMIES).length,170);assert.equal(Object.keys(INDICATORS).length,112);
+ assert.deepEqual(Object.keys(ECONOMY_GROUPS.at(-1)[1]),['EUU']);assert.equal(Object.keys(ECONOMIES).filter(x=>x!=='EUU').length,169);
  for(const [groups,lookup] of [[ECONOMY_GROUPS,ECONOMIES],[INDICATOR_GROUPS,INDICATORS]]){
   const codes=groups.flatMap(([,items])=>Object.keys(items));assert.equal(new Set(codes).size,codes.length);assert.deepEqual(codes,Object.keys(lookup));assert.ok(Object.isFrozen(groups)&&Object.isFrozen(lookup));
  }
@@ -20,10 +20,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.equal(INDICATORS['NY.GDP.PCAP.PP.CD'][1],'國際元／人');assert.equal(INDICATORS['NY.GDP.MKTP.PP.CD'][1],'國際元');
  assert.equal(INDICATORS['SP.POP.TOTL'][1],'人');assert.equal(INDICATORS['SP.DYN.LE00.IN'][1],'年');assert.equal(INDICATORS['SP.DYN.TFRT.IN'][1],'每名女性子女數');
  assert.match(INDICATORS['GC.DOD.TOTL.GD.ZS'][0],/中央政府/);assert.match(INDICATORS['SL.EMP.TOTL.SP.ZS'][0],/ILO/);
- // Stage 106: the compact source must decode to the exact Stage 105 catalog, including order, labels and units.
+ // Stage 111: preserve the immutable Stage 110 entries, order, wording and units.
  const {createHash}=require('node:crypto'),{gzipSync}=require('node:zlib');
  const catalogDigest=createHash('sha256').update(JSON.stringify([ECONOMY_GROUPS,INDICATOR_GROUPS])).digest('hex');
- assert.equal(catalogDigest,'f32247690d30687f166c54fafe3268c9ed7a6ace370f143be9d6ddd616c44d59');
+ assert.equal(catalogDigest,'7e174c116b48863128d6c6638c52bc11be6a051112f215c59a330f5aa749cb47');
+ const legacy=await import('../runtime/review-8ecbd02fecabaa48998ddf9b/review/simple-query.js');
+ for(const [current,previous] of [[ECONOMIES,legacy.ECONOMIES],[INDICATORS,legacy.INDICATORS]])assert.deepEqual(Object.fromEntries(Object.entries(current).filter(([id])=>Object.hasOwn(previous,id))),Object.fromEntries(Object.entries(previous)));
  for(const [groups,lookup,indicator] of [[ECONOMY_GROUPS,ECONOMIES,false],[INDICATOR_GROUPS,INDICATORS,true]]){
   assert.equal(Object.getPrototypeOf(lookup),null);assert.ok(Object.isFrozen(lookup)&&Object.isFrozen(groups));
   for(const group of groups){
@@ -37,8 +39,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   }
  }
  const initialPayload=['review/simple-query.js','wdi-review.js'].map(p=>fs.readFileSync(p));
- assert.ok(initialPayload.reduce((n,b)=>n+b.length,0)<=10900,'Bound Stage 107 two-module raw payload below Stage 105');
- assert.ok(initialPayload.reduce((n,b)=>n+gzipSync(b,{level:6}).length,0)<=5660,'Bound Stage 107 search rendering gzip overhead');
+ assert.ok(initialPayload.reduce((n,b)=>n+b.length,0)<=24000,'Bound expanded two-module raw payload');
+ assert.ok(initialPayload.reduce((n,b)=>n+gzipSync(b,{level:6}).length,0)<=11500,'Bound expanded two-module gzip estimate');
 
  for(const patch of [{economy:'https://other.invalid'},{economy:'__proto__'},{economy:'ZZZ'},{indicator:'constructor'},{indicator:'UNKNOWN'},{indicator:'../bad'},{from:'1959'},{to:'2027'},{from:'2026'},{from:'1960'},{from:'2022.0'}])assert.throws(()=>querySpec({...input,...patch},now()));
  assert.equal(INDICATORS['SE.SEC.ENRR'][1],'%');assert.match(INDICATORS['SE.SEC.ENRR'][0],/毛入學/);
@@ -79,22 +81,22 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const eco=get('query-economy'),ind=get('query-indicator');
  const originalOptions=eco.children.flatMap(g=>g.children),originalIndicatorGroups=ind.children;
  const initialCreations=[optionCreations,groupCreations];
- assert.deepEqual(initialCreations,[138,ECONOMY_GROUPS.length+INDICATOR_GROUPS.length]);
- const normalize=String.prototype.normalize,keys=new Set([...Object.entries(ECONOMIES),...Object.entries(INDICATORS)].map(([id,v])=>id+' '+(Array.isArray(v)?v[0]:v)));let catalogNormalizations=0;
- String.prototype.normalize=function(form){if(keys.has(String(this)))catalogNormalizations++;return normalize.call(this,form)};
+ assert.deepEqual(initialCreations,[284,ECONOMY_GROUPS.length+INDICATOR_GROUPS.length]);
+ const normalize=String.prototype.normalize,keys=new Set([...Object.keys(ECONOMIES),...Object.keys(INDICATORS)]);let catalogNormalizations=0;
+ String.prototype.normalize=function(form){if(keys.has(String(this).split(' ')[0])&&String(this).includes(' '))catalogNormalizations++;return normalize.call(this,form)};
  try{
   es.value='FJI';es.events.input();
   const filtered=eco.children,filteredOptions=filtered[0].children,placeholder=filtered.at(-1);
   assert.equal(filteredOptions[0],originalOptions.find(o=>o.value==='FJI'));
   assert.equal(eco.value,'');assert.equal(get('query-run').disabled,true);
-  for(const q of [' ＦＪＩ ','斐濟']){es.value=q;es.events.input();assert.equal(eco.children,filtered);assert.equal(filtered[0].children,filteredOptions)}
+  for(const q of [' ＦＪＩ ','斐濟','Fiji']){es.value=q;es.events.input();assert.equal(eco.children,filtered);assert.equal(filtered[0].children,filteredOptions)}
   eco.value='FJI';eco.events.input();es.events.input();assert.equal(eco.value,'FJI');assert.equal(eco.children.length,1);assert.equal(get('query-run').disabled,false);
   es.value='no-match';es.events.input();const empty=eco.children;assert.equal(empty[0],placeholder);assert.equal(placeholder.textContent,'沒有符合選項');
   es.value='other-no-match';es.events.input();assert.equal(eco.children,empty);
   es.value='';es.events.input();assert.equal(eco.value,'HKG');assert.deepEqual(eco.children.flatMap(g=>g.children),originalOptions);
   assert.equal(ind.children,originalIndicatorGroups);
   assert.equal(catalogNormalizations,Object.keys(ECONOMIES).length);
- // All 136 original selectors remain discoverable by code and complete localized name; no source read.
+ // All 282 selectors remain discoverable by code and complete localized name; no source read.
  for(const [search,select,lookup] of [[es,get('query-economy'),ECONOMIES],[is,get('query-indicator'),INDICATORS]]){
   for(const [code,value] of Object.entries(lookup)){
    for(const q of [code.toLowerCase(),Array.isArray(value)?value[0]:value]){
@@ -105,9 +107,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   search.value='';search.events.input();
  }
  }finally{String.prototype.normalize=normalize}
- assert.equal(catalogNormalizations,136,'each row is normalized at most once');
+ assert.equal(catalogNormalizations,282,'each row is normalized at most once');
  assert.deepEqual([optionCreations,groupCreations],initialCreations,'no additional option/optgroup allocations across all searches');
  assert.equal(queryCount,0);assert.equal(chartCalls,0);
+ for(const [search,select,query,code] of [[es,eco,'Macau','MAC'],[es,eco,'Russia','RUS'],[es,eco,'South Korea','KOR'],[is,ind,'renewable electricity output','EG.ELC.RNEW.ZS'],[is,ind,'教育','SE.PRM.ENRR']]){
+  search.value=query;search.events.input();assert.ok(select.children.flatMap(g=>g.children).some(o=>o.value===code));search.value='';search.events.input();
+ }
+ assert.equal(queryCount,0);
  get('query-economy').value='HKG';get('query-indicator').value='NY.GDP.MKTP.CD';get('query-economy').events.input();
  es.value='ＦＪＩ';es.events.input();assert.equal(get('query-economy').children[0].children[0].value,'FJI');assert.equal(get('query-run').disabled,true);
  get('query-economy').value='FJI';get('query-economy').events.input();assert.equal(get('query-run').disabled,false);
@@ -116,7 +122,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await get('query-run').events.click();assert.equal(queryCount,0);
  es.value='';es.events.input();is.value='';is.events.input();get('query-economy').value='HKG';get('query-indicator').value='NY.GDP.MKTP.CD';get('query-economy').events.input();assert.equal(get('query-run').disabled,false);assert.equal(queryCount,0);
  assert.equal(get('query-economy').value,'HKG');assert.equal(get('query-indicator').value,'NY.GDP.MKTP.CD');assert.equal(get('query-custom').hidden,true);assert.equal(get('query-from').value,'2021');get('query-period').value='10';get('query-period').events.change();assert.equal(get('query-from').value,'2016');get('query-period').value='custom';get('query-period').events.change();assert.equal(get('query-custom').hidden,false);get('query-from').value='2022';get('query-to').value='2025';
- await get('query-run').events.click();assert.equal(queryCount,1);assert.equal(get('query-result').hidden,false);assert.equal(get('query-rows').children[0].children[1].textContent,'0');assert.equal(get('query-rows').children[2].children[4].textContent,'<b>plain</b>');assert.equal(chartCalls,1);assert.equal(get('query-chart').hidden,false);
+ await get('query-run').events.click();assert.equal(queryCount,1);assert.equal(get('query-result').hidden,false);assert.match(get('query-status').textContent,/來源缺值 1 年；未回傳 1 年；最新有值年份：2024/);assert.equal(get('query-rows').children[0].children[1].textContent,'0');assert.equal(get('query-rows').children[2].children[4].textContent,'<b>plain</b>');assert.equal(chartCalls,1);assert.equal(get('query-chart').hidden,false);
  const old=get('query-rows').children;fail=true;await get('query-run').events.click();assert.equal(get('query-rows').children,old);assert.match(get('query-status').textContent,/上一次成功/);assert.equal(chartCalls,1);assert.equal(get('query-chart').hidden,false);
  fail=false;expected={...input,economy:'KEN',indicator:'BN.CAB.XOKA.GD.ZS'};
  result=await fetchQuery(expected,{now,fetcher:async(url,opts)=>{assert.equal(opts.method,'GET');assert.equal(url,querySpec(expected,now()).url);return new Response(JSON.stringify([{sourceid:'2',page:1,pages:1,total:2,lastupdated:'2026-12-16'},[{...makeRow('2022',-3.125),countryiso3code:'KEN',indicator:{id:expected.indicator}},{...makeRow('2023',null),countryiso3code:'KEN',indicator:{id:expected.indicator}}]]))}});
@@ -412,23 +418,25 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  // Stage 65: verified geography, bounded map sample, no automatic API access.
  const {LAND,LOCATIONS}=await import('../review/economy-map-data.js');
  const {REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale,snapshotBars}=await import('../review/economy-map-model.js');
- assert.equal(Object.keys(LOCATIONS).length,85);assert.deepEqual(Object.keys(LOCATIONS).sort(),Object.keys(ECONOMIES).filter(c=>c!=='EUU').sort());
+ const oldMap=await import('../runtime/review-8ecbd02fecabaa48998ddf9b/review/economy-map-data.js');assert.equal(LAND,oldMap.LAND);for(const [code,value] of Object.entries(oldMap.LOCATIONS))assert.deepEqual(LOCATIONS[code],value);
+ assert.equal(Object.keys(LOCATIONS).length,169);assert.deepEqual(Object.keys(LOCATIONS).sort(),Object.keys(ECONOMIES).filter(c=>c!=='EUU').sort());
  assert.ok(/^M[-0-9, lZM]+Z$/.test(LAND));assert.ok(LAND.length>10000);assert.deepEqual(LOCATIONS.HKG.slice(0,2),[114.109,22.396]);assert.equal(LOCATIONS.EUU,undefined);
  for(const [lon,lat] of Object.values(LOCATIONS)){const [x,y]=project(lon,lat);assert.ok(x>=0&&x<=720&&y>=0&&y<=360)}
  // Stage 108: exact ordered discovery parity for every catalog code, name and city.
- const legacyMapChoices=(region,q)=>Object.keys(ECONOMIES).filter(c=>(!region||REGIONS[c]===region)&&(!q.trim()||(c+' '+ECONOMIES[c]+' '+(LOCATIONS[c]?.[2]||'')).toLocaleLowerCase().includes(q.trim().toLocaleLowerCase())));
- const mapNormalize=String.prototype.normalize,mapKeys=new Set(Object.keys(ECONOMIES).map(c=>(c+' '+ECONOMIES[c]+' '+(LOCATIONS[c]?.[2]||'')).trim()));let mapKeyCalls=0;
- String.prototype.normalize=function(form){if(mapKeys.has(String(this)))mapKeyCalls++;return mapNormalize.call(this,form)};
+ const expectedMapKeys=Object.fromEntries(Object.keys(ECONOMIES).map(c=>[c,searchKey(c,ECONOMIES[c],LOCATIONS[c]?.[2])]));
+ const legacyMapChoices=(region,q)=>Object.keys(ECONOMIES).filter(c=>(!region||REGIONS[c]===region)&&(!q.trim()||(Object.hasOwn(ECONOMIES,q.trim().toUpperCase())?c===q.trim().toUpperCase():q.trim().normalize('NFKC').toLowerCase().split(/\s+/).every(token=>expectedMapKeys[c].includes(token)))));
+ const mapNormalize=String.prototype.normalize,mapKeys=new Set(Object.keys(ECONOMIES));let mapKeyCalls=0;
+ String.prototype.normalize=function(form){if(mapKeys.has(String(this).split(' ')[0])&&String(this).includes(' '))mapKeyCalls++;return mapNormalize.call(this,form)};
  try{
   assert.deepEqual(mapChoices(''),Object.keys(ECONOMIES));assert.equal(mapKeyCalls,0);
   for(const [c,name] of Object.entries(ECONOMIES)){
    for(const q of [c.toLowerCase(),name,LOCATIONS[c]?.[2]].filter(Boolean))assert.deepEqual(mapChoices('',q),legacyMapChoices('',q),q);
    assert.deepEqual(mapChoices(REGIONS[c],c),legacyMapChoices(REGIONS[c],c));
   }
-  assert.equal(mapKeyCalls,86);
+  assert.equal(mapKeyCalls,170);
   assert.deepEqual(mapChoices('',' ＦＪＩ '),['FJI']);assert.deepEqual(mapChoices('','Ｗａｓｈｉｎｇｔｏｎ Ｄ．Ｃ．'),['USA']);
  }finally{String.prototype.normalize=mapNormalize}
- assert.deepEqual(mapChoices('','hong kong'),[]);assert.deepEqual(mapChoices('',' HKG '),['HKG']);assert.deepEqual(mapChoices('','Washington D.C.'),['USA']);
+ assert.deepEqual(mapChoices('','hong kong'),['HKG']);assert.deepEqual(mapChoices('',' HKG '),['HKG']);assert.deepEqual(mapChoices('','Washington D.C.'),['USA']);
  assert.deepEqual(mapChoices('','Suva'),['FJI']);assert.deepEqual(mapChoices('','盧旺達'),['RWA']);assert.ok(mapChoices(REGIONS.HKG).includes('HKG'));assert.ok(!mapChoices(REGIONS.HKG).includes('USA'));
  const mapFixture=(economy,value,status='',returned=true)=>({economy,indicator:GDP,first:2025,last:2025,rows:[{year:2025,value,status,returned,footnote:''}],updated:'2025-12-01',fetchedAt:'2026-12-20T00:00:00Z'});
  const mapRows={HKG:mapFixture('HKG',0),USA:mapFixture('USA',20),JPN:mapFixture('JPN',30,'F'),SGP:mapFixture('SGP',null),GBR:mapFixture('GBR',null,'',false)};
@@ -459,7 +467,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  mapReads=[];await assert.rejects(()=>fetchMap(GDP,'2025',['HKG','HKG'],mapQuery,now()));assert.equal(mapReads.length,0);
  const {mountEconomyMap}=await import('../review/economy-map.js');const mapHost=new El('div',doc),mid=id=>flatten(mapHost).find(e=>e.id===id),markers=()=>flatten(mapHost).filter(e=>e.attributes['data-map-code']);
  get('query-economy').value='HKG';get('query-indicator').value=GDP;
- mountEconomyMap(mapHost,{query:mapQuery,now});assert.equal(markers().length,85);assert.equal(mapReads.length,0);assert.equal(mid('map-retry').hidden,true);
+ mountEconomyMap(mapHost,{query:mapQuery,now});assert.equal(markers().length,169);assert.equal(mapReads.length,0);assert.equal(mid('map-retry').hidden,true);
  // Persistent map geometry, list nodes, and live keyboard navigation over filtered dots.
  const originalMap=flatten(mapHost).find(e=>e.tag==='svg'),originalLand=flatten(originalMap).find(e=>e.tag==='path'),originalDots=new Map(markers().map(e=>[e.attributes['data-map-code'],e]));
  const originalMapOptions=[...mid('map-economy').children],allocations=[optionCreations,svgCreations];

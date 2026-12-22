@@ -123,7 +123,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
      if(archived){
       retiredBootstrap=server.origin+'/'+bootstrap;retiredRequests=0;
       await c.send('Page.navigate',{url:server.origin+'/'+(page==='index.html'?'':page)});
-      add('personal-default-query',await wait("location.href==="+JSON.stringify(server.origin+'/wdi-review.html')+"&&document.readyState==='complete'&&document.getElementById('legacy-review')?.hidden&&document.getElementById('query-economy')?.options.length===86&&document.getElementById('query-indicator')?.options.length===50"));
+      add('personal-default-query',await wait("location.href==="+JSON.stringify(server.origin+'/wdi-review.html')+"&&document.readyState==='complete'&&document.getElementById('legacy-review')?.hidden&&document.getElementById('query-economy')?.options.length===170&&document.getElementById('query-indicator')?.options.length===112"));
       add('retired-module-not-requested',retiredRequests===0&&blocked===0&&expectedBlocked===0);
       retiredBootstrap=null;
      }
@@ -556,11 +556,11 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
        try{
         await c.send('Page.navigate',{url:simpleUrl});
         add('personal-query-navigation',await wait("document.querySelector('header')?.querySelector('a[href=\"./index.html?archive=1\"]')&&!!document.querySelector('header a[href=\"./recovery.html\"]')&&!document.querySelector('header a[href*=\"finops.html\"],header a[href*=\"monitoring.html\"]')"));
-        add('simple-query-ready',await wait("location.href==="+JSON.stringify(simpleUrl)+"&&document.readyState==='complete'&&document.getElementById('query-economy').options.length===86&&document.getElementById('query-indicator').options.length===50&&document.getElementById('legacy-review').hidden"));
+        add('simple-query-ready',await wait("location.href==="+JSON.stringify(simpleUrl)+"&&document.readyState==='complete'&&document.getElementById('query-economy').options.length===170&&document.getElementById('query-indicator').options.length===112&&document.getElementById('legacy-review').hidden"));
         const reviewPrefix=manifest.pages.find(p=>p.page==='wdi-review.html').bootstrap.slice(0,-'wdi-review.js'.length);
         const catalogHash=async()=>require('node:crypto').createHash('sha256').update(await evalJS("JSON.stringify(['query-economy','query-indicator'].map(id=>[...document.getElementById(id).children].map(g=>[g.label,[...g.children].map(o=>[o.value,o.textContent])])))")).digest('hex');
-        const stage105CatalogHash='c4af2dcb5daf4e5b02f2bd3d9d8e33bee76223145c1a7dd1efebff446b161276';
-        add('query-catalog-parity',chartRequests===0&&await catalogHash()===stage105CatalogHash);
+        const stage111CatalogHash='7d63fd77776c32af8b47621730757e065e8138e4dd00299d2ca3174ba5352044';
+        add('query-catalog-parity',chartRequests===0&&await catalogHash()===stage111CatalogHash);
         await evalJS("(()=>{const q=document.getElementById('query-indicator-search');q.value='名義 ＧＤＰ（現價美元）';q.dispatchEvent(new Event('input'))})()");
         add('query-catalog-normalized-name',chartRequests===0&&await evalJS("document.getElementById('query-indicator').options.length===1&&document.getElementById('query-indicator').value==='NY.GDP.MKTP.CD'"));
         add('simple-query-versioned-css',await evalJS("(()=>{const href="+JSON.stringify(server.origin+'/'+reviewPrefix+'wdi-review.css')+";const css=[...document.styleSheets].find(s=>s.href===href);return !!css&&[...css.cssRules].some(r=>r.selectorText==='.query-trend')&&!performance.getEntriesByType('resource').some(r=>r.name==="+JSON.stringify(server.origin+'/wdi-review.css')+")})()"));
@@ -575,7 +575,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('query-result-no-load-on-search',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/query-result.js'))"));
         add('comparison-ui-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/comparison-ui.js'))"));
         await evalJS("(()=>{for(const id of ['query-economy','query-indicator']){const q=document.getElementById(id+'-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById(id);s.value=id==='query-economy'?'HKG':'NY.GDP.MKTP.CD';s.dispatchEvent(new Event('input'))}})()");
-        add('query-catalog-restored-parity',chartRequests===0&&await catalogHash()===stage105CatalogHash);
+        add('query-catalog-restored-parity',chartRequests===0&&await catalogHash()===stage111CatalogHash);
         // Stage 107: native select semantics and DOM reuse, without another WDI request.
         add('query-search-node-reuse',chartRequests===0&&await evalJS(`(()=>{
          const q=document.getElementById('query-economy-search'),s=document.getElementById('query-economy'),i=document.getElementById('query-indicator');
@@ -592,9 +592,14 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
          search('FJI');const observer=new MutationObserver(()=>{});observer.observe(s,{childList:true,subtree:true});
          search(' ＦＪＩ ');search('斐濟');const same=observer.takeRecords().length===0;
          search('no-match');observer.takeRecords();search('other-no-match');const empty=observer.takeRecords().length===0;
-         observer.disconnect();search('');return same&&empty&&s.value==='HKG'&&s.options.length===86&&!document.getElementById('query-run').disabled;
+         observer.disconnect();search('');return same&&empty&&s.value==='HKG'&&s.options.length===170&&!document.getElementById('query-run').disabled;
         })()`));
-        add('query-search-restored-catalog',chartRequests===0&&await catalogHash()===stage105CatalogHash);
+        add('query-search-restored-catalog',chartRequests===0&&await catalogHash()===stage111CatalogHash);
+        add('expanded-bilingual-discovery',chartRequests===0&&await evalJS(`(()=>{
+         const search=(id,q)=>{const e=document.getElementById('query-'+id+'-search');e.value=q;e.dispatchEvent(new Event('input'));return [...document.getElementById('query-'+id).options].map(o=>o.value)};
+         const ok=search('economy','Macau').includes('MAC')&&search('economy','Russia').includes('RUS')&&search('indicator','renewable electricity output').includes('EG.ELC.RNEW.ZS')&&search('indicator','教育').includes('SE.PRM.ENRR');
+         search('economy','');search('indicator','');return ok&&document.getElementById('query-economy').options.length===170&&document.getElementById('query-indicator').options.length===112;
+        })()`));
 
 
 
@@ -656,7 +661,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("document.getElementById('indicator-compare-clear').click()");
         add('indicator-clear-no-network',chartRequests===5&&await evalJS("document.querySelector('.indicator-out').children.length===0"));
         await evalJS("document.getElementById('economy-map').open=true");
-        add('map-85-offline-points',await wait("document.querySelectorAll('.map-vector circle').length===85&&document.querySelector('.map-vector path').getAttribute('d').length>10000&&document.getElementById('map-economy').options.length===86"));
+        add('map-169-offline-points',await wait("document.querySelectorAll('.map-vector circle').length===169&&document.querySelector('.map-vector path').getAttribute('d').length>10000&&document.getElementById('map-economy').options.length===170"));
         add('map-open-no-api',chartRequests===5);
         // Stage 108: reuse native list, physical land, projected dots and keyboard focus.
         add('map-render-node-reuse',chartRequests===5&&await evalJS(`(()=>{
@@ -679,11 +684,11 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
          const hk=g.querySelector('[data-map-code=HKG]'),cn=g.querySelector('[data-map-code=CHN]'),key=(d,k)=>d.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
          hk.focus();key(hk,'ArrowRight');const forward=document.activeElement===cn&&s.value==='CHN'&&cn.getAttribute('aria-pressed')==='true'&&hk.getAttribute('tabindex')==='-1';
          key(cn,'ArrowLeft');const back=document.activeElement===hk&&s.value==='HKG'&&hk.getAttribute('tabindex')==='0';
-         region.value='';region.dispatchEvent(new Event('change'));return forward&&back&&g.querySelector('[data-map-code=HKG]')===hk&&g.querySelectorAll('circle').length===85;
+         region.value='';region.dispatchEvent(new Event('change'));return forward&&back&&g.querySelector('[data-map-code=HKG]')===hk&&g.querySelectorAll('circle').length===169;
         })()`));
 
         await evalJS("(()=>{const r=document.getElementById('map-region');r.value='東亞及東南亞';r.dispatchEvent(new Event('change'));document.getElementById('map-focus-region').click()})()");
-        add('map-region-zoom',await evalJS("document.querySelectorAll('.map-vector circle').length===15&&document.querySelector('.map-vector').getAttribute('viewBox')!=='0 0 720 360'"));
+        add('map-region-zoom',await evalJS("document.querySelectorAll('.map-vector circle').length===18&&['MAC','TLS','PRK'].every(c=>document.querySelector('[data-map-code='+c+']'))&&document.querySelector('.map-vector').getAttribute('viewBox')!=='0 0 720 360'"));
         await evalJS("(()=>{document.getElementById('map-world-view').click();const r=document.getElementById('map-region');r.value='';r.dispatchEvent(new Event('change'));const q=document.getElementById('map-search');q.value='USA';q.dispatchEvent(new Event('input'))})()");
         add('map-search-selection',await evalJS("document.querySelectorAll('.map-vector circle').length===1&&document.getElementById('map-economy').value==='USA'"));
         await evalJS("(()=>{document.getElementById('map-apply').click();document.getElementById('map-add').click();const q=document.getElementById('map-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById('map-economy');s.value='JPN';s.dispatchEvent(new Event('change'));document.getElementById('map-add').click();const y=document.getElementById('map-year');y.value='2025';y.dispatchEvent(new Event('change'));document.getElementById('map-run').focus()})()");

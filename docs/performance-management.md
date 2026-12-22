@@ -62,3 +62,7 @@ node scripts/performance-management.js --collect release-output > performance-ou
 ## Stage 101 — WDI Coverage & Query Discovery
 
 New v22 assessments retain the exact v21 (Stage 46) fixed baseline and all caps except the WDI page's conditional reachable-JS allowance (71 to 75 KiB above the existing relative cap, only for exactly two initial modules of at most 12,000 bytes). Existing v21 and older reports retain their original comparison rules and digests; no historical baseline is rewritten. The WDI transport is deferred until explicit query. Ordinary package file/byte limits, all other page budgets and the backup and security gates are unchanged.
+
+### Stage 111 — WDI catalog expansion (v23)
+
+The fixed v21 baseline and all historical policy calculations are retained. Only the exact two-module WDI query path may use the 24,000-byte initial fast-path condition (previously 12,000) and an additional 91 KiB reachable-JS allowance (previously 75 KiB). This bounded allowance covers 84 new economies, 62 additional indicators, bilingual metadata and map representative locations. The 300,000-byte absolute WDI initial limit, all other pages, package capacity, and historical validation rules remain unchanged. No new automatic data fetches or paid services.
