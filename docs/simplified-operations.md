@@ -128,3 +128,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 86 — Recovery Digest Optimization
 
 [備份及復原摘要運算](disaster-recovery.md#stage-86--recovery-digest-optimization) 在精確 Git 來源捕捉及每次獨立完整檔案樹核驗內，每份已驗證相同內容只計算一次 SHA-256／Git blob SHA-1；每個邏輯檔案仍單獨讀取、核對 bytes、長度及 Git metadata，復原執行權限及分類／秘密掃描保留。無 Git 來源仍逐檔計算摘要；備份封裝、物件核驗及獨立重開、v1/v2、容量預算、CI 與生產核驗不變。Stage 85 樣本每個來源捕捉或完整復原樹階段由 20,942 次內容摘要降至 959 次（不含 envelope 摘要），並非總耗時或費用減幅。不新增前端 runtime 或正式研究資料修改。
+
+## Stage 87 — Acceptance Scope Optimization
+
+[驗收 scope 運算](runtime-lifecycle.md#stage-87--acceptance-scope-optimization) 以精確的兩個 32-bit word 運算取代每個 UTF-16 code unit 的 BigInt 運算，完整輸入清單、順序、正規化、64-bit token 及舊版本相容性不變。每次仍重新發現並讀取全部 scope 資料，九個既有衍生投影按原順序更新，過期 token 仍阻止驗收。無跨次快取、額外套件、服務、前端 runtime、正式研究數據或政策變更；降低摘要運算負擔不代表整個 CI 或帳單等比例下降。
