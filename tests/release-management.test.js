@@ -173,8 +173,42 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   let active=0,maximum=0;
   const mock=async(url,opts)=>{ok(url.startsWith(PRODUCTION_URL));eq(opts.redirect,'error');eq(opts.credentials,'omit');active++;maximum=Math.max(maximum,active);await new Promise(r=>setImmediate(r));active--;return new Response(prod.contents.get(url.slice(PRODUCTION_URL.length)))};
   const automated=await probeTargets(selection,{fetcher:mock});eq(automated.status,'match');eq(automated.total,selection.files.length);eq(automated.reference.status,'match');ok(maximum>1&&maximum<=8);
-  const corrupt=await probeTargets(selection,{fetcher:async(url,opts)=>url.endsWith('/data/reference-publication.js')?new Response(Buffer.alloc(prod.contents.get(url.slice(PRODUCTION_URL.length)).length+1)):url.endsWith('index.html')?new Response(null,{status:503}):mock(url,opts)});
+  let corruptRequests=0;
+  const corrupt=await probeTargets(selection,{fetcher:async(url,opts)=>{corruptRequests++;return url.endsWith('/data/reference-publication.js')?new Response(Buffer.alloc(prod.contents.get(url.slice(PRODUCTION_URL.length)).length+1)):url.endsWith('index.html')?new Response(null,{status:503}):mock(url,opts)}});
   eq(corrupt.status,'unverified');eq(corrupt.reference.status,'unverified');eq(corrupt.checks.find(c=>c.path==='index.html').status,'unavailable');ok(corrupt.checks.some(c=>c.status==='mismatch'));
+  eq(corruptRequests,selection.files.length);
+  // Stage 97: a single bounded retry wave of only failed gateway/service errors.
+  // Use the actual manifest-selected paths, but no live network requests.
+  const ledger='data/publication-ledger.json',referencePath='data/reference-publication.js';
+  async function retryScenario(failure){
+   const counts=new Map(),order=[];
+   const report=await probeTargets(selection,{fetcher:async(url,opts)=>{
+    const p=url.slice(PRODUCTION_URL.length),count=(counts.get(p)||0)+1;
+    counts.set(p,count);order.push(p);eq(opts.cache,'no-store');ok(opts.signal instanceof AbortSignal);
+    const response=failure(p,count);return response===undefined?mock(url,opts):response;
+   }});
+   eq(report.checks.map(c=>c.path),selection.files.map(f=>f.path));
+   eq(new Set(order.slice(0,selection.files.length)).size,selection.files.length);
+   return {report,counts,order};
+  }
+  const recovered=await retryScenario((p,n)=>p===ledger&&n===1?new Response('ignored gateway body',{status:503}):undefined);
+  eq(recovered.report.status,'match');eq(recovered.report.matched,selection.files.length);eq(recovered.order.length,selection.files.length+1);eq(recovered.order.at(-1),ledger);
+  eq(recovered.report.checks.filter(c=>Object.hasOwn(c,'retryFromHttp')).map(c=>[c.path,c.retryFromHttp,c.http]),[[ledger,503,200]]);
+  eq(recovered.report.checks.find(c=>c.path===ledger).sha256,selection.files.find(f=>f.path===ledger).sha256);
+  const transientPaths=[referencePath,...selection.files.filter(f=>f.path!==referencePath).slice(0,7).map(f=>f.path)];
+  const wave=await retryScenario((p,n)=>n===1&&transientPaths.includes(p)?new Response(null,{status:[502,503,504][transientPaths.indexOf(p)%3]}):undefined);
+  eq(wave.report.status,'match');eq(wave.report.reference.status,'match');eq(wave.order.length,selection.files.length+transientPaths.length);ok([...wave.counts.values()].every(n=>n<=2));ok(maximum<=8);
+  const persistent=await retryScenario(p=>p===ledger?new Response(null,{status:503}):undefined);
+  eq(persistent.report.status,'unverified');eq(persistent.counts.get(ledger),2);eq(persistent.report.checks.find(c=>c.path===ledger).retryFromHttp,503);
+  const badRetry=await retryScenario((p,n)=>p===referencePath?(n===1?new Response(null,{status:502}):new Response('wrong')):undefined);
+  eq(badRetry.report.status,'unverified');eq(badRetry.report.reference.status,'unverified');eq(badRetry.counts.get(referencePath),2);eq(badRetry.report.checks.find(c=>c.path===referencePath).status,'mismatch');
+  for(const failure of [()=>new Response(null,{status:404}),()=>new Response(null,{status:429}),()=>new Response(null,{status:503,headers:{'Retry-After':'60'}}),()=>new Response('wrong'),()=>{throw Error('network unavailable')}]){
+   const blocked=await retryScenario(p=>p===ledger?failure():p===referencePath?new Response(null,{status:503}):undefined);
+   eq(blocked.report.status,'unverified');eq(blocked.order.length,selection.files.length);ok(blocked.report.checks.every(c=>!Object.hasOwn(c,'retryFromHttp')));
+  }
+  const widespread=new Set(selection.files.slice(0,9).map(f=>f.path));
+  const outage=await retryScenario(p=>widespread.has(p)?new Response(null,{status:504}):undefined);
+  eq(outage.report.status,'unverified');eq(outage.order.length,selection.files.length);
   const malicious=structuredClone(selection);malicious.files[0].path='../outside';await reject(()=>probeTargets(malicious,{fetcher:()=>{throw Error('must not fetch')}}),/Invalid bounded probe/);
   const over=structuredClone(selection);over.files[0].bytes=25*1024*1024;await reject(()=>probeTargets(over,{fetcher:()=>{throw Error('must not fetch')}}),/Invalid bounded probe/);
   // Reports are tied to all three real package plans; simulated browser/hosting/recovery evidence is explicitly a fixture.
@@ -227,6 +261,9 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   const liveReport={kind:'production-verification',sourceCommit:commit,sourceScope:scope,packageId:ms[0].packageId,deployment:'not-performed',evidence:summaryEvidence,...automated};
   put(probeFile,liveReport);
   const manualSummary=await operationalSummary(summaryRoot,manual);ok(manualSummary.includes(automated.total+'/'+automated.total+' match; reference match')&&manualSummary.includes('production-probe-12345-2')&&!manualSummary.includes('change-impact-'));
+  put(probeFile,{...liveReport,...recovered.report});ok((await operationalSummary(summaryRoot,manual)).includes('1 transient retries recovered'));
+  put(probeFile,{...liveReport,checks:liveReport.checks.map((c,i)=>i?c:{...c,retryFromHttp:429})});await reject(()=>operationalSummary(summaryRoot,manual),/Live probe target/);
+  put(probeFile,{...liveReport,checks:liveReport.checks.map((c,i)=>i<9?{...c,retryFromHttp:503}:c)});await reject(()=>operationalSummary(summaryRoot,manual),/Live probe target/);
   put(probeFile,{...liveReport,checks:liveReport.checks.map((c,i)=>i?c:{...c,sha256:'a'.repeat(64)})});
   await reject(()=>operationalSummary(summaryRoot,manual),/Live probe target/);
   put(probeFile,liveReport);

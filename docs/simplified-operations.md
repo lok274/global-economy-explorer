@@ -168,3 +168,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 96 — WDI Probe Budget & Retry Optimization
 
 [上游資料來源探測預算](source-resilience.md#stage-96--wdi-probe-budget--retry-optimization) 在原有固定 12 角色及 180 秒總上限內，對每個端點一次性預留後續端點的首次嘗試時間，只有退避後仍有足夠重試窗口（最多 5 秒的最低窗口）才重試，避免慢端點耗盡整輪。既有依序 source-before／source-after、15 秒逾時、最多三次嘗試、Retry-After、契約與版本判定不變。v2 診斷保留 v1 離線核驗相容性；合成慢來源場景探測覆蓋 8/12 至 12/12、預算用量 180 秒至 150 秒，未通過端點仍明示，不能宣稱整體健康。實際網路/CI 成本未量測；不新增併發、依賴、權限、工件、前端 Runtime 或正式研究資料變動。
+
+## Stage 97 — Production Probe Retry Optimization
+
+[生產核驗](release-management.md#stage-97--production-probe-retry-optimization) 針對 Stage 96 首次 161/162 吻合、一個 HTTP 503 而需再次完整核驗的實況：完整首輪後，只有所有失敗皆為未要求 Retry-After 的 HTTP 502/503/504 且最多八個時，等待一秒後只重試該批失敗項一次；不重查已吻合項，不重試內容不符、其他 HTTP 狀態、網絡／讀取例外或大範圍故障。新報告保留 `retryFromHttp`，營運摘要顯示恢復數，舊報告相容。保留 256 個目標、24 MiB、八併發、每次 10 秒、逐檔 SHA-256、三環境及備份復原、人工部署閘門；最多額外八次請求。以 Stage 96 單一 503 的 162 項合成情境比較，兩次完整核驗 324 次請求降為 163 次，僅為可恢復短暫錯誤的情境，不代表總 CI 帳單或正式站可用性改善實測。不新增依賴、工件、Runtime、權限或正式研究資料修改。
