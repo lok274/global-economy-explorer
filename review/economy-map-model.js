@@ -1,14 +1,14 @@
 // Stage 65: geographic discovery and a bounded, single-indicator/single-year sample.
-import { ECONOMIES,ECONOMY_GROUPS,INDICATORS,querySpec,fetchQuery } from "./simple-query.js";
+import { ECONOMIES,ECONOMY_GROUPS,INDICATORS,querySpec,fetchQuery,normalize,searchKey,matches } from "./simple-query.js";
 import { LOCATIONS } from "./economy-map-data.js";
 const REGIONS=Object.freeze(Object.fromEntries(ECONOMY_GROUPS.flatMap(([region,items])=>Object.keys(items).map(id=>[id,region]))));
 function project(lon,lat){return [(lon+180)*2,(90-lat)*2]}
-const CODES=Object.keys(ECONOMIES),normalize=s=>s.trim().normalize('NFKC').toLocaleLowerCase();
+const CODES=Object.keys(ECONOMIES);
 let searchKeys;
 function mapChoices(region='',search=''){
  const q=normalize(search);
- if(q&&!searchKeys)searchKeys=CODES.map(id=>normalize(id+' '+ECONOMIES[id]+' '+(LOCATIONS[id]?.[2]||'')));
- return CODES.filter((id,i)=>(!region||REGIONS[id]===region)&&(!q||searchKeys[i].includes(q)));
+ if(q&&!searchKeys)searchKeys=CODES.map(id=>searchKey(id,ECONOMIES[id],LOCATIONS[id]?.[2]));
+ return CODES.filter((id,i)=>(!region||REGIONS[id]===region)&&(!q||matches(searchKeys[i],q)));
 }
 function mapSpec(indicator,year,codes,now=new Date()){
  if(!Object.hasOwn(INDICATORS,indicator)||!Array.isArray(codes)||!codes.length||codes.length>5||new Set(codes).size!==codes.length||codes.some(c=>!Object.hasOwn(LOCATIONS,c)))throw Error('選擇 1–5 個不同、有代表位置的經濟體及有效指標。');

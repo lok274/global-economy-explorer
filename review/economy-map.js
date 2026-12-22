@@ -9,7 +9,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
  const opt=(value,label)=>{const e=el('option',label);e.value=value;return e};
  const field=(id,label,items)=>{const l=el('label',label),s=el('select');s.id=id;l.setAttribute('for',id);for(const [v,t] of items)s.append(opt(v,t));l.append(s);return {l,s}};
  const button=(id,label)=>{const b=el('button',label,'outline');b.id=id;b.type='button';return b};
- const groups=ECONOMY_GROUPS.map(([r])=>r),region=field('map-region','地區',[['','所有地區'],...groups.map(r=>[r,r])]),search=el('input'),searchLabel=el('label','搜尋經濟體／代碼／城市'),list=field('map-economy','可選經濟體',[]);
+ const groups=ECONOMY_GROUPS.map(([r])=>r),region=field('map-region','地區',[['','所有地區'],...groups.map(r=>[r,r])]),search=el('input'),searchLabel=el('label','搜尋經濟體（中英文／代碼／城市）'),list=field('map-economy','可選經濟體',[]);
  search.id='map-search';search.type='search';search.maxLength=80;searchLabel.setAttribute('for',search.id);searchLabel.append(search);
  const zoom=button('map-focus-region','放大目前地區'),world=button('map-world-view','世界全圖'),apply=button('map-apply','套用至主要查詢'),add=button('map-add','加入地圖數據'),clear=button('map-clear','清除地圖數據');
  const info=el('p','','map-selection'),picked=el('p','','map-selection'),status=el('p','','trend-note'),graphHost=el('div','','query-chart-scroll map-scroll'),legend=el('p','','trend-note'),resultsHost=el('div');
@@ -19,7 +19,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
  filters.append(region.l,searchLabel,list.l);actions.append(zoom,world,apply,add);fields.append(ind.l,yearLabel);dataActions.append(run,retry,clear);
  const source=el('p','地圖底圖：'),ne=el('a','Natural Earth（公開領域）'),wb=el('a','World Bank 經濟體位置資料');
  ne.href='https://www.naturalearthdata.com/downloads/110m-physical-vectors/';wb.href='https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries';for(const a of [ne,wb]){a.target='_blank';a.rel='noopener noreferrer'}source.append(ne,el('span','；位置：'),wb,el('span','。陸地輪廓及代表位置僅作地理導覽，不表示行政邊界、政治立場或統計覆蓋面積。'));
- host.replaceChildren(el('p','85 個 WDI 經濟體有代表位置；歐盟聚合只列於清單。點選或搜尋後可套用至主要查詢，不會自動讀取數據。'),filters,actions,info,graphHost,legend,source,el('h3','地圖數據（最多五個經濟體）'),picked,fields,dataActions,status,resultsHost);
+ host.replaceChildren(el('p','169 個 WDI 經濟體有代表位置；歐盟聚合只列於清單。點選或搜尋後可套用至主要查詢，不會自動讀取數據。'),filters,actions,info,graphHost,legend,source,el('h3','地圖數據（最多五個經濟體）'),picked,fields,dataActions,status,resultsHost);
  let active=get('query-economy')?.value||'HKG';if(!Object.hasOwn(ECONOMIES,active))active='HKG';
  let selected=Object.hasOwn(LOCATIONS,active)?[active]:[],results=[],failed=[],errors={},busy=false,zoomed=false,scope=null;
  region.s.value='';ind.s.value=get('query-indicator')?.value||'NY.GDP.MKTP.CD';if(!Object.hasOwn(INDICATORS,ind.s.value))ind.s.value='NY.GDP.MKTP.CD';

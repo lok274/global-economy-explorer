@@ -16,7 +16,7 @@ export function renderResult(doc,result,latest){
  $('query-source-date').textContent='來源更新：'+(updated||'未提供')+'；擷取時間（UTC）：'+fetchedAt;
  $('query-source').href=url;
  $('query-indicator-source').href='https://data.worldbank.org/indicator/'+indicator;
- const kind=latest==='latest-nf'?'非 F 有值':'有值';
- $('query-status').textContent='已讀取 '+valid.length+' / '+rows.length+' 年'+kind+'數據。'+(latest?(valid.length?'（僅顯示最新'+kind+'）':'（範圍內無'+kind+'年份）'):'');
+ const kind=latest==='latest-nf'?'非 F 有值':'有值',missing=rows.filter(r=>r.returned&&r.value===null).length,unreturned=rows.filter(r=>!r.returned).length;
+ $('query-status').textContent='已讀取 '+valid.length+' / '+rows.length+' 年'+kind+'數據。'+(latest?(valid.length?'（僅顯示最新'+kind+'）':'（範圍內無'+kind+'年份）'):'')+' 來源缺值 '+missing+' 年；未回傳 '+unreturned+' 年；最新'+kind+'年份：'+(valid.at(-1)?.year??'無')+'。';
  return {unit,count:valid.length};
 }
