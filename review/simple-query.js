@@ -98,18 +98,19 @@ function periodYears(period,now=new Date()){
  if(!latest&&!['5','10','20'].includes(period))throw Error('不支援的年份範圍。');
  return {from:String(Math.max(1960,last-(latest?40:Number(period))+1)),to:String(last)};
 }
-function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),loadChart=()=>import('./query-chart.js')}={}){
+function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),loadResult=()=>import('./query-result.js'),loadChart=()=>import('./query-chart.js')}={}){
  const $=id=>doc.getElementById(id);
  if(!$('simple-query'))return;
- const economy=$('query-economy'),indicator=$('query-indicator'),from=$('query-from'),to=$('query-to'),period=$('query-period'),custom=$('query-custom'),button=$('query-run'),status=$('query-status'),body=$('query-rows'),section=$('query-result');
+ const economy=$('query-economy'),indicator=$('query-indicator'),from=$('query-from'),to=$('query-to'),period=$('query-period'),custom=$('query-custom'),button=$('query-run'),status=$('query-status'),section=$('query-result');
+ function option(id,text){const o=doc.createElement('option');o.value=id;o.textContent=text;return o}
  function choices(select,groups,q=''){
   const prior=select.value;select.replaceChildren();let found=false,n=0;
   for(const [label,items] of groups){const g=doc.createElement('optgroup');g.label=label;
    for(const [id,value] of Object.entries(items)){const name=Array.isArray(value)?value[0]:value;if(!(id+' '+name).toLowerCase().includes(q))continue;
-    const o=doc.createElement('option');o.value=id;o.textContent=name;g.append(o);n++;found||=id===prior;}
+    g.append(option(id,name));n++;found||=id===prior;}
    if(g.children.length)select.append(g);
   }
-  if(found)select.value=prior;else if(q){const o=doc.createElement('option');o.value='';o.textContent=n?'請選擇（'+n+' 項）':'沒有符合選項';select.append(o);select.value='';}
+  if(found)select.value=prior;else if(q){select.append(option('',n?'請選擇（'+n+' 項）':'沒有符合選項'));select.value='';}
  }
  choices(economy,ECONOMY_GROUPS);choices(indicator,INDICATOR_GROUPS);
  economy.value='HKG';indicator.value='NY.GDP.MKTP.CD';
@@ -133,24 +134,12 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
   running=true;controls.forEach(c=>c.disabled=true);status.textContent='正在讀取世界銀行數據…';section.setAttribute('aria-busy','true');
   try{
    if(period.value!=='custom')applyPeriod();
-   const result=await query({economy:economy.value,indicator:indicator.value,from:from.value,to:to.value});
-   const latest=period.value.startsWith('latest')&&period.value,nf=latest==='latest-nf',valid=result.rows.filter(r=>r.value!==null&&(!nf||r.status!=='F')),unit=INDICATORS[result.indicator][1];
-   body.replaceChildren(...(latest?valid.slice(-1):result.rows).map(row=>{
-    const tr=doc.createElement('tr');
-    for(const value of [String(row.year),row.value===null?'—':String(row.value),unit,statusLabel(row),row.footnote||'—']){
-     const td=doc.createElement('td');td.textContent=value;tr.append(td);
-    }
-    return tr;
-   }));
-   $('query-title').textContent=ECONOMIES[result.economy]+' · '+INDICATORS[result.indicator][0]+' · '+result.first+'–'+result.last;
-   $('query-source-date').textContent='來源更新：'+(result.updated||'未提供')+'；擷取時間（UTC）：'+result.fetchedAt;
-   $('query-source').href=result.url;
-   $('query-indicator-source').href='https://data.worldbank.org/indicator/'+result.indicator;
+   const latest=period.value.startsWith('latest')&&period.value,input={economy:economy.value,indicator:indicator.value,from:from.value,to:to.value};
+   const {renderResult}=await loadResult();
+   const result=await query(input),{unit,count}=renderResult(doc,result,latest);
    section.hidden=false;last=result;
    const chart=$('query-chart');chart.hidden=true;
-   if(valid.length)loadChart().then(m=>{if(last===result)m.renderChart(chart,result,unit,latest)}).catch(()=>{if(last===result){chart.textContent='圖表未能載入。';chart.hidden=false}});
-   const kind=nf?'非 F 有值':'有值';
-   status.textContent='已讀取 '+valid.length+' / '+result.rows.length+' 年'+kind+'數據。'+(latest?(valid.length?'（僅顯示最新'+kind+'）':'（範圍內無'+kind+'年份）'):'');
+   if(count)loadChart().then(m=>{if(last===result)m.renderChart(chart,result,unit,latest)}).catch(()=>{if(last===result){chart.textContent='圖表未能載入。';chart.hidden=false}});
   }catch{
    status.textContent='查詢失敗：請確認年度範圍或稍後重試。'+(last?' 下方保留上一次成功查詢（不是本次更新）。':'');
   }finally{running=false;controls.forEach(c=>c.disabled=false);button.disabled=!valid();section.setAttribute('aria-busy','false');}

@@ -196,3 +196,7 @@ CI 及本機三環境候選一律優先使用 [批次發布準備](release-manag
 ## Stage 103 — Latest Non-F Query
 
 [最新非 F 有值](simple-wdi-query.md#stage-103--latest-non-f-query) 保留可含預測的原有最新模式，新增明確排除 F、null 及未回傳的近 40 年有界單次查詢顯示方式；接受零及負值，無合資格年份不替代，表格與摘要一致。無額外 API 呼叫、依賴、正式研究數據寫入、容量預算放寬或新維護指令。
+
+## Stage 104 — Query Payload Optimization
+
+[查詢程式體積優化](simple-wdi-query.md#stage-104--query-payload-optimization) 將結果呈現延遲到有效明確查詢，與傳輸、圖表分離；共用兩種最新模式的值篩選及跨經濟體／多指標比較的有界查詢骨架，保持兩個首屏模組、全部原功能及安全閘門。首次查詢只多讀一個小型同源呈現模組，不增加 WDI 讀取、依賴或維護入口；保留資料、歷史版本及完整來源備份復原，不放寬任何容量政策。
