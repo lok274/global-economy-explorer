@@ -27,6 +27,34 @@ export function plotScale(values,first,last,L,R,T,B){
  return {lo,hi,x,y,ticks,labels:new Set(labels).size===labels.length?labels:ticks.map(String)};
 }
 
+// Shared same-unit chart; all series are already read and projected by the caller.
+export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear}){
+ const {html,svg}=comparisonDOM(plot.ownerDocument);
+ plot.replaceChildren();
+ const vals=sets.flatMap(p=>p.rows.filter(x=>x.value!==null).map(x=>x.value));
+  if(!vals.length){plot.append(html('p','目前顯示方式及經濟體沒有可繪製數據。'));return}
+  const W=700,H=280,L=112,R=678,T=20,B=228,{lo,hi,x,y,ticks,labels}=plotScale(vals,first,last,L,R,T,B);
+  const graph=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'逐年數據趨勢；可用查看年份選單讀取精確資料'});
+  const line=(x1,y1,x2,y2,cls,stroke,dash='')=>graph.append(svg('line',{x1,y1,x2,y2,class:cls,stroke,'stroke-width':cls==='query-trend'?2.5:1,...(dash?{'stroke-dasharray':dash}:{})}));
+  const label=(t,px,py,anchor)=>graph.append(svg('text',{x:px,y:py,'text-anchor':anchor,'font-size':12,fill:'#182638'},t));
+  ticks.forEach((n,i)=>{const py=y(n);line(L,py,R,py,'query-grid','#dce4ed');label(labels[i],L-8,py+4,'end')});
+  if(lo<0&&hi>0)line(L,y(0),R,y(0),'query-zero','#607185','4 3');
+  line(L,B,R,B,'query-axis','#607185');line(L,T,L,B,'query-axis','#607185');
+  for(const yr of new Set([first,Math.round((first+last)/2),last]))label(String(yr),x(yr),B+24,'middle');
+  for(const {r,i,rows} of sets){
+   let prev=null;const color=COLORS[i];
+   for(const p of rows){
+    if(p.value===null){prev=null;continue}
+    const px=x(p.year),py=y(p.value);
+    if(prev&&prev.year+1===p.year&&prev.status!=='F'&&p.status!=='F')line(x(prev.year),y(prev.value),px,py,'query-trend',color,DASH[i]);
+    const forecast=p.status==='F',dot=svg('circle',{cx:px,cy:py,r:5,class:forecast?'query-forecast':'query-dot','data-year':p.year,'data-economy':r.economy||'',fill:forecast?'#fff':color,stroke:color,'stroke-width':forecast?2:1});
+    dot.append(svg('title',{},p.year+' 年：'+format(p.value)+' '+unit+(forecast?'（預測）':'')));
+    dot.addEventListener('pointerenter',()=>onYear(p.year));dot.addEventListener('click',()=>onYear(p.year));graph.append(dot);prev=p;
+   }
+  }
+  plot.append(graph);
+}
+
 // Each panel owns an independent instance; callbacks render only its still-active primary.
 export function comparisonControls({primary,byIndicator=false,query,inputs,extra=[],run,clear,retry,reuse,message,active,resetView,render}){
  const key=byIndicator?'indicator':'economy',catalog=byIndicator?INDICATORS:ECONOMIES;
