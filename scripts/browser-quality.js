@@ -1065,6 +1065,24 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?query=1&recent-smoke=2#simple-query'});
         await wait("location.search.includes('recent-smoke=2')&&document.getElementById('query-economy').options.length===170");await openRecent();
         add('recent-query-page-memory-only',chartRequests===5&&await evalJS("document.getElementById('query-recent-list').options.length===0&&document.getElementById('query-recent-apply').disabled"));
+        // Stage 125 — independent coverage categories over the existing raw table.
+        chartRequests=0;await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?query=1&coverage-smoke=1#simple-query'});
+        add('coverage-filter-cold',await wait("location.search.includes('coverage-smoke=1')&&document.getElementById('query-economy').options.length===170&&!document.getElementById('query-table-options')")&&chartRequests===0);
+        await evalJS("document.getElementById('query-run').click()");
+        add('coverage-filter-default',await wait("!!document.getElementById('trend-year')&&!document.getElementById('query-table-options').hidden&&document.querySelectorAll('#query-rows tr').length===10")&&chartRequests===1);
+        const yearNow=new Date().getUTCFullYear(),coverageSource=await evalJS("document.getElementById('query-source-date').textContent"),coverageStatus=await evalJS("document.getElementById('query-status').textContent");
+        for(const [key,years] of [['non-f',[yearNow-3,yearNow-2]],['forecast',[yearNow-1]],['missing',[yearNow]],['unreturned',Array.from({length:6},(_,i)=>yearNow-9+i)],['all',Array.from({length:10},(_,i)=>yearNow-9+i)]]){
+         await autoChoose('query-table-filter',key);
+         add('coverage-filter-'+key,await evalJS(`JSON.stringify([...document.querySelectorAll('#query-rows tr')].map(r=>Number(r.cells[0].textContent)))===${JSON.stringify(JSON.stringify(years))}&&document.getElementById('query-table-filter-status').textContent.includes('${years.length} / 10 年')`)&&chartRequests===1);
+        }
+        await autoChoose('query-table-filter','missing');await new Promise(r=>setTimeout(r,600));
+        add('coverage-filter-view-only',chartRequests===1&&await evalJS(`document.getElementById('query-source-date').textContent===${JSON.stringify(coverageSource)}&&document.getElementById('query-status').textContent===${JSON.stringify(coverageStatus)}&&document.getElementById('trend-year').value==='${yearNow-2}'&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`));
+        primaryRetryResponses=[{status:429}];await evalJS("document.getElementById('query-run').click()");
+        add('coverage-filter-failure-preserves',await wait("document.getElementById('query-status').textContent.includes('上一次成功查詢')&&document.getElementById('query-table-filter').value==='missing'&&document.querySelectorAll('#query-rows tr').length===1")&&chartRequests===2);
+        await evalJS("document.getElementById('query-run').click()");
+        add('coverage-filter-reset-success',await wait("document.getElementById('query-status').textContent.includes('已讀取')&&document.getElementById('query-table-filter').value==='all'&&document.querySelectorAll('#query-rows tr').length===10")&&chartRequests===3);
+        await autoChoose('query-period','latest-nf');
+        add('coverage-filter-latest-hidden',await wait("document.getElementById('query-table-options').hidden&&document.querySelectorAll('#query-rows tr').length===1&&document.querySelector('#query-rows tr td').textContent==="+JSON.stringify(String(yearNow-2)))&&chartRequests===4);
        }finally{chartTesting=false}
       }
       if(page==='index.html'){
