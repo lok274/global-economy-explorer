@@ -1,21 +1,20 @@
-// Lazy graph: reached only after primary WDI query, no additional reads without explicit action.
 import { INDICATORS,ECONOMIES,fetchQuery,statusLabel } from "./simple-query.js";
 import { summarizeCoverage } from "./trend-model.js";
 import { THEMES,themeCodes,commonYears,indexProjection } from "./indicator-model.js";
 import {COLORS,DASH,derived as indexed,comparisonDOM,plotScale,comparisonControls} from './comparison-ui.js';
 const exact=v=>v===null?'—':String(v);
-function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=[]}={}){
+function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=[],automation}={}){
  const {html:el,svg,select,btn,source}=comparisonDOM(host.ownerDocument);
  const box=el('details','','trend-compare indicator-compare'),controls=el('div','','trend-selects'),state=el('p','','trend-note'),out=el('div','','indicator-out');
  state.setAttribute('role','status');
- box.append(el('summary','多指標經濟比較（同一經濟體）'),el('p',ECONOMIES[primary.economy]+' · '+primary.first+'–'+primary.last+' 年 · 主要指標：'+INDICATORS[primary.indicator][0]+'。最多增加四項不同指標；按查詢才讀取。'));
+ box.append(el('summary','多指標經濟比較（同一經濟體）'),el('p',ECONOMIES[primary.economy]+' · '+primary.first+'–'+primary.last+' 年 · 主要指標：'+INDICATORS[primary.indicator][0]+'。最多四項額外指標；自動或手動查詢。'));
  const theme=select('indicator-theme','主題組合',[['','自訂'],...Object.entries(THEMES).map(([k,v])=>[k,v[0]])]);
  const inputs=Array.from({length:4},(_,i)=>select('indicator-extra-'+(i+1),'比較指標 '+(i+1),[['','不選擇'],...Object.entries(INDICATORS).filter(([c])=>c!==primary.indicator).map(([c,v])=>[c,v[0]])]));
  controls.append(theme.l,...inputs.map(x=>x.l));const run=btn('indicator-compare-run','查詢指標'),clear=btn('indicator-compare-clear','清除比較'),retry=btn('indicator-compare-retry','重試失敗指標'),reuse=btn('indicator-compare-reuse','重用已讀指標／查詢新增項');
  box.append(controls,run,reuse,retry,clear,state,out);panel.append(box);
  let displayMode='raw';
  const comparison=comparisonControls({primary,byIndicator:true,query,inputs,extra:[theme],run,clear,retry,reuse,message:state,
-  active:()=>Array.from(host.children).includes(panel),resetView(){displayMode='raw';out.replaceChildren()},render});
+  automation,active:()=>Array.from(host.children).includes(panel),resetView(){displayMode='raw';out.replaceChildren()},render});
  function table(headers,rows,caption){
   const t=el('table','','query-table'),head=el('thead'),tr=el('tr'),body=el('tbody');
   for(const label of headers){const th=el('th',label);th.setAttribute('scope','col');tr.append(th)}head.append(tr);
@@ -77,6 +76,6 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=
  }
  theme.s.value='';inputs.forEach((x,i)=>{x.s.value=restored[i]||'';x.s.addEventListener('change',()=>{if(!comparison.busy){theme.s.value='';comparison.changed()}})});
  theme.s.addEventListener('change',()=>{if(comparison.busy)return;const codes=theme.s.value?themeCodes(primary.indicator,theme.s.value):[];inputs.forEach((x,i)=>x.s.value=codes[i]||'');comparison.changed()});
- comparison.refresh();
+ comparison.refresh();if(restored.length)comparison.schedule();
 }
 export { mountIndicatorComparison };

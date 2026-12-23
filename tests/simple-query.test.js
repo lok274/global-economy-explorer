@@ -186,11 +186,29 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  lazy('query-indicator-search').value='';lazy('query-indicator-search').events.input();lazy('query-indicator').value=input.indicator;lazy('query-indicator').events.input();
  lazy('query-period').value='custom';lazy('query-period').events.change();lazy('query-from').value=input.from;lazy('query-to').value=input.to;
  await lazy('query-run').events.click();assert.equal(loadCalls,1);assert.equal(sourceCalls,0);assert.equal(lazy('query-run').disabled,false);assert.equal(lazy('query-result').attributes['aria-busy'],'false');
- failRenderer=false;const pendingResult=lazy('query-run').events.click();assert.equal(loadCalls,2);assert.equal(sourceCalls,0);assert.equal(lazy('query-run').disabled,true);
+ failRenderer=false;const pendingResult=lazy('query-run').events.click();await Promise.resolve();assert.equal(loadCalls,2);assert.equal(sourceCalls,0);assert.equal(lazy('query-run').disabled,true);
  await lazy('query-run').events.click();assert.equal(loadCalls,2);assert.equal(sourceCalls,0);
  resolveRenderer(renderer);await pendingResult;assert.equal(sourceCalls,1);assert.equal(lazy('query-result').hidden,false);assert.equal(lazy('query-rows').children[0].children[1].textContent,'0');assert.equal(lazy('query-source').href,fetched.url);assert.equal(lazy('query-chart').hidden,false);
  const preserved=lazy('query-rows').children;failRenderer=true;await lazy('query-run').events.click();
  assert.equal(loadCalls,3);assert.equal(sourceCalls,1);assert.equal(lazy('query-rows').children,preserved);assert.equal(lazy('query-chart').hidden,false);assert.match(lazy('query-status').textContent,/上一次成功查詢/);
+ // Stage 120: exact in-flight coalescing, bounded reuse, refresh, failures and expiration.
+ {
+ const {queryCache}=await import('../review/query-automation.js');
+ assert.deepEqual(periodYears('smart',now()),{from:'2017',to:'2026'});
+ let clock=now().getTime(),reads=0,finishRead;
+ const cache=queryCache(q=>{reads++;return new Promise(resolve=>finishRead=()=>resolve({...fetched,...querySpec(q,new Date(clock)),fetchedAt:new Date(clock).toISOString()}))},()=>new Date(clock));
+ const p1=cache(input,true),p2=cache(input,true);assert.equal(p1,p2);await Promise.resolve();assert.equal(reads,1);finishRead();const cached=await p1;
+ clock+=59999;assert.equal(await cache(input,true),cached);assert.equal(reads,1);
+ const fresh=cache(input,false);await Promise.resolve();assert.equal(reads,2);finishRead();assert.notEqual((await fresh).fetchedAt,cached.fetchedAt);
+ clock+=300000;const expired=cache(input,true);await Promise.resolve();assert.equal(reads,3);finishRead();await expired;
+ let errors=0;const badCache=queryCache(async()=>{errors++;throw Error('503')},now);
+ await assert.rejects(badCache(input,true));await assert.rejects(badCache(input,true));assert.equal(errors,2);
+ assert.throws(()=>cache({...input,economy:'INVALID'},true));
+ const mismatch=queryCache(async()=>({...fetched,economy:'USA'}),now);await assert.rejects(mismatch(input,true),/範圍不符/);
+ let bounded=0;const many=queryCache(async q=>{bounded++;return {...fetched,...querySpec(q,now())}},now);
+ const codes=Object.keys(ECONOMIES).slice(0,33);for(const economy of codes)await many({...input,economy},true);
+ await many({...input,economy:codes[0]},true);assert.equal(bounded,34,'cache bounded to 32 exact entries');
+ }
  // Functional chart geometry: gaps, forecasts, signed and constant values, one-point summary.
  const chart=new El('div',doc),mk=(year,value,status='')=>({year,value,status});
  const trend={economy:'HKG',indicator:'NY.GDP.MKTP.CD',first:2019,last:2025,rows:[mk(2019,-2),mk(2020,0),mk(2021,null),mk(2022,4),mk(2023,5,'F'),mk(2024,-1),mk(2025,3)]};

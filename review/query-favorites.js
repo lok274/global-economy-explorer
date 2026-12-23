@@ -1,7 +1,7 @@
 // Local-only selections, read only when the user opens favorites. Never persist results.
 import {ECONOMIES,INDICATORS,querySpec,periodYears} from './simple-query.js';
 import {comparisonCodes} from './trend-model.js';
-const KEY='gese_query_presets_v1',LIMIT=12,MAX=8192,PERIODS=['5','10','20','latest','latest-nf','custom'];
+const KEY='gese_query_presets_v1',LIMIT=12,MAX=8192,PERIODS=['smart','5','10','20','latest','latest-nf','custom'];
 function validatePreset(p,now=new Date()){
  if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==7||!['economy','indicator','period','from','to','comparisons','indicators'].every(k=>Object.hasOwn(p,k))||!PERIODS.includes(p.period)||!['economy','indicator','from','to'].every(k=>typeof p[k]==='string')||![p.comparisons,p.indicators].every(a=>Array.isArray(a)&&a.every(v=>typeof v==='string')))throw Error('無效查詢組合');
  const {economy,indicator,period,from,to}=p;
@@ -25,11 +25,11 @@ function mountFavorites(host,{storage=()=>globalThis.localStorage,now=()=>new Da
  controls.className='trend-selects';list.id='query-favorite-list';label.setAttribute('for',list.id);label.append(list);
  for(const [id,b] of [['query-favorite-save',save],['query-favorite-apply',apply],['query-favorite-remove',remove]]){b.id=id;b.type='button';b.className='outline'}
  status.id='query-favorite-status';status.setAttribute('role','status');
- controls.append(label,save,apply,remove);host.replaceChildren(el('p','最多 12 組；只存本機選項，不儲存數據或自動查詢。'),controls,status);
+ controls.append(label,save,apply,remove);host.replaceChildren(el('p','最多 12 組；只存本機選項，不儲存數據；套用時依目前自動查詢設定。'),controls,status);
  let rows=[],available=true;
  try{rows=parsePresets(storage().getItem(KEY),now())}catch{available=false;status.textContent='收藏無法讀取；不覆寫原記錄。'}
  function display(selected=''){
-  list.replaceChildren(...rows.map((p,i)=>{const o=el('option',ECONOMIES[p.economy]+' · '+INDICATORS[p.indicator][0]+(p.comparisons.length+p.indicators.length?' ＋'+(p.comparisons.length+p.indicators.length)+' 比較':'')+' · '+(p.period==='custom'?p.from+'–'+p.to:p.period.startsWith('latest')?'最新值':p.period+' 年'));o.value=String(i);return o}));
+  list.replaceChildren(...rows.map((p,i)=>{const o=el('option',ECONOMIES[p.economy]+' · '+INDICATORS[p.indicator][0]+(p.comparisons.length+p.indicators.length?' ＋'+(p.comparisons.length+p.indicators.length)+' 比較':'')+' · '+(p.period==='custom'?p.from+'–'+p.to:p.period.startsWith('latest')?'最新值':p.period==='smart'?'智能近 10 年':p.period+' 年'));o.value=String(i);return o}));
   list.value=rows.length?(rows[Number(selected)]&&selected!==''?selected:'0'):'';
   save.disabled=!available;apply.disabled=remove.disabled=!available||!rows.length;
  }
@@ -63,7 +63,7 @@ function mountFavorites(host,{storage=()=>globalThis.localStorage,now=()=>new Da
    const dates=p.period==='custom'?p:periodYears(p.period,now());
    for(const id of ['from','to']){$('query-'+id).value=dates[id];event(id,'input')}
    $('query-chart').setAttribute('data-compare-preset',[scope({...p,...dates}),...p.comparisons,';',...p.indicators].join('|'));
-   status.textContent='已套用選項，請按查詢。'+(p.comparisons.length||p.indicators.length?' 主要結果完成後會套用比較選擇，仍須按比較才讀取。':'');
+   status.textContent=$('query-auto')?.checked?'已套用選項；將自動查詢主要結果及已收藏比較。':'已套用選項，請按查詢。'+(p.comparisons.length||p.indicators.length?' 主要結果完成後會套用比較選擇，仍須按比較才讀取。':'');
   }catch{status.textContent='收藏已不適用於目前目錄或年度。'}
  });
  remove.addEventListener('click',()=>{if(!available||list.value===''||!rows[Number(list.value)])return;if(write(rows.filter((_,i)=>i!==Number(list.value)),''))status.textContent='已移除收藏。'});
