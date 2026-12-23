@@ -3,6 +3,7 @@ import { projectRows,trendUnit,summarizeCoverage,comparisonCodes } from "./trend
 import { commonYears } from "./indicator-model.js";
 import {eligibleRows} from './query-result.js';
 import { mountIndicatorComparison } from "./indicator-comparison.js";
+import {renderPeriodChanges} from './period-change-chart.js';
 import {COLORS as PALETTE,derived,comparisonDOM,renderTrendPlot,comparisonControls} from './comparison-ui.js';
 function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}={}){
  const {html,select,btn,source}=comparisonDOM(host.ownerDocument),values=eligibleRows(result.rows,latest);
@@ -32,8 +33,10 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
  caption.id='trend-chart-caption';
  insights.open=true;insights.append(html('summary','趨勢摘要與數據覆蓋'),html('p','原始單位：'+unit+'；只統計非 F（非來源標示預測）有值年份的高低及首末數值，不代表已確認實績。期間變化只用所選首末年（百分比指標用百分點，其餘用相對變化），不推算缺值。'),summary);
  const common=btn('trend-common-year',''),smart=html('div','','trend-smart');
+ const changes=html('details','','trend-insights'),changePlot=html('div');changes.id='trend-period-change';
+ changes.append(html('summary','區間變化圖'),changePlot);
  common.title='全部已選經濟體（包括隱藏者）的非 F 有值交集；切換至原始數值。';
- toolbar.append(mode.l,type.l,from.l,to.l,year.l,reset,common);panel.append(html('h3','進階趨勢圖'),toolbar,caption,legend,plot,detail,method,insights,smart);
+ toolbar.append(mode.l,type.l,from.l,to.l,year.l,reset,common);panel.append(html('h3','進階趨勢圖'),toolbar,caption,legend,plot,detail,method,changes,insights,smart);
  const compare=html('details','','trend-compare'),comparisons=html('div','','trend-selects'),message=html('p','','trend-note'),evidence=html('div','','trend-sources');
  message.setAttribute('role','status');compare.append(html('summary','比較其他經濟體（最多 4 個）'),html('p','與上方查詢使用同一指標及年份；選取後自動或手動查詢；共同年份包括隱藏經濟體。'));
  const inputs=Array.from({length:4},(_,i)=>select('trend-economy-'+(i+1),'比較經濟體 '+(i+1),[['','不選擇'],...Object.entries(ECONOMIES).filter(([k])=>k!==result.economy)]));
@@ -48,6 +51,8 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
  let projected,projectedMode,summaries,shared,years=[],smartYear,smartOrder='value';
  function update(){projected=summaries=undefined;years=complete()?commonYears(comparison.series,true):[];shared=years.at(-1);smartYear=shared;if(automation?.smart&&shared>=first&&shared<=last)year.s.value=String(shared);sourceTables();redrawLegend();draw();showSmart()}
  const {selection}=comparison;
+ function drawChange(){if(changes.open)renderPeriodChanges(changePlot,comparison.series,hidden,{first,last,unit})}
+ changes.addEventListener('toggle',drawChange);
  const fmt=(v,m)=>v===null?'—':m==='raw'?String(v):derived.format(v);
  function points(){
   const m=mode.s.value;
@@ -105,7 +110,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
    const option=html('option',label);option.value=value;return option;
   }));
   year.s.value=String(Math.min(last,Math.max(first,selected)));
-  drawPlot();
+  drawPlot();drawChange();
  }
  from.s.addEventListener('change',()=>{const start=Number(from.s.value);setView(start,Math.max(start,last))});
  to.s.addEventListener('change',()=>{const end=Number(to.s.value);setView(Math.min(end,first),end)});
@@ -118,7 +123,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
  });
  function draw(){
   common.hidden=!selection().length;common.disabled=shared===undefined;common.textContent=shared!==undefined?'全組最新共同非 F 年份：'+shared:complete()?'全組無共同非 F 年份':'先完成全組比較查詢';
-  showInsights();drawPlot();
+  showInsights();drawPlot();drawChange();
  }
  function drawPlot(){
   const m=mode.s.value,u=trendUnit(m,unit),columns=type.s.value==='columns';
