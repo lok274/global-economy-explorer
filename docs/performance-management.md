@@ -113,3 +113,7 @@ Only the WDI deferred reachable-JS allowance increases from 150 to 156 KiB for t
 ### Stage 124 — Recent Queries & Quick Restore (v34)
 
 沿用 v33，只增加 WDI 完整可達 JavaScript 限額 4,096 bytes，容納按需的有限頁面記憶及收藏入口中的最近查詢控制項。初始兩個靜態模組 24,000 bytes、收藏模組 9,000 bytes、其他頁面、總容量及歷史政策不變。
+
+### Stage 126 — Advanced Data Visualization & Interactive Charts (v35)
+
+WDI 完整可達 JavaScript 限額增加 4,096 bytes，容納趨勢圖縮放、年度長條和年份互動。延後載入的三個比較呈現模組合計限額為 33,096 bytes。沿用 24,000 bytes 初始路徑門檻及 v34 的其餘限制，歷史報告可按原有政策重演。
