@@ -25,7 +25,7 @@ export function primaryController({doc,controls,auto,valid,applyPeriod,query,now
  const selection=()=>JSON.stringify([input(),period.value]);
  let last=null,request=0;
  return async function run(automatic){
-  if(economy.disabled||!valid()||automatic&&!auto?.checked)return;
+  if(economy.disabled||!valid()||automatic&&(!auto?.checked||doc.visibilityState==='hidden'))return;
   if(period.value!=='custom')applyPeriod();
   const chosen=input(),mode=period.value,signature=selection();
   try{querySpec(chosen,now())}catch{status.textContent='請選擇有效年度（最多 40 年）。'+(last?' 下方為上一次查詢。':'');return}
@@ -38,11 +38,11 @@ export function primaryController({doc,controls,auto,valid,applyPeriod,query,now
    const result=await read(chosen,automatic);
    if(!active())return;
    const latest=mode.startsWith('latest')&&mode,{unit,count}=renderResult(doc,result,latest);
-   section.hidden=false;last=result;
+   section.hidden=false;section.setAttribute('data-query-scope',signature);last=result;
    chart.hidden=true;chart.setAttribute('data-comparison-scope','');
    if(automatic)status.textContent+='（自動查詢；保留原擷取時間。）';
    if(count)loadChart().then(m=>{
-    if(active())m.renderChart(chart,result,unit,latest,{query:input=>read(input),automation:{enabled:()=>!!auto?.checked&&active(),query:input=>read(input,true),smart:mode==='smart'}});
+    if(active())m.renderChart(chart,result,unit,latest,{query:input=>read(input),automation:{enabled:()=>!!auto?.checked&&doc.visibilityState!=='hidden'&&active(),query:input=>read(input,true),smart:mode==='smart'}});
    }).catch(()=>{if(active()){chart.textContent='圖表未能載入。';chart.hidden=false}});
   }catch{
    if(active()){status.textContent='查詢失敗：請確認年度範圍或稍後重試。'+(last?' 下方保留上一次成功查詢（不是本次更新）。':'')}

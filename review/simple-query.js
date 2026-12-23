@@ -350,10 +350,9 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
    if(select.value!==wanted)select.value=wanted;
   };
  }
- from.max=to.max=String(now().getUTCFullYear());
  const auto=$('query-auto');period.value=auto?.checked?'smart':'5';
  function applyPeriod(){
-  custom.hidden=period.value!=='custom';
+  from.max=to.max=String(now().getUTCFullYear());custom.hidden=period.value!=='custom';
   if(custom.hidden){const years=periodYears(period.value,now());from.value=years.from;to.value=years.to;}
  }
  applyPeriod();
@@ -363,7 +362,7 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
  const options={doc,controls,auto,valid,applyPeriod,query,now,loadResult,loadChart};
  async function run(automatic=false){
   clearTimeout(timer);
-  if(!valid()||economy.disabled||automatic&&!auto?.checked)return;
+  if(!valid()||economy.disabled||automatic&&(!auto?.checked||doc.visibilityState==='hidden'))return;
   try{controller??=import('./query-automation.js').then(m=>m.primaryController(options));return await (await controller)(automatic)}catch{controller=undefined;status.textContent='查詢工具未能載入，請重試。'}
  }
  function changed(schedule=false){

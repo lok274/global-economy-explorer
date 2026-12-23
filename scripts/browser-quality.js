@@ -970,6 +970,36 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('auto-query-manual-refresh',await wait("document.getElementById('query-title').textContent.includes('美國')&&!document.getElementById('query-run').disabled")&&chartRequests===4);
         await evalJS("(()=>{const a=document.getElementById('query-auto');a.checked=true;a.dispatchEvent(new Event('change'));const s=document.getElementById('query-indicator-search');s.value='invalid-no-result';s.dispatchEvent(new Event('input'))})()");await new Promise(r=>setTimeout(r,500));
         add('auto-query-invalid-no-fetch',chartRequests===4&&await evalJS("document.getElementById('query-run').disabled"));
+        // Stage 121: browser favorites retain only selection, refresh exclusively after visible return.
+        chartRequests=0;
+        await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?query=1&favorite-smoke=1#simple-query'});
+        add('saved-refresh-cold',await wait("location.search.includes('favorite-smoke=1')&&document.getElementById('query-economy').options.length===170")&&chartRequests===0);
+        await autoChoose('query-economy','HKG');
+        add('saved-refresh-primary',await wait("!!document.getElementById('trend-year')")&&chartRequests===1);
+        await autoChoose('trend-economy-1','USA');
+        add('saved-refresh-comparison',await wait("!!document.getElementById('trend-smart-year')")&&chartRequests===2);
+        await evalJS("document.getElementById('query-favorites').open=true");
+        add('saved-refresh-opt-in-default',await wait("!!document.getElementById('query-favorite-refresh')&&!document.getElementById('query-favorite-refresh').checked")&&chartRequests===2);
+        await evalJS(`(()=>{const e=id=>document.getElementById(id);e('query-favorite-save').click();e('query-favorite-apply').click();return true})()`);
+        await new Promise(r=>setTimeout(r,1000));
+        add('saved-refresh-applied-cache',await wait("!!document.getElementById('trend-smart-year')&&document.getElementById('query-favorite-status').textContent.includes('已套用')")&&chartRequests===2);
+        // Only the test browser clock advances; no production timer/interval is introduced.
+        await evalJS(`(()=>{const Native=Date;window.__favNative=Native;window.__favTime=Native.now()+16*60000;window.Date=class extends Native{constructor(...a){super(...(a.length?a:[window.__favTime]))}static now(){return window.__favTime}};window.__favVisibility='visible';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.__favVisibility});return true})()`);
+        const returnTab=async()=>evalJS("(()=>{window.__favVisibility='hidden';document.dispatchEvent(new Event('visibilitychange'));window.__favVisibility='visible';document.dispatchEvent(new Event('visibilitychange'))})()");
+        await returnTab();await new Promise(r=>setTimeout(r,500));
+        add('saved-refresh-disabled-no-fetch',chartRequests===2);
+        await evalJS("(()=>{const c=document.getElementById('query-favorite-refresh');c.checked=true;c.dispatchEvent(new Event('change'));window.__favVisibility='hidden';document.dispatchEvent(new Event('visibilitychange'))})()");await new Promise(r=>setTimeout(r,500));
+        add('saved-refresh-hidden-no-fetch',chartRequests===2);
+        const earlier=await evalJS("document.getElementById('query-source-date').textContent");
+        await evalJS("window.__favVisibility='visible';document.dispatchEvent(new Event('visibilitychange'))");
+        add('saved-refresh-return-primary',await wait("document.getElementById('query-source-date').textContent!=="+JSON.stringify(earlier)+"&&document.getElementById('query-favorite-status').textContent.includes('已返回分頁')"));
+        add('saved-refresh-return-comparison',await wait("!!document.getElementById('trend-smart-year')&&!document.getElementById('trend-economy-1').disabled")&&chartRequests===4);
+        await returnTab();await new Promise(r=>setTimeout(r,500));add('saved-refresh-cooldown',chartRequests===4);
+        await evalJS("(()=>{const a=document.getElementById('query-auto');a.checked=false;a.dispatchEvent(new Event('change'));window.__favTime+=16*60000})()");await returnTab();await new Promise(r=>setTimeout(r,500));
+        add('saved-refresh-manual-mode',chartRequests===4);
+        await autoChoose('trend-economy-1','JPN');await evalJS("document.getElementById('query-favorite-replace').click()");
+        add('saved-refresh-replace-selection-only',chartRequests===4&&await evalJS(`(()=>{const rows=JSON.parse(localStorage.getItem('gese_query_presets_v1'));const p=rows[Number(document.getElementById('query-favorite-list').value)];return p.comparisons.join()==='JPN'&&Object.keys(p).length===7&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1})()`));
+        await evalJS("window.Date=window.__favNative;delete document.visibilityState;document.getElementById('query-favorite-remove').click()");
        }finally{chartTesting=false}
       }
       if(page==='index.html'){
