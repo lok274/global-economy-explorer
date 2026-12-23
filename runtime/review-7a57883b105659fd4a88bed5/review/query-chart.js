@@ -16,7 +16,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
   if(r.status==='F')box.append(html('p','來源標示 F（預測）'));
   host.append(box);host.hidden=false;if(latest)return;
  }
- const panel=html('div','','trend-panel'),toolbar=html('div','','trend-toolbar trend-view-controls'),legend=html('div','','trend-legend'),plot=html('div','','query-chart-scroll trend-main-plot'),detail=html('div','','trend-detail');
+ const panel=html('div','','trend-panel'),toolbar=html('div','','trend-toolbar'),legend=html('div','','trend-legend'),plot=html('div','','query-chart-scroll trend-main-plot'),detail=html('div','','trend-detail');
  const mode=select('trend-mode','顯示方式',[['raw','原始數值'],['growth',unit==='%'?'按年百分點變化':'按年增長率'],...(unit==='%'?[]:[['index','起始年 = 100']])]);
  const yearItems=(first,last)=>Array.from({length:last-first+1},(_,i)=>[String(first+i),String(first+i)]);
  const allYears=yearItems(result.first,result.last);
