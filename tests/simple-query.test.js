@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
  const {querySpec,fetchQuery,statusLabel,periodYears,mountSimpleQuery,searchKey,matches,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS}=await import('../review/simple-query.js');
- const {parseResult,readQuery}=await import('../review/query-transport.js');
+ const {parseResult,readQuery,failureLabel,retryableGateway}=await import('../review/query-transport.js');
  const now=()=>new Date('2026-12-20T00:00:00Z'),input={economy:'HKG',indicator:'NY.GDP.MKTP.CD',from:'2022',to:'2025'},spec=querySpec(input,now());
  assert.equal(new URL(spec.url).origin,'https://api.worldbank.org');assert.equal(new URL(spec.url).searchParams.get('source'),'2');
  assert.deepEqual(periodYears('5',now()),{from:'2021',to:'2025'});assert.deepEqual(periodYears('10',now()),{from:'2016',to:'2025'});assert.deepEqual(periodYears('20',now()),{from:'2006',to:'2025'});assert.deepEqual(periodYears('latest',now()),{from:'1987',to:'2026'});assert.deepEqual(periodYears('latest',new Date('1980-01-01T00:00:00Z')),{from:'1960',to:'1980'});assert.throws(()=>periodYears('bad',now()));assert.deepEqual(periodYears('latest-nf',now()),periodYears('latest',now()));assert.deepEqual(periodYears('latest-nf',new Date('1980-01-01T00:00:00Z')),{from:'1960',to:'1980'});assert.throws(()=>periodYears('latest-invalid',now()));
@@ -208,6 +208,30 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  let bounded=0;const many=queryCache(async q=>{bounded++;return {...fetched,...querySpec(q,now())}},now);
  const codes=Object.keys(ECONOMIES).slice(0,33);for(const economy of codes)await many({...input,economy},true);
  await many({...input,economy:codes[0]},true);assert.equal(bounded,34,'cache bounded to 32 exact entries');
+ }
+ // Stage 122 — only real transport gateway failures enable one primary retry.
+ {
+ const {primaryController}=await import('../review/query-automation.js');
+ const failure=async(status,headers={})=>{try{await fetchQuery(input,{now,fetcher:async()=>new Response('untrusted response',{status,headers})})}catch(e){return e}assert.fail('expected failure')};
+ const gateway=await failure(503),limited=await failure(429),asked=await failure(503,{'Retry-After':'120'});
+ for(const status of [502,503,504])assert.equal(retryableGateway(await failure(status)),true);
+ for(const status of [400,401,403,404,429,500,501])assert.equal(retryableGateway(await failure(status)),false);
+ assert.equal(retryableGateway(asked),false);assert.equal(retryableGateway(Error(gateway.message)),false);
+ assert.equal(failureLabel(limited),'HTTP 429');assert.equal(failureLabel(new DOMException('secret','TimeoutError')),'逾時／中止');assert.equal(failureLabel(new TypeError('secret')),'連線／讀取失敗');assert.equal(failureLabel(Error('來源回應錯誤')),'來源驗證失敗');assert.equal(failureLabel(Error('secret')),'查詢失敗');
+ const nodes=new Map(),d={visibilityState:'visible',getElementById:id=>{if(!nodes.has(id))nodes.set(id,new El('',d));return nodes.get(id)}},at=id=>d.getElementById(id);
+ const controls=['economy','indicator','period','from','to','economy-search','indicator-search','run'].map(id=>at('query-'+id));
+ [controls[0].value,controls[1].value,controls[2].value,controls[3].value,controls[4].value]=[input.economy,input.indicator,'custom',input.from,input.to];
+ const auto=at('query-auto');auto.checked=true;let queue=[],count=0,paused=0,rendered=0,afterPause;
+ const run=primaryController({doc:d,controls,auto,valid:()=>true,applyPeriod:()=>assert.fail('custom'),query:async q=>{count++;assert.deepEqual(q,input);const next=queue.shift();if(next instanceof Error)throw next;return next},now,loadResult:async()=>({renderResult:()=>{rendered++;return {count:0,unit:'USD'}}}),loadChart:()=>assert.fail('empty chart'),pause:async()=>{paused++;afterPause?.()}});
+ queue=[gateway,fetched];await run(false);assert.equal(count,2);assert.equal(paused,1);assert.equal(rendered,1);assert.match(at('query-status').textContent,/一次重試後讀取成功/);
+ const scope=at('query-result').getAttribute('data-query-scope');
+ queue=[gateway,gateway];await run(false);assert.equal(count,4);assert.equal(paused,2);assert.equal(rendered,1);assert.match(at('query-status').textContent,/HTTP 503.*上一次成功查詢/);assert.equal(at('query-result').getAttribute('data-query-scope'),scope);
+ for(const e of [limited,asked,new DOMException('private','TimeoutError'),new TypeError('private'),Error('來源回應不符'),Error(gateway.message)]){
+  const n=count;queue=[e];await run(false);assert.equal(count,n+1);assert.equal(paused,2);assert.equal(rendered,1);assert.ok(!at('query-status').textContent.includes('private'));assert.match(at('query-status').textContent,/上一次成功查詢/);
+ }
+ afterPause=()=>{d.visibilityState='hidden'};queue=[gateway,fetched];const before=count;await run(false);assert.equal(count,before+1);assert.equal(paused,3);assert.equal(rendered,1);assert.equal(controls[7].disabled,false);assert.equal(at('query-result').getAttribute('aria-busy'),'false');d.visibilityState='visible';
+ afterPause=()=>{auto.checked=false};queue=[gateway,fetched];await run(true);assert.equal(count,before+2);assert.equal(paused,4);assert.equal(rendered,1);
+ auto.checked=true;afterPause=undefined;queue=[fetched];await run(false);assert.equal(count,before+3);assert.equal(rendered,2);assert.equal(paused,4);assert.equal(at('query-result').hidden,false);
  }
  // Functional chart geometry: gaps, forecasts, signed and constant values, one-point summary.
  const chart=new El('div',doc),mk=(year,value,status='')=>({year,value,status});

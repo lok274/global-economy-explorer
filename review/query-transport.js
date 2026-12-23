@@ -1,6 +1,15 @@
 // Deferred only after the fixed allowlist and year range pass in simple-query.js.
 import {querySpec} from './simple-query.js';
 const MAX_BYTES=512*1024;
+class SourceHttpError extends Error{
+ constructor(response){super('來源暫不可用（HTTP '+response.status+'）。');this.retry=[502,503,504].includes(response.status)&&!response.headers.has('Retry-After')}
+}
+const retryableGateway=e=>e instanceof SourceHttpError&&e.retry;
+// Fixed labels only, never surface arbitrary server or exception text.
+function failureLabel(e){
+ const http=/^來源暫不可用（HTTP ([1-5]\d\d)）。$/.exec(e?.message);
+ return http?'HTTP '+http[1]:e?.name==='TimeoutError'||e?.name==='AbortError'?'逾時／中止':/^(來源|(?:地圖比較|查詢)範圍不符)/.test(e?.message)?'來源驗證失敗':e?.name==='TypeError'?'連線／讀取失敗':'查詢失敗';
+}
 function parseResult(payload,spec){
  const meta=payload?.[0],rawRows=payload?.[1];
  const empty=meta&&meta.sourceid===null&&meta.lastupdated===null&&meta.page===0&&meta.pages===0&&meta.per_page===0&&meta.total===0&&rawRows===null;
@@ -32,8 +41,8 @@ async function readBounded(response){
 async function readQuery(input,{fetcher,now}){
  const spec=querySpec({economy:input.economy,indicator:input.indicator,from:input.first,to:input.last},now());
  const response=await fetcher(spec.url,{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000),headers:{Accept:'application/json'}});
- if(!response.ok)throw Error('來源暫不可用（HTTP '+response.status+'）。');
+ if(!response.ok){const error=new SourceHttpError(response);await response.body?.cancel().catch(()=>{});throw error}
  const result=parseResult(await readBounded(response),spec);
  return {...spec,...result,fetchedAt:now().toISOString()};
 }
-export {parseResult,readQuery};
+export {parseResult,readQuery,failureLabel,retryableGateway};

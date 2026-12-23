@@ -105,7 +105,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
   proc=await launchBrowser(browser);
  }
  if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,viewports:VIEWPORTS,checks:[]};
- let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,retiredBootstrap=null,retiredRequests=0,chartTesting=false,chartRequests=0,mapRetryAttempts=0,trendRetryAttempts=0,indicatorRetryAttempts=0,snapshotRetryAttempts=0,crossRetryAttempts=0;
+ let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,retiredBootstrap=null,retiredRequests=0,chartTesting=false,chartRequests=0,mapRetryAttempts=0,trendRetryAttempts=0,indicatorRetryAttempts=0,snapshotRetryAttempts=0,crossRetryAttempts=0,primaryRetryResponses=[];
  const evalJS=async expression=>{const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation error');return r.result.value};
  const wait=async expression=>{for(let i=0;i<100;i++){try{if(await evalJS(expression))return true}catch{}await sleep(80)}return false};
  const key=async(key,modifiers=0)=>{for(const params of keyEvents(key,modifiers))await c.send('Input.dispatchKeyEvent',params)};
@@ -117,7 +117,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
   // Block every external request. All tested pages and modules are the verified package.
   c.on('Fetch.requestPaused',ev=>{
    const fixture=chartTesting?chartFixture(ev.request):null;
-   if(fixture!==null){chartRequests++;const fail=ev.request.url===CHART_URL.replace('/HKG/','/USA/').replace('2019:2025','2024:2024')&&++mapRetryAttempts===1||ev.request.url===CHART_URL.replace('/HKG/','/JPN/')&&++trendRetryAttempts===1||ev.request.url===CHART_URL.replace('/NY.GDP.MKTP.CD?', '/SP.POP.GROW?')&&++indicatorRetryAttempts===1||ev.request.url===CHART_URL.replace('/NY.GDP.MKTP.CD?', '/SL.UEM.TOTL.ZS?')&&++snapshotRetryAttempts===1||ev.request.url===CHART_URL.replace('/HKG/','/USA/').replace('/NY.GDP.MKTP.CD?', '/NY.GDP.PCAP.CD?')&&++crossRetryAttempts===1;c.send('Fetch.fulfillRequest',{requestId:ev.requestId,responseCode:fail?503:200,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'*'}],body:Buffer.from(fixture).toString('base64')}).catch(()=>interceptErrors++);return}
+   if(fixture!==null){chartRequests++;const fail=ev.request.url===CHART_URL.replace('/HKG/','/USA/').replace('2019:2025','2024:2024')&&++mapRetryAttempts===1||ev.request.url===CHART_URL.replace('/HKG/','/JPN/')&&++trendRetryAttempts===1||ev.request.url===CHART_URL.replace('/NY.GDP.MKTP.CD?', '/SP.POP.GROW?')&&++indicatorRetryAttempts===1||ev.request.url===CHART_URL.replace('/NY.GDP.MKTP.CD?', '/SL.UEM.TOTL.ZS?')&&++snapshotRetryAttempts===1||ev.request.url===CHART_URL.replace('/HKG/','/USA/').replace('/NY.GDP.MKTP.CD?', '/NY.GDP.PCAP.CD?')&&++crossRetryAttempts===1;const override=primaryRetryResponses.shift(),headers=[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'*'}];if(override?.retryAfter)headers.push({name:'Retry-After',value:'120'},{name:'Access-Control-Expose-Headers',value:'Retry-After'});c.send('Fetch.fulfillRequest',{requestId:ev.requestId,responseCode:override?.status??(fail?503:200),responseHeaders:headers,body:Buffer.from(fixture).toString('base64')}).catch(()=>interceptErrors++);return}
    const url=ev.request.url,local=url.startsWith(server.origin+'/')||/^(?:data|blob):/.test(url);if(!local){if(expectedOfflineRequest(currentPage,ev.request))expectedBlocked++;else blocked++}c.send(local?'Fetch.continueRequest':'Fetch.failRequest',local?{requestId:ev.requestId}:{requestId:ev.requestId,errorReason:'BlockedByClient'}).catch(()=>interceptErrors++)});
   for(const m of ['Page.enable','Runtime.enable','Network.enable'])await c.send(m);await c.send('Fetch.enable',{patterns:[{urlPattern:'*'}]});
   await c.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -1000,6 +1000,25 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await autoChoose('trend-economy-1','JPN');await evalJS("document.getElementById('query-favorite-replace').click()");
         add('saved-refresh-replace-selection-only',chartRequests===4&&await evalJS(`(()=>{const rows=JSON.parse(localStorage.getItem('gese_query_presets_v1'));const p=rows[Number(document.getElementById('query-favorite-list').value)];return p.comparisons.join()==='JPN'&&Object.keys(p).length===7&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1})()`));
         await evalJS("window.Date=window.__favNative;delete document.visibilityState;document.getElementById('query-favorite-remove').click()");
+        // Stage 122 — synthetic gateway failures affect only the explicitly tested primary request.
+        chartRequests=0;primaryRetryResponses=[{status:503},{status:200}];
+        await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?query=1&retry-smoke=1#simple-query'});
+        add('primary-retry-cold',await wait("location.search.includes('retry-smoke=1')&&document.getElementById('query-economy').options.length===170")&&chartRequests===0);
+        await evalJS("document.getElementById('query-run').click()");
+        add('primary-retry-visible',await wait("document.getElementById('query-status').textContent.includes('稍候重試一次')")&&chartRequests===1);
+        add('primary-retry-recovered',await wait("document.getElementById('query-status').textContent.includes('一次重試後讀取成功')&&!!document.getElementById('trend-year')")&&chartRequests===2);
+        const oldDate=await evalJS("document.getElementById('query-source-date').textContent");
+        const failedPrimary=async(expected,count)=>add('primary-retry-'+expected,await wait("!document.getElementById('query-run').disabled&&document.getElementById('query-status').textContent.includes('上一次成功查詢')&&document.getElementById('query-source-date').textContent==="+JSON.stringify(oldDate))&&chartRequests===count);
+        primaryRetryResponses=[{status:502},{status:504}];await evalJS("document.getElementById('query-run').click()");await failedPrimary('bounded',4);
+        primaryRetryResponses=[{status:429}];await evalJS("document.getElementById('query-run').click()");await failedPrimary('rate-limit',5);
+        add('primary-retry-limit-label',await evalJS("document.getElementById('query-status').textContent.includes('HTTP 429')&&document.getElementById('query-status').textContent.includes('來源限流')"));
+        primaryRetryResponses=[{status:503,retryAfter:true}];await evalJS("document.getElementById('query-run').click()");await failedPrimary('retry-after',6);
+        primaryRetryResponses=[{status:503}];await evalJS("document.getElementById('query-run').click()");
+        add('primary-retry-hidden-prepare',await wait("document.getElementById('query-status').textContent.includes('稍候重試一次')")&&chartRequests===7);
+        await evalJS("Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'hidden'})");
+        await failedPrimary('hidden',7);await evalJS("delete document.visibilityState");
+        primaryRetryResponses=[{status:200}];await evalJS("document.getElementById('query-run').click()");
+        add('primary-retry-manual-recovery',await wait("!document.getElementById('query-run').disabled&&document.getElementById('query-status').textContent.includes('已讀取')&&!!document.getElementById('trend-year')")&&chartRequests===8);
        }finally{chartTesting=false}
       }
       if(page==='index.html'){

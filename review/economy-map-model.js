@@ -1,5 +1,6 @@
 // Stage 65: geographic discovery and a bounded, single-indicator/single-year sample.
 import { ECONOMIES,ECONOMY_GROUPS,INDICATORS,querySpec,fetchQuery,normalize,searchKey,matches } from "./simple-query.js";
+import {failureLabel} from "./query-transport.js";
 import { zeroBaseline } from "./trend-model.js";
 import { LOCATIONS } from "./economy-map-data.js";
 const REGIONS=Object.freeze(Object.fromEntries(ECONOMY_GROUPS.flatMap(([region,items])=>Object.keys(items).map(id=>[id,region]))));
@@ -14,11 +15,6 @@ function mapChoices(region='',search=''){
 function mapSpec(indicator,year,codes,now=new Date()){
  if(!Object.hasOwn(INDICATORS,indicator)||!Array.isArray(codes)||!codes.length||codes.length>5||new Set(codes).size!==codes.length||codes.some(c=>!Object.hasOwn(LOCATIONS,c)))throw Error('選擇 1–5 個不同、有代表位置的經濟體及有效指標。');
  return codes.map(economy=>querySpec({economy,indicator,from:String(year),to:String(year)},now));
-}
-// Use fixed labels; never display arbitrary error text from an external response.
-function failureLabel(e){
- const http=/^來源暫不可用（HTTP ([1-5]\d\d)）。$/.exec(e?.message);
- return http?'HTTP '+http[1]:e?.name==='TimeoutError'||e?.name==='AbortError'?'逾時／中止':/^(來源|地圖比較範圍不符)/.test(e?.message)?'來源驗證失敗':e?.name==='TypeError'?'連線／讀取失敗':'查詢失敗';
 }
 async function fetchMap(indicator,year,codes,query=fetchQuery,now=new Date()){
  const specs=mapSpec(indicator,year,codes,now);
