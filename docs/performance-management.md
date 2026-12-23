@@ -78,3 +78,8 @@ Only the WDI reachable-JS allowance increases from 101 to 111 KiB for a separate
 ### Stage 114 — Cross-economy snapshot (v26)
 
 Only the exact WDI path's reachable-JS allowance increases from 111 to 121 KiB for the independently lazy cross-economy snapshot matrix. The two-module 24,000-byte fast-path condition, 300,000-byte absolute initial limit, every other page budget, package ceiling, and historical policy remain unchanged. A fresh matrix issues at most 12 existing bounded WDI reads; cache-only and common-year actions make no requests.
+
+
+### Stage 115 — Cross-economy trend drill-down (v27)
+
+The existing same-unit chart rendering is shared rather than duplicated. Only the WDI deferred reachable-JS allowance increases from 121 to 128 KiB; the 24,000-byte two-module fast path, 300,000-byte absolute first-load limit and every other package/page/historical policy limit remain unchanged. Opening or interacting with a drill-down reads zero additional WDI records.

@@ -576,6 +576,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('comparison-ui-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/comparison-ui.js'))"));
         await evalJS("(()=>{for(const id of ['query-economy','query-indicator']){const q=document.getElementById(id+'-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById(id);s.value=id==='query-economy'?'HKG':'NY.GDP.MKTP.CD';s.dispatchEvent(new Event('input'))}})()");
         add('query-catalog-restored-parity',chartRequests===0&&await catalogHash()===stage111CatalogHash);
+        add('cross-trend-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/cross-trend.js'))"));
         add('cross-snapshot-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/cross-snapshot.js'))"));
         add('economy-snapshot-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/economy-snapshot.js'))"));
         // Stage 112: favorites loaded only on demand, never execute a source query.
@@ -791,14 +792,30 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('cross-snapshot-bounded-safe-fallback',chartRequests===35&&crossRetryAttempts===1&&await evalJS(`(()=>{
           const a=document.querySelector('[data-cross-indicator="NY.GDP.PCAP.CD"]'),b=document.querySelector('[data-cross-indicator="NY.GDP.MKTP.CD"]');return !a.querySelector('svg')&&a.textContent.includes('讀取失敗')&&b.querySelectorAll('[data-cross-bar]').length===2;
         })()`));
+        add('cross-trend-partial-local',await evalJS(`(()=>{
+          document.getElementById('cross-trend-NY.GDP.PCAP.CD').click();const t=document.getElementById('cross-trend');return !t.hidden&&t.textContent.includes('不作全組共同基準')&&!document.getElementById('cross-trend-from')&&t.querySelectorAll('svg circle[data-economy=USA]').length===0;
+        })()`)&&chartRequests===35);
         await evalJS("document.getElementById('cross-snapshot-retry').click()");
         add('cross-snapshot-common-year',await wait("document.getElementById('cross-snapshot-year')?.value==='2025'&&document.getElementById('cross-snapshot-retry').hidden"));
         add('cross-snapshot-failure-only-retry',chartRequests===36&&crossRetryAttempts===2);
         add('cross-snapshot-zero-local',chartRequests===36&&await evalJS(`(()=>{
           const y=document.getElementById('cross-snapshot-year');y.value='2020';y.dispatchEvent(new Event('change'));const r=document.querySelector('[data-cross-indicator="NY.GDP.MKTP.CD"]'),c=r.querySelector('[data-cross-economy=HKG]');return c.querySelector('strong').textContent==='0'&&!!c.querySelector('[data-cross-zero]')&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1;
         })()`));
+        add('cross-trend-raw-local',await evalJS(`(()=>{
+          document.getElementById('cross-trend-NY.GDP.MKTP.CD').click();const t=document.getElementById('cross-trend');return !t.hidden&&t.querySelector('svg .query-forecast[data-year="2023"]')&&t.querySelector('svg .query-dot[data-economy=HKG][data-year="2020"]')&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1;
+        })()`)&&chartRequests===36);
+        add('cross-trend-index-local',await evalJS(`(()=>{
+          document.getElementById('cross-trend-SP.POP.TOTL').click();const m=document.getElementById('cross-trend-mode');m.value='index';m.dispatchEvent(new Event('change'));const b=document.getElementById('cross-trend-base');b.value='2020';b.dispatchEvent(new Event('change'));const t=document.getElementById('cross-trend'),p=[...t.querySelectorAll('circle[data-year="2020"] title')];return p.length===2&&p.every(e=>e.textContent.includes('100'))&&!t.querySelector('circle[data-year="2019"]');
+        })()`)&&chartRequests===36);
+        add('cross-trend-period-local',await evalJS(`(()=>{
+          const t=document.getElementById('cross-trend'),a=document.getElementById('cross-trend-from'),b=document.getElementById('cross-trend-to');a.value='2020';a.dispatchEvent(new Event('change'));b.value='2021';b.dispatchEvent(new Event('change'));return t.textContent.includes('16.666667 %')||t.textContent.includes('16.666667%');
+        })()`)&&chartRequests===36);
+        add('cross-trend-percent-local',await evalJS(`(()=>{
+          document.getElementById('cross-trend-NY.GDP.MKTP.KD.ZG').click();const m=document.getElementById('cross-trend-mode');if([...m.options].some(o=>o.value==='index'))return false;m.value='growth';m.dispatchEvent(new Event('change'));return document.getElementById('cross-trend').textContent.includes('百分點');
+        })()`)&&chartRequests===36);
         const cellBefore=await evalJS("document.querySelector('[data-cross-indicator=\"NY.GDP.MKTP.CD\"] [data-cross-economy=HKG] details').textContent");
         await evalJS("(()=>{const s=document.getElementById('cross-snapshot-economy-2');s.value='JPN';s.dispatchEvent(new Event('change'));document.getElementById('cross-snapshot-reuse').click()})()");
+        add('cross-trend-stale-cleared',await evalJS("!document.getElementById('cross-trend-mode')"));
         add('cross-snapshot-reuse-ready',await wait("document.getElementById('cross-snapshot-status').textContent.includes('重用 8 項')&&document.querySelectorAll('[data-cross-economy]').length===12"));
         add('cross-snapshot-reuse-only-new',chartRequests===40&&cellBefore===await evalJS("document.querySelector('[data-cross-indicator=\"NY.GDP.MKTP.CD\"] [data-cross-economy=HKG] details').textContent"));
         add('cross-snapshot-clear',chartRequests===40&&await evalJS("(()=>{document.getElementById('cross-snapshot-clear').click();return !document.querySelector('[data-cross-indicator]')&&document.getElementById('cross-snapshot-reuse').hidden})()"));

@@ -4,7 +4,7 @@ import { projectRows,trendUnit,summarizeCoverage,comparisonCodes } from "./trend
 import { commonYears } from "./indicator-model.js";
 import {eligibleRows} from './query-result.js';
 import { mountIndicatorComparison } from "./indicator-comparison.js";
-import {COLORS as PALETTE,DASH,derived,comparisonDOM,plotScale,comparisonControls} from './comparison-ui.js';
+import {COLORS as PALETTE,DASH,derived,comparisonDOM,renderTrendPlot,comparisonControls} from './comparison-ui.js';
 function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
  const {html,svg,select,btn,source}=comparisonDOM(host.ownerDocument),values=eligibleRows(result.rows,latest);
  const preset=(host.getAttribute('data-compare-preset')||'').split('|');host.setAttribute('data-compare-preset','');host.setAttribute('data-comparison-scope','');
@@ -93,29 +93,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery}={}){
   common.hidden=!selection().length;common.disabled=shared===undefined;common.textContent=shared!==undefined?'全組最新共同非 F 年份：'+shared:complete()?'全組無共同非 F 年份':'先完成全組比較查詢';
   const m=mode.s.value,u=trendUnit(m,unit);caption.textContent='數據趨勢 · '+u;
   method.textContent=(m==='growth'?(unit==='%'?'相鄰年度原值相減（百分點）。':'相鄰年度（本年／上年 − 1）× 100；上年須為正值、本年非負。'):m==='index'?'同一起始年 '+result.first+' = 100；起始年須為非預測正值，本年非負。':'原始數值及來源單位。')+' 缺值及 F 預測點不連線；空心點為預測。衍生值僅供即時趨勢參考，不屬正式統計。';
-  plot.replaceChildren();showInsights();
-  const sets=points().filter(p=>!hidden.has(p.r.economy)),vals=sets.flatMap(p=>p.rows.filter(x=>x.value!==null).map(x=>x.value));
-  if(!vals.length){plot.append(html('p','目前顯示方式及經濟體沒有可繪製數據。'));showYear(year.s.value);return}
-  const W=700,H=280,L=112,R=678,T=20,B=228,{lo,hi,x,y,ticks,labels}=plotScale(vals,result.first,result.last,L,R,T,B);
-  const graph=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'逐年數據趨勢；可用查看年份選單讀取精確資料'});
-  const line=(x1,y1,x2,y2,cls,stroke,dash='')=>graph.append(svg('line',{x1,y1,x2,y2,class:cls,stroke,'stroke-width':cls==='query-trend'?2.5:1,...(dash?{'stroke-dasharray':dash}:{})}));
-  const label=(t,px,py,anchor)=>graph.append(svg('text',{x:px,y:py,'text-anchor':anchor,'font-size':12,fill:'#182638'},t));
-  ticks.forEach((n,i)=>{const py=y(n);line(L,py,R,py,'query-grid','#dce4ed');label(labels[i],L-8,py+4,'end')});
-  if(lo<0&&hi>0)line(L,y(0),R,y(0),'query-zero','#607185','4 3');
-  line(L,B,R,B,'query-axis','#607185');line(L,T,L,B,'query-axis','#607185');
-  for(const yr of new Set([result.first,Math.round((result.first+result.last)/2),result.last]))label(String(yr),x(yr),B+24,'middle');
-  for(const {r,i,rows} of sets){
-   let prev=null;const color=PALETTE[i];
-   for(const p of rows){
-    if(p.value===null){prev=null;continue}
-    const px=x(p.year),py=y(p.value);
-    if(prev&&prev.year+1===p.year&&prev.status!=='F'&&p.status!=='F')line(x(prev.year),y(prev.value),px,py,'query-trend',color,DASH[i]);
-    const forecast=p.status==='F',dot=svg('circle',{cx:px,cy:py,r:5,class:forecast?'query-forecast':'query-dot','data-year':p.year,'data-economy':r.economy||'',fill:forecast?'#fff':color,stroke:color,'stroke-width':forecast?2:1});
-    dot.append(svg('title',{},p.year+' 年：'+fmt(p.value,m)+' '+u+(forecast?'（預測）':'')));
-    dot.addEventListener('pointerenter',()=>showYear(p.year));dot.addEventListener('click',()=>showYear(p.year));graph.append(dot);prev=p;
-   }
-  }
-  plot.append(graph);showYear(year.s.value);
+  showInsights();renderTrendPlot(plot,points().filter(p=>!hidden.has(p.r.economy)),{first:result.first,last:result.last,unit:u,format:v=>fmt(v,m),onYear:showYear});showYear(year.s.value);
  }
  function redrawLegend(){
   legend.replaceChildren();comparison.series.forEach((r,i)=>{
