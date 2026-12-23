@@ -18,6 +18,13 @@ function chartFixture(request){
   return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
  }
 
+ // Stage 120 smart window. Synthetic current-year missing, prior F and older non-F data.
+ const smartURL=CHART_URL.replace('2019:2025',Math.max(1960,year-9)+':'+year);
+ const smart=['HKG','USA','JPN'].flatMap(e=>['NY.GDP.MKTP.CD','SP.POP.TOTL'].map(c=>[e,c])).find(([e,c])=>request.url===smartURL.replace('/HKG/','/'+e+'/').replace('/NY.GDP.MKTP.CD?', '/'+c+'?'));
+ if(request.method==='GET'&&smart){
+  const [economy,indicator]=smart,rows=[{date:String(year-3),value:3,obs_status:''},{date:String(year-2),value:0,obs_status:''},{date:String(year-1),value:9,obs_status:'F'},{date:String(year),value:null,obs_status:''}].map(row=>({...row,indicator:{id:indicator},countryiso3code:economy,footnote:''}));
+  return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
+ }
  // Stage 65: exact single-year geography sample; never fetch in the smoke.
  const mapValues={HKG:3,USA:22,JPN:33},mapYear=['2025','2024'].find(y=>Object.keys(mapValues).some(code=>request.url===CHART_URL.replace('/HKG/','/'+code+'/').replace('2019:2025',y+':'+y))),mapCode=mapYear&&Object.keys(mapValues).find(code=>request.url===CHART_URL.replace('/HKG/','/'+code+'/').replace('2019:2025',mapYear+':'+mapYear));
  if(request.method==='GET'&&mapCode)return JSON.stringify([{sourceid:'2',page:1,pages:1,total:1,lastupdated:'2025-12-01'},[{indicator:{id:'NY.GDP.MKTP.CD'},countryiso3code:mapCode,date:mapYear,value:mapValues[mapCode],obs_status:mapCode==='JPN'&&mapYear==='2025'?'F':'',footnote:''}]]);
@@ -557,6 +564,9 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await c.send('Page.navigate',{url:simpleUrl});
         add('personal-query-navigation',await wait("document.querySelector('header')?.querySelector('a[href=\"./index.html?archive=1\"]')&&!!document.querySelector('header a[href=\"./recovery.html\"]')&&!document.querySelector('header a[href*=\"finops.html\"],header a[href*=\"monitoring.html\"]')"));
         add('simple-query-ready',await wait("location.href==="+JSON.stringify(simpleUrl)+"&&document.readyState==='complete'&&document.getElementById('query-economy').options.length===170&&document.getElementById('query-indicator').options.length===112&&document.getElementById('legacy-review').hidden"));
+        add('auto-query-enabled-default',await evalJS("document.getElementById('query-auto').checked&&document.getElementById('query-period').value==='smart'")&&chartRequests===0);
+        // Existing manual-only regression fixtures explicitly use manual mode.
+        await evalJS("(()=>{const a=document.getElementById('query-auto');a.checked=false;a.dispatchEvent(new Event('change'));const p=document.getElementById('query-period');p.value='5';p.dispatchEvent(new Event('change'))})()");
         const reviewPrefix=manifest.pages.find(p=>p.page==='wdi-review.html').bootstrap.slice(0,-'wdi-review.js'.length);
         const catalogHash=async()=>require('node:crypto').createHash('sha256').update(await evalJS("JSON.stringify(['query-economy','query-indicator'].map(id=>[...document.getElementById(id).children].map(g=>[g.label,[...g.children].map(o=>[o.value,o.textContent])])))")).digest('hex');
         const stage111CatalogHash='7d63fd77776c32af8b47621730757e065e8138e4dd00299d2ca3174ba5352044';
@@ -932,6 +942,34 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
 
 
 
+        // Stage 120 — a fresh page verifies the default automatic path independently.
+        chartRequests=0;
+        await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?query=1&auto-smoke=1#simple-query'});
+        const smartYear=String(new Date().getUTCFullYear()-2);
+        add('auto-query-cold-no-prefetch',await wait("location.search.includes('auto-smoke=1')&&document.getElementById('query-economy').options.length===170&&document.getElementById('query-auto').checked")&&chartRequests===0);
+        const autoChoose=async(id,value)=>evalJS(`(()=>{const s=document.getElementById(${JSON.stringify(id)});s.value=${JSON.stringify(value)};s.dispatchEvent(new Event('input'));s.dispatchEvent(new Event('change'))})()`);
+        // Multiple committed edits within the debounce window issue one final request.
+        await evalJS("(()=>{const e=document.getElementById('query-economy'),i=document.getElementById('query-indicator');for(const v of ['USA','JPN','HKG']){e.value=v;e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))}for(const v of ['SP.POP.TOTL','NY.GDP.MKTP.CD']){i.value=v;i.dispatchEvent(new Event('input'));i.dispatchEvent(new Event('change'))}})()");
+        add('auto-query-debounce-latest-nf',await wait("document.getElementById('trend-year')?.value==="+JSON.stringify(smartYear)+"&&document.getElementById('query-status').textContent.includes('自動查詢')")&&chartRequests===1);
+        await autoChoose('trend-economy-1','USA');
+        add('auto-query-comparison-common-year',await wait("document.getElementById('trend-smart-year')?.value==="+JSON.stringify(smartYear))&&chartRequests===2);
+        await autoChoose('trend-economy-1','');
+        await autoChoose('trend-economy-1','USA');
+        add('auto-query-comparison-cache',await wait("document.getElementById('trend-smart-year')?.value==="+JSON.stringify(smartYear))&&chartRequests===2);
+        await autoChoose('indicator-extra-1','SP.POP.TOTL');
+        add('auto-query-indicator-common-year',await wait("document.getElementById('indicator-year')?.value==="+JSON.stringify(smartYear))&&chartRequests===3);
+        // The exact same primary query is already in the page cache (from the comparison).
+        await autoChoose('query-indicator','SP.POP.TOTL');
+        add('auto-query-cross-panel-cache',await wait("document.getElementById('query-title').textContent.includes('總人口')&&document.getElementById('trend-year')?.value==="+JSON.stringify(smartYear))&&chartRequests===3);
+        await autoChoose('query-indicator','NY.GDP.MKTP.CD');
+        add('auto-query-primary-cache',await wait("document.getElementById('query-title').textContent.includes('名義 GDP')&&!document.getElementById('query-run').disabled")&&chartRequests===3);
+        await evalJS("(()=>{const a=document.getElementById('query-auto');a.checked=false;a.dispatchEvent(new Event('change'))})()");
+        await autoChoose('query-economy','USA');await new Promise(r=>setTimeout(r,500));
+        add('auto-query-manual-off',chartRequests===3&&await evalJS("document.getElementById('query-title').textContent.includes('香港')&&document.getElementById('query-status').textContent.includes('上一次查詢')"));
+        await evalJS("document.getElementById('query-run').click()");
+        add('auto-query-manual-refresh',await wait("document.getElementById('query-title').textContent.includes('美國')&&!document.getElementById('query-run').disabled")&&chartRequests===4);
+        await evalJS("(()=>{const a=document.getElementById('query-auto');a.checked=true;a.dispatchEvent(new Event('change'));const s=document.getElementById('query-indicator-search');s.value='invalid-no-result';s.dispatchEvent(new Event('input'))})()");await new Promise(r=>setTimeout(r,500));
+        add('auto-query-invalid-no-fetch',chartRequests===4&&await evalJS("document.getElementById('query-run').disabled"));
        }finally{chartTesting=false}
       }
       if(page==='index.html'){

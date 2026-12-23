@@ -1,7 +1,5 @@
-// Shared deferred presentation and explicit comparison lifecycle. No work at page startup.
 import {ECONOMIES,INDICATORS,querySpec} from './simple-query.js';
 import {comparisonCodes,fetchComparisons} from './trend-model.js';
-
 export const COLORS=['#176c76','#ba5a22','#4a5faf','#8a4b83','#356e32'],DASH=['','8 4','3 3','10 3 2 3','2 5'];
 const compact=new Intl.NumberFormat('zh-HK',{notation:'compact',maximumSignificantDigits:4});
 export const derived=new Intl.NumberFormat('zh-HK',{maximumSignificantDigits:8,useGrouping:false});
@@ -26,8 +24,6 @@ export function plotScale(values,first,last,L,R,T,B){
  const ticks=a===b?[lo]:[hi,((a+b)/2)*factor,lo],labels=ticks.map(v=>compact.format(v));
  return {lo,hi,x,y,ticks,labels:new Set(labels).size===labels.length?labels:ticks.map(String)};
 }
-
-// Shared same-unit chart; all series are already read and projected by the caller.
 export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,includeZero=false,rankCount=0}){
  const {html,svg}=comparisonDOM(plot.ownerDocument);
  plot.replaceChildren();
@@ -56,24 +52,26 @@ export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,include
   }
   plot.append(graph);
 }
-
-// Each panel owns an independent instance; callbacks render only its still-active primary.
-export function comparisonControls({primary,byIndicator=false,query,inputs,extra=[],run,clear,retry,reuse,message,active,resetView,render}){
+export function comparisonControls({primary,byIndicator=false,query,inputs,extra=[],run,clear,retry,reuse,message,active,resetView,render,automation}){
  const key=byIndicator?'indicator':'economy',catalog=byIndicator?INDICATORS:ECONOMIES;
  const controls=[...extra,...inputs],selection=()=>inputs.map(({s})=>s.value).filter(Boolean);
- let series=[primary],failed=[],busy=false;const cache=new Map();
+ let series=[primary],failed=[],busy=false,timer;const cache=new Map();
  const retryState=()=>{retry.hidden=!failed.length;retry.disabled=busy||retry.hidden;if(reuse){let ready=false;try{ready=comparisonCodes(primary[key],selection(),byIndicator).some(c=>cache.has(c))}catch{}reuse.hidden=!ready;reuse.disabled=busy||!ready}};
  function refresh(){
   retryState();clear.disabled=busy||!selection().length;
   try{
    const codes=comparisonCodes(primary[key],selection(),byIndicator);run.disabled=busy||!codes.length;
-   message.textContent=codes.length?(byIndicator?'選項已變更；按查詢才讀取。':'比較選項已變更；按查詢更新。'):'';
+   message.textContent=codes.length?(automation?.enabled()?'等候自動查詢。':byIndicator?'選項已變更；按查詢才讀取。':'比較選項已變更；按查詢更新。'):'';
   }catch{run.disabled=true;message.textContent=byIndicator?'請選擇不同的指標。':'請選擇不同的比較經濟體。'}
  }
  function reset(){series=[primary];failed=[];resetView()}
- function changed(){if(!busy){reset();refresh()}}
- async function read(again=false,useCache=false){
-  if(busy||!active())return;
+ function schedule(){
+  clearTimeout(timer);
+  if(!busy&&active()&&automation?.enabled()&&!run.disabled)timer=setTimeout(()=>{if(automation.enabled())read(false,false,true)},400);
+ }
+ function changed(){if(!busy){reset();refresh();schedule()}}
+ async function read(again=false,useCache=false,automatic=false){
+  clearTimeout(timer);if(busy||!active()||automatic&&!automation?.enabled())return;
   let codes;try{codes=comparisonCodes(primary[key],selection(),byIndicator)}catch{return}
   const reused=!again&&useCache?codes.filter(c=>cache.has(c)):[],pending=again?failed:codes.filter(c=>!reused.includes(c));if((!pending.length&&!reused.length)||pending.some(c=>!codes.includes(c)))return;
   busy=true;
@@ -82,16 +80,16 @@ export function comparisonControls({primary,byIndicator=false,query,inputs,extra
    series.push(...reused.map(c=>cache.get(c)));pending.forEach(c=>cache.delete(c));
    controls.forEach(({s})=>s.disabled=true);run.disabled=clear.disabled=true;retryState();
    message.textContent=again?'重試中；保留成功結果。':byIndicator?'正在讀取比較指標…':'正在讀取比較數據…';
-   const r=await fetchComparisons(primary,pending,query,byIndicator);if(!active())return;
+   const r=await fetchComparisons(primary,pending,automatic?automation.query:query,byIndicator);if(!active())return;
    for(const v of r.results){cache.set(v[key],v);if(cache.size>8)cache.delete(cache.keys().next().value)}
    series.push(...r.results);series.sort((a,b)=>codes.indexOf(a[key])-codes.indexOf(b[key]));failed=r.failed;render();
    const names=failed.map(c=>byIndicator?catalog[c][0]:catalog[c]).join('、');
    message.textContent='成功讀取 '+(series.length-1)+' / '+codes.length+(byIndicator?' 項額外指標。':' 個比較經濟體。')+
-    (failed.length?(byIndicator?' 失敗：'+names+'。不顯示舊結果。':' 查詢失敗：'+names+'；不顯示失敗對象舊資料。'):'')+(again?' 保留各列原擷取時間。':'')+(reused.length?' 重用 '+reused.length+' 項本次已讀資料，保留原擷取時間。':'');
+    (failed.length?(byIndicator?' 失敗：'+names+'。不顯示舊結果。':' 查詢失敗：'+names+'；不顯示失敗對象舊資料。'):'')+(again?' 保留各列原擷取時間。':'')+(reused.length?' 重用 '+reused.length+' 項本次已讀資料，保留原擷取時間。':'')+(automatic?' 自動查詢保留原擷取時間。':'');
   }catch{if(active())message.textContent=(byIndicator?'比較未能完成':'比較查詢未能完成')+'；保留已讀取結果。'}
   finally{busy=false;controls.forEach(({s})=>s.disabled=false);run.disabled=clear.disabled=false;retryState()}
  }
- clear.addEventListener('click',()=>{if(!busy){cache.clear();controls.forEach(({s})=>s.value='');changed()}});
+ clear.addEventListener('click',()=>{if(!busy){clearTimeout(timer);cache.clear();controls.forEach(({s})=>s.value='');changed()}});
  run.addEventListener('click',()=>read());retry.addEventListener('click',()=>read(true));reuse?.addEventListener('click',()=>read(false,true));
- return {get series(){return series},get failed(){return failed},get busy(){return busy},selection,changed,refresh};
+ return {get series(){return series},get failed(){return failed},get busy(){return busy},selection,changed,refresh,schedule};
 }

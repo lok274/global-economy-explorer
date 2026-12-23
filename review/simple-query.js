@@ -320,9 +320,9 @@ function statusLabel(row){
  return '來源狀態：'+row.status;
 }
 function periodYears(period,now=new Date()){
- const latest=period==='latest'||period==='latest-nf',last=now.getUTCFullYear()-(latest?0:1);
- if(!latest&&!['5','10','20'].includes(period))throw Error('不支援的年份範圍。');
- return {from:String(Math.max(1960,last-(latest?40:Number(period))+1)),to:String(last)};
+ const latest=period==='latest'||period==='latest-nf',smart=period==='smart',last=now.getUTCFullYear()-(latest||smart?0:1);
+ if(!latest&&!smart&&!['5','10','20'].includes(period))throw Error('不支援的年份範圍。');
+ return {from:String(Math.max(1960,last-(latest?40:smart?10:Number(period))+1)),to:String(last)};
 }
 function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),loadResult=()=>import('./query-result.js'),loadChart=()=>import('./query-chart.js')}={}){
  const $=id=>doc.getElementById(id);
@@ -351,35 +351,33 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
   };
  }
  from.max=to.max=String(now().getUTCFullYear());
- period.value='5';
+ const auto=$('query-auto');period.value=auto?.checked?'smart':'5';
  function applyPeriod(){
   custom.hidden=period.value!=='custom';
   if(custom.hidden){const years=periodYears(period.value,now());from.value=years.from;to.value=years.to;}
  }
- applyPeriod();period.addEventListener('change',applyPeriod);
- let running=false,last=null;
+ applyPeriod();
  const es=$('query-economy-search'),is=$('query-indicator-search'),controls=[economy,indicator,period,from,to,es,is,button];
  const valid=()=>Object.hasOwn(ECONOMIES,economy.value)&&Object.hasOwn(INDICATORS,indicator.value);
- function changed(){$('query-chart').setAttribute('data-compare-preset','');button.disabled=running||!valid();if(last)status.textContent='選項已變更；下方為上一次查詢。';}
- for(const c of controls.slice(0,5))c.addEventListener('input',changed);
+ let controller,timer;
+ const options={doc,controls,auto,valid,applyPeriod,query,now,loadResult,loadChart};
+ async function run(automatic=false){
+  clearTimeout(timer);
+  if(!valid()||economy.disabled||automatic&&!auto?.checked)return;
+  try{controller??=import('./query-automation.js').then(m=>m.primaryController(options));return await (await controller)(automatic)}catch{controller=undefined;status.textContent='查詢工具未能載入，請重試。'}
+ }
+ function changed(schedule=false){
+  clearTimeout(timer);$('query-chart').setAttribute('data-compare-preset','');button.disabled=economy.disabled||!valid();
+  if(!section.hidden)status.textContent='選項已變更；下方為上一次查詢。';
+  if(schedule&&auto?.checked&&valid()&&!economy.disabled)timer=setTimeout(()=>run(true),400);
+ }
+ for(const c of controls.slice(0,5)){c.addEventListener('input',()=>changed(true));if(c!==period)c.addEventListener('change',()=>changed(true))}
+ period.addEventListener('change',()=>{applyPeriod();changed(true)});
+ auto?.addEventListener('change',()=>changed(auto.checked));
  for(const [search,select,groups,fallback] of [[es,economy,ECONOMY_GROUPS,'HKG'],[is,indicator,INDICATOR_GROUPS,'NY.GDP.MKTP.CD']]){
   const render=choices(select,groups,fallback);render();
   search.addEventListener('input',()=>{const q=normalize(search.value);render(q);changed()});
  }
- button.addEventListener('click',async()=>{
-  if(running||!valid())return;
-  running=true;controls.forEach(c=>c.disabled=true);status.textContent='正在讀取世界銀行數據…';section.setAttribute('aria-busy','true');
-  try{
-   if(period.value!=='custom')applyPeriod();
-   const latest=period.value.startsWith('latest')&&period.value,input={economy:economy.value,indicator:indicator.value,from:from.value,to:to.value};
-   const {renderResult}=await loadResult();
-   const result=await query(input),{unit,count}=renderResult(doc,result,latest);
-   section.hidden=false;last=result;
-   const chart=$('query-chart');chart.hidden=true;chart.setAttribute('data-comparison-scope','');
-   if(count)loadChart().then(m=>{if(last===result)m.renderChart(chart,result,unit,latest)}).catch(()=>{if(last===result){chart.textContent='圖表未能載入。';chart.hidden=false}});
-  }catch{
-   status.textContent='查詢失敗：請確認年度範圍或稍後重試。'+(last?' 下方保留上一次成功查詢（不是本次更新）。':'');
-  }finally{running=false;controls.forEach(c=>c.disabled=false);button.disabled=!valid();section.setAttribute('aria-busy','false');}
- });
+ button.addEventListener('click',()=>run());
 }
 export {searchKey,matches,normalize,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS,querySpec,fetchQuery,statusLabel,periodYears,mountSimpleQuery};
