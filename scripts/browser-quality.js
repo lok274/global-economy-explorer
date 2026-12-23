@@ -1040,6 +1040,31 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('query-link-explicit-comparison',await wait("!!document.getElementById('trend-smart-year')&&document.getElementById('indicator-year')?.value==="+JSON.stringify(smartYear)+"&&document.getElementById('trend-economy-1').value==='JPN'&&document.getElementById('indicator-extra-1').value==='SP.POP.TOTL'")&&chartRequests===3);
         await c.send('Page.navigate',{url:queryLink.replace('USA','ZZZ')});
         add('query-link-invalid',await wait("document.getElementById('query-status').textContent.includes('查詢連結無效')&&document.getElementById('query-economy').value==='USA'")&&chartRequests===3);
+        // Stage 124 — memory-only recent successful primary selections, no extra reads.
+        chartRequests=0;
+        await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?query=1&recent-smoke=1#simple-query'});
+        await wait("location.search.includes('recent-smoke=1')&&document.getElementById('query-economy').options.length===170");
+        const openRecent=async()=>{await evalJS("document.getElementById('query-favorites').open=true");await wait("!!document.getElementById('query-recent')");await evalJS("document.getElementById('query-recent').open=true")};
+        await openRecent();
+        const recentBefore=await evalJS("localStorage.getItem('gese_query_presets_v1')");
+        add('recent-query-empty',await evalJS("document.getElementById('query-recent-list').options.length===0&&document.getElementById('query-recent-apply').disabled&&document.getElementById('query-recent-clear').disabled")&&chartRequests===0);
+        await evalJS("document.getElementById('query-run').click()");
+        add('recent-query-first',await wait("!!document.getElementById('trend-year')&&document.getElementById('query-recent-list').options.length===1")&&chartRequests===1);
+        await autoChoose('query-economy','USA');
+        add('recent-query-live-list',await wait("document.getElementById('query-title').textContent.includes('美國')&&document.getElementById('query-recent-list').options.length===2&&JSON.parse(document.getElementById('query-recent-list').options[0].value)[0]==='USA'")&&chartRequests===2);
+        primaryRetryResponses=[{status:429}];await autoChoose('query-economy','JPN');
+        add('recent-query-failure-not-recorded',await wait("document.getElementById('query-status').textContent.includes('HTTP 429')&&document.getElementById('query-recent-list').options.length===2")&&chartRequests===3);
+        await evalJS("(()=>{const s=document.getElementById('query-recent-list');s.value=s.options[1].value;document.getElementById('query-recent-apply').click()})()");
+        await new Promise(r=>setTimeout(r,600));
+        add('recent-query-restore-no-fetch',chartRequests===3&&await evalJS("document.getElementById('query-economy').value==='HKG'&&document.getElementById('query-auto').checked&&document.getElementById('query-title').textContent.includes('美國')&&document.getElementById('query-status').textContent.includes('上一次查詢')&&document.getElementById('query-recent-status').textContent.includes('已還原')"));
+        await evalJS("document.getElementById('query-run').click()");
+        add('recent-query-explicit-deduplicate',await wait("document.getElementById('query-title').textContent.includes('香港')&&document.getElementById('query-recent-list').options.length===2&&JSON.parse(document.getElementById('query-recent-list').options[0].value)[0]==='HKG'")&&chartRequests===4);
+        await evalJS("document.getElementById('query-recent-clear').click()");
+        add('recent-query-clear-isolated',chartRequests===4&&await evalJS(`document.getElementById('query-recent-list').options.length===0&&document.getElementById('query-recent-apply').disabled&&document.getElementById('query-economy').value==='HKG'&&!document.getElementById('query-result').hidden&&localStorage.getItem('gese_query_presets_v1')===${JSON.stringify(recentBefore)}&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`));
+        await evalJS("document.getElementById('query-run').click()");await wait("document.getElementById('query-recent-list').options.length===1&&!document.getElementById('query-run').disabled");
+        await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?query=1&recent-smoke=2#simple-query'});
+        await wait("location.search.includes('recent-smoke=2')&&document.getElementById('query-economy').options.length===170");await openRecent();
+        add('recent-query-page-memory-only',chartRequests===5&&await evalJS("document.getElementById('query-recent-list').options.length===0&&document.getElementById('query-recent-apply').disabled"));
        }finally{chartTesting=false}
       }
       if(page==='index.html'){
