@@ -88,3 +88,8 @@ The existing same-unit chart rendering is shared rather than duplicated. Only th
 ### Stage 116 — Economic gap and convergence (v28)
 
 Only the WDI deferred reachable-JS allowance increases from 128 to 135 KiB. The chart is shared with the existing trend view, and gap analysis is opened explicitly over its already-read series (zero extra WDI API requests). The 24,000-byte two-module fast path, 300,000-byte absolute first-load limit and all other page/package/historical limits remain unchanged.
+
+
+### Stage 117 — Regional and economy group comparison (v29)
+
+Only the WDI deferred reachable-JS allowance increases from 135 to 142 KiB. Existing catalog groups, complete-case fixed selected samples and the existing same-unit chart are reused, with zero additional WDI requests for classification, group projections or year changes. The 24,000-byte two-module fast path, 300,000-byte absolute first-load limit and all other page/package/historical limits remain unchanged.

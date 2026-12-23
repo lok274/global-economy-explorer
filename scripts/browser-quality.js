@@ -29,7 +29,7 @@ function chartFixture(request){
   'SP.POP.GROW':[1,2,3,4,5,6,7],
   'SL.UEM.TOTL.ZS':[4,4,4,4,4,4,4]
  };
- const candidate=['HKG','USA','JPN'].flatMap(e=>['NY.GDP.MKTP.CD',...Object.keys(extras)].map(c=>[e,c])).find(([e,c])=>request.url===CHART_URL.replace('/HKG/','/'+e+'/').replace('/NY.GDP.MKTP.CD?', '/'+c+'?'));
+ const candidate=['HKG','USA','JPN','EUU'].flatMap(e=>['NY.GDP.MKTP.CD',...Object.keys(extras)].map(c=>[e,c])).find(([e,c])=>request.url===CHART_URL.replace('/HKG/','/'+e+'/').replace('/NY.GDP.MKTP.CD?', '/'+c+'?'));
  if(request.method!=='GET'||!candidate)return null;
  const [economy,indicator]=candidate,values=extras[indicator]||(economy==='HKG'?[-2,0,null,4,5,-1,3]:[10,12,14,16,18,20,22]),rows=values.map((value,i)=>({indicator:{id:indicator},countryiso3code:economy,date:String(2019+i),value:value!==null&&extras[indicator]&&economy!=='HKG'?value*(economy==='USA'?2:3):value,obs_status:economy==='HKG'&&indicator==='NY.GDP.MKTP.CD'&&i===4?'F':'',footnote:''}));
  return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
@@ -576,6 +576,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('comparison-ui-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/comparison-ui.js'))"));
         await evalJS("(()=>{for(const id of ['query-economy','query-indicator']){const q=document.getElementById(id+'-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById(id);s.value=id==='query-economy'?'HKG':'NY.GDP.MKTP.CD';s.dispatchEvent(new Event('input'))}})()");
         add('query-catalog-restored-parity',chartRequests===0&&await catalogHash()===stage111CatalogHash);
+        add('regional-group-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/regional-groups.js'))"));
         add('economic-gap-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/economic-gap.js'))"));
         add('cross-trend-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/cross-trend.js'))"));
         add('cross-snapshot-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/cross-snapshot.js'))"));
@@ -788,6 +789,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("document.getElementById('cross-snapshot').open=true");
         add('cross-snapshot-ready',await wait("!!document.getElementById('cross-snapshot-run')&&document.getElementById('cross-snapshot-run').disabled"));
         add('cross-snapshot-open-no-api',chartRequests===27);
+        add('regional-group-catalog',chartRequests===27&&await evalJS("document.querySelectorAll('#cross-snapshot-economy-1 optgroup').length===7&&document.querySelector('#cross-snapshot-economy-1 optgroup:last-child option[value=EUU]')!==null"));
         await evalJS("(()=>{const s=document.getElementById('cross-snapshot-economy-1');s.value='USA';s.dispatchEvent(new Event('change'));document.getElementById('cross-snapshot-run').click()})()");
         add('cross-snapshot-partial',await wait("document.getElementById('cross-snapshot-retry')?.hidden===false&&!document.getElementById('cross-snapshot-retry').disabled&&document.querySelectorAll('[data-cross-indicator]').length===4&&!document.getElementById('cross-snapshot-year')"));
         add('cross-snapshot-bounded-safe-fallback',chartRequests===35&&crossRetryAttempts===1&&await evalJS(`(()=>{
@@ -797,6 +799,8 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
           document.getElementById('cross-trend-NY.GDP.PCAP.CD').click();const t=document.getElementById('cross-trend');return !t.hidden&&t.textContent.includes('不作全組共同基準')&&!document.getElementById('cross-trend-from')&&t.querySelectorAll('svg circle[data-economy=USA]').length===0;
         })()`)&&chartRequests===35);
         add('economic-gap-partial-blocked',await evalJS("(()=>{const g=document.getElementById('economic-gap');g.open=true;return g.textContent.includes('全組讀取成功')&&!document.getElementById('gap-reference')})()")&&chartRequests===35);
+        await evalJS("document.getElementById('regional-groups').open=true");
+        add('regional-group-partial',await wait("!!document.getElementById('regional-group-mode')")&&await evalJS("document.getElementById('regional-groups').textContent.includes('讀取未完成')&&document.getElementById('regional-groups').textContent.includes('並非全組同年可比')")&&chartRequests===35);
         await evalJS("document.getElementById('cross-snapshot-retry').click()");
         add('cross-snapshot-common-year',await wait("document.getElementById('cross-snapshot-year')?.value==='2025'&&document.getElementById('cross-snapshot-retry').hidden"));
         add('cross-snapshot-failure-only-retry',chartRequests===36&&crossRetryAttempts===2);
@@ -840,7 +844,32 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('cross-trend-stale-cleared',await evalJS("!document.getElementById('cross-trend-mode')"));
         add('cross-snapshot-reuse-ready',await wait("document.getElementById('cross-snapshot-status').textContent.includes('重用 8 項')&&document.querySelectorAll('[data-cross-economy]').length===12"));
         add('cross-snapshot-reuse-only-new',chartRequests===40&&cellBefore===await evalJS("document.querySelector('[data-cross-indicator=\"NY.GDP.MKTP.CD\"] [data-cross-economy=HKG] details').textContent"));
-        add('cross-snapshot-clear',chartRequests===40&&await evalJS("(()=>{document.getElementById('cross-snapshot-clear').click();return !document.querySelector('[data-cross-indicator]')&&document.getElementById('cross-snapshot-reuse').hidden})()"));
+        await evalJS("document.getElementById('cross-trend-NY.GDP.MKTP.CD').click()");
+        add('regional-group-on-demand',chartRequests===40&&await evalJS("!!document.getElementById('regional-groups')&&!document.getElementById('regional-groups').open&&!document.getElementById('regional-group-mode')"));
+        await evalJS("document.getElementById('regional-groups').open=true");
+        add('regional-group-open-local',await wait("!!document.getElementById('regional-group-mode')&&document.getElementById('regional-group-mode').value==='region'")&&chartRequests===40);
+        add('regional-group-sample-mean',await evalJS(`(()=>{
+          const g=document.getElementById('regional-groups'),y=document.getElementById('regional-group-year');y.value='2019';y.dispatchEvent(new Event('change'));return g.textContent.includes('香港、日本')&&g.textContent.includes('樣本平均 4 美元')&&g.textContent.includes('範圍 -2 – 10 美元')&&g.querySelector('circle[data-economy="region-0"][data-year="2019"] title').textContent.includes('4 美元')&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1;
+        })()`)&&chartRequests===40);
+        add('regional-group-no-changing-composition',await evalJS(`(()=>{
+          const g=document.getElementById('regional-groups'),y=document.getElementById('regional-group-year');y.value='2021';y.dispatchEvent(new Event('change'));return !g.querySelector('circle[data-economy="region-0"][data-year="2021"]')&&!g.querySelector('circle[data-economy="region-0"][data-year="2023"]')&&g.textContent.includes('固定樣本不完整')&&g.textContent.includes('非 F 有值 1 / 2');
+        })()`)&&chartRequests===40);
+        add('regional-group-type-local',await evalJS(`(()=>{
+          const g=document.getElementById('regional-groups'),m=document.getElementById('regional-group-mode'),y=document.getElementById('regional-group-year');m.value='type';m.dispatchEvent(new Event('change'));y.value='2019';y.dispatchEvent(new Event('change'));return g.textContent.includes('只有一個分組')&&g.textContent.includes('樣本平均 6 美元')&&g.querySelector('circle[data-economy="individual-sample"][data-year="2019"]');
+        })()`)&&chartRequests===40);
+        await evalJS("document.getElementById('regional-groups').open=false");
+        add('regional-group-close-local',await wait("!document.getElementById('regional-group-mode')")&&chartRequests===40);
+        await evalJS("document.getElementById('regional-groups').open=true");
+        add('regional-group-reopen-local',await wait("!!document.getElementById('regional-group-mode')")&&chartRequests===40);
+        // Manual change to an already-allowlisted official aggregate. The group panel itself reads nothing.
+        await evalJS("(()=>{const s=document.getElementById('cross-snapshot-economy-2');s.value='EUU';s.dispatchEvent(new Event('change'));document.getElementById('cross-snapshot-reuse').click()})()");
+        add('regional-group-change-clears',await evalJS("!document.getElementById('regional-groups')&&!document.getElementById('regional-group-mode')"));
+        add('regional-group-manual-eu-read',await wait("document.getElementById('cross-snapshot-status').textContent.includes('重用 8 項')&&!!document.querySelector('[data-cross-economy=EUU]')")&&chartRequests===44);
+        await evalJS("document.getElementById('cross-trend-NY.GDP.MKTP.CD').click();document.getElementById('regional-groups').open=true");
+        add('regional-group-aggregate-isolated',await wait("!!document.getElementById('regional-group-mode')")&&await evalJS(`(()=>{
+          const g=document.getElementById('regional-groups'),m=document.getElementById('regional-group-mode'),y=document.getElementById('regional-group-year');m.value='type';m.dispatchEvent(new Event('change'));y.value='2019';y.dispatchEvent(new Event('change'));return g.textContent.includes('樣本平均 4 美元')&&g.textContent.includes('官方聚合原值：10 美元')&&g.querySelector('circle[data-economy="aggregate-EUU"][data-year="2019"]')&&!g.textContent.includes('香港、美國、歐盟');
+        })()`)&&chartRequests===44);
+        add('cross-snapshot-clear',chartRequests===44&&await evalJS("(()=>{document.getElementById('cross-snapshot-clear').click();return !document.querySelector('[data-cross-indicator]')&&document.getElementById('cross-snapshot-reuse').hidden})()"));
 
 
 
