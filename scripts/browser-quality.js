@@ -1077,10 +1077,31 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         }
         await autoChoose('query-table-filter','missing');await new Promise(r=>setTimeout(r,600));
         add('coverage-filter-view-only',chartRequests===1&&await evalJS(`document.getElementById('query-source-date').textContent===${JSON.stringify(coverageSource)}&&document.getElementById('query-status').textContent===${JSON.stringify(coverageStatus)}&&document.getElementById('trend-year').value==='${yearNow-2}'&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`));
+        // Stage 126: use the same intercepted response for chart type, zoom and year inspection.
+        await autoChoose('trend-chart-type','columns');
+        await autoChoose('trend-view-from',String(yearNow-4));
+        await autoChoose('trend-view-to',String(yearNow-1));
+        add('advanced-chart-window-and-columns',await evalJS(`(()=>{
+         const graph=document.querySelector('.trend-main-plot svg'),bars=[...graph.querySelectorAll('.query-column')];
+         return graph.getAttribute('aria-label').includes('從零起算')&&bars.length===3&&bars[1].getAttribute('height')==='2'&&bars[2].hasAttribute('stroke-dasharray')&&document.getElementById('trend-year').options.length===4;
+        })()`));
+        const target=await evalJS(`(()=>{
+         const mark=document.querySelector('.query-year-target[data-inspect-year="${yearNow-4}"]');
+         mark.scrollIntoView({block:'center',inline:'center'});const r=mark.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};
+        })()`);
+        await c.send('Input.dispatchMouseEvent',{type:'mouseMoved',...target});
+        add('advanced-chart-pointer-year',await evalJS(`document.getElementById('trend-year').value==='${yearNow-4}'&&document.querySelector('.trend-detail').textContent.includes('API 未回傳')`));
+        await evalJS("document.getElementById('trend-year').focus()");
+        await c.send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowDown',code:'ArrowDown',windowsVirtualKeyCode:40});
+        await c.send('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowDown',code:'ArrowDown',windowsVirtualKeyCode:40});
+        add('advanced-chart-keyboard-year',await evalJS(`document.getElementById('trend-year').value==='${yearNow-3}'&&document.querySelector('.trend-detail').textContent.includes('香港：3')`));
+        await evalJS("document.getElementById('trend-view-reset').focus()");await key('Enter');
+        add('advanced-chart-restore-without-source',chartRequests===1&&await evalJS(`document.getElementById('trend-year').options.length===10&&document.getElementById('trend-chart-type').value==='columns'&&document.getElementById('query-table-filter').value==='missing'&&document.querySelectorAll('#query-rows tr').length===1&&document.getElementById('query-source-date').textContent===${JSON.stringify(coverageSource)}&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`));
         primaryRetryResponses=[{status:429}];await evalJS("document.getElementById('query-run').click()");
         add('coverage-filter-failure-preserves',await wait("document.getElementById('query-status').textContent.includes('上一次成功查詢')&&document.getElementById('query-table-filter').value==='missing'&&document.querySelectorAll('#query-rows tr').length===1")&&chartRequests===2);
         await evalJS("document.getElementById('query-run').click()");
         add('coverage-filter-reset-success',await wait("document.getElementById('query-status').textContent.includes('已讀取')&&document.getElementById('query-table-filter').value==='all'&&document.querySelectorAll('#query-rows tr').length===10")&&chartRequests===3);
+        add('advanced-chart-reset-on-new-result',await wait("document.getElementById('trend-chart-type')?.value==='line'&&document.getElementById('trend-year').options.length===10"));
         await autoChoose('query-period','latest-nf');
         add('coverage-filter-latest-hidden',await wait("document.getElementById('query-table-options').hidden&&document.querySelectorAll('#query-rows tr').length===1&&document.querySelector('#query-rows tr td').textContent==="+JSON.stringify(String(yearNow-2)))&&chartRequests===4);
        }finally{chartTesting=false}

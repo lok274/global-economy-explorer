@@ -3,9 +3,9 @@ import { projectRows,trendUnit,summarizeCoverage,comparisonCodes } from "./trend
 import { commonYears } from "./indicator-model.js";
 import {eligibleRows} from './query-result.js';
 import { mountIndicatorComparison } from "./indicator-comparison.js";
-import {COLORS as PALETTE,DASH,derived,comparisonDOM,renderTrendPlot,comparisonControls} from './comparison-ui.js';
+import {COLORS as PALETTE,derived,comparisonDOM,renderTrendPlot,comparisonControls} from './comparison-ui.js';
 function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}={}){
- const {html,svg,select,btn,source}=comparisonDOM(host.ownerDocument),values=eligibleRows(result.rows,latest);
+ const {html,select,btn,source}=comparisonDOM(host.ownerDocument),values=eligibleRows(result.rows,latest);
  const preset=(host.getAttribute('data-compare-preset')||'').split('|');host.setAttribute('data-compare-preset','');host.setAttribute('data-comparison-scope','');
  host.hidden=true;host.replaceChildren();
  if(!values.length)return;
@@ -16,14 +16,24 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
   if(r.status==='F')box.append(html('p','來源標示 F（預測）'));
   host.append(box);host.hidden=false;if(latest)return;
  }
- const panel=html('div','','trend-panel'),toolbar=html('div','','trend-toolbar'),legend=html('div','','trend-legend'),plot=html('div','','query-chart-scroll'),detail=html('div','','trend-detail');
+ const panel=html('div','','trend-panel'),toolbar=html('div','','trend-toolbar'),legend=html('div','','trend-legend'),plot=html('div','','query-chart-scroll trend-main-plot'),detail=html('div','','trend-detail');
  const mode=select('trend-mode','顯示方式',[['raw','原始數值'],['growth',unit==='%'?'按年百分點變化':'按年增長率'],...(unit==='%'?[]:[['index','起始年 = 100']])]);
- const year=select('trend-year','查看年份',Array.from({length:result.last-result.first+1},(_,i)=>[String(result.first+i),String(result.first+i)]));year.s.value=String(automation?.smart?(eligibleRows(result.rows,'latest-nf').at(-1)?.year??result.last):result.last);mode.s.value='raw';
+ const yearItems=(first,last)=>Array.from({length:last-first+1},(_,i)=>[String(first+i),String(first+i)]);
+ const allYears=yearItems(result.first,result.last);
+ const year=select('trend-year','查看年份',allYears);
+ const type=select('trend-chart-type','圖表類型',[['line','趨勢折線'],['columns','年度長條']]);
+ const from=select('trend-view-from','圖表起始年',allYears),to=select('trend-view-to','圖表結束年',allYears);
+ const reset=btn('trend-view-reset','顯示完整年份');
+ let first=result.first,last=result.last,highlight;
+ from.s.value=String(first);to.s.value=String(last);mode.s.value='raw';type.s.value='line';
+ year.s.value=String(automation?.smart?(eligibleRows(result.rows,'latest-nf').at(-1)?.year??last):last);
+ plot.setAttribute('tabindex','0');plot.setAttribute('role','region');plot.setAttribute('aria-labelledby','trend-chart-caption');
  const caption=html('p','','query-chart-caption'),method=html('p','','trend-note'),insights=html('details','','trend-insights'),summary=html('div');detail.setAttribute('aria-live','polite');
+ caption.id='trend-chart-caption';
  insights.open=true;insights.append(html('summary','趨勢摘要與數據覆蓋'),html('p','原始單位：'+unit+'；只統計非 F（非來源標示預測）有值年份的高低及首末數值，不代表已確認實績。期間變化只用所選首末年（百分比指標用百分點，其餘用相對變化），不推算缺值。'),summary);
  const common=btn('trend-common-year',''),smart=html('div','','trend-smart');
  common.title='全部已選經濟體（包括隱藏者）的非 F 有值交集；切換至原始數值。';
- toolbar.append(mode.l,year.l,common);panel.append(html('h3','進階趨勢圖'),toolbar,caption,legend,plot,detail,method,insights,smart);
+ toolbar.append(mode.l,type.l,from.l,to.l,year.l,reset,common);panel.append(html('h3','進階趨勢圖'),toolbar,caption,legend,plot,detail,method,insights,smart);
  const compare=html('details','','trend-compare'),comparisons=html('div','','trend-selects'),message=html('p','','trend-note'),evidence=html('div','','trend-sources');
  message.setAttribute('role','status');compare.append(html('summary','比較其他經濟體（最多 4 個）'),html('p','與上方查詢使用同一指標及年份；選取後自動或手動查詢；共同年份包括隱藏經濟體。'));
  const inputs=Array.from({length:4},(_,i)=>select('trend-economy-'+(i+1),'比較經濟體 '+(i+1),[['','不選擇'],...Object.entries(ECONOMIES).filter(([k])=>k!==result.economy)]));
@@ -36,7 +46,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
  const comparison=comparisonControls({primary:result,query,inputs,run,clear,retry,reuse,message,active,automation,resetView(){hidden.clear();update()},render:update});
  // One current projection and raw summary per active panel; discard on any series change.
  let projected,projectedMode,summaries,shared,years=[],smartYear,smartOrder='value';
- function update(){projected=summaries=undefined;years=complete()?commonYears(comparison.series,true):[];shared=years.at(-1);smartYear=shared;if(automation?.smart&&shared!==undefined)year.s.value=String(shared);sourceTables();redrawLegend();draw();showSmart()}
+ function update(){projected=summaries=undefined;years=complete()?commonYears(comparison.series,true):[];shared=years.at(-1);smartYear=shared;if(automation?.smart&&shared>=first&&shared<=last)year.s.value=String(shared);sourceTables();redrawLegend();draw();showSmart()}
  const {selection}=comparison;
  const fmt=(v,m)=>v===null?'—':m==='raw'?String(v):derived.format(v);
  function points(){
@@ -46,13 +56,15 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
  }
  function showYear(y){
   year.s.value=String(y);
+  highlight?.(Number(y));
   const items=html('ul');for(const {r,rows} of points()){
    if(hidden.has(r.economy))continue;
    const p=rows.find(p=>p.year===Number(y)),m=mode.s.value,u=trendUnit(m,unit);
    if(!p)continue;
-   items.append(html('li',labelFor(r)+'：'+fmt(p.value,m)+(p.value===null?'（'+(p.reason||'無數據')+'）':' '+u)+(m!=='raw'?'；原值 '+fmt(p.raw,'raw')+' '+unit:'')+(p.status==='F'?'；F（預測）':'')+(p.footnote?'；'+p.footnote:'')));
+   const reason=p.returned===false?'API 未回傳':p.reason||'無數據';
+   items.append(html('li',labelFor(r)+'：'+fmt(p.value,m)+(p.value===null?'（'+reason+'）':' '+u)+(m!=='raw'?'；原值 '+fmt(p.raw,'raw')+' '+unit:'')+(p.status==='F'?'；F（預測）':'')+(p.footnote?'；'+p.footnote:'')));
   }
-  detail.replaceChildren(html('strong',y+' 年'),items);
+  detail.replaceChildren(html('strong',y+' 年'),items.children.length?items:html('p','沒有顯示中的經濟體。'));
  }
  function showInsights(){
   const visible=(summaries??=comparison.series.map(r=>({r,q:summarizeCoverage(r.rows,unit,result.first,result.last)}))).filter(({r})=>!hidden.has(r.economy));
@@ -87,12 +99,36 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
   }
   y.s.addEventListener('change',fill);sort.s.addEventListener('change',fill);smart.append(html('h3','全組共同年份比較'),html('p','包含隱藏經濟體；期間變化使用所選首末年，無法計算的變化置末。'),y.l,sort.l,scroll);fill();
  }
- common.addEventListener('click',()=>{if(shared!==undefined){mode.s.value='raw';year.s.value=String(shared);draw()}});
+ function setView(start,end,selected=Number(year.s.value)){
+  first=start;last=end;from.s.value=String(first);to.s.value=String(last);
+  year.s.replaceChildren(...yearItems(first,last).map(([value,label])=>{
+   const option=html('option',label);option.value=value;return option;
+  }));
+  year.s.value=String(Math.min(last,Math.max(first,selected)));
+  drawPlot();
+ }
+ from.s.addEventListener('change',()=>{const start=Number(from.s.value);setView(start,Math.max(start,last))});
+ to.s.addEventListener('change',()=>{const end=Number(to.s.value);setView(Math.min(end,first),end)});
+ reset.addEventListener('click',()=>{if(first!==result.first||last!==result.last)setView(result.first,result.last)});
+ common.addEventListener('click',()=>{
+  if(shared===undefined)return;
+  mode.s.value='raw';
+  if(shared<first||shared>last)setView(result.first,result.last,shared);
+  else {year.s.value=String(shared);drawPlot()}
+ });
  function draw(){
   common.hidden=!selection().length;common.disabled=shared===undefined;common.textContent=shared!==undefined?'全組最新共同非 F 年份：'+shared:complete()?'全組無共同非 F 年份':'先完成全組比較查詢';
-  const m=mode.s.value,u=trendUnit(m,unit);caption.textContent='數據趨勢 · '+u;
-  method.textContent=(m==='growth'?(unit==='%'?'相鄰年度原值相減（百分點）。':'相鄰年度（本年／上年 − 1）× 100；上年須為正值、本年非負。'):m==='index'?'同一起始年 '+result.first+' = 100；起始年須為非預測正值，本年非負。':'原始數值及來源單位。')+' 缺值及 F 預測點不連線；空心點為預測。衍生值僅供即時趨勢參考，不屬正式統計。';
-  showInsights();renderTrendPlot(plot,points().filter(p=>!hidden.has(p.r.economy)),{first:result.first,last:result.last,unit:u,format:v=>fmt(v,m),onYear:showYear});showYear(year.s.value);
+  showInsights();drawPlot();
+ }
+ function drawPlot(){
+  const m=mode.s.value,u=trendUnit(m,unit),columns=type.s.value==='columns';
+  const sets=points().filter(p=>!hidden.has(p.r.economy)).map(p=>({...p,rows:p.rows.filter(row=>row.year>=first&&row.year<=last)}));
+  caption.textContent=(columns?'年度長條':'數據趨勢')+' · '+u+' · '+(first===last?first:first+'–'+last)+' 年';
+  reset.setAttribute('aria-disabled',String(first===result.first&&last===result.last));
+  method.textContent=(m==='growth'?(unit==='%'?'相鄰年度原值相減（百分點）。':'相鄰年度（本年／上年 − 1）× 100；上年須為正值、本年非負。'):m==='index'?'同一起始年 '+result.first+' = 100；起始年須為非預測正值，本年非負。':'原始數值及來源單位。')+
+   (columns?' 長條從零起算，短線代表零，空心虛線長條為 F 預測。同年按圖例順序排列。':' 缺值及 F 預測點不連線。空心點為 F 預測。')+' 縮放只改變圖表範圍。'+(m==='raw'?'':' 衍生值供即時趨勢參考。');
+  highlight=renderTrendPlot(plot,sets,{first,last,unit:u,format:v=>fmt(v,m),columns,inspectYear:Number(year.s.value),onYear:y=>{if(String(y)!==year.s.value)showYear(y)}});
+  showYear(year.s.value);
  }
  function redrawLegend(){
   legend.replaceChildren();comparison.series.forEach((r,i)=>{
@@ -113,6 +149,6 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
   }
  }
  inputs.forEach(({s},i)=>{s.value=restored[i]||'';s.addEventListener('change',comparison.changed)});comparison.refresh();if(restored.length)comparison.schedule();
- mode.s.addEventListener('change',draw);year.s.addEventListener('change',()=>showYear(year.s.value));redrawLegend();draw();
+ mode.s.addEventListener('change',drawPlot);type.s.addEventListener('change',drawPlot);year.s.addEventListener('change',()=>showYear(year.s.value));redrawLegend();draw();
 }
 export {renderChart};
