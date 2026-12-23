@@ -101,3 +101,7 @@ Only the WDI deferred reachable-JS allowance increases from 142 to 150 KiB for t
 ### Stage 119 — Historical rank and position comparison (v31)
 
 Only the WDI deferred reachable-JS allowance increases from 150 to 156 KiB for the fixed-sample historical rank view and the shared plot's integer rank axis (rank 1 on top). Existing raw same-unit chart behavior, initial fast path and all other policy/package/historical limits remain unchanged. No additional WDI requests for opening, sort direction or year changes.
+
+### Stage 121 — Saved Queries & Smart Refresh (v32)
+
+只對符合原有兩個初始模組及 24,000 bytes 條件的 WDI 頁，在 v31 完整可達 JS 限額增加 4 KiB，容納按需收藏編輯、返回分頁更新和本機衝突檢查。v31 及更早報告仍可按原政策重演。初始 JS、HTML、CSS、其他頁、候選套件總量與檔數、歷史 runtime、正式研究資料及安全限制不變。
