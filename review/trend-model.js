@@ -61,4 +61,10 @@ function summarizeCoverage(rows,unit,first,last){
  }
  return {total,nonForecast,forecast,missing,notReturned,earliest,latest,min,max,change,reason};
 }
-export { comparisonCodes,fetchComparisons,trendUnit,projectRows,summarizeCoverage };
+// Shared zero-baseline geometry for a single comparable unit/year; normalize signed extremes.
+function zeroBaseline(values){
+ const min=values.length?Math.min(0,...values):null,max=values.length?Math.max(0,...values):null,f=Math.max(Math.abs(min||0),Math.abs(max||0))||1;
+ const ratio=v=>min===max ? .5 :(v/f-min/f)/(max/f-min/f);
+ return {min,max,zero:values.length?ratio(0):null,ratio};
+}
+export { zeroBaseline,comparisonCodes,fetchComparisons,trendUnit,projectRows,summarizeCoverage };

@@ -1,5 +1,6 @@
 // Stage 65: geographic discovery and a bounded, single-indicator/single-year sample.
 import { ECONOMIES,ECONOMY_GROUPS,INDICATORS,querySpec,fetchQuery,normalize,searchKey,matches } from "./simple-query.js";
+import { zeroBaseline } from "./trend-model.js";
 import { LOCATIONS } from "./economy-map-data.js";
 const REGIONS=Object.freeze(Object.fromEntries(ECONOMY_GROUPS.flatMap(([region,items])=>Object.keys(items).map(id=>[id,region]))));
 function project(lon,lat){return [(lon+180)*2,(90-lat)*2]}
@@ -49,8 +50,7 @@ function snapshotBars(codes,results,failed=[]){
   return {code,state,value:(state==='value'||state==='forecast')?r.rows[0].value:null};
  });
  const values=rows.filter(r=>r.state==='value').map(r=>r.value);
- const min=values.length?Math.min(0,...values):null,max=values.length?Math.max(0,...values):null,f=Math.max(Math.abs(min||0),Math.abs(max||0))||1;
- const ratio=v=>min===max ? .5 : (v/f-min/f)/(max/f-min/f);
- return {min,max,zero:values.length?ratio(0):null,count:values.length,rows:rows.map(r=>({...r,end:r.state==='value'?ratio(r.value):null}))};
+ const {min,max,zero,ratio}=zeroBaseline(values);
+ return {min,max,zero,count:values.length,rows:rows.map(r=>({...r,end:r.state==='value'?ratio(r.value):null}))};
 }
 export { REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale,snapshotBars };

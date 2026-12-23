@@ -109,4 +109,5 @@ function mountSnapshot(host,{query=fetchQuery,now=()=>new Date()}={}){
  run.addEventListener('click',()=>read());retry.addEventListener('click',()=>read(true));clear.addEventListener('click',()=>{if(!busy){spec=null;results=[];failed=[];out.replaceChildren();message.textContent='已清除概覽。';buttons()}});
  changed();
 }
-export {THEMATIC,snapshotSpec,readSnapshot,snapshotRows,mountSnapshot};
+const indicatorNote=code=>NOTES[code];
+export {THEMATIC,indicatorNote,snapshotSpec,readSnapshot,snapshotRows,mountSnapshot};
