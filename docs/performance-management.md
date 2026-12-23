@@ -93,3 +93,7 @@ Only the WDI deferred reachable-JS allowance increases from 128 to 135 KiB. The 
 ### Stage 117 — Regional and economy group comparison (v29)
 
 Only the WDI deferred reachable-JS allowance increases from 135 to 142 KiB. Existing catalog groups, complete-case fixed selected samples and the existing same-unit chart are reused, with zero additional WDI requests for classification, group projections or year changes. The 24,000-byte two-module fast path, 300,000-byte absolute first-load limit and all other page/package/historical limits remain unchanged.
+
+### Stage 118 — Multi-indicator relationship analysis (v30)
+
+Only the WDI deferred reachable-JS allowance increases from 142 to 150 KiB for the matrix relationship view, reusing its comparison DOM, scale and common-year helpers. No new API reads during pair selection, scatter inspection or correlation. The two-module 24,000-byte fast path, 300,000-byte absolute first-load limit and all other limits remain unchanged.
