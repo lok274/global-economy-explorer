@@ -28,18 +28,19 @@ export function plotScale(values,first,last,L,R,T,B){
 }
 
 // Shared same-unit chart; all series are already read and projected by the caller.
-export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,includeZero=false}){
+export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,includeZero=false,rankCount=0}){
  const {html,svg}=comparisonDOM(plot.ownerDocument);
  plot.replaceChildren();
  const vals=sets.flatMap(p=>p.rows.filter(x=>x.value!==null).map(x=>x.value));
   if(!vals.length){plot.append(html('p','目前顯示方式及經濟體沒有可繪製數據。'));return}
   if(includeZero)vals.push(0);
-  const W=700,H=280,L=112,R=678,T=20,B=228,{lo,hi,x,y,ticks,labels}=plotScale(vals,first,last,L,R,T,B);
-  const graph=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'逐年數據趨勢；可用查看年份選單讀取精確資料'});
+  const W=700,H=280,L=112,R=678,T=20,B=228,scale=plotScale(vals,first,last,L,R,T,B),{lo,hi,x}=scale;
+  const rank=rankCount===2||rankCount===3,ticks=rank?Array.from({length:rankCount},(_,i)=>i+1):scale.ticks,labels=rank?ticks.map(v=>'第 '+v+' 名'):scale.labels,y=rank?v=>T+(v-1)/(rankCount-1)*(B-T):scale.y;
+  const graph=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':(rank?'逐年固定樣本排名，第 1 名在上方':'逐年數據趨勢')+'；可用查看年份選單讀取精確資料'});
   const line=(x1,y1,x2,y2,cls,stroke,dash='')=>graph.append(svg('line',{x1,y1,x2,y2,class:cls,stroke,'stroke-width':cls==='query-trend'?2.5:1,...(dash?{'stroke-dasharray':dash}:{})}));
   const label=(t,px,py,anchor)=>graph.append(svg('text',{x:px,y:py,'text-anchor':anchor,'font-size':12,fill:'#182638'},t));
   ticks.forEach((n,i)=>{const py=y(n);line(L,py,R,py,'query-grid','#dce4ed');label(labels[i],L-8,py+4,'end')});
-  if(includeZero||lo<0&&hi>0)line(L,y(0),R,y(0),'query-zero','#607185','4 3');
+  if(!rank&&(includeZero||lo<0&&hi>0))line(L,y(0),R,y(0),'query-zero','#607185','4 3');
   line(L,B,R,B,'query-axis','#607185');line(L,T,L,B,'query-axis','#607185');
   for(const yr of new Set([first,Math.round((first+last)/2),last]))label(String(yr),x(yr),B+24,'middle');
   for(const {r,i,rows} of sets){

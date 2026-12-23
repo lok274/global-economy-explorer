@@ -97,3 +97,7 @@ Only the WDI deferred reachable-JS allowance increases from 135 to 142 KiB. Exis
 ### Stage 118 — Multi-indicator relationship analysis (v30)
 
 Only the WDI deferred reachable-JS allowance increases from 142 to 150 KiB for the matrix relationship view, reusing its comparison DOM, scale and common-year helpers. No new API reads during pair selection, scatter inspection or correlation. The two-module 24,000-byte fast path, 300,000-byte absolute first-load limit and all other limits remain unchanged.
+
+### Stage 119 — Historical rank and position comparison (v31)
+
+Only the WDI deferred reachable-JS allowance increases from 150 to 156 KiB for the fixed-sample historical rank view and the shared plot's integer rank axis (rank 1 on top). Existing raw same-unit chart behavior, initial fast path and all other policy/package/historical limits remain unchanged. No additional WDI requests for opening, sort direction or year changes.

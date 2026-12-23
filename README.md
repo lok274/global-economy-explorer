@@ -6,7 +6,7 @@ Global Economy & Society Explorer 是繁體中文的跨學科研究及學習工�
 
 | 入口 | 用途 |
 | --- | --- |
-| [全球經濟數據查詢](https://lok274.github.io/global-economy-explorer/) | 個人日常首頁，直接進入 World Bank WDI：169 個經濟體及歐盟聚合、112 項指標，中英文／類別搜尋；精確原值、趨勢圖、多經濟體／多指標比較、共同年份排序、本機收藏、經濟體主題概覽、跨經濟體主題比較、歷年趨勢、差距、區域樣本比較、多指標關聯及地圖 |
+| [全球經濟數據查詢](https://lok274.github.io/global-economy-explorer/) | 個人日常首頁，直接進入 World Bank WDI：169 個經濟體及歐盟聚合、112 項指標，中英文／類別搜尋；精確原值、趨勢圖、多經濟體／多指標比較、共同年份排序、本機收藏、經濟體主題概覽、跨經濟體主題比較、歷年趨勢、差距、區域樣本比較、多指標關聯、歷年樣本排名及地圖 |
 | [已存研究數據](https://lok274.github.io/global-economy-explorer/index.html?archive=1) | 按需開啟既有研究工作區，保留正式、估計、預測及示範模式隔離 |
 | [備份及復原](https://lok274.github.io/global-economy-explorer/recovery.html) | 核對備份與隔離復原；基本安全工具保留 |
 
