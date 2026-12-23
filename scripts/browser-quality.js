@@ -1019,6 +1019,27 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await failedPrimary('hidden',7);await evalJS("delete document.visibilityState");
         primaryRetryResponses=[{status:200}];await evalJS("document.getElementById('query-run').click()");
         add('primary-retry-manual-recovery',await wait("!document.getElementById('query-run').disabled&&document.getElementById('query-status').textContent.includes('已讀取')&&!!document.getElementById('trend-year')")&&chartRequests===8);
+        // Stage 123 — portable selections, cold restore and explicit first WDI read.
+        chartRequests=0;
+        await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?query=1&link-smoke=1#simple-query'});
+        add('query-link-cold',await wait("location.search.includes('link-smoke=1')&&document.getElementById('query-economy').options.length===170")&&chartRequests===0);
+        await autoChoose('query-economy','USA');
+        add('query-link-primary',await wait("!!document.getElementById('trend-year')&&document.getElementById('query-title').textContent.includes('美國')")&&chartRequests===1);
+        await autoChoose('trend-economy-1','JPN');await autoChoose('indicator-extra-1','SP.POP.TOTL');
+        add('query-link-comparisons',await wait("!!document.getElementById('trend-smart-year')&&document.getElementById('indicator-year')?.value==="+JSON.stringify(smartYear))&&chartRequests===3);
+        await evalJS("document.getElementById('query-favorites').open=true");
+        await wait("!!document.getElementById('query-favorite-link')");
+        const savedBeforeLink=await evalJS("localStorage.getItem('gese_query_presets_v1')");
+        await evalJS("document.getElementById('query-favorite-link').click()");
+        const queryLink=await evalJS("document.getElementById('query-favorite-link-url').value");
+        add('query-link-generate',await evalJS(`(()=>{const e=document.getElementById('query-favorite-link-url'),u=new URL(e.value),p=JSON.parse(decodeURIComponent(u.hash.slice('#wdi-query-v1='.length)));return e.readOnly&&u.origin===location.origin&&!u.search&&p.economy==='USA'&&p.comparisons.join()==='JPN'&&p.indicators.join()==='SP.POP.TOTL'&&Object.keys(p).length===7&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&localStorage.getItem('gese_query_presets_v1')===${JSON.stringify(savedBeforeLink)}})()`)&&chartRequests===3);
+        chartRequests=0;await c.send('Page.navigate',{url:queryLink});
+        add('query-link-restore',await wait("document.getElementById('query-status').textContent.includes('已還原查詢連結')&&document.getElementById('query-economy').value==='USA'&&document.getElementById('query-auto').checked&&document.getElementById('query-chart').getAttribute('data-compare-preset').endsWith('JPN|;|SP.POP.TOTL')"));
+        await new Promise(r=>setTimeout(r,600));add('query-link-no-prefetch',chartRequests===0);
+        await evalJS("document.getElementById('query-run').click()");
+        add('query-link-explicit-comparison',await wait("!!document.getElementById('trend-smart-year')&&document.getElementById('indicator-year')?.value==="+JSON.stringify(smartYear)+"&&document.getElementById('trend-economy-1').value==='JPN'&&document.getElementById('indicator-extra-1').value==='SP.POP.TOTL'")&&chartRequests===3);
+        await c.send('Page.navigate',{url:queryLink.replace('USA','ZZZ')});
+        add('query-link-invalid',await wait("document.getElementById('query-status').textContent.includes('查詢連結無效')&&document.getElementById('query-economy').value==='USA'")&&chartRequests===3);
        }finally{chartTesting=false}
       }
       if(page==='index.html'){
