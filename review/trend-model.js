@@ -37,6 +37,14 @@ function projectRows(rows,mode,unit,first){
   return {...r,raw,value,status,reason};
  });
 }
+function periodChange(a,b,unit,sameYear){
+ const valid=r=>r&&r.returned!==false&&r.value!==null&&r.status!=='F';
+ if(sameYear)return {change:null,reason:'需要兩個不同年份'};
+ if(!valid(a)||!valid(b))return {change:null,reason:'首年或末年缺值／預測'};
+ if(unit!=='%'&&(a.value<=0||b.value<0))return {change:null,reason:'首年非正值或末年負值'};
+ const change=unit==='%'?b.value-a.value:(b.value/a.value-1)*100;
+ return Number.isFinite(change)?{change,reason:''}:{change:null,reason:'計算超出有限數值範圍'};
+}
 // Summarize only supplied raw non-F values. Counts partition the selected years.
 function summarizeCoverage(rows,unit,first,last){
  const byYear=new Map(rows.map(r=>[r.year,r])),total=last-first+1;
@@ -50,16 +58,7 @@ function summarizeCoverage(rows,unit,first,last){
   if(min===null||r.value<min.value)min=r;
   if(max===null||r.value>max.value)max=r;
  }
- const a=byYear.get(first),b=byYear.get(last),valid=r=>r&&r.returned!==false&&r.value!==null&&r.status!=='F';
- let change=null,reason='';
- if(first===last)reason='需要兩個不同年份';
- else if(!valid(a)||!valid(b))reason='首年或末年缺值／預測';
- else if(unit!=='%'&&(a.value<=0||b.value<0))reason='首年非正值或末年負值';
- else{
-  const v=unit==='%'?b.value-a.value:(b.value/a.value-1)*100;
-  if(Number.isFinite(v))change=v;else reason='計算超出有限數值範圍';
- }
- return {total,nonForecast,forecast,missing,notReturned,earliest,latest,min,max,change,reason};
+ return {total,nonForecast,forecast,missing,notReturned,earliest,latest,min,max,...periodChange(byYear.get(first),byYear.get(last),unit,first===last)};
 }
 // Shared zero-baseline geometry for a single comparable unit/year; normalize signed extremes.
 function zeroBaseline(values){
@@ -67,4 +66,4 @@ function zeroBaseline(values){
  const ratio=v=>min===max ? .5 :(v/f-min/f)/(max/f-min/f);
  return {min,max,zero:values.length?ratio(0):null,ratio};
 }
-export { zeroBaseline,comparisonCodes,fetchComparisons,trendUnit,projectRows,summarizeCoverage };
+export { zeroBaseline,comparisonCodes,fetchComparisons,trendUnit,projectRows,periodChange,summarizeCoverage };

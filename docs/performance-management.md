@@ -117,3 +117,7 @@ Only the WDI deferred reachable-JS allowance increases from 150 to 156 KiB for t
 ### Stage 126 — Advanced Data Visualization & Interactive Charts (v35)
 
 WDI 完整可達 JavaScript 限額增加 4,096 bytes，容納趨勢圖縮放、年度長條和年份互動。延後載入的三個比較呈現模組合計限額為 33,096 bytes。沿用 24,000 bytes 初始路徑門檻及 v34 的其餘限制，歷史報告可按原有政策重演。
+
+### Stage 127 — Period Change Visualization (v36)
+
+WDI 完整可達 JavaScript 限額增加 4,096 bytes，容納區間變化圖及共用計算。區間圖模組限額為 3,500 bytes，隨既有查詢圖表延後載入。初始兩模組 24,000 bytes 門檻、CSS、三個比較呈現模組與歷史版本政策沿用 v35。

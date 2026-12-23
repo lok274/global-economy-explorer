@@ -1097,11 +1097,25 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('advanced-chart-keyboard-year',await evalJS(`document.getElementById('trend-year').value==='${yearNow-3}'&&document.querySelector('.trend-detail').textContent.includes('香港：3')`));
         await evalJS("document.getElementById('trend-view-reset').focus()");await key('Enter');
         add('advanced-chart-restore-without-source',chartRequests===1&&await evalJS(`document.getElementById('trend-year').options.length===10&&document.getElementById('trend-chart-type').value==='columns'&&document.getElementById('query-table-filter').value==='missing'&&document.querySelectorAll('#query-rows tr').length===1&&document.getElementById('query-source-date').textContent===${JSON.stringify(coverageSource)}&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`));
+        // Stage 127 — period change uses only the existing chart window and response.
+        await autoChoose('trend-view-from',String(yearNow-3));await autoChoose('trend-view-to',String(yearNow-2));
+        await evalJS("document.querySelector('#trend-period-change summary').focus()");await key('Enter');
+        add('period-change-local-zoom',await wait(`(()=>{
+         const view=document.getElementById('trend-period-change'),row=view.querySelector('tbody tr');
+         return view.open&&view.querySelector('caption')?.textContent.includes('${yearNow-3}–${yearNow-2}')&&row?.cells[2].textContent==='-100'&&row.cells[3].textContent==='3'&&row.cells[4].textContent==='0'&&!!row.querySelector('svg rect');
+        })()`)&&chartRequests===1);
+        await autoChoose('trend-view-to',String(yearNow-3));
+        add('period-change-needs-two-years',await evalJS("document.getElementById('trend-period-change').textContent.includes('兩個不同')&&!document.querySelector('#trend-period-change table')"));
+        await autoChoose('trend-view-to',String(yearNow-1));
+        add('period-change-excludes-forecast',await evalJS("document.querySelector('#trend-period-change tbody tr').cells[4].textContent.includes('預測')&&!document.querySelector('#trend-period-change svg')"));
+        await evalJS("document.getElementById('trend-series-0').click()");
+        add('period-change-legend-no-fetch',chartRequests===1&&await evalJS(`document.getElementById('trend-period-change').textContent.includes('從圖例選擇')&&document.getElementById('query-table-filter').value==='missing'&&document.getElementById('query-source-date').textContent===${JSON.stringify(coverageSource)}&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`));
         primaryRetryResponses=[{status:429}];await evalJS("document.getElementById('query-run').click()");
         add('coverage-filter-failure-preserves',await wait("document.getElementById('query-status').textContent.includes('上一次成功查詢')&&document.getElementById('query-table-filter').value==='missing'&&document.querySelectorAll('#query-rows tr').length===1")&&chartRequests===2);
         await evalJS("document.getElementById('query-run').click()");
         add('coverage-filter-reset-success',await wait("document.getElementById('query-status').textContent.includes('已讀取')&&document.getElementById('query-table-filter').value==='all'&&document.querySelectorAll('#query-rows tr').length===10")&&chartRequests===3);
         add('advanced-chart-reset-on-new-result',await wait("document.getElementById('trend-chart-type')?.value==='line'&&document.getElementById('trend-year').options.length===10"));
+        add('period-change-reset-on-new-result',await evalJS("!document.getElementById('trend-period-change').open&&!document.querySelector('#trend-period-change table')"));
         await autoChoose('query-period','latest-nf');
         add('coverage-filter-latest-hidden',await wait("document.getElementById('query-table-options').hidden&&document.querySelectorAll('#query-rows tr').length===1&&document.querySelector('#query-rows tr td').textContent==="+JSON.stringify(String(yearNow-2)))&&chartRequests===4);
        }finally{chartTesting=false}
