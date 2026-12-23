@@ -5,6 +5,7 @@ import {comparisonCodes,summarizeCoverage,zeroBaseline} from './trend-model.js';
 import {commonYears} from './indicator-model.js';
 import {comparisonDOM} from './comparison-ui.js';
 import {showCrossTrend} from './cross-trend.js';
+import {mountIndicatorRelationship} from './indicator-relationship.js';
 const pair=(economy,indicator)=>economy+'|'+indicator,keyOf=r=>pair(r.economy,r.indicator);
 function crossSpec({economy,others,theme,codes,from,to},now=new Date()){
  const economies=[economy,...comparisonCodes(economy,others)];
@@ -51,14 +52,14 @@ function mountCrossSnapshot(host,{query=fetchQuery,now=()=>new Date()}={}){
  const controls=el('div','','trend-selects'),message=el('p'),out=el('div');message.id='cross-snapshot-status';message.setAttribute('role','status');out.id='cross-snapshot-result';
  theme.s.value='overview';economies.forEach(x=>x.s.value='');controls.append(...economies.map(x=>x.l),theme.l,...indicators.map(x=>x.l),run,reuse,retry,clear);
  host.replaceChildren(el('p','沿用上方主要經濟體及年份；另選 1–2 個不同經濟體及 2–4 項主題指標。按查詢才讀取，最多 12 項。'),controls,message,out);
- const cache=new Map();let spec=null,results=[],failed=[],busy=false,revision=0,key=null,range=null;
+ const cache=new Map();let spec=null,results=[],failed=[],busy=false,revision=0,key=null,range=null,closeRelationship=null;
  const current=()=>{try{return crossSpec({economy:$('query-economy').value,others:economies.map(x=>x.s.value).filter(Boolean),theme:theme.s.value,codes:indicators.map(x=>x.s.value).filter(Boolean),from:$('query-from').value,to:$('query-to').value},now())}catch{return null}};
  const signature=s=>s?JSON.stringify([s.economies,s.theme,s.codes,s.first,s.last]):'';
  function buttons(){const s=current();run.disabled=busy||!s;reuse.hidden=!s||!s.pairs.some(p=>cache.has(p));reuse.disabled=busy||reuse.hidden;retry.hidden=!failed.length;retry.disabled=busy||retry.hidden;clear.disabled=busy||(!spec&&!cache.size);for(const x of [theme,...economies,...indicators])x.s.disabled=busy}
  function changed(){
   const dates=$('query-from').value+'|'+$('query-to').value,s=current(),next=signature(s);
   if(dates!==range){range=dates;cache.clear()}
-  if(next!==key){key=next;revision++;spec=null;results=[];failed=[];out.replaceChildren();message.textContent=s?s.economies.map(e=>ECONOMIES[e]).join('、')+' · '+s.first+'–'+s.last+' 年；按查詢讀取。':'請選擇有效、不同的經濟體與主題指標及年份。'}buttons();
+  if(next!==key){key=next;revision++;spec=null;results=[];failed=[];closeRelationship=null;out.replaceChildren();message.textContent=s?s.economies.map(e=>ECONOMIES[e]).join('、')+' · '+s.first+'–'+s.last+' 年；按查詢讀取。':'請選擇有效、不同的經濟體與主題指標及年份。'}buttons();
  }
  function chooseTheme(){
   const list=THEMATIC[theme.s.value]?.[1]||[];
@@ -87,12 +88,12 @@ function mountCrossSnapshot(host,{query=fetchQuery,now=()=>new Date()}={}){
   out.replaceChildren(el('h3',THEMATIC[spec.theme][0]+' · '+spec.first+'–'+spec.last+' 年'),el('p','非 F 不代表確認實績；每項指標獨立以同年原值、零基準比例顯示，不跨單位比較。'));
   if(model.years.length){year.s.value=String(model.selected);out.append(year.l);year.s.addEventListener('change',fill)}
   else out.append(el('p',(failed.length?'部分讀取失敗；':'')+'全組沒有可用共同年份；逐指標使用其共同年份，無交集的指標顯示個別最新非 F 值，不繪比較長條。'));
-  out.append(scroll,trend);fill();
+  out.append(scroll);closeRelationship=mountIndicatorRelationship(out,{spec,results,failed});out.append(trend);fill();
  }
  async function read(mode){
   if(busy||mode==='retry'&&!failed.length)return;const s=current();if(!s)return;changed();const token=revision;
   let pending,retained=0;
-  if(mode==='retry'){if(!spec||!failed.length)return;pending=[...failed];const trend=$('cross-trend');if(trend){trend.hidden=true;trend.replaceChildren()}}
+  if(mode==='retry'){if(!spec||!failed.length)return;pending=[...failed];closeRelationship?.();const trend=$('cross-trend');if(trend){trend.hidden=true;trend.replaceChildren()}}
   else {spec=s;failed=[];results=mode==='reuse'?s.pairs.filter(p=>cache.has(p)).map(p=>cache.get(p)):[];retained=results.length;pending=s.pairs.filter(p=>!results.some(r=>keyOf(r)===p));out.replaceChildren()}
   pending.forEach(p=>cache.delete(p));busy=true;buttons();message.textContent='正在讀取比較數據…';
   try{
@@ -103,7 +104,7 @@ function mountCrossSnapshot(host,{query=fetchQuery,now=()=>new Date()}={}){
   }catch{if(token===revision){failed=pending;render();message.textContent='讀取未完成；請重試失敗項。'}}
   finally{busy=false;changed()}
  }
- run.addEventListener('click',()=>read('fresh'));reuse.addEventListener('click',()=>read('reuse'));retry.addEventListener('click',()=>read('retry'));clear.addEventListener('click',()=>{if(!busy){cache.clear();spec=null;results=[];failed=[];out.replaceChildren();message.textContent='已清除比較及本次快取。';buttons()}});
+ run.addEventListener('click',()=>read('fresh'));reuse.addEventListener('click',()=>read('reuse'));retry.addEventListener('click',()=>read('retry'));clear.addEventListener('click',()=>{if(!busy){cache.clear();spec=null;results=[];failed=[];closeRelationship=null;out.replaceChildren();message.textContent='已清除比較及本次快取。';buttons()}});
  chooseTheme();
 }
 export {crossSpec,readCross,crossRows,mountCrossSnapshot};
