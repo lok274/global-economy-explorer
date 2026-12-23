@@ -1,5 +1,5 @@
 // Bounded cross-economy matrix using the existing snapshot/indicator reads.
-import {ECONOMIES,INDICATORS,statusLabel,fetchQuery} from './simple-query.js';
+import {ECONOMIES,ECONOMY_GROUPS,INDICATORS,statusLabel,fetchQuery} from './simple-query.js';
 import {THEMATIC,indicatorNote,snapshotSpec,readSnapshot} from './economy-snapshot.js';
 import {comparisonCodes,summarizeCoverage,zeroBaseline} from './trend-model.js';
 import {commonYears} from './indicator-model.js';
@@ -41,7 +41,11 @@ function crossRows(spec,results,failed,year){
 function mountCrossSnapshot(host,{query=fetchQuery,now=()=>new Date()}={}){
  const doc=host.ownerDocument,$=id=>doc.getElementById(id),{html:el,svg,select,btn,source}=comparisonDOM(doc);
  const theme=select('cross-snapshot-theme','主題',Object.entries(THEMATIC).map(([k,v])=>[k,v[0]]));
- const economies=Array.from({length:2},(_,i)=>select('cross-snapshot-economy-'+(i+1),'比較經濟體 '+(i+1),[['','不選擇'],...Object.entries(ECONOMIES)]));
+ const economies=Array.from({length:2},(_,i)=>{
+  const field=select('cross-snapshot-economy-'+(i+1),'比較經濟體 '+(i+1),[['','不選擇']]);
+  for(const [label,members] of ECONOMY_GROUPS){const g=el('optgroup');g.label=label;for(const [v,t] of Object.entries(members)){const o=el('option',t);o.value=v;g.append(o)}field.s.append(g)}
+  return field;
+ });
  const indicators=Array.from({length:4},(_,i)=>select('cross-snapshot-indicator-'+(i+1),'指標 '+(i+1),[]));
  const run=btn('cross-snapshot-run','查詢比較'),reuse=btn('cross-snapshot-reuse','重用已讀／查詢新增項'),retry=btn('cross-snapshot-retry','重試失敗項'),clear=btn('cross-snapshot-clear','清除比較');
  const controls=el('div','','trend-selects'),message=el('p'),out=el('div');message.id='cross-snapshot-status';message.setAttribute('role','status');out.id='cross-snapshot-result';
