@@ -83,3 +83,8 @@ Only the exact WDI path's reachable-JS allowance increases from 111 to 121 KiB f
 ### Stage 115 — Cross-economy trend drill-down (v27)
 
 The existing same-unit chart rendering is shared rather than duplicated. Only the WDI deferred reachable-JS allowance increases from 121 to 128 KiB; the 24,000-byte two-module fast path, 300,000-byte absolute first-load limit and every other package/page/historical policy limit remain unchanged. Opening or interacting with a drill-down reads zero additional WDI records.
+
+
+### Stage 116 — Economic gap and convergence (v28)
+
+Only the WDI deferred reachable-JS allowance increases from 128 to 135 KiB. The chart is shared with the existing trend view, and gap analysis is opened explicitly over its already-read series (zero extra WDI API requests). The 24,000-byte two-module fast path, 300,000-byte absolute first-load limit and all other page/package/historical limits remain unchanged.
