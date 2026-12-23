@@ -1,6 +1,7 @@
 // Main view only. Exact bounded query keys, no persistence or background polling.
 import {querySpec} from './simple-query.js';
 import {failureLabel,retryableGateway} from './query-transport.js';
+import {rememberRecent} from './query-history.js';
 export function queryCache(query,now=()=>new Date()){
  const current=new Map(),pending=new Map(),TTL=5*60*1000;
  return function read(input,reuse=false){
@@ -51,6 +52,7 @@ export function primaryController({doc,controls,auto,valid,applyPeriod,query,now
    chart.hidden=true;chart.setAttribute('data-comparison-scope','');
    if(automatic)status.textContent+='（自動查詢；保留原擷取時間。）';
    if(retried)status.textContent+='（一次重試後讀取成功。）';
+   if(count)rememberRecent(doc,chosen,mode);
    if(count)loadChart().then(m=>{
     if(active())m.renderChart(chart,result,unit,latest,{query:input=>read(input),automation:{enabled:()=>!!auto?.checked&&doc.visibilityState!=='hidden'&&active(),query:input=>read(input,true),smart:mode==='smart'}});
    }).catch(()=>{if(active()){chart.textContent='圖表未能載入。';chart.hidden=false}});

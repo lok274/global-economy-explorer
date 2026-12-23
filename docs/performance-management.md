@@ -109,3 +109,7 @@ Only the WDI deferred reachable-JS allowance increases from 150 to 156 KiB for t
 ### Stage 123 — Shareable Query Links & Deep-link Restore (v33)
 
 沿用 v32 及歷史基準，只將 WDI 完整可達 JavaScript 限額提高 4,096 bytes，容納按需連結與共用選項驗證模組。初始兩個靜態模組 24,000 bytes、其他頁面及整體容量限制不變。
+
+### Stage 124 — Recent Queries & Quick Restore (v34)
+
+沿用 v33，只增加 WDI 完整可達 JavaScript 限額 4,096 bytes，容納按需的有限頁面記憶及收藏入口中的最近查詢控制項。初始兩個靜態模組 24,000 bytes、收藏模組 9,000 bytes、其他頁面、總容量及歷史政策不變。
