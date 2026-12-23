@@ -9,3 +9,5 @@ tool('cross-snapshot','跨經濟體主題比較',async a=>(await import('./revie
 const simple=new URLSearchParams(location.search).get("archive")!=="1";
 $('legacy-review').hidden=simple;
 if(!simple)import("./review/legacy-review.js").catch(()=>{$('load-status').textContent="歷史工具失敗。"});
+async function restoreLink(){const h=location.hash;if(h.startsWith('#wdi-query-v1='))try{const m=await import('./review/query-link.js');if(h===location.hash)m.restoreQueryLink(document,h)}catch{$('query-status').textContent='查詢連結未能載入。'}}
+if(simple){restoreLink();addEventListener('hashchange',restoreLink)}

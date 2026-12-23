@@ -105,3 +105,7 @@ Only the WDI deferred reachable-JS allowance increases from 150 to 156 KiB for t
 ### Stage 121 — Saved Queries & Smart Refresh (v32)
 
 只對符合原有兩個初始模組及 24,000 bytes 條件的 WDI 頁，在 v31 完整可達 JS 限額增加 4 KiB，容納按需收藏編輯、返回分頁更新和本機衝突檢查。v31 及更早報告仍可按原政策重演。初始 JS、HTML、CSS、其他頁、候選套件總量與檔數、歷史 runtime、正式研究資料及安全限制不變。
+
+### Stage 123 — Shareable Query Links & Deep-link Restore (v33)
+
+沿用 v32 及歷史基準，只將 WDI 完整可達 JavaScript 限額提高 4,096 bytes，容納按需連結與共用選項驗證模組。初始兩個靜態模組 24,000 bytes、其他頁面及整體容量限制不變。
