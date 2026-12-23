@@ -66,3 +66,7 @@ New v22 assessments retain the exact v21 (Stage 46) fixed baseline and all caps 
 ### Stage 111 — WDI catalog expansion (v23)
 
 The fixed v21 baseline and all historical policy calculations are retained. Only the exact two-module WDI query path may use the 24,000-byte initial fast-path condition (previously 12,000) and an additional 91 KiB reachable-JS allowance (previously 75 KiB). This bounded allowance covers 84 new economies, 62 additional indicators, bilingual metadata and map representative locations. The 300,000-byte absolute WDI initial limit, all other pages, package capacity, and historical validation rules remain unchanged. No new automatic data fetches or paid services.
+
+### Stage 112 — Availability and comparison (v24)
+
+Only the WDI reachable-JS allowance increases from 91 to 101 KiB for deferred smart comparison, explicit comparison-result reuse and local-only favorites. The two-module 24,000-byte fast-path condition, 300,000-byte absolute initial limit, all other page budgets, historical policies and package ceilings remain unchanged. Favorites are dynamically imported only on opening their panel; result reuse is bounded in memory.

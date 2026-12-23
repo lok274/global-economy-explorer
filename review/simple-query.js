@@ -360,7 +360,7 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
  let running=false,last=null;
  const es=$('query-economy-search'),is=$('query-indicator-search'),controls=[economy,indicator,period,from,to,es,is,button];
  const valid=()=>Object.hasOwn(ECONOMIES,economy.value)&&Object.hasOwn(INDICATORS,indicator.value);
- function changed(){button.disabled=running||!valid();if(last)status.textContent='選項已變更；下方為上一次查詢。';}
+ function changed(){$('query-chart').setAttribute('data-compare-preset','');button.disabled=running||!valid();if(last)status.textContent='選項已變更；下方為上一次查詢。';}
  for(const c of controls.slice(0,5))c.addEventListener('input',changed);
  for(const [search,select,groups,fallback] of [[es,economy,ECONOMY_GROUPS,'HKG'],[is,indicator,INDICATOR_GROUPS,'NY.GDP.MKTP.CD']]){
   const render=choices(select,groups,fallback);render();
@@ -375,7 +375,7 @@ function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),load
    const {renderResult}=await loadResult();
    const result=await query(input),{unit,count}=renderResult(doc,result,latest);
    section.hidden=false;last=result;
-   const chart=$('query-chart');chart.hidden=true;
+   const chart=$('query-chart');chart.hidden=true;chart.setAttribute('data-comparison-scope','');
    if(count)loadChart().then(m=>{if(last===result)m.renderChart(chart,result,unit,latest)}).catch(()=>{if(last===result){chart.textContent='圖表未能載入。';chart.hidden=false}});
   }catch{
    status.textContent='查詢失敗：請確認年度範圍或稍後重試。'+(last?' 下方保留上一次成功查詢（不是本次更新）。':'');

@@ -576,6 +576,16 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('comparison-ui-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/comparison-ui.js'))"));
         await evalJS("(()=>{for(const id of ['query-economy','query-indicator']){const q=document.getElementById(id+'-search');q.value='';q.dispatchEvent(new Event('input'));const s=document.getElementById(id);s.value=id==='query-economy'?'HKG':'NY.GDP.MKTP.CD';s.dispatchEvent(new Event('input'))}})()");
         add('query-catalog-restored-parity',chartRequests===0&&await catalogHash()===stage111CatalogHash);
+        // Stage 112: favorites loaded only on demand, never execute a source query.
+        add('favorites-lazy',chartRequests===0&&await evalJS("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('/review/query-favorites.js'))"));
+        await evalJS("document.getElementById('query-favorites').open=true");
+        add('favorites-ready',await wait("!!document.getElementById('query-favorite-save')"));
+        add('favorites-local-only',chartRequests===0&&await evalJS(`(()=>{
+          const e=id=>document.getElementById(id),key='gese_query_presets_v1';e('query-favorite-save').click();
+          const saved=JSON.parse(localStorage.getItem(key));if(saved.length!==1||saved[0].economy!==e('query-economy').value||Object.keys(saved[0]).length!==7)return false;
+          const expected=e('query-indicator').value;e('query-indicator').value='SP.POP.TOTL';e('query-indicator').dispatchEvent(new Event('input'));e('query-favorite-apply').click();
+          const applied=e('query-indicator').value===expected;e('query-favorite-remove').click();e('query-favorites').open=false;return applied&&localStorage.getItem(key)==='[]';
+        })()`));
         // Stage 107: native select semantics and DOM reuse, without another WDI request.
         add('query-search-node-reuse',chartRequests===0&&await evalJS(`(()=>{
          const q=document.getElementById('query-economy-search'),s=document.getElementById('query-economy'),i=document.getElementById('query-indicator');
@@ -645,6 +655,17 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("document.getElementById('trend-series-1').click();document.getElementById('trend-mode').value='raw';document.getElementById('trend-mode').dispatchEvent(new Event('change'))");
         add('trend-summary-contained',await evalJS("getComputedStyle(document.querySelector('.trend-insight-scroll')).overflowX==='auto'&&document.querySelector('.trend-insight-scroll').getBoundingClientRect().width<=document.documentElement.clientWidth"));
         add('simple-query-narrow-contained',await evalJS("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&getComputedStyle(document.querySelector('.query-chart-scroll')).overflowX==='auto'"));
+        // Stage 112: common-year sorted raw values and an explicit cache-only rerun.
+        add('smart-common-year-sort',chartRequests===2&&await evalJS(`(()=>{
+          const e=id=>document.getElementById(id),rows=()=>[...document.querySelectorAll('.trend-smart tbody tr')].map(r=>[r.cells[0].textContent,r.cells[1].textContent]);
+          if(e('trend-smart-year')?.value!=='2025'||JSON.stringify(rows())!==JSON.stringify([['美國','22'],['香港','3']]))return false;
+          e('trend-smart-year').value='2020';e('trend-smart-year').dispatchEvent(new Event('change'));e('trend-smart-sort').value='change';e('trend-smart-sort').dispatchEvent(new Event('change'));
+          const ok=rows()[0][0]==='美國'&&document.querySelector('.trend-smart table').getAttribute('aria-label').includes('2020');e('trend-smart-year').value='2025';e('trend-smart-year').dispatchEvent(new Event('change'));e('trend-smart-sort').value='value';e('trend-smart-sort').dispatchEvent(new Event('change'));return ok;
+        })()`));
+        const priorReuseSource=await evalJS("document.querySelector('.trend-sources details').textContent");
+        await evalJS("document.getElementById('trend-compare-reuse').click()");
+        add('smart-reuse-ready',await wait("document.querySelector('.trend-compare [role=status]').textContent.includes('重用 1 項')"));
+        add('smart-reuse-no-network',chartRequests===2&&priorReuseSource===await evalJS("document.querySelector('.trend-sources details').textContent"));
         // Stage 64: theme selection is local, intentional reads only; no mixed raw units.
         await evalJS("document.querySelector('.indicator-compare').open=true;document.getElementById('indicator-theme').value='growth';document.getElementById('indicator-theme').dispatchEvent(new Event('change'))");
         add('indicator-theme-local',chartRequests===2&&await evalJS("document.getElementById('indicator-extra-1').value==='NY.GDP.MKTP.KD.ZG'"));
