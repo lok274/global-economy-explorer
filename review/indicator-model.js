@@ -14,7 +14,7 @@ function themeCodes(primary,theme){
  if(!Object.hasOwn(THEMES,theme))throw Error('不支援的主題');
  return indicatorCodes(primary,THEMES[theme][1].filter(c=>c!==primary));
 }
-function fetchIndicators(primary,codes,query){return fetchComparisons(primary,codes,query,true)}
+function fetchIndicators(primary,codes,query,includePrimary=false){return fetchComparisons(primary,codes,query,true,includePrimary)}
 const usable=r=>r&&r.returned!==false&&r.value!==null&&Number.isFinite(r.value)&&r.status!=='F';
 function commonYears(series,crossEconomy=false){
  if(!series.length)return [];

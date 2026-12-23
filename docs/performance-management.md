@@ -70,3 +70,7 @@ The fixed v21 baseline and all historical policy calculations are retained. Only
 ### Stage 112 — Availability and comparison (v24)
 
 Only the WDI reachable-JS allowance increases from 91 to 101 KiB for deferred smart comparison, explicit comparison-result reuse and local-only favorites. The two-module 24,000-byte fast-path condition, 300,000-byte absolute initial limit, all other page budgets, historical policies and package ceilings remain unchanged. Favorites are dynamically imported only on opening their panel; result reuse is bounded in memory.
+
+### Stage 113 — Economy snapshot (v25)
+
+Only the WDI reachable-JS allowance increases from 101 to 111 KiB for a separately lazy-loaded snapshot and local indicator context. Initial two-module 24,000-byte fast-path condition, 300,000-byte absolute initial limit, all other page budgets, historical policies and package ceilings stay unchanged. A snapshot is explicitly requested, bounded to five existing indicators, and uses the same transport and comparison validation.

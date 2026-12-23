@@ -6,8 +6,9 @@ function comparisonCodes(primary,codes,byIndicator=false){
  if(!Object.hasOwn(allowed,primary)||!Array.isArray(codes)||codes.length>4||new Set(codes).size!==codes.length||codes.some(c=>c===primary||!Object.hasOwn(allowed,c)))throw Error('最多選擇四個不同的其他'+(byIndicator?'指標':'經濟體')+'。');
  return [...codes];
 }
-async function fetchComparisons(primary,codes,query=fetchQuery,byIndicator=false){
- const selected=comparisonCodes(primary[byIndicator?'indicator':'economy'],codes,byIndicator),{first,last}=primary;
+async function fetchComparisons(primary,codes,query=fetchQuery,byIndicator=false,includePrimary=false){
+ const key=byIndicator?'indicator':'economy',selected=comparisonCodes(primary[key],codes,byIndicator),{first,last}=primary;
+ if(includePrimary)selected.unshift(primary[key]);
  const settled=await Promise.allSettled(selected.map(async code=>{
   const economy=byIndicator?primary.economy:code,indicator=byIndicator?code:primary.indicator;
   const r=await query({economy,indicator,from:String(first),to:String(last)});
