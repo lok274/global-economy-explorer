@@ -65,10 +65,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await assert.rejects(()=>fetchQuery(input,{now,fetcher:async()=>new Response('x'.repeat(600000))}),/過大/);
  class El{
   constructor(tag='',doc){this.tag=tag;this.ownerDocument=doc;this.children=[];this.value='';this.disabled=false;this.hidden=true;this.textContent='';this.attributes={};this.events={};}
-  append(...xs){this.children.push(...xs)}replaceChildren(...xs){this.children=xs.flatMap(x=>x.tag==='fragment'?x.children:[x])}setAttribute(k,v){this.attributes[k]=v}getAttribute(k){return this.attributes[k]??null}focus(){this.ownerDocument.activeElement=this}addEventListener(k,v){this.events[k]=v}dispatchEvent(e){this.events[e.type]?.(e)}
+  append(...xs){this.children.push(...xs)}after(...xs){const register=e=>{if(e.id)this.ownerDocument.register?.(e);e.children.forEach(register)};xs.forEach(register)}replaceChildren(...xs){this.children=xs.flatMap(x=>x.tag==='fragment'?x.children:[x])}setAttribute(k,v){this.attributes[k]=v}getAttribute(k){return this.attributes[k]??null}focus(){this.ownerDocument.activeElement=this}addEventListener(k,v){this.events[k]=v}dispatchEvent(e){this.events[e.type]?.(e)}
  }
  let optionCreations=0,groupCreations=0,svgCreations=0;
- const els=new Map(),doc={getElementById:id=>{if(!els.has(id))els.set(id,new El('',doc));return els.get(id)},createElement:tag=>{if(tag==='option')optionCreations++;if(tag==='optgroup')groupCreations++;return new El(tag,doc)},createElementNS:(ns,tag)=>{assert.equal(ns,'http://www.w3.org/2000/svg');svgCreations++;return new El(tag,doc)},createDocumentFragment:()=>new El('fragment',doc)};
+ const els=new Map(),doc={register:e=>els.set(e.id,e),getElementById:id=>{if(!els.has(id))els.set(id,new El('',doc));return els.get(id)},createElement:tag=>{if(tag==='option')optionCreations++;if(tag==='optgroup')groupCreations++;return new El(tag,doc)},createElementNS:(ns,tag)=>{assert.equal(ns,'http://www.w3.org/2000/svg');svgCreations++;return new El(tag,doc)},createDocumentFragment:()=>new El('fragment',doc)};
  const {renderChart}=await import('../review/query-chart.js');const get=id=>doc.getElementById(id);let fail=false,chartFail=false,chartCalls=0,queryCount=0,expected=input,result=fetched,delayed=null;
  mountSimpleQuery(doc,{now,loadChart:()=>{chartCalls++;return chartFail?Promise.reject(Error('offline chunk')):delayed||Promise.resolve({renderChart})},query:async(input)=>{queryCount++;assert.deepEqual(input,expected);if(fail)throw Error('failure');return result}});
  assert.equal(queryCount,0,'no network before click');assert.equal(chartCalls,0,'no chart module before success');
@@ -123,11 +123,22 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  es.value='';es.events.input();is.value='';is.events.input();get('query-economy').value='HKG';get('query-indicator').value='NY.GDP.MKTP.CD';get('query-economy').events.input();assert.equal(get('query-run').disabled,false);assert.equal(queryCount,0);
  assert.equal(get('query-economy').value,'HKG');assert.equal(get('query-indicator').value,'NY.GDP.MKTP.CD');assert.equal(get('query-custom').hidden,true);assert.equal(get('query-from').value,'2021');get('query-period').value='10';get('query-period').events.change();assert.equal(get('query-from').value,'2016');get('query-period').value='custom';get('query-period').events.change();assert.equal(get('query-custom').hidden,false);get('query-from').value='2022';get('query-to').value='2025';
  await get('query-run').events.click();assert.equal(queryCount,1);assert.equal(get('query-result').hidden,false);assert.match(get('query-status').textContent,/來源缺值 1 年；未回傳 1 年；最新有值年份：2024/);assert.equal(get('query-rows').children[0].children[1].textContent,'0');assert.equal(get('query-rows').children[2].children[4].textContent,'<b>plain</b>');assert.equal(chartCalls,1);assert.equal(get('query-chart').hidden,false);
- const old=get('query-rows').children;fail=true;await get('query-run').events.click();assert.equal(get('query-rows').children,old);assert.match(get('query-status').textContent,/上一次成功/);assert.equal(chartCalls,1);assert.equal(get('query-chart').hidden,false);
+ // Stage 125: row filters are view-only, not a new query or change to the result.
+ const filter=get('query-table-filter'),filterRows=()=>get('query-rows').children.map(r=>r.children.map(c=>c.textContent)),fullRows=filterRows(),fullStatus=get('query-status').textContent,fullSource=get('query-source-date').textContent,fullChart=get('query-chart').children,rawRows=JSON.stringify(result.rows);
+ const filterBy=value=>{filter.value=value;filter.onchange();return filterRows()};
+ assert.equal(get('query-table-options').hidden,false);assert.equal(filter.value,'all');assert.match(get('query-table-filter-status').textContent,/4 \/ 4 年/);
+ for(const [key,years] of [['non-f',['2022']],['forecast',['2024']],['missing',['2025']],['unreturned',['2023']],['all',['2022','2023','2024','2025']]]){
+  assert.deepEqual(filterBy(key).map(r=>r[0]),years);assert.match(get('query-table-filter-status').textContent,new RegExp(years.length+' / 4 年'));
+ }
+ assert.deepEqual(filterRows(),fullRows);assert.equal(queryCount,1);assert.equal(chartCalls,1);assert.equal(get('query-chart').children,fullChart);assert.equal(get('query-status').textContent,fullStatus);assert.equal(get('query-source-date').textContent,fullSource);assert.equal(JSON.stringify(result.rows),rawRows);
+ assert.equal(filterBy('forecast')[0][4],'<b>plain</b>');assert.equal(filterBy('non-f')[0][1],'0');
+ const old=get('query-rows').children;fail=true;await get('query-run').events.click();assert.equal(get('query-rows').children,old);assert.equal(filter.value,'non-f');assert.match(get('query-status').textContent,/上一次成功/);assert.equal(chartCalls,1);assert.equal(get('query-chart').hidden,false);
  fail=false;expected={...input,economy:'KEN',indicator:'BN.CAB.XOKA.GD.ZS'};
  result=await fetchQuery(expected,{now,fetcher:async(url,opts)=>{assert.equal(opts.method,'GET');assert.equal(url,querySpec(expected,now()).url);return new Response(JSON.stringify([{sourceid:'2',page:1,pages:1,total:2,lastupdated:'2026-12-16'},[{...makeRow('2022',-3.125),countryiso3code:'KEN',indicator:{id:expected.indicator}},{...makeRow('2023',null),countryiso3code:'KEN',indicator:{id:expected.indicator}}]]))}});
  get('query-economy').value=expected.economy;get('query-indicator').value=expected.indicator;
  await get('query-run').events.click();assert.equal(queryCount,3);assert.match(get('query-title').textContent,/肯尼亞.*經常帳/);assert.equal(get('query-rows').children[0].children[1].textContent,'-3.125');assert.equal(get('query-rows').children[0].children[2].textContent,'%');assert.equal(get('query-rows').children[1].children[1].textContent,'—');assert.equal(get('query-source').href,result.url);
+ assert.equal(filter.value,'all');assert.equal(get('query-table-options').hidden,false);
+ assert.equal(filterBy('non-f')[0][1],'-3.125');assert.deepEqual(filterBy('forecast'),[]);assert.match(get('query-table-filter-status').textContent,/沒有年份/);assert.equal(queryCount,3);assert.deepEqual(filterBy('all').map(r=>r[0]),['2022','2023','2024','2025']);
  // Latest mode: one bounded GET, current UTC year included, never fill missing years.
  get('query-period').value='latest';get('query-period').events.input();get('query-period').events.change();
  assert.equal(queryCount,3);assert.match(get('query-status').textContent,/選項已變更/);assert.equal(get('query-custom').hidden,true);
@@ -142,6 +153,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const latestFetch=rows=>fetchQuery(expected,{now,fetcher:async(url,opts)=>{gets++;assert.equal(opts.method,'GET');assert.equal(url,querySpec(expected,now()).url);return new Response(JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2026-12-16'},rows]))}});
  result=await latestFetch(latestRows);
  await get('query-run').events.click();assert.equal(queryCount,4);assert.equal(gets,1);
+ assert.equal(get('query-table-options').hidden,true);assert.equal(filter.onchange,null);assert.equal(get('query-table-filter-status').textContent,'');
  assert.equal(get('query-rows').children.length,1);assert.deepEqual(get('query-rows').children[0].children.map(c=>c.textContent),['2024','0','%','來源標示 F（預測）','來源註記']);
  assert.match(get('query-status').textContent,/2 \/ 40 年有值數據.*最新有值/);assert.match(get('query-title').textContent,/1987–2026/);assert.match(get('query-source').href,/date=1987:2026/);assert.equal(get('query-chart').hidden,false);assert.equal(get('query-chart').children[0].children[1].textContent,'0 %');assert.match(get('query-chart').children[0].children[2].textContent,/預測/);
  // A more recent negative value is valid; no observations yields no fabricated result.
@@ -178,7 +190,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const renderer=await import('../review/query-result.js');
  assert.deepEqual(renderer.eligibleRows(parsed.rows,'latest-nf').map(r=>r.year),[2022]);
  assert.deepEqual(renderer.eligibleRows(parsed.rows,'latest').map(r=>r.year),[2022,2024]);
- const lazyEls=new Map(),lazyDoc={getElementById(id){if(!lazyEls.has(id))lazyEls.set(id,new El('',lazyDoc));return lazyEls.get(id)},createElement:tag=>new El(tag,lazyDoc),createElementNS:(ns,tag)=>new El(tag,lazyDoc)};
+ const lazyEls=new Map(),lazyDoc={register:e=>lazyEls.set(e.id,e),getElementById(id){if(!lazyEls.has(id))lazyEls.set(id,new El('',lazyDoc));return lazyEls.get(id)},createElement:tag=>new El(tag,lazyDoc),createElementNS:(ns,tag)=>new El(tag,lazyDoc)};
  const lazy=id=>lazyDoc.getElementById(id);let loadCalls=0,sourceCalls=0,failRenderer=true,resolveRenderer;
  mountSimpleQuery(lazyDoc,{now,loadResult:()=>{loadCalls++;return failRenderer?Promise.reject(Error('renderer unavailable')):new Promise(resolve=>{resolveRenderer=resolve})},loadChart:()=>Promise.resolve({renderChart}),query:async q=>{sourceCalls++;assert.deepEqual(q,input);return fetched}});
  assert.equal(loadCalls,0);assert.equal(sourceCalls,0);
