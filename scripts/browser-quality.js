@@ -591,13 +591,14 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('explorer-search-does-not-query',await evalJS("document.querySelectorAll('#explorer-map [data-map-code]').length===1&&document.querySelector('#explorer-map [data-map-code=HKG]')&&document.getElementById('explorer-controls').hidden")&&chartRequests===0);
         const mapScroll=await evalJS("scrollTo({top:0,behavior:'instant'});scrollY");
         await evalJS("document.querySelector('#explorer-map [data-map-code=HKG]').dispatchEvent(new MouseEvent('click'))");
-        add('explorer-fixed-overview',await wait("document.getElementById('explorer-economy').textContent==='香港'&&document.querySelectorAll('.explorer-metric').length===3&&!!document.querySelector('.explorer-plot svg')&&document.getElementById('explorer-indicator').value==='NY.GDP.MKTP.KD.ZG'")&&chartRequests===3);
+        const overviewReady="document.getElementById('explorer-metrics').getAttribute('aria-busy')==='false'&&document.querySelectorAll('.explorer-metric').length===3";
+        add('explorer-fixed-overview',await wait(overviewReady+"&&document.getElementById('explorer-economy').textContent==='香港'&&!!document.querySelector('.explorer-plot svg')&&document.getElementById('explorer-indicator').value==='NY.GDP.MKTP.KD.ZG'")&&chartRequests===3);
         const reachedCard="document.activeElement.id==='explorer-economy'&&Math.abs(document.querySelector('.explorer-overview').getBoundingClientRect().top-12)<=2";
         add('explorer-map-card-scroll',viewport.id==='narrow'
          ?await wait(reachedCard)
          :await evalJS('scrollY==='+mapScroll+"&&document.querySelector('.explorer-overview').getBoundingClientRect().left>document.querySelector('.explorer-map').getBoundingClientRect().right"));
         await evalJS("(()=>{document.getElementById('explorer-add').click();const search=document.getElementById('map-search');search.value='';search.dispatchEvent(new Event('input'));const select=document.getElementById('map-economy');select.value='USA';select.dispatchEvent(new Event('change'))})()");
-        add('explorer-map-switches-overview',await wait("document.getElementById('explorer-economy').textContent==='美國'&&document.querySelectorAll('.explorer-metric').length===3&&document.getElementById('explorer-selection').textContent.includes('香港')")&&chartRequests===6);
+        add('explorer-map-switches-overview',await wait(overviewReady+"&&document.getElementById('explorer-economy').textContent==='美國'&&document.getElementById('explorer-selection').textContent.includes('香港')")&&chartRequests===6);
         await evalJS("document.getElementById('explorer-add').click();document.getElementById('explorer-compare').click()");
         add('explorer-full-width-comparison-reuses-data',await wait("document.querySelectorAll('#explorer-comparison .trend-smart tbody tr').length===2&&!document.getElementById('query-result').hidden&&document.getElementById('explorer-compare-status').hidden")&&chartRequests===6);
         const visible=`(()=>{
