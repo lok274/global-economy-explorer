@@ -3,6 +3,7 @@ import csv
 import gzip
 from pathlib import Path
 import shutil
+import stat
 import sys
 import tempfile
 import unittest
@@ -127,6 +128,27 @@ class PopulationSnapshotTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'source digest'):
             collect.refresh(out, None, CODES, local={'base': self.base, 'togo': self.patch})
         self.assertFalse(out.exists())
+
+    def test_installs_only_the_verified_seed(self):
+        archive = self.work/'seed.zip'
+        version = self.initial['version']
+        with zipfile.ZipFile(archive,'w') as bundle:
+            for source in self.first.rglob('*.json'):
+                item = zipfile.ZipInfo(source.relative_to(self.first).as_posix())
+                item.external_attr = (stat.S_IFREG | 0o644) << 16
+                bundle.writestr(item, source.read_bytes())
+        out = self.work/'seeded'
+        result = collect.install_seed(out, archive, version, collect.file_digest(archive), CODES)
+        self.assertEqual(result, {'status': 'seeded', 'version': version, 'economies': len(CODES)})
+        self.assertEqual((out/'latest.json').read_bytes(), (self.first/'latest.json').read_bytes())
+        bad = self.work/'bad-seed'
+        with self.assertRaisesRegex(ValueError, 'archive digest'):
+            collect.install_seed(bad, archive, version, '0'*64, CODES)
+        with zipfile.ZipFile(archive,'a') as bundle:
+            bundle.writestr('../extra.json', '{}')
+        with self.assertRaisesRegex(ValueError, 'seed members'):
+            collect.install_seed(bad, archive, version, collect.file_digest(archive), CODES)
+        self.assertFalse(bad.exists())
 
 
 if __name__ == '__main__':

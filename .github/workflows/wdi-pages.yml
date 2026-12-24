@@ -86,6 +86,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           REFRESH: ${{ steps.slot.outputs.refresh }}
+          WPP_SEED_VERSION: 72be14746437cbfffbc4535a3768fdec556fe199056827af69b4eb63b4c2b944
+          WPP_SEED_SHA256: fc253d74c46f466a7591c447f00e0c077e6b66623cb92fbd1b2bdad4fa2a5427
         run: |
           set -euo pipefail
           trusted_runs=$(gh api "repos/$GH_REPO/actions/workflows/wdi-pages.yml/runs?branch=gh-pages&status=success&per_page=100" --jq '[.workflow_runs[].id]')
@@ -101,7 +103,9 @@ jobs:
               mv release-output/previous-population "$cache"
             fi
           else
-            python3 scripts/wpp-snapshots/collect.py refresh "$cache"
+            seed="$RUNNER_TEMP/wpp-population-snapshot.zip"
+            gh release download "wpp-seed-$WPP_SEED_VERSION" --repo "$GH_REPO" --pattern wpp-population-snapshot.zip --output "$seed"
+            python3 scripts/wpp-snapshots/collect.py install-seed "$cache" "$seed" "$WPP_SEED_VERSION" "$WPP_SEED_SHA256"
           fi
       - name: Collect and validate a complete WDI snapshot
         if: steps.slot.outputs.refresh == 'true' && inputs.bootstrap_version == '' && inputs.bootstrap_sha256 == ''

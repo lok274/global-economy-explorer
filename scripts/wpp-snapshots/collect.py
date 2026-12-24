@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 import time
@@ -286,6 +287,30 @@ def publish(cache, site, codes):
     return sum(file.stat().st_size for file in destination.glob('*/*')) + (site / 'population-source.json').stat().st_size
 
 
+def install_seed(out, archive, version, checksum, codes):
+    require(not out.exists() and not out.is_symlink(), 'Population output already exists')
+    require(token(version) and token(checksum) and archive.is_file() and not archive.is_symlink()
+            and archive.stat().st_size <= 16*1024*1024 and file_digest(archive) == checksum,
+            'Invalid population seed archive digest')
+    expected = {'latest.json', 'http.json', version+'/manifest.json', *(version+'/'+code+'.json' for code in codes)}
+    with tempfile.TemporaryDirectory(prefix='.wpp-seed-', dir=out.parent) as temporary:
+        stage = Path(temporary) / 'cache'
+        (stage / version).mkdir(parents=True)
+        with zipfile.ZipFile(archive) as bundle:
+            entries = bundle.infolist()
+            require(len(entries) == len(expected) and {item.filename for item in entries} == expected,
+                    'Invalid population seed members')
+            for item in entries:
+                require(stat.S_IFMT(item.external_attr >> 16) == stat.S_IFREG and
+                        item.file_size <= (4096 if '/' not in item.filename else MAX_SHARD),
+                        'Unsafe population seed member')
+                (stage / item.filename).write_bytes(bundle.read(item))
+        metadata, _ = verify(stage, codes)
+        require(metadata['version'] == version and metadata['sources'] == SOURCES, 'Unapproved population seed version')
+        stage.rename(out)
+    return {'status': 'seeded', 'version': version, 'economies': len(codes)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
@@ -297,6 +322,11 @@ def main():
     seed = commands.add_parser('import')
     for field in ('out', 'base', 'togo'):
         seed.add_argument(field, type=Path)
+    install = commands.add_parser('install-seed')
+    install.add_argument('out', type=Path)
+    install.add_argument('archive', type=Path)
+    install.add_argument('version')
+    install.add_argument('checksum')
     stage = commands.add_parser('publish')
     stage.add_argument('cache', type=Path)
     stage.add_argument('site', type=Path)
@@ -307,6 +337,8 @@ def main():
         result = refresh(args.out, args.previous, codes)
     elif args.command == 'import':
         result = refresh(args.out, None, codes, local={'base': args.base, 'togo': args.togo})
+    elif args.command == 'install-seed':
+        result = install_seed(args.out, args.archive, args.version, args.checksum, codes)
     else:
         result = {'bytes': publish(args.cache, args.site, codes)}
     print(json.dumps(result))
