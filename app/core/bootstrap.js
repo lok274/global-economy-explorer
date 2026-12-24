@@ -1,50 +1,22 @@
-import { appConfiguration } from "./configuration.js";
-import { closeInspector } from "../components/common.js";
-import { inspectorKey } from "../components/inspector-focus.js";
-import { bindActions } from "./actions.js";
-import { render, setView, updateHeaderBadges } from "./router.js";
-import { state, subscribeState } from "./state.js";
-import { loadLocalWorkspace } from "./storage.js";
-import { bindThemeControls } from "./theme.js";
-import { configureViews } from "./view-registry.js";
+const MAP_HOME='./wdi-review.html';
 
-/* Only entrypoint with DOM bootstrap side effects. All preceding modules are declarations. */
-function startApplication(){
-  const warning=document.getElementById('configuration-warning');
-  if(warning)warning.hidden=appConfiguration.status!=='fallback';
-  configureViews();
-  bindActions();
-  document.getElementById('workspace-mode').addEventListener('change',e=>setView(state.view,{compareDataMode:e.target.value}));
-  document.querySelectorAll('.nav-tab').forEach(btn => {
-    btn.addEventListener('click', () => setView(btn.dataset.nav));
-  });
-  document.getElementById('brand-home-btn').addEventListener('click', () => setView('explore'));
-  document.getElementById('compare-tray-btn').addEventListener('click', () => setView('compare', { compareSubTab: 'data' }));
-  document.getElementById('open-methodology-btn').addEventListener('click', () => setView('learn', { learnSubTab: 'sources' }));
-  document.querySelectorAll('[data-jump-learn]').forEach(btn => {
-    btn.addEventListener('click', () => setView('learn', { learnSubTab: btn.dataset.jumpLearn }));
-  });
-  document.getElementById('inspector-close-btn').addEventListener('click', closeInspector);
-  document.getElementById('inspector-return-btn').addEventListener('click', closeInspector);
-  document.getElementById('inspector-dismiss-area').addEventListener('click', closeInspector);
-  document.addEventListener('keydown', e => {
-    if(inspectorKey(e,document)==='close')closeInspector();
-  });
-
-
-  bindThemeControls();
-  subscribeState(()=>updateHeaderBadges(),{select:s=>[s.view,s.activeEconomyId,s.compareIds],equals:(a,b)=>a.every((v,i)=>v===b[i])});
-  loadLocalWorkspace();
-  updateHeaderBadges();
-  // Only recognize the public research-link namespace; no arbitrary URL-derived state.
-  const openResearchLink=()=>{
-    if(!window.location?.hash?.startsWith('#gese-compare-'))return false;
-    setView('compare',{compareSubTab:'data'});
-    return true;
-  };
-  window.addEventListener?.('hashchange',openResearchLink);
-  if(!openResearchLink())render();
+async function startApplication(location=window.location){
+  const params=new URLSearchParams(location.search),codes=params.getAll('profile');
+  const hash=location.hash||'';
+  if(codes.length!==1||!/^[A-Z]{3}$/.test(codes[0])||params.has('archive')||params.has('query')||
+    hash==='#simple-query'||hash.startsWith('#gese-compare-')||hash.startsWith('#wdi-query-v1=')){
+    location.replace(MAP_HOME);
+    return;
+  }
+  try{
+    const {openResearchProfile}=await import('./research-profile.js');
+    openResearchProfile(codes[0],location);
+  }catch(error){
+    console.error('Research profile failed to start',error);
+    document.getElementById('app-main').setAttribute('aria-busy','false');
+    document.getElementById('app-main').querySelector('[role=status]').textContent='檔案暫時未能載入，請重新整理。';
+  }
 }
-startApplication();
+const startup=startApplication();
 
-export { startApplication };
+export { startApplication, startup };

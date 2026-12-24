@@ -1,116 +1,48 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-release-scope="scope-107e8eeb915c9cf0">
+<html lang="zh-HK" data-release-scope="scope-909096876ff4c764">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界經濟體與社會發展研究平台｜互動網站原型</title>
-  <meta name="description" content="跨學科世界經濟體與社會發展互動學習及研究平台原型，涵蓋世界探索、經濟體檔案、並排比較、制度對照、跨面向關聯與概念百科。" />
+  <title>經濟體檔案 | Global Economy Explorer</title>
+  <meta name="description" content="經濟體研究檔案、正式觀測、資料來源及覆核狀態。" />
   <link rel="stylesheet" href="./styles.css" />
   <script src="./app/core/theme-prepaint.js?v=20261218-modules1" data-site-role="prepaint"></script>
-  <link rel="stylesheet" href="./app/styles/theme.css?v=20261218-modules1" />
+  <link rel="stylesheet" href="./app/styles/theme.css?v=20261224-profile1" />
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+<body id="research-profile-page" class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
   <a class="skip" href="#app-main">跳至主要內容</a>
 
-  <!-- Primary Header & 5 Product Entrances (agent.md 5.1) -->
-  <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
-  <!-- Top Prototype Transparency Banner (agent.md 6.1, 7.1, 13) -->
-  <div id="prototype-banner" class="bg-[var(--secondary)] border-b border-[var(--border)] text-xs px-4 py-2">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <span id="workspace-status" class="inline-flex items-center px-2 py-0.5 rounded font-semibold border border-[var(--primary)] shrink-0">正式研究工作區</span>
-        <span id="workspace-description" class="text-[var(--muted-foreground)]" aria-live="polite">只顯示所選狀態的正式觀測；缺失不以示範補值。</span>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <label for="workspace-mode" class="font-medium">全站資料模式</label>
-        <select id="workspace-mode" class="px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+  <header class="bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a id="brand-home-btn" href="./wdi-review.html" class="text-[var(--link)] font-semibold">← 返回世界地圖</a>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <button id="theme-toggle-btn" type="button" class="rounded border border-[var(--border)] px-2 py-1" aria-label="切換深淺色主題"><span id="theme-toggle-label">深／淺色</span></button>
+        <label for="workspace-mode">檔案資料模式</label>
+        <select id="workspace-mode" class="rounded border border-[var(--border)] bg-[var(--card)] p-2">
           <option value="reported" selected>正式已公布統計</option>
           <option value="estimate">機構估計</option>
           <option value="forecast">預測</option>
           <option value="illustrative">教學示範（非正式）</option>
         </select>
       </div>
-      <button id="open-methodology-btn" type="button" class="text-[var(--link)] hover:underline font-medium shrink-0 cursor-pointer">
-        查閱資料口徑與覆蓋狀態 →
-      </button>
-      <a href="./wdi-review.html?query=1#simple-query" class="text-[var(--link)] hover:underline font-semibold shrink-0">即時數據查詢 ↗</a>
     </div>
-  </div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <div class="flex items-center justify-between h-16 gap-3">
-        <!-- Brand -->
-        <button id="brand-home-btn" type="button" class="flex items-center gap-3 text-left group cursor-pointer min-w-0">
-          <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 font-editorial font-bold text-lg tracking-tight">
-            經
-          </div>
-          <div class="min-w-0">
-            <div class="font-editorial font-bold text-base sm:text-lg leading-tight truncate text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">
-              世界經濟體與社會發展研究平台
-            </div>
-            <div class="text-xs text-[var(--muted-foreground)] truncate">
-              Global Economy &amp; Society Explorer · <span id="workspace-sticky-label">正式研究工作區</span>
-            </div>
-          </div>
-        </button>
-
-        <!-- Compare Tray Pill + Quick Guide -->
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="theme-toggle-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs font-medium transition-colors cursor-pointer" aria-label="切換深淺色主題">
-            <span id="theme-toggle-label">深／淺色</span>
-          </button>
-          <button id="compare-tray-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs sm:text-sm font-medium transition-colors cursor-pointer" aria-label="前往並排比較">
-            <span>並排比較</span>
-            <span id="compare-count-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">3</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 5 Primary Entrances Nav Strip (horizontally scrollable on mobile) -->
-      <nav aria-label="主要功能入口" class="flex items-center gap-1 sm:gap-2 overflow-x-auto whitespace-nowrap -mb-px">
-        <button type="button" aria-controls="app-main" data-nav="explore" aria-current="page" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
-          Explore 世界探索
-        </button>
-        <button type="button" aria-controls="app-main" data-nav="profile" aria-current="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
-          經濟體檔案 <span id="nav-active-economy-pill" class="ml-1 text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)]">香港</span>
-        </button>
-        <button type="button" aria-controls="app-main" data-nav="compare" aria-current="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
-          Compare 全球比較
-        </button>
-        <button type="button" aria-controls="app-main" data-nav="research" aria-current="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
-          Research &amp; Lab 故事與實驗室
-          <span class="ml-1 text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)]">M04 故事</span>
-        </button>
-        <button type="button" aria-controls="app-main" data-nav="learn" aria-current="false" class="nav-tab px-3 sm:px-4 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
-          Learn 學習中心與來源
-        </button>
-      </nav>
-    </div>
+    <p id="workspace-status" class="max-w-7xl mx-auto px-4 sm:px-6 text-sm font-semibold">正式研究資料</p>
+    <p id="workspace-description" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2 text-xs text-[var(--muted-foreground)]" aria-live="polite"></p>
   </header>
 
   <!-- Main Content Stage -->
   <div id="configuration-warning" role="alert" hidden class="max-w-7xl mx-auto px-4 py-2 text-sm text-[var(--error)]">設定快照無效，已使用安全預設值。新增比較組合已停用；正式資料規則不變。</div>
   <main id="app-main" tabindex="-1" aria-busy="true" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-    <h1 class="font-editorial text-2xl font-bold">世界經濟體與社會發展研究平台</h1>
+    <h1 class="font-editorial text-2xl font-bold">經濟體檔案</h1>
     <p role="status">正在載入研究功能…</p>
   </main>
 
-  <!-- Footer -->
   <footer class="border-t border-[var(--border)] bg-[var(--card)] mt-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--muted-foreground)]">
-      <div class="space-y-1">
-        <div class="font-semibold text-[var(--foreground)]">世界經濟體與社會發展研究平台（互動網站原型 v0.1）</div>
-        <div>核心原則：不以單一 GDP 排名作為經濟體結論；清晰區分真實統計、制度條文、調查經驗與教學示例。</div>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <button type="button" data-jump-learn="coverage" class="text-[var(--link)] hover:underline cursor-pointer">100 個研究角度獨立矩陣</button>
-        <span>·</span>
-        <button type="button" data-jump-learn="sources" class="text-[var(--link)] hover:underline cursor-pointer">官方資料及基本資料查核目錄</button>
-        <span>·</span>
-        <button type="button" data-jump-learn="glossary" class="text-[var(--link)] hover:underline cursor-pointer">概念百科與小測</button>
-      </div>
+    <div class="max-w-7xl mx-auto px-4 py-4 flex gap-4 text-sm">
+      <a href="./security.html">資料安全</a>
+      <a href="./recovery.html">備份復原</a>
     </div>
   </footer>
 
@@ -142,6 +74,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-40 hidden max-w-sm px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-lg text-sm text-[var(--foreground)]" role="status" aria-live="polite"></div>
 
-<script type="application/x-gese-archive" data-src="./runtime/asset-993ddc094fbd47e7777d2f6f/app/core/bootstrap.js" data-site-role="bootstrap" id="research-archive"></script>
-<script src="./app/core/archive-entry.js" data-site-role="archive-gate"></script></body>
+<script type="module" src="./runtime/asset-2436a53d677ec527e26e10fc/app/core/bootstrap.js" data-site-role="bootstrap"></script>
+</body>
 </html>

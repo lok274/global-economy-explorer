@@ -38,9 +38,10 @@ async function readBounded(response,limit=MAX_BYTES){
  finally{await reader.cancel().catch(()=>{});}
  try{return JSON.parse(text)}catch{throw Error('來源沒有回傳有效 JSON。')}
 }
-async function readQuery(input,{fetcher,now}){
+async function readQuery(input,{fetcher,now,signal}){
  const spec=querySpec({economy:input.economy,indicator:input.indicator,from:input.first,to:input.last},now());
- const response=await fetcher(spec.url,{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000),headers:{Accept:'application/json'}});
+ const timeout=AbortSignal.timeout(15000);
+ const response=await fetcher(spec.url,{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([timeout,signal]):timeout,headers:{Accept:'application/json'}});
  if(!response.ok){const error=new SourceHttpError(response);await response.body?.cancel().catch(()=>{});throw error}
  const result=parseResult(await readBounded(response),spec);
  return {...spec,...result,fetchedAt:now().toISOString()};

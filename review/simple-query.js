@@ -308,11 +308,11 @@ function querySpec({economy,indicator,from,to},now=new Date()){
  const url=API+'country/'+economy+'/indicator/'+indicator+'?source=2&date='+first+':'+last+'&format=json&per_page=100&footnote=y';
  return {economy,indicator,first,last,url};
 }
-async function fetchQuery(input,{fetcher=globalThis.fetch,now=()=>new Date()}={}){
+async function fetchQuery(input,{fetcher=globalThis.fetch,now=()=>new Date(),signal}={}){
  const spec=querySpec(input,now());
  if(typeof document!=='undefined')
-  return (await import('./snapshot-transport.js')).readSnapshot(spec,{fetcher,now});
- return (await import('./query-transport.js')).readQuery(spec,{fetcher,now});
+  return (await import('./snapshot-transport.js')).readSnapshot(spec,{fetcher,now,signal});
+ return (await import('./query-transport.js')).readQuery(spec,{fetcher,now,signal});
 }
 function statusLabel(row){
  if(row.snapshotUncovered)return '快照尚未收錄此年份';
@@ -327,59 +327,4 @@ function periodYears(period,now=new Date()){
  if(!latest&&!smart&&!['5','10','20'].includes(period))throw Error('不支援的年份範圍。');
  return {from:String(Math.max(1960,last-(latest?40:smart?10:Number(period))+1)),to:String(last)};
 }
-function mountSimpleQuery(doc=document,{query=fetchQuery,now=()=>new Date(),loadResult=()=>import('./query-result.js'),loadChart=()=>import('./query-chart.js')}={}){
- const $=id=>doc.getElementById(id);
- if(!$('simple-query'))return;
- const economy=$('query-economy'),indicator=$('query-indicator'),from=$('query-from'),to=$('query-to'),period=$('query-period'),custom=$('query-custom'),button=$('query-run'),status=$('query-status'),section=$('query-result');
- function option(id,text){const o=doc.createElement('option');o.value=id;o.textContent=text;return o}
- function choices(select,groups,fallback){
-  const rows=groups.map(([label,items])=>{
-   const g=doc.createElement('optgroup');g.label=label;
-   return [g,Object.entries(items).map(([id,v])=>[option(id,Array.isArray(v)?v[0]:v)])];
-  }),blank=option('','');
-  let last,q0,visible,ids;
-  return(q='')=>{
-   if(q!==q0){
-    q0=q;visible=rows.map(([g,items])=>[g,items.filter(r=>!q||matches(r[1]??=searchKey(r[0].value,r[0].textContent),q)).map(([o])=>o)]).filter(([,items])=>items.length);
-    ids=visible.flatMap(([,items])=>items.map(o=>o.value));
-   }
-   const prior=select.value,found=ids.includes(prior),missing=!!q&&!found,key=ids.join()+'|'+missing;
-   if(key!==last){
-    last=key;const nodes=visible.map(([g,items])=>{g.replaceChildren(...items);return g});
-    if(missing){blank.textContent=ids.length?'請選擇（'+ids.length+' 項）':'沒有符合選項';nodes.push(blank)}
-    select.replaceChildren(...nodes);
-   }
-   const wanted=found?prior:q?'':fallback;
-   if(select.value!==wanted)select.value=wanted;
-  };
- }
- const auto=$('query-auto');period.value=auto?.checked?'smart':'5';
- function applyPeriod(){
-  from.max=to.max=String(now().getUTCFullYear());custom.hidden=period.value!=='custom';
-  if(custom.hidden){const years=periodYears(period.value,now());from.value=years.from;to.value=years.to;}
- }
- applyPeriod();
- const es=$('query-economy-search'),is=$('query-indicator-search'),controls=[economy,indicator,period,from,to,es,is,button];
- const valid=()=>Object.hasOwn(ECONOMIES,economy.value)&&Object.hasOwn(INDICATORS,indicator.value);
- let controller,timer;
- const options={doc,controls,auto,valid,applyPeriod,query,now,loadResult,loadChart};
- async function run(automatic=false){
-  clearTimeout(timer);
-  if(!valid()||economy.disabled||automatic&&(!auto?.checked||doc.visibilityState==='hidden'))return;
-  try{controller??=import('./query-automation.js').then(m=>m.primaryController(options));return await (await controller)(automatic)}catch{controller=undefined;status.textContent='查詢工具未能載入，請重試。'}
- }
- function changed(schedule=false){
-  clearTimeout(timer);$('query-chart').setAttribute('data-compare-preset','');button.disabled=economy.disabled||!valid();
-  if(!section.hidden)status.textContent='選項已變更；下方為上一次查詢。';
-  if(schedule&&auto?.checked&&valid()&&!economy.disabled)timer=setTimeout(()=>run(true),400);
- }
- for(const c of controls.slice(0,5)){c.addEventListener('input',()=>changed(true));if(c!==period)c.addEventListener('change',()=>changed(true))}
- period.addEventListener('change',()=>{applyPeriod();changed(true)});
- auto?.addEventListener('change',()=>changed(auto.checked));
- for(const [search,select,groups,fallback] of [[es,economy,ECONOMY_GROUPS,'HKG'],[is,indicator,INDICATOR_GROUPS,'NY.GDP.MKTP.CD']]){
-  const render=choices(select,groups,fallback);render();
-  search.addEventListener('input',()=>{const q=normalize(search.value);render(q);changed()});
- }
- button.addEventListener('click',()=>run());
-}
-export {searchKey,matches,normalize,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS,querySpec,fetchQuery,statusLabel,periodYears,mountSimpleQuery};
+export {searchKey,matches,normalize,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS,querySpec,fetchQuery,statusLabel,periodYears};

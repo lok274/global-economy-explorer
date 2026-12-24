@@ -1,11 +1,20 @@
 import {GROUP_BY_INDICATOR,MAX_SHARD_BYTES,validateMetadata,validateShard} from './wdi-snapshot.js';
 import {readBounded,readQuery,SourceHttpError} from './query-transport.js';
 
-function createSnapshotReader(base,fetcher){
- const root=new URL('wdi-snapshots/',base),loaded=new Map(),pending=new Map();
- let version;
+const SHARD_CONCURRENCY=2;
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const transient=error=>error?.name==='TimeoutError'||error?.name==='AbortError'||error?.retry===true;
+
+function createSnapshotReader(base,fetcher,{pause=wait}={}){
+ const root=new URL('wdi-snapshots/',base),loaded=new Map(),pending=new Map(),queue=[];
+ let version,running=0;
  async function request(url,limit,cache='default'){
-  const response=await fetcher(url.href,{method:'GET',credentials:'omit',redirect:'error',cache,signal:AbortSignal.timeout(12000),headers:{Accept:'application/json'}});
+  let response;
+  try{response=await fetcher(url.href,{method:'GET',credentials:'omit',redirect:'error',cache,signal:AbortSignal.timeout(12000),headers:{Accept:'application/json'}})}
+  catch(error){
+   if(error?.name==='TypeError')throw Object.assign(error,{retry:true});
+   throw error;
+  }
   if(!response.ok){const error=new SourceHttpError(response);await response.body?.cancel().catch(()=>{});throw error}
   return readBounded(response,limit);
  }
@@ -17,26 +26,53 @@ function createSnapshotReader(base,fetcher){
   }).catch(error=>{version=undefined;throw error});
   return version;
  }
- function group(meta,economy,id){
-  const key=economy+'/'+id;
+ function drain(){
+  while(running<SHARD_CONCURRENCY&&queue.length){
+   const job=queue.shift();
+   if(!job.waiters.size){job.reject(new DOMException('查詢已取消','AbortError'));continue}
+   running++;
+   job.read().then(job.resolve,job.reject).finally(()=>{running--;drain()});
+  }
+ }
+ function attempt(entry,read){
+  return new Promise((resolve,reject)=>{queue.push({waiters:entry.waiters,read,resolve,reject});drain()});
+ }
+ function group(meta,economy,id,signal){
+  const relative=economy+'/'+id,key=meta.version+'/'+relative;
   if(loaded.has(key)){
    const shard=loaded.get(key);loaded.delete(key);loaded.set(key,shard);
-   return shard;
+   return Promise.resolve(shard);
   }
-  if(!pending.has(key)){
-   const fetching=request(new URL(meta.version+'/'+key+'.json',root),MAX_SHARD_BYTES)
-    .then(shard=>validateShard(shard,meta,economy,id))
+  let entry=pending.get(key);
+  if(!entry){
+   entry={waiters:new Set()};
+   const read=()=>request(new URL(key+'.json',root),MAX_SHARD_BYTES).then(shard=>validateShard(shard,meta,economy,id));
+   // Let the first subscriber register before the shared request enters the queue.
+   entry.result=Promise.resolve().then(()=>attempt(entry,read)).catch(async error=>{
+    if(!entry.waiters.size||!transient(error))throw error;
+    await pause(1000);
+    return attempt(entry,read);
+   })
     .then(shard=>{loaded.set(key,shard);if(loaded.size>32)loaded.delete(loaded.keys().next().value);return shard})
     .finally(()=>pending.delete(key));
-   pending.set(key,fetching);
+   pending.set(key,entry);
   }
-  return pending.get(key);
+  return new Promise((resolve,reject)=>{
+   const waiter={};
+   const done=()=>{entry.waiters.delete(waiter);signal?.removeEventListener('abort',abort)};
+   const abort=()=>{done();reject(signal.reason)};
+   entry.waiters.add(waiter);
+   signal?.addEventListener('abort',abort,{once:true});
+   entry.result.then(value=>{done();resolve(value)},error=>{done();reject(error)});
+  });
  }
- return async (spec,now)=>{
+ return async (spec,now,signal)=>{
+  signal?.throwIfAborted();
   const meta=await index();
+  signal?.throwIfAborted();
   // The branch-hosted site keeps the explicit legacy mode until Pages activation.
-  if(!meta)return readQuery(spec,{fetcher,now});
-  const shard=await group(meta,spec.economy,GROUP_BY_INDICATOR.get(spec.indicator));
+  if(!meta)return readQuery(spec,{fetcher,now,signal});
+  const shard=await group(meta,spec.economy,GROUP_BY_INDICATOR.get(spec.indicator),signal);
   const byYear=new Map(shard.series[spec.indicator].map(row=>[row[0],row]));
   const rows=[];
   for(let year=spec.first;year<=spec.last;year++){
@@ -49,11 +85,11 @@ function createSnapshotReader(base,fetcher){
 }
 
 const readers=new WeakMap();
-function readSnapshot(spec,{fetcher=globalThis.fetch,base=document.baseURI,now=()=>new Date()}={}){
+function readSnapshot(spec,{fetcher=globalThis.fetch,base=document.baseURI,now=()=>new Date(),signal}={}){
  let byBase=readers.get(fetcher);
  if(!byBase){byBase=new Map();readers.set(fetcher,byBase)}
  if(!byBase.has(base))byBase.set(base,createSnapshotReader(base,fetcher));
- return byBase.get(base)(spec,now);
+ return byBase.get(base)(spec,now,signal);
 }
 
 export {createSnapshotReader,readSnapshot};

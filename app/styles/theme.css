@@ -136,3 +136,6 @@
 #app-main{scroll-margin-top:12rem;min-width:0}#prototype-banner .min-w-0{flex-wrap:wrap;overflow-wrap:anywhere}
 @media(max-width:1000px),(max-height:650px){body>header.sticky{position:static}#app-main{scroll-margin-top:0}}
 @media(max-width:480px){body>header .h-16{height:auto;min-height:4rem;flex-wrap:wrap;padding-block:8px}body>header .h-16>div{flex-wrap:wrap;min-width:0}#inspector-body{overflow-wrap:anywhere}}
+
+/* Keep long research indicator labels within narrow profile cards. */
+#research-profile-page select{max-width:100%}

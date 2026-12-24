@@ -9,12 +9,19 @@ const os=require('node:os'),path=require('node:path');
  const {LOCATIONS}=await import('../review/economy-map-data.js');
  const {project}=await import('../review/economy-map-model.js');
  const {querySpec,statusLabel}=await import('../review/simple-query.js');
+ const {ECONOMIES}=await import('../review/simple-query.js');
+ const {RESEARCH_PROFILES,profileHref}=await import('../review/profile-route.js');
+ const {researchRepository}=await import('../data/repository.js');
  const {GROUP_BY_INDICATOR}=await import('../review/wdi-snapshot.js');
  const now=()=>new Date('2026-12-24T10:00:00.000Z'),updated='2026-12-16',GDP='NY.GDP.MKTP.KD.ZG';
  const when=date=>isRefreshWeek(new Date(date+'T05:30:00Z'));
  assert.equal(when('2025-12-29'),!when('2026-01-05'));
  assert.equal(when('2025-12-29'),when('2026-01-12'));
  assert.equal(when('2026-01-05'),when('2026-01-19'));
+ assert.deepEqual([...RESEARCH_PROFILES],researchRepository.catalog.listEconomies().map(row=>row.id).sort());
+ for(const code of Object.keys(ECONOMIES)){
+  assert.equal(profileHref(code),(researchRepository.catalog.getEconomy(code)?'./index.html':'./wdi-review.html')+'?profile='+code);
+ }
 
  function source({transient=0,outage=false,duplicate=false,value=0,nextRevision=false}={}){
   let metadata=0;
@@ -71,9 +78,38 @@ const os=require('node:os'),path=require('node:path');
   const offline=createSnapshotReader(root,async url=>{
    unavailable.push(url);
    return url.endsWith('/wdi-source.json')?Response.json({mode:'snapshot',...first}):new Response('',{status:503});
-  });
+  },{pause:async()=>{}});
   await assert.rejects(()=>offline(spec('USA',GDP),now),/HTTP 503/);
-  assert.equal(unavailable.length,2);assert.ok(unavailable.every(url=>url.startsWith(root)));
+  assert.equal(unavailable.length,3);assert.ok(unavailable.every(url=>url.startsWith(root)));
+
+  const attempts=new Map(),inFlight=new Map(),pauses=[];
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  let highWater=0;
+  const batched=createSnapshotReader(root,async url=>{
+   if(url.endsWith('/wdi-source.json'))return Response.json({mode:'snapshot',...first});
+   const file=url.split('/wdi-snapshots/')[1],code=file.split('/')[1];
+   attempts.set(code,(attempts.get(code)||0)+1);
+   const status=await new Promise(resolve=>{inFlight.set(code,resolve);highWater=Math.max(highWater,inFlight.size)});
+   inFlight.delete(code);
+   if(status===504)return new Response('',{status});
+   return new Response(await readFile(path.join(a,file)));
+  },{pause:async ms=>pauses.push(ms)});
+  const cancelled=new AbortController();
+  const work=['HKG','USA','CAN'].map(code=>batched(spec(code,GDP),now));
+  const sameShard=batched(spec('HKG','SP.POP.TOTL'),now);
+  const stale=assert.rejects(batched(spec('JPN',GDP),now,cancelled.signal),{name:'AbortError'});
+  await flush();
+  assert.deepEqual([...inFlight.keys()],['HKG','USA']);
+  cancelled.abort();await stale;
+  inFlight.get('USA')(504);
+  for(let i=0;i<30&&!inFlight.has('CAN');i++)await flush();
+  inFlight.get('CAN')(200);inFlight.get('HKG')(200);
+  for(let i=0;i<30&&!inFlight.has('USA');i++)await flush();
+  inFlight.get('USA')(200);
+  await Promise.all([...work,sameShard]);
+  assert.equal(highWater,2);
+  assert.deepEqual([...attempts],[['HKG',1],['USA',2],['CAN',1]]);
+  assert.deepEqual(pauses,[1000]);
 
   await assert.rejects(()=>refresh(b,a,{now,fetcher:source({outage:true}),pause:async()=>{}}),/503/);
   await assert.rejects(()=>verifyCache(b),/ENOENT/);

@@ -25,7 +25,7 @@ function table(headers,rows,none='未有相關記錄'){
 function setOpts(select,items,initial){select.replaceChildren(...items.map(([v,t])=>{const o=e('option',t);o.value=v;return o}));if(initial!==undefined)select.value=initial}
 const batchOf=id=>index.batches.find(b=>b.id===id),seriesOf=(b,c)=>b?.series.find(s=>s.code===c);
 const chosen=()=>{const b=batchOf($('batch').value);return {b,s:seriesOf(b,$('series').value)}};
-const reviewUrl=(b,r)=>'./wdi-review.html?batch='+encodeURIComponent(b.id)+'&observation='+encodeURIComponent(r.id);
+const reviewUrl=(b,r)=>'./wdi-review.html?review=1&batch='+encodeURIComponent(b.id)+'&observation='+encodeURIComponent(r.id);
 const deepUrl=(b,r)=>'./lineage.html?batch='+encodeURIComponent(b.id)+'&observation='+encodeURIComponent(r.id)+'#explore';
 const pinnedLink=(label,p)=>link(label,'./'+p.path,'',true);
 const flowNode=(n,t,d,cls='')=>box('lineage-node '+cls,e('h3',n),e('strong',t),e('small',d));

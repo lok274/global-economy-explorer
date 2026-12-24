@@ -104,14 +104,21 @@
 #explorer-selection li{display:flex;align-items:center;gap:5px;margin:0;background:#edf5f5;color:#264a55;border-radius:8px;padding:4px 4px 4px 9px;font-size:13px}
 #explorer-selection button{padding:4px 6px}
 .explorer-footer{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.explorer-profile-action{display:flex;justify-content:flex-end;margin-top:16px}
+.explorer-profile-action a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px}
+.explorer-profile-page .explorer-layout{grid-template-columns:minmax(0,1fr)}
+.explorer-profile-page .explorer-plot{max-width:760px}
 @media(max-width:880px){.explorer-layout{grid-template-columns:1fr}}
 @media(max-width:480px){
  .explorer-intro{margin-bottom:16px}
+ .explorer-intro h1{font-size:clamp(25px,7vw,32px)}
  .explorer-map,.explorer-overview{padding:12px}
  .explorer-map .trend-selects{grid-template-columns:repeat(2,minmax(0,1fr))}
  .explorer-map .trend-selects label:first-child{grid-column:1/-1}
  .explorer-map .trend-selects label{font-size:12px}
- .explorer-metric{padding:6px}
+ .explorer-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .explorer-metric{padding:8px}
+ .explorer-metric:last-child{grid-column:1/-1}
  .explorer-actions button,.explorer-comparison .solid{min-height:44px}
 }
 .explorer-map [data-map-cluster]{cursor:pointer}

@@ -32,7 +32,7 @@ function table(headers,records,emptyText='沒有符合條件的記錄'){
 function options(id,pairs,selected=''){const s=$(id);s.replaceChildren(...pairs.map(([v,t])=>{const o=el('option',t);o.value=v;return o}));if(pairs.some(([v])=>v===selected))s.value=selected}
 function batchOf(id){return index.batches.find(b=>b.id===id)||latest}
 const batchOptions=index.batches.slice().reverse().map(b=>[b.id,b.id+(b===latest?' · 最新':'')]);
-function reviewUrl(batch,obs=''){return './wdi-review.html?batch='+encodeURIComponent(batch)+(obs?'&observation='+encodeURIComponent(obs):'')}
+function reviewUrl(batch,obs=''){return './wdi-review.html?review=1&batch='+encodeURIComponent(batch)+(obs?'&observation='+encodeURIComponent(obs):'')}
 function status(id,text,error=false){const n=$(id);n.textContent=text;n.classList.toggle('error',error)}
 function dateOnly(v){return v?.slice(0,10)||'—'}
 function code(text){return el('span',text,'mono')}

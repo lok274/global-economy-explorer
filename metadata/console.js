@@ -59,7 +59,7 @@ function detail(r,focus=false){
   block(body,'契約定位',[['原始 JSON Schema',pin(r.schema)],['JSON Pointer',r.pointer],['必要欄位',r.required.length],['允許額外欄位',String(r.additionalProperties)]]);
   for(const [field,spec] of Object.entries(r.properties))body.append(div('stage',el('strong',field+(r.required.includes(field)?' · 必填':'')),el('pre',JSON.stringify(spec,null,2))));
  }
- body.append(div('link-list',link('資料血緣追溯 ↗','./lineage.html'),link('覆核工作台 ↗','./wdi-review.html'),link('正式發布治理 ↗','./governance.html')));
+ body.append(div('link-list',link('資料血緣追溯 ↗','./lineage.html'),link('覆核工作台 ↗','./wdi-review.html?review=1'),link('正式發布治理 ↗','./governance.html')));
  if(focus){$('detail').focus();$('detail').scrollIntoView({block:'start'});}
 }
 async function route(){

@@ -1,18 +1,15 @@
-# 世界經濟體與社會發展研究平台
+# Global Economy Explorer
 
-Global Economy & Society Explorer 是繁體中文的跨學科研究及學習工具，以簡易官方數據查詢、趨勢分析及經濟體比較為優先。原生 ES Modules 靜態網站；不需伺服器應用程式或 npm 依賴。
-
-## 日常使用
+繁體中文的世界經濟地圖、WDI 數據探索與經濟體檔案。以原生 ES Modules 提供靜態網站。
 
 | 入口 | 用途 |
 | --- | --- |
-| [全球經濟數據查詢](https://lok274.github.io/global-economy-explorer/) | 個人日常首頁，自動查詢、智能年份、收藏返回更新（可停用）及有界來源錯誤復原，直接進入 World Bank WDI：169 個經濟體及歐盟聚合、112 項指標，中英文／類別搜尋；精確原值及年份覆蓋篩選、趨勢圖、多經濟體／多指標比較、共同年份排序、本機收藏、本分頁最近查詢、可分享查詢連結、經濟體主題概覽、跨經濟體主題比較、歷年趨勢、差距、區域樣本比較、多指標關聯、歷年樣本排名及地圖 |
-| [已存研究數據](https://lok274.github.io/global-economy-explorer/index.html?archive=1) | 按需開啟既有研究工作區，保留正式、估計、預測及示範模式隔離 |
-| [備份及復原](https://lok274.github.io/global-economy-explorer/recovery.html) | 核對備份與隔離復原；基本安全工具保留 |
+| [世界地圖](https://lok274.github.io/global-economy-explorer/) | 搜尋 170 個經濟體，查看 112 項指標、趨勢、原值及同年比較。由地圖卡片開啟經濟體檔案。 |
+| [安全](https://lok274.github.io/global-economy-explorer/security.html)及[備份復原](https://lok274.github.io/global-economy-explorer/recovery.html) | 驗證正式資料檔案及備份復原紀錄。 |
 
-成本預算及企業級營運管理不再是日常功能。舊管理 URL 預設返回數據查詢；明確附加 `?archive=1` 才載入封存相容工具。這並非私人存取控制；網站仍為公開靜態託管。日常查詢不載入舊控制台、研究工作區或歷史覆核工具。
+13 個經濟體提供既有研究資料與覆核狀態，其餘提供 WDI 基本檔案。舊查詢頁和舊研究平台的網址均導向世界地圖。資料治理控制台連到獨立的 [WDI 資料覆核](https://lok274.github.io/global-economy-explorer/wdi-review.html?review=1)。
 
-[數據查詢操作說明](docs/simple-wdi-query.md)。
+[操作說明](docs/simple-wdi-query.md) · [WDI 快照與發佈](docs/wdi-snapshots.md)
 
 ## 開發與維護
 
