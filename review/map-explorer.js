@@ -7,11 +7,13 @@ import {comparisonDOM,renderTrendPlot} from './comparison-ui.js';
 import {trendChart} from './chart-presentation.js';
 import {eligibleRows,renderResult} from './query-result.js';
 import {failureLabel} from './query-transport.js';
+import {breakdownFor,renderIndicatorBreakdown} from './indicator-breakdown.js';
 
 const GROWTH='NY.GDP.MKTP.KD.ZG';
 const METRICS=[['SP.POP.TOTL','人口'],['NY.GDP.PCAP.CD','人均 GDP'],[GROWTH,'實質 GDP 增長率']];
 const PERIODS=[['smart','最近 10 年（含今年）'],['5','最近 5 個完整年份'],['10','最近 10 個完整年份'],['20','最近 20 個完整年份'],['custom','自訂年份']];
 const MAX_ECONOMIES=5;
+const SIGNED=new Set(['SP.POP.GROW','SP.URB.GROW','BN.CAB.XOKA.GD.ZS','BN.CAB.XOKA.CD','GC.NLD.TOTL.GD.ZS','BX.KLT.DINV.WD.GD.ZS','BX.KLT.DINV.CD.WD']);
 const metricNumber=new Intl.NumberFormat('zh-Hant',{maximumFractionDigits:2});
 const inputFor=({economy,indicator,first,last})=>({economy,indicator,from:String(first),to:String(last)});
 
@@ -20,8 +22,9 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  const controls=$('explorer-controls'),trend=$('explorer-trend'),status=$('explorer-status'),metrics=$('explorer-metrics');
  const result=$('query-result'),chart=$('query-chart'),comparisonHost=$('explorer-comparison'),compareStatus=$('explorer-compare-status');
  const read=queryCache(query,now),pinned=new Set();
- let economy='',chosenIndicator=GROWTH,timer,overview,comparisonRevision=0;
+ let economy='',chosenIndicator=GROWTH,customizedIndicator=false,timer,overview,comparisonRevision=0;
  const profileAction=$('explorer-profile-action'),profileLink=$('explorer-profile-link');
+ const economyHeading=$('explorer-economy');
 
  const chartPanel=html('div','','explorer-preview'),plot=html('div','','explorer-plot'),chartTitle=html('h3');
  chartTitle.id='explorer-trend-title';plot.setAttribute('aria-labelledby',chartTitle.id);
@@ -89,10 +92,21 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   $('explorer-compare').disabled=pinned.size<2||!current();raw.disabled=!current();
   drawMap();
  }
- const drawMap=profile?()=>{}:mountEconomyMap($('explorer-map'),{now,isPinned:code=>pinned.has(code),initialEconomy,onSelect:selectEconomy});
+ function showMobileCard(){
+  const view=doc.defaultView;
+  // Use the same breakpoint as the single-column explorer layout.
+  if(!view?.matchMedia('(max-width: 880px)').matches)return;
+  economyHeading.focus({preventScroll:true});
+  economyHeading.closest('.explorer-overview').scrollIntoView({
+   block:'start',inline:'nearest',behavior:view.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
+  });
+ }
+ const drawMap=profile?()=>{}:mountEconomyMap($('explorer-map'),{
+  now,isPinned:code=>pinned.has(code),initialEconomy,onSelect:selectEconomy,onActivate:showMobileCard
+ });
  function selectEconomy(code){
   economy=code;
-  $('explorer-economy').textContent=profile?'WDI 數據概覽':ECONOMIES[code];
+  economyHeading.textContent=profile?'WDI 數據概覽':ECONOMIES[code];
   $('explorer-region').textContent=REGIONS[code]+' · '+code;$('explorer-region').hidden=false;
   if(!profile){
    profileLink.href=profileHref(code);
@@ -102,10 +116,29 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   controls.hidden=false;refresh();
  }
 
- function showOverview({spec,results:byCode,codes}){
-  metrics.replaceChildren(...METRICS.map(([code,label])=>{
-   const answer=byCode.get(code),loaded=answer?.status==='fulfilled',item=html('div','','explorer-metric');
-   const row=loaded&&eligibleRows(answer.value.rows,'latest-nf').at(-1);
+ function renderHistory(host,spec,response){
+  const [,unit]=INDICATORS[spec.indicator];
+  const sets=[{r:response,i:0,rows:response.rows,label:ECONOMIES[spec.economy]}];
+  const {columns}=trendChart('auto',sets,spec.first,spec.last);
+  const signed=SIGNED.has(spec.indicator)||unit==='%'&&spec.indicator.endsWith('.ZG');
+  renderTrendPlot(host,sets,{first:spec.first,last:spec.last,unit,columns:columns||signed&&spec.last-spec.first<12,includeZero:signed,small:true,format:String});
+ }
+ function showOverview(plan){
+  const {spec,results:byCode,codes,breakdown,defaultSummary}=plan;
+  const main=byCode.get(spec.indicator),[name,unit]=INDICATORS[spec.indicator];
+  const primaryRows=main?.status==='fulfilled'?eligibleRows(main.value.rows,'latest-nf'):[];
+  const ranked=defaultSummary?[]:primaryRows.slice().sort((a,b)=>a.value-b.value);
+  const summaries=defaultSummary?METRICS.map(([code,label])=>{
+   const answer=byCode.get(code);
+   const row=answer?.status==='fulfilled'?eligibleRows(answer.value.rows,'latest-nf').at(-1):undefined;
+   return {code,label,answer,row};
+  }):[
+   {label:'最新 · '+name,row:primaryRows.at(-1)},
+   {label:'區間最低值',row:ranked[0]},
+   {label:'區間最高值',row:ranked.at(-1)}
+  ].map(summary=>({...summary,code:spec.indicator,answer:main}));
+  metrics.replaceChildren(...summaries.map(({code,label,answer,row})=>{
+   const loaded=answer?.status==='fulfilled',item=html('div','','explorer-metric');
    const value=html('strong',row?metricNumber.format(row.value):'—');
    if(row)value.title=String(row.value);
    item.append(html('span',label),value);
@@ -113,17 +146,29 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
    if(loaded)note.append(doc.createTextNode(' · '),source(answer.value));
    item.append(note);return item;
   }));
-  const main=byCode.get(spec.indicator),[name,unit]=INDICATORS[spec.indicator];
   chartTitle.textContent=`${name} · ${spec.first}–${spec.last} 年（${unit}）`;
   trend.hidden=!main;
-  if(main?.status==='fulfilled'){
-   const sets=[{r:main.value,i:0,rows:main.value.rows,label:ECONOMIES[spec.economy]}];
-   const {columns}=trendChart('auto',sets,spec.first,spec.last);
-   renderTrendPlot(plot,sets,{first:spec.first,last:spec.last,unit,columns,small:true,format:String});
+  if(breakdown){
+   chartTitle.textContent=breakdown.title+' · '+spec.first+'–'+spec.last+' 年';
+   trend.hidden=false;
+   const items=breakdown.codes.map(code=>byCode.get(code));
+   if(items.some(item=>!item))plot.replaceChildren(html('p','正在讀取圖表指標…'));
+   else if(items.some(item=>item.status==='rejected'))plot.replaceChildren(html('p','部分圖表指標未能讀取，請重試概覽。'));
+   else if(!plan.breakdownRendered){
+    renderIndicatorBreakdown(plot,breakdown,items.map(item=>item.value));
+    const history=html('details'),graph=html('div');
+    history.append(html('summary','查看所選指標的歷年趨勢'),graph);
+    history.addEventListener('toggle',()=>{if(history.open&&!graph.hasChildNodes())renderHistory(graph,spec,main.value)});
+    plot.append(history);plan.breakdownRendered=true;
+   }
+  }else if(main?.status==='fulfilled'){
+   renderHistory(plot,spec,main.value);
   }else if(main)plot.replaceChildren(html('p','趨勢未能讀取：'+failureLabel(main.reason)));
   const received=[...byCode.values()],complete=byCode.size===codes.length;
+  metrics.setAttribute('aria-busy',String(!complete));
   retry.hidden=!complete||received.every(item=>item.status==='fulfilled');
-  const note=!complete?'正在讀取 WDI 數據…':retry.hidden?'各指標顯示範圍內最新的非 F 有值年份。':'部分數據未能讀取，可重試失敗資料。';
+  const summaryNote=defaultSummary?'各指標顯示範圍內最新的非 F 有值年份。':'顯示所選指標範圍內最新、最低及最高的非 F 數值。';
+  const note=!complete?'正在讀取 WDI 數據…':retry.hidden?summaryNote:'部分數據未能讀取，可重試失敗資料。';
   const snapshot=received.find(item=>item.value?.snapshot)?.value;
   status.textContent=snapshot?`${note} WDI 更新 ${snapshot.updated}，快照擷取 ${snapshot.fetchedAt.slice(0,10)}（UTC）。`:note;
  }
@@ -144,17 +189,20 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  function refresh(){
   clearTimeout(timer);overview?.controller.abort();overview=null;resetComparison();showSelection();
   const spec=current();metrics.replaceChildren();trend.hidden=true;retry.hidden=true;
+  metrics.setAttribute('aria-busy',String(Boolean(spec)));
   if(!spec){status.textContent='請選擇指標及有效年份（最多 40 年）。';return}
   status.textContent='正在讀取 WDI 數據…';
-  const codes=[...new Set([...METRICS.map(([code])=>code),spec.indicator])];
-  const plan={spec,codes,controller:new AbortController(),results:new Map()};
+  const breakdown=breakdownFor(spec.indicator);
+  const defaultSummary=!customizedIndicator;
+  const codes=defaultSummary?METRICS.map(([code])=>code):breakdown?.codes||[spec.indicator];
+  const plan={spec,codes,breakdown,defaultSummary,controller:new AbortController(),results:new Map()};
   overview=plan;
   timer=setTimeout(()=>readOverview(plan),200);
  }
  function selectIndicator(){if(economy)refresh()}
  search.addEventListener('input',renderOptions);
  indicator.s.addEventListener('change',()=>{
-  if(indicator.s.value){chosenIndicator=indicator.s.value;selectIndicator()}
+  if(indicator.s.value){customizedIndicator=true;chosenIndicator=indicator.s.value;selectIndicator()}
  });
  period.s.addEventListener('change',()=>{applyPeriod();selectIndicator()});
  for(const {field} of [from,to])field.addEventListener('input',selectIndicator);
