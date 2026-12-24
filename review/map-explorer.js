@@ -7,12 +7,13 @@ import {comparisonDOM,renderTrendPlot} from './comparison-ui.js';
 import {trendChart} from './chart-presentation.js';
 import {eligibleRows,renderResult} from './query-result.js';
 import {failureLabel} from './query-transport.js';
-import {AGE_CODES,renderPopulationStructure} from './population-structure.js';
+import {breakdownFor,renderIndicatorBreakdown} from './indicator-breakdown.js';
 
 const GROWTH='NY.GDP.MKTP.KD.ZG';
 const METRICS=[['SP.POP.TOTL','人口'],['NY.GDP.PCAP.CD','人均 GDP'],[GROWTH,'實質 GDP 增長率']];
 const PERIODS=[['smart','最近 10 年（含今年）'],['5','最近 5 個完整年份'],['10','最近 10 個完整年份'],['20','最近 20 個完整年份'],['custom','自訂年份']];
 const MAX_ECONOMIES=5;
+const SIGNED=new Set(['SP.POP.GROW','SP.URB.GROW','BN.CAB.XOKA.GD.ZS','BN.CAB.XOKA.CD','GC.NLD.TOTL.GD.ZS','BX.KLT.DINV.WD.GD.ZS','BX.KLT.DINV.CD.WD']);
 const metricNumber=new Intl.NumberFormat('zh-Hant',{maximumFractionDigits:2});
 const inputFor=({economy,indicator,first,last})=>({economy,indicator,from:String(first),to:String(last)});
 
@@ -115,8 +116,15 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   controls.hidden=false;refresh();
  }
 
+ function renderHistory(host,spec,response){
+  const [,unit]=INDICATORS[spec.indicator];
+  const sets=[{r:response,i:0,rows:response.rows,label:ECONOMIES[spec.economy]}];
+  const {columns}=trendChart('auto',sets,spec.first,spec.last);
+  const signed=SIGNED.has(spec.indicator)||unit==='%'&&spec.indicator.endsWith('.ZG');
+  renderTrendPlot(host,sets,{first:spec.first,last:spec.last,unit,columns:columns||signed&&spec.last-spec.first<12,includeZero:signed,small:true,format:String});
+ }
  function showOverview(plan){
-  const {spec,results:byCode,codes,population,defaultSummary}=plan;
+  const {spec,results:byCode,codes,breakdown,defaultSummary}=plan;
   const main=byCode.get(spec.indicator),[name,unit]=INDICATORS[spec.indicator];
   const primaryRows=main?.status==='fulfilled'?eligibleRows(main.value.rows,'latest-nf'):[];
   const ranked=defaultSummary?[]:primaryRows.slice().sort((a,b)=>a.value-b.value);
@@ -140,21 +148,21 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   }));
   chartTitle.textContent=`${name} · ${spec.first}–${spec.last} 年（${unit}）`;
   trend.hidden=!main;
-  if(population){
-   chartTitle.textContent='人口年齡結構 · '+spec.first+'–'+spec.last+' 年';
+  if(breakdown){
+   chartTitle.textContent=breakdown.title+' · '+spec.first+'–'+spec.last+' 年';
    trend.hidden=false;
-   const age=AGE_CODES.map(code=>byCode.get(code));
-   if(age.some(item=>!item))plot.replaceChildren(html('p','正在讀取三個年齡組…'));
-   else if(age.some(item=>item.status==='rejected'))plot.replaceChildren(html('p','部分年齡組未能讀取，請重試概覽。'));
-   else if(!plan.structureRendered){
-    renderPopulationStructure(plot,age.map(item=>item.value));
-    plan.structureRendered=true;
+   const items=breakdown.codes.map(code=>byCode.get(code));
+   if(items.some(item=>!item))plot.replaceChildren(html('p','正在讀取圖表指標…'));
+   else if(items.some(item=>item.status==='rejected'))plot.replaceChildren(html('p','部分圖表指標未能讀取，請重試概覽。'));
+   else if(!plan.breakdownRendered){
+    renderIndicatorBreakdown(plot,breakdown,items.map(item=>item.value));
+    const history=html('details'),graph=html('div');
+    history.append(html('summary','查看所選指標的歷年趨勢'),graph);
+    history.addEventListener('toggle',()=>{if(history.open&&!graph.hasChildNodes())renderHistory(graph,spec,main.value)});
+    plot.append(history);plan.breakdownRendered=true;
    }
   }else if(main?.status==='fulfilled'){
-   const sets=[{r:main.value,i:0,rows:main.value.rows,label:ECONOMIES[spec.economy]}];
-   const {columns}=trendChart('auto',sets,spec.first,spec.last);
-   const annualChange=unit==='%'&&spec.indicator.endsWith('.ZG')&&spec.last-spec.first<12;
-   renderTrendPlot(plot,sets,{first:spec.first,last:spec.last,unit,columns:annualChange||columns,small:true,format:String});
+   renderHistory(plot,spec,main.value);
   }else if(main)plot.replaceChildren(html('p','趨勢未能讀取：'+failureLabel(main.reason)));
   const received=[...byCode.values()],complete=byCode.size===codes.length;
   metrics.setAttribute('aria-busy',String(!complete));
@@ -184,10 +192,10 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   metrics.setAttribute('aria-busy',String(Boolean(spec)));
   if(!spec){status.textContent='請選擇指標及有效年份（最多 40 年）。';return}
   status.textContent='正在讀取 WDI 數據…';
-  const population=AGE_CODES.includes(spec.indicator);
+  const breakdown=breakdownFor(spec.indicator);
   const defaultSummary=!customizedIndicator;
-  const codes=defaultSummary?METRICS.map(([code])=>code):population?AGE_CODES:[spec.indicator];
-  const plan={spec,codes,population,defaultSummary,controller:new AbortController(),results:new Map()};
+  const codes=defaultSummary?METRICS.map(([code])=>code):breakdown?.codes||[spec.indicator];
+  const plan={spec,codes,breakdown,defaultSummary,controller:new AbortController(),results:new Map()};
   overview=plan;
   timer=setTimeout(()=>readOverview(plan),200);
  }

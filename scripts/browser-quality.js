@@ -20,10 +20,10 @@ function chartFixture(request){
 
  // Stage 120 smart window. Synthetic current-year missing, prior F and older non-F data.
  const smartURL=CHART_URL.replace('2019:2025',Math.max(1960,year-9)+':'+year);
- const ages={'SP.POP.0014.TO.ZS':18,'SP.POP.1564.TO.ZS':64,'SP.POP.65UP.TO.ZS':18};
- const smart=['HKG','USA','JPN'].flatMap(e=>['NY.GDP.MKTP.CD','SP.POP.TOTL','NY.GDP.PCAP.CD','NY.GDP.MKTP.KD.ZG',...Object.keys(ages)].map(c=>[e,c])).find(([e,c])=>request.url===smartURL.replace('/HKG/','/'+e+'/').replace('/NY.GDP.MKTP.CD?', '/'+c+'?'));
+ const chartValues={'SP.POP.0014.TO.ZS':18,'SP.POP.1564.TO.ZS':64,'SP.POP.65UP.TO.ZS':18,'NE.EXP.GNFS.CD':75,'NE.IMP.GNFS.CD':42};
+ const smart=['HKG','USA','JPN'].flatMap(e=>['NY.GDP.MKTP.CD','SP.POP.TOTL','NY.GDP.PCAP.CD','NY.GDP.MKTP.KD.ZG',...Object.keys(chartValues)].map(c=>[e,c])).find(([e,c])=>request.url===smartURL.replace('/HKG/','/'+e+'/').replace('/NY.GDP.MKTP.CD?', '/'+c+'?'));
  if(request.method==='GET'&&smart){
-  const [economy,indicator]=smart,rows=[{date:String(year-3),value:ages[indicator]??3,obs_status:''},{date:String(year-2),value:ages[indicator]??0,obs_status:''},{date:String(year-1),value:9,obs_status:'F'},{date:String(year),value:null,obs_status:''}].map(row=>({...row,indicator:{id:indicator},countryiso3code:economy,footnote:''}));
+  const [economy,indicator]=smart,rows=[{date:String(year-3),value:chartValues[indicator]??3,obs_status:''},{date:String(year-2),value:chartValues[indicator]??0,obs_status:''},{date:String(year-1),value:9,obs_status:'F'},{date:String(year),value:null,obs_status:''}].map(row=>({...row,indicator:{id:indicator},countryiso3code:economy,footnote:''}));
   return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
  }
  // Stage 65: exact single-year geography sample; never fetch in the smoke.
@@ -627,6 +627,10 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('explorer-summary-follows-indicator',await evalJS("document.querySelector('#explorer-metrics').textContent.includes('最新 · 名義 GDP')&&document.querySelector('#explorer-metrics').textContent.includes('區間最低值')&&document.querySelector('#explorer-metrics').textContent.includes('區間最高值')&&!document.querySelector('#explorer-metrics').textContent.includes('人均 GDP')"));
         await evalJS("(()=>{const search=document.getElementById('explorer-indicator-search'),indicator=document.getElementById('explorer-indicator');search.value='';search.dispatchEvent(new Event('input'));indicator.value='SP.POP.0014.TO.ZS';indicator.dispatchEvent(new Event('change'))})()");
         add('explorer-population-same-year',await wait("document.getElementById('population-structure-year')?.options.length===2&&document.querySelector('.explorer-plot').textContent.includes('15–64 歲 · 64%')")&&chartRequests===10);
+        await evalJS("(()=>{const indicator=document.getElementById('explorer-indicator');indicator.value='NE.EXP.GNFS.CD';indicator.dispatchEvent(new Event('change'))})()");
+        add('explorer-trade-compares-same-year',await wait("document.getElementById('trade-flows-year')?.options.length===2&&document.querySelector('.explorer-plot').textContent.includes('出口 · 75 美元')&&document.querySelector('.explorer-plot').textContent.includes('進口 · 42 美元')")&&chartRequests===12);
+        await evalJS("document.querySelector('.explorer-plot > details:last-child').open=true");
+        add('explorer-breakdown-history-reuses-values',await wait("!!document.querySelector('.explorer-plot > details:last-child svg')")&&chartRequests===12);
        }finally{chartTesting=false}
 
        // Active Pages transport. External World Bank requests remain blocked here.
