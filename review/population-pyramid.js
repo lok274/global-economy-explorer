@@ -65,6 +65,7 @@ export async function loadPopulationPyramid(doc,economy){
  year.s.value=String(LAST_ESTIMATE);
  controls.append(type.l,year.l,unit.l);
  const details=html('details'),table=html('table'),caption=html('caption'),thead=html('thead'),tr=html('tr'),tbody=html('tbody');
+ Object.assign(table.style,{minWidth:'0',tableLayout:'fixed',overflowWrap:'anywhere'});
  for(const title of ['年齡組','男性','女性']){
   const th=html('th',title);th.scope='col';tr.append(th);
  }

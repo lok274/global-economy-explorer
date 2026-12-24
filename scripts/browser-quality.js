@@ -672,7 +672,8 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         if(viewport.id==='narrow'){
          await c.send('Emulation.setDeviceMetricsOverride',{width:320,height:viewport.height,deviceScaleFactor:1,mobile:false});
          try{
-          add('population-pyramid-fits-320',await evalJS("(()=>{const box=document.querySelector('#explorer-population-pyramid svg').getBoundingClientRect();return box.left>=0&&box.right<=innerWidth&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1})()")&&populationReads===4);
+          await evalJS("document.querySelector('#explorer-population-pyramid details').open=true");
+          add('population-pyramid-fits-320',await evalJS("(()=>{const panel=document.getElementById('explorer-population-pyramid');return ['svg','table'].every(selector=>{const box=panel.querySelector(selector).getBoundingClientRect();return box.width>0&&box.left>=0&&box.right<=innerWidth})&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1})()")&&populationReads===4);
          }finally{await c.send('Emulation.setDeviceMetricsOverride',{width:viewport.width,height:viewport.height,deviceScaleFactor:1,mobile:false})}
         }
         await evalJS("document.querySelector('#explorer-population-pyramid > summary').click()");
