@@ -12,7 +12,8 @@ ok(!/<style\b|<script\s*>/.test(html)&&html.includes('app/styles/theme.css'),'no
 ok(!scripts.some(s=>/wdi-core-staging|\/imports\/|wdi-review/.test(s.file)),'review staging cannot load into main application');
 function walk(dir){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(dir+'/'+e.name):[dir+'/'+e.name]);}
 const appJs=walk('app').filter(p=>p.endsWith('.js'));
-ok(appJs.every(p=>scripts.some(s=>s.file===p)),'every application module reachable');
+ok(appJs.every(p=>p==='app/core/archive-entry.js'||scripts.some(s=>s.file===p)),'every profile runtime module reachable');
+ok(!scripts.some(s=>s.file==='app/core/archive-entry.js'),'profile bootstrap does not use the administration archive gate');
 ok(new Set(scripts.map(s=>s.file)).size===scripts.length,'single canonical instance per module');
 const reviewEntries=htmlEntries(read('wdi-review.html'));
 ok(reviewEntries.length===1&&reviewEntries[0].file==='wdi-review.js'&&reviewEntries[0].type==='module','independent native WDI entry');
