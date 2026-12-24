@@ -13,8 +13,20 @@ import { renderProfileResilienceInstitutions } from "./panels-resilience-institu
 import { COMPARISON_DATA_MODES } from "../../../data/comparison-engine.js";
 import { renderPublishedClaims } from "../../../data/evidence-ui.js";
 import { profileModuleLabel, profileModuleProgress, renderProfileResearchProgress } from "../../../data/research-progress.js";
+import { COVERAGE_STATUS, getResearchCoverage } from "../../../data/research-coverage.js";
 
 /* M02/M08 profile shell, formal/teaching gate, perspectives and routing. */
+function renderCoverage(economyId){
+  const rows=getResearchCoverage().forEconomy(economyId);
+  return `<details id="profile-coverage" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+    <summary class="font-semibold cursor-pointer">研究角度覆蓋（${rows.length} 項）</summary>
+    <dl class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">${rows.map(row=>{
+      const angle=researchRepository.catalog.getResearchAngle(row.angleId);
+      return `<div><dt>${escapeHtml(row.angleId+' · '+angle.name)}</dt><dd class="text-[var(--muted-foreground)]">${escapeHtml(COVERAGE_STATUS[row.status].label)}</dd></div>`;
+    }).join('')}</dl></details>`;
+}
+const publicProfileActions=new Set(['inspectIndicator','inspectConcept','selectProfileModule','switchPerspective']);
+
 function renderOfficialProfileView(){
   const ec=researchRepository.catalog.getEconomy(state.activeEconomyId)||researchRepository.catalog.listEconomies()[0];
   const ind=researchRepository.catalog.indicatorMap()[state.profileTrendIndicator]||researchRepository.catalog.indicatorMap().gdp_growth;
@@ -403,6 +415,22 @@ function bindProfileEvents(){
   if (trendSel) trendSel.addEventListener('change', e => { if(!updateState({profileTrendIndicator:e.target.value},'index/profileTrendIndicator'))return false; render(); });
   const profTblBtn = document.getElementById('toggle-profile-table-btn');
   if (profTblBtn) profTblBtn.addEventListener('click', () => { if(!updateState({profileChartTableMode:!state.profileChartTableMode},'index/profileChartTableMode'))return false; render(); });
+  const main=document.getElementById('research-profile-page')&&document.getElementById('app-main');
+  if(!main)return;
+  const coverage=document.createElement('div');
+  coverage.innerHTML=renderCoverage(state.activeEconomyId);
+  main.append(coverage.firstElementChild);
+  for(const button of main.querySelectorAll('button[data-action]')){
+    const [command]=JSON.parse(button.dataset.action);
+    if(publicProfileActions.has(command[0])||command[0]==='setView'&&command[1]==='profile')continue;
+    if(command[0]==='openEconomyCoverage'||command[0]==='setView'&&command[2]?.learnSubTab==='coverage'){
+      const link=document.createElement('a');
+      link.href='#profile-coverage';link.textContent=button.textContent.trim();
+      link.className='text-sm text-[var(--link)] underline';
+      link.addEventListener('click',()=>{document.getElementById('profile-coverage').open=true});
+      button.replaceWith(link);
+    }else button.remove();
+  }
 }
 
 export { bindProfileEvents, openEconomyProfile, renderProfileView, selectProfileModule, switchPerspective };

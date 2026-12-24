@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant" data-release-scope="scope-107e8eeb915c9cf0">
+<html lang="zh-Hant" data-release-scope="scope-e65574e6c467e243">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
@@ -57,7 +57,7 @@
    </section>
    <section id="browser" class="view" hidden>
     <section class="panel"><h2>Content Security Policy（CSP）</h2><p>七個應用入口以 meta CSP 強制限制載入與網路來源。圖表的行內 CSS 仍需保留；行內 JavaScript、eval、外部 JavaScript、object 及 iframe 資源載入受限制。meta CSP 不能提供完整 HTTP 安全標頭，例如 frame-ancestors、HSTS 或 report-only。</p><div id="csp-list"></div></section>
-    <section class="panel"><div class="panel-head"><div><h2>本機工作區清單</h2><p>只統計本研究平台目前儲存在瀏覽器內的指定鍵與大小；不呈現內容、不上傳、不自動刪除。localStorage 不是加密私人保險庫，且同 origin 項目可能共享。</p></div><button class="btn secondary" id="storage-check">讀取本機儲存概況</button></div><div id="storage-result" role="status">尚未查閱。</div><p>使用主站及覆核工作台原有重設功能；先自行匯出需要的資料。</p><div class="link-list"><a class="btn secondary" href="./index.html?archive=1">研究工作區 ↗</a><a class="btn secondary" href="./wdi-review.html?archive=1">歷史快照工作區 ↗</a></div></section>
+    <section class="panel"><div class="panel-head"><div><h2>本機工作區清單</h2><p>只統計本研究平台目前儲存在瀏覽器內的指定鍵與大小；不呈現內容、不上傳、不自動刪除。localStorage 不是加密私人保險庫，且同 origin 項目可能共享。</p></div><button class="btn secondary" id="storage-check">讀取本機儲存概況</button></div><div id="storage-result" role="status">尚未查閱。</div><p>覆核工作台可匯出本機紀錄，並提供獨立的重設功能。</p><div class="link-list"><a class="btn secondary" href="./wdi-review.html">世界地圖 ↗</a><a class="btn secondary" href="./wdi-review.html?review=1">歷史快照工作區 ↗</a></div></section>
    </section>
    <section id="recovery" class="view" hidden>
     <section class="panel"><h2>離線備份及隔離復原</h2><p>在真正本機 Git checkout 執行，將 gh-pages 分支及可達歷史保存至儲存庫外的私人資料夾。清單記錄 commit、大小與 SHA-256；驗證包含隔離 clone、git fsck、HEAD 比對。不直接寫回網站。</p><div class="stage"><code>node scripts/security-backup.js --create PRIVATE_DIR</code><p>建立新私有備份，現有目錄不得覆寫。</p><code>node scripts/security-backup.js --verify PRIVATE_DIR</code><p>核對雜湊及試復原。</p><code>node scripts/security-backup.js --restore PRIVATE_DIR NEW_ISOLATED_DIR</code><p>只復原到新的隔離目錄；人工檢查後另行決定部署。</p></div><p>尚未證明此儲存庫已有外部備份副本；需由維護者實際執行並安全保存。備份不含 GitHub Settings、遠端 PR 授權 API、Secrets 或瀏覽器筆記。</p></section>

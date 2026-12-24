@@ -229,7 +229,7 @@ function renderDataComparison() {
             </div>
             ${aligned.warnings.length?`<ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">${aligned.warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')}</ul>`:''}
             ${aligned.dataMode!=='illustrative'&&aligned.validCount===0?`<p>本次條件未有可用的正式狀態觀測。系統不會自動將示範數據填入正式比較。</p><button type="button" ${actionAttr(["setView",'compare',{compareDataMode:'illustrative'}])} class="px-3 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">切換至教學示範數據</button>`:''}
-            <a class="text-[var(--link)] hover:underline" href="./wdi-review.html?query=1#simple-query">查詢世界銀行官方數據 ↗</a>
+            <a class="text-[var(--link)] hover:underline" href="./wdi-review.html">世界地圖與 WDI 探索 ↗</a>
           </div>
           ${state.compareViewMode==='chart'&&aligned.comparisonAllowed?`
             <div class="space-y-2">

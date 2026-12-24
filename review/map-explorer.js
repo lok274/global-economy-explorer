@@ -1,7 +1,8 @@
 import {ECONOMIES,INDICATORS,fetchQuery,matches,normalize,periodYears,querySpec,searchKey} from './simple-query.js';
 import {mountEconomyMap} from './economy-map.js';
 import {REGIONS} from './economy-map-model.js';
-import {queryCache} from './query-automation.js';
+import {queryCache} from './query-cache.js';
+import {profileHref} from './profile-route.js';
 import {comparisonDOM,renderTrendPlot} from './comparison-ui.js';
 import {trendChart} from './chart-presentation.js';
 import {eligibleRows,renderResult} from './query-result.js';
@@ -14,12 +15,13 @@ const MAX_ECONOMIES=5;
 const metricNumber=new Intl.NumberFormat('zh-Hant',{maximumFractionDigits:2});
 const inputFor=({economy,indicator,first,last})=>({economy,indicator,from:String(first),to:String(last)});
 
-function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadChart=()=>import('./query-chart.js')}={}){
+function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadChart=()=>import('./query-chart.js'),profile='',initialEconomy=''}={}){
  const $=id=>doc.getElementById(id),{html,select,btn,source}=comparisonDOM(doc);
  const controls=$('explorer-controls'),trend=$('explorer-trend'),status=$('explorer-status'),metrics=$('explorer-metrics');
  const result=$('query-result'),chart=$('query-chart'),comparisonHost=$('explorer-comparison'),compareStatus=$('explorer-compare-status');
  const read=queryCache(query,now),pinned=new Set();
- let economy='',chosenIndicator=GROWTH,timer,revision=0,comparisonRevision=0,loading=false,queued=null;
+ let economy='',chosenIndicator=GROWTH,timer,overview,comparisonRevision=0;
+ const profileAction=$('explorer-profile-action'),profileLink=$('explorer-profile-link');
 
  const chartPanel=html('div','','explorer-preview'),plot=html('div','','explorer-plot'),chartTitle=html('h3');
  chartTitle.id='explorer-trend-title';plot.setAttribute('aria-labelledby',chartTitle.id);
@@ -39,7 +41,10 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  const choices=html('div','','explorer-fields'),dates=html('div','','explorer-fields');
  choices.append(searchLabel,indicator.l,period.l);dates.append(from.wrapper,to.wrapper);
  const add=btn('explorer-add','加入比較'),raw=btn('explorer-raw','查看原值'),retry=btn('explorer-retry','重試概覽');
+ const compareRetry=btn('explorer-comparison-retry','重試失敗資料');
  retry.hidden=true;
+ compareRetry.hidden=true;
+ compareStatus.after(compareRetry);
  const actions=html('div','','explorer-actions');actions.append(add,raw,retry);
  const settings=html('details','','explorer-settings');settings.append(html('summary','切換指標或年份'),choices,dates);
  controls.append(actions,settings);
@@ -67,7 +72,8 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   try{return querySpec({economy,indicator:chosenIndicator,from:from.field.value,to:to.field.value},now())}catch{return null}
  }
  function resetComparison(){
-  comparisonRevision++;chart.replaceChildren();result.hidden=true;comparisonHost.removeAttribute('aria-busy');compareStatus.hidden=true;
+  comparisonRevision++;chart.replaceChildren();result.hidden=true;comparisonHost.removeAttribute('aria-busy');compareStatus.hidden=true;compareRetry.hidden=true;
+  if(profile)$('explorer-results').hidden=true;
  }
  function showSelection(){
   const list=$('explorer-selection');
@@ -83,52 +89,67 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   $('explorer-compare').disabled=pinned.size<2||!current();raw.disabled=!current();
   drawMap();
  }
- const drawMap=mountEconomyMap($('explorer-map'),{now,isPinned:code=>pinned.has(code),onSelect:code=>{
-  economy=code;$('explorer-economy').textContent=ECONOMIES[code];
+ const drawMap=profile?()=>{}:mountEconomyMap($('explorer-map'),{now,isPinned:code=>pinned.has(code),initialEconomy,onSelect:selectEconomy});
+ function selectEconomy(code){
+  economy=code;
+  $('explorer-economy').textContent=profile?'WDI 數據概覽':ECONOMIES[code];
   $('explorer-region').textContent=REGIONS[code]+' · '+code;$('explorer-region').hidden=false;
+  if(!profile){
+   profileLink.href=profileHref(code);
+   profileLink.setAttribute('aria-label','前往'+ECONOMIES[code]+'經濟體檔案');
+   profileAction.hidden=false;
+  }
   controls.hidden=false;refresh();
- }});
+ }
 
- function showOverview(plan,settled){
-  const byCode=new Map(plan.codes.map((code,i)=>[code,settled[i]]));
+ function showOverview({spec,results:byCode,codes}){
   metrics.replaceChildren(...METRICS.map(([code,label])=>{
-   const answer=byCode.get(code),loaded=answer.status==='fulfilled',item=html('div','','explorer-metric');
+   const answer=byCode.get(code),loaded=answer?.status==='fulfilled',item=html('div','','explorer-metric');
    const row=loaded&&eligibleRows(answer.value.rows,'latest-nf').at(-1);
    const value=html('strong',row?metricNumber.format(row.value):'—');
    if(row)value.title=String(row.value);
    item.append(html('span',label),value);
-   const note=html('p',row?`${row.year} 年 · ${INDICATORS[code][1]}`:loaded?'無非 F 有值年份':failureLabel(answer.reason));
+   const note=html('p',row?`${row.year} 年 · ${INDICATORS[code][1]}`:loaded?'無非 F 有值年份':answer?failureLabel(answer.reason):'讀取中…');
    if(loaded)note.append(doc.createTextNode(' · '),source(answer.value));
    item.append(note);return item;
   }));
-  const main=byCode.get(plan.spec.indicator),[name,unit]=INDICATORS[plan.spec.indicator];
-  chartTitle.textContent=`${name} · ${plan.spec.first}–${plan.spec.last} 年（${unit}）`;
-  trend.hidden=false;
-  if(main.status==='fulfilled'){
-   const sets=[{r:main.value,i:0,rows:main.value.rows,label:ECONOMIES[plan.spec.economy]}];
-   const {columns}=trendChart('auto',sets,plan.spec.first,plan.spec.last);
-   renderTrendPlot(plot,sets,{first:plan.spec.first,last:plan.spec.last,unit,columns,small:true,format:String});
-  }else plot.replaceChildren(html('p','趨勢未能讀取：'+failureLabel(main.reason)));
-  retry.hidden=settled.every(item=>item.status==='fulfilled');
-  const note=retry.hidden?'各指標顯示範圍內最新的非 F 有值年份。':'部分數據未能讀取，可重試概覽。';
-  const snapshot=settled.find(item=>item.value?.snapshot)?.value;
+  const main=byCode.get(spec.indicator),[name,unit]=INDICATORS[spec.indicator];
+  chartTitle.textContent=`${name} · ${spec.first}–${spec.last} 年（${unit}）`;
+  trend.hidden=!main;
+  if(main?.status==='fulfilled'){
+   const sets=[{r:main.value,i:0,rows:main.value.rows,label:ECONOMIES[spec.economy]}];
+   const {columns}=trendChart('auto',sets,spec.first,spec.last);
+   renderTrendPlot(plot,sets,{first:spec.first,last:spec.last,unit,columns,small:true,format:String});
+  }else if(main)plot.replaceChildren(html('p','趨勢未能讀取：'+failureLabel(main.reason)));
+  const received=[...byCode.values()],complete=byCode.size===codes.length;
+  retry.hidden=!complete||received.every(item=>item.status==='fulfilled');
+  const note=!complete?'正在讀取 WDI 數據…':retry.hidden?'各指標顯示範圍內最新的非 F 有值年份。':'部分數據未能讀取，可重試失敗資料。';
+  const snapshot=received.find(item=>item.value?.snapshot)?.value;
   status.textContent=snapshot?`${note} WDI 更新 ${snapshot.updated}，快照擷取 ${snapshot.fetchedAt.slice(0,10)}（UTC）。`:note;
  }
- async function readOverview(){
-  if(loading||!queued)return;
-  const plan=queued;queued=null;loading=true;
-  try{
-   const settled=await Promise.allSettled(plan.codes.map(indicator=>read(inputFor({...plan.spec,indicator}),true)));
-   if(plan.revision===revision)showOverview(plan,settled);
-  }finally{loading=false;if(queued)readOverview()}
+ function readOverview(plan){
+  const pending=plan.codes.filter(code=>plan.results.get(code)?.status!=='fulfilled');
+  for(const code of pending)plan.results.delete(code);
+  showOverview(plan);
+  const finish=(code,result)=>{
+   if(overview!==plan)return;
+   plan.results.set(code,result);showOverview(plan);
+  };
+  for(const indicator of pending){
+   read(inputFor({...plan.spec,indicator}),true,plan.controller.signal).then(
+    value=>finish(indicator,{status:'fulfilled',value}),
+    reason=>finish(indicator,{status:'rejected',reason}));
+  }
  }
  function refresh(){
-  clearTimeout(timer);queued=null;revision++;resetComparison();showSelection();
+  clearTimeout(timer);overview?.controller.abort();overview=null;resetComparison();showSelection();
   const spec=current();metrics.replaceChildren();trend.hidden=true;retry.hidden=true;
   if(!spec){status.textContent='請選擇指標及有效年份（最多 40 年）。';return}
-  status.textContent='正在讀取世界銀行數據…';
+  status.textContent='正在讀取 WDI 數據…';
   const codes=[...new Set([...METRICS.map(([code])=>code),spec.indicator])];
-  timer=setTimeout(()=>{queued={spec,codes,revision};readOverview()},200);
+  const plan={spec,codes,controller:new AbortController(),results:new Map()};
+  overview=plan;
+  timer=setTimeout(()=>readOverview(plan),200);
  }
  function selectIndicator(){if(economy)refresh()}
  search.addEventListener('input',renderOptions);
@@ -137,7 +158,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  });
  period.s.addEventListener('change',()=>{applyPeriod();selectIndicator()});
  for(const {field} of [from,to])field.addEventListener('input',selectIndicator);
- retry.addEventListener('click',refresh);
+ retry.addEventListener('click',()=>{if(overview&&!retry.hidden)readOverview(overview)});
  add.addEventListener('click',()=>{
   if(pinned.has(economy))pinned.delete(economy);
   else if(economy&&pinned.size<MAX_ECONOMIES)pinned.add(economy);
@@ -149,25 +170,43 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   resetComparison();const ticket=comparisonRevision;
   const [primary,...others]=codes;
   comparisonHost.setAttribute('aria-busy','true');compareStatus.hidden=false;
+  if(profile)$('explorer-results').hidden=false;
   compareStatus.textContent=others.length?'正在準備同年比較…':'正在讀取原值…';
   $('explorer-results').focus();
   const active=()=>comparisonRevision===ticket;
   try{
-   const [response,renderer]=await Promise.all([read(inputFor({...spec,economy:primary}),true),loadChart()]);
+   const [response,renderer]=await Promise.all([read(inputFor({...spec,economy:primary}),true),profile?null:loadChart()]);
    if(!active())return;
    const {unit}=renderResult(doc,response,false);
    chart.setAttribute('data-compare-preset',[primary,spec.indicator,spec.first,spec.last,...others,';'].join('|'));
    result.hidden=false;
-   const compare=renderer.renderChart(chart,response,unit,false,{showEmpty:true,query:input=>read(input,true)});
-   if(others.length){chart.querySelector('.trend-compare').open=true;await compare()}
+   if(!profile){
+    const compare=renderer.renderChart(chart,response,unit,false,{showEmpty:true,query:input=>read(input,true)});
+    if(others.length){chart.querySelector('.trend-compare').open=true;await compare()}
+   }
    if(active())compareStatus.hidden=true;
-  }catch(error){if(active())compareStatus.textContent='未能載入數據：'+failureLabel(error)+'。請稍後再試。'}
+  }catch(error){if(active()){
+   compareStatus.textContent='未能載入數據：'+failureLabel(error)+'。請稍後再試。';
+   compareRetry.onclick=()=>showComparison(codes);compareRetry.hidden=false;
+  }}
   finally{if(active())comparisonHost.removeAttribute('aria-busy')}
  }
  $('explorer-compare').addEventListener('click',()=>showComparison([...pinned]));
  raw.addEventListener('click',()=>showComparison([economy]));
- comparisonHost.append(result);
  showSelection();
+ if(profile){
+  $('map-explorer').classList.add('explorer-profile-page');
+  doc.querySelector('.explorer-map').hidden=true;
+  const heading=$('explorer-heading');
+  heading.textContent=ECONOMIES[profile]+' · WDI 基本檔案';
+  doc.title=heading.textContent+' | Global Economy Explorer';
+  const back=html('a','← 返回世界地圖');back.href='./wdi-review.html?economy='+profile;
+  heading.before(back);
+  $('explorer-intro-text').textContent='資料來源：World Bank WDI';
+  $('explorer-comparison-heading').textContent='原值與來源';
+  for(const button of [add,$('explorer-compare'),$('explorer-count'),$('explorer-selection')])button.hidden=true;
+  selectEconomy(profile);
+ }
 }
 
-export {mountExplorer};
+export {mountExplorer,profileHref};

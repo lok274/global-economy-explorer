@@ -6,7 +6,7 @@ import {comparisonBar} from './chart-presentation.js';
 import {mapMarkerGroups} from './map-marker-groups.js';
 const NS='http://www.w3.org/2000/svg',LABELS={unqueried:'未查詢',unreturned:'未回傳',missing:'來源缺值',forecast:'F 預測',failed:'查詢失敗',value:'有值（非 F）'};
 const REGION_COLORS=['#137264','#9b5420','#385d9d','#934a72','#51752d','#9b4640','#76539d'];
-function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPinned=()=>false}={}){
+function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPinned=()=>false,initialEconomy}={}){
  const explorer=typeof onSelect==='function';
  const doc=host.ownerDocument,get=id=>doc.getElementById(id),el=(t,v='',cls='')=>{const e=doc.createElement(t);e.textContent=v;if(cls)e.className=cls;return e};
  const svg=(t,attrs)=>{const e=doc.createElementNS(NS,t);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e};
@@ -196,6 +196,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPi
  }
  run.addEventListener('click',()=>runSample());retry.addEventListener('click',()=>runSample(true));
  reset();populate();
+ if(explorer&&ids.includes(initialEconomy))queueMicrotask(()=>choose(initialEconomy));
  if(explorer&&typeof ResizeObserver==='function')new ResizeObserver(()=>draw()).observe(graphHost);
  return draw;
 }

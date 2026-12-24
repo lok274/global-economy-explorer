@@ -2,24 +2,8 @@
 import {querySpec} from './simple-query.js';
 import {failureLabel,retryableGateway} from './query-transport.js';
 import {rememberRecent} from './query-history.js';
-export function queryCache(query,now=()=>new Date()){
- const current=new Map(),pending=new Map(),TTL=5*60*1000;
- return function read(input,reuse=false){
-  const key=querySpec(input,now()).url,t=now().getTime(),entry=current.get(key);
-  if(pending.has(key))return pending.get(key);
-  if(reuse&&entry&&t>=entry.at&&t-entry.at<TTL){
-   current.delete(key);current.set(key,entry);return Promise.resolve(entry.result);
-  }
-  current.delete(key);
-  const work=Promise.resolve().then(()=>query(input)).then(result=>{
-   const spec=querySpec(input,now());
-   if(result.economy!==spec.economy||result.indicator!==spec.indicator||result.first!==spec.first||result.last!==spec.last)throw Error('查詢範圍不符');
-   current.set(key,{result,at:now().getTime()});if(current.size>32)current.delete(current.keys().next().value);
-   return result;
-  }).finally(()=>pending.delete(key));
-  pending.set(key,work);return work;
- }
-}
+import {queryCache} from './query-cache.js';
+export {queryCache};
 export function primaryController({doc,controls,auto,valid,applyPeriod,query,now,loadResult,loadChart,pause=()=>new Promise(resolve=>setTimeout(resolve,1000))}){
  const [economy,indicator,period,from,to,,,button]=controls,$=id=>doc.getElementById(id),status=$('query-status'),section=$('query-result'),chart=$('query-chart');
  const read=queryCache(query,now);

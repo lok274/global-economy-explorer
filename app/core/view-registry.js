@@ -44,5 +44,5 @@ function routeReady(plan){return plan.features.every(featureReady)&&plan.data.ev
 function prepareRoute(plan){return Promise.all([Promise.all(plan.features.map(loadFeature)),prepareTeachingGroups(plan.data)]);}
 function renderRoute(plan){const [k,fn]=plan.render;return loadedFeature(k)[fn]();}
 function bindViewEvents(plan){for(const [k,fn] of plan.binders)loadedFeature(k)[fn]();}
-function configureViews(){configureRouter({plan:routePlan,ready:routeReady,prepare:prepareRoute,draw:renderRoute,bind:bindViewEvents});}
+function configureViews({allowView}={}){configureRouter({plan:routePlan,ready:routeReady,prepare:prepareRoute,draw:renderRoute,bind:bindViewEvents,allowView});}
 export { bindViewEvents, configureViews, prepareRoute, routePlan, routeReady };

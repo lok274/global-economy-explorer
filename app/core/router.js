@@ -8,7 +8,7 @@ import { COMPARISON_DATA_MODES } from "../../data/comparison-engine.js";
 /* Navigation, workspace status, view dispatch and rebind lifecycle. */
 function updateHeaderBadges() {
   const badge = document.getElementById('compare-count-badge');
-  badge.textContent = state.compareIds.length;
+  if(badge)badge.textContent = state.compareIds.length;
   const activeEc = researchRepository.catalog.getEconomy(state.activeEconomyId);
   const pill = document.getElementById('nav-active-economy-pill');
   if (pill && activeEc) pill.textContent = activeEc.name;
@@ -20,6 +20,7 @@ function updateHeaderBadges() {
 }
 
 function setView(viewName, extra = {}) {
+  if(routing?.allowView&&!routing.allowView(viewName))return false;
   const patch=navigationStatePatch(viewName,extra);
   const previousMode=state.compareDataMode;
   if(!patch||!updateState(patch,'route/navigate'))return false;

@@ -33,7 +33,7 @@ const assert=require('node:assert/strict'),{htmlEntries,read,reachableModuleGrap
  assert.ok(htmlEntries(read('finops.html'))[0].archived);
  // Stage 110: inactive data blocks never start a legacy browser module unless explicitly requested.
  const vm=require('node:vm'),gate=read('app/core/archive-entry.js');
- const retired=['index','governance','monitoring','lineage','metadata','contracts','migration','regression','configuration','release','incidents','changes','services','performance','finops'];
+ const retired=['governance','monitoring','lineage','metadata','contracts','migration','regression','configuration','release','incidents','changes','services','performance','finops'];
  for(const name of retired){
   const html=read(name+'.html'),entries=htmlEntries(html),main=entries.find(e=>e.type==='module');
   assert.equal(main.archived,true);assert.equal(entries.at(-1).file,'app/core/archive-entry.js');
@@ -45,7 +45,7 @@ const assert=require('node:assert/strict'),{htmlEntries,read,reachableModuleGrap
  const route=(search,hash='',research=false)=>{
   const loads=[],redirects=[],loc={search,hash,replace:u=>redirects.push(u)},bootstrap='./runtime/test/console.js';
   const doc={querySelector:()=>({id:research?'research-archive':'',dataset:{src:bootstrap}}),createElement:t=>{assert.equal(t,'script');return {}},head:{append:e=>loads.push(e)}};
-  vm.runInNewContext(gate,{document:doc,location:loc});
+  vm.runInNewContext(gate,{document:doc,location:loc,URLSearchParams});
   return {loads,redirects};
  };
  for(const search of ['', '?archive=0','?archive=10','?archive=1x','?xarchive=1','?query=1','?other=archive=1']){
@@ -54,9 +54,10 @@ const assert=require('node:assert/strict'),{htmlEntries,read,reachableModuleGrap
  for(const search of ['?archive=1','?archive=1&batch=example','?x=2&archive=1']){
   const q=route(search);assert.equal(q.redirects.length,0);assert.equal(q.loads.length,1);assert.equal(q.loads[0].type,'module');assert.equal(q.loads[0].src,'./runtime/test/console.js');
  }
- assert.equal(route('','#gese-compare-v1=x',true).loads.length,1);assert.deepEqual(route('','#gese-compare-v1=x').redirects,['wdi-review.html']);
- assert.ok(read('wdi-review.js').includes('get("archive")!=="1"'));
- assert.ok(read('wdi-review.html').includes('href="./index.html?archive=1"')&&read('wdi-review.html').includes('href="./recovery.html"'));
+ assert.deepEqual(route('','#gese-compare-v1=x').redirects,['wdi-review.html']);
+ assert.ok(htmlEntries(read('index.html')).every(e=>!e.archived));
+ assert.ok(read('wdi-review.js').includes("params.has('archive')")&&read('wdi-review.js').includes("params.get('review')==='1'"));
+ assert.ok(!read('wdi-review.html').includes('href="./index.html?archive=1"')&&read('wdi-review.html').includes('href="./recovery.html"'));
  assert.ok(read('release/policy.js').includes("p==='app/core/archive-entry.js'"));
  // The automated core controls remain; obsolete samples and redundant daily checks stop.
  const workflow=read('.github/workflows/data-observability.yml'),checks=read('scripts/observability.js'),ci=read('.github/workflows/research-validation.yml');
