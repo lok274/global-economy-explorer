@@ -1,4 +1,4 @@
-import {ECONOMIES,INDICATORS,querySpec} from './simple-query.js';
+import {ECONOMIES,INDICATORS,querySpec,statusLabel,uisSource} from './simple-query.js';
 import {comparisonCodes,fetchComparisons,chartable} from './trend-model.js';
 export const COLORS=['#176c76','#ba5a22','#4a5faf','#8a4b83','#356e32'],DASH=['','8 4','3 3','10 3 2 3','2 5'];
 const compact=new Intl.NumberFormat('zh-HK',{notation:'compact',maximumSignificantDigits:4});
@@ -11,9 +11,10 @@ export function comparisonDOM(doc){
   for(const [v,t] of items){const o=html('option',t);o.value=v;s.append(o)}l.append(s);return {l,s};
  }
  function btn(id,text){const b=html('button',text,'outline');b.type='button';b.id=id;return b}
- function source(r){
-  const a=html('a','原始來源 ↗');
-  a.href=querySpec({economy:r.economy,indicator:r.indicator,from:String(r.first),to:String(r.last)}).url;
+ function source(r,point){
+  const uis=point?.supplement;
+  const a=html('a',uis?'UNESCO UIS ↗':'原始來源 ↗');
+  a.href=uis?uisSource(uis.sourceVersion):querySpec({economy:r.economy,indicator:r.indicator,from:String(r.first),to:String(r.last)}).url;
   a.target='_blank';a.rel='noopener noreferrer';return a;
  }
  return {html,svg,select,btn,source};
@@ -69,7 +70,8 @@ export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,include
      y:p.value===0?py-1:Math.min(py,y(0)),height:p.value===0?2:Math.abs(py-y(0)),
      ...(forecast?{'stroke-dasharray':'3 2'}:{})
     }):svg('circle',{...series,cx:px,cy:py,r:5,class:forecast?'query-forecast':'query-dot','stroke-width':forecast?2:1});
-    mark.append(svg('title',{},(label?label+' · ':'')+p.year+' 年：'+format(p.value)+' '+unit+(forecast?'（預測）':'')));
+    if(p.supplement)mark.setAttribute('data-source','uis');
+    mark.append(svg('title',{},(label?label+' · ':'')+p.year+' 年：'+format(p.value)+' '+unit+(forecast?'（預測）':p.supplement?' · '+statusLabel(p):'')));
     bindYear(mark,p.year);prev=p;
    }
   }

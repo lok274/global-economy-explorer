@@ -40,6 +40,7 @@
 .query-chart-scroll svg{display:block;width:100%;min-width:480px;max-width:900px;height:auto}
 .query-chart-scroll text{font-size:12px;fill:var(--ink)}.query-grid{stroke:var(--line)}.query-axis,.query-zero{stroke:#607185}.query-zero{stroke-dasharray:4 3}
 .query-trend{stroke-width:2.5}.query-forecast{fill:#fff;stroke-width:2}
+[data-source=uis]{fill:#fff;stroke-dasharray:2 2}
 .query-value strong{font-size:clamp(19px,3vw,30px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 
 .trend-panel{min-width:0}.trend-panel h3{margin:4px 0 10px}.trend-toolbar,.trend-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}

@@ -69,7 +69,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
    if(!p)continue;
    if(chartable(p))shown++;
    const reason=p.returned===false?'API 未回傳':p.reason||'無數據';
-   items.append(html('li',labelFor(r)+'：'+fmt(p.value,m)+(p.value===null?'（'+reason+'）':' '+u)+(m!=='raw'?'；原值 '+fmt(p.raw,'raw')+' '+unit:'')+(p.status==='F'?'；F（預測）':'')+(p.footnote?'；'+p.footnote:'')));
+   items.append(html('li',labelFor(r)+'：'+fmt(p.value,m)+(p.value===null?'（'+reason+'）':' '+u)+(m!=='raw'?'；原值 '+fmt(p.raw,'raw')+' '+unit:'')+(p.status==='F'?'；F（預測）':p.supplement?'；'+statusLabel(p):'')+(p.footnote?'；'+p.footnote:'')));
   }
   detail.replaceChildren(html('strong',y+' 年'),items.children.length?items:html('p','沒有顯示中的經濟體。'));
   if(shown<items.children.length)detail.append(html('p',`本年可繪製 ${shown} / ${items.children.length} 個顯示中的經濟體。`,'trend-note'));
@@ -158,7 +158,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
    d.append(html('summary',labelFor(r)+' · 原始值及來源'),html('p','來源更新：'+(r.updated||'未提供')+'；擷取時間（UTC）：'+r.fetchedAt));
    for(const t of ['年份','原始值','單位','來源狀態','備註'])tr.append(html('th',t));head.append(tr);
    for(const p of r.rows){const row=html('tr');for(const t of [String(p.year),fmt(p.value,'raw'),unit,statusLabel(p),p.footnote||'—'])row.append(html('td',t));body.append(row)}
-   table.append(html('caption',labelFor(r)+' · 即時 WDI 來源數值'),head,body);const scroll=html('div','','scroll');scroll.append(table);
+   table.append(html('caption',labelFor(r)+' · 探索資料原始數值'),head,body);const scroll=html('div','','scroll');scroll.append(table);
    d.append(scroll,source(r));evidence.append(d);
   }
  }
