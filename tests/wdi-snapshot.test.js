@@ -93,6 +93,10 @@ const os=require('node:os'),path=require('node:path');
   assert.equal(unavailable.length,3);assert.ok(unavailable.every(url=>url.startsWith(root)));
 
   const attempts=new Map(),inFlight=new Map(),pauses=[];
+  const shardFiles=new Map(await Promise.all(['HKG','USA','CAN'].map(async code=>{
+   const file=`${first.version}/${code}/${GROUP_BY_INDICATOR.get(GDP)}.json`;
+   return [file,await readFile(path.join(a,file))];
+  })));
   const flush=()=>new Promise(resolve=>setImmediate(resolve));
   let highWater=0;
   const batched=createSnapshotReader(root,async url=>{
@@ -102,7 +106,8 @@ const os=require('node:os'),path=require('node:path');
    const status=await new Promise(resolve=>{inFlight.set(code,resolve);highWater=Math.max(highWater,inFlight.size)});
    inFlight.delete(code);
    if(status===504)return new Response('',{status});
-   return new Response(await readFile(path.join(a,file)));
+   assert.ok(shardFiles.has(file));
+   return new Response(shardFiles.get(file));
   },{pause:async ms=>pauses.push(ms)});
   const cancelled=new AbortController();
   const work=['HKG','USA','CAN'].map(code=>batched(spec(code,GDP),now));
@@ -112,9 +117,11 @@ const os=require('node:os'),path=require('node:path');
   assert.deepEqual([...inFlight.keys()],['HKG','USA']);
   cancelled.abort();await stale;
   inFlight.get('USA')(504);
-  for(let i=0;i<30&&!inFlight.has('CAN');i++)await flush();
+  await flush();
+  assert.deepEqual([...inFlight.keys()],['HKG','CAN']);
   inFlight.get('CAN')(200);inFlight.get('HKG')(200);
-  for(let i=0;i<30&&!inFlight.has('USA');i++)await flush();
+  await flush();
+  assert.deepEqual([...inFlight.keys()],['USA']);
   inFlight.get('USA')(200);
   await Promise.all([...work,sameShard]);
   assert.equal(highWater,2);
