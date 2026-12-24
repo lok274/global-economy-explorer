@@ -40,7 +40,10 @@ const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-mani
  for(const p of ['write','maintain','admin'])ok(access.isReviewerPermission(p));for(const p of ['maintain','admin'])ok(access.isAuthorizerPermission(p));
  for(const p of [undefined,null,'read','triage','owner','WRITE','__proto__',{},'write']){if(p!=='write')ok(!access.isReviewerPermission(p));ok(!access.isAuthorizerPermission(p))}
  ok(!fs.existsSync(path.join(root,'scripts/review/github-attestation.js')));ok(!require('../scripts/publication/pipeline').authorize);
- eq(s.checkPages(),[]);eq(s.checkWorkflows().findings,[]);eq(s.checkWorkflows().files,3);
+ eq(s.checkPages(),[]);eq(s.checkWorkflows().findings,[]);eq(s.checkWorkflows().files,4);
+ const workflow='.github/workflows/wdi-pages.yml';
+ ok(s.checkWorkflows([workflow],name=>read(name).replace('pages: write','contents: write')).findings.some(item=>item.rule==='pages-deploy-job-not-bounded'));
+ ok(s.checkWorkflows([workflow],name=>read(name).replace("github.event.workflow_run.event == 'push'","github.event.workflow_run.event == 'pull_request'")).findings.some(item=>item.rule==='pages-source-not-trusted'));
  for(const page of s.PAGES){const policy=s.csp(page);ok(policy.includes("script-src 'self';"));ok(!policy.includes("script-src 'self' 'unsafe-inline'"));ok(policy.includes("object-src 'none'"));ok(policy.includes("form-action 'none'"));eq(policy.includes('https://api.github.com'),page==='monitoring.html');eq(policy.includes('https://api.worldbank.org'),page==='wdi-review.html');ok(read(page).includes(policy))}
  const proj=s.build();
  for(const [p,text] of Object.entries(proj.files))eq(read(p),text);
@@ -55,7 +58,7 @@ const {root,read,reachableModuleGraph,htmlEntries}=require('../scripts/site-mani
  const {SECURITY_INDEX:baseline}=await import('../data/security-index.js'),{INTEGRITY_SUMMARY}=await import('../security/integrity-summary.js');
  eq(SECURITY_INDEX.integrity,INTEGRITY_SUMMARY);eq(SECURITY_INDEX,JSON.parse(JSON.stringify(proj.index)));
  const {integrity:baseMetrics,...basePolicy}=baseline,{integrity:liveMetrics,...livePolicy}=SECURITY_INDEX;
- eq(livePolicy,(await import("../security/review-retirement.js")).retiredReviewPolicy(basePolicy));eq(Object.keys(INTEGRITY_SUMMARY).sort(),['bytes','groups','manifestSha256','total']);
+ eq(livePolicy,(await import("../security/review-retirement.js")).snapshotPagesPolicy(basePolicy));eq(Object.keys(INTEGRITY_SUMMARY).sort(),['bytes','groups','manifestSha256','total']);
  ok(!Object.hasOwn(proj.files,'data/security-index.js'));ok(Object.hasOwn(proj.files,'security/integrity-summary.js'));
  const records=await verifyInventory(SECURITY_INTEGRITY,SECURITY_INDEX,{digest:webcrypto.subtle});eq(records.length,SECURITY_INDEX.integrity.total);
  await assert.rejects(()=>verifyInventory({...SECURITY_INTEGRITY,records:SECURITY_INTEGRITY.records.map((r,i)=>i? r:{...r,path:'data/../other.js'})},SECURITY_INDEX,{digest:webcrypto.subtle}),/不合法/);n++;

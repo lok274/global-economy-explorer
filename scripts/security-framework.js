@@ -4,11 +4,11 @@ const {root,read,htmlEntries}=require('./site-manifest');
 const {classify,mayPublish,validPath,PRIVATE_DIRS,CLASSIFICATIONS}=require('./security/classification');
 const {credentialSignals,createPublicTextScanner}=require('./security/credential-check');
 const {ACCESS_MATRIX}=require('./security/access');
-const {retiredReviewPolicy}=require('../security/review-retirement.js');
+const {snapshotPagesPolicy,WDI_PAGES_WORKFLOW,WDI_PAGES_ACTIONS}=require('../security/review-retirement.js');
 const POLICY='security-framework-1.0.0';
 const PAGES=['index.html','wdi-review.html','governance.html','monitoring.html','security.html','lineage.html','metadata.html','contracts.html','migration.html','regression.html','configuration.html','release.html','recovery.html','incidents.html','changes.html','services.html','performance.html','finops.html'];
 // Verified v4 tag resolutions in their upstream repositories. Changing pins requires reviewed policy update.
-const ACTIONS=Object.freeze({'actions/checkout':'11d5960a326750d5838078e36cf38b85af677262','actions/setup-node':'49933ea5288caeca8642d1e84afbd3f7d6820020','actions/upload-artifact':'ea165f8d65b6e75b540449e92b4886f43607fa02'});
+const ACTIONS=Object.freeze({'actions/checkout':'11d5960a326750d5838078e36cf38b85af677262','actions/setup-node':'49933ea5288caeca8642d1e84afbd3f7d6820020','actions/upload-artifact':'ea165f8d65b6e75b540449e92b4886f43607fa02',...WDI_PAGES_ACTIONS});
 const INTEGRITY='data/security-integrity.js',INDEX='data/security-index.js',SUMMARY='security/integrity-summary.js';
 const HASH_EXCLUSIONS=new Set([INDEX,INTEGRITY,'data/acceptance-release.js','data/acceptance-reviews.js']);
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -64,11 +64,44 @@ function scanPublicTree({base=root,files=repoFiles({base}),contents=null}={}){
  const unique=[...new Map(findings.map(x=>[x.file+'\0'+x.rule,x])).values()].sort((a,b)=>a.file.localeCompare(b.file)||a.rule.localeCompare(b.rule));
  return {files:files.length,counts,findings:unique};
 }
-function checkWorkflows(files=repoFiles()){
+const PAGES_DEPLOY_JOB=[
+ '  deploy:',
+ '    needs: build',
+ "    if: needs.build.outputs.publish == 'true'",
+ '    runs-on: ubuntu-latest',
+ '    permissions:',
+ '      pages: write',
+ '      id-token: write',
+ '    environment:',
+ '      name: github-pages',
+ '      url: ${{ steps.pages.outputs.page_url }}',
+ '    steps:',
+ '      - name: Deploy the verified artifact',
+ '        id: pages',
+ '        uses: actions/deploy-pages@'+WDI_PAGES_ACTIONS['actions/deploy-pages']+' # v4'
+].join('\n');
+const PAGES_BUILD_GUARD=[
+ 'jobs:',
+ '  build:',
+ '    if: >-',
+ "      github.repository == 'lok274/global-economy-explorer' && github.ref == 'refs/heads/gh-pages' &&",
+ "      (github.event_name == 'workflow_dispatch' || vars.WDI_PAGES_ACTIVE == 'true') &&",
+ "      (github.event_name != 'workflow_run' ||",
+ "       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&",
+ "        github.event.workflow_run.head_branch == 'gh-pages' && github.event.workflow_run.head_repository.full_name == github.repository))"
+].join('\n');
+function checkWorkflows(files=repoFiles(),reader=read){
  const paths=files.filter(p=>/^\.github\/workflows\/.*\.yml$/.test(p)),findings=[],uses=[];
  for(const f of paths){
-  const text=read(f),fail=rule=>findings.push({file:f,rule});
-  if(!/^permissions:\s*\n(?:  [a-z-]+: read\s*\n)+/m.test(text)||/^\s*permissions:\s*(?:write-all|read-all|\{)/m.test(text)||/^\s*[a-z-]+:\s*['"]?write(?:-all)?['"]?\s*(?:#.*)?$/m.test(text))fail('workflow-permissions-not-explicit-read-only');
+  const text=reader(f),fail=rule=>findings.push({file:f,rule});
+  let readOnly=text;
+  if(f===WDI_PAGES_WORKFLOW){
+   const split=text.indexOf('\n  deploy:');
+   if(split<0||text.slice(split+1).trimEnd()!==PAGES_DEPLOY_JOB)fail('pages-deploy-job-not-bounded');
+   else readOnly=text.slice(0,split);
+   if(!readOnly.includes('\n'+PAGES_BUILD_GUARD+'\n')||/^  pull_request\s*:/m.test(readOnly))fail('pages-source-not-trusted');
+  }
+  if(!/^permissions:\s*\n(?:  [a-z-]+: read\s*\n)+/m.test(readOnly)||/^\s*permissions:\s*(?:write-all|read-all|\{)/m.test(readOnly)||/^\s*[a-z-]+:\s*['"]?write(?:-all)?['"]?\s*(?:#.*)?$/m.test(readOnly))fail('workflow-permissions-not-explicit-read-only');
   if(/\bpull_request_target\s*:/.test(text))fail('privileged-pr-trigger');
   const lines=text.split('\n');
   for(let i=0;i<lines.length;i++){
@@ -76,6 +109,7 @@ function checkWorkflows(files=repoFiles()){
    if(!m){if(/^\s*(?:-\s*)?uses\s*:/.test(lines[i]))fail('unrecognized-action-reference');continue;}
    const [action,ref]=m[1].split('@');uses.push({file:f,action,ref:ref||''});
    if(!Object.hasOwn(ACTIONS,action)||ref!==ACTIONS[action]||!(/^[0-9a-f]{40}$/).test(ref||''))fail('action-not-approved-full-sha');
+   if(Object.hasOwn(WDI_PAGES_ACTIONS,action)&&(f!==WDI_PAGES_WORKFLOW||action==='actions/deploy-pages'&&readOnly.includes(m[1])))fail('pages-action-outside-approved-job');
    if(action==='actions/checkout'){
     const step=[];for(let j=i+1;j<lines.length&&!/^\s*-\s/.test(lines[j]);j++)step.push(lines[j]);
     if(!step.some(l=>/^\s*persist-credentials:\s*false\s*$/.test(l)))fail('checkout-retains-token');
@@ -131,13 +165,13 @@ function build(){
  const baseline=JSON.parse(read(INDEX).split('const SECURITY_INDEX = ')[1].split(';\nexport { SECURITY_INDEX };')[0]);
  const {integrity:oldIntegrity,...oldPolicy}=baseline,{integrity:currentIntegrity,...currentPolicy}=index;
  // Explicit owner-authorized retirement: only the two removed read-only workflows.
- const expected=['.github/workflows/data-observability.yml','.github/workflows/research-validation.yml','.github/workflows/wdi-etl.yml'];
+ const expected=['.github/workflows/data-observability.yml','.github/workflows/research-validation.yml','.github/workflows/wdi-etl.yml',WDI_PAGES_WORKFLOW];
  const actual=walk().filter(f=>/^\.github\/workflows\/.*\.ya?ml$/.test(f)).sort();
  if(json(index.access)!==json(oldPolicy.access)||json(index.classifications)!==json(oldPolicy.classifications))throw Error('Original security access and classification policy differs from baseline.');
- const revised=retiredReviewPolicy(oldPolicy);
+ const revised=snapshotPagesPolicy(oldPolicy);
  // The exact owner-authorized role labels retire identities; no grants or pins change.
  index.access=revised.access;index.classifications=revised.classifications;currentPolicy.access=revised.access;currentPolicy.classifications=revised.classifications;
- if(json(actual)!==json(expected)||json(revised)!==json(currentPolicy))throw Error('Security policy differs from the exact authorized workflow retirement.');
+ if(json(actual)!==json(expected)||json(revised)!==json(currentPolicy))throw Error('Security policy differs from the reviewed workflow projection.');
  return {inventory,index,files:{[INTEGRITY]:'// Generated exact data file fingerprints. No raw contents.\nconst SECURITY_INTEGRITY = '+json(inventory).trimEnd()+';\nexport { SECURITY_INTEGRITY };\n',[SUMMARY]:'// Generated public aggregate counts and digest only; no access policies, file paths or identity information.\nconst INTEGRITY_SUMMARY = '+json(currentIntegrity).trimEnd()+';\nexport { INTEGRITY_SUMMARY };\n'}};
 }
 function main(){

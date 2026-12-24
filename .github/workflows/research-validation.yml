@@ -27,6 +27,8 @@ jobs:
           node-version: '22'
       - name: Validate bounded WDI source resilience and diagnostic replay
         run: node tests/source-resilience.test.js
+      - name: Validate WDI snapshots, clustering and fortnight scheduling
+        run: node tests/wdi-snapshot.test.js
       # Stage 93: one fail-closed shell step, each full test retains its own Node process.
       - name: Validate legacy review and closure compatibility
         shell: bash

@@ -110,7 +110,9 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
    renderTrendPlot(plot,sets,{first:plan.spec.first,last:plan.spec.last,unit,columns,small:true,format:String});
   }else plot.replaceChildren(html('p','趨勢未能讀取：'+failureLabel(main.reason)));
   retry.hidden=settled.every(item=>item.status==='fulfilled');
-  status.textContent=retry.hidden?'各指標顯示範圍內最新的非 F 有值年份。':'部分數據未能讀取，可重試概覽。';
+  const note=retry.hidden?'各指標顯示範圍內最新的非 F 有值年份。':'部分數據未能讀取，可重試概覽。';
+  const snapshot=settled.find(item=>item.value?.snapshot)?.value;
+  status.textContent=snapshot?`${note} WDI 更新 ${snapshot.updated}，快照擷取 ${snapshot.fetchedAt.slice(0,10)}（UTC）。`:note;
  }
  async function readOverview(){
   if(loading||!queued)return;

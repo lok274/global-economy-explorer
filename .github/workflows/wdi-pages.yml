@@ -1,0 +1,125 @@
+name: WDI snapshots and Pages
+on:
+  schedule:
+    - cron: '30 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: 'Collect a full WDI snapshot'
+        type: boolean
+        default: true
+      publish:
+        description: 'Deploy the verified site if the Pages migration is enabled'
+        type: boolean
+        default: false
+  workflow_run:
+    workflows: [Research coverage and acceptance validation]
+    branches: [gh-pages]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: wdi-pages-gh-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: >-
+      github.repository == 'lok274/global-economy-explorer' && github.ref == 'refs/heads/gh-pages' &&
+      (github.event_name == 'workflow_dispatch' || vars.WDI_PAGES_ACTIVE == 'true') &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'gh-pages' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    outputs:
+      publish: ${{ steps.site.outputs.publish }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Gate the UTC fortnight
+        id: slot
+        env:
+          EVENT: ${{ github.event_name }}
+          REFRESH: ${{ inputs.refresh }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == schedule && "$(node scripts/wdi-snapshots/collect.js --due)" != true ]]; then
+            echo 'Off week. No upstream queries or Pages deployment.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo 'run=true' >> "$GITHUB_OUTPUT"
+          if [[ "$EVENT" == schedule || "$REFRESH" == true ]]; then echo 'refresh=true' >> "$GITHUB_OUTPUT"; fi
+      - name: Recover the last verified snapshot
+        if: steps.slot.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-output
+          trusted_runs=$(gh api "repos/$GH_REPO/actions/workflows/wdi-pages.yml/runs?branch=gh-pages&status=success&per_page=100" --jq '[.workflow_runs[].id]')
+          run_id=$(gh api "repos/$GH_REPO/actions/artifacts?name=wdi-explorer-cache&per_page=100" | jq -r --argjson runs "$trusted_runs" \
+            '[.artifacts[] | select(.expired == false and (.workflow_run.id as $id | $runs | index($id)))] | first | .workflow_run.id // empty')
+          if [[ -n "$run_id" ]]; then
+            gh run download "$run_id" --name wdi-explorer-cache --dir release-output/previous-cache
+            node scripts/wdi-snapshots/collect.js --verify release-output/previous-cache
+          fi
+      - name: Collect and validate a complete WDI snapshot
+        if: steps.slot.outputs.refresh == 'true'
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -d release-output/previous-cache ]]; then args+=(release-output/previous-cache); fi
+          node scripts/wdi-snapshots/collect.js --refresh release-output/wdi-cache "${args[@]}"
+      - name: Build the Pages candidate from the verified snapshot
+        id: site
+        if: steps.slot.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ACTIVE: ${{ vars.WDI_PAGES_ACTIVE }}
+          EVENT: ${{ github.event_name }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          if [[ ! -d release-output/wdi-cache ]]; then mv release-output/previous-cache release-output/wdi-cache; fi
+          node scripts/wdi-snapshots/pages.js "$COMMIT" release-output/wdi-cache release-output/wdi-site | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ "$ACTIVE" != true || ( "$EVENT" == workflow_dispatch && "$PUBLISH" != true ) ]]; then exit 0; fi
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/gh-pages" --jq .object.sha)" == "$COMMIT" ]]
+          [[ -n "$(gh run list --workflow research-validation.yml --commit "$COMMIT" --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')" ]]
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
+      - name: Retain the current and preceding complete snapshots
+        if: steps.slot.outputs.run == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wdi-explorer-cache
+          path: release-output/wdi-cache/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload the tested Pages candidate
+        if: steps.slot.outputs.run == 'true'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: release-output/wdi-site/
+          retention-days: 30
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy the verified artifact
+        id: pages
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

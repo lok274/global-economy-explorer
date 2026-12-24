@@ -105,6 +105,10 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
   proc=await launchBrowser(browser);
  }
  if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,viewports:VIEWPORTS,checks:[]};
+ const {GROUPS}=await import('../review/wdi-snapshot.js');
+ const year=new Date().getUTCFullYear(),version='a'.repeat(64);
+ const fixtureMode={mode:'snapshot',schema:1,version,first:1960,last:year,economies:170,indicators:112,updated:year+'-01-01',fetchedAt:year+'-01-02T00:00:00.000Z'};
+ let snapshotTesting=false,snapshotReads=0;
  let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,retiredBootstrap=null,retiredRequests=0,chartTesting=false,chartRequests=0,mapRetryAttempts=0,trendRetryAttempts=0,indicatorRetryAttempts=0,snapshotRetryAttempts=0,crossRetryAttempts=0,primaryRetryResponses=[];
  const evalJS=async expression=>{const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation error');return r.result.value};
  const wait=async expression=>{for(let i=0;i<100;i++){try{if(await evalJS(expression))return true}catch{}await sleep(80)}return false};
@@ -116,6 +120,16 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
   c.on('Network.responseReceived',ev=>{if(ev.response.url.startsWith(server.origin+'/')&&ev.response.status>=400&&['Document','Script','Stylesheet'].includes(ev.type))failedResources++});
   // Block every external request. All tested pages and modules are the verified package.
   c.on('Fetch.requestPaused',ev=>{
+   if(snapshotTesting&&ev.request.method==='GET'&&ev.request.url.startsWith(server.origin+'/')){
+    const file=ev.request.url.slice(server.origin.length),match=new RegExp('^/wdi-snapshots/'+version+'/(HKG|USA)/(\\d+)\\.json$').exec(file);
+    if(file==='/wdi-source.json'||match){
+     snapshotReads++;
+     const shard=match&&{version,economy:match[1],group:Number(match[2]),series:Object.fromEntries(GROUPS[Number(match[2])].map(code=>[
+      code,[[year-3,2.5,'',''],[year-2,match[1]==='HKG'?0:17.123456789,'',''],[year-1,10,'F','Synthetic observation']]
+     ]))};
+     c.send('Fetch.fulfillRequest',{requestId:ev.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'application/json'}],body:Buffer.from(JSON.stringify(shard||fixtureMode)).toString('base64')}).catch(()=>interceptErrors++);return;
+    }
+   }
    const fixture=chartTesting?chartFixture(ev.request):null;
    if(fixture!==null){chartRequests++;const fail=ev.request.url===CHART_URL.replace('/HKG/','/USA/').replace('2019:2025','2024:2024')&&++mapRetryAttempts===1||ev.request.url===CHART_URL.replace('/HKG/','/JPN/')&&++trendRetryAttempts===1||ev.request.url===CHART_URL.replace('/NY.GDP.MKTP.CD?', '/SP.POP.GROW?')&&++indicatorRetryAttempts===1||ev.request.url===CHART_URL.replace('/NY.GDP.MKTP.CD?', '/SL.UEM.TOTL.ZS?')&&++snapshotRetryAttempts===1||ev.request.url===CHART_URL.replace('/HKG/','/USA/').replace('/NY.GDP.MKTP.CD?', '/NY.GDP.PCAP.CD?')&&++crossRetryAttempts===1;const override=primaryRetryResponses.shift(),headers=[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'*'}];if(override?.retryAfter)headers.push({name:'Retry-After',value:'120'},{name:'Access-Control-Expose-Headers',value:'Retry-After'});c.send('Fetch.fulfillRequest',{requestId:ev.requestId,responseCode:override?.status??(fail?503:200),responseHeaders:headers,body:Buffer.from(fixture).toString('base64')}).catch(()=>interceptErrors++);return}
    const url=ev.request.url,local=url.startsWith(server.origin+'/')||/^(?:data|blob):/.test(url);if(!local){if(expectedOfflineRequest(currentPage,ev.request))expectedBlocked++;else blocked++}c.send(local?'Fetch.continueRequest':'Fetch.failRequest',local?{requestId:ev.requestId}:{requestId:ev.requestId,errorReason:'BlockedByClient'}).catch(()=>interceptErrors++)});
@@ -130,7 +144,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
      if(archived){
       retiredBootstrap=server.origin+'/'+bootstrap;retiredRequests=0;
       await c.send('Page.navigate',{url:server.origin+'/'+(page==='index.html'?'':page)});
-      add('personal-default-explorer',await wait("location.href==="+JSON.stringify(server.origin+'/wdi-review.html')+"&&document.readyState==='complete'&&document.getElementById('legacy-review')?.hidden&&document.querySelectorAll('#explorer-map [data-map-code]').length===169"));
+      add('personal-default-explorer',await wait("location.href==="+JSON.stringify(server.origin+'/wdi-review.html')+"&&document.readyState==='complete'&&document.getElementById('legacy-review')?.hidden&&document.querySelectorAll('#explorer-map [data-map-cluster]').length>0&&document.getElementById('map-economy').options.length===171"));
       add('retired-module-not-requested',retiredRequests===0&&blocked===0&&expectedBlocked===0);
       retiredBootstrap=null;
      }
@@ -560,13 +574,17 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
        chartTesting=true;chartRequests=0;
        try{
         await c.send('Page.navigate',{url:server.origin+'/'});
-        add('explorer-default-map',await wait("location.pathname.endsWith('/wdi-review.html')&&document.querySelectorAll('#explorer-map [data-map-code]').length===169&&!document.getElementById('map-explorer').hidden&&document.getElementById('simple-query').hidden")&&chartRequests===0);
-        add('explorer-region-colors',await evalJS("new Set([...document.querySelectorAll('#explorer-map circle')].map(dot=>dot.getAttribute('fill'))).size===6"));
+        add('explorer-default-map',await wait("location.pathname.endsWith('/wdi-review.html')&&document.querySelectorAll('#explorer-map [data-map-cluster]').length>0&&document.getElementById('map-economy').options.length===171&&!document.getElementById('map-explorer').hidden&&document.getElementById('simple-query').hidden")&&chartRequests===0);
+        add('explorer-region-colors',await evalJS("document.querySelectorAll('.explorer-map-key li').length===6"));
+        add('explorer-cluster-coverage',await evalJS("(()=>{const map=document.getElementById('explorer-map');return map.querySelectorAll('[data-map-code],[data-map-cluster]').length<100&&map.querySelectorAll('[data-map-code]').length+[...map.querySelectorAll('[data-map-cluster]')].reduce((sum,group)=>sum+Number(group.dataset.mapCluster),0)===169})()"));
+        await evalJS("document.querySelector('#explorer-map [data-map-cluster]').focus()");await key('Enter');
+        add('explorer-keyboard-cluster-members',await evalJS("!document.querySelector('.explorer-map-members').hidden&&document.querySelector('.explorer-map-members').contains(document.activeElement)&&document.getElementById('explorer-controls').hidden")&&chartRequests===0);
+        await evalJS("document.getElementById('map-world-view').click()");
         await evalJS("(()=>{const search=document.getElementById('map-search');search.value='hong kong';search.dispatchEvent(new Event('input'))})()");
         add('explorer-search-does-not-query',await evalJS("document.querySelectorAll('#explorer-map [data-map-code]').length===1&&document.querySelector('#explorer-map [data-map-code=HKG]')&&document.getElementById('explorer-controls').hidden")&&chartRequests===0);
         await evalJS("(()=>{const select=document.getElementById('map-economy');select.value='HKG';select.dispatchEvent(new Event('change'))})()");
         add('explorer-fixed-overview',await wait("document.getElementById('explorer-economy').textContent==='香港'&&document.querySelectorAll('.explorer-metric').length===3&&!!document.querySelector('.explorer-plot svg')&&document.getElementById('explorer-indicator').value==='NY.GDP.MKTP.KD.ZG'")&&chartRequests===3);
-        await evalJS("(()=>{document.getElementById('explorer-add').click();const search=document.getElementById('map-search');search.value='';search.dispatchEvent(new Event('input'));document.querySelector('#explorer-map [data-map-code=USA]').dispatchEvent(new MouseEvent('click',{bubbles:true}))})()");
+        await evalJS("(()=>{document.getElementById('explorer-add').click();const search=document.getElementById('map-search');search.value='';search.dispatchEvent(new Event('input'));const select=document.getElementById('map-economy');select.value='USA';select.dispatchEvent(new Event('change'))})()");
         add('explorer-map-switches-overview',await wait("document.getElementById('explorer-economy').textContent==='美國'&&document.querySelectorAll('.explorer-metric').length===3&&document.getElementById('explorer-selection').textContent.includes('香港')")&&chartRequests===6);
         await evalJS("document.getElementById('explorer-add').click();document.getElementById('explorer-compare').click()");
         add('explorer-full-width-comparison-reuses-data',await wait("document.querySelectorAll('#explorer-comparison .trend-smart tbody tr').length===2&&!document.getElementById('query-result').hidden&&document.getElementById('explorer-compare-status').hidden")&&chartRequests===6);
@@ -589,6 +607,25 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("(()=>{const select=document.getElementById('explorer-indicator');select.value='NY.GDP.MKTP.CD';select.dispatchEvent(new Event('change'))})()");
         add('explorer-new-indicator-keeps-pinned-group',await wait("document.querySelector('#explorer-trend-title')?.textContent.includes('名義 GDP')&&!document.getElementById('explorer-trend').hidden&&document.getElementById('query-result').hidden&&document.querySelectorAll('#explorer-selection li').length===2")&&chartRequests===7);
        }finally{chartTesting=false}
+
+       // Active Pages transport. External World Bank requests remain blocked here.
+       snapshotTesting=true;snapshotReads=0;
+       try{
+        await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?snapshot-smoke=1'});
+        add('wdi-snapshot-cold',await wait("location.search.includes('snapshot-smoke=1')&&document.querySelector('#explorer-map [data-map-cluster]')")&&snapshotReads===0);
+        const choose=code=>evalJS("(()=>{const e=document.getElementById('map-economy');e.value="+JSON.stringify(code)+";e.dispatchEvent(new Event('change'))})()");
+        await choose('HKG');
+        add('wdi-snapshot-shares-overview-shard',await wait("document.querySelectorAll('.explorer-metric').length===3&&document.getElementById('explorer-status').textContent.includes('快照擷取')")&&snapshotReads===2);
+        await evalJS("document.getElementById('explorer-add').click()");await choose('USA');
+        add('wdi-snapshot-second-economy',await wait("document.getElementById('explorer-economy').textContent==='美國'&&document.querySelectorAll('.explorer-metric').length===3")&&snapshotReads===3);
+        await evalJS("document.getElementById('explorer-add').click();document.getElementById('explorer-compare').click()");
+        add('wdi-snapshot-comparison-reuses-shards',await wait("document.querySelectorAll('#explorer-comparison .trend-smart tbody tr').length===2&&document.querySelector('#explorer-comparison .trend-smart').textContent.includes('17.123456789')")&&snapshotReads===3);
+        const preset={economy:'HKG',indicator:'NY.GDP.MKTP.KD.ZG',period:'custom',from:String(year-3),to:String(year-1),comparisons:[],indicators:[]};
+        await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?wdi-snapshot-link=1#wdi-query-v1='+encodeURIComponent(JSON.stringify(preset))});
+        add('wdi-snapshot-legacy-link-cold',await wait("document.getElementById('query-status').textContent.includes('已還原查詢連結')")&&snapshotReads===3);
+        await evalJS("document.getElementById('query-run').click()");
+        add('wdi-snapshot-legacy-link-reads',await wait("document.querySelector('#query-rows tr')&&document.getElementById('query-rows').textContent.includes('Synthetic observation')")&&snapshotReads===5);
+       }finally{snapshotTesting=false}
 
        // Stage 61.1: test the public simple-query path, computed CSS (not just SVG nodes),
        // and the signed/zero/gap/forecast fixture in the actual packaged browser.
