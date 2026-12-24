@@ -589,7 +589,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("document.getElementById('map-world-view').click()");
         await evalJS("(()=>{const search=document.getElementById('map-search');search.value='hong kong';search.dispatchEvent(new Event('input'))})()");
         add('explorer-search-does-not-query',await evalJS("document.querySelectorAll('#explorer-map [data-map-code]').length===1&&document.querySelector('#explorer-map [data-map-code=HKG]')&&document.getElementById('explorer-controls').hidden")&&chartRequests===0);
-        const mapScroll=await evalJS('scrollY');
+        const mapScroll=await evalJS("scrollTo({top:0,behavior:'instant'});scrollY");
         await evalJS("document.querySelector('#explorer-map [data-map-code=HKG]').dispatchEvent(new MouseEvent('click'))");
         add('explorer-fixed-overview',await wait("document.getElementById('explorer-economy').textContent==='香港'&&document.querySelectorAll('.explorer-metric').length===3&&!!document.querySelector('.explorer-plot svg')&&document.getElementById('explorer-indicator').value==='NY.GDP.MKTP.KD.ZG'")&&chartRequests===3);
         const reachedCard="document.activeElement.id==='explorer-economy'&&Math.abs(document.querySelector('.explorer-overview').getBoundingClientRect().top-12)<=2";

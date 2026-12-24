@@ -96,7 +96,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   if(!view?.matchMedia('(max-width: 880px)').matches)return;
   economyHeading.focus({preventScroll:true});
   economyHeading.closest('.explorer-overview').scrollIntoView({
-   block:'start',inline:'nearest',behavior:view.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
+   block:'start',inline:'nearest',behavior:view.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
   });
  }
  const drawMap=profile?()=>{}:mountEconomyMap($('explorer-map'),{
@@ -134,6 +134,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
    renderTrendPlot(plot,sets,{first:spec.first,last:spec.last,unit,columns,small:true,format:String});
   }else if(main)plot.replaceChildren(html('p','趨勢未能讀取：'+failureLabel(main.reason)));
   const received=[...byCode.values()],complete=byCode.size===codes.length;
+  metrics.setAttribute('aria-busy',String(!complete));
   retry.hidden=!complete||received.every(item=>item.status==='fulfilled');
   const note=!complete?'正在讀取 WDI 數據…':retry.hidden?'各指標顯示範圍內最新的非 F 有值年份。':'部分數據未能讀取，可重試失敗資料。';
   const snapshot=received.find(item=>item.value?.snapshot)?.value;
@@ -156,6 +157,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  function refresh(){
   clearTimeout(timer);overview?.controller.abort();overview=null;resetComparison();showSelection();
   const spec=current();metrics.replaceChildren();trend.hidden=true;retry.hidden=true;
+  metrics.setAttribute('aria-busy',String(Boolean(spec)));
   if(!spec){status.textContent='請選擇指標及有效年份（最多 40 年）。';return}
   status.textContent='正在讀取 WDI 數據…';
   const codes=[...new Set([...METRICS.map(([code])=>code),spec.indicator])];

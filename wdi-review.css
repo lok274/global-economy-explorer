@@ -34,7 +34,6 @@
 /* Stage 58: three simple choices; exact years are available on demand. */
 #simple-query .query-controls{display:grid;grid-template-columns:1fr 1.7fr 1.2fr auto;gap:12px;align-items:end}
 #simple-query .query-controls :is(label,div){display:grid;gap:5px;min-width:0}#simple-query .query-controls :is(select,input){width:100%;min-width:0}#simple-query #query-custom{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#simple-query #query-run{min-height:40px}
-@media(max-width:800px){#simple-query .query-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){#simple-query .query-controls{grid-template-columns:1fr}}
 
 #query-chart{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px}
 .query-chart-caption{font-weight:700;color:var(--ink)}.query-chart-scroll{overflow:auto}
@@ -108,7 +107,11 @@
 .explorer-profile-action a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px}
 .explorer-profile-page .explorer-layout{grid-template-columns:minmax(0,1fr)}
 .explorer-profile-page .explorer-plot{max-width:760px}
-@media(max-width:880px){.explorer-layout{grid-template-columns:1fr}.explorer-overview{scroll-margin-top:12px}}
+@media(max-width:880px){
+ .explorer-layout{grid-template-columns:1fr}
+ .explorer-overview{scroll-margin-top:12px}
+ .explorer-overview:has(#explorer-metrics[aria-busy=true]){min-height:calc(100svh - 12px)}
+}
 @media(max-width:480px){
  .explorer-intro{margin-bottom:16px}
  .explorer-intro h1{font-size:clamp(25px,7vw,32px)}
