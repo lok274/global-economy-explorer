@@ -29,11 +29,11 @@
 #findings-reconciliation p,#reconcile-claims li,#reconcile-inputs td:last-child{overflow-wrap:anywhere}#reconcile-inputs td:last-child{max-width:250px;min-width:140px}#findings-reconciliation select{max-width:100%;min-width:0}
 
 #simple-query input{font:inherit;width:100%;min-width:0;padding:8px 11px;border:1px solid #bfcbd5;border-radius:6px;background:#fff;color:var(--ink)}
-#simple-query .query-table{min-width:560px}#simple-query #query-status{margin:12px 0}#simple-query #query-result{border-top:1px solid var(--line);padding-top:12px}#simple-query #query-result[hidden],#legacy-review[hidden]{display:none!important}
+#simple-query .query-table{min-width:560px}#simple-query #query-status{margin:12px 0}#simple-query #query-result{border-top:1px solid var(--line);padding-top:12px}
 
 /* Stage 58: three simple choices; exact years are available on demand. */
 #simple-query .query-controls{display:grid;grid-template-columns:1fr 1.7fr 1.2fr auto;gap:12px;align-items:end}
-#simple-query .query-controls :is(label,div){display:grid;gap:5px;min-width:0}#simple-query .query-controls :is(select,input){width:100%;min-width:0}#simple-query #query-custom{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#simple-query #query-custom[hidden]{display:none}#simple-query #query-run{min-height:40px}
+#simple-query .query-controls :is(label,div){display:grid;gap:5px;min-width:0}#simple-query .query-controls :is(select,input){width:100%;min-width:0}#simple-query #query-custom{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#simple-query #query-run{min-height:40px}
 @media(max-width:800px){#simple-query .query-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){#simple-query .query-controls{grid-template-columns:1fr}}
 
 #query-chart{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px}
@@ -46,11 +46,15 @@
 .trend-panel{min-width:0}.trend-panel h3{margin:4px 0 10px}.trend-toolbar,.trend-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
 .trend-toolbar label,.trend-selects label{display:grid;gap:4px;min-width:0;font-size:13px;color:var(--muted)}.trend-toolbar select,.trend-selects select{width:100%;min-height:40px;min-width:0;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 .trend-legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.trend-legend button{min-height:38px}.trend-legend button[aria-pressed="false"]{opacity:.6;text-decoration:line-through}
-.query-chart-scroll circle{cursor:pointer}.trend-detail{padding:10px;background:var(--bg);border-radius:6px;overflow-wrap:anywhere}.trend-detail ul{margin:5px 0;padding-left:20px}.trend-note{font-size:13px}
+[data-map-code],[data-paired-year]{cursor:pointer}.trend-detail{padding:10px;background:var(--bg);border-radius:6px;overflow-wrap:anywhere}.trend-detail ul{margin:5px 0;padding-left:20px}.trend-note{font-size:13px}
 .trend-compare,#economy-map{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.trend-compare summary,#economy-map summary,.trend-sources summary{cursor:pointer;font-weight:700}.trend-compare button,#economy-map button{min-height:40px;margin-right:8px}.trend-sources details{margin:8px 0}
 @media(max-width:480px){.trend-toolbar,.trend-selects{grid-template-columns:1fr}.trend-legend button{min-height:44px}}
 
-.trend-insights{margin:12px 0;min-width:0}.trend-insight-scroll{max-width:100%;overflow:auto}.trend-insight-scroll th,.trend-insight-scroll td{white-space:nowrap}.trend-insight-scroll th[scope=row]{text-align:left;font-weight:700}.trend-insight-scroll:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.trend-insights{margin:12px 0;min-width:0}.trend-insight-scroll{max-width:100%;overflow:auto}.trend-insight-scroll :is(th,td){white-space:nowrap}.trend-insight-scroll th[scope=row]{text-align:left}
+.trend-smart table{table-layout:fixed}
+.trend-smart th:first-child{width:clamp(64px,9vw,120px)}
+.trend-smart th:nth-child(2){width:clamp(166px,28vw,300px)}
+.trend-smart :is(th,td){white-space:normal;overflow-wrap:anywhere}
 
 .indicator-compare,.indicator-out,.indicator-series,.indicator-plots{min-width:0}.indicator-out h3{margin-top:14px}.indicator-series{border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0}.indicator-series h4{margin:0 0 6px}.indicator-graph svg{min-width:340px}.indicator-legend{list-style:none;padding:0;display:flex;gap:8px;flex-wrap:wrap}.indicator-legend li{padding-left:7px}.indicator-out>label{display:grid;gap:4px;max-width:100%;margin:8px 0}.indicator-out select{min-width:0;max-width:100%;min-height:40px}
 

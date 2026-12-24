@@ -679,6 +679,26 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
           e('trend-smart-year').value='2020';e('trend-smart-year').dispatchEvent(new Event('change'));e('trend-smart-sort').value='change';e('trend-smart-sort').dispatchEvent(new Event('change'));
           const ok=rows()[0][0]==='美國'&&document.querySelector('.trend-smart table').getAttribute('aria-label').includes('2020');e('trend-smart-year').value='2025';e('trend-smart-year').dispatchEvent(new Event('change'));e('trend-smart-sort').value='value';e('trend-smart-sort').dispatchEvent(new Event('change'));return ok;
         })()`));
+        const smartComparisonFits=`(()=>{
+          const scroll=document.querySelector('.trend-smart .scroll'),rows=[...scroll.querySelectorAll('tbody tr')];
+          const viewport=scroll.getBoundingClientRect();
+          const fits=box=>box.width>0&&box.left>=viewport.left-1&&box.right<=viewport.right+1;
+          return scroll.scrollLeft===0&&rows.length===2&&rows.every(row=>{
+            const value=row.cells[1],bar=value.querySelector('svg'),text=new Range();
+            if(!bar||value.firstChild.nodeType!==Node.TEXT_NODE)return false;
+            text.selectNode(value.firstChild);
+            return fits(row.cells[0].getBoundingClientRect())&&fits(text.getBoundingClientRect())&&fits(bar.getBoundingClientRect());
+          });
+        })()`;
+        add('smart-common-year-values-and-complete-bars-visible',await evalJS(smartComparisonFits));
+        if(viewport.id==='narrow'){
+          await c.send('Emulation.setDeviceMetricsOverride',{width:320,height:viewport.height,deviceScaleFactor:1,mobile:false});
+          try{
+            add('smart-common-year-320px-visible',await evalJS(smartComparisonFits)&&chartRequests===2);
+          }finally{
+            await c.send('Emulation.setDeviceMetricsOverride',{width:viewport.width,height:viewport.height,deviceScaleFactor:1,mobile:false});
+          }
+        }
         const priorReuseSource=await evalJS("document.querySelector('.trend-sources details').textContent");
         await evalJS("document.getElementById('trend-compare-reuse').click()");
         add('smart-reuse-ready',await wait("document.querySelector('.trend-compare [role=status]').textContent.includes('重用 1 項')"));
@@ -690,6 +710,21 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await key('Enter');
         add('indicator-raw-independent',await wait("document.querySelectorAll('.indicator-plots svg').length===4&&document.getElementById('indicator-year').value==='2025'"));
         add('indicator-explicit-bounded',chartRequests===5);
+        add('indicator-raw-table-before-charts',await evalJS(`(()=>{
+          const evidence=document.querySelector('.indicator-out>.trend-sources'),summary=evidence.firstElementChild;
+          if(!summary.textContent.includes('原值表')||!evidence.nextElementSibling.classList.contains('indicator-plots'))return false;
+          summary.click();const indicator=evidence.querySelector('details');indicator.firstElementChild.click();
+          const opened=evidence.open&&indicator.open&&indicator.querySelector('tbody tr').getBoundingClientRect().height>0;
+          summary.click();return opened;
+        })()`)&&chartRequests===5);
+        add('indicator-charts-passive-cursor',await evalJS(`(()=>{
+          const type=document.getElementById('indicator-chart-type'),plot=document.querySelector('.indicator-plots');
+          const line=plot.querySelector('circle'),linePassive=line&&getComputedStyle(line).cursor!=='pointer';
+          type.value='columns';type.dispatchEvent(new Event('change'));
+          const bar=plot.querySelector('.query-column'),barPassive=bar&&getComputedStyle(bar).cursor!=='pointer';
+          type.value='auto';type.dispatchEvent(new Event('change'));
+          return linePassive&&barPassive&&getComputedStyle(document.querySelector('.trend-main-plot .query-dot')).cursor==='pointer';
+        })()`)&&chartRequests===5);
         await evalJS("document.getElementById('indicator-year').value='2020';document.getElementById('indicator-year').dispatchEvent(new Event('change'))");
         add('indicator-common-year-exact',await evalJS("(()=>{const rows=[...document.querySelectorAll('.indicator-common tbody tr')].map(r=>[...r.cells].map(c=>c.textContent));return rows.length===4&&rows[0][1]==='0'&&rows[1][1]==='12'&&rows[1][2]==='美元／人'&&rows[2][1]==='120'&&rows[3][1]==='3'})()"));
         await evalJS("document.getElementById('indicator-mode').value='index';document.getElementById('indicator-mode').dispatchEvent(new Event('change'))");
@@ -870,7 +905,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
           document.getElementById('cross-trend-SP.POP.TOTL').click();const m=document.getElementById('cross-trend-mode');m.value='index';m.dispatchEvent(new Event('change'));const b=document.getElementById('cross-trend-base');b.value='2020';b.dispatchEvent(new Event('change'));const t=document.getElementById('cross-trend'),p=[...t.querySelectorAll('circle[data-year="2020"] title')];return p.length===2&&p.every(e=>e.textContent.includes('100'))&&!t.querySelector('circle[data-year="2019"]');
         })()`)&&chartRequests===36);
         add('cross-trend-period-local',await evalJS(`(()=>{
-          const t=document.getElementById('cross-trend'),a=document.getElementById('cross-trend-from'),b=document.getElementById('cross-trend-to');a.value='2020';a.dispatchEvent(new Event('change'));b.value='2021';b.dispatchEvent(new Event('change'));return t.textContent.includes('16.666667 %')||t.textContent.includes('16.666667%');
+          const a=document.getElementById('cross-trend-from'),b=document.getElementById('cross-trend-to');a.value='2020';a.dispatchEvent(new Event('change'));b.value='2021';b.dispatchEvent(new Event('change'));const table=document.getElementById('cross-trend-period-caption')?.parentElement;return table?.textContent.includes('+16.666667')&&!!table.querySelector('svg rect');
         })()`)&&chartRequests===36);
         add('cross-trend-percent-local',await evalJS(`(()=>{
           document.getElementById('cross-trend-NY.GDP.MKTP.KD.ZG').click();const m=document.getElementById('cross-trend-mode');if([...m.options].some(o=>o.value==='index'))return false;m.value='growth';m.dispatchEvent(new Event('change'));return document.getElementById('cross-trend').textContent.includes('百分點');
@@ -1077,6 +1112,9 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         }
         await autoChoose('query-table-filter','missing');await new Promise(r=>setTimeout(r,600));
         add('coverage-filter-view-only',chartRequests===1&&await evalJS(`document.getElementById('query-source-date').textContent===${JSON.stringify(coverageSource)}&&document.getElementById('query-status').textContent===${JSON.stringify(coverageStatus)}&&document.getElementById('trend-year').value==='${yearNow-2}'&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`));
+        add('smart-chart-auto-line',await evalJS("document.getElementById('trend-chart-type').value==='auto'&&!!document.querySelector('.trend-main-plot .query-trend')")&&chartRequests===1);
+        await autoChoose('trend-view-to',String(yearNow-3));
+        add('smart-chart-sparse-columns',await evalJS("document.getElementById('trend-chart-type').value==='auto'&&document.querySelectorAll('.trend-main-plot .query-column').length===1")&&chartRequests===1);
         // Stage 126: use the same intercepted response for chart type, zoom and year inspection.
         await autoChoose('trend-chart-type','columns');
         await autoChoose('trend-view-from',String(yearNow-4));
@@ -1114,7 +1152,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('coverage-filter-failure-preserves',await wait("document.getElementById('query-status').textContent.includes('上一次成功查詢')&&document.getElementById('query-table-filter').value==='missing'&&document.querySelectorAll('#query-rows tr').length===1")&&chartRequests===2);
         await evalJS("document.getElementById('query-run').click()");
         add('coverage-filter-reset-success',await wait("document.getElementById('query-status').textContent.includes('已讀取')&&document.getElementById('query-table-filter').value==='all'&&document.querySelectorAll('#query-rows tr').length===10")&&chartRequests===3);
-        add('advanced-chart-reset-on-new-result',await wait("document.getElementById('trend-chart-type')?.value==='line'&&document.getElementById('trend-year').options.length===10"));
+        add('advanced-chart-reset-on-new-result',await wait("document.getElementById('trend-chart-type')?.value==='auto'&&document.getElementById('trend-year').options.length===10"));
         add('period-change-reset-on-new-result',await evalJS("!document.getElementById('trend-period-change').open&&!document.querySelector('#trend-period-change table')"));
         await autoChoose('query-period','latest-nf');
         add('coverage-filter-latest-hidden',await wait("document.getElementById('query-table-options').hidden&&document.querySelectorAll('#query-rows tr').length===1&&document.querySelector('#query-rows tr td').textContent==="+JSON.stringify(String(yearNow-2)))&&chartRequests===4);
