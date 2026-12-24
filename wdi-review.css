@@ -29,7 +29,7 @@
 #findings-reconciliation p,#reconcile-claims li,#reconcile-inputs td:last-child{overflow-wrap:anywhere}#reconcile-inputs td:last-child{max-width:250px;min-width:140px}#findings-reconciliation select{max-width:100%;min-width:0}
 
 #simple-query input{font:inherit;width:100%;min-width:0;padding:8px 11px;border:1px solid #bfcbd5;border-radius:6px;background:#fff;color:var(--ink)}
-#simple-query .query-table{min-width:560px}#simple-query #query-status{margin:12px 0}#simple-query #query-result{border-top:1px solid var(--line);padding-top:12px}
+:is(#simple-query,#map-explorer) .query-table{min-width:560px}#simple-query #query-status{margin:12px 0}#simple-query #query-result{border-top:1px solid var(--line);padding-top:12px}
 
 /* Stage 58: three simple choices; exact years are available on demand. */
 #simple-query .query-controls{display:grid;grid-template-columns:1fr 1.7fr 1.2fr auto;gap:12px;align-items:end}
@@ -59,3 +59,58 @@
 .indicator-compare,.indicator-out,.indicator-series,.indicator-plots{min-width:0}.indicator-out h3{margin-top:14px}.indicator-series{border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0}.indicator-series h4{margin:0 0 6px}.indicator-graph svg{min-width:340px}.indicator-legend{list-style:none;padding:0;display:flex;gap:8px;flex-wrap:wrap}.indicator-legend li{padding-left:7px}.indicator-out>label{display:grid;gap:4px;max-width:100%;margin:8px 0}.indicator-out select{min-width:0;max-width:100%;min-height:40px}
 
 .map-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.map-scroll svg{min-width:520px}.map-selection{overflow-wrap:anywhere}.map-vector circle:focus{stroke:#111;stroke-width:3}
+
+/* Stage 129 public explorer. The query and research entry styles remain scoped. */
+.explorer-intro{margin:3px 0 24px}
+.explorer-intro h1{font:600 clamp(30px,4vw,50px)/1.15 Georgia,"Noto Serif TC",serif;letter-spacing:-.035em;margin:0 0 10px}
+.explorer-intro p{font-size:15px}
+.explorer-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr);gap:16px;align-items:start}
+.explorer-map,.explorer-overview{border-radius:14px;min-width:0;padding:20px;border:1px solid var(--line)}
+.explorer-map{background:#132d40;color:#f3f8fb;border-color:#132d40}
+.explorer-map h2,.explorer-overview h2,.explorer-comparison h2{font-size:20px;line-height:1.3;margin:0 0 8px}
+.explorer-map .trend-selects{grid-template-columns:1.2fr .85fr 1fr;margin:12px 0}
+.explorer-map label,.explorer-map p,.explorer-map li,.explorer-map a{color:#e1edf3}
+.explorer-map input,.explorer-map select,.explorer-fields input,.explorer-fields select{box-sizing:border-box;width:100%;min-width:0;min-height:40px;background:var(--paper);color:var(--ink);border:1px solid #aabfc9;border-radius:6px;padding:6px 8px;font:inherit}
+.explorer-map .map-scroll{background:#eef6fb;border-radius:10px;aspect-ratio:2/1}
+.explorer-map .map-vector{min-width:0;width:100%;height:100%;max-width:none}
+.explorer-map .map-actions button{min-height:36px}
+.explorer-map-key{list-style:none;margin:9px 0 6px;padding:0;display:flex;gap:4px 12px;flex-wrap:wrap}
+.explorer-map-key li{display:flex;align-items:center;gap:5px;margin:0;font-size:12px}
+.explorer-map-key li>span:first-child{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #e5eff3}
+.explorer-map-source,.explorer-map .map-selection{font-size:12px}
+.explorer-map-source summary,.explorer-settings summary{cursor:pointer}
+.explorer-overview{background:var(--paper)}
+.explorer-region{font-size:12px;color:#206671;margin:0 0 5px}
+.explorer-status{font-size:13px}
+.explorer-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.explorer-metrics:empty{display:none}
+.explorer-metric{padding:9px;background:#f0f5f7;border:1px solid #dce8ea;border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.explorer-metric span,.explorer-metric p{font-size:11px;color:#526878}
+.explorer-metric strong{display:block;line-height:1.25;font-size:clamp(14px,1.3vw,21px);margin:4px 0;font-variant-numeric:tabular-nums}
+.explorer-metric a{white-space:normal}
+.explorer-preview{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}
+.explorer-preview h3{font-size:13px;margin:0;color:#405467}
+.explorer-plot svg{display:block;width:100%;height:auto}
+.explorer-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.explorer-actions button,.explorer-comparison .solid{min-height:40px}
+.explorer-settings{border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+.explorer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.explorer-fields label:first-child:nth-last-child(3){grid-column:1/-1}
+.explorer-fields label{display:grid;min-width:0;gap:4px;color:#405467}
+.explorer-comparison{margin:16px 0;min-width:0}
+.explorer-section-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.explorer-section-head p{font-size:13px}
+#explorer-selection{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:8px 0}
+#explorer-selection li{display:flex;align-items:center;gap:5px;margin:0;background:#edf5f5;color:#264a55;border-radius:8px;padding:4px 4px 4px 9px;font-size:13px}
+#explorer-selection button{padding:4px 6px}
+.explorer-footer{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+@media(max-width:880px){.explorer-layout{grid-template-columns:1fr}}
+@media(max-width:480px){
+ .explorer-intro{margin-bottom:16px}
+ .explorer-map,.explorer-overview{padding:12px}
+ .explorer-map .trend-selects{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .explorer-map .trend-selects label:first-child{grid-column:1/-1}
+ .explorer-map .trend-selects label{font-size:12px}
+ .explorer-metric{padding:6px}
+ .explorer-actions button,.explorer-comparison .solid{min-height:44px}
+}

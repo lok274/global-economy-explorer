@@ -121,3 +121,7 @@ WDI 完整可達 JavaScript 限額增加 4,096 bytes，容納趨勢圖縮放、�
 ### Stage 127 — Period Change Visualization (v36)
 
 WDI 完整可達 JavaScript 限額增加 4,096 bytes，容納區間變化圖及共用計算。區間圖模組限額為 3,500 bytes，隨既有查詢圖表延後載入。初始兩模組 24,000 bytes 門檻、CSS、三個比較呈現模組與歷史版本政策沿用 v35。
+
+### Stage 129 — 地圖探索（v37）
+
+地圖入口重用既有底圖、圖表、原值表和查詢快取。對符合兩個初始模組合計 24,000 bytes 條件的 WDI 頁，完整可達 JavaScript、CSS、HTML 限額分別增加 16,384、5,120、2,048 bytes。初始模組門檻、其他頁面的限額和以前版本報告的重演政策沿用 v36。

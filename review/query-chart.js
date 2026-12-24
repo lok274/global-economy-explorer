@@ -6,11 +6,11 @@ import {eligibleRows} from './query-result.js';
 import { mountIndicatorComparison } from "./indicator-comparison.js";
 import {renderPeriodChanges} from './period-change-chart.js';
 import {COLORS as PALETTE,derived,comparisonDOM,renderTrendPlot,comparisonControls} from './comparison-ui.js';
-function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}={}){
+function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,showEmpty=false}={}){
  const {html,svg,select,btn,source}=comparisonDOM(host.ownerDocument),values=eligibleRows(result.rows,latest);
  const preset=(host.getAttribute('data-compare-preset')||'').split('|');host.setAttribute('data-compare-preset','');host.setAttribute('data-comparison-scope','');
  host.hidden=true;host.replaceChildren();
- if(!values.length)return;
+ if(!values.length&&!showEmpty)return;
  const labelFor=r=>ECONOMIES[r.economy]||'經濟體';
  if(latest||values.length===1){
   const r=values.at(-1),box=html('div','','query-value');
@@ -164,5 +164,6 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
  }
  inputs.forEach(({s},i)=>{s.value=restored[i]||'';s.addEventListener('change',comparison.changed)});comparison.refresh();if(restored.length)comparison.schedule();
  mode.s.addEventListener('change',drawPlot);type.s.addEventListener('change',drawPlot);year.s.addEventListener('change',()=>showYear(year.s.value));redrawLegend();draw();
+ return comparison.read;
 }
 export {renderChart};

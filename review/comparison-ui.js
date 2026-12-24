@@ -24,13 +24,13 @@ export function plotScale(values,first,last,L,R,T,B){
  const ticks=a===b?[lo]:[hi,((a+b)/2)*factor,lo],labels=ticks.map(v=>compact.format(v));
  return {lo,hi,x,y,ticks,labels:new Set(labels).size===labels.length?labels:ticks.map(String)};
 }
-export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,includeZero=false,rankCount=0,columns=false,inspectYear}){
+export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,includeZero=false,rankCount=0,columns=false,inspectYear,small=false}){
  const {html,svg}=comparisonDOM(plot.ownerDocument);
  plot.replaceChildren();
  const vals=sets.flatMap(p=>p.rows.filter(chartable).map(x=>x.value));
   if(!vals.length){plot.append(html('p','目前顯示方式及經濟體沒有可繪製數據。'));return}
   if(includeZero||columns)vals.push(0);
-  const W=700,H=280,L=112,R=678,T=20,B=228;
+  const [W,H,L,R,T,B]=small?[400,180,74,380,16,140]:[700,280,112,678,20,228];
   const band=(R-L)/(last-first+1),inset=columns||inspectYear!==undefined?band/2:0;
   const scale=plotScale(vals,first,last,L+inset,R-inset,T,B),{lo,hi,x}=scale;
   const rank=rankCount===2||rankCount===3,ticks=rank?Array.from({length:rankCount},(_,i)=>i+1):scale.ticks,labels=rank?ticks.map(v=>'第 '+v+' 名'):scale.labels,y=rank?v=>T+(v-1)/(rankCount-1)*(B-T):scale.y;
@@ -115,5 +115,5 @@ export function comparisonControls({primary,byIndicator=false,query,inputs,extra
  }
  clear.addEventListener('click',()=>{if(!busy){clearTimeout(timer);cache.clear();controls.forEach(({s})=>s.value='');changed()}});
  run.addEventListener('click',()=>read());retry.addEventListener('click',()=>read(true));reuse?.addEventListener('click',()=>read(false,true));
- return {get series(){return series},get failed(){return failed},get busy(){return busy},selection,changed,refresh,schedule};
+ return {get series(){return series},get failed(){return failed},get busy(){return busy},selection,changed,refresh,schedule,read};
 }
