@@ -78,20 +78,26 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPi
   memberPanel.hidden=false;draw();memberList.querySelector('button').focus();
  }
  function resetCluster(){clusterFocus=null;memberPanel.hidden=true;memberList.replaceChildren()}
- function drawGroups(points,units){
+ function drawGroups(points,units,[left,top,width,height]){
   const focused=doc.activeElement,hadFocus=layer.contains(focused);
   const focusedCode=focused?.getAttribute('data-map-code')||focused?.getAttribute('data-map-anchor');
-  const groups=mapMarkerGroups(points,markers,units,28);
+  const inset=13/units,clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  const positions=new Map(points.map(code=>{
+   const [x,y]=markers.get(code).point;
+   return [code,{point:[clamp(x,left+inset,left+width-inset),clamp(y,top+inset,top+height-inset)]}];
+  }));
+  const groups=mapMarkerGroups(points,positions,units,28);
   const nodes=groups.map(({anchor,members})=>{
-   if(members.length===1)return markers.get(anchor).dot;
-   const [x,y]=markers.get(anchor).point,node=svg('g',{role:'button','data-map-cluster':members.length,'data-map-anchor':anchor,
+   const [x,y]=positions.get(anchor).point;
+   if(members.length===1){const {dot}=markers.get(anchor);set(dot,'cx',x);set(dot,'cy',y);return dot}
+   const node=svg('g',{role:'button','data-map-cluster':members.length,'data-map-anchor':anchor,
     'aria-label':members.length+' 個經濟體，放大並查看清單'});
    const mixed=new Set(members.map(code=>REGIONS[code])).size>1;
    const marked=members.some(code=>code===active||isPinned(code));
    node.append(svg('circle',{cx:x,cy:y,r:12/units,fill:mixed?'#244659':REGION_COLORS[groupsIndex(anchor)],
     stroke:marked?'#f6bf56':'#fff','stroke-width':marked?2.5:1,'vector-effect':'non-scaling-stroke'}));
-   const count=svg('text',{x,y,'font-size':10/units,'text-anchor':'middle','dominant-baseline':'central','aria-hidden':'true'});
-   count.textContent=String(members.length);node.append(count);
+   const count=svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','aria-hidden':'true'});
+   count.style.fontSize=11/units+'px';count.textContent=String(members.length);node.append(count);
    const open=()=>openCluster(members);
    node.addEventListener('click',open);
    node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}});
@@ -134,7 +140,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPi
    for(const [k,x] of Object.entries({r:isActive?r*1.6:r,fill:color,stroke:explorer?isActive||pinned?'#172d40':'#fff':stroke,'stroke-width':isActive?2.4*factor:isSelected||pinned?2*factor:1.2*factor,'data-map-state':state,'aria-label':label,'aria-pressed':isActive,tabindex:code===focusCode?'0':'-1'}))set(dot,k,x);
    const text=explorer?label:ECONOMIES[code]+' · '+LABELS[state]+(v!==undefined&&v!==null?' '+v:'');if(title.textContent!==text)title.textContent=text;
   }
-  if(explorer)drawGroups(points,units);
+  if(explorer)drawGroups(points,units,area);
   const result=results.find(v=>v.economy===active),p=result?.rows[0],state=markerState(active,result);
   info.textContent=!ids.length?'沒有符合搜尋的經濟體。':active?ECONOMIES[active]+'（'+active+'） · '+(REGIONS[active]||'')+(LOCATIONS[active]?(LOCATIONS[active][2]?' · '+LOCATIONS[active][2]:' · 世界銀行代表位置'):' · 區域聚合，無獨立點位')+(scope?' · '+LABELS[state]+(p&&p.value!==null?' '+p.value+' '+INDICATORS[scope.indicator][1]:''):''):'選擇一個經濟體。歐盟聚合只列於清單。';
   picked.textContent='已選 '+selected.length+' / 5：'+(selected.map(c=>ECONOMIES[c]).join('、')||'未選擇');

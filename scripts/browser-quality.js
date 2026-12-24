@@ -577,6 +577,13 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('explorer-default-map',await wait("location.pathname.endsWith('/wdi-review.html')&&document.querySelectorAll('#explorer-map [data-map-cluster]').length>0&&document.getElementById('map-economy').options.length===171&&!document.getElementById('map-explorer').hidden&&document.getElementById('simple-query').hidden")&&chartRequests===0);
         add('explorer-region-colors',await evalJS("document.querySelectorAll('.explorer-map-key li').length===6"));
         add('explorer-cluster-coverage',await evalJS("(()=>{const map=document.getElementById('explorer-map');return map.querySelectorAll('[data-map-code],[data-map-cluster]').length<100&&map.querySelectorAll('[data-map-code]').length+[...map.querySelectorAll('[data-map-cluster]')].reduce((sum,group)=>sum+Number(group.dataset.mapCluster),0)===169})()"));
+        add('explorer-cluster-labels-fit',await evalJS(`(()=>{
+         const map=document.querySelector('#explorer-map svg'),bounds=map.getBoundingClientRect();
+         return [...map.querySelectorAll('[data-map-cluster]')].every(group=>{
+          const r=group.getBoundingClientRect(),label=group.querySelector('text').getBoundingClientRect();
+          return r.left>=bounds.left&&r.right<=bounds.right&&r.top>=bounds.top&&r.bottom<=bounds.bottom&&label.height>=10;
+         });
+        })()`));
         await evalJS("document.querySelector('#explorer-map [data-map-cluster]').focus()");await key('Enter');
         add('explorer-keyboard-cluster-members',await evalJS("!document.querySelector('.explorer-map-members').hidden&&document.querySelector('.explorer-map-members').contains(document.activeElement)&&document.getElementById('explorer-controls').hidden")&&chartRequests===0);
         await evalJS("document.getElementById('map-world-view').click()");
