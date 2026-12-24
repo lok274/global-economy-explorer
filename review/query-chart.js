@@ -96,7 +96,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
   smart.replaceChildren();if(!years.length)return;
   const y=select('trend-smart-year','共同非 F 年份',years.map(v=>[String(v),String(v)])),sort=select('trend-smart-sort','排序',[['value','共同年原值（高至低）'],['change','期間變化（高至低）'],['economy','經濟體名稱']]),body=html('tbody'),table=html('table','','query-table'),head=html('thead'),hr=html('tr'),scroll=html('div','','scroll trend-insight-scroll');
   y.s.value=String(smartYear);sort.s.value=smartOrder;
-  for(const label of ['經濟體','共同年原值（'+unit+'）','同年比較（零基準）','期間變化（'+trendUnit('growth',unit)+'）','非 F 覆蓋率']){const th=html('th',label);th.setAttribute('scope','col');hr.append(th)}head.append(hr);table.append(head,body);scroll.setAttribute('tabindex','0');scroll.append(table);
+  for(const label of ['經濟體',`原值（${unit}）／零基準長條`,'期間變化（'+trendUnit('growth',unit)+'）','非 F 覆蓋率']){const th=html('th',label);th.setAttribute('scope','col');hr.append(th)}head.append(hr);table.append(head,body);scroll.setAttribute('tabindex','0');scroll.append(table);
   function fill(){
    smartYear=Number(y.s.value);smartOrder=sort.s.value;if(!years.includes(smartYear))return;
    const rows=summaries.map(({r,q})=>({r,q,value:r.rows.find(p=>p.year===smartYear).value}));
@@ -105,9 +105,9 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation}
    rows.sort((a,b)=>smartOrder==='economy'?labelFor(a.r).localeCompare(labelFor(b.r),'zh-Hant'):smartOrder==='change'?desc(a.q.change,b.q.change):desc(a.value,b.value));
    table.setAttribute('aria-label',smartYear+' 年全組智能比較');
    body.replaceChildren(...rows.map(({r,q,value})=>{
-    const tr=html('tr'),th=html('th',labelFor(r)),bar=html('td');th.setAttribute('scope','row');
-    bar.append(comparisonBar(svg,scale.zero,scale.ratio(value),{isZero:value===0}));
-    tr.append(th,html('td',String(value)),bar,html('td',q.change===null?'—':derived.format(q.change)),html('td',(q.nonForecast/q.total*100).toFixed(1)+'%'));return tr;
+    const tr=html('tr'),th=html('th',labelFor(r)),cell=html('td',String(value));th.setAttribute('scope','row');
+    cell.append(html('br'),comparisonBar(svg,scale.zero,scale.ratio(value),{isZero:value===0}));
+    tr.append(th,cell,html('td',q.change===null?'—':derived.format(q.change)),html('td',(q.nonForecast/q.total*100).toFixed(1)+'%'));return tr;
    }));
   }
   y.s.addEventListener('change',fill);sort.s.addEventListener('change',fill);smart.append(html('h3','全組共同年份比較'),html('p','包含隱藏經濟體；期間變化使用所選首末年，無法計算的變化置末。'),y.l,sort.l,scroll);fill();

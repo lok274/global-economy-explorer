@@ -51,7 +51,8 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=
   out.append(table(['指標','單位','非 F 有值／年數','F 預測','來源缺值','未回傳','來源更新','擷取時間（UTC）','非 F 覆蓋率','最早非 F 年份','最新非 F 年份','來源'],coverage,'多指標覆蓋及原始來源'));
   const mode=select('indicator-mode','趨勢顯示',[['raw','各指標獨立原值圖'],['index','共同起始年 = 100']]),plots=el('div','','indicator-plots');
   const type=select('indicator-chart-type','圖表類型',chartTypes);
-  out.append(el('h3','多指標趨勢'),mode.l,type.l,plots);mode.s.value=displayMode;type.s.value=chartType;
+  const evidence=el('details','','trend-sources');evidence.append(el('summary','各指標原值表及來源'));
+  out.append(el('h3','多指標趨勢'),mode.l,type.l,evidence,plots);mode.s.value=displayMode;type.s.value=chartType;
   function graphs(){
    plots.replaceChildren();
    if(mode.s.value==='raw'){
@@ -66,8 +67,7 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=
   }
   mode.s.addEventListener('change',()=>{displayMode=mode.s.value;graphs()});
   type.s.addEventListener('change',()=>{chartType=type.s.value;graphs()});graphs();
-  const evidence=el('details','','trend-sources');evidence.append(el('summary','查看各指標完整原值及來源'));
-  for(const r of series){const [name,unit]=INDICATORS[r.indicator],d=el('details');d.append(el('summary',name),el('p','單位：'+unit),table(['年份','原始值','來源狀態','備註'],r.rows.map(p=>[String(p.year),exact(p.value),statusLabel(p),p.footnote||'—']),name+' 原始資料'),source(r));evidence.append(d)}out.append(evidence)
+  for(const r of series){const [name,unit]=INDICATORS[r.indicator],d=el('details');d.append(el('summary',name),el('p','單位：'+unit),table(['年份','原始值','來源狀態','備註'],r.rows.map(p=>[String(p.year),exact(p.value),statusLabel(p),p.footnote||'—']),name+' 原始資料'),source(r));evidence.append(d)}
  }
  theme.s.value='';inputs.forEach((x,i)=>{x.s.value=restored[i]||'';x.s.addEventListener('change',()=>{if(!comparison.busy){theme.s.value='';comparison.changed()}})});
  theme.s.addEventListener('change',()=>{if(comparison.busy)return;const codes=theme.s.value?themeCodes(primary.indicator,theme.s.value):[];inputs.forEach((x,i)=>x.s.value=codes[i]||'');comparison.changed()});

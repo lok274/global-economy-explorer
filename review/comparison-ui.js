@@ -48,13 +48,14 @@ export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,include
   for(const yr of new Set([first,Math.round((first+last)/2),last]))label(String(yr),x(yr),B+24,'middle');
   const bindYear=(mark,year)=>{
    if(onYear){
+    mark.setAttribute('cursor','pointer');
     mark.addEventListener('pointerenter',event=>{if(event?.pointerType!=='touch')onYear(year)});
     mark.addEventListener('click',()=>onYear(year));
    }
    graph.append(mark);
   };
   if(highlight)for(let year=first;year<=last;year++){
-   bindYear(svg('rect',{class:'query-year-target',x:x(year)-inset,y:T,width:band,height:B-T,'data-inspect-year':year,fill:'transparent',cursor:'pointer'}),year);
+   bindYear(svg('rect',{class:'query-year-target',x:x(year)-inset,y:T,width:band,height:B-T,'data-inspect-year':year,fill:'transparent'}),year);
   }
   const groupWidth=Math.min(56,band*.8),slot=groupWidth/sets.length;
   for(const [groupIndex,{r,i,rows,label}] of sets.entries()){
@@ -64,7 +65,7 @@ export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,include
     const px=x(p.year),py=y(p.value),forecast=p.status==='F',series={'data-year':p.year,'data-economy':r.economy||'',...(r.indicator?{'data-indicator':r.indicator}:{}),fill:forecast?'#fff':color,stroke:color};
     if(!columns&&prev&&prev.year+1===p.year&&prev.status!=='F'&&!forecast)line(x(prev.year),y(prev.value),px,py,'query-trend',color,DASH[i]);
     const mark=columns?svg('rect',{
-     ...series,class:'query-column',cursor:'pointer','vector-effect':'non-scaling-stroke',x:px-groupWidth/2+slot*(groupIndex+.1),width:slot*.8,
+     ...series,class:'query-column','vector-effect':'non-scaling-stroke',x:px-groupWidth/2+slot*(groupIndex+.1),width:slot*.8,
      y:p.value===0?py-1:Math.min(py,y(0)),height:p.value===0?2:Math.abs(py-y(0)),
      ...(forecast?{'stroke-dasharray':'3 2'}:{})
     }):svg('circle',{...series,cx:px,cy:py,r:5,class:forecast?'query-forecast':'query-dot','stroke-width':forecast?2:1});
