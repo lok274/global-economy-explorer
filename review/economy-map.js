@@ -4,7 +4,9 @@ import { LAND,LOCATIONS } from "./economy-map-data.js";
 import { REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale,snapshotBars } from "./economy-map-model.js";
 import {comparisonBar} from './chart-presentation.js';
 const NS='http://www.w3.org/2000/svg',LABELS={unqueried:'未查詢',unreturned:'未回傳',missing:'來源缺值',forecast:'F 預測',failed:'查詢失敗',value:'有值（非 F）'};
-function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
+const REGION_COLORS=['#137264','#9b5420','#385d9d','#934a72','#51752d','#9b4640','#76539d'];
+function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPinned=()=>false}={}){
+ const explorer=typeof onSelect==='function';
  const doc=host.ownerDocument,get=id=>doc.getElementById(id),el=(t,v='',cls='')=>{const e=doc.createElement(t);e.textContent=v;if(cls)e.className=cls;return e};
  const svg=(t,attrs)=>{const e=doc.createElementNS(NS,t);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e};
  const opt=(value,label)=>{const e=el('option',label);e.value=value;return e};
@@ -14,14 +16,25 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
  search.id='map-search';search.type='search';search.maxLength=80;searchLabel.setAttribute('for',search.id);searchLabel.append(search);
  const zoom=button('map-focus-region','放大目前地區'),world=button('map-world-view','世界全圖'),apply=button('map-apply','套用至主要查詢'),add=button('map-add','加入地圖數據'),clear=button('map-clear','清除地圖數據');
  const info=el('p','','map-selection'),picked=el('p','','map-selection'),status=el('p','','trend-note'),graphHost=el('div','','query-chart-scroll map-scroll'),legend=el('p','','trend-note'),resultsHost=el('div');
- const ind=field('map-indicator','地圖指標',Object.entries(INDICATORS).map(([code,[name]])=>[code,name])),year=el('input'),yearLabel=el('label','共同年份');year.id='map-year';year.type='number';year.min='1960';year.max=String(now().getUTCFullYear());year.step='1';year.value=String(now().getUTCFullYear()-1);yearLabel.setAttribute('for',year.id);yearLabel.append(year);
+ const ind=field('map-indicator','地圖指標',explorer?[]:Object.entries(INDICATORS).map(([code,[name]])=>[code,name])),year=el('input'),yearLabel=el('label','共同年份');year.id='map-year';year.type='number';year.min='1960';year.max=String(now().getUTCFullYear());year.step='1';year.value=String(now().getUTCFullYear()-1);yearLabel.setAttribute('for',year.id);yearLabel.append(year);
  const run=button('map-run','查詢地圖數據'),retry=button('map-retry','重試失敗項目');status.setAttribute('role','status');info.setAttribute('aria-live','polite');
  const filters=el('div','','trend-selects'),actions=el('div','','map-actions'),fields=el('div','','trend-selects'),dataActions=el('div','','map-actions');
- filters.append(region.l,searchLabel,list.l);actions.append(zoom,world,apply,add);fields.append(ind.l,yearLabel);dataActions.append(run,retry,clear);
+ filters.append(...(explorer?[searchLabel,region.l,list.l]:[region.l,searchLabel,list.l]));actions.append(zoom,world,apply,add);fields.append(ind.l,yearLabel);dataActions.append(run,retry,clear);
  const source=el('p','地圖底圖：'),ne=el('a','Natural Earth（公開領域）'),wb=el('a','World Bank 經濟體位置資料');
  ne.href='https://www.naturalearthdata.com/downloads/110m-physical-vectors/';wb.href='https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries';for(const a of [ne,wb]){a.target='_blank';a.rel='noopener noreferrer'}source.append(ne,el('span','；位置：'),wb,el('span','。陸地輪廓及代表位置僅作地理導覽，不表示行政邊界、政治立場或統計覆蓋面積。'));
- host.replaceChildren(el('p','169 個 WDI 經濟體有代表位置；歐盟聚合只列於清單。點選或搜尋後可套用至主要查詢，不會自動讀取數據。'),filters,actions,info,graphHost,legend,source,el('h3','地圖數據（最多五個經濟體）'),picked,fields,dataActions,status,resultsHost);
- let active=get('query-economy')?.value||'HKG';if(!Object.hasOwn(ECONOMIES,active))active='HKG';
+ if(explorer){
+  const mapTools=el('div','','map-actions'),regionKey=el('ul','','explorer-map-key'),attribution=el('details','','explorer-map-source');
+  mapTools.append(zoom,world);regionKey.setAttribute('aria-label','地圖地區');
+  groups.slice(0,-1).forEach((label,i)=>{
+   const item=el('li'),dot=el('span');dot.style.backgroundColor=REGION_COLORS[i];dot.setAttribute('aria-hidden','true');
+   item.append(dot,el('span',label));regionKey.append(item);
+  });
+  attribution.append(el('summary','地圖與位置來源'),source);
+  host.replaceChildren(filters,graphHost,regionKey,mapTools,info,attribution);
+ }else{
+  host.replaceChildren(el('p','169 個 WDI 經濟體有代表位置；歐盟聚合只列於清單。點選或搜尋後可套用至主要查詢，不會自動讀取數據。'),filters,actions,info,graphHost,legend,source,el('h3','地圖數據（最多五個經濟體）'),picked,fields,dataActions,status,resultsHost);
+ }
+ let active=explorer?'':get('query-economy')?.value||'HKG';if(!explorer&&!Object.hasOwn(ECONOMIES,active))active='HKG';
  let selected=Object.hasOwn(LOCATIONS,active)?[active]:[],results=[],failed=[],errors={},busy=false,zoomed=false,scope=null;
  region.s.value='';ind.s.value=get('query-indicator')?.value||'NY.GDP.MKTP.CD';if(!Object.hasOwn(INDICATORS,ind.s.value))ind.s.value='NY.GDP.MKTP.CD';
  let ids=[],dots=[],last;
@@ -33,7 +46,14 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
   const point=project(...LOCATIONS[code]),dot=svg('circle',{cx:point[0],cy:point[1],'data-map-code':code,role:'button','vector-effect':'non-scaling-stroke'}),title=svg('title',{});
   dot.append(title);
   dot.addEventListener('click',()=>choose(code));
-  dot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(code,true)}else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();const step=['ArrowRight','ArrowDown'].includes(e.key)?1:-1;choose(dots[(dots.indexOf(code)+step+dots.length)%dots.length],true)}});
+  dot.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(code,true)}
+   else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){
+    e.preventDefault();const step=['ArrowRight','ArrowDown'].includes(e.key)?1:-1,next=dots[(dots.indexOf(code)+step+dots.length)%dots.length];
+    if(explorer){for(const id of dots)set(markers.get(id).dot,'tabindex',id===next?'0':'-1');markers.get(next).dot.focus()}
+    else choose(next,true);
+   }
+  });
   return [code,{dot,title,point}];
  }));
  const set=(e,k,v)=>{v=String(v);if(e.getAttribute(k)!==v)e.setAttribute(k,v)};
@@ -44,7 +64,9 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
   return ({unqueried:'#fff',unreturned:'#b7c4d0',missing:'#d2dae2',forecast:'#fff2c6',failed:'#ffdbd7'})[state]
  }
  function choose(code,focus=false){
-  if(!ids.includes(code))return;active=code;list.s.value=code;draw();if(focus)markers.get(code)?.dot.focus?.();
+  if(!ids.includes(code))return;
+  const changed=active!==code;active=code;list.s.value=code;draw();if(focus)markers.get(code)?.dot.focus?.();
+  if(explorer&&changed)onSelect(code);
  }
  function draw(){
   const scale=sampleScale(results);let area=[0,0,720,360];
@@ -57,12 +79,13 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
   for(const code of dots){
    const {dot,title}=markers.get(code),result=results.find(v=>v.economy===code),state=markerState(code,result),v=result?.rows[0].value;
    const isActive=code===active,isSelected=selected.includes(code),stroke=state==='failed'?'#a12e29':state==='forecast'?'#9e6100':'#155868';
-   const label=ECONOMIES[code]+' · '+LABELS[state]+(state==='value'||state==='forecast'?' '+String(v):'');
-   for(const [k,x] of Object.entries({r:isActive?r*1.6:r,fill:markerColor(state,v,scale),stroke,'stroke-width':isActive?2.4*factor:isSelected?2*factor:1.2*factor,'data-map-state':state,'aria-label':label,'aria-pressed':isActive,tabindex:code===focusCode?'0':'-1'}))set(dot,k,x);
-   const text=ECONOMIES[code]+' · '+LABELS[state]+(v!==undefined&&v!==null?' '+v:'');if(title.textContent!==text)title.textContent=text;
+   const pinned=explorer&&isPinned(code),color=explorer?REGION_COLORS[groups.indexOf(REGIONS[code])]:markerColor(state,v,scale);
+   const label=ECONOMIES[code]+' · '+(explorer?REGIONS[code]+(pinned?' · 已加入比較':''):LABELS[state]+(state==='value'||state==='forecast'?' '+String(v):''));
+   for(const [k,x] of Object.entries({r:isActive?r*1.6:r,fill:color,stroke:explorer?isActive||pinned?'#172d40':'#fff':stroke,'stroke-width':isActive?2.4*factor:isSelected||pinned?2*factor:1.2*factor,'data-map-state':state,'aria-label':label,'aria-pressed':isActive,tabindex:code===focusCode?'0':'-1'}))set(dot,k,x);
+   const text=explorer?label:ECONOMIES[code]+' · '+LABELS[state]+(v!==undefined&&v!==null?' '+v:'');if(title.textContent!==text)title.textContent=text;
   }
   const result=results.find(v=>v.economy===active),p=result?.rows[0],state=markerState(active,result);
-  info.textContent=active?ECONOMIES[active]+'（'+active+'） · '+(REGIONS[active]||'')+(LOCATIONS[active]?(LOCATIONS[active][2]?' · '+LOCATIONS[active][2]:' · 世界銀行代表位置'):' · 區域聚合，無獨立點位')+(scope?' · '+LABELS[state]+(p&&p.value!==null?' '+p.value+' '+INDICATORS[scope.indicator][1]:''):''):'沒有符合搜尋的經濟體。';
+  info.textContent=!ids.length?'沒有符合搜尋的經濟體。':active?ECONOMIES[active]+'（'+active+'） · '+(REGIONS[active]||'')+(LOCATIONS[active]?(LOCATIONS[active][2]?' · '+LOCATIONS[active][2]:' · 世界銀行代表位置'):' · 區域聚合，無獨立點位')+(scope?' · '+LABELS[state]+(p&&p.value!==null?' '+p.value+' '+INDICATORS[scope.indicator][1]:''):''):'選擇一個經濟體。歐盟聚合只列於清單。';
   picked.textContent='已選 '+selected.length+' / 5：'+(selected.map(c=>ECONOMIES[c]).join('、')||'未選擇');
   apply.disabled=!active;add.disabled=busy||!Object.hasOwn(LOCATIONS,active)||(!selected.includes(active)&&selected.length>=5);add.textContent=selected.includes(active)?'移除地圖數據':'加入地圖數據';
   run.disabled=clear.disabled=busy||!selected.length;retry.hidden=!failed.length;retry.disabled=busy||retry.hidden;zoom.disabled=!dots.length;world.disabled=!zoomed;
@@ -73,10 +96,10 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
   if(key!==last){
    last=key;ids=next;const points=ids.filter(c=>markers.has(c));
    if(points.join()!==dots.join())layer.replaceChildren(...points.map(c=>markers.get(c).dot));
-   dots=points;list.s.replaceChildren(...ids.map(c=>options.get(c)));
-   if(!ids.includes(active))active=ids[0]||'';list.s.value=active;
+   dots=points;list.s.replaceChildren(...(explorer?[opt('',ids.length?'選擇經濟體':'沒有結果')]:[]),...ids.map(c=>options.get(c)));
+   if(!explorer&&!ids.includes(active))active=ids[0]||'';list.s.value=ids.includes(active)?active:'';
   }else if(!zoomed)return;
-  zoomed=false;draw();
+  zoomed=explorer&&Boolean(region.s.value||search.value.trim())&&dots.length>0;draw();
  }
  function renderResults(){
   if(!scope)return;const t=el('table','','query-table map-snapshot'),head=el('thead'),hr=el('tr'),body=el('tbody'),m=snapshotBars(selected,results,failed);
@@ -93,6 +116,10 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
   t.setAttribute('aria-label','地圖同年原始數據');t.append(head,body);const scroll=el('div','','scroll trend-insight-scroll');scroll.setAttribute('tabindex','0');scroll.append(t);resultsHost.replaceChildren(el('h4','同年度經濟體快照比較'),el('p','按選取順序；'+m.count+' / '+selected.length+' 個非 F 有值。'+(m.count?'零基準 '+m.min+' 至 '+m.max:'無可繪製值')+'；非 F 不保證為確認實績。','trend-note'),scroll)
  }
  region.s.addEventListener('change',populate);search.addEventListener('input',populate);list.s.addEventListener('change',()=>choose(list.s.value));zoom.addEventListener('click',()=>{zoomed=true;draw()});world.addEventListener('click',()=>{zoomed=false;draw()});
+ if(explorer)search.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||!ids.length)return;
+  event.preventDefault();if(ids.length===1)choose(ids[0]);else list.s.focus();
+ });
  apply.addEventListener('click',()=>{const control=get('query-economy');if(!control||!active)return;if(control.disabled){info.textContent='主要查詢進行中；稍後再套用。';return}const filter=get('query-economy-search');if(filter?.value){filter.value='';filter.dispatchEvent(new Event('input',{bubbles:true}))}control.value=active;control.dispatchEvent(new Event('input',{bubbles:true}));control.dispatchEvent(new Event('change',{bubbles:true}));info.textContent=ECONOMIES[active]+' 已套用至主要查詢；'+(get('query-auto')?.checked?'將自動更新。':'請按查詢數據。')});
  add.addEventListener('click',()=>{if(busy||!Object.hasOwn(LOCATIONS,active))return;if(selected.includes(active))selected=selected.filter(c=>c!==active);else if(selected.length<5)selected.push(active);reset();draw()});
  clear.addEventListener('click',()=>{if(busy)return;selected=[];reset();draw()});
@@ -108,6 +135,6 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
   finally{busy=false;ind.s.disabled=year.disabled=false;draw()}
  }
  run.addEventListener('click',()=>runSample());retry.addEventListener('click',()=>runSample(true));
- reset();populate();
+ reset();populate();return draw;
 }
 export { mountEconomyMap };

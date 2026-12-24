@@ -1,19 +1,45 @@
 <!doctype html>
-<html lang="zh-Hant" data-release-scope="scope-bdc5c21208fb7515">
+<html lang="zh-Hant" data-release-scope="scope-7a08a5eb8c16d000">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.worldbank.org; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>簡易官方數據查詢與歷史快照 | Global Economy Explorer</title>
-<link rel="stylesheet" href="./runtime/review-3aebff276b229a4112aa8232/wdi-review.css">
-<script type="module" src="./runtime/review-3aebff276b229a4112aa8232/wdi-review.js"></script>
+<link rel="stylesheet" href="./runtime/review-a2be034407bcfd948efa973e/wdi-review.css">
+<script type="module" src="./runtime/review-a2be034407bcfd948efa973e/wdi-review.js"></script>
 </head>
 <body>
 <a class="skip" href="#review-main">跳至主要內容</a>
 <header class="top"><div class="wrap top-inner"><a href="./wdi-review.html" class="brand">GLOBAL ECONOMY EXPLORER</a><div class="links"><a href="./index.html?archive=1">已存研究數據 ↗</a><a href="./recovery.html">備份復原 ↗</a></div></div></header>
 <main id="review-main" tabindex="-1" class="wrap">
-<section class="panel" id="simple-query" aria-labelledby="simple-query-heading">
-<div class="section-head"><div><h1 id="simple-query-heading">全球經濟數據查詢</h1><p>World Bank WDI</p></div></div>
+<div class="explorer-intro"><h1 id="explorer-heading">全球經濟探索</h1><p id="explorer-intro-text">從世界地圖選擇經濟體，查看趨勢並比較同年數據。</p></div>
+<section id="map-explorer" hidden aria-labelledby="explorer-heading">
+ <div class="explorer-layout">
+  <section class="explorer-map" aria-labelledby="explorer-map-heading">
+   <h2 id="explorer-map-heading">世界地圖</h2>
+   <div id="explorer-map" aria-live="off"><p role="status">正在載入地圖…</p></div>
+  </section>
+  <section class="explorer-overview" aria-labelledby="explorer-economy">
+   <p class="explorer-region" id="explorer-region" hidden></p>
+   <h2 id="explorer-economy">經濟體概覽</h2>
+   <div id="explorer-metrics" class="explorer-metrics"></div>
+   <p id="explorer-status" class="explorer-status" role="status">搜尋名稱或點選地圖標記，查看該經濟體的數據。</p>
+   <div id="explorer-trend" hidden></div>
+   <div id="explorer-controls" hidden></div>
+  </section>
+ </div>
+ <section class="panel explorer-comparison" id="explorer-results" tabindex="-1" aria-labelledby="explorer-comparison-heading">
+  <div class="explorer-section-head">
+   <div><h2 id="explorer-comparison-heading">經濟體比較</h2><p id="explorer-count">在概覽加入至少兩個經濟體，即可比較同一指標。</p></div>
+   <button class="solid" id="explorer-compare" type="button" disabled>比較</button>
+  </div>
+  <ul id="explorer-selection" aria-label="已選經濟體"></ul>
+  <p id="explorer-compare-status" role="status" hidden></p>
+  <div id="explorer-comparison"></div>
+ </section>
+ <footer class="explorer-footer"><span>資料來源：World Bank WDI</span><a href="./wdi-review.html?query=1#simple-query">既有查詢工具與收藏</a></footer>
+</section>
+<section class="panel" id="simple-query" hidden aria-labelledby="explorer-heading">
 <details id="economy-map"><summary>全球經濟體互動地圖</summary><div id="economy-map-content">開啟後載入地圖。</div></details>
 <div class="query-controls">
 <div><label>搜尋經濟體（中英文）<input type="search" id="query-economy-search" maxlength="80"></label><label>經濟體<select id="query-economy"></select></label></div>

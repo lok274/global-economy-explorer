@@ -1,13 +1,20 @@
-import {mountSimpleQuery} from "./review/simple-query.js";
-mountSimpleQuery();
-const $=id=>document.getElementById(id),m=$('economy-map');let loaded=false;
-m.ontoggle=async()=>{if(m.open&&!loaded){loaded=true;try{(await import('./review/economy-map.js')).mountEconomyMap(m.lastElementChild)}catch{loaded=false;m.lastElementChild.textContent='地圖失敗，收合重試'}}};
-function tool(id,title,load){const f=document.createElement('details'),h=document.createElement('summary'),a=document.createElement('div');f.id=id;h.textContent=title;f.append(h,a);$('query-status').before(f);let ready=false;f.ontoggle=async()=>{if(f.open&&!ready){ready=true;try{await load(a)}catch{ready=false;a.textContent='工具未能載入，收合重試。'}}}}
-tool('query-favorites','常用查詢組合',async a=>(await import('./review/query-favorites.js')).mountFavorites(a));
-tool('economy-snapshot','經濟體主題概覽',async a=>(await import('./review/economy-snapshot.js')).mountSnapshot(a));
-tool('cross-snapshot','跨經濟體主題比較',async a=>(await import('./review/cross-snapshot.js')).mountCrossSnapshot(a));
-const simple=new URLSearchParams(location.search).get("archive")!=="1";
-$('legacy-review').hidden=simple;
-if(!simple)import("./review/legacy-review.js").catch(()=>{$('load-status').textContent="歷史工具失敗。"});
-async function restoreLink(){const h=location.hash;if(h.startsWith('#wdi-query-v1='))try{const m=await import('./review/query-link.js');if(h===location.hash)m.restoreQueryLink(document,h)}catch{$('query-status').textContent='查詢連結未能載入。'}}
-if(simple){restoreLink();addEventListener('hashchange',restoreLink)}
+import {mountSimpleQuery} from './review/simple-query.js';
+
+const params=new URLSearchParams(location.search),simple=params.get("archive")!=="1";
+const legacy=()=>!simple||params.get('query')==='1'||location.hash==='#simple-query'||location.hash.startsWith('#wdi-query-v1=');
+const explorer=document.getElementById('map-explorer'),query=document.getElementById('simple-query');
+async function openQuery(){
+ const {mountQueryWorkspace}=await import('./review/query-workspace.js');
+ explorer.hidden=true;query.hidden=false;
+ document.getElementById('explorer-heading').textContent='全球經濟數據查詢';
+ document.getElementById('explorer-intro-text').textContent='World Bank WDI';
+ const result=document.getElementById('query-result');if(!query.contains(result))query.append(result);
+ mountSimpleQuery();
+ mountQueryWorkspace(simple);
+}
+if(legacy())openQuery();
+else {explorer.hidden=false;import('./review/map-explorer.js').then(m=>{
+ if(legacy())return openQuery();
+ m.mountExplorer();
+ addEventListener('hashchange',()=>{if(legacy())location.reload()});
+}).catch(()=>openQuery())}

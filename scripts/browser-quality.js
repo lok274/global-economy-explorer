@@ -20,7 +20,7 @@ function chartFixture(request){
 
  // Stage 120 smart window. Synthetic current-year missing, prior F and older non-F data.
  const smartURL=CHART_URL.replace('2019:2025',Math.max(1960,year-9)+':'+year);
- const smart=['HKG','USA','JPN'].flatMap(e=>['NY.GDP.MKTP.CD','SP.POP.TOTL'].map(c=>[e,c])).find(([e,c])=>request.url===smartURL.replace('/HKG/','/'+e+'/').replace('/NY.GDP.MKTP.CD?', '/'+c+'?'));
+ const smart=['HKG','USA','JPN'].flatMap(e=>['NY.GDP.MKTP.CD','SP.POP.TOTL','NY.GDP.PCAP.CD','NY.GDP.MKTP.KD.ZG'].map(c=>[e,c])).find(([e,c])=>request.url===smartURL.replace('/HKG/','/'+e+'/').replace('/NY.GDP.MKTP.CD?', '/'+c+'?'));
  if(request.method==='GET'&&smart){
   const [economy,indicator]=smart,rows=[{date:String(year-3),value:3,obs_status:''},{date:String(year-2),value:0,obs_status:''},{date:String(year-1),value:9,obs_status:'F'},{date:String(year),value:null,obs_status:''}].map(row=>({...row,indicator:{id:indicator},countryiso3code:economy,footnote:''}));
   return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
@@ -130,7 +130,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
      if(archived){
       retiredBootstrap=server.origin+'/'+bootstrap;retiredRequests=0;
       await c.send('Page.navigate',{url:server.origin+'/'+(page==='index.html'?'':page)});
-      add('personal-default-query',await wait("location.href==="+JSON.stringify(server.origin+'/wdi-review.html')+"&&document.readyState==='complete'&&document.getElementById('legacy-review')?.hidden&&document.getElementById('query-economy')?.options.length===170&&document.getElementById('query-indicator')?.options.length===112"));
+      add('personal-default-explorer',await wait("location.href==="+JSON.stringify(server.origin+'/wdi-review.html')+"&&document.readyState==='complete'&&document.getElementById('legacy-review')?.hidden&&document.querySelectorAll('#explorer-map [data-map-code]').length===169"));
       add('retired-module-not-requested',retiredRequests===0&&blocked===0&&expectedBlocked===0);
       retiredBootstrap=null;
      }
@@ -555,6 +555,40 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
 
 
 
+
+       // Stage 129 default entry. Search is local; the explicit comparison reuses both reads.
+       chartTesting=true;chartRequests=0;
+       try{
+        await c.send('Page.navigate',{url:server.origin+'/'});
+        add('explorer-default-map',await wait("location.pathname.endsWith('/wdi-review.html')&&document.querySelectorAll('#explorer-map [data-map-code]').length===169&&!document.getElementById('map-explorer').hidden&&document.getElementById('simple-query').hidden")&&chartRequests===0);
+        add('explorer-region-colors',await evalJS("new Set([...document.querySelectorAll('#explorer-map circle')].map(dot=>dot.getAttribute('fill'))).size===6"));
+        await evalJS("(()=>{const search=document.getElementById('map-search');search.value='hong kong';search.dispatchEvent(new Event('input'))})()");
+        add('explorer-search-does-not-query',await evalJS("document.querySelectorAll('#explorer-map [data-map-code]').length===1&&document.querySelector('#explorer-map [data-map-code=HKG]')&&document.getElementById('explorer-controls').hidden")&&chartRequests===0);
+        await evalJS("(()=>{const select=document.getElementById('map-economy');select.value='HKG';select.dispatchEvent(new Event('change'))})()");
+        add('explorer-fixed-overview',await wait("document.getElementById('explorer-economy').textContent==='香港'&&document.querySelectorAll('.explorer-metric').length===3&&!!document.querySelector('.explorer-plot svg')&&document.getElementById('explorer-indicator').value==='NY.GDP.MKTP.KD.ZG'")&&chartRequests===3);
+        await evalJS("(()=>{document.getElementById('explorer-add').click();const search=document.getElementById('map-search');search.value='';search.dispatchEvent(new Event('input'));document.querySelector('#explorer-map [data-map-code=USA]').dispatchEvent(new MouseEvent('click',{bubbles:true}))})()");
+        add('explorer-map-switches-overview',await wait("document.getElementById('explorer-economy').textContent==='美國'&&document.querySelectorAll('.explorer-metric').length===3&&document.getElementById('explorer-selection').textContent.includes('香港')")&&chartRequests===6);
+        await evalJS("document.getElementById('explorer-add').click();document.getElementById('explorer-compare').click()");
+        add('explorer-full-width-comparison-reuses-data',await wait("document.querySelectorAll('#explorer-comparison .trend-smart tbody tr').length===2&&!document.getElementById('query-result').hidden&&document.getElementById('explorer-compare-status').hidden")&&chartRequests===6);
+        const visible=`(()=>{
+          const table=document.querySelector('#explorer-comparison .trend-smart table'),bounds=table.parentElement.getBoundingClientRect();
+          const fits=rect=>rect.width>0&&rect.left>=bounds.left-1&&rect.right<=bounds.right+1;
+          return document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&[...table.tBodies[0].rows].every(row=>{
+           const value=row.cells[1],bar=value.querySelector('svg'),text=new Range();text.selectNode(value.firstChild);
+           return fits(text.getBoundingClientRect())&&fits(bar.getBoundingClientRect());
+          });
+        })()`;
+        add('explorer-comparison-visible-without-scroll',await evalJS(visible));
+        if(viewport.id==='narrow'){
+          await c.send('Emulation.setDeviceMetricsOverride',{width:320,height:viewport.height,deviceScaleFactor:1,mobile:false});
+          try{add('explorer-comparison-visible-at-320px',await evalJS(visible)&&chartRequests===6)}
+          finally{await c.send('Emulation.setDeviceMetricsOverride',{width:viewport.width,height:viewport.height,deviceScaleFactor:1,mobile:false})}
+        }
+        await evalJS("(()=>{const search=document.getElementById('explorer-indicator-search');search.value='NY.GDP.MKTP.CD';search.dispatchEvent(new Event('input'))})()");
+        add('explorer-indicator-filter-no-read',chartRequests===6&&await evalJS("!!document.querySelector('#explorer-indicator option[value=\"NY.GDP.MKTP.CD\"]')"));
+        await evalJS("(()=>{const select=document.getElementById('explorer-indicator');select.value='NY.GDP.MKTP.CD';select.dispatchEvent(new Event('change'))})()");
+        add('explorer-new-indicator-keeps-pinned-group',await wait("document.querySelector('#explorer-trend-title')?.textContent.includes('名義 GDP')&&!document.getElementById('explorer-trend').hidden&&document.getElementById('query-result').hidden&&document.querySelectorAll('#explorer-selection li').length===2")&&chartRequests===7);
+       }finally{chartTesting=false}
 
        // Stage 61.1: test the public simple-query path, computed CSS (not just SVG nodes),
        // and the signed/zero/gap/forecast fixture in the actual packaged browser.
