@@ -108,7 +108,7 @@
 .explorer-profile-action a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px}
 .explorer-profile-page .explorer-layout{grid-template-columns:minmax(0,1fr)}
 .explorer-profile-page .explorer-plot{max-width:760px}
-@media(max-width:880px){.explorer-layout{grid-template-columns:1fr}}
+@media(max-width:880px){.explorer-layout{grid-template-columns:1fr}.explorer-overview{scroll-margin-top:12px}}
 @media(max-width:480px){
  .explorer-intro{margin-bottom:16px}
  .explorer-intro h1{font-size:clamp(25px,7vw,32px)}

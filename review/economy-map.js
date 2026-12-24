@@ -6,7 +6,7 @@ import {comparisonBar} from './chart-presentation.js';
 import {mapMarkerGroups} from './map-marker-groups.js';
 const NS='http://www.w3.org/2000/svg',LABELS={unqueried:'未查詢',unreturned:'未回傳',missing:'來源缺值',forecast:'F 預測',failed:'查詢失敗',value:'有值（非 F）'};
 const REGION_COLORS=['#137264','#9b5420','#385d9d','#934a72','#51752d','#9b4640','#76539d'];
-function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPinned=()=>false,initialEconomy}={}){
+function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,onActivate,isPinned=()=>false,initialEconomy}={}){
  const explorer=typeof onSelect==='function';
  const doc=host.ownerDocument,get=id=>doc.getElementById(id),el=(t,v='',cls='')=>{const e=doc.createElement(t);e.textContent=v;if(cls)e.className=cls;return e};
  const svg=(t,attrs)=>{const e=doc.createElementNS(NS,t);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e};
@@ -48,12 +48,12 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPi
  const markers=new Map(Object.keys(LOCATIONS).map(code=>{
   const point=project(...LOCATIONS[code]),dot=svg('circle',{cx:point[0],cy:point[1],'data-map-code':code,role:'button','vector-effect':'non-scaling-stroke'}),title=svg('title',{});
   dot.append(title);
-  dot.addEventListener('click',()=>choose(code));
+  dot.addEventListener('click',()=>choose(code,{fromMap:true}));
   dot.addEventListener('keydown',e=>{
-   if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(code,true)}
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(code,{focus:true,fromMap:true})}
    else if(!explorer&&['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){
     e.preventDefault();const step=['ArrowRight','ArrowDown'].includes(e.key)?1:-1,next=dots[(dots.indexOf(code)+step+dots.length)%dots.length];
-    choose(next,true);
+    choose(next,{focus:true});
    }
   });
   return [code,{dot,title,point}];
@@ -73,7 +73,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPi
   clusterFocus=members;zoomed=true;memberTitle.textContent='此群組的經濟體（'+members.length+'）';
   memberList.replaceChildren(...members.map(code=>{
    const item=el('li'),entry=button('map-member-'+code,ECONOMIES[code]);
-   entry.addEventListener('click',()=>choose(code));item.append(entry);return item;
+   entry.addEventListener('click',()=>choose(code,{fromMap:true}));item.append(entry);return item;
   }));
   memberPanel.hidden=false;draw();memberList.querySelector('button').focus();
  }
@@ -115,7 +115,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPi
   if(state==='value'){const t=scale.ratio(v);return 'rgb('+Math.round(178-148*t)+','+Math.round(219-118*t)+','+Math.round(219-108*t)+')'}
   return ({unqueried:'#fff',unreturned:'#b7c4d0',missing:'#d2dae2',forecast:'#fff2c6',failed:'#ffdbd7'})[state]
  }
- function choose(code,focus=false){
+ function choose(code,{focus=false,fromMap=false}={}){
   if(!ids.includes(code))return;
   const changed=active!==code;active=code;list.s.value=code;
   if(explorer&&clusterFocus&&!clusterFocus.includes(code)){resetCluster();zoomed=false}
@@ -123,6 +123,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPi
   const marker=markers.get(code)?.dot;
   if(focus&&(!explorer||marker?.isConnected))marker?.focus?.();
   if(explorer&&changed)onSelect(code);
+  if(explorer&&fromMap)onActivate?.();
  }
  function draw(){
   const scale=sampleScale(results),points=clusterFocus||dots;let area=[0,0,720,360];

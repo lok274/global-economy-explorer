@@ -22,6 +22,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  const read=queryCache(query,now),pinned=new Set();
  let economy='',chosenIndicator=GROWTH,timer,overview,comparisonRevision=0;
  const profileAction=$('explorer-profile-action'),profileLink=$('explorer-profile-link');
+ const economyHeading=$('explorer-economy');
 
  const chartPanel=html('div','','explorer-preview'),plot=html('div','','explorer-plot'),chartTitle=html('h3');
  chartTitle.id='explorer-trend-title';plot.setAttribute('aria-labelledby',chartTitle.id);
@@ -89,10 +90,21 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   $('explorer-compare').disabled=pinned.size<2||!current();raw.disabled=!current();
   drawMap();
  }
- const drawMap=profile?()=>{}:mountEconomyMap($('explorer-map'),{now,isPinned:code=>pinned.has(code),initialEconomy,onSelect:selectEconomy});
+ function showMobileCard(){
+  const view=doc.defaultView;
+  // Use the same breakpoint as the single-column explorer layout.
+  if(!view?.matchMedia('(max-width: 880px)').matches)return;
+  economyHeading.focus({preventScroll:true});
+  economyHeading.closest('.explorer-overview').scrollIntoView({
+   block:'start',inline:'nearest',behavior:view.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
+  });
+ }
+ const drawMap=profile?()=>{}:mountEconomyMap($('explorer-map'),{
+  now,isPinned:code=>pinned.has(code),initialEconomy,onSelect:selectEconomy,onActivate:showMobileCard
+ });
  function selectEconomy(code){
   economy=code;
-  $('explorer-economy').textContent=profile?'WDI 數據概覽':ECONOMIES[code];
+  economyHeading.textContent=profile?'WDI 數據概覽':ECONOMIES[code];
   $('explorer-region').textContent=REGIONS[code]+' · '+code;$('explorer-region').hidden=false;
   if(!profile){
    profileLink.href=profileHref(code);

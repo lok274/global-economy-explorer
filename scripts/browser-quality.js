@@ -589,8 +589,13 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("document.getElementById('map-world-view').click()");
         await evalJS("(()=>{const search=document.getElementById('map-search');search.value='hong kong';search.dispatchEvent(new Event('input'))})()");
         add('explorer-search-does-not-query',await evalJS("document.querySelectorAll('#explorer-map [data-map-code]').length===1&&document.querySelector('#explorer-map [data-map-code=HKG]')&&document.getElementById('explorer-controls').hidden")&&chartRequests===0);
-        await evalJS("(()=>{const select=document.getElementById('map-economy');select.value='HKG';select.dispatchEvent(new Event('change'))})()");
+        const mapScroll=await evalJS('scrollY');
+        await evalJS("document.querySelector('#explorer-map [data-map-code=HKG]').dispatchEvent(new MouseEvent('click'))");
         add('explorer-fixed-overview',await wait("document.getElementById('explorer-economy').textContent==='香港'&&document.querySelectorAll('.explorer-metric').length===3&&!!document.querySelector('.explorer-plot svg')&&document.getElementById('explorer-indicator').value==='NY.GDP.MKTP.KD.ZG'")&&chartRequests===3);
+        const reachedCard="document.activeElement.id==='explorer-economy'&&Math.abs(document.querySelector('.explorer-overview').getBoundingClientRect().top-12)<=2";
+        add('explorer-map-card-scroll',viewport.id==='narrow'
+         ?await wait(reachedCard)
+         :await evalJS('scrollY==='+mapScroll+"&&document.querySelector('.explorer-overview').getBoundingClientRect().left>document.querySelector('.explorer-map').getBoundingClientRect().right"));
         await evalJS("(()=>{document.getElementById('explorer-add').click();const search=document.getElementById('map-search');search.value='';search.dispatchEvent(new Event('input'));const select=document.getElementById('map-economy');select.value='USA';select.dispatchEvent(new Event('change'))})()");
         add('explorer-map-switches-overview',await wait("document.getElementById('explorer-economy').textContent==='美國'&&document.querySelectorAll('.explorer-metric').length===3&&document.getElementById('explorer-selection').textContent.includes('香港')")&&chartRequests===6);
         await evalJS("document.getElementById('explorer-add').click();document.getElementById('explorer-compare').click()");
@@ -606,7 +611,11 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('explorer-comparison-visible-without-scroll',await evalJS(visible));
         if(viewport.id==='narrow'){
           await c.send('Emulation.setDeviceMetricsOverride',{width:320,height:viewport.height,deviceScaleFactor:1,mobile:false});
-          try{add('explorer-comparison-visible-at-320px',await evalJS(visible)&&chartRequests===6)}
+          try{
+           add('explorer-comparison-visible-at-320px',await evalJS(visible)&&chartRequests===6);
+           await evalJS("(()=>{const search=document.getElementById('map-search');search.value='USA';search.dispatchEvent(new Event('input'));scrollTo(0,0);document.querySelector('#explorer-map [data-map-code=USA]').dispatchEvent(new MouseEvent('click'))})()");
+           add('explorer-selected-marker-scrolls-again-at-320px',await wait(reachedCard)&&chartRequests===6);
+          }
           finally{await c.send('Emulation.setDeviceMetricsOverride',{width:viewport.width,height:viewport.height,deviceScaleFactor:1,mobile:false})}
         }
         await evalJS("(()=>{const search=document.getElementById('explorer-indicator-search');search.value='NY.GDP.MKTP.CD';search.dispatchEvent(new Event('input'))})()");
