@@ -26,7 +26,7 @@ The same fortnight gate also checks WPP 2024. The separate population cache cont
 
 The pipeline checks the official download catalog and both pinned files. It reuses verified releases on conditional responses or a source failure, retains one preceding complete version, and validates the cache again when assembling Pages. A changed upstream file needs a review of the source digest and coverage before adoption. Pages includes the public population pointer and per-economy shards. Opening the chart reads these same-origin assets. Year and unit controls use the data already loaded.
 
-On the first Pages build, the pinned WPP seed release supplies the already verified cache. The workflow verifies the archive digest, exact member list, population version and every shard before installing it. Scheduled refreshes thereafter use the latest trusted Pages cache.
+On the first Pages build, the pinned WPP seed commit supplies the already verified cache from the repository's seed tag. The workflow reads only the archive from that commit and verifies its digest, exact member list, population version and every shard before installing it. Scheduled refreshes thereafter use the latest trusted Pages cache.
 
 For an offline rehearsal, run the following with the original UN downloads and an empty output location. The first command verifies the two source digests. The second builds a local Pages candidate from the clean checked-out commit.
 

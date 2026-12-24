@@ -88,6 +88,7 @@ jobs:
           REFRESH: ${{ steps.slot.outputs.refresh }}
           WPP_SEED_VERSION: 72be14746437cbfffbc4535a3768fdec556fe199056827af69b4eb63b4c2b944
           WPP_SEED_SHA256: fc253d74c46f466a7591c447f00e0c077e6b66623cb92fbd1b2bdad4fa2a5427
+          WPP_SEED_COMMIT: 40d98d35e7ab78e8aa271c6ba11210d75092899b
         run: |
           set -euo pipefail
           trusted_runs=$(gh api "repos/$GH_REPO/actions/workflows/wdi-pages.yml/runs?branch=gh-pages&status=success&per_page=100" --jq '[.workflow_runs[].id]')
@@ -104,7 +105,11 @@ jobs:
             fi
           else
             seed="$RUNNER_TEMP/wpp-population-snapshot.zip"
-            gh release download "wpp-seed-$WPP_SEED_VERSION" --repo "$GH_REPO" --pattern wpp-population-snapshot.zip --output "$seed"
+            seed_repo="$RUNNER_TEMP/wpp-seed"
+            git init -q "$seed_repo"
+            git -C "$seed_repo" fetch --depth 1 "https://github.com/$GH_REPO.git" "$WPP_SEED_COMMIT"
+            [[ "$(git -C "$seed_repo" rev-parse FETCH_HEAD)" == "$WPP_SEED_COMMIT" ]]
+            git -C "$seed_repo" show FETCH_HEAD:wpp-population-snapshot.zip > "$seed"
             python3 scripts/wpp-snapshots/collect.py install-seed "$cache" "$seed" "$WPP_SEED_VERSION" "$WPP_SEED_SHA256"
           fi
       - name: Collect and validate a complete WDI snapshot
