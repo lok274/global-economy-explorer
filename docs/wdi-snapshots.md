@@ -12,6 +12,6 @@ Stage 130 首頁按螢幕距離聚合相鄰的經濟體點位。每個群組可�
 ## 預覽、首次切換與復原
 
 1. 先跑研究驗收、來源安全檢查、Chromium 和備份復原。用 `node scripts/wdi-snapshots/collect.js --refresh NEW_CACHE` 擷取首批，再用 `node scripts/wdi-snapshots/collect.js --verify CACHE` 查驗。以 `node scripts/wdi-snapshots/pages.js COMMIT CACHE NEW_SITE` 從精確乾淨提交生成同站預覽。Pages 候選保留現有公開網址和歷史 runtime，另加獨立的快照目錄。
-2. 工作流程在預設分支可用後，手動執行 **WDI snapshots and Pages**，選擇 refresh 且不選 publish。以完整快照及候選套件檢查正常桌面、320 px、390 px、舊分享連結、正式研究、安全及復原入口。正式切換確認前，分支託管沿用顯式的 legacy 資料模式。
-3. 首批快照就緒、正式上線獲確認後，在 GitHub Pages 改用 GitHub Actions，設定儲存庫變數 `WDI_PAGES_ACTIVE=true`，然後手動選擇 publish。部署需要同一個 `gh-pages` 提交的研究驗收成功。部署職務只取得 Pages 和 OIDC 權限。合併後的驗收成功及隔週快照更新均可觸發發佈。
+2. 工作流程在預設分支可用後，手動執行 **WDI snapshots and Pages**，選擇 refresh 且不選 publish。已有完整驗證的首批快照也可用名為 `wdi-snapshot.zip` 的 GitHub 預發行附件匯入。附件只封裝 `latest.json` 和該版本目錄，標籤為 `wdi-seed-<版本>`。手動提供 `bootstrap_version` 和附件的 `bootstrap_sha256`，並關閉 refresh。工作流程會重新驗證附件及快照，並保存已驗證的快照給後續發佈使用。以完整快照及候選套件檢查正常桌面、320 px、390 px、舊分享連結、正式研究、安全及復原入口。正式切換確認前，分支託管沿用顯式的 legacy 資料模式。
+3. 首批快照就緒、正式上線獲確認後，在 GitHub Pages 改用 GitHub Actions，設定儲存庫變數 `WDI_PAGES_ACTIVE=true`，然後手動選擇 publish。部署需要同一個 `gh-pages` 提交的研究驗收成功。部署職務只取得 Pages 和 OIDC 權限。保留首批快照後，合併後的驗收成功及隔週快照更新均可觸發發佈。
 4. 每個成功候選保留目前和上一批完整快照，並保留可重建的 Pages 候選。更新失敗時查看 Actions，公開站繼續提供已發佈的完整版本。若首次切換未完成，可移除變數並恢復 Pages 的 `gh-pages` 分支來源。程式回退在受信任分支以審查過的回退提交重建，沿用已驗證快照。
