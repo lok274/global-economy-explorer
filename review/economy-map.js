@@ -1,5 +1,6 @@
 // Offline physical land map; explicit bounded WDI query only on request.
 import { ECONOMIES,ECONOMY_GROUPS,INDICATORS,fetchQuery,statusLabel,querySpec } from "./simple-query.js";
+import {uisSource} from './rd-supplement.js';
 import { LAND,LOCATIONS } from "./economy-map-data.js";
 import { REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale,snapshotBars } from "./economy-map-model.js";
 import {comparisonBar} from './chart-presentation.js';
@@ -175,8 +176,9 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,onAc
    if(r.end===null)cell.textContent=LABELS[r.state];
    else cell.append(comparisonBar(svg,m.zero,r.end,{width:210,isZero:r.value===0,mark:r.value===0?'data-snapshot-zero':'data-snapshot-bar'}));
    row.append(cell);
-   const link=el('a','原始來源 ↗');link.href=querySpec({economy:code,indicator:scope.indicator,from:scope.year,to:scope.year},now()).url;link.target='_blank';link.rel='noopener noreferrer';
-   for(const v of [scope.year,p&&p.value!==null?String(p.value):'—',INDICATORS[scope.indicator][1],p?statusLabel(p):errors[code]||'查詢失敗',p?.footnote||'—',result?(result.updated||'未提供')+'／'+result.fetchedAt:'—'])row.append(el('td',v));const td=el('td');td.append(link);row.append(td);body.append(row)
+   const link=el('a',p?.supplement?'UNESCO UIS ↗':'原始來源 ↗');link.href=p?.supplement?uisSource(p.supplement.sourceVersion):querySpec({economy:code,indicator:scope.indicator,from:scope.year,to:scope.year},now()).url;link.target='_blank';link.rel='noopener noreferrer';
+   const edition=p?.supplement?p.supplement.release+' 版':result?(result.updated||'未提供')+'／'+result.fetchedAt:'—';
+   for(const v of [scope.year,p&&p.value!==null?String(p.value):'—',INDICATORS[scope.indicator][1],p?statusLabel(p):errors[code]||'查詢失敗',p?.footnote||'—',edition])row.append(el('td',v));const td=el('td');td.append(link);row.append(td);body.append(row)
   }
   t.setAttribute('aria-label','地圖同年原始數據');t.append(head,body);const scroll=el('div','','scroll trend-insight-scroll');scroll.setAttribute('tabindex','0');scroll.append(t);resultsHost.replaceChildren(el('h4','同年度經濟體快照比較'),el('p','按選取順序；'+m.count+' / '+selected.length+' 個非 F 有值。'+(m.count?'零基準 '+m.min+' 至 '+m.max:'無可繪製值')+'；非 F 不保證為確認實績。','trend-note'),scroll)
  }

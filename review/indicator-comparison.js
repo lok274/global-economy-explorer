@@ -41,7 +41,7 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=
   function showYear(){
    const y=Number(year.s.value);
    if(!years.includes(y))return;
-   const rows=series.map(r=>{const p=r.rows.find(x=>x.year===y);return [INDICATORS[r.indicator][0],exact(p.value),INDICATORS[r.indicator][1],statusLabel(p),p.footnote||'—',source(r)]});
+   const rows=series.map(r=>{const p=r.rows.find(x=>x.year===y);return [INDICATORS[r.indicator][0],exact(p.value),INDICATORS[r.indicator][1],statusLabel(p),p.footnote||'—',source(r,p)]});
    common.replaceChildren(table(['指標','原始值','單位','來源狀態','備註','來源'],rows,y+' 年共同指標'));
   }
   if(years.length){year.s.value=String(years.at(-1));out.append(el('p','共同非 F 有值年份：'+years.length+' / '+(primary.last-primary.first+1)+'；非 F 不保證為確認實績。'),year.l,common);year.s.addEventListener('change',showYear);showYear()}

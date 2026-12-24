@@ -36,3 +36,21 @@ node scripts/wdi-snapshots/pages.js "$(git rev-parse HEAD)" /path/to/verified-wd
 ```
 
 [UN data and interim update](https://population.un.org/wpp/assets/downloads.json) · [WPP 2024 methods and attribution](https://population.un.org/wpp/assets/Files/WPP2024_Methodology.pdf)
+
+## 研發支出缺值覆核
+
+2026 年 11 月版 UNESCO UIS `EXPGDP.TOT` 的 65 筆候選值，均符合原先 WDI 快照的缺值位置。固定查詢使用 API 版本 `20261207-ffe9f8e4`，覆核紀錄保存原始回應 SHA-256、UIS 附註、可比來源、各地統計網站及查核結果。WDI 與 UIS 指標均以全境執行部門的境內研發總支出佔當期 GDP 百分比為口徑。[逐筆覆核及來源](wdi-rd-review.json) · [World Bank 指標定義](https://api.worldbank.org/v2/indicator/GB.XPD.RSDV.GD.ZS?source=2&format=json) · [UIS 固定版本](https://api.uis.unesco.org/api/public/data/indicators?indicator=EXPGDP.TOT&start=2020&end=2025&geoUnitType=NATIONAL&footnotes=true&version=20261207-ffe9f8e4)
+
+先核對統計機構原始發布，以及 Eurostat 收錄的各國統計機構申報與 OECD MSTI。61 個候選經濟體均記錄所查的官方機構及網址。只有同一經濟體、資料年、支出範圍及單位相符，且可比來源與 UIS 相差不超過 0.05 個百分點的資料，才納入探索補充。比較的來源都記錄在清單內。資料明示覆蓋不全、定義不符或時間序列斷點時保留缺值。比較來源有暫定或估計註記也會保留相應狀態。[Eurostat 方法及國家申報](https://ec.europa.eu/eurostat/cache/metadata/en/rd_esms.htm) · [OECD MSTI](https://www.oecd.org/en/data/datasets/main-science-and-technology-indicators.html)
+
+| 覆核結果 | 筆數 |
+|---|---:|
+| 納入探索補充 | 33 |
+| 未取得口徑相符的同期數值 | 11 |
+| 可比來源間的版本差異大於 0.05 個百分點 | 9 |
+| 部門或地區覆蓋不全 | 8 |
+| 定義差異或序列斷點 | 4 |
+
+納入的 33 筆涵蓋 30 個經濟體。16 筆標為暫定、2 筆為估計，15 筆無暫定或估計標記。例如加拿大 2025 年採用 UIS 的暫定值 1.80538%，加拿大統計局同年兩張原始表得 1.83724%。愛爾蘭的 UIS 2024 年值為 1.37804%，Eurostat 的 1.59% 超出門檻，先保留缺值。[加拿大研發表](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2710027301) · [加拿大 GDP 表](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610022201)
+
+每次雙週 Pages 候選生成時，先驗證 WDI 全量快照，再用逐筆覆核紀錄生成同站的版本化 UIS 補充分片。當新版 WDI 提供數值（包括零值或 F 觀測）時，該年自動以 WDI 為準。瀏覽器查詢有候選缺值的研發支出時才讀取補充分片，同一路徑重用已讀結果。分片遺失或無法驗證時，查詢仍可使用 WDI。圖表、摘要和原值顯示補充來源及狀態。未來採用新的 UIS 版本時，先更新逐筆覆核紀錄，部署端按同一方式生成分片。

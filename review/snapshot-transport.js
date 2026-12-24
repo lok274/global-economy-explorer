@@ -1,5 +1,6 @@
 import {GROUP_BY_INDICATOR,MAX_SHARD_BYTES,validateMetadata,validateShard} from './wdi-snapshot.js';
 import {readBounded,readQuery,SourceHttpError} from './query-transport.js';
+import {RD_INDICATOR,RD_LIMIT,rdPath,validRDIndex,validateRDSupplement} from './rd-supplement.js';
 
 const SHARD_CONCURRENCY=2;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -7,7 +8,7 @@ const transient=error=>error?.name==='TimeoutError'||error?.name==='AbortError'|
 
 function createSnapshotReader(base,fetcher,{pause=wait}={}){
  const root=new URL('wdi-snapshots/',base),loaded=new Map(),pending=new Map(),queue=[];
- let version,running=0;
+ let version,rdSupplement,running=0;
  async function request(url,limit,cache='default'){
   let response;
   try{response=await fetcher(url.href,{method:'GET',credentials:'omit',redirect:'error',cache,signal:AbortSignal.timeout(12000),headers:{Accept:'application/json'}})}
@@ -25,6 +26,15 @@ function createSnapshotReader(base,fetcher,{pause=wait}={}){
    return validateMetadata(source);
   }).catch(error=>{version=undefined;throw error});
   return version;
+ }
+ function readSupplement(meta){
+  const index=meta.rdSupplement;
+  rdSupplement??=request(new URL(rdPath(index.version),base),RD_LIMIT)
+   .then(payload=>validateRDSupplement(payload,index,meta)).catch(()=>{
+    rdSupplement=undefined;
+    return null;
+   });
+  return rdSupplement;
  }
  function drain(){
   while(running<SHARD_CONCURRENCY&&queue.length){
@@ -79,6 +89,21 @@ function createSnapshotReader(base,fetcher,{pause=wait}={}){
    const row=byYear.get(year);
    rows.push(row?{year,value:row[1],status:row[2],footnote:row[3],returned:true}:
     {year,value:null,status:'',footnote:'',returned:false,...(year>meta.last?{snapshotUncovered:true}:{})});
+  }
+  if(spec.indicator===RD_INDICATOR&&validRDIndex(meta.rdSupplement)&&meta.rdSupplement.economies.includes(spec.economy)&&
+     rows.some(row=>row.value===null&&!row.snapshotUncovered)){
+   const supplement=await readSupplement(meta);
+   signal?.throwIfAborted();
+   if(supplement){
+    for(const [year,value,status] of supplement.rows[spec.economy]){
+     const row=rows[year-spec.first];
+     if(row?.value===null){
+      const {release,sourceVersion}=supplement;
+      const footnote=`UNESCO UIS · EXPGDP.TOT · ${release} 版（${sourceVersion}）；WDI ${row.returned?'缺值':'未回傳'}`;
+      rows[year-spec.first]={year,value,status:'',footnote,returned:true,supplement:{status,release,sourceVersion}};
+     }
+    }
+   }
   }
   return {...spec,rows,updated:meta.updated,fetchedAt:meta.fetchedAt,snapshot:meta.version};
  };

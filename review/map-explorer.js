@@ -1,4 +1,4 @@
-import {ECONOMIES,INDICATORS,fetchQuery,matches,normalize,periodYears,querySpec,searchKey} from './simple-query.js';
+import {ECONOMIES,INDICATORS,fetchQuery,matches,normalize,periodYears,querySpec,searchKey,statusLabel} from './simple-query.js';
 import {mountEconomyMap} from './economy-map.js';
 import {REGIONS} from './economy-map-model.js';
 import {queryCache} from './query-cache.js';
@@ -168,7 +168,8 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
    if(row)value.title=String(row.value);
    item.append(html('span',label),value);
    const note=html('p',row?`${row.year} 年 · ${INDICATORS[code][1]}`:loaded?'無非 F 有值年份':answer?failureLabel(answer.reason):'讀取中…');
-   if(loaded)note.append(doc.createTextNode(' · '),source(answer.value));
+   if(row?.supplement)note.append(doc.createTextNode(' · '+statusLabel(row)+' · '+row.supplement.release+' 版'));
+   if(loaded)note.append(doc.createTextNode(' · '),source(answer.value,row));
    item.append(note);return item;
   }));
   chartTitle.textContent=`${name} · ${spec.first}–${spec.last} 年（${unit}）`;

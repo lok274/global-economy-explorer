@@ -314,7 +314,10 @@ async function fetchQuery(input,{fetcher=globalThis.fetch,now=()=>new Date(),sig
   return (await import('./snapshot-transport.js')).readSnapshot(spec,{fetcher,now,signal});
  return (await import('./query-transport.js')).readQuery(spec,{fetcher,now,signal});
 }
+const RD_STATUSES=Object.freeze({unflagged:'未標示暫定或估計',provisional:'暫定',estimated:'估計',
+ 'provisional-estimated':'暫定估計'});
 function statusLabel(row){
+ if(row.supplement)return 'UNESCO UIS 補充 · '+RD_STATUSES[row.supplement.status];
  if(row.snapshotUncovered)return '快照尚未收錄此年份';
  if(!row.returned)return 'API 未回傳觀測';
  if(row.value===null)return '來源缺值';
@@ -327,4 +330,4 @@ function periodYears(period,now=new Date()){
  if(!latest&&!smart&&!['5','10','20'].includes(period))throw Error('不支援的年份範圍。');
  return {from:String(Math.max(1960,last-(latest?40:smart?10:Number(period))+1)),to:String(last)};
 }
-export {searchKey,matches,normalize,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS,querySpec,fetchQuery,statusLabel,periodYears};
+export {searchKey,matches,normalize,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS,querySpec,fetchQuery,RD_STATUSES,statusLabel,periodYears};

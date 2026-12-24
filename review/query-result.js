@@ -1,5 +1,6 @@
 // Deferred query result presentation.
 import {ECONOMIES,INDICATORS,statusLabel} from './simple-query.js';
+import {uisSource} from './rd-supplement.js';
 export const eligibleRows=(rows,latest)=>rows.filter(r=>r.value!==null&&(latest!=='latest-nf'||r.status!=='F'));
 // Mutually exclusive projection of the already validated source rows; no value inference.
 function coverageKind(row){
@@ -28,6 +29,10 @@ function renderTable(doc,rows,unit,latest){
    const tr=doc.createElement('tr');
    for(const value of [String(row.year),String(row.value??'—'),unit,statusLabel(row),row.footnote||'—']){
     const td=doc.createElement('td');td.textContent=value;tr.append(td);
+   }
+   if(row.supplement){
+    const link=doc.createElement('a');link.href=uisSource(row.supplement.sourceVersion);link.target='_blank';link.rel='noopener noreferrer';
+    link.textContent='UIS 原始來源 ↗';tr.lastChild.append(doc.createTextNode(' · '),link);
    }
    return tr;
   }));

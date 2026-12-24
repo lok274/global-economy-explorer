@@ -16,6 +16,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
   const r=values.at(-1),box=html('div','','query-value');
   box.append(html('p','區間內'+(latest==='latest-nf'?'最新非 F ':latest?'最新':'唯一')+'有值：'+r.year+' 年'),html('strong',String(r.value)+' '+unit));
   if(r.status==='F')box.append(html('p','來源標示 F（預測）'));
+  if(r.supplement)box.append(html('p',statusLabel(r)+' · '+r.supplement.release+' 版'));
   host.append(box);host.hidden=false;if(latest)return;
  }
  const panel=html('div','','trend-panel'),toolbar=html('div','','trend-toolbar'),legend=html('div','','trend-legend'),plot=html('div','','query-chart-scroll trend-main-plot'),detail=html('div','','trend-detail');
@@ -69,7 +70,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
    if(!p)continue;
    if(chartable(p))shown++;
    const reason=p.returned===false?'API 未回傳':p.reason||'無數據';
-   items.append(html('li',labelFor(r)+'：'+fmt(p.value,m)+(p.value===null?'（'+reason+'）':' '+u)+(m!=='raw'?'；原值 '+fmt(p.raw,'raw')+' '+unit:'')+(p.status==='F'?'；F（預測）':'')+(p.footnote?'；'+p.footnote:'')));
+   items.append(html('li',labelFor(r)+'：'+fmt(p.value,m)+(p.value===null?'（'+reason+'）':' '+u)+(m!=='raw'?'；原值 '+fmt(p.raw,'raw')+' '+unit:'')+(p.status==='F'?'；F（預測）':p.supplement?'；'+statusLabel(p):'')+(p.footnote?'；'+p.footnote:'')));
   }
   detail.replaceChildren(html('strong',y+' 年'),items.children.length?items:html('p','沒有顯示中的經濟體。'));
   if(shown<items.children.length)detail.append(html('p',`本年可繪製 ${shown} / ${items.children.length} 個顯示中的經濟體。`,'trend-note'));
@@ -99,13 +100,14 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
   for(const label of ['經濟體',`原值（${unit}）／零基準長條`,'期間變化（'+trendUnit('growth',unit)+'）','非 F 覆蓋率']){const th=html('th',label);th.setAttribute('scope','col');hr.append(th)}head.append(hr);table.append(head,body);scroll.setAttribute('tabindex','0');scroll.append(table);
   function fill(){
    smartYear=Number(y.s.value);smartOrder=sort.s.value;if(!years.includes(smartYear))return;
-   const rows=summaries.map(({r,q})=>({r,q,value:r.rows.find(p=>p.year===smartYear).value}));
+   const rows=summaries.map(({r,q})=>{const point=r.rows.find(p=>p.year===smartYear);return {r,q,point,value:point.value}});
    const scale=zeroBaseline(rows.map(row=>row.value));
    const desc=(a,b)=>a===null?b===null?0:1:b===null?-1:a===b?0:a>b?-1:1;
    rows.sort((a,b)=>smartOrder==='economy'?labelFor(a.r).localeCompare(labelFor(b.r),'zh-Hant'):smartOrder==='change'?desc(a.q.change,b.q.change):desc(a.value,b.value));
    table.setAttribute('aria-label',smartYear+' 年全組智能比較');
-   body.replaceChildren(...rows.map(({r,q,value})=>{
+   body.replaceChildren(...rows.map(({r,q,point,value})=>{
     const tr=html('tr'),th=html('th',labelFor(r)),cell=html('td',String(value));th.setAttribute('scope','row');
+    if(point.supplement)cell.append(html('p',statusLabel(point)));
     cell.append(html('br'),comparisonBar(svg,scale.zero,scale.ratio(value),{isZero:value===0}));
     tr.append(th,cell,html('td',q.change===null?'—':derived.format(q.change)),html('td',(q.nonForecast/q.total*100).toFixed(1)+'%'));return tr;
    }));
@@ -158,8 +160,11 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
    d.append(html('summary',labelFor(r)+' · 原始值及來源'),html('p','來源更新：'+(r.updated||'未提供')+'；擷取時間（UTC）：'+r.fetchedAt));
    for(const t of ['年份','原始值','單位','來源狀態','備註'])tr.append(html('th',t));head.append(tr);
    for(const p of r.rows){const row=html('tr');for(const t of [String(p.year),fmt(p.value,'raw'),unit,statusLabel(p),p.footnote||'—'])row.append(html('td',t));body.append(row)}
-   table.append(html('caption',labelFor(r)+' · 即時 WDI 來源數值'),head,body);const scroll=html('div','','scroll');scroll.append(table);
-   d.append(scroll,source(r));evidence.append(d);
+   table.append(html('caption',labelFor(r)+' · 探索資料原始數值'),head,body);const scroll=html('div','','scroll');scroll.append(table);
+   d.append(scroll,source(r));
+   const supplemented=r.rows.find(p=>p.supplement);
+   if(supplemented){const note=html('p','','trend-note');note.append(source(r,supplemented));d.append(note)}
+   evidence.append(d);
   }
  }
  inputs.forEach(({s},i)=>{s.value=restored[i]||'';s.addEventListener('change',comparison.changed)});comparison.refresh();if(restored.length)comparison.schedule();

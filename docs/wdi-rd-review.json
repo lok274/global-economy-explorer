@@ -1,0 +1,1822 @@
+{
+  "schema": 1,
+  "indicator": "EXPGDP.TOT",
+  "unit": "percent of GDP",
+  "release": "2026-11-24",
+  "sourceVersion": "20261207-ffe9f8e4",
+  "retrieved": "2026-12-24",
+  "sourceUrl": "https://api.uis.unesco.org/api/public/data/indicators?indicator=EXPGDP.TOT&start=2020&end=2025&geoUnitType=NATIONAL&footnotes=true&version=20261207-ffe9f8e4",
+  "sourceSha256": "a39d276741f99fe99f68b1d7a17df2306379914e6a34e8c05bd90a9afce62dac",
+  "wdiBaseline": "d38d06ef45f25243a2b9bf7cbba4e29fe6751912d18ecb26829d30a34499d3e1",
+  "nationalPortals": {
+    "AUS": {
+      "publisher": "Australian Bureau of Statistics",
+      "url": "https://www.abs.gov.au/statistics/industry/technology-and-innovation",
+      "http": 503,
+      "complete": true
+    },
+    "AUT": {
+      "publisher": "Statistics Austria",
+      "url": "https://www.statistik.at/en/statistics/research-innovation-digitalisation/research-and-experimental-development-rd",
+      "http": 200,
+      "complete": true
+    },
+    "BEL": {
+      "publisher": "BELSPO and Statbel",
+      "url": "https://www.belspo.be/belspo/stat/index_en.stm",
+      "http": 404,
+      "complete": true
+    },
+    "BGR": {
+      "publisher": "National Statistical Institute",
+      "url": "https://www.nsi.bg/en",
+      "http": 200,
+      "complete": true
+    },
+    "BLR": {
+      "publisher": "Belstat",
+      "url": "https://www.belstat.gov.by/en/",
+      "http": 0,
+      "complete": false,
+      "resolutionNote": "Official portal could not be verified in this review."
+    },
+    "BRN": {
+      "publisher": "Department of Economic Planning and Statistics",
+      "url": "https://deps.mofe.gov.bn/",
+      "http": 200,
+      "resolved": "https://www.deps.gov.bn/",
+      "complete": true
+    },
+    "BTN": {
+      "publisher": "National Statistics Bureau",
+      "url": "https://www.nsb.gov.bt/",
+      "http": 403,
+      "complete": true
+    },
+    "CAN": {
+      "publisher": "Statistics Canada",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2710027301",
+      "http": 200,
+      "complete": true
+    },
+    "CHN": {
+      "publisher": "National Bureau of Statistics",
+      "url": "https://www.stats.gov.cn/english/PressRelease/202502/t20250228_1958822.html",
+      "http": 200,
+      "complete": true
+    },
+    "CRI": {
+      "publisher": "MICITT",
+      "url": "https://www.micitt.go.cr/",
+      "http": 200,
+      "complete": true
+    },
+    "CYP": {
+      "publisher": "Statistical Service of Cyprus",
+      "url": "https://www.cystat.gov.cy/en/",
+      "http": 302,
+      "complete": false
+    },
+    "CZE": {
+      "publisher": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/research-and-development",
+      "http": 404,
+      "complete": true
+    },
+    "DEU": {
+      "publisher": "Destatis",
+      "url": "https://www.destatis.de/EN/Themes/Society-Environment/Education-Research-Culture/Research-Development/_node.html",
+      "http": 200,
+      "complete": true
+    },
+    "DNK": {
+      "publisher": "Statistics Denmark",
+      "url": "https://www.dst.dk/en/Statistik/emner/forskning-udvikling-og-innovation/forskning-og-udvikling",
+      "http": 503,
+      "complete": true
+    },
+    "EGY": {
+      "publisher": "CAPMAS",
+      "url": "https://www.capmas.gov.eg/",
+      "http": 200,
+      "complete": true
+    },
+    "ESP": {
+      "publisher": "INE",
+      "url": "https://www.ine.es/dyngs/Prensa/en/IMASD2024.htm",
+      "http": 200,
+      "complete": true
+    },
+    "EST": {
+      "publisher": "Statistics Estonia",
+      "url": "https://stat.ee/en/find-statistics/statistics-theme/technology-innovation-and-rd/research-and-development",
+      "http": 403,
+      "complete": true
+    },
+    "FIN": {
+      "publisher": "Statistics Finland",
+      "url": "https://stat.fi/en/statistics/tkke",
+      "http": 200,
+      "complete": true
+    },
+    "FRA": {
+      "publisher": "Ministry of Higher Education and Research statistical service",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/fr/statistiques-et-analyses-50290",
+      "http": 404,
+      "complete": true
+    },
+    "GBR": {
+      "publisher": "Office for National Statistics",
+      "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/researchanddevelopmentexpenditure/bulletins/ukgrossdomesticexpenditureonresearchanddevelopment/2024",
+      "http": 200,
+      "complete": true
+    },
+    "GEO": {
+      "publisher": "Geostat",
+      "url": "https://www.geostat.ge/en",
+      "http": 200,
+      "complete": true
+    },
+    "GRC": {
+      "publisher": "National Documentation Centre",
+      "url": "https://metrics.ekt.gr/en/research-development",
+      "http": 200,
+      "complete": true
+    },
+    "HRV": {
+      "publisher": "Croatian Bureau of Statistics",
+      "url": "https://dzs.gov.hr/en",
+      "http": 200,
+      "complete": true
+    },
+    "HUN": {
+      "publisher": "Hungarian Central Statistical Office",
+      "url": "https://www.ksh.hu/research_and_development",
+      "http": 404,
+      "complete": true
+    },
+    "IDN": {
+      "publisher": "BRIN",
+      "url": "https://brin.go.id/en",
+      "http": 200,
+      "complete": true
+    },
+    "IND": {
+      "publisher": "Department of Science and Technology",
+      "url": "https://dst.gov.in/",
+      "http": 403,
+      "complete": true
+    },
+    "IRL": {
+      "publisher": "Central Statistics Office",
+      "url": "https://www.cso.ie/en/statistics/researchanddevelopment/",
+      "http": 404,
+      "complete": true
+    },
+    "IRN": {
+      "publisher": "Statistical Center of Iran",
+      "url": "https://amar.org.ir/english",
+      "http": 503,
+      "complete": true
+    },
+    "ISL": {
+      "publisher": "Statistics Iceland",
+      "url": "https://www.statice.is/",
+      "http": 200,
+      "complete": true
+    },
+    "ISR": {
+      "publisher": "Central Bureau of Statistics",
+      "url": "https://www.cbs.gov.il/en/subjects/Pages/National-Expenditure-on-Research-and-Development.aspx",
+      "http": 200,
+      "complete": true
+    },
+    "ITA": {
+      "publisher": "Istat",
+      "url": "https://www.istat.it/en/",
+      "http": 503,
+      "complete": true
+    },
+    "JPN": {
+      "publisher": "Statistics Bureau of Japan",
+      "url": "https://www.stat.go.jp/english/data/kagaku/index.html",
+      "http": 200,
+      "complete": true
+    },
+    "KAZ": {
+      "publisher": "Bureau of National Statistics",
+      "url": "https://stat.gov.kz/en/industries/social-statistics/stat-edu-science-inno/",
+      "http": 200,
+      "complete": true
+    },
+    "KGZ": {
+      "publisher": "National Statistical Committee",
+      "url": "https://stat.gov.kg/en/",
+      "http": 200,
+      "complete": true
+    },
+    "KOR": {
+      "publisher": "Statistics Korea KOSIS",
+      "url": "https://kosis.kr/eng/",
+      "http": 200,
+      "complete": true
+    },
+    "KWT": {
+      "publisher": "Central Statistical Bureau",
+      "url": "https://www.csb.gov.kw/",
+      "http": 200,
+      "complete": true
+    },
+    "LTU": {
+      "publisher": "State Data Agency",
+      "url": "https://osp.stat.gov.lt/en",
+      "http": 200,
+      "complete": true
+    },
+    "LUX": {
+      "publisher": "STATEC",
+      "url": "https://statistiques.public.lu/en.html",
+      "http": 200,
+      "complete": true
+    },
+    "LVA": {
+      "publisher": "Central Statistical Bureau",
+      "url": "https://stat.gov.lv/en",
+      "http": 200,
+      "complete": true
+    },
+    "MLT": {
+      "publisher": "National Statistics Office",
+      "url": "https://nso.gov.mt/",
+      "http": 200,
+      "complete": true
+    },
+    "MMR": {
+      "publisher": "Central Statistical Organization",
+      "url": "https://www.csostat.gov.mm/",
+      "http": 200,
+      "complete": true
+    },
+    "MNE": {
+      "publisher": "MONSTAT",
+      "url": "https://www.monstat.org/eng/",
+      "http": 200,
+      "complete": true
+    },
+    "NLD": {
+      "publisher": "Statistics Netherlands",
+      "url": "https://www.cbs.nl/en-gb",
+      "http": 200,
+      "complete": true
+    },
+    "NOR": {
+      "publisher": "Statistics Norway",
+      "url": "https://www.ssb.no/en/teknologi-og-innovasjon",
+      "http": 200,
+      "complete": true
+    },
+    "OMN": {
+      "publisher": "National Centre for Statistics and Information",
+      "url": "https://www.ncsi.gov.om/",
+      "http": 200,
+      "complete": true
+    },
+    "POL": {
+      "publisher": "Statistics Poland",
+      "url": "https://stat.gov.pl/en/topics/science-and-technology/",
+      "http": 500,
+      "complete": true
+    },
+    "PRT": {
+      "publisher": "Statistics Portugal / DGEEC",
+      "url": "https://www.dgeec.medu.pt/",
+      "http": 200,
+      "complete": true
+    },
+    "ROU": {
+      "publisher": "National Institute of Statistics",
+      "url": "https://insse.ro/cms/en",
+      "http": 503,
+      "complete": true
+    },
+    "RUS": {
+      "publisher": "Rosstat",
+      "url": "https://rosstat.gov.ru/statistics/science",
+      "http": 503,
+      "complete": true
+    },
+    "SAU": {
+      "publisher": "General Authority for Statistics",
+      "url": "https://www.stats.gov.sa/en",
+      "http": 200,
+      "complete": true
+    },
+    "SGP": {
+      "publisher": "Singapore Department of Statistics",
+      "url": "https://www.singstat.gov.sg/",
+      "http": 200,
+      "complete": true
+    },
+    "SVK": {
+      "publisher": "Statistical Office of the Slovak Republic",
+      "url": "https://slovak.statistics.sk/",
+      "http": 0,
+      "complete": false
+    },
+    "SVN": {
+      "publisher": "Statistical Office of Slovenia",
+      "url": "https://www.stat.si/StatWeb/en",
+      "http": 200,
+      "complete": true
+    },
+    "SWE": {
+      "publisher": "Statistics Sweden",
+      "url": "https://www.scb.se/en/finding-statistics/statistics-by-subject-area/education-and-research/research/research-and-development-in-sweden/",
+      "http": 404,
+      "complete": true
+    },
+    "THA": {
+      "publisher": "NXPO national science and innovation indicators",
+      "url": "https://www.nxpo.or.th/th/en/",
+      "http": 200,
+      "complete": true
+    },
+    "TKM": {
+      "publisher": "State Committee for Statistics",
+      "url": "https://stat.gov.tm/",
+      "http": 200,
+      "complete": true
+    },
+    "TUR": {
+      "publisher": "TurkStat",
+      "url": "https://data.tuik.gov.tr/Kategori/GetKategori?p=bilgi-teknolojileri-ve-bilgi-toplumu-102&dil=2",
+      "http": 200,
+      "resolved": "https://veriportali.tuik.gov.tr/Kategori/GetKategori?p=bilgi-teknolojileri-ve-bilgi-toplumu-102&dil=2",
+      "complete": true
+    },
+    "UKR": {
+      "publisher": "State Statistics Service",
+      "url": "https://stat.gov.ua/en",
+      "http": 200,
+      "complete": true
+    },
+    "USA": {
+      "publisher": "National Center for Science and Engineering Statistics",
+      "url": "https://ncses.nsf.gov/explore-data",
+      "http": 200,
+      "complete": true
+    },
+    "UZB": {
+      "publisher": "National Statistics Committee",
+      "url": "https://stat.uz/en/",
+      "http": 200,
+      "complete": true
+    },
+    "ZAF": {
+      "publisher": "Human Sciences Research Council CeSTII",
+      "url": "https://hsrc.ac.za/divisions/centre-for-science-technology-and-innovation-indicators/",
+      "http": 200,
+      "complete": false
+    }
+  },
+  "references": {
+    "eurostat": {
+      "publisher": "Eurostat (national statistical authority submissions)",
+      "dataset": "rd_e_gerdtot / TOTAL / PC_GDP",
+      "edition": "2026-12-07T23:00:00+0100",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/rd_e_gerdtot?lang=en&freq=A&unit=PC_GDP&sectperf=TOTAL&sinceTimePeriod=2021&untilTimePeriod=2025",
+      "sha256": "25a1fbf0ed07654fdd1881da883ad96d1fbbf74dc748b167da198196151c3c79"
+    },
+    "oecd": {
+      "publisher": "OECD",
+      "dataset": "MSTI / G / PT_B1GQ",
+      "edition": "SDMX dataflow 1.3, retrieved 2026-12-24",
+      "url": "https://sdmx.oecd.org/public/rest/v1/data/OECD.STI.STP,DSD_MSTI@DF_MSTI,1.3/.A.G.PT_B1GQ..?startPeriod=2021&endPeriod=2025&dimensionAtObservation=AllDimensions",
+      "sha256": "2499c51f2faab71cfdd7a813d08301dccb901f1558dede4f1292a4a76493f522"
+    },
+    "esp": {
+      "publisher": "Instituto Nacional de Estadística",
+      "dataset": "R&D Statistics, 2024 definitive data",
+      "edition": "2025-11-20",
+      "url": "https://www.ine.es/dyngs/Prensa/en/IMASD2024.htm"
+    },
+    "fin": {
+      "publisher": "Statistics Finland",
+      "dataset": "Research and development, 2024",
+      "edition": "2025-10-23",
+      "url": "https://stat.fi/en/publication/cm1hodtec1v2o07w7dkuagc8y"
+    },
+    "gbr": {
+      "publisher": "Office for National Statistics",
+      "dataset": "UK gross domestic expenditure on research and development, 2024",
+      "edition": "2024 bulletin retrieved 2026-12-24",
+      "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/researchanddevelopmentexpenditure/bulletins/ukgrossdomesticexpenditureonresearchanddevelopment/2024"
+    },
+    "chn": {
+      "publisher": "National Bureau of Statistics of China",
+      "dataset": "2024 National Economic and Social Development Statistical Communiqué",
+      "edition": "2025-02-28 communiqué",
+      "url": "https://www.stats.gov.cn/english/PressRelease/202502/t20250228_1958822.html"
+    },
+    "can": {
+      "publisher": "Statistics Canada",
+      "dataset": "27-10-0273-01 and 36-10-0222-01, nominal expenditure and GDP",
+      "edition": "Tables retrieved 2026-12-24",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2710027301",
+      "gdpUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610022201"
+    }
+  },
+  "candidates": [
+    {
+      "economy": "AUS",
+      "year": 2023,
+      "value": 1.74939,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Source",
+          "text": "National estimation or based on National estimation"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "oecd",
+          "value": 1.682148487,
+          "flag": "E",
+          "usable": true
+        }
+      ],
+      "decision": "hold",
+      "status": "estimated",
+      "reason": "published-versions-diverge"
+    },
+    {
+      "economy": "AUT",
+      "year": 2024,
+      "value": 3.34138,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Source",
+          "text": "National estimation or based on National estimation"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 3.3,
+          "flag": "E",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 3.264939544,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "hold",
+      "status": "provisional-estimated",
+      "reason": "published-versions-diverge"
+    },
+    {
+      "economy": "BEL",
+      "year": 2024,
+      "value": 3.25293,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Source",
+          "text": "National estimation or based on National estimation"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 3.26,
+          "flag": "E",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 3.364457807,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "hold",
+      "status": "provisional-estimated",
+      "reason": "published-versions-diverge"
+    },
+    {
+      "economy": "BGR",
+      "year": 2024,
+      "value": 0.76822,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 0.76,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 0.768221647,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "BLR",
+      "year": 2025,
+      "value": 0.54405,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "BRN",
+      "year": 2025,
+      "value": 0.37722,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Under Coverage",
+          "text": "Excluding Government"
+        },
+        {
+          "type": "Under Coverage",
+          "text": "Excluding Private non-profit"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "incomplete-coverage"
+    },
+    {
+      "economy": "BTN",
+      "year": 2025,
+      "value": 0.07548,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Under Coverage",
+          "text": "Partial data"
+        },
+        {
+          "type": "Under Coverage",
+          "text": "Excluding Private non-profit"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "incomplete-coverage"
+    },
+    {
+      "economy": "CAN",
+      "year": 2025,
+      "value": 1.80538,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Provisional data",
+          "text": "Provisional data"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "can",
+          "value": 1.83723987,
+          "flag": "",
+          "usable": true,
+          "note": "Derived from 59,659 and 3,247,208 million CAD at current prices; retains the UIS provisional value and flag."
+        },
+        {
+          "source": "oecd",
+          "value": 1.805384057,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "CHN",
+      "year": 2024,
+      "value": 2.69473,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "chn",
+          "value": 2.68,
+          "flag": "",
+          "usable": true,
+          "note": "Initial annual statistical communiqué."
+        },
+        {
+          "source": "oecd",
+          "value": 2.692698924,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "CRI",
+      "year": 2024,
+      "value": 0.28209,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Source",
+          "text": "Source: OECD"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "oecd",
+          "value": 0.286124535,
+          "flag": "E",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "estimated",
+      "reason": "matched"
+    },
+    {
+      "economy": "CYP",
+      "year": 2024,
+      "value": 0.6381,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 0.61,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "CZE",
+      "year": 2024,
+      "value": 1.82193,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.82,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.822714901,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "DEU",
+      "year": 2024,
+      "value": 3.16611,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 3.12,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 3.131691834,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "DNK",
+      "year": 2024,
+      "value": 3.2124,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 3.15,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 3.013053944,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "hold",
+      "status": "provisional",
+      "reason": "published-versions-diverge"
+    },
+    {
+      "economy": "EGY",
+      "year": 2025,
+      "value": 1.00233,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "ESP",
+      "year": 2024,
+      "value": 1.50144,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "esp",
+          "value": 1.5,
+          "flag": "",
+          "usable": true,
+          "note": "Reported national GERD percentage."
+        },
+        {
+          "source": "eurostat",
+          "value": 1.5,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.500999223,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "EST",
+      "year": 2024,
+      "value": 1.98522,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.98,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.985215662,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "FIN",
+      "year": 2024,
+      "value": 3.22203,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "fin",
+          "value": 3.2,
+          "flag": "",
+          "usable": true,
+          "note": "National release rounds the percentage to one decimal place."
+        },
+        {
+          "source": "eurostat",
+          "value": 3.22,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 3.22203824,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "FRA",
+      "year": 2024,
+      "value": 2.19626,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 2.18,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 2.178167291,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "GBR",
+      "year": 2024,
+      "value": 2.74615,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Source",
+          "text": "National estimation or based on National estimation"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "gbr",
+          "value": 2.71,
+          "flag": "",
+          "usable": true,
+          "note": "ONS records that the change in the percentage reflects a change in GDP."
+        }
+      ],
+      "decision": "include",
+      "status": "estimated",
+      "reason": "matched"
+    },
+    {
+      "economy": "GEO",
+      "year": 2025,
+      "value": 0.26983,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Under Coverage",
+          "text": "Excluding Business enterprise"
+        },
+        {
+          "type": "Under Coverage",
+          "text": "Excluding Private non-profit"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "incomplete-coverage"
+    },
+    {
+      "economy": "GRC",
+      "year": 2024,
+      "value": 1.52971,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.52,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.544054148,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "HRV",
+      "year": 2024,
+      "value": 1.40715,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.39,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.350334346,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "hold",
+      "status": "provisional",
+      "reason": "published-versions-diverge"
+    },
+    {
+      "economy": "HUN",
+      "year": 2024,
+      "value": 1.31213,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.31,
+          "flag": "D",
+          "usable": false
+        },
+        {
+          "source": "oecd",
+          "value": 1.312874116,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "hold",
+      "status": "provisional",
+      "reason": "definition-or-series-break"
+    },
+    {
+      "economy": "IDN",
+      "year": 2024,
+      "value": 0.22709,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Change",
+          "text": "Break in series with previous year for which data are available"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "definition-or-series-break"
+    },
+    {
+      "economy": "IND",
+      "year": 2023,
+      "value": 0.8445,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "IRL",
+      "year": 2024,
+      "value": 1.37804,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Provisional data",
+          "text": "Provisional data"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.59,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.378041303,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "hold",
+      "status": "provisional",
+      "reason": "published-versions-diverge"
+    },
+    {
+      "economy": "IRN",
+      "year": 2022,
+      "value": 0.60014,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "ISL",
+      "year": 2024,
+      "value": 2.4701,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 2.47,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 2.470096509,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "ISR",
+      "year": 2024,
+      "value": 6.7612,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Change",
+          "text": "Do not correspond exactly to Frascati Manual recommendation"
+        },
+        {
+          "type": "Source",
+          "text": "National estimation or based on National estimation"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "oecd",
+          "value": 6.761183184,
+          "flag": "DE",
+          "usable": false
+        }
+      ],
+      "decision": "hold",
+      "status": "estimated",
+      "reason": "definition-or-series-break"
+    },
+    {
+      "economy": "ITA",
+      "year": 2024,
+      "value": 1.40975,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.4,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.381223118,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "JPN",
+      "year": 2024,
+      "value": 3.48275,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "oecd",
+          "value": 3.623194577,
+          "flag": "E",
+          "usable": true
+        }
+      ],
+      "decision": "hold",
+      "status": "estimated",
+      "reason": "published-versions-diverge"
+    },
+    {
+      "economy": "KAZ",
+      "year": 2025,
+      "value": 0.16388,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "KGZ",
+      "year": 2025,
+      "value": 0.07392,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Under Coverage",
+          "text": "Excluding Private non-profit"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "incomplete-coverage"
+    },
+    {
+      "economy": "KOR",
+      "year": 2024,
+      "value": 5.12528,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "oecd",
+          "value": 5.125284062,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "KWT",
+      "year": 2025,
+      "value": 0.08471,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Under Coverage",
+          "text": "Government only"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "incomplete-coverage"
+    },
+    {
+      "economy": "LTU",
+      "year": 2024,
+      "value": 1.12078,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.11,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.044792985,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "hold",
+      "status": "provisional",
+      "reason": "published-versions-diverge"
+    },
+    {
+      "economy": "LUX",
+      "year": 2024,
+      "value": 1.03645,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.02,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 0.992488653,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "LVA",
+      "year": 2024,
+      "value": 0.94209,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 0.93,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 0.916657505,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "MLT",
+      "year": 2024,
+      "value": 0.60586,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 0.61,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "MMR",
+      "year": 2025,
+      "value": 0.01244,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Under Coverage",
+          "text": "Partial data"
+        },
+        {
+          "type": "Under Coverage",
+          "text": "Excluding Private non-profit"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "incomplete-coverage"
+    },
+    {
+      "economy": "MNE",
+      "year": 2021,
+      "value": 0.51421,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Provisional data",
+          "text": "Provisional data"
+        },
+        {
+          "type": "Source",
+          "text": "Source: Eurostat"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 0.51,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "MNE",
+      "year": 2022,
+      "value": 0.32463,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Provisional data",
+          "text": "Provisional data"
+        },
+        {
+          "type": "Source",
+          "text": "Source: Eurostat"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 0.32,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "MNE",
+      "year": 2023,
+      "value": 0.3433,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Provisional data",
+          "text": "Provisional data"
+        },
+        {
+          "type": "Source",
+          "text": "Source: Eurostat"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 0.34,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "MNE",
+      "year": 2024,
+      "value": 0.29441,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Source",
+          "text": "Source: Eurostat"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 0.29,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "NLD",
+      "year": 2024,
+      "value": 2.35724,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 2.37,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 2.28764819,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "hold",
+      "status": "provisional",
+      "reason": "published-versions-diverge"
+    },
+    {
+      "economy": "NOR",
+      "year": 2024,
+      "value": 1.75462,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.75,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.800074202,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "OMN",
+      "year": 2025,
+      "value": 0.44947,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "POL",
+      "year": 2024,
+      "value": 1.40903,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.4,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.409033501,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "PRT",
+      "year": 2024,
+      "value": 1.73238,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.72,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.732380513,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "ROU",
+      "year": 2024,
+      "value": 0.45929,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 0.46,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 0.459293431,
+          "flag": "P",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
+    },
+    {
+      "economy": "RUS",
+      "year": 2025,
+      "value": 0.94756,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "SAU",
+      "year": 2025,
+      "value": 0.72075,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Under Coverage",
+          "text": "Excluding Private non-profit"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "incomplete-coverage"
+    },
+    {
+      "economy": "SGP",
+      "year": 2023,
+      "value": 2.00276,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "oecd",
+          "value": 2.025513952,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "SVK",
+      "year": 2024,
+      "value": 0.98211,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 0.97,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 0.982114684,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "SVN",
+      "year": 2024,
+      "value": 2.13504,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 2.13,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 2.162627891,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "SWE",
+      "year": 2024,
+      "value": 3.55956,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 3.53,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 3.559558379,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "THA",
+      "year": 2024,
+      "value": 1.0654,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "TKM",
+      "year": 2024,
+      "value": 0.16,
+      "uisQualifier": "NAT_EST",
+      "uisNotes": [
+        {
+          "type": "Source",
+          "text": "Source: National Publication"
+        },
+        {
+          "type": "Source",
+          "text": "National estimation or based on National estimation"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "estimated",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "TKM",
+      "year": 2025,
+      "value": 0.18,
+      "uisQualifier": "NAT_EST",
+      "uisNotes": [
+        {
+          "type": "Source",
+          "text": "Source: National Publication"
+        },
+        {
+          "type": "Source",
+          "text": "National estimation or based on National estimation"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "estimated",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "TUR",
+      "year": 2024,
+      "value": 1.4619,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "eurostat",
+          "value": 1.46,
+          "flag": "",
+          "usable": true
+        },
+        {
+          "source": "oecd",
+          "value": 1.461902339,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    },
+    {
+      "economy": "UKR",
+      "year": 2025,
+      "value": 0.38801,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Under Coverage",
+          "text": "Excluding data from some regions/provinces/states"
+        }
+      ],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "incomplete-coverage"
+    },
+    {
+      "economy": "USA",
+      "year": 2024,
+      "value": 3.44486,
+      "uisQualifier": null,
+      "uisNotes": [
+        {
+          "type": "Change",
+          "text": "Do not correspond exactly to Frascati Manual recommendation"
+        },
+        {
+          "type": "Source",
+          "text": "National estimation or based on National estimation"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "oecd",
+          "value": 3.444858189,
+          "flag": "DE",
+          "usable": false
+        }
+      ],
+      "decision": "hold",
+      "status": "estimated",
+      "reason": "definition-or-series-break"
+    },
+    {
+      "economy": "UZB",
+      "year": 2025,
+      "value": 0.08269,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [],
+      "decision": "hold",
+      "status": "unflagged",
+      "reason": "comparable-publication-not-found"
+    },
+    {
+      "economy": "ZAF",
+      "year": 2023,
+      "value": 0.61686,
+      "uisQualifier": null,
+      "uisNotes": [],
+      "evidence": [
+        {
+          "source": "oecd",
+          "value": 0.616860274,
+          "flag": "",
+          "usable": true
+        }
+      ],
+      "decision": "include",
+      "status": "unflagged",
+      "reason": "matched"
+    }
+  ]
+}
