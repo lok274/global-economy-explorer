@@ -651,6 +651,13 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
       if(page==='index.html'){
        add('research-profile-shell',await evalJS("document.getElementById('profile-economy-switch').value==='USA'&&document.getElementById('brand-home-btn').getAttribute('href')==='./wdi-review.html?economy=USA'&&!document.querySelector('.nav-tab')"));
        add('research-coverage-available',await evalJS(`!!document.getElementById('profile-coverage')&&!!document.querySelector('a[href="#profile-coverage"]')`));
+       const profileFits='document.documentElement.scrollWidth<=document.documentElement.clientWidth+1';
+       add('research-profile-fits-viewport',await evalJS(profileFits));
+       if(viewport.id==='narrow'){
+        await c.send('Emulation.setDeviceMetricsOverride',{width:320,height:viewport.height,deviceScaleFactor:1,mobile:false});
+        try{add('research-profile-fits-at-320px',await evalJS(profileFits))}
+        finally{await c.send('Emulation.setDeviceMetricsOverride',{width:viewport.width,height:viewport.height,deviceScaleFactor:1,mobile:false})}
+       }
        await evalJS("(()=>{const select=document.getElementById('profile-economy-switch');select.value='HKG';select.dispatchEvent(new Event('change'))})()");
        add('research-profile-switch',await wait("document.getElementById('profile-economy-switch')?.value==='HKG'&&document.getElementById('brand-home-btn').getAttribute('href')==='./wdi-review.html?economy=HKG'"));
        await evalJS("(()=>{const select=document.getElementById('workspace-mode');select.value='illustrative';select.dispatchEvent(new Event('change'))})()");
