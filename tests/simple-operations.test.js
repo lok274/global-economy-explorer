@@ -58,6 +58,9 @@ const assert=require('node:assert/strict'),{htmlEntries,read,reachableModuleGrap
  assert.ok(htmlEntries(read('index.html')).every(e=>!e.archived));
  assert.ok(read('wdi-review.js').includes("params.has('archive')")&&read('wdi-review.js').includes("params.get('review')==='1'"));
  assert.ok(!read('wdi-review.html').includes('href="./index.html?archive=1"')&&read('wdi-review.html').includes('href="./recovery.html"'));
+ for(const page of ['governance/console.js','lineage/console.js','metadata/console.js']){
+  assert.match(read(page),/wdi-review\.html\?review=1/);
+ }
  assert.ok(read('release/policy.js').includes("p==='app/core/archive-entry.js'"));
  // The automated core controls remain; obsolete samples and redundant daily checks stop.
  const workflow=read('.github/workflows/data-observability.yml'),checks=read('scripts/observability.js'),ci=read('.github/workflows/research-validation.yml');

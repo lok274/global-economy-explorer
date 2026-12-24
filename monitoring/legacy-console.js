@@ -51,7 +51,7 @@ function refreshBaseline(){
 }
 function renderAnomalies(){
  const q=$('anomaly-search').value.trim().toLowerCase(),rows=b.anomalies.findings.filter(a=>!q||a.key.toLowerCase().includes(q));
- $('stat-table').replaceChildren(table(['經濟體／指標','年份','當期變動','歷史中位數','偏離門檻','歷史樣本','血緣'],rows.map(a=>[a.key,a.year,fmt(a.current)+' '+a.unit,fmt(a.baseline),fmt(a.threshold),a.history,link('查看覆核','./wdi-review.html?batch='+encodeURIComponent(b.batch.id)+'&observation='+encodeURIComponent(a.observationId))]),q?'沒有符合搜尋的異常訊號':'此門檻下沒有檢出的異常訊號；不能證明統計數據正確。'));
+ $('stat-table').replaceChildren(table(['經濟體／指標','年份','當期變動','歷史中位數','偏離門檻','歷史樣本','血緣'],rows.map(a=>[a.key,a.year,fmt(a.current)+' '+a.unit,fmt(a.baseline),fmt(a.threshold),a.history,link('查看覆核','./wdi-review.html?review=1&batch='+encodeURIComponent(b.batch.id)+'&observation='+encodeURIComponent(a.observationId))]),q?'沒有符合搜尋的異常訊號':'此門檻下沒有檢出的異常訊號；不能證明統計數據正確。'));
 }
 async function loadRuns(kind){
  const id=++requestIds[kind];runState[kind]='正在查詢 GitHub…';renderRemote();
