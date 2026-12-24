@@ -80,6 +80,38 @@ jobs:
             node scripts/wdi-snapshots/collect.js --verify release-output/previous-cache
             echo 'available=true' >> "$GITHUB_OUTPUT"
           fi
+      - name: Reuse or refresh the verified UN population snapshot
+        if: steps.slot.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REFRESH: ${{ steps.slot.outputs.refresh }}
+          WPP_SEED_VERSION: 72be14746437cbfffbc4535a3768fdec556fe199056827af69b4eb63b4c2b944
+          WPP_SEED_SHA256: fc253d74c46f466a7591c447f00e0c077e6b66623cb92fbd1b2bdad4fa2a5427
+          WPP_SEED_COMMIT: 40d98d35e7ab78e8aa271c6ba11210d75092899b
+        run: |
+          set -euo pipefail
+          trusted_runs=$(gh api "repos/$GH_REPO/actions/workflows/wdi-pages.yml/runs?branch=gh-pages&status=success&per_page=100" --jq '[.workflow_runs[].id]')
+          run_id=$(gh api "repos/$GH_REPO/actions/artifacts?name=wpp-population-cache&per_page=100" | jq -r --argjson runs "$trusted_runs" \
+            '[.artifacts[] | select(.expired == false and (.workflow_run.id as $id | $runs | index($id)))] | first | .workflow_run.id // empty')
+          cache=release-output/wpp-cache
+          if [[ -n "$run_id" ]]; then
+            gh run download "$run_id" --name wpp-population-cache --dir release-output/previous-population
+            if [[ "$REFRESH" == true ]]; then
+              python3 scripts/wpp-snapshots/collect.py refresh "$cache" --previous release-output/previous-population
+            else
+              python3 scripts/wpp-snapshots/collect.py verify release-output/previous-population
+              mv release-output/previous-population "$cache"
+            fi
+          else
+            seed="$RUNNER_TEMP/wpp-population-snapshot.zip"
+            seed_repo="$RUNNER_TEMP/wpp-seed"
+            git init -q "$seed_repo"
+            git -C "$seed_repo" fetch --depth 1 "https://github.com/$GH_REPO.git" "$WPP_SEED_COMMIT"
+            [[ "$(git -C "$seed_repo" rev-parse FETCH_HEAD)" == "$WPP_SEED_COMMIT" ]]
+            git -C "$seed_repo" show FETCH_HEAD:wpp-population-snapshot.zip > "$seed"
+            python3 scripts/wpp-snapshots/collect.py install-seed "$cache" "$seed" "$WPP_SEED_VERSION" "$WPP_SEED_SHA256"
+          fi
       - name: Collect and validate a complete WDI snapshot
         if: steps.slot.outputs.refresh == 'true' && inputs.bootstrap_version == '' && inputs.bootstrap_sha256 == ''
         run: |
@@ -140,7 +172,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ ! -d release-output/wdi-cache ]]; then mv release-output/previous-cache release-output/wdi-cache; fi
-          node scripts/wdi-snapshots/pages.js "$COMMIT" release-output/wdi-cache release-output/wdi-site | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/wdi-snapshots/pages.js "$COMMIT" release-output/wdi-cache release-output/wdi-site release-output/wpp-cache | tee -a "$GITHUB_STEP_SUMMARY"
           if [[ "$ACTIVE" != true || ( "$EVENT" == workflow_dispatch && "$PUBLISH" != true ) ]]; then exit 0; fi
           [[ "$(gh api "repos/$GH_REPO/git/ref/heads/gh-pages" --jq .object.sha)" == "$COMMIT" ]]
           [[ -n "$(gh run list --workflow research-validation.yml --commit "$COMMIT" --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')" ]]
@@ -159,6 +191,14 @@ jobs:
         with:
           path: release-output/wdi-site/
           retention-days: 30
+      - name: Retain complete population snapshots
+        if: steps.site.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wpp-population-cache
+          path: release-output/wpp-cache/
+          if-no-files-found: error
+          retention-days: 90
   deploy:
     needs: build
     if: needs.build.outputs.publish == 'true'

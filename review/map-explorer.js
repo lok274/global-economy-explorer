@@ -25,6 +25,30 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  let economy='',chosenIndicator=GROWTH,customizedIndicator=false,timer,overview,comparisonRevision=0;
  const profileAction=$('explorer-profile-action'),profileLink=$('explorer-profile-link');
  const economyHeading=$('explorer-economy');
+ const pyramid=html('details','','explorer-settings'),pyramidBody=html('div');
+ pyramid.id='explorer-population-pyramid';pyramid.hidden=true;
+ pyramid.append(html('summary','人口金字塔'),pyramidBody);
+ profileAction.after(pyramid);
+ let pyramidRevision=0;
+
+ async function openPyramid(){
+  const code=economy,ticket=pyramidRevision;
+  const loading=html('p','正在載入人口快照…');loading.setAttribute('role','status');
+  pyramidBody.replaceChildren(loading);
+  try{
+   const {loadPopulationPyramid}=await import('./population-pyramid.js');
+   const content=await loadPopulationPyramid(doc,code);
+   if(ticket===pyramidRevision)pyramidBody.replaceChildren(content);
+  }catch{
+   if(ticket!==pyramidRevision)return;
+   loading.textContent='人口快照暫時未能載入。';
+   const retry=btn('population-pyramid-retry','重試人口金字塔');
+   retry.addEventListener('click',openPyramid);pyramidBody.append(retry);
+  }
+ }
+ pyramid.addEventListener('toggle',()=>{
+  if(pyramid.open&&economy&&!pyramidBody.firstChild)openPyramid();
+ });
 
  const chartPanel=html('div','','explorer-preview'),plot=html('div','','explorer-plot'),chartTitle=html('h3');
  chartTitle.id='explorer-trend-title';plot.setAttribute('aria-labelledby',chartTitle.id);
@@ -106,6 +130,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  });
  function selectEconomy(code){
   economy=code;
+  pyramidRevision++;pyramid.open=false;pyramid.hidden=false;pyramidBody.replaceChildren();
   economyHeading.textContent=profile?'WDI 數據概覽':ECONOMIES[code];
   $('explorer-region').textContent=REGIONS[code]+' · '+code;$('explorer-region').hidden=false;
   if(!profile){
