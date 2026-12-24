@@ -310,9 +310,12 @@ function querySpec({economy,indicator,from,to},now=new Date()){
 }
 async function fetchQuery(input,{fetcher=globalThis.fetch,now=()=>new Date()}={}){
  const spec=querySpec(input,now());
+ if(typeof document!=='undefined')
+  return (await import('./snapshot-transport.js')).readSnapshot(spec,{fetcher,now});
  return (await import('./query-transport.js')).readQuery(spec,{fetcher,now});
 }
 function statusLabel(row){
+ if(row.snapshotUncovered)return '快照尚未收錄此年份';
  if(!row.returned)return 'API 未回傳觀測';
  if(row.value===null)return '來源缺值';
  if(row.status==='')return '來源未標明狀態';

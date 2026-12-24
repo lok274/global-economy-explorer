@@ -31,10 +31,10 @@ function parseResult(payload,spec){
  for(let y=spec.first;y<=spec.last;y++)result.push(byYear.get(y)||{year:y,value:null,status:'',footnote:'',returned:false});
  return {rows:result,updated};
 }
-async function readBounded(response){
+async function readBounded(response,limit=MAX_BYTES){
  if(!response.body)throw Error('來源沒有回應內容。');
  const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});let size=0,text='';
- try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX_BYTES)throw Error('來源回應過大。');text+=decoder.decode(value,{stream:true})}text+=decoder.decode();}
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit)throw Error('來源回應過大。');text+=decoder.decode(value,{stream:true})}text+=decoder.decode();}
  finally{await reader.cancel().catch(()=>{});}
  try{return JSON.parse(text)}catch{throw Error('來源沒有回傳有效 JSON。')}
 }
@@ -45,4 +45,4 @@ async function readQuery(input,{fetcher,now}){
  const result=parseResult(await readBounded(response),spec);
  return {...spec,...result,fetchedAt:now().toISOString()};
 }
-export {parseResult,readQuery,failureLabel,retryableGateway};
+export {parseResult,readQuery,readBounded,SourceHttpError,failureLabel,retryableGateway};

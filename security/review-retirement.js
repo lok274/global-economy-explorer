@@ -1,3 +1,9 @@
+const WDI_PAGES_WORKFLOW='.github/workflows/wdi-pages.yml';
+const WDI_PAGES_ACTIONS=Object.freeze({
+ 'actions/upload-pages-artifact':'56afc609e74202658d3ffba0e8f6dda462b719fa',
+ 'actions/deploy-pages':'d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e'
+});
+
 // Explicit retirement projection of the immutable original security baseline.
 export function retiredReviewPolicy(baseline){
  const access=baseline.access.map(a=>a.actor==='獨立 GitHub 覆核者'||a.actor==='發布授權者'?{...a,authority:'已退役',scope:'歷史角色；無現行入口',operation:'不接受新覆核／授權'}:a.actor==='儲存庫維護者／部署者'?{...a,operation:'維護程式及部署安全；研究正式發布尚未啟用機器交易'}:a);
@@ -8,3 +14,9 @@ export function retiredReviewPolicy(baseline){
  // Stage 57: retire the synthetic SLO sample upload; the monitoring report and read-only checks remain.
  return {...baseline,access,classifications,pages,workflows:{...baseline.workflows,count:3,uses:17}};
 }
+
+function snapshotPagesPolicy(baseline){
+ const policy=retiredReviewPolicy(baseline);
+ return {...policy,workflows:{count:4,uses:22,pins:{...policy.workflows.pins,...WDI_PAGES_ACTIONS}}};
+}
+export {WDI_PAGES_WORKFLOW,WDI_PAGES_ACTIONS,snapshotPagesPolicy};
