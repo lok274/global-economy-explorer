@@ -36,7 +36,8 @@ function safeRead(base,f){
  if(st.size>32*1024*1024)throw Error('file-size-limit');
  return fs.readFileSync(p);
 }
-const textFile=f=>/\.(?:js|json|md|html|css|yml|csv|txt)$/.test(f)||['.gitignore','.nojekyll'].includes(f);
+const textFile=f=>/\.(?:js|json|md|html|css|yml|csv|txt)$/.test(f)||['.gitignore','.nojekyll'].includes(f)||
+ /^scripts\/wpp-snapshots\/(?:collect|collect-test)\.py$/.test(f);
 function scanPublicTree({base=root,files=repoFiles({base}),contents=null}={}){
  const findings=[],counts=Object.create(null),scanText=createPublicTextScanner();
  const issue=(file,rule)=>findings.push({file:credentialSignals(file).length?'(redacted credential-shaped path)':file,rule});

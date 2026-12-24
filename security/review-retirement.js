@@ -17,6 +17,7 @@ export function retiredReviewPolicy(baseline){
 
 function snapshotPagesPolicy(baseline){
  const policy=retiredReviewPolicy(baseline);
- return {...policy,workflows:{count:4,uses:22,pins:{...policy.workflows.pins,...WDI_PAGES_ACTIONS}}};
+ // The read-only Pages build retains WPP with one more use of the pinned artifact uploader.
+ return {...policy,workflows:{count:4,uses:23,pins:{...policy.workflows.pins,...WDI_PAGES_ACTIONS}}};
 }
 export {WDI_PAGES_WORKFLOW,WDI_PAGES_ACTIONS,snapshotPagesPolicy};

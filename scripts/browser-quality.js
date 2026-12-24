@@ -109,7 +109,9 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
  const {GROUPS}=await import('../review/wdi-snapshot.js');
  const year=new Date().getUTCFullYear(),version='a'.repeat(64);
  const fixtureMode={mode:'snapshot',schema:1,version,first:1960,last:year,economies:170,indicators:112,updated:year+'-01-01',fetchedAt:year+'-01-02T00:00:00.000Z'};
- let snapshotTesting=false,snapshotReads=0;
+ const populationMode={schema:1,version,edition:'WPP 2024',togoUpdate:'2026-01-19',first:1950,lastEstimate:2023,last:2100,economies:170,
+  ageGroups:[...Array.from({length:20},(_,i)=>5*i+'-'+(5*i+4)),'100+']};
+ let snapshotTesting=false,snapshotReads=0,populationReads=0;
  let server;const report=[];const c=proc.cdp;let exceptions=0,failedResources=0,blocked=0,expectedBlocked=0,interceptErrors=0,currentPage=null,retiredBootstrap=null,retiredRequests=0,chartTesting=false,chartRequests=0,mapRetryAttempts=0,trendRetryAttempts=0,indicatorRetryAttempts=0,snapshotRetryAttempts=0,crossRetryAttempts=0,primaryRetryResponses=[];
  const evalJS=async expression=>{const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation error');return r.result.value};
  const wait=async expression=>{for(let i=0;i<100;i++){try{if(await evalJS(expression))return true}catch{}await sleep(80)}return false};
@@ -123,6 +125,12 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
   c.on('Fetch.requestPaused',ev=>{
    if(snapshotTesting&&ev.request.method==='GET'&&ev.request.url.startsWith(server.origin+'/')){
     const file=ev.request.url.slice(server.origin.length),match=new RegExp('^/wdi-snapshots/'+version+'/(HKG|USA|CAN)/(\\d+)\\.json$').exec(file);
+    const population=new RegExp('^/population-snapshots/'+version+'/(HKG|CAN)\\.json$').exec(file);
+    if(file==='/population-source.json'||population){
+     populationReads++;
+     const payload=population?{schema:1,economy:population[1],years:Array.from({length:151},()=>Array.from({length:42},(_,i)=>i%2?20:10))}:populationMode;
+     c.send('Fetch.fulfillRequest',{requestId:ev.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'application/json'}],body:Buffer.from(JSON.stringify(payload)).toString('base64')}).catch(()=>interceptErrors++);return;
+    }
     if(file==='/wdi-source.json'||match){
      snapshotReads++;
      const shard=match&&{version,economy:match[1],group:Number(match[2]),series:Object.fromEntries(GROUPS[Number(match[2])].map(code=>[
@@ -634,13 +642,19 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
        }finally{chartTesting=false}
 
        // Active Pages transport. External World Bank requests remain blocked here.
-       snapshotTesting=true;snapshotReads=0;
+       snapshotTesting=true;snapshotReads=0;populationReads=0;
        try{
         await c.send('Page.navigate',{url:server.origin+'/wdi-review.html?snapshot-smoke=1'});
         add('wdi-snapshot-cold',await wait("location.search.includes('snapshot-smoke=1')&&document.querySelector('#explorer-map [data-map-cluster]')")&&snapshotReads===0);
         const choose=code=>evalJS("(()=>{const e=document.getElementById('map-economy');e.value="+JSON.stringify(code)+";e.dispatchEvent(new Event('change'))})()");
         await choose('HKG');
         add('wdi-snapshot-shares-overview-shard',await wait("document.querySelectorAll('.explorer-metric').length===3&&document.getElementById('explorer-status').textContent.includes('快照擷取')")&&snapshotReads===2);
+        add('population-shards-load-on-open',populationReads===0);
+        await evalJS("document.querySelector('#explorer-population-pyramid > summary').click()");
+        const pyramidReady="document.getElementById('population-pyramid-year')?.value==='2023'&&document.getElementById('population-pyramid-heading')?.textContent.includes('聯合國估計')&&document.querySelectorAll('#explorer-population-pyramid tbody tr').length===21";
+        add('population-map-estimate',await wait(pyramidReady)&&populationReads===2);
+        await evalJS("(()=>{const el=document.getElementById('population-pyramid-period');el.value='projection';el.dispatchEvent(new Event('change'))})()");
+        add('population-map-projection-is-cached',await evalJS("document.getElementById('population-pyramid-year').value==='2024'&&document.getElementById('population-pyramid-heading').textContent.includes('聯合國中位推算')")&&populationReads===2);
         await evalJS("document.getElementById('explorer-add').click()");await choose('USA');
         add('wdi-snapshot-second-economy',await wait("document.getElementById('explorer-economy').textContent==='美國'&&document.querySelectorAll('.explorer-metric').length===3")&&snapshotReads===3);
         await evalJS("document.getElementById('explorer-add').click();document.getElementById('explorer-compare').click()");
@@ -653,6 +667,15 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('map-profile-link-available',await wait("document.getElementById('explorer-profile-link').getAttribute('href')==='./wdi-review.html?profile=CAN'&&!document.getElementById('explorer-profile-action').hidden"));
         await evalJS("document.getElementById('explorer-profile-link').focus()");await key('Enter');
         add('wdi-basic-profile',await wait("location.search==='?profile=CAN'&&document.querySelector('main h1').textContent==='加拿大 · WDI 基本檔案'&&document.querySelector('.explorer-map').hidden&&document.getElementById('explorer-indicator').options.length===112&&document.querySelectorAll('.explorer-metric strong').length===3&&document.querySelector('.explorer-plot svg')"));
+        await evalJS("document.querySelector('#explorer-population-pyramid > summary').click()");
+        add('population-basic-profile-estimate',await wait(pyramidReady)&&populationReads===4);
+        if(viewport.id==='narrow'){
+         await c.send('Emulation.setDeviceMetricsOverride',{width:320,height:viewport.height,deviceScaleFactor:1,mobile:false});
+         try{
+          add('population-pyramid-fits-320',await evalJS("(()=>{const box=document.querySelector('#explorer-population-pyramid svg').getBoundingClientRect();return box.left>=0&&box.right<=innerWidth&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1})()")&&populationReads===4);
+         }finally{await c.send('Emulation.setDeviceMetricsOverride',{width:viewport.width,height:viewport.height,deviceScaleFactor:1,mobile:false})}
+        }
+        await evalJS("document.querySelector('#explorer-population-pyramid > summary').click()");
         const beforeRaw=snapshotReads;
         await evalJS("document.getElementById('explorer-raw').click()");
         add('wdi-basic-profile-raw-reuses-shard',await wait("!document.getElementById('query-result').hidden&&document.getElementById('query-rows').textContent.includes('17.123456789')")&&snapshotReads===beforeRaw);

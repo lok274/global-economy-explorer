@@ -19,3 +19,18 @@ Stage 130 首頁按螢幕距離聚合相鄰的經濟體點位。每個群組可�
 2. 工作流程在預設分支可用後，手動執行 **WDI snapshots and Pages**，選擇 refresh 且不選 publish。已有完整驗證的首批快照也可用名為 `wdi-snapshot.zip` 的 GitHub 預發行附件匯入。附件只封裝 `latest.json` 和該版本目錄，標籤為 `wdi-seed-<版本>`。手動提供 `bootstrap_version` 和附件的 `bootstrap_sha256`，並關閉 refresh。工作流程會重新驗證附件及快照，並保存已驗證的快照給後續發佈使用。以完整快照及候選套件檢查正常桌面、320 px、390 px、舊網址導向地圖、正式研究、安全及復原入口。正式切換確認前，分支託管沿用顯式的 legacy 資料模式。
 3. 首批快照就緒、正式上線獲確認後，在 GitHub Pages 改用 GitHub Actions，設定儲存庫變數 `WDI_PAGES_ACTIVE=true`，然後手動選擇 publish。部署需要同一個 `gh-pages` 提交的研究驗收成功。部署職務只取得 Pages 和 OIDC 權限。保留首批快照後，合併後的驗收成功及隔週快照更新均可觸發發佈。
 4. 每個成功候選保留目前和上一批完整快照，並保留可重建的 Pages 候選。更新失敗時查看 Actions，公開站繼續提供已發佈的完整版本。若首次切換未完成，可移除變數並恢復 Pages 的 `gh-pages` 分支來源。程式回退在受信任分支以審查過的回退提交重建，沿用已驗證快照。
+
+## UN population pyramid
+
+The same fortnight gate also checks WPP 2024. The separate population cache contains all 169 catalog economies and the official EU-27 aggregate (LocID 1551). The January 2026 interim file replaces all 151 years for Togo. Each year contains 21 age groups and two population counts. The interface opens at the 2023 estimate and labels 2024–2100 as medium projections.
+
+The pipeline checks the official download catalog and both pinned files. It reuses verified releases on conditional responses or a source failure, retains one preceding complete version, and validates the cache again when assembling Pages. A changed upstream file needs a review of the source digest and coverage before adoption. Pages includes the public population pointer and per-economy shards. Opening the chart reads these same-origin assets. Year and unit controls use the data already loaded.
+
+For an offline rehearsal, run the following with the original UN downloads and an empty output location. The first command verifies the two source digests. The second builds a local Pages candidate from the clean checked-out commit.
+
+```sh
+python3 scripts/wpp-snapshots/collect.py import /path/to/new-population-cache /path/to/base.csv.gz /path/to/interim.zip
+node scripts/wdi-snapshots/pages.js "$(git rev-parse HEAD)" /path/to/verified-wdi-cache /path/to/new-pages /path/to/new-population-cache
+```
+
+[UN data and interim update](https://population.un.org/wpp/assets/downloads.json) · [WPP 2024 methods and attribution](https://population.un.org/wpp/assets/Files/WPP2024_Methodology.pdf)
