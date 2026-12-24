@@ -870,7 +870,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
           document.getElementById('cross-trend-SP.POP.TOTL').click();const m=document.getElementById('cross-trend-mode');m.value='index';m.dispatchEvent(new Event('change'));const b=document.getElementById('cross-trend-base');b.value='2020';b.dispatchEvent(new Event('change'));const t=document.getElementById('cross-trend'),p=[...t.querySelectorAll('circle[data-year="2020"] title')];return p.length===2&&p.every(e=>e.textContent.includes('100'))&&!t.querySelector('circle[data-year="2019"]');
         })()`)&&chartRequests===36);
         add('cross-trend-period-local',await evalJS(`(()=>{
-          const t=document.getElementById('cross-trend'),a=document.getElementById('cross-trend-from'),b=document.getElementById('cross-trend-to');a.value='2020';a.dispatchEvent(new Event('change'));b.value='2021';b.dispatchEvent(new Event('change'));return t.textContent.includes('16.666667 %')||t.textContent.includes('16.666667%');
+          const a=document.getElementById('cross-trend-from'),b=document.getElementById('cross-trend-to');a.value='2020';a.dispatchEvent(new Event('change'));b.value='2021';b.dispatchEvent(new Event('change'));const table=document.getElementById('cross-trend-period-caption')?.parentElement;return table?.textContent.includes('+16.666667')&&!!table.querySelector('svg rect');
         })()`)&&chartRequests===36);
         add('cross-trend-percent-local',await evalJS(`(()=>{
           document.getElementById('cross-trend-NY.GDP.MKTP.KD.ZG').click();const m=document.getElementById('cross-trend-mode');if([...m.options].some(o=>o.value==='index'))return false;m.value='growth';m.dispatchEvent(new Event('change'));return document.getElementById('cross-trend').textContent.includes('百分點');
@@ -1077,6 +1077,9 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         }
         await autoChoose('query-table-filter','missing');await new Promise(r=>setTimeout(r,600));
         add('coverage-filter-view-only',chartRequests===1&&await evalJS(`document.getElementById('query-source-date').textContent===${JSON.stringify(coverageSource)}&&document.getElementById('query-status').textContent===${JSON.stringify(coverageStatus)}&&document.getElementById('trend-year').value==='${yearNow-2}'&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`));
+        add('smart-chart-auto-line',await evalJS("document.getElementById('trend-chart-type').value==='auto'&&!!document.querySelector('.trend-main-plot .query-trend')")&&chartRequests===1);
+        await autoChoose('trend-view-to',String(yearNow-3));
+        add('smart-chart-sparse-columns',await evalJS("document.getElementById('trend-chart-type').value==='auto'&&document.querySelectorAll('.trend-main-plot .query-column').length===1")&&chartRequests===1);
         // Stage 126: use the same intercepted response for chart type, zoom and year inspection.
         await autoChoose('trend-chart-type','columns');
         await autoChoose('trend-view-from',String(yearNow-4));
@@ -1114,7 +1117,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('coverage-filter-failure-preserves',await wait("document.getElementById('query-status').textContent.includes('上一次成功查詢')&&document.getElementById('query-table-filter').value==='missing'&&document.querySelectorAll('#query-rows tr').length===1")&&chartRequests===2);
         await evalJS("document.getElementById('query-run').click()");
         add('coverage-filter-reset-success',await wait("document.getElementById('query-status').textContent.includes('已讀取')&&document.getElementById('query-table-filter').value==='all'&&document.querySelectorAll('#query-rows tr').length===10")&&chartRequests===3);
-        add('advanced-chart-reset-on-new-result',await wait("document.getElementById('trend-chart-type')?.value==='line'&&document.getElementById('trend-year').options.length===10"));
+        add('advanced-chart-reset-on-new-result',await wait("document.getElementById('trend-chart-type')?.value==='auto'&&document.getElementById('trend-year').options.length===10"));
         add('period-change-reset-on-new-result',await evalJS("!document.getElementById('trend-period-change').open&&!document.querySelector('#trend-period-change table')"));
         await autoChoose('query-period','latest-nf');
         add('coverage-filter-latest-hidden',await wait("document.getElementById('query-table-options').hidden&&document.querySelectorAll('#query-rows tr').length===1&&document.querySelector('#query-rows tr td').textContent==="+JSON.stringify(String(yearNow-2)))&&chartRequests===4);

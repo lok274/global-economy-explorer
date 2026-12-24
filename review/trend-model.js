@@ -1,6 +1,13 @@
 // Derived illustrations over the selected interval; never official observations.
 import { ECONOMIES,INDICATORS,fetchQuery } from "./simple-query.js";
 const MODES=['raw','growth','index'];
+export const chartable=row=>row?.returned!==false&&Number.isFinite(row?.value);
+export function hasTrendSegment(sets){
+ return sets.some(({rows})=>rows.some((row,i)=>{
+  const previous=rows[i-1];
+  return previous?.year===row.year-1&&chartable(previous)&&chartable(row)&&previous.status!=='F'&&row.status!=='F';
+ }));
+}
 function comparisonCodes(primary,codes,byIndicator=false){
  const allowed=byIndicator?INDICATORS:ECONOMIES;
  if(!Object.hasOwn(allowed,primary)||!Array.isArray(codes)||codes.length>4||new Set(codes).size!==codes.length||codes.some(c=>c===primary||!Object.hasOwn(allowed,c)))throw Error('最多選擇四個不同的其他'+(byIndicator?'指標':'經濟體')+'。');

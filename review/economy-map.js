@@ -2,6 +2,7 @@
 import { ECONOMIES,ECONOMY_GROUPS,INDICATORS,fetchQuery,statusLabel,querySpec } from "./simple-query.js";
 import { LAND,LOCATIONS } from "./economy-map-data.js";
 import { REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale,snapshotBars } from "./economy-map-model.js";
+import {comparisonBar} from './chart-presentation.js';
 const NS='http://www.w3.org/2000/svg',LABELS={unqueried:'未查詢',unreturned:'未回傳',missing:'來源缺值',forecast:'F 預測',failed:'查詢失敗',value:'有值（非 F）'};
 function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
  const doc=host.ownerDocument,get=id=>doc.getElementById(id),el=(t,v='',cls='')=>{const e=doc.createElement(t);e.textContent=v;if(cls)e.className=cls;return e};
@@ -84,8 +85,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date()}={}){
    row.setAttribute('data-snapshot-code',code);row.setAttribute('data-snapshot-state',r.state);
    const cell=el('td');
    if(r.end===null)cell.textContent=LABELS[r.state];
-   else{const x=5+200*m.zero,e=5+200*r.end,g=svg('svg',{width:210,height:18,viewBox:'0 0 210 18','aria-hidden':'true'});
-    g.append(svg('line',{x1:x,x2:x,y1:0,y2:18,stroke:'#607185'}),r.value===0?svg('circle',{cx:x,cy:9,r:3,fill:'#155868','data-snapshot-zero':'true'}):svg('rect',{x:Math.min(x,e),y:3,width:Math.abs(x-e),height:12,fill:'#155868','data-snapshot-bar':'true'}));cell.append(g)}
+   else cell.append(comparisonBar(svg,m.zero,r.end,{width:210,isZero:r.value===0,mark:r.value===0?'data-snapshot-zero':'data-snapshot-bar'}));
    row.append(cell);
    const link=el('a','原始來源 ↗');link.href=querySpec({economy:code,indicator:scope.indicator,from:scope.year,to:scope.year},now()).url;link.target='_blank';link.rel='noopener noreferrer';
    for(const v of [scope.year,p&&p.value!==null?String(p.value):'—',INDICATORS[scope.indicator][1],p?statusLabel(p):errors[code]||'查詢失敗',p?.footnote||'—',result?(result.updated||'未提供')+'／'+result.fetchedAt:'—'])row.append(el('td',v));const td=el('td');td.append(link);row.append(td);body.append(row)

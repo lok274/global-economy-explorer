@@ -3,6 +3,7 @@ import {ECONOMIES,ECONOMY_GROUPS,INDICATORS,statusLabel,fetchQuery} from './simp
 import {THEMATIC,indicatorNote,snapshotSpec,readSnapshot} from './economy-snapshot.js';
 import {comparisonCodes,summarizeCoverage,zeroBaseline} from './trend-model.js';
 import {commonYears} from './indicator-model.js';
+import {comparisonBar} from './chart-presentation.js';
 import {comparisonDOM} from './comparison-ui.js';
 import {showCrossTrend} from './cross-trend.js';
 import {mountIndicatorRelationship} from './indicator-relationship.js';
@@ -79,7 +80,7 @@ function mountCrossSnapshot(host,{query=fetchQuery,now=()=>new Date()}={}){
     r.setAttribute('data-cross-indicator',code);th.setAttribute('scope','row');definition.href='https://data.worldbank.org/indicator/'+code;definition.rel='noopener noreferrer';definition.target='_blank';tips.append(el('summary',name),el('p',indicatorNote(code)),definition);th.append(tips,el('p',unit+' · '+(sameYear===undefined?'個別年份，不作同年比較':sameYear+' 年')));const drill=btn('cross-trend-'+code,'歷年趨勢');drill.setAttribute('aria-controls','cross-trend');drill.disabled=!row.cells.some(c=>c.result);drill.addEventListener('click',()=>showCrossTrend(trend,spec,results,failed,code,drill));th.append(drill);r.append(th);
     for(const c of row.cells){
      const td=el('td'),v=c.point?.value;td.setAttribute('data-cross-economy',c.economy);td.append(el('strong',v===undefined||v===null?'—':String(v)),el('p',c.failed?'讀取失敗':c.point?c.point.year+' · '+statusLabel(c.point):'沒有非 F 有值年份'));
-     if(scale&&c.point){const x=4+132*scale.zero,e=4+132*scale.ratio(v),g=svg('svg',{width:140,height:18,viewBox:'0 0 140 18','aria-hidden':'true'});g.append(svg('line',{x1:x,x2:x,y1:0,y2:18,stroke:'#607185'}),v===0?svg('circle',{cx:x,cy:9,r:3,fill:'#155868','data-cross-zero':'true'}):svg('rect',{x:Math.min(x,e),y:3,width:Math.abs(x-e),height:12,fill:'#155868','data-cross-bar':'true'}));td.append(g)}
+     if(scale&&c.point)td.append(comparisonBar(svg,scale.zero,scale.ratio(v),{isZero:v===0,mark:v===0?'data-cross-zero':'data-cross-bar'}));
      if(c.result){const d=el('details'),q=c.coverage;d.append(el('summary','覆蓋／來源'),el('p',q.nonForecast+' / '+q.total+' 年；F '+q.forecast+'；缺值 '+q.missing+'；未回傳 '+q.notReturned),source(c.result),el('p','更新：'+(c.result.updated||'未提供')+'；擷取（UTC）：'+c.result.fetchedAt),...(c.point?.footnote?[el('p',c.point.footnote)]:[]));td.append(d)}
      r.append(td);
     }body.append(r);
