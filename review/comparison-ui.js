@@ -1,6 +1,5 @@
-import {ECONOMIES,INDICATORS,querySpec,statusLabel} from './simple-query.js';
+import {ECONOMIES,INDICATORS,querySpec,statusLabel,uisSource} from './simple-query.js';
 import {comparisonCodes,fetchComparisons,chartable} from './trend-model.js';
-import {uisSource} from './rd-supplement.js';
 export const COLORS=['#176c76','#ba5a22','#4a5faf','#8a4b83','#356e32'],DASH=['','8 4','3 3','10 3 2 3','2 5'];
 const compact=new Intl.NumberFormat('zh-HK',{notation:'compact',maximumSignificantDigits:4});
 export const derived=new Intl.NumberFormat('zh-HK',{maximumSignificantDigits:8,useGrouping:false});
@@ -13,11 +12,9 @@ export function comparisonDOM(doc){
  }
  function btn(id,text){const b=html('button',text,'outline');b.type='button';b.id=id;return b}
  function source(r,point){
-  if(point?.supplement){
-   const link=html('a','UNESCO UIS ↗');link.href=uisSource(point.supplement.sourceVersion);link.target='_blank';link.rel='noopener noreferrer';return link;
-  }
-  const a=html('a','原始來源 ↗');
-  a.href=querySpec({economy:r.economy,indicator:r.indicator,from:String(r.first),to:String(r.last)}).url;
+  const uis=point?.supplement;
+  const a=html('a',uis?'UNESCO UIS ↗':'原始來源 ↗');
+  a.href=uis?uisSource(uis.sourceVersion):querySpec({economy:r.economy,indicator:r.indicator,from:String(r.first),to:String(r.last)}).url;
   a.target='_blank';a.rel='noopener noreferrer';return a;
  }
  return {html,svg,select,btn,source};
@@ -66,22 +63,19 @@ export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,include
    let prev=null;const color=COLORS[i];
    for(const p of rows){
     if(!chartable(p)){prev=null;continue}
-    const px=x(p.year),py=y(p.value),forecast=p.status==='F',supplement=Boolean(p.supplement);
-    const series={'data-year':p.year,'data-economy':r.economy||'',...(r.indicator?{'data-indicator':r.indicator}:{}),
-     ...(supplement?{'data-source':'uis','stroke-dasharray':'2 2'}:{}),fill:forecast||supplement?'#fff':color,stroke:color};
+    const px=x(p.year),py=y(p.value),forecast=p.status==='F',series={'data-year':p.year,'data-economy':r.economy||'',...(r.indicator?{'data-indicator':r.indicator}:{}),fill:forecast?'#fff':color,stroke:color};
     if(!columns&&prev&&prev.year+1===p.year&&prev.status!=='F'&&!forecast)line(x(prev.year),y(prev.value),px,py,'query-trend',color,DASH[i]);
     const mark=columns?svg('rect',{
      ...series,class:'query-column','vector-effect':'non-scaling-stroke',x:px-groupWidth/2+slot*(groupIndex+.1),width:slot*.8,
      y:p.value===0?py-1:Math.min(py,y(0)),height:p.value===0?2:Math.abs(py-y(0)),
      ...(forecast?{'stroke-dasharray':'3 2'}:{})
     }):svg('circle',{...series,cx:px,cy:py,r:5,class:forecast?'query-forecast':'query-dot','stroke-width':forecast?2:1});
-    mark.append(svg('title',{},(label?label+' · ':'')+p.year+' 年：'+format(p.value)+' '+unit+
-     (forecast?'（預測）':supplement?' · '+statusLabel(p)+' · '+p.supplement.release:'')));
+    if(p.supplement)mark.setAttribute('data-source','uis');
+    mark.append(svg('title',{},(label?label+' · ':'')+p.year+' 年：'+format(p.value)+' '+unit+(forecast?'（預測）':p.supplement?' · '+statusLabel(p):'')));
     bindYear(mark,p.year);prev=p;
    }
   }
   plot.append(graph);
- if(sets.some(({rows})=>rows.some(row=>row.supplement&&chartable(row))))plot.append(html('p','空心虛線標記：UNESCO UIS 補充值，版本與狀態見原值表。','trend-note'));
   if(highlight)return year=>highlight.setAttribute('x',String(x(year)-inset));
 }
 export function comparisonControls({primary,byIndicator=false,query,inputs,extra=[],run,clear,retry,reuse,message,active,resetView,render,automation}){

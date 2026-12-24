@@ -1,6 +1,5 @@
 // Deferred query result presentation.
-import {ECONOMIES,INDICATORS,statusLabel} from './simple-query.js';
-import {uisSource} from './rd-supplement.js';
+import {ECONOMIES,INDICATORS,statusLabel,uisSource} from './simple-query.js';
 export const eligibleRows=(rows,latest)=>rows.filter(r=>r.value!==null&&(latest!=='latest-nf'||r.status!=='F'));
 // Mutually exclusive projection of the already validated source rows; no value inference.
 function coverageKind(row){

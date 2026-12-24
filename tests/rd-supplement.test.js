@@ -6,14 +6,14 @@ const path=require('node:path');
 (async()=>{
  const {publishResearchDevelopment}=await import('../scripts/wdi-snapshots/research-development.js');
  const {createSnapshotReader}=await import('../review/snapshot-transport.js');
- const {ECONOMIES,INDICATORS,querySpec,statusLabel}=await import('../review/simple-query.js');
- const {RD_INDICATOR,rdPath,uisSource,validateRDSupplement}=await import('../review/rd-supplement.js');
+ const {ECONOMIES,INDICATORS,querySpec,statusLabel,uisSource}=await import('../review/simple-query.js');
+ const {RD_INDICATOR,rdPath,validateRDSupplement}=await import('../review/rd-supplement.js');
  const {GROUPS,GROUP_BY_INDICATOR}=await import('../review/wdi-snapshot.js');
 
  const audit=JSON.parse(await readFile(path.join(__dirname,'../docs/wdi-rd-review.json'),'utf8'));
  assert.equal(audit.candidates.length,65);
  assert.equal(Object.keys(audit.nationalPortals).length,61);
- assert.equal(audit.candidates.filter(row=>row.decision==='include').length,33);
+ assert.equal(audit.candidates.filter(row=>row.decision==='include').length,34);
  assert.equal(audit.candidates.find(row=>row.economy==='KWT').reason,'incomplete-coverage');
  assert.equal(audit.candidates.find(row=>row.economy==='IRL').reason,'published-versions-diverge');
  const group=GROUP_BY_INDICATOR.get(RD_INDICATOR);

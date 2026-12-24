@@ -3,12 +3,10 @@ import {validDate,validVersion} from './wdi-snapshot.js';
 import {digest,exact,need} from './portable-json.js';
 
 const RD_INDICATOR='GB.XPD.RSDV.GD.ZS';
-const UIS_URL='https://api.uis.unesco.org/api/public/data/indicators?indicator=EXPGDP.TOT&start=2020&end=2025&geoUnitType=NATIONAL&footnotes=true';
 const RD_LIMIT=64*1024;
 const rdPath=version=>`wdi-supplements/rd-${version}.json`;
 const rdValue=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=100;
 const validUISVersion=value=>typeof value==='string'&&/^\d{8}-[a-f0-9]{8}$/.test(value);
-const uisSource=version=>UIS_URL+'&version='+encodeURIComponent(version);
 
 function validRDIndex(index){
  return exact(index,['version','economies'])&&validVersion(index.version)&&Array.isArray(index.economies)&&
@@ -35,4 +33,4 @@ async function validateRDSupplement(payload,index,wdi){
  return payload;
 }
 
-export {RD_INDICATOR,RD_LIMIT,rdPath,rdValue,uisSource,validUISVersion,validRDIndex,validateRDSupplement};
+export {RD_INDICATOR,RD_LIMIT,rdPath,rdValue,validUISVersion,validRDIndex,validateRDSupplement};

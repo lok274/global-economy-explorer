@@ -1,6 +1,5 @@
 // Offline physical land map; explicit bounded WDI query only on request.
-import { ECONOMIES,ECONOMY_GROUPS,INDICATORS,fetchQuery,statusLabel,querySpec } from "./simple-query.js";
-import {uisSource} from './rd-supplement.js';
+import { ECONOMIES,ECONOMY_GROUPS,INDICATORS,fetchQuery,statusLabel,querySpec,uisSource } from "./simple-query.js";
 import { LAND,LOCATIONS } from "./economy-map-data.js";
 import { REGIONS,project,mapChoices,mapSpec,fetchMap,mapState,sampleScale,snapshotBars } from "./economy-map-model.js";
 import {comparisonBar} from './chart-presentation.js';

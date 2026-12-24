@@ -418,6 +418,15 @@
       "edition": "2025-02-28 communiqué",
       "url": "https://www.stats.gov.cn/english/PressRelease/202502/t20250228_1958822.html"
     },
+    "kaz": {
+      "publisher": "Bureau of National Statistics of Kazakhstan",
+      "dataset": "Share of domestic R&D expenditure in GDP, national total",
+      "edition": "2026-04-01",
+      "url": "https://stat.gov.kz/api/iblock/element/68808/file/en/",
+      "sha256": "57a21642da214c2330a3221fe4c2ff05575bbfd1abd8a10edc2a86111696146e",
+      "methodologyUrl": "https://stat.gov.kz/api/iblock/element/283558/file/en/",
+      "methodologySha256": "b7b5f6eed1c88d4f342c6ffb02cd431c93b2f97b79f9cd069deaadc10f4beb3f"
+    },
     "can": {
       "publisher": "Statistics Canada",
       "dataset": "27-10-0273-01 and 36-10-0222-01, nominal expenditure and GDP",
@@ -1154,10 +1163,18 @@
       "value": 0.16388,
       "uisQualifier": null,
       "uisNotes": [],
-      "evidence": [],
-      "decision": "hold",
-      "status": "unflagged",
-      "reason": "comparable-publication-not-found"
+      "evidence": [
+        {
+          "source": "kaz",
+          "value": 0.16,
+          "flag": "P",
+          "usable": true,
+          "note": "Data table англ!X3:X4 has the 2025 national share and a footnote that GDP was provisional. Bulletin table 3 confirms all performing sectors."
+        }
+      ],
+      "decision": "include",
+      "status": "provisional",
+      "reason": "matched"
     },
     {
       "economy": "KGZ",

@@ -316,6 +316,7 @@ async function fetchQuery(input,{fetcher=globalThis.fetch,now=()=>new Date(),sig
 }
 const RD_STATUSES=Object.freeze({unflagged:'未標示暫定或估計',provisional:'暫定',estimated:'估計',
  'provisional-estimated':'暫定估計'});
+const uisSource=version=>'https://api.uis.unesco.org/api/public/data/indicators?indicator=EXPGDP.TOT&start=2020&end=2025&geoUnitType=NATIONAL&footnotes=true&version='+encodeURIComponent(version);
 function statusLabel(row){
  if(row.supplement)return 'UNESCO UIS 補充 · '+RD_STATUSES[row.supplement.status];
  if(row.snapshotUncovered)return '快照尚未收錄此年份';
@@ -330,4 +331,4 @@ function periodYears(period,now=new Date()){
  if(!latest&&!smart&&!['5','10','20'].includes(period))throw Error('不支援的年份範圍。');
  return {from:String(Math.max(1960,last-(latest?40:smart?10:Number(period))+1)),to:String(last)};
 }
-export {searchKey,matches,normalize,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS,querySpec,fetchQuery,RD_STATUSES,statusLabel,periodYears};
+export {searchKey,matches,normalize,ECONOMIES,INDICATORS,ECONOMY_GROUPS,INDICATOR_GROUPS,querySpec,fetchQuery,RD_STATUSES,uisSource,statusLabel,periodYears};
