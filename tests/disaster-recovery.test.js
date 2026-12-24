@@ -21,6 +21,8 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
  eq(assessment(T,'2026-01-02T00:00:00.001Z',3600001).checkpointTarget,'outside-target');eq(assessment(T,later,3600001).restoreTarget,'outside-target');eq(assessment(later,T,0).checkpointTarget,'unknown');eq(assessment(T,later,0).productionRpo,'not-measured');
  for(const p of ['../a.js','data/../a.js','/a.js','data/.env','data/.git/config','private/a.js','data/recovery-output/foo.js','credentials/foo.js','data/a.zip','data//a.js','data/ä.js','data\\evil.js'])ok(!snapshotPath(p));
  ok(snapshotPath('.github/workflows/research-validation.yml'));ok(snapshotPath('.gitignore'));eq(classify('recovery-output/snapshot/source/index.html'),'private-never-commit');eq(classify('recovery.html'),'public-code');
+ ok(snapshotPath('scripts/wpp-snapshots/collect.py'));ok(snapshotPath('scripts/wpp-snapshots/collect-test.py'));
+ ok(!snapshotPath('scripts/wpp-snapshots/other.py'));
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'gese-recovery-test-'));
  try{
   // Actual complete source tree, not a toy fixture. CI binds to checkout; scratch remains unbound.
