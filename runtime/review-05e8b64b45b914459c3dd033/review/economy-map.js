@@ -119,7 +119,9 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,isPi
   if(!ids.includes(code))return;
   const changed=active!==code;active=code;list.s.value=code;
   if(explorer&&clusterFocus&&!clusterFocus.includes(code)){resetCluster();zoomed=false}
-  draw();if(focus&&markers.get(code)?.dot.isConnected)markers.get(code).dot.focus();
+  draw();
+  const marker=markers.get(code)?.dot;
+  if(focus&&(!explorer||marker?.isConnected))marker?.focus?.();
   if(explorer&&changed)onSelect(code);
  }
  function draw(){
