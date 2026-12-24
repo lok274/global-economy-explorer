@@ -49,7 +49,7 @@ export function renderCanadaRdInterpretation(host,{response,years=DEFAULT_YEARS,
   markComparisonYears(plot,years);
   const comparison=decomposeRdShare(first,last);
   const entries=years.map(year=>response?.rows.find(row=>row.year===year));
-  const cards=html('div','','rd-comparison-cards');
+  const cards=html('div','','trend-toolbar');
   cards.append(websiteCard(html,source,response,years,entries),officialCard(html,comparison,years));
   host.append(cards);
   if(!comparison.missing){
@@ -67,16 +67,15 @@ export function renderCanadaRdInterpretation(host,{response,years=DEFAULT_YEARS,
 }
 
 function websiteCard(html,source,response,years,entries){
- const section=html('section','','rd-comparison-card');
+ const section=html('section','','rd-comparison-card indicator-series explorer-metric');
  section.append(html('h4','網站比重'));
  const [first,last]=entries;
  if(Number.isFinite(first?.value)&&Number.isFinite(last?.value)){
-  section.append(html('strong',pp(last.value-first.value),'rd-comparison-change'));
+  section.append(html('strong',pp(last.value-first.value)));
  }
- const rows=html('dl','','rd-comparison-years');
  years.forEach((year,index)=>{
   const row=entries[index];
-  const value=html('dd',Number.isFinite(row?.value)?`${row.value}%`:'—');
+  const value=html('div',`${year} 年 · ${Number.isFinite(row?.value)?row.value+'%':'—'}`);
   if(row){
    const edition=row.supplement?`${row.supplement.release} 版 · ${row.supplement.sourceVersion}`:
     response.snapshot?`WDI 更新 ${response.updated} · 快照 ${response.snapshot.slice(0,12)}`:
@@ -87,29 +86,26 @@ function websiteCard(html,source,response,years,entries){
    note.append(link);
    value.append(note);
   }else value.append(html('p',response?'這一年不在圖表範圍內。':'網站比重暫時未能讀取。','trend-note'));
-  rows.append(html('dt',`${year} 年`),value);
+  section.append(value);
  });
- section.append(rows);
  return section;
 }
 
 function officialCard(html,comparison,[first,last]){
- const section=html('section','','rd-comparison-card');
+ const section=html('section','','rd-comparison-card indicator-series explorer-metric');
  section.append(html('h4','加拿大統計局資料重算'));
  if(comparison.missing){
   section.append(html('p',`目前無法重算，尚缺 ${comparison.missing.join('、')} 的已核對資料。`));
   return section;
  }
- const rows=html('dl','','rd-comparison-years');
- rows.append(html('dt',`${first} 年`),html('dd',percent(comparison.start)),
-  html('dt',`${last} 年`),html('dd',percent(comparison.end)));
- section.append(html('strong',pp(comparison.end-comparison.start),'rd-comparison-change'),rows);
- const sources=html('ul','','rd-comparison-sources');
+ section.append(html('strong',pp(comparison.end-comparison.start)),
+  html('div',`${first} 年 · ${percent(comparison.start)}`),html('div',`${last} 年 · ${percent(comparison.end)}`));
+ const sources=html('ul');
  for(const {label,table,release} of SERIES){
   const item=html('li'),link=html('a',`${label}表 ${table} ↗`);
   link.href=`https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=${table.replaceAll('-','')}`;
   link.target='_blank';link.rel='noopener noreferrer';
-  item.append(link,html('span',`${release} 發布 · 原表未標資料狀態`));
+  item.append(link,html('p',`${release} 發布 · 原表未標資料狀態`));
   sources.append(item);
  }
  section.append(sources);
@@ -117,10 +113,11 @@ function officialCard(html,comparison,[first,last]){
 }
 
 function contributions(html,{rd,gdp,start,end,rdFirst,gdpFirst,rdPoints,gdpPoints}){
- const list=html('dl','','rd-contributions');
- list.append(html('dt','研發支出貢獻'),html('dd',pp(rdPoints)),
-  html('dt','GDP 貢獻'),html('dd',pp(gdpPoints)),html('dt','比重總變化'),html('dd',pp(end-start)));
- const details=html('details','','rd-recalculation');
+ const list=html('ul','','rd-contributions');
+ for(const [label,value] of [['研發支出貢獻',rdPoints],['GDP 貢獻',gdpPoints],['比重總變化',end-start]]){
+  const item=html('li',`${label} · `);item.append(html('b',pp(value)));list.append(item);
+ }
+ const details=html('details','','rd-recalculation explorer-settings');
  const inputs=html('p',`研發支出 ${money.format(rd[0])} → ${money.format(rd[1])}，GDP ${money.format(gdp[0])} → ${money.format(gdp[1])}。兩項皆為當價，以百萬加元計。`);
  const steps=html('ol');
  steps.append(html('li',`先換研發支出。${percent(start)} → ${money.format(rd[1])} ÷ ${money.format(gdp[0])} × 100 = ${percent(rdFirst)} → ${percent(end)}。第一段差值歸研發支出，第二段歸 GDP。`),

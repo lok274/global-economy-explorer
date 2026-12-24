@@ -92,20 +92,6 @@
 .explorer-preview h3{font-size:13px;margin:0;color:#405467}
 .explorer-plot svg{display:block;width:100%;height:auto}
 .explorer-plot [data-rd-comparison]{stroke:#a35324;stroke-width:3.5}
-.rd-interpretation{margin-top:10px;padding:0 12px 10px;border:1px solid var(--line);border-radius:8px;background:#f5f8f9;overflow-wrap:anywhere}
-.rd-interpretation summary{cursor:pointer;padding:10px 0;min-height:44px;font-weight:650}
-.rd-interpretation h3,.rd-interpretation h4{font-size:14px;margin:8px 0}
-.rd-comparison-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.rd-comparison-card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-.rd-comparison-change,.rd-contributions dd{font-weight:700;font-variant-numeric:tabular-nums}
-.rd-comparison-years,.rd-contributions{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 10px;margin:7px 0}
-.rd-comparison-years dd,.rd-contributions dd{margin:0;min-width:0}
-.rd-comparison-years p,.rd-comparison-sources{margin:3px 0;font-size:12px}
-.rd-comparison-sources{padding-left:16px}
-.rd-comparison-sources span{display:block;color:#405467}
-.rd-recalculation{border-top:1px solid var(--line);font-size:13px}
-.rd-recalculation ol{padding-left:22px}
-@media(max-width:620px){.rd-comparison-cards{grid-template-columns:1fr}}
 .explorer-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .explorer-actions button,.explorer-comparison .solid{min-height:40px}
 .explorer-settings{border-top:1px solid var(--line);padding-top:8px;font-size:13px}

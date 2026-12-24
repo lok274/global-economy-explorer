@@ -53,7 +53,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
 
  const chartPanel=html('div','','explorer-preview'),plot=html('div','','explorer-plot'),chartTitle=html('h3');
  chartTitle.id='explorer-trend-title';plot.setAttribute('aria-labelledby',chartTitle.id);
- const rdDetails=html('details','','rd-interpretation'),rdSummary=html('summary','解讀變化'),rdBody=html('div');
+ const rdDetails=html('details','','trend-compare trend-detail'),rdSummary=html('summary','解讀變化'),rdBody=html('div');
  rdDetails.id='explorer-rd-interpretation';rdDetails.hidden=true;
  rdDetails.append(rdSummary,rdBody);
  chartPanel.append(chartTitle,plot,rdDetails);trend.append(chartPanel);
