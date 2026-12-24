@@ -7,6 +7,7 @@ import {comparisonDOM,renderTrendPlot} from './comparison-ui.js';
 import {trendChart} from './chart-presentation.js';
 import {eligibleRows,renderResult} from './query-result.js';
 import {failureLabel} from './query-transport.js';
+import {AGE_CODES,renderPopulationStructure} from './population-structure.js';
 
 const GROWTH='NY.GDP.MKTP.KD.ZG';
 const METRICS=[['SP.POP.TOTL','人口'],['NY.GDP.PCAP.CD','人均 GDP'],[GROWTH,'實質 GDP 增長率']];
@@ -20,7 +21,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  const controls=$('explorer-controls'),trend=$('explorer-trend'),status=$('explorer-status'),metrics=$('explorer-metrics');
  const result=$('query-result'),chart=$('query-chart'),comparisonHost=$('explorer-comparison'),compareStatus=$('explorer-compare-status');
  const read=queryCache(query,now),pinned=new Set();
- let economy='',chosenIndicator=GROWTH,timer,overview,comparisonRevision=0;
+ let economy='',chosenIndicator=GROWTH,customizedIndicator=false,timer,overview,comparisonRevision=0;
  const profileAction=$('explorer-profile-action'),profileLink=$('explorer-profile-link');
  const economyHeading=$('explorer-economy');
 
@@ -114,10 +115,22 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   controls.hidden=false;refresh();
  }
 
- function showOverview({spec,results:byCode,codes}){
-  metrics.replaceChildren(...METRICS.map(([code,label])=>{
-   const answer=byCode.get(code),loaded=answer?.status==='fulfilled',item=html('div','','explorer-metric');
-   const row=loaded&&eligibleRows(answer.value.rows,'latest-nf').at(-1);
+ function showOverview(plan){
+  const {spec,results:byCode,codes,population,defaultSummary}=plan;
+  const main=byCode.get(spec.indicator),[name,unit]=INDICATORS[spec.indicator];
+  const primaryRows=main?.status==='fulfilled'?eligibleRows(main.value.rows,'latest-nf'):[];
+  const ranked=defaultSummary?[]:primaryRows.slice().sort((a,b)=>a.value-b.value);
+  const summaries=defaultSummary?METRICS.map(([code,label])=>{
+   const answer=byCode.get(code);
+   const row=answer?.status==='fulfilled'?eligibleRows(answer.value.rows,'latest-nf').at(-1):undefined;
+   return {code,label,answer,row};
+  }):[
+   {label:'最新 · '+name,row:primaryRows.at(-1)},
+   {label:'區間最低值',row:ranked[0]},
+   {label:'區間最高值',row:ranked.at(-1)}
+  ].map(summary=>({...summary,code:spec.indicator,answer:main}));
+  metrics.replaceChildren(...summaries.map(({code,label,answer,row})=>{
+   const loaded=answer?.status==='fulfilled',item=html('div','','explorer-metric');
    const value=html('strong',row?metricNumber.format(row.value):'—');
    if(row)value.title=String(row.value);
    item.append(html('span',label),value);
@@ -125,18 +138,29 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
    if(loaded)note.append(doc.createTextNode(' · '),source(answer.value));
    item.append(note);return item;
   }));
-  const main=byCode.get(spec.indicator),[name,unit]=INDICATORS[spec.indicator];
   chartTitle.textContent=`${name} · ${spec.first}–${spec.last} 年（${unit}）`;
   trend.hidden=!main;
-  if(main?.status==='fulfilled'){
+  if(population){
+   chartTitle.textContent='人口年齡結構 · '+spec.first+'–'+spec.last+' 年';
+   trend.hidden=false;
+   const age=AGE_CODES.map(code=>byCode.get(code));
+   if(age.some(item=>!item))plot.replaceChildren(html('p','正在讀取三個年齡組…'));
+   else if(age.some(item=>item.status==='rejected'))plot.replaceChildren(html('p','部分年齡組未能讀取，請重試概覽。'));
+   else if(!plan.structureRendered){
+    renderPopulationStructure(plot,age.map(item=>item.value));
+    plan.structureRendered=true;
+   }
+  }else if(main?.status==='fulfilled'){
    const sets=[{r:main.value,i:0,rows:main.value.rows,label:ECONOMIES[spec.economy]}];
    const {columns}=trendChart('auto',sets,spec.first,spec.last);
-   renderTrendPlot(plot,sets,{first:spec.first,last:spec.last,unit,columns,small:true,format:String});
+   const annualChange=unit==='%'&&spec.indicator.endsWith('.ZG')&&spec.last-spec.first<12;
+   renderTrendPlot(plot,sets,{first:spec.first,last:spec.last,unit,columns:annualChange||columns,small:true,format:String});
   }else if(main)plot.replaceChildren(html('p','趨勢未能讀取：'+failureLabel(main.reason)));
   const received=[...byCode.values()],complete=byCode.size===codes.length;
   metrics.setAttribute('aria-busy',String(!complete));
   retry.hidden=!complete||received.every(item=>item.status==='fulfilled');
-  const note=!complete?'正在讀取 WDI 數據…':retry.hidden?'各指標顯示範圍內最新的非 F 有值年份。':'部分數據未能讀取，可重試失敗資料。';
+  const summaryNote=defaultSummary?'各指標顯示範圍內最新的非 F 有值年份。':'顯示所選指標範圍內最新、最低及最高的非 F 數值。';
+  const note=!complete?'正在讀取 WDI 數據…':retry.hidden?summaryNote:'部分數據未能讀取，可重試失敗資料。';
   const snapshot=received.find(item=>item.value?.snapshot)?.value;
   status.textContent=snapshot?`${note} WDI 更新 ${snapshot.updated}，快照擷取 ${snapshot.fetchedAt.slice(0,10)}（UTC）。`:note;
  }
@@ -160,15 +184,17 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   metrics.setAttribute('aria-busy',String(Boolean(spec)));
   if(!spec){status.textContent='請選擇指標及有效年份（最多 40 年）。';return}
   status.textContent='正在讀取 WDI 數據…';
-  const codes=[...new Set([...METRICS.map(([code])=>code),spec.indicator])];
-  const plan={spec,codes,controller:new AbortController(),results:new Map()};
+  const population=AGE_CODES.includes(spec.indicator);
+  const defaultSummary=!customizedIndicator;
+  const codes=defaultSummary?METRICS.map(([code])=>code):population?AGE_CODES:[spec.indicator];
+  const plan={spec,codes,population,defaultSummary,controller:new AbortController(),results:new Map()};
   overview=plan;
   timer=setTimeout(()=>readOverview(plan),200);
  }
  function selectIndicator(){if(economy)refresh()}
  search.addEventListener('input',renderOptions);
  indicator.s.addEventListener('change',()=>{
-  if(indicator.s.value){chosenIndicator=indicator.s.value;selectIndicator()}
+  if(indicator.s.value){customizedIndicator=true;chosenIndicator=indicator.s.value;selectIndicator()}
  });
  period.s.addEventListener('change',()=>{applyPeriod();selectIndicator()});
  for(const {field} of [from,to])field.addEventListener('input',selectIndicator);

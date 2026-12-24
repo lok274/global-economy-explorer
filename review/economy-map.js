@@ -24,16 +24,19 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,onAc
  const source=el('p','地圖底圖：'),ne=el('a','Natural Earth（公開領域）'),wb=el('a','World Bank 經濟體位置資料');
  const memberPanel=el('div','','explorer-map-members'),memberTitle=el('h3'),memberList=el('ul');
  memberPanel.hidden=true;memberPanel.append(memberTitle,memberList);
+ const land=button('map-land-area','土地面積'),landPanel=el('div');
+ land.setAttribute('aria-pressed','false');landPanel.hidden=true;
+ let drawLandArea;
  ne.href='https://www.naturalearthdata.com/downloads/110m-physical-vectors/';wb.href='https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries';for(const a of [ne,wb]){a.target='_blank';a.rel='noopener noreferrer'}source.append(ne,el('span','；位置：'),wb,el('span','。陸地輪廓及代表位置僅作地理導覽，不表示行政邊界、政治立場或統計覆蓋面積。'));
  if(explorer){
   const mapTools=el('div','','map-actions'),regionKey=el('ul','','explorer-map-key'),attribution=el('details','','explorer-map-source');
-  mapTools.append(zoom,world);regionKey.setAttribute('aria-label','地圖地區');
+  mapTools.append(zoom,world,land);regionKey.setAttribute('aria-label','地圖地區');
   groups.slice(0,-1).forEach((label,i)=>{
    const item=el('li'),dot=el('span');dot.style.backgroundColor=REGION_COLORS[i];dot.setAttribute('aria-hidden','true');
    item.append(dot,el('span',label));regionKey.append(item);
   });
   attribution.append(el('summary','地圖與位置來源'),source);
-  host.replaceChildren(filters,graphHost,regionKey,mapTools,memberPanel,info,attribution);
+  host.replaceChildren(filters,graphHost,regionKey,mapTools,landPanel,memberPanel,info,attribution);
  }else{
   host.replaceChildren(el('p','169 個 WDI 經濟體有代表位置；歐盟聚合只列於清單。點選或搜尋後可套用至主要查詢，不會自動讀取數據。'),filters,actions,info,graphHost,legend,source,el('h3','地圖數據（最多五個經濟體）'),picked,fields,dataActions,status,resultsHost);
  }
@@ -144,6 +147,7 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,onAc
    const text=explorer?label:ECONOMIES[code]+' · '+LABELS[state]+(v!==undefined&&v!==null?' '+v:'');if(title.textContent!==text)title.textContent=text;
   }
   if(explorer)drawGroups(points,units,area);
+  drawLandArea?.(points.map(code=>[code,markers.get(code).point]),units,active);
   const result=results.find(v=>v.economy===active),p=result?.rows[0],state=markerState(active,result);
   info.textContent=!ids.length?'沒有符合搜尋的經濟體。':active?ECONOMIES[active]+'（'+active+'） · '+(REGIONS[active]||'')+(LOCATIONS[active]?(LOCATIONS[active][2]?' · '+LOCATIONS[active][2]:' · 世界銀行代表位置'):' · 區域聚合，無獨立點位')+(scope?' · '+LABELS[state]+(p&&p.value!==null?' '+p.value+' '+INDICATORS[scope.indicator][1]:''):''):'選擇一個經濟體。歐盟聚合只列於清單。';
   picked.textContent='已選 '+selected.length+' / 5：'+(selected.map(c=>ECONOMIES[c]).join('、')||'未選擇');
@@ -177,6 +181,21 @@ function mountEconomyMap(host,{query=fetchQuery,now=()=>new Date(),onSelect,onAc
   t.setAttribute('aria-label','地圖同年原始數據');t.append(head,body);const scroll=el('div','','scroll trend-insight-scroll');scroll.setAttribute('tabindex','0');scroll.append(t);resultsHost.replaceChildren(el('h4','同年度經濟體快照比較'),el('p','按選取順序；'+m.count+' / '+selected.length+' 個非 F 有值。'+(m.count?'零基準 '+m.min+' 至 '+m.max:'無可繪製值')+'；非 F 不保證為確認實績。','trend-note'),scroll)
  }
  region.s.addEventListener('change',populate);search.addEventListener('input',populate);list.s.addEventListener('change',()=>choose(list.s.value));zoom.addEventListener('click',()=>{resetCluster();zoomed=true;draw()});world.addEventListener('click',()=>{resetCluster();zoomed=false;draw()});
+ land.addEventListener('click',async()=>{
+  if(drawLandArea){
+   landPanel.hidden=!landPanel.hidden;
+  }else{
+   land.disabled=true;landPanel.hidden=false;
+   const loading=el('p','正在載入土地面積…');loading.setAttribute('role','status');
+   landPanel.replaceChildren(loading);
+   try{
+    const {mountLandArea}=await import('./land-area-layer.js');
+    drawLandArea=await mountLandArea(landPanel,layer,draw);
+   }catch{loading.textContent='土地面積暫時未能載入，可再按「土地面積」重試。'}
+   finally{land.disabled=false}
+  }
+  land.setAttribute('aria-pressed',String(Boolean(drawLandArea)&&!landPanel.hidden));draw();
+ });
  if(explorer)search.addEventListener('keydown',event=>{
   if(event.key!=='Enter'||!ids.length)return;
   event.preventDefault();if(ids.length===1)choose(ids[0]);else list.s.focus();

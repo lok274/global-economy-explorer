@@ -20,9 +20,10 @@ function chartFixture(request){
 
  // Stage 120 smart window. Synthetic current-year missing, prior F and older non-F data.
  const smartURL=CHART_URL.replace('2019:2025',Math.max(1960,year-9)+':'+year);
- const smart=['HKG','USA','JPN'].flatMap(e=>['NY.GDP.MKTP.CD','SP.POP.TOTL','NY.GDP.PCAP.CD','NY.GDP.MKTP.KD.ZG'].map(c=>[e,c])).find(([e,c])=>request.url===smartURL.replace('/HKG/','/'+e+'/').replace('/NY.GDP.MKTP.CD?', '/'+c+'?'));
+ const ages={'SP.POP.0014.TO.ZS':18,'SP.POP.1564.TO.ZS':64,'SP.POP.65UP.TO.ZS':18};
+ const smart=['HKG','USA','JPN'].flatMap(e=>['NY.GDP.MKTP.CD','SP.POP.TOTL','NY.GDP.PCAP.CD','NY.GDP.MKTP.KD.ZG',...Object.keys(ages)].map(c=>[e,c])).find(([e,c])=>request.url===smartURL.replace('/HKG/','/'+e+'/').replace('/NY.GDP.MKTP.CD?', '/'+c+'?'));
  if(request.method==='GET'&&smart){
-  const [economy,indicator]=smart,rows=[{date:String(year-3),value:3,obs_status:''},{date:String(year-2),value:0,obs_status:''},{date:String(year-1),value:9,obs_status:'F'},{date:String(year),value:null,obs_status:''}].map(row=>({...row,indicator:{id:indicator},countryiso3code:economy,footnote:''}));
+  const [economy,indicator]=smart,rows=[{date:String(year-3),value:ages[indicator]??3,obs_status:''},{date:String(year-2),value:ages[indicator]??0,obs_status:''},{date:String(year-1),value:9,obs_status:'F'},{date:String(year),value:null,obs_status:''}].map(row=>({...row,indicator:{id:indicator},countryiso3code:economy,footnote:''}));
   return JSON.stringify([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:'2025-12-01'},rows]);
  }
  // Stage 65: exact single-year geography sample; never fetch in the smoke.
@@ -622,7 +623,10 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         await evalJS("(()=>{const search=document.getElementById('explorer-indicator-search');search.value='NY.GDP.MKTP.CD';search.dispatchEvent(new Event('input'))})()");
         add('explorer-indicator-filter-no-read',chartRequests===6&&await evalJS("!!document.querySelector('#explorer-indicator option[value=\"NY.GDP.MKTP.CD\"]')"));
         await evalJS("(()=>{const select=document.getElementById('explorer-indicator');select.value='NY.GDP.MKTP.CD';select.dispatchEvent(new Event('change'))})()");
-        add('explorer-new-indicator-keeps-pinned-group',await wait("document.querySelector('#explorer-trend-title')?.textContent.includes('名義 GDP')&&!document.getElementById('explorer-trend').hidden&&document.getElementById('query-result').hidden&&document.querySelectorAll('#explorer-selection li').length===2")&&chartRequests===7);
+        add('explorer-new-indicator-keeps-pinned-group',await wait(overviewReady+"&&document.querySelector('#explorer-trend-title')?.textContent.includes('名義 GDP')&&!document.getElementById('explorer-trend').hidden&&document.getElementById('query-result').hidden&&document.querySelectorAll('#explorer-selection li').length===2")&&chartRequests===7);
+        add('explorer-summary-follows-indicator',await evalJS("document.querySelector('#explorer-metrics').textContent.includes('最新 · 名義 GDP')&&document.querySelector('#explorer-metrics').textContent.includes('區間最低值')&&document.querySelector('#explorer-metrics').textContent.includes('區間最高值')&&!document.querySelector('#explorer-metrics').textContent.includes('人均 GDP')"));
+        await evalJS("(()=>{const search=document.getElementById('explorer-indicator-search'),indicator=document.getElementById('explorer-indicator');search.value='';search.dispatchEvent(new Event('input'));indicator.value='SP.POP.0014.TO.ZS';indicator.dispatchEvent(new Event('change'))})()");
+        add('explorer-population-same-year',await wait("document.getElementById('population-structure-year')?.options.length===2&&document.querySelector('.explorer-plot').textContent.includes('15–64 歲 · 64%')")&&chartRequests===10);
        }finally{chartTesting=false}
 
        // Active Pages transport. External World Bank requests remain blocked here.
@@ -650,6 +654,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('wdi-basic-profile-raw-reuses-shard',await wait("!document.getElementById('query-result').hidden&&document.getElementById('query-rows').textContent.includes('17.123456789')")&&snapshotReads===beforeRaw);
         await evalJS("(()=>{const s=document.getElementById('explorer-indicator');s.value='NY.GDP.MKTP.CD';s.dispatchEvent(new Event('change'))})()");
         add('wdi-profile-extra-indicator-on-demand',await wait("document.getElementById('explorer-trend-title').textContent.includes('名義 GDP')&&!document.getElementById('explorer-trend').hidden")&&snapshotReads===beforeRaw+1);
+        add('wdi-profile-summary-follows-indicator',await evalJS("document.querySelector('#explorer-metrics').textContent.includes('最新 · 名義 GDP')&&!document.querySelector('#explorer-metrics').textContent.includes('人均 GDP')"));
         await evalJS("document.querySelector('.explorer-intro a').click()");
         add('profile-back-restores-economy',await wait("location.search==='?economy=CAN'&&document.getElementById('map-economy')?.value==='CAN'&&document.getElementById('explorer-profile-link').textContent==='前往經濟體檔案'"));
         await choose('USA');

@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {cp,copyFile,lstat,mkdir,rename,rm,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {verifyCache} from './collect.js';
+import {writeLandArea} from './land-area.js';
 
 const require=createRequire(import.meta.url);
 const {repoFiles,scanPublicTree}=require('../security-framework.js');
@@ -31,10 +32,11 @@ async function assemblePages(commit,cache,out){
    await copyFile(source,path.join(work,file));
   }
   await cp(cache,path.join(work,'wdi-snapshots'),{recursive:true,errorOnExist:true,force:false});
+  const mapBytes=await writeLandArea(cache,pointer,work);
   const mode=JSON.stringify({mode:'snapshot',...pointer})+'\n';
   await writeFile(path.join(work,'wdi-source.json'),mode);
   // verifyCache bounds the cache independently. Leave room under the provider's 1 GB site limit.
-  need(bytes+256*1024*1024+Buffer.byteLength(mode)<1000*1000*1000,'Pages output exceeds the hosting envelope');
+  need(bytes+mapBytes+256*1024*1024+Buffer.byteLength(mode)<1000*1000*1000,'Pages output exceeds the hosting envelope');
   await rename(work,out);
   return {commit,snapshot:pointer.version,sourceFiles:files.length,sourceBytes:bytes};
  }finally{await rm(work,{recursive:true,force:true})}
