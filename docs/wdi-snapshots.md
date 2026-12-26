@@ -67,3 +67,55 @@ node scripts/wdi-snapshots/pages.js "$(git rev-parse HEAD)" /path/to/verified-wd
 原表版本可透過官方下載檔的 SHA-256 核對。研發支出 ZIP 為 `947bb63ce5649d048aab43079ccc7f4963a54dac3ef9568df32c2098f39d5c7d`，GDP ZIP 為 `fc1af9b0de0ba21ba5de85beaba358f3ffad710a3361188887ec7497da66edf8`。面板使用的摘錄保存在程式模組中，不需要額外查詢官方網站。[研發支出表 27-10-0273-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2710027301) · [GDP 表 36-10-0222-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610022201)
 
 比重為研發支出除以 GDP 乘以 100。把研發支出、GDP 依兩種順序分別換成期末值，再將每項在兩種順序中的百分點差值取平均。兩項平均貢獻加總等於官方比重的變化，計算以未四捨五入的值為準。
+
+## Stage 136 各地研發支出原表
+
+覆算只使用同一經濟體、曆年、全境全部門境內研發總額與當價 GDP。金額先統一為同一貨幣單位。優先選取核對時網站與兩張原表均有資料的最近兩個連續年份。若本地原表有較新年份，可另選該年，網站比重留空。切換年份沿用既有查詢，展開面板不會向外部統計網站發送請求。官方摘錄獨立於雙週 WDI 快照，更新前須重新核對表註、統計範圍、版本及年度。
+
+以下為 2026-12-26 擷取版本及原始檔 SHA-256。無標記不代表已定稿。香港政府統計處的目錄更新日按 UTC 記錄。
+
+### 香港 HKG
+
+香港政府統計處，2018–2025 年，百萬港元。2018 年起計入研發設施的隱含使用成本。
+
+- [研發 710-86001 · 2026-12-23 更新目錄](https://www.censtatd.gov.hk/api/get.php?id=710-86001&lang=en&full_series=1) `35d2a6cb6075136b55befbaa05fb87e6b25bad893a385b30c730570aa0476799`
+- [GDP 310-31001 · 2026 年 11 月版](https://www.censtatd.gov.hk/api/get.php?id=310-31001&lang=en&full_series=1) `9dcea6c2d728df11ce8069efb76c3d4b101f7566bb8303e465525b1de4af0453`
+
+### 中國內地 CHN
+
+中國國家統計局，2021–2025 年，億元人民幣。年鑑已按更新後的 GDP 修訂研發比重。
+
+- [研發《中國統計年鑑 2026》表 20-1](https://www.stats.gov.cn/sj/ndsj/2026/html/E20-01.jpg) `bd53068f29e7f024f55b67663e9ffcdadeb2d74ca33a50d35b7d3f8a8169081c`
+- [GDP 同版表 3-1](https://www.stats.gov.cn/sj/ndsj/2026/html/E03-01.jpg) `3a624cd69559012c4a2293022d70320747bd779076c141bcb171d55a68cf3f40`
+
+### 哈薩克 KAZ
+
+哈薩克國家統計局，2018–2025 年，百萬堅戈。GDP 採用當價生產法全年總額。
+
+- [研發 68803 · 2026-04-01](https://stat.gov.kz/api/iblock/element/68803/file/en/) `8d6d12d77308bed435649b4c6e6076b58708840740a3ef44cc378cb384010758`
+- [GDP 44207 · 2026-11-17](https://stat.gov.kz/api/iblock/element/44207/file/en/) `84fa8923d2304d6772e04ba9aa31f79b8302343ab2fd949643a087fa8b8480e3`
+- [公布比重 68808 · 2026-04-01](https://stat.gov.kz/api/iblock/element/68808/file/en/) `57a21642da214c2330a3221fe4c2ff05575bbfd1abd8a10edc2a86111696146e`
+
+### 阿塞拜疆 AZE
+
+阿塞拜疆國家統計委員會，2018–2025 年，百萬馬納特。研發總額包括經常及資本支出，原表以千馬納特列示。
+
+- [研發表 2.6.3 · 2026-12-26 擷取](https://www.stat.gov.az/source/education/en/002_6.3en.xls) `a775b93226d30aee7e4407a9d15c68b5f4e33dc358e5b4014d162ea508624fe9`
+- [GDP 表 27 · 2026-12-26 擷取](https://www.stat.gov.az/source/system_nat_accounts/en/027en.xls) `12d39ea46759bc654970ac383303214e0ba08a28cbc4d6a27660049263872a23`
+
+### 新加坡 SGP
+
+新加坡統計局 SingStat，2018–2024 年，百萬新加坡元。研發來自 A*STAR 全國調查，GDP 採當年市價。
+
+- [研發 M081331 · 2026-11-24](https://tablebuilder.singstat.gov.sg/api/table/tabledata/M081331) `8bc080bcaa1aa011c8fe3d55ce80630bd6d394a78dc3e8c0c8bdaf9c033216f8`
+- [GDP M015731 · 2026-02-10](https://tablebuilder.singstat.gov.sg/api/table/tabledata/M015731) `9da77994b29fd850cd53674f22c46c2b8835a2c3995444199d8fe027b8878ac8`
+- [比重 M085891 · 2026-11-23](https://tablebuilder.singstat.gov.sg/api/table/tabledata/M085891) `138561e037f9b282612ae21ad750260b91c277c946d46a6b6ef41acf0731e5f6`
+
+### 德國 DEU
+
+德國聯邦統計局，2023–2024 年，百萬歐元。2023 年起企業部門改用統計企業作呈報單位。GDP 原表以十億歐元列示。
+
+- [研發部門總表 · 2026-03-27](https://www.destatis.de/EN/Themes/Society-Environment/Education-Research-Culture/Research-Development/Tables/research-development-sectors.html) `f2d99f003fffccffc30d1e3e65932e1d0e6adb35f0767f4ad61ed41bf0df2e29`
+- [GDP 81000-117 · 2026-11-25](https://www.destatis.de/DE/Themen/Wirtschaft/Volkswirtschaftliche-Gesamtrechnungen-Inlandsprodukt/Publikationen/Downloads-Inlandsprodukt/statistischer-bericht-2180120.xlsx?__blob=publicationFile&v=32) `d3cc295114df9a69456131f20677c767075c19139432ed5eb558159cbc48e49f`
+
+美國 NCSES 的國內序列可獨立覆算，但 UIS 標示與 Frascati 方法不同，2023 年另有斷點。英國 ONS 表 5 與註 4 指定的 2026-03-31 財政部曆年 GDP 未能重現同一比重。兩地均暫不啟用。

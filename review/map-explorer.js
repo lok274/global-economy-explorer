@@ -103,9 +103,10 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   const main=plan?.results.get(RD_INDICATOR);
   if(rdDetails.hidden||!rdDetails.open||!main)return;
   try{
-   if(!rdInterpreter)rdInterpreter=await import('./canada-rd-interpretation.js');
+   if(!rdInterpreter)rdInterpreter=await import('./rd-interpretation.js');
    if(overview!==plan||!rdDetails.open||plan.results.get(RD_INDICATOR)!==main)return;
-   rdInterpreter.renderCanadaRdInterpretation(rdBody,{
+   rdInterpreter.renderRdInterpretation(rdBody,{
+    economy:plan.spec.economy,
     response:main.value,plot,
     years:plan.customPeriod?[plan.spec.first,plan.spec.last]:undefined,
     reset([first,last]){
@@ -158,6 +159,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   now,isPinned:code=>pinned.has(code),initialEconomy,onSelect:selectEconomy,onActivate:showMobileCard
  });
  function selectEconomy(code){
+  if(code!==economy)rdDetails.open=false;
   economy=code;
   pyramidRevision++;pyramid.open=false;pyramid.hidden=false;pyramidBody.replaceChildren();
   economyHeading.textContent=profile?'WDI 數據概覽':ECONOMIES[code];
@@ -246,7 +248,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  function refresh(focusRdSummary=false){
   clearTimeout(timer);overview?.controller.abort();overview=null;resetComparison();showSelection();
   const spec=current();metrics.replaceChildren();trend.hidden=true;retry.hidden=true;
-  rdDetails.hidden=!(spec?.economy==='CAN'&&spec.indicator===RD_INDICATOR);
+  rdDetails.hidden=!(spec&&['CAN','HKG','CHN','KAZ','AZE','SGP','DEU'].includes(spec.economy)&&spec.indicator===RD_INDICATOR);
   if(rdDetails.hidden)rdDetails.open=false;
   rdBody.replaceChildren();
   metrics.setAttribute('aria-busy',String(Boolean(spec)));
