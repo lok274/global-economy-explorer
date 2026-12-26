@@ -4,7 +4,7 @@ const os=require('node:os'),path=require('node:path');
 
 (async()=>{
  const {collectIndicator,refresh,verifyCache,isRefreshWeek}=await import('../scripts/wdi-snapshots/collect.js');
- const {createSnapshotReader}=await import('../review/snapshot-transport.js');
+ const {createSnapshotReader,readSnapshot}=await import('../review/snapshot-transport.js');
  const {mapMarkerGroups}=await import('../review/map-marker-groups.js');
  const {LOCATIONS}=await import('../review/economy-map-data.js');
  const {project}=await import('../review/economy-map-model.js');
@@ -13,6 +13,8 @@ const os=require('node:os'),path=require('node:path');
  const {RESEARCH_PROFILES,profileHref}=await import('../review/profile-route.js');
  const {researchRepository}=await import('../data/repository.js');
  const {GROUP_BY_INDICATOR}=await import('../review/wdi-snapshot.js');
+ const {pagesInventory,smokePages}=await import('../scripts/wdi-snapshots/pages.js');
+ const {writeBenchmarks}=await import('../scripts/wdi-snapshots/benchmarks.js');
  const {writeLandArea}=await import('../scripts/wdi-snapshots/land-area.js');
  const now=()=>new Date('2026-12-24T10:00:00.000Z'),updated='2026-12-16',GDP='NY.GDP.MKTP.KD.ZG';
  const when=date=>isRefreshWeek(new Date(date+'T05:30:00Z'));
@@ -24,14 +26,14 @@ const os=require('node:os'),path=require('node:path');
   assert.equal(profileHref(code),(researchRepository.catalog.getEconomy(code)?'./index.html':'./wdi-review.html')+'?profile='+code);
  }
 
- function source({transient=0,outage=false,duplicate=false,value=0,nextRevision=false}={}){
+ function source({transient=0,outage=false,duplicate=false,value=0,nextRevision=false,revision=updated,filter}={}){
   let metadata=0;
   return async url=>{
    const p=new URL(url);
    assert.equal(p.origin,'https://api.worldbank.org');
    if(p.pathname==='/v2/source/2'){
     metadata++;
-    return Response.json([{},[{id:'2',lastupdated:nextRevision&&metadata>1?'2026-12-17':updated}]]);
+    return Response.json([{},[{id:'2',lastupdated:nextRevision&&metadata>1?'2026-12-17':revision}]]);
    }
    if(transient-- > 0)return new Response('',{status:429,headers:{'Retry-After':'1'}});
    if(outage)return new Response('',{status:503});
@@ -42,12 +44,13 @@ const os=require('node:os'),path=require('node:path');
    const rows=[row('HKG',1960,-1),row('HKG',2024,value),row('HKG',2025,2,'F','World Bank source note'),row('USA',2025,null),row('EUU',2025,5)];
    if(code==='AG.LND.TOTL.K2')rows.push(row('USA',2024,77));
    if(duplicate)rows.push(rows[0]);
-   return Response.json([{sourceid:'2',page:1,pages:1,total:rows.length,lastupdated:updated},rows]);
+   const result=filter?filter(code,rows):rows;
+   return Response.json([{sourceid:'2',page:1,pages:1,total:result.length,lastupdated:revision},result]);
   };
  }
  const dir=await mkdtemp(path.join(os.tmpdir(),'wdi-snapshot-test-'));
  try{
-  const a=path.join(dir,'a'),b=path.join(dir,'b'),c=path.join(dir,'c'),bad=path.join(dir,'failed');
+  const a=path.join(dir,'wdi-snapshots'),b=path.join(dir,'b'),c=path.join(dir,'c'),bad=path.join(dir,'failed');
   const delays=[];
   const first=await refresh(a,null,{now,fetcher:source({transient:1}),pause:async delay=>{delays.push(delay)}});
   assert.deepEqual(delays,[1000]);
@@ -61,6 +64,18 @@ const os=require('node:os'),path=require('node:path');
   assert.equal(land.years[2024][land.economies.indexOf('HKG')],0);
   assert.equal(land.years[2024][land.economies.indexOf('USA')],77);
   assert.equal(land.years[2024][land.economies.indexOf('JPN')],null);
+  const layer=path.join(dir,'wdi-land-area.json');
+  const before=await pagesInventory(dir);
+  assert.equal(before.pagesFiles,Object.keys(ECONOMIES).length*new Set(GROUP_BY_INDICATOR.values()).size+3);
+  const mode=JSON.stringify({mode:'snapshot',...first})+'\n';
+  await writeFile(path.join(dir,'wdi-source.json'),mode);
+  const annualBytes=await writeBenchmarks(a,first,dir);
+  assert.deepEqual(await pagesInventory(dir),{pagesFiles:before.pagesFiles+first.last-first.first+3,pagesBytes:before.pagesBytes+Buffer.byteLength(mode)+annualBytes});
+  assert.deepEqual(await smokePages(dir,first,false),{checkedYear:2024,populationChecked:false});
+  await assert.rejects(()=>smokePages(dir,first,true),/population-source/);
+  await writeFile(layer,JSON.stringify({...land,years:{}}));
+  await assert.rejects(()=>smokePages(dir,first,false),/land layer/);
+  await writeLandArea(a,first,dir);
   const root='https://example.org/project/';
   const requests=[];
   const read=createSnapshotReader(root,async url=>{
@@ -69,6 +84,22 @@ const os=require('node:os'),path=require('node:path');
    return new Response(await readFile(path.join(a,url.split('/wdi-snapshots/')[1])));
   });
   const spec=(economy,indicator,from=2023,to=2026)=>querySpec({economy,indicator,from,to},now());
+  // replaceState updates the visible economy without repinning the snapshot.
+  const visited=[];
+  const routeRead=async url=>{
+   visited.push(url);
+   if(url.endsWith('/wdi-source.json'))return Response.json({mode:'snapshot',...first});
+   return new Response(await readFile(path.join(a,url.split('/wdi-snapshots/')[1])));
+  };
+  for(const code of ['HKG','USA','HKG']){
+   const base=root+'wdi-review.html?economy='+code+'#map';
+   const r=await readSnapshot(spec(code,GDP),{base,now,fetcher:routeRead});
+   assert.equal(r.economy,code);
+  }
+  assert.deepEqual(visited,[root+'wdi-source.json',...['HKG','USA'].map(c=>root+'wdi-snapshots/'+first.version+'/'+c+'/0.json')]);
+  await readSnapshot(spec('HKG',GDP),{base:root+'other/wdi-review.html',now,fetcher:routeRead});
+  assert.equal(visited.length,5);
+  assert.equal(visited[3],root+'other/wdi-source.json');
   const [hk,pop]=await Promise.all([read(spec('HKG',GDP),now),read(spec('HKG','SP.POP.TOTL'),now)]);
   assert.equal(requests.length,2,'one mode request and one common shard for the three overview measures');
   assert.equal(hk.rows[0].returned,false);
@@ -134,6 +165,18 @@ const os=require('node:os'),path=require('node:path');
   await assert.rejects(()=>refresh(bad,a,{now,fetcher:source({nextRevision:true})}),/updated during/);
   await assert.rejects(()=>refresh(bad,a,{now,fetcher:source({duplicate:true})}),/duplicate observation/);
   await assert.rejects(()=>collectIndicator(GDP,2026,updated,{fetcher:async()=>Response.json([{sourceid:'2',lastupdated:updated,page:1,pages:2,total:4001},[]])}),/pagination/);
+  const empty=async()=>Response.json([{page:0,pages:0,total:0,sourceid:null,lastupdated:null},null]);
+  await assert.rejects(()=>collectIndicator(GDP,2026,updated,{fetcher:empty}),/empty WDI/);
+  const rejectRefresh=async(options,reason)=>{
+   await assert.rejects(()=>refresh(bad,a,{now,fetcher:source(options)}),reason);
+   await assert.rejects(()=>readFile(path.join(bad,'latest.json')),/ENOENT/);
+  };
+  await rejectRefresh({filter:(code,rows)=>code===GDP?rows.slice(2):rows},/no usable WDI/); // F, null, aggregate
+  await rejectRefresh({filter:(code,rows)=>code===GDP?rows.slice(1):rows},/coverage regressed/); // half the points
+  await rejectRefresh({filter:(code,rows)=>code==='AG.LND.TOTL.K2'?rows.filter(r=>r.countryiso3code!=='USA'):rows},/coverage regressed/);
+  await rejectRefresh({filter:(code,rows)=>code==='AG.LND.TOTL.K2'?[rows[0]]:rows},/no usable WDI/); // negative area
+  await rejectRefresh({revision:'2026-12-15'},/date regressed/);
+  assert.deepEqual(await verifyCache(a,{forRelease:true}),first);
   const next=await refresh(b,a,{now,fetcher:source({value:1})});
   assert.notEqual(next.version,first.version);
   await readFile(path.join(b,first.version,'HKG','0.json'));
@@ -141,6 +184,14 @@ const os=require('node:os'),path=require('node:path');
   assert.notEqual(latest.version,next.version);
   await readFile(path.join(c,next.version,'HKG','0.json'));
   await assert.rejects(()=>readFile(path.join(c,first.version,'HKG','0.json')),/ENOENT/);
+  // An upstream correction in one cell remains legitimate. An empty map cannot be published.
+  for(const economy of ['HKG','USA']){
+   const file=path.join(b,next.version,economy,GROUP_BY_INDICATOR.get('AG.LND.TOTL.K2')+'.json');
+   const shard=JSON.parse(await readFile(file));
+   shard.series['AG.LND.TOTL.K2']=[];
+   await writeFile(file,JSON.stringify(shard));
+  }
+  await assert.rejects(()=>writeLandArea(b,next,dir),/no usable observations/);
   const shard=path.join(c,latest.version,'HKG','0.json');
   const tampered=JSON.parse(await readFile(shard,'utf8'));tampered.series[GDP][0][1]=42;
   await writeFile(shard,JSON.stringify(tampered));
@@ -158,5 +209,5 @@ const os=require('node:os'),path=require('node:path');
    assert.ok(Math.hypot(x-ox,y-oy)*width/720>=28);
   }
  }
- console.log('Verified fortnight boundaries, WDI collection and full catalog, outage/partial isolation, two-version retention, snapshot-only sharing and map spacing.');
+ console.log('Verified coverage and freshness guards, Pages inventory and smoke, fortnight boundaries, WDI collection and full catalog, outage/partial isolation, two-version retention, snapshot-only sharing and map spacing.');
 })().catch(error=>{console.error(error);process.exitCode=1});

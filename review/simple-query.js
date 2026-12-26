@@ -319,6 +319,7 @@ const RD_STATUSES=Object.freeze({unflagged:'未標示暫定或估計',provisiona
 const uisSource=version=>'https://api.uis.unesco.org/api/public/data/indicators?indicator=EXPGDP.TOT&start=2020&end=2025&geoUnitType=NATIONAL&footnotes=true&version='+encodeURIComponent(version);
 function statusLabel(row){
  if(row.supplement)return 'UNESCO UIS 補充 · '+RD_STATUSES[row.supplement.status];
+ if(row.supplementUnavailable)return (row.returned?'WDI 缺值':'WDI 未回傳')+' · UIS 補充未核實';
  if(row.snapshotUncovered)return '快照尚未收錄此年份';
  if(!row.returned)return 'API 未回傳觀測';
  if(row.value===null)return '來源缺值';

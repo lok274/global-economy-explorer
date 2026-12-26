@@ -1,11 +1,12 @@
 // Stage 116: descriptive pairwise gaps over already-read, same-indicator WDI rows.
 import {ECONOMIES,statusLabel} from './simple-query.js';
+import {comparable} from './trend-model.js';
 import {commonYears} from './indicator-model.js';
 import {comparisonDOM,renderTrendPlot,COLORS,derived} from './comparison-ui.js';
 const gapUnit=(mode,unit)=>mode==='relative'?'%':unit==='%'?'百分點':unit;
 const usable=p=>p&&p.returned!==false&&Number.isFinite(p.value)&&p.status!=='F';
 function gapRows(reference,peer,unit,mode='absolute'){
- if(!['absolute','relative'].includes(mode)||mode==='relative'&&unit==='%'||reference.economy===peer.economy)throw Error('無效差距比較');
+ if(!comparable(reference.indicator)||!['absolute','relative'].includes(mode)||mode==='relative'&&unit==='%'||reference.economy===peer.economy)throw Error('無效差距比較');
  const shared=new Set(commonYears([reference,peer],true)),a=new Map(reference.rows.map(p=>[p.year,p])),b=new Map(peer.rows.map(p=>[p.year,p]));
  return Array.from({length:reference.last-reference.first+1},(_,i)=>{
   const year=reference.first+i,ref=a.get(year),other=b.get(year);let value=null,reason='';
@@ -15,7 +16,8 @@ function gapRows(reference,peer,unit,mode='absolute'){
    value=mode==='relative'?(other.value/ref.value-1)*100:other.value-ref.value;
    if(!Number.isFinite(value)){value=null;reason='計算超出有限數值範圍'}
   }
-  return {year,value,status:'',reason,ref,other};
+  const scale=mode==='relative'?100:Math.max(Math.abs(ref?.value??0),Math.abs(other?.value??0));
+  return {year,value,status:'',reason,ref,other,scale};
  });
 }
 // Magnitude change, not a signed-gap change: crossing zero need not be narrowing.
@@ -23,7 +25,10 @@ function gapChange(rows,first,last){
  const a=rows.find(p=>p.year===first),b=rows.find(p=>p.year===last);
  if(first>=last)return {reason:'結束年須晚於起始年。'};
  if(!Number.isFinite(a?.value)||!Number.isFinite(b?.value))return {reason:'期間端點無可比較差距'};
- const firstGap=a.value,lastGap=b.value,change=Math.abs(lastGap)-Math.abs(firstGap);
+ const firstGap=a.value,lastGap=b.value,delta=Math.abs(lastGap)-Math.abs(firstGap);
+ // Subtraction can lose precision at the scale of the inputs, even if the gap is small.
+ const scale=Math.max(a.scale??0,b.scale??0,Math.abs(firstGap),Math.abs(lastGap));
+ const change=Math.abs(delta)<=4*Number.EPSILON*scale?0:delta;
  return {firstGap,lastGap,change,direction:change<0?'收窄':change>0?'擴大':'不變',crossed:firstGap!==0&&lastGap!==0&&Math.sign(firstGap)!==Math.sign(lastGap)};
 }
 function mountEconomicGap(host,{available,absent,years,unit,first,last}){

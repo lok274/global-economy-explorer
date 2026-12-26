@@ -174,7 +174,7 @@ export async function mountRecovery(host,{end,c,mode,stop,years,raw,details,num,
     if(signal.aborted)return;
     task.abort();
     const b=btn('rec-crises-retry','重試危機比較');b.onclick=show;
-    pane.replaceChildren(note('部分年份暫不可用。'),b);
+    pane.replaceChildren(note('部分年份暫不可用。若快照已更新，請重新載入頁面。'),b);
    }
   }
   box.ontoggle=show;
@@ -209,7 +209,7 @@ export async function mountRecovery(host,{end,c,mode,stop,years,raw,details,num,
    out.append(methods);
   }catch{
    if(signal.aborted)return;
-   active.abort();status.textContent='復甦資料暫不可用。';
+   active.abort();status.textContent='復甦資料暫不可用。若快照已更新，請重新載入頁面。';
    const b=btn('rec-retry','重試復甦分析');b.onclick=render;out.replaceChildren(b);
   }
  }

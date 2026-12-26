@@ -1,4 +1,5 @@
 import {ECONOMIES,INDICATORS,RD_STATUSES} from './simple-query.js';
+import {comparable,comparisonNote} from './trend-model.js';
 import {REGIONS} from './economy-map-model.js';
 import {comparisonDOM} from './comparison-ui.js';
 import {readBounded} from './query-transport.js';
@@ -98,14 +99,14 @@ export async function mountBenchmark(host,s,custom,signal){
   }
   if(mode==='peers')note('按同年名義 GDP 及人均 GDP（現價美元）選出最多五個相近經濟體，連同本地比較。組員有 '+members.map(m=>ECONOMIES[m]).join('、')+'。');
   note(label+' · 有值 '+n+' / '+members.length+' 地，缺值 '+(members.length-n)+' 地。');
-  if(n){
+  if(!comparable(k))note(comparisonNote);
+  else if(n){
    note('平均 '+num(mean)+'，中位數 '+num(median)+' '+unit(k)+'。'+
     (x!==null&&n>1?'本地減中位數 '+diff(x-median)+' '+gapUnit(k)+'。':''));
   }
   if(aggregate)note('歐盟數值只供對照，不計入樣本。');
   if(n<2)note('同年有值不足兩地，不計名次及百分位。');
   if(k==='FP.CPI.TOTL')note('指數相對各地基期，不能用作生活成本排名。');
-  if(k==='SI.POV.NAHC')note('各地的國家貧窮線定義不同，解讀時須留意。');
   if(k===RD_INDICATOR&&rows.some(r=>r.value>100))note('有研發比重超過 100% 的原值，請核對來源。');
   const list=details('bench-ranks','同年排名及原值 · '+n+' 地');
   const box=html('div','','bench-list');
@@ -188,7 +189,7 @@ export async function mountBenchmark(host,s,custom,signal){
   body.append(box);
  }
  function analysisPanel(k,mode,recovery=false){
-  const box=recovery?details('bench-recovery','經濟韌性與復甦'):details('bench-evolution','排名與差距演變');
+  const box=recovery?details('bench-recovery','經濟韌性與復甦'):details('bench-evolution',comparable(k)?'排名與差距演變':'歷年原值與排序');
   const target=html('div');
   body.append(box);box.append(target);
   const end=data;
@@ -248,7 +249,7 @@ export async function mountBenchmark(host,s,custom,signal){
    draw();
   }catch{
    if(signal.aborted||controller.signal.aborted)return;
-   status.textContent='此年份的比較資料暫不可用。';
+   status.textContent='此年份的比較資料暫不可用。如快照已更新，請重新載入整個頁面。';
    const retry=btn('bench-retry','重試比較');retry.onclick=changeYear;
    body.replaceChildren(retry);
   }

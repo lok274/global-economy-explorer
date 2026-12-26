@@ -14,6 +14,9 @@ const MAX_CACHE_BYTES=256*1024*1024;
 const hex=bytes=>createHash('sha256').update(bytes).digest('hex');
 const json=value=>JSON.stringify(value)+'\n';
 const need=(ok,message)=>{if(!ok)throw Error(message)};
+// A missing individual row is legitimate. A whole indicator disappearing is not
+// safe to promote automatically, even when the provider returns HTTP 200.
+const usable=(code,[,value,status])=>Number.isFinite(value)&&status!=='F'&&(code!=='AG.LND.TOTL.K2'||value>=0);
 const filesExpected=ECONOMY_CODES.flatMap(economy=>GROUPS.map((_,group)=>economy+'/'+group+'.json'));
 
 function isRefreshWeek(now){
@@ -55,7 +58,7 @@ async function readRevision(options){
 function collectPage(payload,{code,page,last,updated,prior},countries){
  const meta=payload?.[0],rows=payload?.[1];
  const noRows=meta&&[meta.page,meta.pages,meta.total].every(x=>x===0)&&meta.sourceid===null&&meta.lastupdated===null&&rows===null;
- if(page===1&&noRows)return {pages:1,total:0,received:0};
+ need(!noRows,code+': empty WDI response');
  const pages=Number(meta?.pages),total=Number(meta?.total);
  need(Array.isArray(payload)&&payload.length===2&&String(meta?.sourceid)==='2'&&Number(meta.page)===page&&meta.lastupdated===updated&&
   Number.isSafeInteger(total)&&total>0&&Number.isSafeInteger(pages)&&pages===Math.ceil(total/PAGE_SIZE)&&pages<=MAX_PAGES&&page<=pages&&
@@ -84,6 +87,8 @@ async function collectIndicator(code,last,updated,options){
   page++;
  }while(page<=info.pages);
  need(info.received===info.total,code+': row total mismatch');
+ need([...rows].some(([economy,years])=>economy!=='EUU'&&[...years.values()].some(row=>usable(code,row))),
+  code+': no usable WDI observations');
  return new Map([...rows].map(([economy,years])=>[economy,[...years.values()].sort((a,b)=>a[0]-b[0])]));
 }
 
@@ -149,6 +154,7 @@ async function verifyVersion(dir,version){
  need(actual===version&&Array.isArray(files)&&files.length===filesExpected.length&&versionFor(bare,files)===version,'Snapshot manifest identity mismatch');
  need(JSON.stringify((await readdir(target)).sort())===JSON.stringify([...ECONOMY_CODES,'manifest.json'].sort()),'Unexpected snapshot members');
  let total=0;
+ const coverage=new Map(INDICATOR_CODES.map(code=>[code,{values:0,economies:0}]));
  for(const economy of ECONOMY_CODES){
   const folder=path.join(target,economy);await regularDirectory(folder);
   need(JSON.stringify((await readdir(folder)).sort())===JSON.stringify(GROUPS.map((_,i)=>i+'.json').sort()),'Unexpected economy shards');
@@ -161,22 +167,48 @@ async function verifyVersion(dir,version){
   const canonical=json(shard);
   need(shardVersion===version&&body.equals(Buffer.from(json({version,...shard})))&&hex(canonical)===entry.digest&&Buffer.byteLength(canonical)===entry.bytes,'Snapshot shard bytes mismatch');
   validateShard({version:shardVersion,...shard},m,economy,Number(group.slice(0,-5)));
+  if(economy!=='EUU')for(const [code,rows] of Object.entries(shard.series)){
+   const count=rows.reduce((n,row)=>n+Number(usable(code,row)),0);
+   if(count){
+    const c=coverage.get(code);
+    c.values+=count;c.economies++;
+   }
+  }
   need((total+=body.length)<=MAX_CACHE_BYTES,'Snapshot exceeds its storage limit');
  }
- return {meta:bare,total};
+ return {meta:bare,total,coverage};
 }
-async function verifyCache(dir){
+// Structural verification also serves sparse offline fixtures. The refresh,
+// import and Pages paths additionally require publishable coverage.
+function verifyCoverage(current,prior){
+ if(prior)need(current.meta.updated>=prior.meta.updated&&current.meta.fetchedAt>=prior.meta.fetchedAt,
+  'WDI source or retrieval date regressed');
+ for(const [code,stats] of current.coverage){
+  need(stats.values>0,code+': no usable WDI observations');
+  if(!prior)continue;
+  const old=prior.coverage.get(code);
+  // Compare counts, never levels. Block losses of half or more across either
+  // observations or represented economies, without imputing individual gaps.
+  need(stats.values*2>old.values&&stats.economies*2>old.economies,code+': WDI coverage regressed by at least half');
+ }
+}
+async function verifyCache(dir,{forRelease=false}={}){
  await regularDirectory(dir);
  const pointer=validateMetadata(JSON.parse(await safeRead(path.join(dir,'latest.json'),4096)));
  const versions=(await readdir(dir)).filter(name=>name!=='latest.json').sort();
  need(versions.length>=1&&versions.length<=2&&versions.every(validVersion)&&versions.includes(pointer.version),'Invalid snapshot retention');
- let bytes=0;
+ let bytes=0,current,prior;
  for(const version of versions){
   const result=await verifyVersion(dir,version);
   bytes+=result.total;
-  if(version===pointer.version){const {version,...bare}=pointer;need(json(bare)===json(result.meta),'Snapshot pointer differs from its version')}
+  if(version===pointer.version){
+   const {version,...bare}=pointer;
+   need(json(bare)===json(result.meta),'Snapshot pointer differs from its version');
+   current=result;
+  }else prior=result;
  }
  need(bytes<=MAX_CACHE_BYTES,'Snapshot cache exceeds its storage limit');
+ if(forRelease)verifyCoverage(current,prior);
  return pointer;
 }
 
@@ -190,7 +222,7 @@ async function refresh(destination,previous,options={}){
   const current=await writeVersion(work,await collect(options));
   if(cache&&cache.version!==current.version)await cp(path.join(previous,cache.version),path.join(work,cache.version),{recursive:true,errorOnExist:true,force:false});
   await writeFile(path.join(work,'latest.json'),json(current),{flag:'wx'});
-  await verifyCache(work);
+  await verifyCache(work,{forRelease:true});
   await rename(work,destination);
   return current;
  }finally{await rm(work,{recursive:true,force:true})}
@@ -199,7 +231,7 @@ async function refresh(destination,previous,options={}){
 async function main(){
  const [mode,output,previous]=process.argv.slice(2);
  if(mode==='--due'){process.stdout.write(isRefreshWeek(new Date())?'true\n':'false\n');return}
- if(mode==='--verify'&&output){console.log(json(await verifyCache(output)));return}
+ if(mode==='--verify'&&output){console.log(json(await verifyCache(output,{forRelease:true})));return}
  if(mode==='--refresh'&&output){console.log(json(await refresh(output,previous)));return}
  throw Error('Use --due | --verify DIR | --refresh NEW_DIR [PREVIOUS_CACHE]');
 }

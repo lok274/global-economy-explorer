@@ -6,18 +6,24 @@ export const derived=new Intl.NumberFormat('zh-HK',{maximumSignificantDigits:8,u
 export function comparisonDOM(doc){
  function html(tag,text='',cls=''){const e=doc.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
  function svg(tag,attrs,text){const e=doc.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e}
+ const options=items=>items.map(([v,t])=>{const o=html('option',t);o.value=v;return o});
  function select(id,label,items){
   const l=html('label',label),s=html('select');s.id=id;l.setAttribute('for',id);
-  for(const [v,t] of items){const o=html('option',t);o.value=v;s.append(o)}l.append(s);return {l,s};
+  if(items.length)s.append(...options(items));l.append(s);return {l,s};
  }
  function btn(id,text){const b=html('button',text,'outline');b.type='button';b.id=id;return b}
  function source(r,point){
   const uis=point?.supplement;
   const a=html('a',uis?'UNESCO UIS ↗':'原始來源 ↗');
-  a.href=uis?uisSource(uis.sourceVersion):querySpec({economy:r.economy,indicator:r.indicator,from:String(r.first),to:String(r.last)}).url;
+  a.href=uis?uisSource(uis.sourceVersion):querySpec({economy:r.economy,indicator:r.indicator,from:r.first,to:r.last}).url;
   a.target='_blank';a.rel='noopener noreferrer';return a;
  }
- return {html,svg,select,btn,source};
+ function sources(r){
+  const p=r.rows.find(p=>p.supplement);
+  if(!p)return source(r);
+  const box=html('span');box.append(source(r),html('span',' · '),source(r,p));return box;
+ }
+ return {html,svg,select,btn,source,sources,options};
 }
 export function plotScale(values,first,last,L,R,T,B){
  const lo=Math.min(...values),hi=Math.max(...values),factor=Math.max(Math.abs(lo),Math.abs(hi))||1,a=lo/factor,b=hi/factor;

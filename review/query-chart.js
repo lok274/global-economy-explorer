@@ -5,9 +5,9 @@ import { commonYears } from "./indicator-model.js";
 import {eligibleRows} from './query-result.js';
 import { mountIndicatorComparison } from "./indicator-comparison.js";
 import {renderPeriodChanges} from './period-change-chart.js';
-import {COLORS as PALETTE,derived,comparisonDOM,renderTrendPlot,comparisonControls} from './comparison-ui.js';
+import {COLORS,derived,comparisonDOM,renderTrendPlot,comparisonControls} from './comparison-ui.js';
 function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,showEmpty=false}={}){
- const {html,svg,select,btn,source}=comparisonDOM(host.ownerDocument),values=eligibleRows(result.rows,latest);
+ const {html,svg,select,btn,sources,options}=comparisonDOM(host.ownerDocument),values=eligibleRows(result.rows,latest);
  const preset=(host.getAttribute('data-compare-preset')||'').split('|');host.setAttribute('data-compare-preset','');host.setAttribute('data-comparison-scope','');
  host.hidden=true;host.replaceChildren();
  if(!values.length&&!showEmpty)return;
@@ -46,9 +46,8 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
  const scope=[result.economy,result.indicator,result.first,result.last].join('|'),split=preset.indexOf(';',4);host.setAttribute('data-comparison-scope',scope);let restored=[],restoredIndicators=[];
  if(split>=4&&preset.slice(0,4).join('|')===scope)try{restored=comparisonCodes(result.economy,preset.slice(4,split));restoredIndicators=comparisonCodes(result.indicator,preset.slice(split+1),true)}catch{restored=[];restoredIndicators=[]}
  if(Object.hasOwn(ECONOMIES,result.economy)&&result.indicator)mountIndicatorComparison(panel,host,result,{query,restored:restoredIndicators,automation});
- const hidden=new Set(),active=()=>Array.from(host.children).includes(panel);
+ const hidden=new Set(),active=()=>[...host.children].includes(panel);
  const comparison=comparisonControls({primary:result,query,inputs,run,clear,retry,reuse,message,active,automation,resetView(){hidden.clear();update()},render:update});
- // One current projection and raw summary per active panel; discard on any series change.
  let projected,projectedMode,summaries,shared,years=[],smartYear,smartOrder='value';
  function update(){projected=summaries=undefined;years=complete()?commonYears(comparison.series,true):[];shared=years.at(-1);smartYear=shared;if(automation?.smart&&shared>=first&&shared<=last)year.s.value=String(shared);sourceTables();redrawLegend();draw();showSmart()}
  const {selection}=comparison;
@@ -114,9 +113,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
  }
  function setView(start,end,selected=Number(year.s.value)){
   first=start;last=end;from.s.value=String(first);to.s.value=String(last);
-  year.s.replaceChildren(...yearItems(first,last).map(([value,label])=>{
-   const option=html('option',label);option.value=value;return option;
-  }));
+  year.s.replaceChildren(...options(yearItems(first,last)));
   year.s.value=String(Math.min(last,Math.max(first,selected)));
   drawPlot();drawChange();
  }
@@ -124,13 +121,13 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
  to.s.addEventListener('change',()=>{const end=Number(to.s.value);setView(Math.min(end,first),end)});
  reset.addEventListener('click',()=>{if(first!==result.first||last!==result.last)setView(result.first,result.last)});
  common.addEventListener('click',()=>{
-  if(shared===undefined)return;
+  if(shared==null)return;
   mode.s.value='raw';
   if(shared<first||shared>last)setView(result.first,result.last,shared);
   else {year.s.value=String(shared);drawPlot()}
  });
  function draw(){
-  common.hidden=!selection().length;common.disabled=shared===undefined;common.textContent=shared!==undefined?'全組最新共同非 F 年份：'+shared:complete()?'全組無共同非 F 年份':'先完成全組比較查詢';
+  common.hidden=!selection().length;common.disabled=shared==null;common.textContent=shared!=null?'全組最新共同非 F 年份：'+shared:complete()?'全組無共同非 F 年份':'先完成全組比較查詢';
   showInsights();drawPlot();drawChange();
  }
  function drawPlot(){
@@ -147,7 +144,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
  function redrawLegend(){
   legend.replaceChildren();comparison.series.forEach((r,i)=>{
    const b=btn('trend-series-'+i,(i+1)+'. '+labelFor(r));
-   b.setAttribute('aria-pressed',String(!hidden.has(r.economy)));b.setAttribute('style','border-left:5px solid '+PALETTE[i]);
+   b.setAttribute('aria-pressed',String(!hidden.has(r.economy)));b.setAttribute('style','border-left:5px solid '+COLORS[i]);
    b.addEventListener('click',()=>{if(hidden.has(r.economy))hidden.delete(r.economy);else hidden.add(r.economy);b.setAttribute('aria-pressed',String(!hidden.has(r.economy)));draw()});legend.append(b);
   });
  }
@@ -159,7 +156,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
    for(const t of ['年份','原始值','單位','來源狀態','備註'])tr.append(html('th',t));head.append(tr);
    for(const p of r.rows){const row=html('tr');for(const t of [String(p.year),fmt(p.value,'raw'),unit,statusLabel(p),p.footnote||'—'])row.append(html('td',t));body.append(row)}
    table.append(html('caption',labelFor(r)+' · 探索資料原始數值'),head,body);const scroll=html('div','','scroll');scroll.append(table);
-   d.append(scroll,source(r));evidence.append(d);
+   d.append(scroll,sources(r));evidence.append(d);
   }
  }
  inputs.forEach(({s},i)=>{s.value=restored[i]||'';s.addEventListener('change',comparison.changed)});comparison.refresh();if(restored.length)comparison.schedule();

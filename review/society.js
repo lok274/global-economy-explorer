@@ -75,7 +75,7 @@ export function mountSociety(host,origin,stop,snapshot){
   }catch{
    if(signal.aborted)return;
    const retry=btn('soc-retry','重試數據比較');retry.onclick=open;
-   slot.replaceChildren(note('暫未能讀取相符的數據快照，仍可查閱議題及來源。'),retry);
+   slot.replaceChildren(note('暫未能讀取相符的數據快照，仍可查閱議題及來源。若快照已更新，請重新載入頁面。'),retry);
   }
  }
  compare.ontoggle=open;

@@ -1,8 +1,7 @@
 import {chartTypes,trendChart} from './chart-presentation.js';
-// Stage 115: an explicitly opened, read-only view over the current snapshot results.
 import {ECONOMIES,INDICATORS,statusLabel} from './simple-query.js';
 import {commonYears} from './indicator-model.js';
-import {projectRows,trendUnit,chartable} from './trend-model.js';
+import {comparable,comparisonNote,projectRows,trendUnit,chartable} from './trend-model.js';
 import {comparisonDOM,renderTrendPlot,COLORS,derived} from './comparison-ui.js';
 import {renderPeriodChanges} from './period-change-chart.js';
 import {mountEconomicGap} from './economic-gap.js';
@@ -75,8 +74,10 @@ function showCrossTrend(host,spec,results,failed,code,trigger){
   }
   a.s.addEventListener('change',period);b.s.addEventListener('change',period);period();
  }else host.append(el('p','不足兩個全組共同非 F 有值年份，不能比較共同期間變化。'));
- mountEconomicGap(host,{available,absent,years,unit,first,last});
- mountRegionalGroups(host,{spec,available,code,unit});
+ if(comparable(code)){
+  mountEconomicGap(host,{available,absent,years,unit,first,last});
+  mountRegionalGroups(host,{spec,available,code,unit});
+ }else host.append(el('p',comparisonNote));
  mountHistoricalRank(host,{spec,available,code,unit});
  const evidence=el('details');evidence.append(el('summary','各經濟體原始來源及擷取時間'));
  for(const r of available){const line=el('p',ECONOMIES[r.economy]+' · 更新：'+(r.updated||'未提供')+'；擷取（UTC）：'+r.fetchedAt+' ');line.append(source(r));evidence.append(line)}host.append(evidence);

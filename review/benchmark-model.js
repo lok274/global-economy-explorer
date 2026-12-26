@@ -1,5 +1,6 @@
 // Comparisons use a single year, the exact observation values and one vote per economy.
 import {ECONOMIES,INDICATORS,RD_STATUSES} from './simple-query.js';
+import {comparable} from './trend-model.js';
 import {REGIONS} from './economy-map-model.js';
 import {RD_INDICATOR} from './rd-supplement.js';
 
@@ -72,6 +73,7 @@ export function rankMembers(data,k,members){
   }
   i=end;
  }
+ if(!comparable(k))return {members,rows,mean:null,median:null};
  const mid=rows[n>>1].value,other=rows[(n-1)>>1].value;
  const median=mid===other?mid:mid/2+other/2;
  const scale=Math.max(Math.abs(rows[0].value),Math.abs(rows[n-1].value))||1;

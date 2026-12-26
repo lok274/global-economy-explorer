@@ -69,6 +69,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           mkdir -p release-output
@@ -79,6 +80,9 @@ jobs:
             gh run download "$run_id" --name wdi-explorer-cache --dir release-output/previous-cache
             node scripts/wdi-snapshots/collect.js --verify release-output/previous-cache
             echo 'available=true' >> "$GITHUB_OUTPUT"
+          elif [[ "$EVENT" == workflow_run ]]; then
+            echo '::error::No verified WDI cache for the active Pages release. Restore a verified seed or run a manual refresh before retrying.'
+            exit 1
           fi
       - name: Reuse or refresh the verified UN population snapshot
         if: steps.slot.outputs.run == 'true'

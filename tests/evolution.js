@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 
 module.exports=async function testEvolution(){
  const {evolution,history,transitions,standing}=await import('../review/evolution-model.js');
+ const {gapRows,gapChange}=await import('../review/economic-gap.js');
  const {mountBenchmark}=await import('../review/benchmark.js');
  const {countries,individual,indicators,growth,inflation}=await import('../review/benchmark-model.js');
  const {RD_INDICATOR:rd}=await import('../review/rd-supplement.js');
@@ -41,6 +42,24 @@ module.exports=async function testEvolution(){
  const life='SP.DYN.LE00.IN',jobs='SL.UEM.TOTL.ZS';
  for(const k of [life,jobs]){
   write(a,k,[1,2,3,4,5,6]);write(b,k,[5,1,2,3,4,null]);
+ }
+ // Equal decimal gaps must survive cancellation, without rounding away a real change.
+ const series=(economy,values,indicator=jobs)=>({economy,indicator,first:2024,last:2025,
+  rows:values.map((value,i)=>({year:2024+i,value}))});
+ const ref=series('CHN',[4.59,4.615]),isl=series('ISL',[3.6,3.625]);
+ const equal=gapChange(gapRows(ref,isl,'%'),2024,2025);
+ assert.equal(equal.change,0);assert.equal(equal.direction,'不變');
+ assert.equal(gapChange(gapRows(ref,series('ISL',[3.6,3.625000001]),'%'),2024,2025).direction,'收窄');
+ const relative=gapRows(series('CHN',[1e14,1e14]),series('ISL',[1e14,1e14+100]),'人','relative');
+ assert.equal(gapChange(relative,2024,2025).direction,'擴大');
+ const restricted=['SI.POV.NAHC','SI.POV.GINI'];
+ for(const k of restricted){
+  assert.throws(()=>gapRows(series('COL',[36.6,34.6],k),series('PER',[27.5,29],k),'%'));
+  write(a,k,[36.6,27.5]);write(b,k,[34.6,29]);
+  const result=evolution(a,b,k,c,'global');
+  for(const point of [result.before,result.after]){
+   assert.equal(point.rank,1);assert.equal(point.median,null);assert.equal(point.gap,null);
+  }
  }
  const t=transitions(a,b,c,'global');
  assert.deepEqual(t,[{k:life,n:5,from:0,to:100},{k:jobs,n:5,from:100,to:0}]);
@@ -110,6 +129,18 @@ module.exports=async function testEvolution(){
   await toggle('evo-values');const links=get('evo-values').nodes().filter(x=>x.tag==='a');
   assert.match(links[0].href,/worldbank/);assert.match(links[1].href,/wdi-supplements/);
   await toggle('bench-evolution',false);assert(!get('evo-start'));
+  for(const k of restricted){
+   indicator.value=k;indicator.onchange();
+   assert(root.nodes().some(x=>String(x.textContent).includes('不計跨地差值')));
+   assert(!root.nodes().some(x=>String(x.textContent).includes('本地減中位數')));
+   assert.equal(get('bench-ranks').nodes().filter(x=>x.dataset.benchCode).length,2);
+   await toggle('bench-evolution');await get('evo-3').onclick();
+   assert.match(text('evo-results'),/本地原值 36.6 → 34.6 .*（-2 /);
+   assert.doesNotMatch(text('evo-results'),/中位數|絕對差距|超越/);
+   await toggle('evo-trend');
+   assert.deepEqual(get('evo-field').children.map(x=>x.value),['rank','percentile']);
+   assert.doesNotMatch(text('evo-trend'),/差距/);
+  }
   await mountBenchmark(root,{...s,economy:'EUU'},true,controller.signal);
   assert.match(text('bench-evolution'),/歐盟/);assert(!get('evo-start'));
   const date=get('bench-year');date.value='1960';await date.onchange();

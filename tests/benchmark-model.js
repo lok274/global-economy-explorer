@@ -89,6 +89,7 @@ module.exports=async function testBenchmark(){
   await mountBenchmark(root,s,true,ctl.signal);
   assert.deepEqual(names,['index.json','1961.json']);
   assert.ok(get('bench-retry'));assert.ok(!get('bench-ranks'));
+  assert.ok(root.nodes().some(e=>String(e.textContent).includes('重新載入整個頁面')));
   corrupt=false;await get('bench-retry').onclick();
   assert.ok(get('bench-cycle'));assert.ok(get('bench-insights'));
   const group=get('bench-group'),date=get('bench-year');

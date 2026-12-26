@@ -1,7 +1,7 @@
 // Stage 57: read-only operations summary. No polling, credentials or durable state.
 import { MONITORING_BASELINE } from "../data/monitoring-baseline.js";
 import { POLICY,ageHours,snapshotChecks,reportStatus } from "./rules.js";
-import { getRuns,runUrl } from "./github.js";
+import { getRuns,runUrl,latestPages,explorerSource } from "./github.js";
 
 const tones={pass:'green',warn:'amber',fail:'red',unknown:'neutral'};
 const integrityIds=['etl.integrity','quality.grid','schema.contract','citation.integrity','publication.integrity'];
@@ -36,7 +36,20 @@ function summarizeRun(run,{daily=false,now=new Date()}={}){
  return {...result,detail:detail+(daily&&ageHours(run.updatedAt,now)>POLICY.heartbeatHours?' 距離最近更新超過 36 小時。':''),url:runUrl(run.id)};
 }
 
-function mountOperations(doc=globalThis.document,{loadRuns=getRuns,now=()=>new Date(),baseline=MONITORING_BASELINE}={}){
+// Fortnightly snapshot, with one extra day for collection and publication.
+function summarizeExplorer(m,now){
+ const age=ageHours(m?.fetchedAt,now),validDate=/^\d{4}-\d{2}-\d{2}$/.test(m?.updated);
+ if(m?.mode!=='snapshot'||m.schema!==1||age===null||new Date(m.fetchedAt).toISOString()!==m.fetchedAt||
+   !validDate||!Number.isFinite(Date.parse(m.updated))||new Date(m.updated).toISOString().slice(0,10)!==m.updated||
+   m.updated>m.fetchedAt.slice(0,10)||!(/^[a-f0-9]{64}$/).test(m.version)||
+   m.economies!==170||m.indicators!==112||m.first!==1960||m.last!==Number(m.fetchedAt.slice(0,4)))
+  return {tone:'unknown',label:'未驗證',detail:'沒有可核實的本站探索快照。'};
+ const stale=age>15*24;
+ return {tone:stale?'warn':'pass',label:stale?'擷取已超過 15 天':'已讀取快照標記',
+  detail:m.economies+' 個經濟體 × '+m.indicators+' 項指標 · WDI 更新 '+m.updated+' · 擷取 '+m.fetchedAt+' · 版本 '+m.version.slice(0,12)+'。'};
+}
+
+function mountOperations(doc=globalThis.document,{loadRuns=getRuns,loadPages=latestPages,loadSource=explorerSource,now=()=>new Date(),baseline=MONITORING_BASELINE}={}){
  const get=id=>doc.getElementById(id),set=(id,value)=>{get(id).textContent=value};
  const chip=(id,label,tone)=>{const el=get(id);el.textContent=label;el.className='chip '+(tones[tone]??'neutral')};
  const summary=summarizeBaseline(baseline,now());
@@ -67,9 +80,29 @@ function mountOperations(doc=globalThis.document,{loadRuns=getRuns,now=()=>new D
   set('refresh-state',unavailable?'部分或全部工作流未能讀取。':'已查詢最近工作流紀錄；不代表當前部署或全部檢查均已通過。');
   pending=false;get('refresh-runs').disabled=false;
  }
+ const inspect=get('check-pages');
+ async function checkPages(){
+  if(inspect.disabled)return;
+  inspect.disabled=true;
+  render('pages',{label:'查詢中',tone:'unknown',detail:'正在讀取 Pages 紀錄。'});
+  chip('snapshot-status','查詢中','unknown');set('snapshot-detail','正在讀取探索快照。');
+  try{
+   const [p,s]=await Promise.allSettled([Promise.resolve().then(loadPages),Promise.resolve().then(loadSource)]);
+   const {run,deployed,skipped}=p.value||{};
+   const info=summarizeRun(run,{now:now()});
+   if(info.tone==='pass'){
+    info.label=deployed?'部署工作成功':skipped?'本次略過部署':'部署未驗證';
+    if(!deployed)info.tone='unknown';
+   }
+   render('pages',info);
+   const snapshot=summarizeExplorer(s.value,now());
+   chip('snapshot-status',snapshot.label,snapshot.tone);set('snapshot-detail',snapshot.detail);
+  }finally{inspect.disabled=false}
+ }
+ inspect.addEventListener('click',checkPages);
  get('refresh-runs').addEventListener('click',refresh);
- return {ready:refresh(),refresh};
+ return {ready:refresh(),refresh,checkPages};
 }
 
 if(typeof document!=='undefined'&&document.getElementById('simple-operations'))mountOperations();
-export {summarizeBaseline,summarizeRun,mountOperations};
+export {summarizeExplorer,summarizeBaseline,summarizeRun,mountOperations};

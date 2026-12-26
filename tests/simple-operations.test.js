@@ -78,5 +78,36 @@ const assert=require('node:assert/strict'),{htmlEntries,read,reachableModuleGrap
  assert.deepEqual(calls,[['monitor',1],['publication',1]]);assert.match(get('monitor-status').textContent,/成功/);assert.match(get('ci-status').textContent,/失敗/);assert.equal(get('monitor-run').hidden,false);
  mode=1;const task=ui.refresh();await ui.refresh();await task;assert.equal(calls.length,4);assert.equal(get('monitor-status').textContent,'未驗證');assert.equal(get('monitor-run').hidden,true);assert.ok(!get('monitor-run').href);
  mode=2;await ui.refresh();assert.equal(get('ci-status').textContent,'未驗證');assert.equal(get('refresh-runs').disabled,false);
+ // Pages and the explorer snapshot are checked on demand, separate from CI and formal data.
+ const {summarizeExplorer}=await import('../monitoring/console.js');
+ const {latestPages,explorerSource}=await import('../monitoring/github.js');
+ const pointer={mode:'snapshot',schema:1,version:'e'.repeat(64),economies:170,indicators:112,
+  first:1960,last:2026,updated:'2026-12-16',fetchedAt:'2026-12-20T00:00:00.000Z'};
+ assert.equal(summarizeExplorer(pointer,now).tone,'pass');
+ assert.equal(summarizeExplorer(pointer,new Date('2027-01-05')).tone,'warn');
+ for(const delta of [{economies:0},{indicators:111},{mode:'legacy'},{version:'old'},{updated:'2026-02-31'},{updated:'2026-12-21'},{fetchedAt:'future'}])
+  assert.equal(summarizeExplorer({...pointer,...delta},now).tone,'unknown');
+ const requests2=[];
+ let state='skipped',blocked=false;
+ const pagesFetch=async(url,o)=>{
+  assert.equal(o.credentials,'omit');assert.equal(o.redirect,'error');assert.equal(o.cache,'no-store');
+  requests2.push(url);
+  if(blocked)return new Response('',{status:503});
+  if(url==='./wdi-source.json')return Response.json(pointer);
+  if(url.endsWith('wdi-pages.yml/runs?branch=gh-pages&per_page=1'))return Response.json(fixture);
+  assert.ok(url.endsWith('/actions/runs/123/jobs?per_page=10'));
+  return Response.json({jobs:[{run_id:123,head_sha:r.sha,name:'deploy',conclusion:state}]});
+ };
+ await assert.rejects(explorerSource(async()=>new Response(' '.repeat(4097))),/限制/);
+ const inspector=mountOperations({getElementById:get},{loadRuns,now:()=>now,
+  loadPages:()=>latestPages(pagesFetch),loadSource:()=>explorerSource(pagesFetch)});
+ await inspector.ready;assert.equal(requests2.length,0);
+ await Promise.all([inspector.checkPages(),inspector.checkPages()]);
+ assert.equal(requests2.length,3);assert.match(get('pages-status').textContent,/略過/);
+ assert.match(get('snapshot-detail').textContent,/170.*112/);
+ state='success';await inspector.checkPages();assert.match(get('pages-status').textContent,/部署工作成功/);
+ blocked=true;await inspector.checkPages();assert.equal(get('pages-run').hidden,true);
+ assert.equal(get('pages-status').textContent,'未驗證');assert.equal(get('snapshot-status').textContent,'未驗證');
+ assert.equal(get('check-pages').disabled,false);
  console.log('Simplified operations: fixed read-only endpoints, truthful snapshot/run status, stale/failure/offline handling, archive navigation, safety and recovery retention, simulated DOM passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -2,10 +2,10 @@ import {chartTypes,trendChart} from './chart-presentation.js';
 import { INDICATORS,ECONOMIES,fetchQuery,statusLabel } from "./simple-query.js";
 import { summarizeCoverage } from "./trend-model.js";
 import { THEMES,themeCodes,commonYears,indexProjection } from "./indicator-model.js";
-import {COLORS,derived as indexed,comparisonDOM,renderTrendPlot,comparisonControls} from './comparison-ui.js';
+import {COLORS,derived,comparisonDOM,renderTrendPlot,comparisonControls} from './comparison-ui.js';
 const exact=v=>v===null?'—':String(v);
 function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=[],automation}={}){
- const {html:el,select,btn,source}=comparisonDOM(host.ownerDocument);
+ const {html:el,select,btn,source,sources}=comparisonDOM(host.ownerDocument);
  const box=el('details','','trend-compare indicator-compare'),controls=el('div','','trend-selects'),state=el('p','','trend-note'),out=el('div','','indicator-out');
  state.setAttribute('role','status');
  box.append(el('summary','多指標經濟比較（同一經濟體）'),el('p',ECONOMIES[primary.economy]+' · '+primary.first+'–'+primary.last+' 年 · 主要指標：'+INDICATORS[primary.indicator][0]+'。最多四項額外指標；自動或手動查詢。'));
@@ -15,7 +15,7 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=
  box.append(controls,run,reuse,retry,clear,state,out);panel.append(box);
  let displayMode='raw',chartType='auto';
  const comparison=comparisonControls({primary,byIndicator:true,query,inputs,extra:[theme],run,clear,retry,reuse,message:state,
-  automation,active:()=>Array.from(host.children).includes(panel),resetView(){displayMode='raw';chartType='auto';out.replaceChildren()},render});
+  automation,active:()=>[...host.children].includes(panel),resetView(){displayMode='raw';chartType='auto';out.replaceChildren()},render});
  function table(headers,rows,caption){
   const t=el('table','','query-table'),head=el('thead'),tr=el('tr'),body=el('tbody');
   for(const label of headers){const th=el('th',label);th.setAttribute('scope','col');tr.append(th)}head.append(tr);
@@ -28,7 +28,7 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=
   plot.tabIndex=0;plot.setAttribute('role','region');plot.setAttribute('aria-label',series.map(s=>s.label).join('、')+' · '+unit);
   const {columns,reason}=trendChart(chartType,series,first,last);
   if(reason)section.append(el('p',reason,'trend-note'));
-  renderTrendPlot(plot,series,{first,last,unit,columns,format:normalized?v=>indexed.format(v):exact});
+  renderTrendPlot(plot,series,{first,last,unit,columns,format:normalized?derived.format:exact});
   section.append(plot);
   if(sets.length>1){const legend=el('ul','','indicator-legend');series.forEach(({label,i})=>{const item=el('li',label);item.setAttribute('style','border-left:5px solid '+COLORS[i]);legend.append(item)});section.append(legend)}
   return section;
@@ -47,7 +47,7 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=
   if(years.length){year.s.value=String(years.at(-1));out.append(el('p','共同非 F 有值年份：'+years.length+' / '+(primary.last-primary.first+1)+'；非 F 不保證為確認實績。'),year.l,common);year.s.addEventListener('change',showYear);showYear()}
   else out.append(el('p',failed.length?'有比較指標讀取失敗，完整共同年份比較不可用。':'所選指標沒有共同非 F 有值年份。'));
   out.append(el('h3','各指標覆蓋及來源'));if(failed.length)out.append(el('p','下方只顯示成功讀取的指標，並非完整選取組合。'));
-  const coverage=series.map(r=>{const [name,unit]=INDICATORS[r.indicator],v=summarizeCoverage(r.rows,unit,r.first,r.last);return [name,unit,v.nonForecast+' / '+v.total,String(v.forecast),String(v.missing),String(v.notReturned),r.updated||'未提供',r.fetchedAt,(v.nonForecast/v.total*100).toFixed(1)+'%',String(v.earliest?.year??'—'),String(v.latest?.year??'—'),source(r)]});
+  const coverage=series.map(r=>{const [name,unit]=INDICATORS[r.indicator],v=summarizeCoverage(r.rows,unit,r.first,r.last);return [name,unit,v.nonForecast+' / '+v.total,String(v.forecast),String(v.missing),String(v.notReturned),r.updated||'未提供',r.fetchedAt,(v.nonForecast/v.total*100).toFixed(1)+'%',String(v.earliest?.year??'—'),String(v.latest?.year??'—'),sources(r)]});
   out.append(table(['指標','單位','非 F 有值／年數','F 預測','來源缺值','未回傳','來源更新','擷取時間（UTC）','非 F 覆蓋率','最早非 F 年份','最新非 F 年份','來源'],coverage,'多指標覆蓋及原始來源'));
   const mode=select('indicator-mode','趨勢顯示',[['raw','各指標獨立原值圖'],['index','共同起始年 = 100']]),plots=el('div','','indicator-plots');
   const type=select('indicator-chart-type','圖表類型',chartTypes);
@@ -67,7 +67,7 @@ function mountIndicatorComparison(panel,host,primary,{query=fetchQuery,restored=
   }
   mode.s.addEventListener('change',()=>{displayMode=mode.s.value;graphs()});
   type.s.addEventListener('change',()=>{chartType=type.s.value;graphs()});graphs();
-  for(const r of series){const [name,unit]=INDICATORS[r.indicator],d=el('details');d.append(el('summary',name),el('p','單位：'+unit),table(['年份','原始值','來源狀態','備註'],r.rows.map(p=>[String(p.year),exact(p.value),statusLabel(p),p.footnote||'—']),name+' 原始資料'),source(r));evidence.append(d)}
+  for(const r of series){const [name,unit]=INDICATORS[r.indicator],d=el('details');d.append(el('summary',name),el('p','單位：'+unit),table(['年份','原始值','來源狀態','備註'],r.rows.map(p=>[String(p.year),exact(p.value),statusLabel(p),p.footnote||'—']),name+' 原始資料'),sources(r));evidence.append(d)}
  }
  theme.s.value='';inputs.forEach((x,i)=>{x.s.value=restored[i]||'';x.s.addEventListener('change',()=>{if(!comparison.busy){theme.s.value='';comparison.changed()}})});
  theme.s.addEventListener('change',()=>{if(comparison.busy)return;const codes=theme.s.value?themeCodes(primary.indicator,theme.s.value):[];inputs.forEach((x,i)=>x.s.value=codes[i]||'');comparison.changed()});
