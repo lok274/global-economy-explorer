@@ -5,12 +5,12 @@ import {asia} from './society-asia.js';
 import {america} from './society-america.js';
 import {europe} from './society-europe.js';
 import {africa} from './society-africa.js';
-import {features,guides,hkHouseholds,hkDeciles,hkSources} from './society-features.js';
-import {lenses,housing,shocks,householdImpact} from './society-model.js';
+import {features,guides,hkHouseholds,hkDeciles,hkSources,japanSummary} from './society-features.js';
+import {lenses,housing,shocks,householdImpact,caseEvidence,evidenceScope,evidencePeriod} from './society-model.js';
 import {policies} from './society-policies.js';
 
 export const articles={...asia,...europe,...america,...africa};
-// Render both references from the article bundle without contacting publishers.
+// Render references from the article bundle without contacting publishers.
 const additionalSources={
  JPN:["日本《2026 年版中小企業白書》第 1 部第 36 頁，圖 1-1-36","https://www.chusho.meti.go.jp/pamflet/hakusyo/2026/PDF/chusho/03Hakusyo_part1_web.pdf#page=36"],
  KOR:["韓國統計部門《2025 年 8 月就業形態補充調查》原值 38.2%","https://mods.go.kr/board.es?act=view&bid=11735&list_no=439078&mainXml=Y&mid=a20101000000"]
@@ -47,6 +47,27 @@ export function mountSociety(host,origin,stop,snapshot){
   if(!other)return primary;
   const group=html('div'),second=note('另一官方來源 · ');
   second.append(link(...other));group.append(primary,second);
+  if(code==='JPN')group.append(summaryLink());
+  return group;
+ }
+ function summaryLink(){
+  const row=note('PDF 未能開啟時，可在 11 月 28 日的條目直接閱讀數值。');
+  row.append(link(...japanSummary));
+  return row;
+ }
+ function record(code){
+  const entry=caseEvidence[code],observed=articles[code][2];
+  const group=html('div');
+  if(entry){
+   group.className='soc-basis';
+   const list=html('dl');
+   for(const [label,text] of [
+    ['統計期',evidencePeriod(entry)],['涵蓋對象',entry.population],
+    ['計算基準',entry.base],['原文位置',entry.location]
+   ])list.append(html('dt',label),html('dd',text));
+   group.append(html('b',name(code)+' · 研究證據'),note(observed),list);
+  }else group.append(html('b','來源記錄'),note(observed));
+  group.append(citation(code));
   return group;
  }
  const query=html('input'),label=html('label','搜尋經濟體或本地議題');
@@ -112,20 +133,23 @@ export function mountSociety(host,origin,stop,snapshot){
  function render(pair=false){
   const stage=lens.s.value,context=lenses[stage];
   preset=pair;guide=undefined;
-  const [category,title,evidence,why,test,metrics]=articles[c];
+  const [category,title,,why,test,metrics]=articles[c];
   intro.replaceChildren(html('h3',name(c)),note(REGIONS[c]+' · '+category+(c==='EUU'?' · 只作區域背景':'')+' · '+(context?.title??'本地個案')));
   reading.replaceChildren(html('h4',title));
   const fact=block('evidence','soc-card');
-  fact.append(html('b','來源記錄'),note(evidence),citation(c));
+  fact.append(record(c));
   reading.append(fact,html('b','可能影響誰？'),note(why),html('b','還有哪些解釋？怎樣驗證？'),note(test));
   const f=features[c];
   if(f){
    const essay=details('deep','深入閱讀 · '+f.title);
-   essay.append(note(f.lead));
+   const entry=caseEvidence[c];
+   essay.append(note(f.lead),html('h4','可能機制'),note(entry.mechanism),
+    html('h4','研究限制'),note(entry.limit));
    for(const [heading,text,ref,by] of f.sections){
     essay.append(html('h4',heading),note(text));
     if(ref)essay.append(link(by,ref));
    }
+   if(c==='JPN')essay.append(summaryLink());
    essay.append(html('b','甚麼結果會改變判斷？'),note(f.test));reading.append(essay);
   }
   if(stage==='147')reading.append(research(category,metrics));
@@ -146,18 +170,20 @@ export function mountSociety(host,origin,stop,snapshot){
   const peer=select('soc-guide-peer','同一主題的個案',peers.map(x=>[x,name(x)]));
   peer.s.value=partner??peers.find(x=>articles[x][5].some(k=>metrics.includes(k)))??peers[0];
   const fields=block('guide-fields','explorer-fields'),card=block('guide-reading','soc-card');
-  const focus=note('');
+  const focus=note(''),scope=block('guide-scope','soc-scope');
   focus.setAttribute('role','status');
+  scope.setAttribute('aria-live','polite');
   const apply=btn('soc-guide-run','套用兩地和指標，查看逐年比較');
   fields.append(study.l,peer.l);
   function preview(){
    const code=peer.s.value,key=study.s.value,[title,unit]=INDICATORS[key];
-   const [,question,fact,,test]=articles[code];
+   const [,question,,,test]=articles[code];
    focus.textContent=ECONOMIES[c]+'與'+ECONOMIES[code]+' · '+title+'（'+unit+'）';
+   scope.textContent=evidenceScope([c,code]);
    card.replaceChildren(html('h4',questions[key]?.[0]??articles[c][1]),
     note(questions[key]?.[1]??'對照兩地相同年份的變化，再檢查調查涵蓋的人群與政策實施時間。'),
-    citation(c),html('h4',name(code)+' · '+question),
-    note(fact),citation(code),html('b','如何核對另一個案？'),note(test));
+    record(c),html('h4',name(code)+' · '+question),
+    record(code),html('b','如何核對另一個案？'),note(test));
   }
   apply.onclick=()=>{
    guide={peer:peer.s.value,indicator:study.s.value};
@@ -166,7 +192,7 @@ export function mountSociety(host,origin,stop,snapshot){
    return task;
   };
   study.s.onchange=peer.s.onchange=preview;
-  panel.append(fields,focus,card,note('兩地的制度與調查口徑可能不同。WDI 只供核對背景，不能證明因果。套用時會重設比較年期。'),apply);
+  panel.append(fields,focus,scope,card,note('WDI 只供核對背景，不能證明因果。套用時會重設比較年期。'),apply);
   preview();return panel;
  }
  function renderLens(stage,context){

@@ -173,6 +173,12 @@
 #explorer-society p{margin:5px 0 11px}
 #explorer-society .soc-card{padding:10px 12px;margin:10px 0 14px;border-left:4px solid #176c76;border-radius:6px;background:white;min-width:0}
 #explorer-society .soc-card h4{margin-top:0}
+.soc-basis{overflow-wrap:anywhere}
+.soc-basis dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;padding:10px;background:#f1f7f6}
+.soc-basis dt{font-weight:650;color:#155d68}
+.soc-basis dd{margin:0;min-width:0}
+.soc-scope{margin:8px 0;padding:8px 12px;border-left:4px solid #a8592b;background:#fff5e8;color:#583719}
+#soc-coverage{color:#184e57;font-weight:600}
 #explorer-society button{white-space:normal;max-width:100%;overflow-wrap:anywhere;min-height:38px}
 #explorer-society .soc-row{display:grid;gap:3px;align-items:center;padding:8px 0;border-top:1px solid #d7e4e7}
 #explorer-society a{color:#06616d;text-decoration:underline;text-underline-offset:3px}
@@ -184,6 +190,8 @@
 #soc-annual .bench-list{background:white;padding:0 10px}
 #soc-intro{padding-block:2px;color:#184e57}
 @media(max-width:480px){
+ .soc-basis dl{grid-template-columns:1fr;gap:0}
+ .soc-basis dt:not(:first-child){margin-top:6px}
  #explorer-society .explorer-fields{grid-template-columns:minmax(0,1fr)}
  #explorer-society :is(button,select,input){min-height:44px}
  #explorer-society{padding:8px}

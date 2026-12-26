@@ -100,3 +100,9 @@ export const guides={
   'NV.IND.MANF.ZS':['製造業比重升，小廠更容易加入？','按認證和墊款能力追蹤首次取得訂單的小廠。行業比重無法辨認分判關係。']
  }]
 };
+
+const japanTitle='価格交渉促進月間（2025年9月）';
+export const japanSummary=[
+ 'J-Net21 跨站摘要 · 同一調查，搜尋「'+japanTitle+'」',
+ 'https://j-net21.smrj.go.jp/report/corona/index.html#:~:text='+encodeURIComponent(japanTitle)
+];
