@@ -8,6 +8,7 @@ import {trendChart} from './chart-presentation.js';
 import {eligibleRows,renderResult} from './query-result.js';
 import {failureLabel} from './query-transport.js';
 import {breakdownFor,renderIndicatorBreakdown} from './indicator-breakdown.js';
+import {changeFor,markComparisonYears,RD_ECONOMIES} from './change-model.js';
 import {RD_INDICATOR} from './rd-supplement.js';
 
 const GROWTH='NY.GDP.MKTP.KD.ZG';
@@ -57,7 +58,8 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  rdDetails.id='explorer-rd-interpretation';rdDetails.hidden=true;
  rdDetails.append(rdSummary,rdBody);
  chartPanel.append(chartTitle,plot,rdDetails);trend.append(chartPanel);
- let rdInterpreter;
+ let interpretationRevision=0;
+ rdBody.setAttribute('aria-live','polite');
  const indicator=select('explorer-indicator','指標',[]),period=select('explorer-period','年份範圍',PERIODS);
  const search=html('input'),searchLabel=html('label','搜尋指標（中英文／代碼）');
  search.type='search';search.maxLength=80;search.id='explorer-indicator-search';searchLabel.append(search);
@@ -99,29 +101,49 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  }
  applyPeriod();
 
- async function showRdInterpretation(plan){
-  const main=plan?.results.get(RD_INDICATOR);
-  if(rdDetails.hidden||!rdDetails.open||!main)return;
+ async function showInterpretation(plan){
+  const indicator=plan?.spec.indicator,main=plan?.results.get(indicator);
+  if(rdDetails.hidden||!rdDetails.open||!main||plan.results.size!==plan.codes.length)return;
+  const ticket=++interpretationRevision;
+  const active=()=>ticket===interpretationRevision&&overview===plan&&rdDetails.open;
+  const {economy,first,last}=plan.spec;
+  const years=plan.customPeriod?[first,last]:undefined;
+  function reset(pair){
+   if(!active())return;
+   period.s.value=pair?'custom':'smart';applyPeriod();
+   if(pair){from.field.value=String(pair[0]);to.field.value=String(pair[1])}
+   refresh(true);
+  }
+  rdBody.replaceChildren(html('p','正在核對年份和資料…'));
   try{
-   if(!rdInterpreter)rdInterpreter=await import('./rd-interpretation.js');
-   if(overview!==plan||!rdDetails.open||plan.results.get(RD_INDICATOR)!==main)return;
-   rdInterpreter.renderRdInterpretation(rdBody,{
-    economy:plan.spec.economy,
-    response:main.value,plot,
-    years:plan.customPeriod?[plan.spec.first,plan.spec.last]:undefined,
-    reset([first,last]){
-     period.s.value='custom';applyPeriod();from.field.value=String(first);to.field.value=String(last);
-     refresh(true);
-    }
-   });
+   if(indicator===RD_INDICATOR){
+    const {renderRdInterpretation}=await import('./rd-interpretation.js');
+    if(!active())return;
+    renderRdInterpretation(rdBody,{economy,response:main.value,plot,years,reset});
+   }else{
+    const {renderChange}=await import('./change-interpretation.js');
+    if(!active())return;
+    // Only read the extra operands on expansion. Reuse the chart's exact responses.
+    const series=await Promise.all(changeFor(indicator).codes.map(code=>{
+     const result=plan.results.get(code);
+     if(result?.status==='fulfilled')return result.value;
+     if(result)throw result.reason;
+     return read(inputFor({...plan.spec,indicator:code}),true,plan.controller.signal);
+    }));
+    if(!active())return;
+    renderChange(rdBody,{indicator,series,years,plot,reset});
+   }
    if(plan.focusRdSummary)rdSummary.focus({preventScroll:true});
   }catch{
-   if(overview===plan&&rdDetails.open)rdBody.replaceChildren(html('p','解讀面板暫時未能載入，請重新開啟。'));
+   if(!active())return;
+   const retry=btn('explorer-change-retry','重試解讀');
+   retry.addEventListener('click',()=>refresh(true));
+   rdBody.replaceChildren(html('p','解讀所需的數據暫時未能載入。'),retry);
   }
  }
  rdDetails.addEventListener('toggle',()=>{
-  if(rdDetails.open)showRdInterpretation(overview);
-  else rdInterpreter?.markComparisonYears(plot);
+  if(rdDetails.open)showInterpretation(overview);
+  else{interpretationRevision++;markComparisonYears(plot)}
  });
 
  function current(){
@@ -222,7 +244,10 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   }else if(main?.status==='fulfilled'){
    renderHistory(plot,spec,main.value);
   }else if(main)plot.replaceChildren(html('p','趨勢未能讀取：'+failureLabel(main.reason)));
-  showRdInterpretation(plan);
+  if(main?.status==='fulfilled'&&spec.economy==='MUS'&&spec.indicator===RD_INDICATOR){
+   plot.append(html('p','毛里裘斯研發調查按截至 6 月的財政年度統計。未能核對同期間的原額，暫只列網站比重。','trend-note'));
+  }
+  showInterpretation(plan);
   const received=[...byCode.values()],complete=byCode.size===codes.length;
   metrics.setAttribute('aria-busy',String(!complete));
   retry.hidden=!complete||received.every(item=>item.status==='fulfilled');
@@ -248,7 +273,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  function refresh(focusRdSummary=false){
   clearTimeout(timer);overview?.controller.abort();overview=null;resetComparison();showSelection();
   const spec=current();metrics.replaceChildren();trend.hidden=true;retry.hidden=true;
-  rdDetails.hidden=!(spec&&['CAN','HKG','CHN','KAZ','AZE','SGP','DEU'].includes(spec.economy)&&spec.indicator===RD_INDICATOR);
+  rdDetails.hidden=!(spec&&(changeFor(spec.indicator)||(spec.indicator===RD_INDICATOR&&RD_ECONOMIES.includes(spec.economy))));
   if(rdDetails.hidden)rdDetails.open=false;
   rdBody.replaceChildren();
   metrics.setAttribute('aria-busy',String(Boolean(spec)));
@@ -264,7 +289,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  function selectIndicator(){if(economy)refresh()}
  search.addEventListener('input',renderOptions);
  indicator.s.addEventListener('change',()=>{
-  if(indicator.s.value){customizedIndicator=true;chosenIndicator=indicator.s.value;selectIndicator()}
+  if(indicator.s.value){if(chosenIndicator!==indicator.s.value)rdDetails.open=false;customizedIndicator=true;chosenIndicator=indicator.s.value;selectIndicator()}
  });
  period.s.addEventListener('change',()=>{applyPeriod();selectIndicator()});
  for(const {field} of [from,to])field.addEventListener('input',selectIndicator);
