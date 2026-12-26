@@ -120,7 +120,7 @@ const points=new Intl.NumberFormat('zh-Hant',{minimumFractionDigits:2,maximumFra
 const share=(rd,gdp)=>100*rd/gdp;
 const percent=value=>`${number.format(value)}%`;
 const smallPoints=new Intl.NumberFormat('zh-Hant',{maximumFractionDigits:5,signDisplay:'exceptZero'});
-const pp=value=>Math.abs(value)<0.005?`${smallPoints.format(value)} 個百分點`:`${points.format(value)} 個百分點`;
+const pp=(value,precise=false)=>precise||Math.abs(value)<0.005?`${smallPoints.format(value)} 個百分點`:`${points.format(value)} 個百分點`;
 
 export function decomposeRdShare(first,last,economy='CAN'){
  const rows=RD_TABLES[economy]?.rows;
@@ -156,15 +156,16 @@ export function renderRdInterpretation(host,{economy,response,years,plot,reset})
   markComparisonYears(plot,years);
   const comparison=decomposeRdShare(first,last,economy);
   const entries=years.map(year=>response?.rows.find(row=>row.year===year));
+  const precise=economy!=='CAN';
   const cards=html('div','','trend-toolbar');
-  cards.append(websiteCard(html,source,response,years,entries),officialCard(html,comparison,years,table));
+  cards.append(websiteCard(html,source,response,years,entries,precise),officialCard(html,comparison,years,table,precise));
   host.append(cards);
   if(!comparison.missing){
    const [start,end]=entries.map(row=>row?.value);
    if(Number.isFinite(start)&&Number.isFinite(end)&&(end-start)*(comparison.end-comparison.start)<0){
     host.append(html('p','兩組比重的升跌方向不同。下方拆解使用當地官方原表。','trend-note'));
    }
-   host.append(...contributions(html,comparison,table.unit));
+   host.append(...contributions(html,comparison,table.unit,precise));
    const latest=Number(Object.keys(rows).at(-1));
    if(first===defaults[0]&&last===defaults[1]&&last<latest){
     const more=btn('explorer-rd-latest',`比較官方資料 ${latest-1}–${latest} 年`);
@@ -179,12 +180,12 @@ export function renderRdInterpretation(host,{economy,response,years,plot,reset})
  host.append(button);
 }
 
-function websiteCard(html,source,response,years,entries){
+function websiteCard(html,source,response,years,entries,precise){
  const section=html('section','','rd-comparison-card indicator-series explorer-metric');
  section.append(html('h4','網站比重'));
  const [first,last]=entries;
  if(Number.isFinite(first?.value)&&Number.isFinite(last?.value)){
-  section.append(html('strong',pp(last.value-first.value)));
+  section.append(html('strong',pp(last.value-first.value,precise)));
  }
  years.forEach((year,index)=>{
   const row=entries[index];
@@ -206,14 +207,14 @@ function websiteCard(html,source,response,years,entries){
  return section;
 }
 
-function officialCard(html,comparison,[first,last],table){
+function officialCard(html,comparison,[first,last],table,precise){
  const section=html('section','','rd-comparison-card indicator-series explorer-metric');
  section.append(html('h4',table.agency+'資料重算'));
  if(comparison.missing){
   section.append(html('p',`目前無法重算，尚缺 ${comparison.missing.join('、')} 的已核對資料。`));
   return section;
  }
- section.append(html('strong',pp(comparison.end-comparison.start)),
+ section.append(html('strong',pp(comparison.end-comparison.start,precise)),
   html('div',`${first} 年 · ${percent(comparison.start)}`),html('div',`${last} 年 · ${percent(comparison.end)}`));
  for(const year of [first,last]){
   section.append(html('p',`${year} 年 · ${table.rows[year][2]||'原表未標資料狀態'}`,'trend-note'));
@@ -230,10 +231,10 @@ function officialCard(html,comparison,[first,last],table){
  return section;
 }
 
-function contributions(html,{rd,gdp,start,end,rdFirst,gdpFirst,rdPoints,gdpPoints},unit){
+function contributions(html,{rd,gdp,start,end,rdFirst,gdpFirst,rdPoints,gdpPoints},unit,precise){
  const list=html('ul','','rd-contributions');
  for(const [label,value] of [['研發支出貢獻',rdPoints],['GDP 貢獻',gdpPoints],['比重總變化',end-start]]){
-  const item=html('li',`${label} · `);item.append(html('b',pp(value)));list.append(item);
+  const item=html('li',`${label} · `);item.append(html('b',pp(value,precise)));list.append(item);
  }
  const details=html('details','','rd-recalculation explorer-settings');
  const inputs=html('p',`研發支出 ${money.format(rd[0])} → ${money.format(rd[1])}，GDP ${money.format(gdp[0])} → ${money.format(gdp[1])}。兩項皆為當價，以${unit}計。`);
@@ -242,6 +243,6 @@ function contributions(html,{rd,gdp,start,end,rdFirst,gdpFirst,rdPoints,gdpPoint
   html('li',`先換 GDP。${percent(start)} → ${money.format(rd[0])} ÷ ${money.format(gdp[1])} × 100 = ${percent(gdpFirst)} → ${percent(end)}。第一段差值歸 GDP，第二段歸研發支出。`));
  details.append(html('summary','覆算步驟'),html('p','比重＝當價研發支出 ÷ 當價 GDP × 100。'),inputs,steps,
   html('p','將每項在兩種順序中的百分點差值取平均。計算使用未四捨五入的比重。'));
- const note=html('p','兩項貢獻是比重的算術拆解。若要解釋支出為何改變，可再核對各部門的研發支出。','trend-note');
+ const note=html('p','兩項貢獻是比重的算術拆解，顯示值經四捨五入後相加可能略有差異。若要解釋支出為何改變，可再核對各部門的研發支出。','trend-note');
  return [html('h4','官方重算的百分點貢獻'),list,note,details];
 }
