@@ -195,5 +195,6 @@ const assert=require('node:assert/strict');
  near(structure.totals[0],99.986011);near(structure.rates[0].change,-0.003634);
  const status=evaluate(vulnerable,[[92,92.2],[5.7,5.6]]);
  near(status.rates[0].change,0.2);near(status.rates[1].change,-0.1);
+ await require('./series-analysis.js')();
  console.log('Stages 135–142: 22 R&D tables, 13 economic and 11 labour indicators, contributions, gaps, common years and missing inputs passed.');
 })().catch(error=>{console.error(error);process.exitCode=1});
