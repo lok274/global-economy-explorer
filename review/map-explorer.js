@@ -33,7 +33,30 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  const all=html('details','','explorer-settings trend-detail'),list=html('div');
  all.id='explorer-all';all.hidden=true;
  all.append(html('summary','全部指標分析'),list);
- profileAction.after(all,pyramid);
+ const bench=html('details','','explorer-settings trend-detail'),panel=html('div');
+ bench.id='explorer-bench';bench.hidden=true;
+ bench.append(html('summary','跨經濟體比較'),panel);
+ profileAction.after(all,bench,pyramid);
+ let benchRequest;
+ async function openBench(){
+  benchRequest?.abort();
+  panel.replaceChildren();
+  const plan=overview,s=plan?.results.get(plan.spec.indicator)?.value;
+  if(!bench.open||!s?.snapshot)return;
+  const controller=new AbortController();
+  benchRequest=controller;
+  panel.append(html('p','正在載入比較資料…'));
+  try{
+   const {mountBenchmark}=await import('./benchmark.js');
+   if(!controller.signal.aborted)await mountBenchmark(panel,s,plan.customPeriod,controller.signal);
+  }catch{
+   if(controller.signal.aborted)return;
+   const retry=btn('bench-retry','重試比較');
+   retry.onclick=openBench;
+   panel.replaceChildren(html('p','比較資料暫不可用，仍可查閱原值。'),retry);
+  }
+ }
+ bench.addEventListener('toggle',openBench);
  all.addEventListener('toggle',async()=>{
   const plan=overview;
   if(!all.open||!plan)return;
@@ -279,7 +302,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   if(main?.status==='fulfilled'&&spec.economy==='MUS'&&spec.indicator===RD_INDICATOR){
    plot.append(html('p','毛里裘斯研發調查按截至 6 月的財政年度統計。未能核對同期間的原額，暫只列網站比重。','trend-note'));
   }
-  all.hidden=!main?.value?.snapshot;
+  bench.hidden=all.hidden=!main?.value?.snapshot;
   showInterpretation(plan);
   const received=[...byCode.values()],complete=byCode.size===codes.length;
   metrics.setAttribute('aria-busy',String(!complete));
@@ -306,6 +329,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  function refresh(focusRdSummary=false){
   clearTimeout(timer);overview?.controller.abort();overview=null;resetComparison();showSelection();
   const spec=current();metrics.replaceChildren();trend.hidden=true;retry.hidden=true;
+  benchRequest?.abort();bench.open=false;bench.hidden=true;panel.replaceChildren();
   all.open=false;all.hidden=true;list.replaceChildren();
   rdDetails.hidden=!spec;
   if(rdDetails.hidden)rdDetails.open=false;

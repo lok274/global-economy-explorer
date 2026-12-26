@@ -86,14 +86,18 @@ const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{cla
  for(const env of ENVIRONMENTS){const p=await createPlan(env,{commit:null}),o=observeMeasurement(p.manifest,x=>p.contents.get(x));ok([...o.parses.values()].every(n=>n===1));ok([...o.reads.values()].every(n=>n===1));parsedModules+=o.parses.size;packages.push(o.result)}
  console.log('Stage 99: '+parsedModules+' exact module-path parses across three independent real package plans; no duplicate parsing or measured file reads within a plan.');
  const w=await workloads(),report=await createReport(packages,w);eq(report.budgetStatus,'pass');ok(report.packages.every(p=>p.pages.find(x=>x.page==='wdi-review.html').initialJsBytes<=24000));ok(report.checks.length>180);eq(report.packages[0].pages.length,PAGES.length);ok(report.packages[0].pages[0].initialJsBytes<=LIMITS.mainInitialJsBytes);eq(w.map(x=>x.verifiedOperations),[200,20]);eq(percentile([7,1,2,3],.95),7);eq(percentile([7,1,2,3],.5),2);
- eq(report.policyVersion,'performance-capacity-v38');
+ eq(report.policyVersion,'performance-capacity-v39');
+ const stage130=await createReport(packages,w,{version:'performance-capacity-v38'});
+ eq(await validateReport(stage130),stage130);
+ eq(report.baselineSha256,stage130.baselineSha256);
  const stage129=await createReport(packages,w,{version:'performance-capacity-v37'});
  eq(await validateReport(stage129),stage129);
  const stage128=await createReport(packages,w,{version:'performance-capacity-v36'}),stage126=await createReport(packages,w,{version:'performance-capacity-v35'});
  eq(await validateReport(stage128),stage128);eq(await validateReport(stage126),stage126);eq(report.baselineSha256,stage128.baselineSha256);
  const explorerSlack={reachableJsBytes:16384,cssBytes:5120,htmlBytes:2048};
  for(const [i,c] of report.checks.entries()){
-  eq(c.limit-stage129.checks[i].limit,c.page==='wdi-review.html'&&c.metric==='reachableJsBytes'?8192:0);
+  eq(c.limit-stage130.checks[i].limit,c.page==='wdi-review.html'?({reachableJsBytes:18432,cssBytes:1536}[c.metric]||0):0);
+  eq(stage130.checks[i].limit-stage129.checks[i].limit,c.page==='wdi-review.html'&&c.metric==='reachableJsBytes'?8192:0);
   eq(stage129.checks[i].limit-stage128.checks[i].limit,c.page==='wdi-review.html'?(explorerSlack[c.metric]||0):0);
   eq(stage128.checks[i].limit-stage126.checks[i].limit,c.page==='wdi-review.html'&&c.metric==='reachableJsBytes'?4096:0);
  }

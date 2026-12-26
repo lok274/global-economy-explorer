@@ -132,3 +132,25 @@
 .explorer-map-members h3{font-size:14px;margin:10px 0 4px}
 .explorer-map-members ul{display:flex;flex-wrap:wrap;gap:6px;max-height:11rem;overflow:auto;list-style:none;padding:4px;margin:0 0 8px}
 .explorer-map-members button{min-height:44px}
+
+/* Stage 144. Keep long rankings inside the comparison panel. */
+#explorer-bench{margin:10px 0;font-variant-numeric:tabular-nums}
+#explorer-bench summary{font-weight:650;padding:7px 0;color:#155d68}
+#explorer-bench h3,#explorer-bench h4{margin:12px 0 5px;font-size:15px}
+#explorer-bench p{margin:6px 0}
+#explorer-bench meter{display:block;width:100%;accent-color:var(--accent)}
+#explorer-bench button{font-size:13px;white-space:normal;min-height:40px;max-width:100%;padding:6px 8px}
+#bench-insights,#bench-cycle{margin-top:14px;border-top:1px solid var(--line)}
+#bench-cycle button[aria-pressed=true]{background:#155d68;color:white}
+#bench-cycle button strong{display:block;font-size:17px}
+#bench-insights>button,#bench-history button{display:block;margin:4px 0;text-align:left}
+.bench-list{max-height:310px;overflow:auto;overscroll-behavior:contain}
+.bench-row{display:grid;grid-template-columns:2em 1fr minmax(0,1fr);padding:7px 3px;gap:3px;border-bottom:1px solid var(--line)}
+.bench-row span{text-align:right}
+.bench-row a:last-child{grid-column:2/-1;font-size:12px}
+.bench-row[aria-current]{background:#d2eeea}
+#bench-insights p>span{display:block;margin-top:3px}
+@media(max-width:480px){
+ .bench-row a:first-of-type,.bench-row span{grid-column:2/-1;text-align:left}
+ .bench-row span{font-weight:600}
+}
