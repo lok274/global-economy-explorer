@@ -86,7 +86,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
  const first=await evaluate(a),second=await evaluate(b);assert.equal(first.namespace.ACCEPTANCE_RELEASE_ID,a);assert.equal(second.namespace.ACCEPTANCE_RELEASE_ID,b);
  first.dataset.releaseScope=b;assert.equal(first.namespace.ACCEPTANCE_RELEASE_ID,a,'module pins the original page scope once evaluated');
  for(const invalid of [undefined,'',a+'\n','scope-no','https://example.invalid/'])await assert.rejects(()=>evaluate(invalid),/Scope/);
- // Stage 157: only the browser copy in the WDI closure changes formatting.
+ // Stages 157 and 170: project only the browser copy in the WDI closure.
  const angleFile='data/research-angles.js',angleSource=fs.readFileSync(path.join(root,angleFile));
  const projectAngles=bytes=>projectRuntimeFile(angleFile,bytes,'review');
  const compact=projectAngles(angleSource);
@@ -110,6 +110,21 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
  assert.deepEqual(projectAngles(fixture(JSON.stringify(escaped,null,2))),fixture('[\n '+JSON.stringify(escaped[0])+'\n]'));
  const {RESEARCH_ANGLE_CATALOG:original}=await import('../data/research-angles.js');
  assert.equal(original.length,100);
+ const plainRows=rows=>'[\n'+rows.map(row=>' '+JSON.stringify(row)).join(',\n')+'\n]';
+ const projectedRows=rows=>projectAngles(fixture(JSON.stringify(rows,null,2)));
+ const rows=Array.from({length:12},(_,i)=>({'field " with spaces':i,'nested fields':escaped}));
+ const projected=projectedRows(rows);
+ assert.ok(projected.length<fixture(plainRows(rows)).length);
+ const projectedModule=new vm.SourceTextModule(projected+'export { RESEARCH_ANGLE_CATALOG };');
+ await projectedModule.link(()=>{throw Error('Unexpected dependency')});
+ await projectedModule.evaluate();
+ assert.equal(JSON.stringify(projectedModule.namespace.RESEARCH_ANGLE_CATALOG),JSON.stringify(rows));
+ // Even one missing, additional, renamed or reordered field rules out sharing.
+ for(const last of [{}, {...rows[0],other:1}, {a:1,b:2}, Object.fromEntries(Object.entries(rows[0]).reverse()),null,[]]){
+  const mixed=[...rows,last];
+  assert.deepEqual(projectedRows(mixed),fixture(plainRows(mixed)));
+ }
+ assert.ok(projectedRows(original).length<fixture(plainRows(original)).length);
  let projectedCatalogs=0,consumers=0;
  for(const page of PAGES){
   const html=read(page);assert.equal(readPageScope(html),scope,page+' page binding');
@@ -127,6 +142,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
    if(page==='wdi-review.html'){
     const {RESEARCH_ANGLE_CATALOG:actual}=await import('../'+prefix+angleFile);
     assert.deepEqual(actual,original,'All 100 angle records must round-trip in order');
+    assert.equal(JSON.stringify(actual),JSON.stringify(original),'Preserve field order as well as values');
     projectedCatalogs++;
    }
   }

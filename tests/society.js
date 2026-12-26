@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 module.exports=async function testSociety(){
  const {articles,mountSociety,findArticles}=await import('../review/society.js');
  const {features,hkHouseholds,hkDeciles,hkSources,japanSummary}=await import('../review/society-features.js');
- const {lenses,housing,householdImpact,shocks,windowYears,compareSeries,pairedContext,policyWindow,deltaUnit,caseEvidence,evidenceScope,evidencePeriod}=await import('../review/society-model.js');
+ const {periodStudy,turningPoints,welfareKeys,welfareRows,lenses,housing,householdImpact,shocks,windowYears,compareSeries,pairedContext,policyWindow,deltaUnit,caseEvidence,evidenceScope,evidencePeriod}=await import('../review/society-model.js');
  const {policies}=await import('../review/society-policies.js');
  const {countries,individual,indicators,growth,inflation}=await import('../review/benchmark-model.js');
  const {REGIONS}=await import('../review/economy-map-model.js');
@@ -18,9 +18,11 @@ module.exports=async function testSociety(){
   assert.equal(new Set(keys).size,3);assert(keys.every(k=>indicators.includes(k)));secure(url);
   assert(findArticles(code,REGIONS[code],topic).includes(code));
  }
- assert.deepEqual(Object.keys(features).sort(),['CHN','HKG','JPN','KOR']);
+ assert.deepEqual(Object.keys(features).sort(),['CHN','HKG','JPN','KOR','SGP','VNM']);
  assert.deepEqual(Object.keys(caseEvidence).sort(),Object.keys(features).sort());
  const published={
+  SGP:['2023 年 10 月至 2024 年 4 月','34.4%','54.7%'],
+  VNM:['2009 年及 2023 年','35%','18%','12%','62%'],
   JPN:['2025 年 4 至 9 月','50.0%','55.0%','48.9%'],
   KOR:['2025 年 8 月','856.8 萬','38.2%','約 38%'],
   HKG:['2024 年全年','7.1%','3.4%'],
@@ -44,8 +46,14 @@ module.exports=async function testSociety(){
    assert.match(evidenceScope(pair,[2023,2024]),/未涵蓋.*2025/);
   }
  }
- assert.match(evidenceScope(['VNM','JPN']),/越南的口徑須另查/);
- assert(!evidenceScope(['SGP','VNM'],[2010,2011]).includes('未涵蓋'));
+ assert.match(evidenceScope(['IRL','JPN']),/愛爾蘭的口徑須另查/);
+ assert(!evidenceScope(['IRL','USA'],[2010,2011]).includes('未涵蓋'));
+ assert.match(evidenceScope(['VNM','SGP'],[2023,2024]),/未涵蓋越南 2009 年的/);
+ assert.match(evidenceScope(['SGP','HKG'],[2024,2025]),/未涵蓋新加坡 2023 年的/);
+ assert.match(evidenceScope(['SGP','VNM'],[2010,2011]),/新加坡 2023 年、新加坡 2024 年、越南 2009 年、越南 2023 年/);
+ assert.match(caseEvidence.SGP.population,/1,661/);
+ assert.match(caseEvidence.SGP.location,/表 6.7/);assert.match(caseEvidence.VNM.location,/圖 S.2/);
+ assert(!evidenceScope(['SGP','VNM'],[2009,2023,2024]).includes('未涵蓋'));
  for(const f of Object.values(features)){
   assert(f.lead&&f.test&&f.title);assert.equal(f.sections.length,4);
   for(const [title,body,url,by] of f.sections){assert(title&&body);if(url){secure(url);assert(by)}}
@@ -132,6 +140,46 @@ module.exports=async function testSociety(){
  put(k,'HKG',[0,4,91,6,10]);put(k,'CHN',[3,4,null,4,5]);
  put(k,'SGP',[null,4,1,2,0]);put(k,'EUU',[1,1,1,1,2]);
  assert.equal(deltaUnit(k),'個百分點');
+ // The latest run wins a tie. Test every common-year mask through 11 years
+ // against a brute-force interval search, including genuine zero observations.
+ {
+  const rows=values=>values.map((x,i)=>({year:2015+i,values:[x,0]}));
+  for(let mask=0;mask<2048;mask++){
+   const series=rows(Array.from({length:11},(_,i)=>mask&(1<<i)?0:null));
+   let expected=[];
+   for(let i=0;i<series.length;i++)for(let j=i+2;j<=series.length;j++){
+    const part=series.slice(i,j);
+    if(part.length>=expected.length&&part.every(r=>r.values[0]!==null))expected=part;
+   }
+   assert.deepEqual(periodStudy(series).best,expected);
+  }
+  const a=periodStudy(rows([10,0,1,1,1,1,1,1,2,1,3]));
+  assert.deepEqual(a.windows.map(w=>w.n),[11,3,5,10]);
+  assert.deepEqual(a.windows.map(w=>w.deltas[0]),[-7,1,2,3]);
+  assert.deepEqual(a.reversed,[true,false]);
+  assert.deepEqual(periodStudy(rows([null,0,null])).windows.map(w=>w.deltas),[[null,0]]);
+  assert.deepEqual(periodStudy(rows([1,0,0])).reversed,[false,false]);
+  assert.equal(periodStudy(rows([1,2,3,4,5])).windows.length,2);
+  const trend=values=>turningPoints(rows(values),0);
+  assert.deepEqual(trend([1,3,5,3,1,3,5]),{
+   largest:{year:2021,d:2},turns:[{year:2017,peak:true,value:5},{year:2019,peak:false,value:1}]});
+  for(const v of [[1,2,3,3,2,1],[1,2,3,null,2,1],[0,1,2,1],[1,1,1,1,1]])
+   assert.deepEqual(trend(v).turns,[]);
+  assert(!trend([null,4,null,900,900]).largest);
+  // Japan SP.DYN.IMRT.IN, 2016–2019. Both drops have magnitude 0.1.
+  assert.equal(trend([2,2,1.9,1.9,1.8]).largest.year,2019);
+  assert.equal(trend([2,1.9,1.9,1.8000000000000003]).largest.year,2016);
+  assert.equal(trend([-1e-8,0,1e-8]).largest.year,2017);
+  assert.equal(trend([2e21,1.9e21,1.8e21]).largest.year,2017);
+  assert(!turningPoints(rows([1,4,9,1]).filter((r,i)=>i===0||i===2),0).largest);
+  const inputs=[[2,2,0,2,2],[1,0,-1,null,-1],[2,3,5,null,7],[-3,-2,null,3,1]];
+  const subset=dates.map((d,i)=>({...d,values:Object.fromEntries(welfareKeys.map((key,j)=>
+   [key,countries.map(c=>c==='HKG'?inputs[j][i]:null)]))}));
+  assert.deepEqual(welfareRows(subset,'HKG').map(x=>x.signals),[
+   [false,null,null],[true,true,true],[false,false,null],[null,null,null],[true,null,false]]);
+  assert.deepEqual(welfareRows([subset[0],subset[4]],'HKG')[1].signals,[true,null,null]);
+  assert.deepEqual(welfareRows(subset,'CHN')[0].signals,[null,null,null]);
+ }
  const result=compareSeries(dates,k,pair);
  assert.deepEqual(result.deltas,[10,2]);assert.equal(result.common.length,4);assert.equal(result.contrast,8);
  assert.equal(compareSeries(dates,k,['HKG','EUU']).contrast,null);
@@ -340,6 +388,35 @@ module.exports=async function testSociety(){
   await get('run').onclick();
   assert.match(text('coverage'),/中國內地缺值 1 年（2023 年）/);
   assert(!text('coverage').includes('香港缺值'));
+  {
+   const open=id=>{const p=get(id);p.open=true;p.ontoggle()};
+   assert.equal(get('timeline').children.length,5);
+   assert.deepEqual(get('timeline').children.map(x=>x.className),['gap0','gap0','gap1','gap0','gap0']);
+   assert(text('timeline').includes('中國內地缺值'));
+   assert.match(text('period'),/80%/);
+   assert.match(text('suggest'),/2024–2025/);
+   assert.match(text('period'),/建議期內變化 · 香港 [+]4 個百分點 ／ 中國內地 [+]1 個百分點/);
+   assert(!get('restore'));
+   assert.match(text('sensitivity'),/2023–2025/);
+   assert(!get('living-HKG'));
+   open('turns');open('welfare');
+   assert.match(text('turns'),/2022–2023 年 · [+]87 個百分點/);assert(!text('turns').includes('高點 91'));
+   assert.equal(get('welfare').nodes().filter(n=>n.href).length,8);
+   assert(get('living-HKG').nodes().filter(n=>n.href).every(n=>n.attributes['aria-label'].startsWith('香港 · ')));
+   assert.equal(get('living-HKG').nodes().filter(n=>n.className==='soc-row').length,5);
+   const stale=get('suggest');
+   stale.onclick();
+   assert.equal(get('first').value,'2024');assert.equal(get('last').value,'2025');
+   assert(get('period').open&&get('restore')&&!get('suggest'));
+   assert.equal(get('annual').nodes().filter(x=>x.tag==='a').length,4);
+   get('restore').onclick();assert.equal(get('first').value,'2021');
+   assert(!get('restore')&&get('suggest'));
+   await choose('first','2020');
+   assert(!get('period')&&!get('welfare')&&!get('turns'));
+   stale.onclick();assert.equal(get('first').value,'2020');
+   await choose('first','2021');await get('run').onclick();
+   assert.equal(calls.length,count);
+  }
   await choose('indicator','SI.POV.GINI');
   assert.match(text('coverage'),/每年都有觀測值/);
   assert.match(text('compare-scope'),/不計兩地之差/);
@@ -416,7 +493,7 @@ module.exports=async function testSociety(){
    }
    await choose('economy','JPN');await choose('guide-peer','VNM');
    checkLinks('guide-reading',['JPN','VNM']);
-   assert.match(text('guide-scope'),/越南的口徑/);assert(!text('guide-scope').includes('南韓'));
+   assert.match(text('guide-scope'),/越南的全球價值鏈聯繫率/);assert(!text('guide-scope').includes('南韓'));
    await choose('economy','KOR');
    assert(get('deep').nodes().some(a=>a.href==='https://www.oecd.org/content/dam/oecd/en/publications/reports/2026/11/exploring-korea-s-fertility-work-and-family-policy-trends_1fe07ba5/1155864e-en.pdf#page=145'));
    assert.equal(calls.length,before);
@@ -459,7 +536,8 @@ module.exports=async function testSociety(){
   const pending=get('run').onclick();assert(cancel&&!cancel.aborted);
   await toggle(false);assert(cancel.aborted);release();await pending;assert(!get('summary'));
  }finally{ctl.abort();globalThis.fetch=saved}
- console.log('Stage 165 passed: four evidence cards, J-Net21, paired scope and year warnings, no stale coverage or extra reads.');
+ console.log('Stages 166–169 passed: 2048 period masks, sensitivity, turns, welfare, apply/restore and six sourced case studies.');
+ console.log('Stage 165 passed: evidence cards, J-Net21, paired scope and year warnings, no stale coverage or extra reads.');
  console.log('Stage 156 passed: HK households, income deciles, cited evidence, isolated price, rate and pay scenarios.');
- console.log('Stages 147–155 passed: 170 readings, 4 features, 7 lenses, housing scenarios, 14 policies, matched years, provenance, retry and cancellation.');
+ console.log('Stages 147–155 passed: 170 readings, 6 features, 7 lenses, housing scenarios, 14 policies, matched years, provenance, retry and cancellation.');
 };
