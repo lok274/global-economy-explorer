@@ -36,7 +36,30 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  const bench=html('details','','explorer-settings trend-detail'),panel=html('div');
  bench.id='explorer-bench';bench.hidden=true;
  bench.append(html('summary','跨經濟體比較'),panel);
- profileAction.after(all,bench,pyramid);
+ const society=html('details','','explorer-settings trend-detail'),reading=html('div');
+ society.id='explorer-society';society.hidden=true;
+ society.append(html('summary','社會議題與政策比較'),reading);
+ profileAction.after(all,bench,society,pyramid);
+ let readingRequest;
+ async function openSociety(){
+  readingRequest?.abort();
+  reading.replaceChildren();
+  if(!society.open||!overview)return;
+  const plan=overview,controller=new AbortController();
+  readingRequest=controller;
+  const target=html('div','正在載入社會議題…');
+  reading.append(target);
+  try{
+   const {mountSociety}=await import('./society.js');
+   if(!controller.signal.aborted)mountSociety(target,plan.spec.economy,controller.signal,
+    ()=>Array.from(plan.results.values()).find(item=>item.value?.snapshot)?.value);
+  }catch{
+   if(controller.signal.aborted)return;
+   const retry=btn('soc-open-retry','重試社會議題');retry.onclick=openSociety;
+   target.replaceChildren(html('p','議題暫未能載入，其他查詢不受影響。'),retry);
+  }
+ }
+ society.addEventListener('toggle',openSociety);
  let benchRequest;
  async function openBench(){
   benchRequest?.abort();
@@ -303,6 +326,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
    plot.append(html('p','毛里裘斯研發調查按截至 6 月的財政年度統計。未能核對同期間的原額，暫只列網站比重。','trend-note'));
   }
   bench.hidden=all.hidden=!main?.value?.snapshot;
+  society.hidden=!main;
   showInterpretation(plan);
   const received=[...byCode.values()],complete=byCode.size===codes.length;
   metrics.setAttribute('aria-busy',String(!complete));
@@ -329,6 +353,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  function refresh(focusRdSummary=false){
   clearTimeout(timer);overview?.controller.abort();overview=null;resetComparison();showSelection();
   const spec=current();metrics.replaceChildren();trend.hidden=true;retry.hidden=true;
+  readingRequest?.abort();society.open=false;society.hidden=true;reading.replaceChildren();
   benchRequest?.abort();bench.open=false;bench.hidden=true;panel.replaceChildren();
   all.open=false;all.hidden=true;list.replaceChildren();
   rdDetails.hidden=!spec;

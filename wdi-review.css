@@ -179,3 +179,30 @@
 .rec-row{border-bottom:1px solid var(--line);padding:6px}
 .rec-row[aria-current]{background:#d2eeea}
 #bench-recovery .bench-list{background:white;border-radius:6px}
+
+/* 社會議題與政策比較 */
+#explorer-society{line-height:1.7;padding:10px 12px;min-width:0}
+#explorer-society[open]{background:#f5f9f9;border:1px solid #bfd8d8}
+#explorer-society summary{color:#155d68;font-weight:650;padding-block:8px}
+#explorer-society details{margin:10px 0;border-top:1px solid #ccdede}
+#explorer-society h3{margin:14px 0 4px;font-size:17px}
+#explorer-society h4{font-size:15px;margin:12px 0 6px;line-height:1.55}
+#explorer-society p{margin:5px 0 11px}
+#explorer-society .soc-card{padding:10px 12px;margin:10px 0 14px;border-left:4px solid #176c76;border-radius:6px;background:white;min-width:0}
+#explorer-society .soc-card h4{margin-top:0}
+#explorer-society button{white-space:normal;max-width:100%;overflow-wrap:anywhere;min-height:38px}
+#explorer-society .soc-row{display:grid;gap:3px;align-items:center;padding:8px 0;border-top:1px solid #d7e4e7}
+#explorer-society button[aria-pressed=true]{background:#155d68;color:white}
+#explorer-society a{color:#06616d;text-decoration:underline;text-underline-offset:3px}
+#soc-filters label:nth-child(1),#soc-filters label:nth-child(n+4){grid-column:1/-1}
+#soc-choices label:nth-child(-n+2){grid-column:1/-1}
+#soc-policy .soc-card{border-color:#a8592b}
+#soc-plot svg{max-width:560px}
+#soc-cost{font-weight:650}
+#soc-annual .bench-list{background:white;padding:0 10px}
+#soc-intro{padding-block:2px;color:#184e57}
+@media(max-width:480px){
+ #explorer-society .explorer-fields{grid-template-columns:minmax(0,1fr)}
+ #explorer-society button,#explorer-society select,#explorer-society input{min-height:44px}
+ #explorer-society{padding:8px}
+}
