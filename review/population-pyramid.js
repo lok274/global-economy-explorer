@@ -51,6 +51,12 @@ function yearsBetween(first,last){
  return Array.from({length:last-first+1},(_,index)=>[String(last-index),last-index+' 年']);
 }
 
+export function ageStructure(v){
+ const sum=a=>a.reduce((n,x)=>n+x,0);
+ const young=sum(v.slice(0,6)),work=sum(v.slice(6,26)),older=sum(v.slice(26)),total=young+work+older;
+ return {young,work,older,total,ratio:work?(young+older)*100/work:null};
+}
+
 export async function loadPopulationPyramid(doc,economy){
  const base=doc.baseURI;
  if(!readers.has(base))readers.set(base,reader(base));
@@ -80,10 +86,17 @@ export async function loadPopulationPyramid(doc,economy){
   correction.href='https://population.un.org/wpp/assets/Files/WPP2024_Release-Note-rev1.pdf';
   credit.append(doc.createTextNode(' · '),correction);
  }
- fragment.append(heading,controls,plot,details,credit);
+ const insight=html('p','','trend-note');
+ fragment.append(heading,controls,insight,plot,details,credit);
 
  function draw(){
-  const values=years[Number(year.s.value)-FIRST],all=values.reduce((sum,value)=>sum+value,0);
+  const y=Number(year.s.value),values=years[y-FIRST];
+  const {young,work,older,total:all,ratio}=ageStructure(values);
+  const start=Math.max(y-10,y>LAST_ESTIMATE?LAST_ESTIMATE+1:FIRST),prior=ageStructure(years[start-FIRST]);
+  insight.textContent='總人口 '+count.format(all)+'。0–14、15–64、65 歲以上各佔 '+
+   [young,work,older].map(n=>all?percent.format(n/all):'—').join('、')+'。每百名 15–64 歲人口對應的少兒及長者人數 '+
+   (ratio===null?'—':ratio.toFixed(1))+'。';
+  if(start<y&&all&&prior.total)insight.textContent+='較 '+start+' 年，65 歲以上佔比變化 '+((older/all-prior.older/prior.total)*100).toFixed(2)+' 個百分點。';
   const shares=unit.s.value==='percent';
   const format=value=>shares?(all?percent.format(value/all):'—'):count.format(value);
   const label=type.s.value==='estimate'?'聯合國估計':'聯合國中位推算';

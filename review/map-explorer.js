@@ -30,7 +30,27 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  const pyramid=html('details','','explorer-settings'),pyramidBody=html('div');
  pyramid.id='explorer-population-pyramid';pyramid.hidden=true;
  pyramid.append(html('summary','人口金字塔'),pyramidBody);
- profileAction.after(pyramid);
+ const all=html('details','','explorer-settings trend-detail'),list=html('div');
+ all.id='explorer-all';all.hidden=true;
+ all.append(html('summary','全部指標分析'),list);
+ profileAction.after(all,pyramid);
+ all.addEventListener('toggle',async()=>{
+  const plan=overview;
+  if(!all.open||!plan)return;
+  const target=html('div','正在整理各項數據…');
+  list.replaceChildren(target);
+  try{
+   const {catalogue}=await import('./series-analysis.js');
+   const s=plan.results.get(plan.spec.indicator).value;
+   await catalogue(target,s,k=>{
+    if(!all.open||plan!==overview||target!==list.firstChild)throw Error();
+    return seriesQuery(plan,k);
+   },plan.customPeriod,code=>{
+    search.value='';chosenIndicator=code;customizedIndicator=true;renderOptions();
+    rdDetails.open=true;refresh(true);rdSummary.focus();
+   });
+  }catch{target.textContent='暫時未能讀取，請重新展開。'}
+ });
  let pyramidRevision=0;
 
  async function openPyramid(){
@@ -101,6 +121,9 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  }
  applyPeriod();
 
+ function seriesQuery(plan,indicator,first=plan.spec.first,last=plan.spec.last){
+  return read(inputFor({...plan.spec,indicator,first,last}),true,plan.controller.signal);
+ }
  async function showInterpretation(plan){
   const indicator=plan?.spec.indicator,main=plan?.results.get(indicator);
   if(rdDetails.hidden||!rdDetails.open||!main||plan.results.size!==plan.codes.length)return;
@@ -114,27 +137,40 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
    if(pair){from.field.value=String(pair[0]);to.field.value=String(pair[1])}
    refresh(true);
   }
-  rdBody.replaceChildren(html('p','正在核對年份和資料…'));
+  const special=html('div'),seriesBox=html('div');
+  rdBody.replaceChildren(special,seriesBox);
+  special.append(html('p','正在核對年份和資料…'));
   try{
-   if(indicator===RD_INDICATOR){
+   if(main.status==='rejected')throw main.reason;
+   const {renderSeries}=await import('./series-analysis.js');
+   if(!active())return;
+   await renderSeries(seriesBox,main.value,(...args)=>seriesQuery(plan,...args),plan.customPeriod);
+   if(!active())return;
+   if(indicator===RD_INDICATOR&&RD_ECONOMIES.includes(economy)){
     const {renderRdInterpretation}=await import('./rd-interpretation.js');
     if(!active())return;
-    renderRdInterpretation(rdBody,{economy,response:main.value,plot,years,reset});
-   }else{
+    renderRdInterpretation(special,{economy,response:main.value,plot,years,reset});
+   }else if(changeFor(indicator)){
     const {changeSeries,renderChange}=await import('./change-interpretation.js');
     if(!active())return;
     // Only read the extra operands on expansion. Reuse the chart's exact responses.
     const series=await changeSeries(indicator,plan.results,code=>
      read(inputFor({...plan.spec,indicator:code}),true,plan.controller.signal));
     if(!active())return;
-    renderChange(rdBody,{indicator,series,years,plot,reset});
+    renderChange(special,{indicator,series,years,plot,reset});
+   }else{
+    special.replaceChildren();
+    if(years){
+     const back=btn('explorer-change-reset','返回自動比較');
+     back.onclick=()=>reset(null);seriesBox.append(back);
+    }
    }
    if(plan.focusRdSummary)rdSummary.focus({preventScroll:true});
   }catch{
    if(!active())return;
    const retry=btn('explorer-change-retry','重試解讀');
    retry.addEventListener('click',()=>refresh(true));
-   rdBody.replaceChildren(html('p','解讀所需的數據暫時未能載入。'),retry);
+   special.replaceChildren(html('p','解讀所需的數據暫時未能載入。'),retry);
   }
  }
  rdDetails.addEventListener('toggle',()=>{
@@ -243,6 +279,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   if(main?.status==='fulfilled'&&spec.economy==='MUS'&&spec.indicator===RD_INDICATOR){
    plot.append(html('p','毛里裘斯研發調查按截至 6 月的財政年度統計。未能核對同期間的原額，暫只列網站比重。','trend-note'));
   }
+  all.hidden=!main?.value?.snapshot;
   showInterpretation(plan);
   const received=[...byCode.values()],complete=byCode.size===codes.length;
   metrics.setAttribute('aria-busy',String(!complete));
@@ -269,7 +306,8 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
  function refresh(focusRdSummary=false){
   clearTimeout(timer);overview?.controller.abort();overview=null;resetComparison();showSelection();
   const spec=current();metrics.replaceChildren();trend.hidden=true;retry.hidden=true;
-  rdDetails.hidden=!(spec&&(changeFor(spec.indicator)||(spec.indicator===RD_INDICATOR&&RD_ECONOMIES.includes(spec.economy))));
+  all.open=false;all.hidden=true;list.replaceChildren();
+  rdDetails.hidden=!spec;
   if(rdDetails.hidden)rdDetails.open=false;
   rdBody.replaceChildren();
   metrics.setAttribute('aria-busy',String(Boolean(spec)));
