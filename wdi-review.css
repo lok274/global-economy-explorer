@@ -154,3 +154,15 @@
  .bench-row a:first-of-type,.bench-row span{grid-column:2/-1;text-align:left}
  .bench-row span{font-weight:600}
 }
+
+/* Stage 145 */
+#bench-evolution{margin:8px 0;padding:0 10px;background:#f6fafb;border:1px solid #c9dddf;border-radius:8px;overflow-wrap:anywhere}
+#bench-evolution[open]{padding-bottom:10px}
+#bench-evolution .explorer-plot svg{max-width:540px}
+#bench-evolution button[aria-pressed=true]{background:#155d68;color:white}
+#bench-evolution .explorer-fields label:only-child{grid-column:1/-1}
+#bench-evolution .explorer-metric{border-left:4px solid #176c76}
+#bench-evolution .bench-list{padding:0 5px;background:white;border-radius:6px}
+.evo-record{border-bottom:1px solid var(--line);padding-top:6px}
+#bench-evolution .explorer-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}
+@media(max-width:400px){#bench-evolution .explorer-actions{grid-template-columns:1fr 1fr}}
