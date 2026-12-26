@@ -1,14 +1,25 @@
 import {changeFor,latestPair,observed,ratioChange,markComparisonYears} from './change-model.js';
 import {comparisonDOM} from './comparison-ui.js';
 import {INDICATORS} from './simple-query.js';
+import {labourChange,renderLabour} from './labour-change.js';
 
 const delta=([start,end])=>end-start;
 const sum=values=>values.reduce((a,b)=>a+b,0);
 const ageNames=['0–14 歲','15–64 歲','65 歲及以上'];
-const valid=(code,row)=>observed(row)&&(
+const valid=(code,row,kind)=>observed(row)&&(
  code==='SP.POP.TOTL'?row.value>0:
- /^SP\.POP\.\d/.test(code)?row.value>=0&&row.value<=100:
+ (kind==='labour'||/^SP\.POP\.\d/.test(code))?row.value>=0&&row.value<=100:
  code==='SP.POP.GROW'||row.value>=0);
+
+export async function changeSeries(indicator,results,read){
+ const {codes}=changeFor(indicator);
+ // Check the entire chart first. Its failed series can be the last operand.
+ for(const code of codes){
+  const result=results.get(code);
+  if(result?.status==='rejected')throw result.reason;
+ }
+ return Promise.all(codes.map(async code=>results.has(code)?results.get(code).value:read(code)));
+}
 
 function income([published,gdp,pop]){
  const {start,end,numerator,denominator}=ratioChange(gdp,pop);
@@ -33,19 +44,20 @@ export function interpret(indicator,series,custom){
  if(!option||!base||series.length!==option.codes.length||series.some((s,i)=>
   s.indicator!==option.codes[i]||s.economy!==base.economy||s.first!==base.first||s.last!==base.last||
   s.snapshot!==base.snapshot||s.updated!==base.updated))return {error:'資料版本或查詢範圍不同，請重新載入後再試。'};
- const rows=series.map(s=>new Map(s.rows.filter(row=>valid(s.indicator,row)).map(row=>[row.year,row.value])));
+ const {kind,unit,topic}=option;
+ const rows=series.map(s=>new Map(s.rows.filter(row=>row.year>=s.first&&row.year<=s.last&&valid(s.indicator,row,kind)).map(row=>[row.year,row.value])));
  const shared=[...rows[0].keys()].filter(y=>rows.every(r=>r.has(y)));
  const years=custom||latestPair(shared);
  if(!years)return {error:'範圍內沒有連續兩年具備所有資料。可擴大年份範圍，或自訂兩個有數據的年份。'};
- if(years[0]>=years[1])return {error:'請選兩個不同的年份，才能比較變化。'};
+ if(years.length!==2||!years.every(Number.isInteger)||years[0]>=years[1])return {error:'請按先後選兩個不同的年份，才能比較變化。'};
  const missing=[];
  for(const y of years){
   rows.forEach((r,i)=>{if(!r.has(y))missing.push(y+' 年'+INDICATORS[option.codes[i]][0])});
  }
  if(missing.length)return {error:'缺少可比較數值或屬預測年份。'+missing.join('、')+'。'};
  const values=rows.map(r=>years.map(y=>r.get(y)));
- const {kind,unit}=option;
- const data={income,trade,people}[kind](values,years[1]-years[0]);
+ const data=kind==='labour'?labourChange(topic,values,option.codes.indexOf(indicator)):
+  {income,trade,people}[kind](values,years[1]-years[0]);
  return {kind,unit,years,values,data};
 }
 
@@ -83,7 +95,9 @@ export function renderChange(host,{indicator,series,years,plot,reset}){
   const item=html('li',label+' · ');item.append(html('b',value));list.append(item);
  }
  host.append(html('h3',first+' → '+last+' 年'),note((years?'按自訂起訖年比較':'選取資料齊全的最近連續兩年')+'，排除 F 預測值。'),headline,list);
- if(kind==='income'){
+ if(kind==='labour'){
+  renderLabour(d,{summary,line,note:t=>host.append(note(t))});
+ }else if(kind==='income'){
   const u=unit+'／人';
   summary('人均 GDP 變化（WDI）',change(delta(d.published),u),pair(d.published,''));
   line('GDP 總額貢獻',change(d.numerator,u));

@@ -161,3 +161,21 @@ node scripts/wdi-snapshots/pages.js "$(git rev-parse HEAD)" /path/to/verified-wd
 - 選總人口、[年度人口增長率](https://databank.worldbank.org/metadataglossary/2/series/SP.POP.GROW) 或三個年齡層佔比。期內增幅為總人口差除以期初人口。期內年均複合增長率以期末除以期初人口，再取相隔年數的方根減一。WDI 公布的年度人口增長率以對數計算。分組人數由各年總人口乘該組佔比估算，列明與總增減的餘差，不推算出生、死亡或遷移成因。
 
 執行 `node tests/canada-rd-interpretation.test.js` 可重驗這些計算。自動化測試沿用現有 CI 入口，不寫入正式研究資料。
+
+## Stage 142　勞動市場變化分析
+
+在世界地圖或經濟體的 WDI 檔案中，選擇以下指標並展開「解讀變化」。沿用現有世界銀行 WDI 的 ILO 模型估計。選用同一經濟體、同一快照與相同更新日期的比率，不混合不同版本。只有展開時才補讀所需序列。預設比較各項皆有值的最近連續兩年，可自訂相隔多年的起訖年。缺值、未回傳、標為 F 或不在 0 至 100 範圍內的比率不參與計算。可在「查看原值及來源」核對未捨入的輸入值。
+
+| 指標入口 | 解讀方式 |
+|---|---|
+| [就業人口比率](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.EMP.TOTL.SP.ZS)、[勞動參與率](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.TLF.CACT.ZS)、[整體失業率](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.UEM.TOTL.ZS) | 以 15 歲及以上人口為基礎，分列勞動參與率與失業率對就業人口比率變化的貢獻，另列與公布變化的差額。 |
+| [青年失業率](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.UEM.1524.ZS) | 15 至 24 歲青年失業率減整體失業率。整體包括青年。 |
+| 女性、男性失業率 | 女性減男性。各項分母為該組的勞動人口。 |
+| 農業、工業、服務業就業佔比 | 顯示各業佔總就業的比重及變化，保留三項原值的合計。比重變化無法直接推算新增職位數。 |
+| [受薪工作者](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.EMP.WORK.ZS)、[脆弱就業](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.EMP.VULN.ZS)佔比 | 分別列出兩項佔總就業的比重及變化。脆弱就業涵蓋自營工作者（沒有僱員）及無酬家庭從業員。兩類合計未必等於 100%，不據此推算其他類別或評定整體工作質素。 |
+
+以 P、U 代表按百分數輸入的勞動參與率、失業率。重算就業人口比率為 P × (1 − U / 100)。先換 P 和先換 U 兩種次序各佔一半，得出參與率貢獻 ΔP × (1 − 平均 U / 100) 和失業率貢獻 −ΔU × 平均 P / 100。平均值採用兩個端點。兩項相加等於重算變化，公布變化與重算變化的差額另列。所有變化均用百分點表示，沒有推斷因果關係。
+
+失業率比較同時列出帶符號的差額 D 和差距大小。差距變化採用 |D 終值| − |D 初值|。例如香港 2024 至 2025 年，女性減男性由 −1.266 變至 −1.074 個百分點，帶符號的差額增加 0.192 個百分點，差距收窄 0.192 個百分點。
+
+執行 `node tests/canada-rd-interpretation.test.js` 可覆核 11 個入口、貢獻合計、差距正負轉換和缺值處理。此測試沿用原有 GitHub CI 步驟。

@@ -121,15 +121,11 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
     if(!active())return;
     renderRdInterpretation(rdBody,{economy,response:main.value,plot,years,reset});
    }else{
-    const {renderChange}=await import('./change-interpretation.js');
+    const {changeSeries,renderChange}=await import('./change-interpretation.js');
     if(!active())return;
     // Only read the extra operands on expansion. Reuse the chart's exact responses.
-    const series=await Promise.all(changeFor(indicator).codes.map(code=>{
-     const result=plan.results.get(code);
-     if(result?.status==='fulfilled')return result.value;
-     if(result)throw result.reason;
-     return read(inputFor({...plan.spec,indicator:code}),true,plan.controller.signal);
-    }));
+    const series=await changeSeries(indicator,plan.results,code=>
+     read(inputFor({...plan.spec,indicator:code}),true,plan.controller.signal));
     if(!active())return;
     renderChange(rdBody,{indicator,series,years,plot,reset});
    }
