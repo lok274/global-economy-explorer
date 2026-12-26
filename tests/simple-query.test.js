@@ -890,6 +890,59 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await cb('reuse').events.click();assert.equal(crossReads.length,13);await cb('run').events.click();assert.equal(crossReads.length,25);
  let releaseCross;crossHold=new Promise(r=>releaseCross=r);const waitingCross=cb('run').events.click();assert.equal(crossReads.length,37);await cb('run').events.click();assert.equal(crossReads.length,37);
  get('query-from').value='2020';get('query-from').events.input();releaseCross();await waitingCross;crossHold=null;assert.equal(cr().length,0);assert.equal(cb('retry').hidden,true);assert.equal(cb('reuse').hidden,true);assert.equal(cb('clear').disabled,true);
+ // Explorer selections, comparison sources and recovery of the optional UIS supplement.
+ {
+  const {mountExplorer}=await import('../review/map-explorer.js');
+  const {uisSource}=await import('../review/simple-query.js');
+  class ExplorerEl extends El{
+   get lastChild(){return this.children.at(-1)}
+   style={};
+   removeAttribute(k){delete this.attributes[k]}
+   contains(node){return flatten(this).includes(node)}
+   getBoundingClientRect(){return {width:320,height:160}}
+   querySelector(cls){return flatten(this).find(e=>e.className===cls.slice(1))}
+  }
+  const ids=new Map(),location={href:'https://example.invalid/wdi-review.html?economy=HKG&view=1#map'};
+  const view={location,history:{state:{v:1},replaceState(state,_,url){assert.equal(state,this.state);location.href=url.href}}};
+  const make=tag=>new ExplorerEl(tag,d),d={defaultView:view,createElement:make,createElementNS:(_,tag)=>make(tag),
+   createTextNode:text=>Object.assign(make('text'),{textContent:text}),register:e=>ids.set(e.id,e),
+   getElementById(id){if(!ids.has(id))ids.set(id,make('div'));return ids.get(id)}};
+  const el=id=>d.getElementById(id),child=(root,id)=>flatten(el(root)).find(e=>e.id===id);
+  const field=id=>child('explorer-controls','explorer-'+id),select=(e,value)=>{e.value=value;e.events.change()};
+  const rd='GB.XPD.RSDV.GD.ZS',sourceVersion='20261207-ffe9f8e4',supplement={sourceVersion,status:'provisional',release:'2026-11-24'};
+  let calls=0,attempt=0;
+  async function query(input){
+   calls++;const s=querySpec(input,now()),uis=s.economy==='CAN'&&s.indicator===rd;
+   if(uis&&++attempt===2)throw Error('offline');
+   const rows=[mk(2024,1.25),uis&&attempt>=3?{...mk(2025,1.5),supplement}:mk(2025,null),mk(2026,null)];
+   return {...s,rows:rows.filter(p=>p.year<=s.last),supplementUnavailable:uis&&attempt===1};
+  }
+  mountExplorer(d,{initialEconomy:'HKG',now,query});await Promise.resolve();
+  field('add').events.click();select(child('explorer-map','map-economy'),'CAN');field('add').events.click();
+  assert.equal(location.href,'https://example.invalid/wdi-review.html?economy=CAN&view=1#map');
+  const search=field('indicator-search'),indicator=field('indicator');
+  search.value='研發';search.events.input();
+  assert.equal(calls,0);assert.equal(indicator.value,'NY.GDP.MKTP.KD.ZG');
+  assert.match(indicator.children.find(e=>e.value===indicator.value).textContent,/目前.*實質 GDP/);
+  select(indicator,rd);assert.equal(indicator.children.length,1);
+  await new Promise(resolve=>setTimeout(resolve,220));
+  const retry=field('retry'),latest=()=>el('explorer-metrics').children[0].children[1].title;
+  assert.match(el('explorer-status').textContent,/UNESCO UIS 補充未能載入，暫列 WDI 原值/);
+  assert.equal(retry.hidden,false);assert.equal(latest(),'1.25');
+  retry.events.click();assert.equal(latest(),'1.25');await new Promise(setImmediate);
+  assert.equal(retry.hidden,false);assert.equal(latest(),'1.25');
+  retry.events.click();await new Promise(setImmediate);
+  assert.equal(attempt,3);assert.equal(retry.hidden,true);assert.equal(latest(),'1.5');
+  assert.doesNotMatch(el('explorer-status').textContent,/未能載入/);
+  assert.ok(flatten(el('explorer-trend')).some(e=>e.attributes['data-source']==='uis'));
+  await el('explorer-compare').events.click();
+  assert.equal(child('query-chart','trend-year').value,'2024');
+  const links=flatten(el('query-chart').querySelector('.trend-sources')).filter(e=>e.tag==='a');
+  assert.equal(links.length,2);assert.match(links[0].href,/worldbank.org.*CAN/);
+  assert.equal(links[1].href,uisSource(sourceVersion));assert.equal(links[1].rel,'noopener noreferrer');
+  select(field('period'),'5');await field('raw').events.click();
+  assert.equal(child('query-chart','trend-year').value,'2025');
+ }
  const {reachableModuleGraph}=require('../scripts/site-manifest');
  const coldGraph=require('../scripts/site-manifest').moduleGraph('wdi-review.js');assert.equal(coldGraph.length,2);assert.ok(!coldGraph.includes('review/query-result.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/query-result.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/query-result.js'));
  assert.ok(reachableModuleGraph('wdi-review.js').includes('review/simple-query.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/trend-model.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/indicator-model.js'));assert.ok(reachableModuleGraph('wdi-review.js').includes('review/indicator-comparison.js'));for(const f of ['economy-map.js','economy-map-model.js','economy-map-data.js'])assert.ok(reachableModuleGraph('wdi-review.js').includes('review/'+f));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/trend-model.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/query-chart.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/query-chart.js'));assert.ok(!require('../scripts/site-manifest').moduleGraph('wdi-review.js').includes('review/legacy-review.js'));assert.ok(!reachableModuleGraph('app/core/bootstrap.js').includes('review/simple-query.js'));

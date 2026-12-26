@@ -16,6 +16,7 @@ export async function writeLandArea(cache,pointer,out){
    (years[year]??=Array(economies.length).fill(null))[index]=value;
   }
  }
+ if(!Object.keys(years).length)throw Error('Land area map has no usable observations');
  const payload=JSON.stringify({
   version:pointer.version,updated:pointer.updated,economies,years
  })+'\n';

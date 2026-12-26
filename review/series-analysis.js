@@ -161,6 +161,7 @@ export async function renderSeries(host,s,query,exact){
   const primary=full?await read(s.indicator):s;
   const period=exact&&!full;
   box.replaceChildren();
+  if(primary.rows.some(r=>r.supplementUnavailable))box.append(ui.html('p','UNESCO UIS 補充暫未能核實，以下只列可確認的數值。'));
   if(full)box.append(ui.html('p','以下採用完整歷年，其他圖表及專題維持所選期間。'));
   showSeries(box,primary,period);
   for(const codes of pairs.filter(p=>p.includes(s.indicator))){

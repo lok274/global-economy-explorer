@@ -13,6 +13,8 @@ export function queryCache(query,now=()=>new Date()){
   const work=Promise.resolve().then(()=>query(input,signal?{signal}:undefined)).then(result=>{
    const spec=querySpec(input,now());
    if(result.economy!==spec.economy||result.indicator!==spec.indicator||result.first!==spec.first||result.last!==spec.last)throw Error('查詢範圍不符');
+   // The verified WDI shard remains reusable; retry the unavailable overlay next time.
+   if(result.supplementUnavailable)return result;
    current.set(key,{result,at:now().getTime()});if(current.size>32)current.delete(current.keys().next().value);
    return result;
   });

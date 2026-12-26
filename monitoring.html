@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-HK" data-release-scope="scope-6aca425776bbe999">
+<html lang="zh-HK" data-release-scope="scope-a65200528e18ca1c">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
@@ -8,7 +8,7 @@
 <title>簡易系統管理 | Global Economy Explorer</title>
 <link rel="stylesheet" href="./governance.css">
 <link rel="stylesheet" href="./monitoring.css">
-<script type="application/x-gese-archive" data-src="./runtime/monitoring-30e3c907dfd673e61e9972e3/monitoring/console.js"></script>
+<script type="application/x-gese-archive" data-src="./runtime/monitoring-465e08db40546817ea17aa84/monitoring/console.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">跳至主要內容</a>
@@ -26,7 +26,13 @@
    <div><h2>網站及最近監察</h2><p>本頁已載入；不代表全站或資料 API 即時正常。</p><p id="monitor-detail">未查詢 GitHub 紀錄。</p><div class="ops-links"><a href="https://github.com/lok274/global-economy-explorer/actions/workflows/data-observability.yml" target="_blank" rel="noopener noreferrer">監察紀錄 ↗</a><a id="monitor-run" hidden target="_blank" rel="noopener noreferrer">最近執行詳情 ↗</a></div></div><span id="monitor-status" class="chip neutral">未驗證</span>
   </section>
   <section class="ops-row" id="sources">
-   <div><h2>數據來源</h2><p id="source-detail">等待讀取已登記基線。</p><p>未直接探測 API；即時數據查詢或監察紀錄可供確認來源情況。缺值不當作零。</p><a href="./wdi-review.html">查詢官方數據 ↗</a></div><span id="source-status" class="chip neutral">未驗證</span>
+   <div><h2>數據來源 · 正式研究基線</h2><p id="source-detail">等待讀取已登記基線。</p><p>未直接探測 API；即時數據查詢或監察紀錄可供確認來源情況。缺值不當作零。</p><a href="./wdi-review.html">查詢官方數據 ↗</a></div><span id="source-status" class="chip neutral">未驗證</span>
+  </section>
+  <section class="ops-row">
+   <div><h2>探索快照</h2><p id="snapshot-detail">按下方按鈕核對本站的擷取日期與版本。</p><p>只讀取版本標記，不會重新擷取數據。</p></div><span id="snapshot-status" class="chip neutral">未驗證</span>
+  </section>
+  <section class="ops-row">
+   <div><h2>GitHub Pages</h2><button id="check-pages" class="btn secondary" type="button">核對 Pages 及探索快照</button><p id="pages-detail" role="status">按需讀取最近一次工作流。</p><p>工作流可能略過部署。即使部署成功，仍須另行比對線上檔案。</p><div class="ops-links"><a href="https://github.com/lok274/global-economy-explorer/actions/workflows/wdi-pages.yml" target="_blank" rel="noopener noreferrer">Pages 紀錄 ↗</a><a id="pages-run" hidden target="_blank" rel="noopener noreferrer">最近執行詳情 ↗</a></div></div><span id="pages-status" class="chip neutral">未驗證</span>
   </section>
   <section class="ops-row" id="publication">
    <div><h2>資料完整性</h2><p id="integrity-detail">等待讀取部署基線。</p><a href="./governance.html?archive=1#sources">已登記快照及來源 ↗</a></div><span id="integrity-status" class="chip neutral">未驗證</span>
@@ -35,7 +41,7 @@
    <div><h2>基本安全</h2><p>安全預檢、秘密形狀掃描、公開資料分類、CSP 及歷史完整性檢查仍由現有流程執行。不能只憑工作流成功判定網站完全安全。</p><a href="./security.html">安全檢查及事件應變 ↗</a></div><span class="chip neutral">保留檢查</span>
   </section>
   <section class="ops-row">
-   <div><h2>自動測試及發布</h2><p id="ci-detail">未查詢 GitHub 紀錄。</p><p>最近工作流不一定對應目前線上版本；合併、發布仍由維護者控制。</p><div class="ops-links"><a href="https://github.com/lok274/global-economy-explorer/actions/workflows/research-validation.yml" target="_blank" rel="noopener noreferrer">測試紀錄 ↗</a><a id="ci-run" hidden target="_blank" rel="noopener noreferrer">最近執行詳情 ↗</a><a href="https://github.com/lok274/global-economy-explorer/pulls" target="_blank" rel="noopener noreferrer">PR 及變更 ↗</a></div></div><span id="ci-status" class="chip neutral">未驗證</span>
+   <div><h2>自動測試及發布驗收</h2><p id="ci-detail">未查詢 GitHub 紀錄。</p><p>最近工作流不一定對應目前線上版本；合併、發布仍由維護者控制。</p><div class="ops-links"><a href="https://github.com/lok274/global-economy-explorer/actions/workflows/research-validation.yml" target="_blank" rel="noopener noreferrer">測試紀錄 ↗</a><a id="ci-run" hidden target="_blank" rel="noopener noreferrer">最近執行詳情 ↗</a><a href="https://github.com/lok274/global-economy-explorer/pulls" target="_blank" rel="noopener noreferrer">PR 及變更 ↗</a></div></div><span id="ci-status" class="chip neutral">未驗證</span>
   </section>
   <section class="ops-row">
    <div><h2>備份與復原</h2><p>保留現有本機備份、驗證及隔離復原工具。外部私人備份是否存在及可恢復，這個網頁無法自動證明。</p><div class="ops-links"><a href="./recovery.html">備份與復原工具 ↗</a><a href="./docs/security-framework.md">私人 Git 備份指引 ↗</a></div></div><span class="chip neutral">需人工確認</span>

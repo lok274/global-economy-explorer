@@ -10,7 +10,7 @@ export function position(data,k,c,common){
  const {rows,median}=rankMembers(data,k,common);
  if(rows.length!==common.length)return null;
  const own=rows.find(r=>r.code===c);
- return {...own,year:data.year,median,gap:own.value-median};
+ return {...own,year:data.year,median,gap:median===null?null:own.value-median};
 }
 
 function cohort(a,b,c,mode){

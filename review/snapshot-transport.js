@@ -90,11 +90,16 @@ function createSnapshotReader(base,fetcher,{pause=wait}={}){
    rows.push(row?{year,value:row[1],status:row[2],footnote:row[3],returned:true}:
     {year,value:null,status:'',footnote:'',returned:false,...(year>meta.last?{snapshotUncovered:true}:{})});
   }
+  let supplementUnavailable=false;
   if(spec.indicator===RD_INDICATOR&&validRDIndex(meta.rdSupplement)&&meta.rdSupplement.economies.includes(spec.economy)&&
      rows.some(row=>row.value===null&&!row.snapshotUncovered)){
    const supplement=await readSupplement(meta);
    signal?.throwIfAborted();
-   if(supplement){
+   if(!supplement){
+    // Preserve the WDI coverage flags. A failed overlay does not establish absence.
+    supplementUnavailable=true;
+    for(const row of rows)if(row.value===null&&!row.snapshotUncovered)row.supplementUnavailable=true;
+   }else{
     for(const [year,value,status] of supplement.rows[spec.economy]){
      const row=rows[year-spec.first];
      if(row?.value===null){
@@ -105,7 +110,7 @@ function createSnapshotReader(base,fetcher,{pause=wait}={}){
     }
    }
   }
-  return {...spec,rows,updated:meta.updated,fetchedAt:meta.fetchedAt,snapshot:meta.version,uis:meta.rdSupplement?.version??'none'};
+  return {...spec,rows,...(supplementUnavailable?{supplementUnavailable}:{}),updated:meta.updated,fetchedAt:meta.fetchedAt,snapshot:meta.version,uis:meta.rdSupplement?.version??'none'};
  };
 }
 

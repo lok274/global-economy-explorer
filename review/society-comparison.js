@@ -181,7 +181,7 @@ export async function mountComparison(host,{c,context,policy,preset,indicators,s
    if(task.aborted)return;
    active.abort();
    const retry=btn('soc-retry','重試年度數據');retry.onclick=render;
-   out.replaceChildren(retry);status.textContent='年度資料未能通過讀取或版本檢查，已清除舊結果。';
+   out.replaceChildren(retry);status.textContent='年度資料未能通過讀取或版本檢查，已清除舊結果。若快照已更新，請重新載入頁面。';
   }
  }
  from.s.onchange=to.s.onchange=reset;

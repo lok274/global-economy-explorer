@@ -1,5 +1,6 @@
 import {ECONOMIES,INDICATORS} from './simple-query.js';
 import {comparisonDOM,renderTrendPlot} from './comparison-ui.js';
+import {comparable,comparisonNote} from './trend-model.js';
 import {value} from './benchmark-model.js';
 import {evolution,transitions,standing,history} from './evolution-model.js';
 
@@ -21,7 +22,7 @@ export async function mountEvolution(host,{end,k,c,mode,stop,years,raw,details,n
  let request;
  const note=t=>html('p',t);
  const names=group=>group.map(code=>ECONOMIES[code]).join('、');
- const unit=gapUnit(k);
+ const unit=gapUnit(k),allowGap=comparable(k);
  const gap=x=>diff(x)+' '+unit;
 
  function summary(a,b,r){
@@ -30,7 +31,12 @@ export async function mountEvolution(host,{end,k,c,mode,stop,years,raw,details,n
   metric.append(html('span','固定樣本 · '+r.common.length+' 地'),
    html('strong','第 '+a.rank+' 名 → 第 '+b.rank+' 名'),
    note(change+'，百分位由 '+num(a.percentile)+' 變為 '+num(b.percentile)+'。'));
-  const delta=b.value-a.value,width=Math.abs(b.gap)-Math.abs(a.gap);
+  const delta=b.value-a.value;
+  if(!allowGap){
+   out.append(note(comparisonNote),metric,note('本地原值 '+num(a.value)+' → '+num(b.value)+' '+INDICATORS[k][1]+'（'+gap(delta)+'）。'));
+   return;
+  }
+  const width=Math.abs(b.gap)-Math.abs(a.gap);
   const scale=Math.max(...[a.value,b.value,a.median,b.median].map(Math.abs));
   const size=Math.abs(width)<=4*Number.EPSILON*scale?0:width;
   const sign=x=>x===0?'等於':x>0?'高於':'低於';
@@ -97,7 +103,9 @@ export async function mountEvolution(host,{end,k,c,mode,stop,years,raw,details,n
   if(last-a.year>10)box.firstChild.textContent+='（另讀 '+(last-a.year-1)+' 年）';
   let task,done=false;
   function chart(series){
-   const field=select('evo-field','走勢',[['rank','排名'],['percentile','百分位'],['gap','與中位數差距']]);
+   const fieldsList=[['rank','排名'],['percentile','百分位']];
+   if(allowGap)fieldsList.push(['gap','與中位數差距']);
+   const field=select('evo-field','走勢',fieldsList);
    const sample=select('evo-sample','固定樣本',[['ends','兩端有值'],['full','每年有值']]);
    field.s.value='rank';sample.s.value='ends';
    const fields=html('div','','explorer-fields'),plot=html('div','','explorer-plot');
@@ -116,7 +124,7 @@ export async function mountEvolution(host,{end,k,c,mode,stop,years,raw,details,n
      rankCount:rank?n:0,unit:label,format:num,includeZero:key==='gap'});
     lines.replaceChildren();
     for(const {year,point:p} of rows){
-     lines.append(note(year+' · '+(p?'第 '+p.rank+' 名 · 百分位 '+num(p.percentile)+' · 差距 '+gap(p.gap):'無法比較')));
+     lines.append(note(year+' · '+(p?'第 '+p.rank+' 名 · 百分位 '+num(p.percentile)+(allowGap?' · 差距 '+gap(p.gap):''):'無法比較')));
     }
    }
    field.s.onchange=sample.s.onchange=draw;draw();
@@ -147,7 +155,7 @@ export async function mountEvolution(host,{end,k,c,mode,stop,years,raw,details,n
     if(signal.aborted)return;
     task.abort();
     const retry=btn('evo-trend-retry','重試走勢');retry.onclick=load;
-    pane.replaceChildren(note('未能讀齊中間年份。'),retry);
+    pane.replaceChildren(note('未能讀齊中間年份。如快照已更新，請重新載入整個頁面。'),retry);
    }
   }
   box.ontoggle=load;
@@ -170,12 +178,13 @@ export async function mountEvolution(host,{end,k,c,mode,stop,years,raw,details,n
    if(r.before&&r.after){
     summary(r.before,r.after,r);
     out.append(note('名次反映數值高低，不能單憑升跌判斷表現。'));
-    crossings(a,r);trend(a,r.common,signal);
+    if(allowGap)crossings(a,r);
+    trend(a,r.common,signal);
    }else out.append(note(!r.common.includes(c)?'本地至少一年缺值，無法比較名次。':'共同樣本少於兩地，不計排名。'));
    records(a,r);signals(a);
   }catch{
    if(signal.aborted)return;
-   message.textContent='起始年資料暫不可用。';
+   message.textContent='起始年資料暫不可用。如快照已更新，請重新載入整個頁面。';
    const retry=btn('evo-retry','重試比較');retry.onclick=run;out.replaceChildren(retry);
   }
  }

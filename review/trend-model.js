@@ -1,5 +1,7 @@
 // Derived illustrations over the selected interval; never official observations.
 import { ECONOMIES,INDICATORS,fetchQuery } from "./simple-query.js";
+export const comparable=k=>k!=='SI.POV.NAHC'&&k!=='SI.POV.GINI';
+export const comparisonNote='各地貧窮線或收入與消費調查口徑不同。排序只反映原值高低，請分開閱讀各地變化，不計跨地差值。';
 const MODES=['raw','growth','index'];
 export const chartable=row=>row?.returned!==false&&Number.isFinite(row?.value);
 export function hasTrendSegment(sets){

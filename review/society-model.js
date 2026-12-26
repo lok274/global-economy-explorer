@@ -1,5 +1,6 @@
 // Each lens supplies a question and a measurable context. The latter cannot identify a policy effect.
 import {INDICATORS,ECONOMIES} from './simple-query.js';
+import {comparable} from './trend-model.js';
 import {value} from './benchmark-model.js';
 
 export const lenses={
@@ -62,7 +63,7 @@ export const lenses={
  }
 };
 
-export const comparable=k=>k!=='SI.POV.NAHC'&&k!=='SI.POV.GINI';
+export {comparable};
 export const deltaUnit=k=>INDICATORS[k][1]==='%'?'個百分點':INDICATORS[k][1]==='指數'?'點':INDICATORS[k][1];
 
 // Fixed-term, fully amortising monthly instalment. Principal and result share a unit.
