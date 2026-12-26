@@ -181,11 +181,12 @@ export async function mountBenchmark(host,s,custom,signal){
   box.append(grid,names,html('p','按年比較兩項比率的升跌。增長加快可包括跌幅收窄，通脹回落不一定表示物價下跌。'),history);
   body.append(box);
  }
- function evolutionPanel(k,mode){
-  const box=details('bench-evolution','排名與差距演變'),target=html('div');
+ function analysisPanel(k,mode,recovery=false){
+  const box=recovery?details('bench-recovery','經濟韌性與復甦'):details('bench-evolution','排名與差距演變');
+  const target=html('div');
   body.append(box);box.append(target);
   const end=data;
-  if(aggregate||end.year===index.first){
+  if(!recovery&&(aggregate||end.year===index.first)){
    target.append(html('p',aggregate?'歐盟為合計，不計排名演變。':'快照首年沒有更早年份可比較。'));return;
   }
   const life=AbortSignal.any([signal,session.signal]);
@@ -197,12 +198,12 @@ export async function mountBenchmark(host,s,custom,signal){
    const stop=AbortSignal.any([life,pending.signal]);
    target.replaceChildren(html('p','正在開啟歷年比較…'));
    try{
-    const {mountEvolution}=await import('./evolution.js');
-    if(!stop.aborted)await mountEvolution(target,{end,k,c,mode,stop,years,raw,details,num,diff,gapUnit,
+    const mount=recovery?(await import('./recovery.js')).mountRecovery:(await import('./evolution.js')).mountEvolution;
+    if(!stop.aborted)await mount(target,{end,k,c,mode,stop,years,raw,details,num,diff,gapUnit,
      read:async(y,cancel)=>validateYear(await load(y,cancel),index,y)});
    }catch{
     if(stop.aborted)return;
-    const b=btn('evo-retry','重試開啟');b.onclick=open;target.replaceChildren(b);
+    const b=btn(recovery?'rec-retry':'evo-retry','重試開啟');b.onclick=open;target.replaceChildren(b);
    }
   }
   box.ontoggle=open;
@@ -213,7 +214,8 @@ export async function mountBenchmark(host,s,custom,signal){
   body.replaceChildren();
   const k=indicator.s.value;
   drawRank(k,group.s.value);
-  evolutionPanel(k,group.s.value);
+  analysisPanel(k,group.s.value);
+  analysisPanel(k,group.s.value,true);
   insights(group.s.value);
   cyclePanel();
   const notes=details('bench-method','比較方法及來源');

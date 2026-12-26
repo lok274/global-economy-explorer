@@ -166,3 +166,16 @@
 .evo-record{border-bottom:1px solid var(--line);padding-top:6px}
 #bench-evolution .explorer-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}
 @media(max-width:400px){#bench-evolution .explorer-actions{grid-template-columns:1fr 1fr}}
+
+/* Stage 146 */
+#bench-recovery{margin:8px 0;padding:0 10px;background:#f6fafb;border:1px solid #c9dddf;border-radius:8px;overflow-wrap:anywhere}
+#bench-recovery[open]{padding-bottom:10px}
+#bench-recovery .explorer-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+#bench-recovery button[aria-pressed=true],#rec-run{background:#155d68;color:#fff}
+#rec-run{width:100%}
+#rec-summary{border-left:4px solid #176c76}
+#rec-summary p{font-size:13px}
+#rec-plot{max-width:540px}
+.rec-row{border-bottom:1px solid var(--line);padding:6px}
+.rec-row[aria-current]{background:#d2eeea}
+#bench-recovery .bench-list{background:white;border-radius:6px}
