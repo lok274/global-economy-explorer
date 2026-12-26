@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),{createHash,webcrypto}=require('node:crypto');
 const {verifyPackage,sourceCommit,referenceProbeTargets}=require('./release-management');
 const {verifySnapshot}=require('./disaster-recovery');
+const {validateStartup}=require('./browser-quality');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const need=(ok,msg)=>{if(!ok)throw Error(msg)};
 const ENV=['production','preview','development'],CONCURRENCY=8,MAX_TARGETS=256,MAX_BYTES=24*1024*1024;
@@ -36,8 +37,10 @@ async function validateReportSet(commit,manifests,snapshot,restore,front,perf,ho
  need(restore.assessment.checkpointTarget==='within-target'&&restore.assessment.restoreTarget==='within-target','Isolated recovery target not met');
  checkDigest(front,'Frontend');
  need(front.kind==='accessibility-browser-quality'&&front.sourceCommit===commit&&front.sourceScope===scope&&front.packageId===preview.packageId&&front.staticStatus==='pass'&&Array.isArray(front.staticPages)&&front.staticPages.length===PAGES.length&&PAGES.every(page=>front.staticPages.filter(r=>r.page===page&&r.passed===true&&Array.isArray(r.checks)&&r.checks.length>0&&r.checks.every(c=>c.passed===true)).length===1), 'Frontend evidence mismatch or not passed');
- const notRun=allowBrowserNotRun&&front.browser?.status==='not-run'&&['no-working-installed-chromium','browser-launch-unavailable'].includes(front.browser.reason)&&Array.isArray(front.browser.checks)&&front.browser.checks.length===0;
- need(front.browser?.status==='pass'||notRun,'Frontend evidence mismatch or not passed');
+ const unavailable=front.browser?.status==='not-run'&&['no-working-installed-chromium','browser-launch-unavailable'].includes(front.browser.reason)&&Array.isArray(front.browser.checks)&&front.browser.checks.length===0;
+ const notRun=allowBrowserNotRun&&unavailable;
+ need(front.browser?.status==='pass'||notRun,unavailable?'Frontend evidence not-run ('+front.browser.reason+'). Recheck the same verified preview with --browser-required.':'Frontend evidence mismatch or not passed');
+ validateStartup(front.browser);
  const rows=front.browser.checks,viewports=front.browser.viewports;
  if(!notRun){
  need(Array.isArray(rows)&&Array.isArray(viewports)&&viewports.length===2&&viewports.some(v=>v.id==='desktop')&&viewports.some(v=>v.id==='narrow')&&rows.length===PAGES.length*2,'Incomplete browser coverage');
@@ -92,6 +95,13 @@ async function selectTargets(manifest,read){
  need(files.length<=MAX_TARGETS&&files.reduce((n,f)=>n+f.bytes,0)<=MAX_BYTES,'Production probe exceeds bounded policy');
  return {files,reference:{files:reference.files,expectedReleaseId:reference.expectedReferenceId,expectedCount:reference.expectedReferenceCount}};
 }
+// First and final HTTP statuses are retained in checks, even on a failed retry.
+function retrySummary(checks){
+ const retried=checks.filter(c=>Object.hasOwn(c,'retryFromHttp'));
+ const recovered=retried.filter(c=>c.status==='match').length;
+ return {attempted:retried.length,recovered,unresolved:retried.length-recovered,
+  fromHttp:Object.fromEntries(RETRY_HTTP.map(code=>[code,retried.filter(c=>c.retryFromHttp===code).length]))};
+}
 async function probeTargets(selection,{fetcher=fetch}={}){
  const {PRODUCTION_URL,safePath}=await import('../release/policy.js');
  const {files,reference}=selection;
@@ -130,7 +140,7 @@ async function probeTargets(selection,{fetcher=fetch}={}){
   }));
  }
  const matched=checks.filter(c=>c.status==='match').length;
- return {status:matched===checks.length?'match':'unverified',matched,total:checks.length,reference:{expectedReleaseId:reference.expectedReleaseId,expectedCount:reference.expectedCount,status:reference.files.length&&reference.files.every(p=>checks.some(c=>c.path===p&&c.status==='match'))?'match':'unverified'},checks};
+ return {status:matched===checks.length?'match':'unverified',matched,total:checks.length,retrySummary:retrySummary(checks),reference:{expectedReleaseId:reference.expectedReleaseId,expectedCount:reference.expectedCount,status:reference.files.length&&reference.files.every(p=>checks.some(c=>c.path===p&&c.status==='match'))?'match':'unverified'},checks};
 }
 async function verifyProduction(commit,releaseRoot,frontend,performance,hosting,snapshotDir,restoreReport,{fetcher=fetch,live=true}={}){
  need(/^[a-f0-9]{40}$/.test(commit),'Expected exact source commit');
@@ -184,10 +194,24 @@ async function operationalSummary(root,env){
   need(Array.isArray(probe.checks)&&probe.total>0&&probe.total<=MAX_TARGETS&&probe.matched===probe.total&&probe.checks.length===probe.total&&new Set(probe.checks.map(c=>c.path)).size===probe.total&&probe.checks.filter(c=>Object.hasOwn(c,'retryFromHttp')).length<=CONCURRENCY&&probe.checks.every(c=>{
    const f=inventory.get(c.path);return f&&c.status==='match'&&c.http===200&&c.expectedBytes===f.bytes&&c.bytes===f.bytes&&c.expectedSha256===f.sha256&&c.sha256===f.sha256&&(!Object.hasOwn(c,'retryFromHttp')||RETRY_HTTP.includes(c.retryFromHttp));
   }),'Live probe target result mismatch');
+  if(Object.hasOwn(probe,'retrySummary'))need(JSON.stringify(probe.retrySummary)===JSON.stringify(retrySummary(probe.checks)),'Live probe retry summary mismatch');
  }
  const artifact=name=>'\x60'+name+'-'+runId+'-'+attempt+'\x60';
  const row=(label,result,name)=>'| '+label+' | '+result+' | '+(name?artifact(name):'—')+' |';
  const release=trusted?'release-candidates':'release-manifests';
+ const browser=front.browser,missing=browser.status==='not-run';
+ const launch=browser.startup?.map(a=>a.command+' ('+a.outcome+')').join(' → ');
+ const retries=probe?.checks.filter(c=>Object.hasOwn(c,'retryFromHttp'))||[];
+ const followup=[];
+ if(missing){
+  followup.push('','### Browser recheck required','',
+   'Use a clean checkout of the recorded commit and a sandbox-enabled Chromium installation.',
+   trusted?'Extract '+artifact(release)+' into `release-output/`.':'Only manifests were retained. Create `release-output/` and build a fresh preview with `node scripts/release-management.js --package preview release-output/preview`.',
+   'Match the preview package ID `'+manifests[1].packageId+'` and run `node scripts/accessibility-management.js --assess release-output/preview --browser-required`.',
+   'Keep the new JSON separately. The original run remains not-run.');
+ }
+ if(retries.length)followup.push('','### Recovered production requests','',...retries.map(c=>'- HTTP '+c.retryFromHttp+' → 200, bytes and SHA-256 matched for `'+c.path+'`'));
+
  const lines=['## Operational evidence / 營運核驗摘要','',
   'Run: '+runId+' / attempt '+attempt+' ('+event+')',
   '', 'Source: \x60'+commit+'\x60 · scope: \x60'+scope+'\x60','',
@@ -196,12 +220,14 @@ async function operationalSummary(root,env){
   row('Change impact',impact?impact.impact.risk+' risk; '+impact.impact.changedCount+' paths; '+impact.impact.unknownPaths.length+' unknown; '+impact.impact.protectedChanges.length+' protected':'not-run (manual event)',impact?'change-impact':null),
   row('Fixed regression',regression.checks.length+'/'+regression.checks.length+' pass','regression'),
   row('Static frontend',front.staticPages.reduce((n,p)=>n+p.checks.length,0)+' checks pass','frontend-quality'),
-  row('Real browser',front.browser.status==='pass'?evidence.browserChecks+' checks pass':'not-run (browser unavailable)','frontend-quality'),
+  row('Real browser',missing?'not-run (browser unavailable) · '+browser.reason+' · 0 checks':evidence.browserChecks+' checks pass','frontend-quality'),
+  ...(browser.startup?[row('Browser startup',browser.startup.length+(browser.startup.length===1?' attempt':' attempts')+(launch?' · '+launch:''),'frontend-quality')]:[]),
   row('Performance budgets',evidence.performanceChecks+' checks pass','performance-assessment'),
   row('Hosting', 'pass (local rehearsal; provider not-run)','hosting-readiness'),
   row('Isolated source restore',evidence.restoredFiles+' files / '+evidence.restoredBytes+' bytes verified','recovery-rehearsal'),
   row('Full source snapshot',trusted?'retained on trusted branch':'not retained (manifest and rehearsal only)',trusted?'continuity-source':null),
-  row('Deployed production bytes',probe?probe.matched+'/'+probe.total+' match; reference match; '+probe.checks.filter(c=>Object.hasOwn(c,'retryFromHttp')).length+' transient retries recovered':'not-run (trusted manual probe only)',probe?'production-probe':null),
+  row('Deployed production bytes',probe?probe.matched+'/'+probe.total+' match; reference match; '+retries.length+' transient retries recovered':'not-run (trusted manual probe only)',probe?'production-probe':null),
+  ...followup,
   '', 'Original artifacts remain the evidence. This summary reflects a successful CI evidence collection step, not an authenticated attestation, deployment, publication approval, whole-site verification or measured production RPO/RTO.'];
  return lines.join('\n')+'\n';
 }

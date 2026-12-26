@@ -165,5 +165,26 @@ for(const search of ['?profile=CAN','?profile=USA&profile=HKG','?profile=bad',''
  await startApplication(invalid);
  assert.equal(invalid.redirected,'./wdi-review.html');
 }
+// Re-importing a failed module in the same document can return the cached
+// rejection. Only the user's action may reload the selected URL.
+for(const [file,search,button] of [
+ ['app/core/bootstrap.js','?profile=USA','profile-retry'],
+ ['wdi-review.js','?economy=HKG','module-retry'],
+ ['wdi-review.js','?review=1','module-retry']
+]){
+ let retry,attempts=0,reloads=0;
+ const url={search,hash:'',reload(){reloads++}};
+ const node={setAttribute(){},append(b){retry=b},replaceChildren(...nodes){retry=nodes.at(-1)}};
+ const context=vm.createContext({URLSearchParams,location:url,window:{location:url},console:{error(){}},
+  document:{getElementById:()=>node,createElement:()=>({setAttribute(){}})},addEventListener(){}});
+ const entry=new vm.SourceTextModule(read(file),{context,importModuleDynamically(){
+  attempts++;throw Error('synthetic HTTP 503')
+ }});
+ await entry.link(()=>new vm.SourceTextModule('export const ECONOMIES={HKG:"香港"}',{context}));
+ await entry.evaluate();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(attempts,1);assert.equal(reloads,0);assert.equal(retry.id,button);
+ assert.equal(retry.type,'button');retry.onclick();
+ assert.equal(reloads,1);assert.equal(url.search,search);assert.equal(retry.disabled,true);
+}
 console.log('Native module boundaries and the public research profile bootstrap verified. '+checks+' checks.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

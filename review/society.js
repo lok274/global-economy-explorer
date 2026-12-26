@@ -5,7 +5,7 @@ import {asia} from './society-asia.js';
 import {america} from './society-america.js';
 import {europe} from './society-europe.js';
 import {africa} from './society-africa.js';
-import {features,hkHouseholds,hkDeciles,hkSources} from './society-features.js';
+import {features,guides,hkHouseholds,hkDeciles,hkSources} from './society-features.js';
 import {lenses,housing,shocks,householdImpact} from './society-model.js';
 import {policies} from './society-policies.js';
 
@@ -50,11 +50,11 @@ export function mountSociety(host,origin,stop,snapshot){
  }
  shortcuts.append(clear);fields.append(label,region.l,topic.l,area.l,lens.l);
  const body=block('body'),intro=block('intro'),reading=block('case'),analysis=block('analysis');
- const compare=details('compare','逐年數據及跨地比較'),target=block('target');
+ const compare=details('compare','逐年數據及跨地比較 · 結構與購買力'),target=block('target');
  compare.append(target);
  body.append(intro,reading,analysis,compare);
  host.replaceChildren(note('選讀 169 個經濟體及歐盟合計。此處的選擇只影響本面板。'),shortcuts,fields,count,body);
- let c=origin,active,preset;
+ let c=origin,active,preset,guide;
  function cancel(){
   active?.abort();target.replaceChildren();
  }
@@ -69,7 +69,7 @@ export function mountSociety(host,origin,stop,snapshot){
    const {mountComparison}=await import('./society-comparison.js');
    if(signal.aborted)return;
    const stage=lens.s.value,context=lenses[stage];
-   await mountComparison(slot,{c,stage,context,policy:policies[stage],preset,
+   await mountComparison(slot,{c,stage,context,policy:policies[stage],preset,guide,
     indicators:context?.indicators??articles[c][5],signal,snapshot});
   }catch{
    if(signal.aborted)return;
@@ -98,7 +98,7 @@ export function mountSociety(host,origin,stop,snapshot){
  }
  function render(pair=false){
   const stage=lens.s.value,context=lenses[stage];
-  preset=pair;
+  preset=pair;guide=undefined;
   const [category,title,evidence,why,test,metrics,source,url]=articles[c];
   intro.replaceChildren(html('h3',name(c)),note(REGIONS[c]+' · '+category+(c==='EUU'?' · 只作區域背景':'')+' · '+(context?.title??'本地個案')));
   reading.replaceChildren(html('h4',title));
@@ -115,6 +115,7 @@ export function mountSociety(host,origin,stop,snapshot){
    }
    essay.append(html('b','甚麼結果會改變判斷？'),note(f.test));reading.append(essay);
   }
+  if(stage==='147')reading.append(research(category,metrics));
   analysis.replaceChildren();
   if(c==='HKG'&&(stage==='147'||stage==='149'))analysis.append(households());
   if(context)renderLens(stage,context);
@@ -122,6 +123,38 @@ export function mountSociety(host,origin,stop,snapshot){
   analysis.append(html('h4','可核對的背景指標'),note(list.map(k=>INDICATORS[k][0]).join('、')),
    note('背景數據不等於直接證據。展開下方比較才讀取數據，歷史調查不代表現況。'));
   return open();
+ }
+ function research(category,metrics){
+  const panel=details('guide','同題研究 · 選問題，對讀兩地個案');
+  const [partner,questions={}]=guides[c]??[];
+  const peers=codes.filter(x=>x!==c&&x!=='EUU'&&articles[x][0]===category);
+  const study=select('soc-guide-topic',partner?'研究問題':'研究指標',
+   metrics.map(k=>[k,questions[k]?.[0]??INDICATORS[k][0]]));
+  const peer=select('soc-guide-peer','同一主題的個案',peers.map(x=>[x,name(x)]));
+  peer.s.value=partner??peers.find(x=>articles[x][5].some(k=>metrics.includes(k)))??peers[0];
+  const fields=block('guide-fields','explorer-fields'),card=block('guide-reading','soc-card');
+  const focus=note('');
+  focus.setAttribute('role','status');
+  const apply=btn('soc-guide-run','套用兩地和指標，查看逐年比較');
+  fields.append(study.l,peer.l);
+  function preview(){
+   const code=peer.s.value,key=study.s.value,[title,unit]=INDICATORS[key];
+   const [,question,fact,,test,,source,url]=articles[code];
+   focus.textContent=ECONOMIES[c]+'與'+ECONOMIES[code]+' · '+title+'（'+unit+'）';
+   card.replaceChildren(html('h4',questions[key]?.[0]??articles[c][1]),
+    note(questions[key]?.[1]??'對照兩地相同年份的變化，再檢查調查涵蓋的人群與政策實施時間。'),
+    link(articles[c][6],articles[c][7]),html('h4',name(code)+' · '+question),
+    note(fact),link(source,url),html('b','如何核對另一個案？'),note(test));
+  }
+  apply.onclick=()=>{
+   guide={peer:peer.s.value,indicator:study.s.value};
+   const task=compare.open?open():undefined;
+   compare.open=true;compare.firstChild.focus();
+   return task;
+  };
+  study.s.onchange=peer.s.onchange=preview;
+  panel.append(fields,focus,card,note('兩地的制度與調查口徑可能不同。WDI 只供核對背景，不能證明因果。套用時會重設比較年期。'),apply);
+  preview();return panel;
  }
  function renderLens(stage,context){
   const line=block('examples','explorer-actions');

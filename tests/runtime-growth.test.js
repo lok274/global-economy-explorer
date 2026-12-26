@@ -93,7 +93,15 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
  assert.ok(compact.length<angleSource.length);
  assert.deepEqual(projectAngles(angleSource),compact);
  assert.equal(projectRuntimeFile(angleFile,angleSource,'asset'),angleSource);
- assert.equal(projectRuntimeFile('data/catalog.js',angleSource,'review'),angleSource);
+ assert.equal(projectRuntimeFile('data/other.js',angleSource,'review'),angleSource);
+ const file='data/catalog.js',src=fs.readFileSync(path.join(root,file));
+ const packed=projectRuntimeFile(file,src,'review');
+ assert.ok(src.length-packed.length>6000);
+ assert.deepEqual(projectRuntimeFile(file,src,'asset'),packed);
+ assert.equal(projectRuntimeFile(file,src,'metadata'),src);
+ assert.throws(()=>projectRuntimeFile(file,angleSource,'review'),/incomplete/);
+ assert.throws(()=>projectRuntimeFile(file,Buffer.from(src.toString().replace('"gdp_nominal": {','"gdp_nominal": {}, "gdp_nominal": {')),'asset'),/canonical/);
+ const catalog=await import('../data/catalog.js');let checkedCopies=0;
  const fixture=rows=>Buffer.from('const RESEARCH_ANGLE_CATALOG = '+rows+';\n');
  assert.throws(()=>projectAngles(fixture('[{"x":1,"x":2}]')),/canonical/);
  assert.throws(()=>projectAngles(fixture('[makeAngle()]')),SyntaxError);
@@ -108,6 +116,11 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   const entry=html.match(/src="\.\/(runtime\/[a-z0-9-]+\/[A-Za-z0-9_.\/-]+\.js)"/g).map(x=>x.slice(7,-1)).find(x=>x.endsWith('/'+PAGE_MAIN[page]));
   assert.ok(entry,page+' entry');
   const prefix=entry.slice(0,-PAGE_MAIN[page].length),files=reachableModuleGraph(PAGE_MAIN[page]);
+  if(files.includes(file)&&['wdi-review.html','index.html'].includes(page)){
+   assert.deepEqual(fs.readFileSync(path.join(root,prefix,file)),packed);
+   const copy=await import('../'+prefix+file);
+   assert.deepEqual({...copy},{...catalog});checkedCopies++;
+  }
   if(files.includes(angleFile)){
    const version=fs.readFileSync(path.join(root,prefix,angleFile));
    assert.deepEqual(version,page==='wdi-review.html'?compact:angleSource);
@@ -120,6 +133,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   if(files.includes(SCOPE_FILE)){consumers++;assert.deepEqual(fs.readFileSync(path.join(root,prefix,SCOPE_FILE)),PAGE_SCOPE_MODULE);}
   verifyScopeBinding(html,scope,files.includes(SCOPE_FILE)?PAGE_SCOPE_MODULE:undefined,fs.readFileSync(path.join(root,SCOPE_FILE)),{bound:true,primary:page==='index.html'});
  }
+ assert.equal(checkedCopies,2);
  assert.equal(projectedCatalogs,1);
  assert.ok(consumers>0);
  // Stage 84: the consolidated runtime gate must fail closed before reading

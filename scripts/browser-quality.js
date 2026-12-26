@@ -48,9 +48,21 @@ function keyEvents(key,modifiers=0){
  // Enter activates native buttons through the character-producing keyDown event.
  return [{...base,type:'keyDown',...(key==='Enter'?{text:'\r',unmodifiedText:'\r'}:{})},{...base,type:'keyUp'}];
 }
+const COMMANDS=['google-chrome','chromium','chromium-browser','google-chrome-stable'];
+const MAX_LAUNCHES=3;
+const STARTUP_OUTCOMES=['spawn-error','early-exit','port-timeout','invalid-port','target-unavailable','endpoint-rejected','cdp-unavailable','launch-unavailable','connected'];
+// Only fixed tokens may be rendered into a summary. Older artifacts lack startup details.
+function validateStartup(browser){
+ const attempts=browser.startup;
+ if(!Object.hasOwn(browser,'startup'))return;
+ const expected=browser.status==='not-run'?(browser.reason==='browser-launch-unavailable'?MAX_LAUNCHES:0):null;
+ need(Array.isArray(attempts)&&(expected===null?attempts.length>0&&attempts.length<=MAX_LAUNCHES:attempts.length===expected)&&attempts.every((a,i)=>
+  a&&Object.keys(a).length===2&&(COMMANDS.includes(a.command)||a.command==='configured')&&STARTUP_OUTCOMES.includes(a.outcome)&&
+  (a.outcome==='connected')===(expected===null&&i===attempts.length-1)),'Invalid browser startup diagnostics');
+}
 function* discoverBrowsers(run=spawnSync){
  // Lazy, fixed installed commands only; never download/install software.
- for(const name of ['google-chrome','chromium','chromium-browser','google-chrome-stable']){
+ for(const name of COMMANDS){
   const r=run(name,['--version'],{encoding:'utf8',timeout:5000,stdio:['ignore','pipe','ignore']});
   if(r.status===0&&/Chrom(?:ium|e)/i.test(r.stdout||''))yield {name,version:r.stdout.trim().slice(0,100)}
  }
@@ -78,34 +90,49 @@ function connect(wsUrl){
   ws.addEventListener('error',()=>{clearTimeout(handshake);failAll();reject(Error('Browser CDP connection failed'))});ws.addEventListener('close',()=>{clearTimeout(handshake);failAll();reject(Error('Browser closed'))})
  });
 }
-async function launch(browser){
- const profile=fs.mkdtempSync(path.join(os.tmpdir(),'gese-browser-')),args=['--headless=new','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--disable-sync','--disable-extensions','--no-first-run','--no-default-browser-check','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'];
+async function launch(browser,recordFailure){
+ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'gese-browser-')),args=['--headless=new','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--disable-component-update','--disable-default-apps','--disable-sync','--disable-extensions','--no-first-run','--no-default-browser-check','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'];
  // Sandboxing stays enabled. A missing/broken sandbox is explicitly not-run, not success.
- const child=spawn(browser.name,args,{stdio:'ignore'});let dead=false;child.once('error',()=>{dead=true});child.once('exit',()=>{dead=true});
+ const child=spawn(browser.name,args,{stdio:'ignore'});let dead=false,spawnError=false;child.once('error',()=>{dead=true;spawnError=true});child.once('exit',()=>{dead=true});
  const close=async()=>{if(!dead){child.kill('SIGTERM');for(let i=0;i<20&&!dead;i++)await sleep(50);if(!dead)child.kill('SIGKILL')}try{fs.rmSync(profile,{recursive:true,force:true})}catch{}};
+ let phase='port-timeout';
  try{
-  const file=path.join(profile,'DevToolsActivePort');for(let i=0;i<100&&!dead&&!fs.existsSync(file);i++)await sleep(100);
-  if(dead||!fs.existsSync(file)){await close();return null}
+  const file=path.join(profile,'DevToolsActivePort');
+  for(let i=0;i<100&&!dead&&(!fs.existsSync(file)||!fs.statSync(file).size);i++)await sleep(100);
+  if(dead||!fs.existsSync(file))throw Error('Browser did not start');
+  phase='invalid-port';
   const port=Number(fs.readFileSync(file,'utf8').split('\n')[0]);need(Number.isInteger(port)&&port>0&&port<=65535,'Invalid local debug port');
-  const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(5000)})).json(),target=targets.find(x=>x.type==='page'),url=new URL(target.webSocketDebuggerUrl);need(url.protocol==='ws:'&&['127.0.0.1','localhost'].includes(url.hostname)&&Number(url.port)===port,'Unexpected local debug endpoint');
+  phase='target-unavailable';
+  const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(5000),redirect:'error',credentials:'omit'});
+  need(response.ok,'No local debug target');
+  const target=(await response.json()).find(x=>x.type==='page');
+  need(target?.webSocketDebuggerUrl,'Missing page target');
+  phase='endpoint-rejected';
+  const url=new URL(target.webSocketDebuggerUrl);
+  need(url.protocol==='ws:'&&['127.0.0.1','localhost'].includes(url.hostname)&&Number(url.port)===port&&!url.username&&!url.password,'Unexpected local debug endpoint');
+  phase='cdp-unavailable';
   return {cdp:await connect(url.href),close};
- }catch{await close();return null}
-}
-async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch,run=spawnSync}={}){
- const candidates=(preferred===undefined?discoverBrowsers(run):preferred?[preferred]:[])[Symbol.iterator]();
- let browser=candidates.next().value;
- if(!browser)return {status:'not-run',reason:'no-working-installed-chromium',browser:null,viewports:VIEWPORTS,checks:[]};
- let proc=await launchBrowser(browser);
- // Stage 91: a null launch result means no usable CDP session was acquired
- // and launch() has already completed its cleanup path. Try at most one
- // more installed command (or the same command with a fresh profile). A
- // working first launch never probes another command. After acquisition all
- // protocol, server, resource and page-test failures remain hard failures.
- if(!proc){
-  browser=candidates.next().value||browser;
-  proc=await launchBrowser(browser);
+ }catch{
+  recordFailure(spawnError?'spawn-error':dead?'early-exit':phase);
+  await close();return null
  }
- if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,viewports:VIEWPORTS,checks:[]};
+}
+async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch,run=spawnSync,delay=sleep}={}){
+ const candidates=(preferred===undefined?discoverBrowsers(run):preferred?[preferred]:[])[Symbol.iterator]();
+ const startup=[],first=candidates.next().value;
+ let browser=first,proc;
+ if(!browser)return {status:'not-run',reason:'no-working-installed-chromium',browser:null,startup,viewports:VIEWPORTS,checks:[]};
+ // Only a clean null result before CDP acquisition permits another isolated launch.
+ // Keep the immediate fallback, then allow one delayed attempt. No smoke-test reruns.
+ for(let i=0;i<MAX_LAUNCHES;i++){
+  if(i===2)await delay(1000);
+  if(i)browser=candidates.next().value||first;
+  const attempt={command:COMMANDS.includes(browser.name)?browser.name:'configured',outcome:'launch-unavailable'};
+  proc=await launchBrowser(browser,reason=>{if(STARTUP_OUTCOMES.includes(reason)&&reason!=='connected')attempt.outcome=reason});
+  startup.push(attempt);
+  if(proc!==null){need(proc?.cdp&&typeof proc.close==='function','Invalid browser session');attempt.outcome='connected';break}
+ }
+ if(!proc)return {status:'not-run',reason:'browser-launch-unavailable',browser:browser.version,startup,viewports:VIEWPORTS,checks:[]};
  const {GROUPS}=await import('../review/wdi-snapshot.js');
  const year=new Date().getUTCFullYear(),version='a'.repeat(64);
  const fixtureMode={mode:'snapshot',schema:1,version,first:1960,last:year,economies:170,indicators:112,updated:year+'-01-01',fetchedAt:year+'-01-02T00:00:00.000Z'};
@@ -712,8 +739,8 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
     add('runtime-exceptions',exceptions===0);add('local-resource-load',failedResources===0);add('external-request-isolation',blocked===0&&interceptErrors===0);row.passed=row.checks.every(x=>x.passed);report.push(row)
    }
   }
-  return {status:report.every(x=>x.passed)?'pass':'fail',reason:null,browser:browser.version,viewports:VIEWPORTS,checks:report};
- }catch{return {status:'fail',reason:'browser-protocol-or-server-error',browser:browser.version,viewports:VIEWPORTS,checks:report}}
+  return {status:report.every(x=>x.passed)?'pass':'fail',reason:null,browser:browser.version,startup,viewports:VIEWPORTS,checks:report};
+ }catch{return {status:'fail',reason:'browser-protocol-or-server-error',browser:browser.version,startup,viewports:VIEWPORTS,checks:report}}
  finally{c.close();await proc.close();if(server)await server.close()}
 }
-module.exports={VIEWPORTS,discoverBrowser,serveVerifiedFiles,browserSmoke,keyEvents,expectedOfflineRequest,chartFixture,CHART_URL};
+module.exports={VIEWPORTS,validateStartup,discoverBrowser,serveVerifiedFiles,browserSmoke,keyEvents,expectedOfflineRequest,chartFixture,CHART_URL};

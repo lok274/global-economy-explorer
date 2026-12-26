@@ -267,6 +267,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   let active=0,maximum=0;
   const mock=async(url,opts)=>{ok(url.startsWith(PRODUCTION_URL));eq(opts.redirect,'error');eq(opts.credentials,'omit');active++;maximum=Math.max(maximum,active);await new Promise(r=>setImmediate(r));active--;return new Response(prod.contents.get(url.slice(PRODUCTION_URL.length)))};
   const automated=await probeTargets(selection,{fetcher:mock});eq(automated.status,'match');eq(automated.total,selection.files.length);eq(automated.reference.status,'match');ok(maximum>1&&maximum<=8);
+  eq(automated.retrySummary,{attempted:0,recovered:0,unresolved:0,fromHttp:{502:0,503:0,504:0}});
   let corruptRequests=0;
   const corrupt=await probeTargets(selection,{fetcher:async(url,opts)=>{corruptRequests++;return url.endsWith('/data/reference-publication.js')?new Response(Buffer.alloc(prod.contents.get(url.slice(PRODUCTION_URL.length)).length+1)):url.endsWith('index.html')?new Response(null,{status:503}):mock(url,opts)}});
   eq(corrupt.status,'unverified');eq(corrupt.reference.status,'unverified');eq(corrupt.checks.find(c=>c.path==='index.html').status,'unavailable');ok(corrupt.checks.some(c=>c.status==='mismatch'));
@@ -289,11 +290,14 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   eq(recovered.report.status,'match');eq(recovered.report.matched,selection.files.length);eq(recovered.order.length,selection.files.length+1);eq(recovered.order.at(-1),ledger);
   eq(recovered.report.checks.filter(c=>Object.hasOwn(c,'retryFromHttp')).map(c=>[c.path,c.retryFromHttp,c.http]),[[ledger,503,200]]);
   eq(recovered.report.checks.find(c=>c.path===ledger).sha256,selection.files.find(f=>f.path===ledger).sha256);
+  eq(recovered.report.retrySummary,{attempted:1,recovered:1,unresolved:0,fromHttp:{502:0,503:1,504:0}});
   const transientPaths=[referencePath,...selection.files.filter(f=>f.path!==referencePath).slice(0,7).map(f=>f.path)];
   const wave=await retryScenario((p,n)=>n===1&&transientPaths.includes(p)?new Response(null,{status:[502,503,504][transientPaths.indexOf(p)%3]}):undefined);
   eq(wave.report.status,'match');eq(wave.report.reference.status,'match');eq(wave.order.length,selection.files.length+transientPaths.length);ok([...wave.counts.values()].every(n=>n<=2));ok(maximum<=8);
+  eq(wave.report.retrySummary,{attempted:8,recovered:8,unresolved:0,fromHttp:{502:3,503:3,504:2}});
   const persistent=await retryScenario(p=>p===ledger?new Response(null,{status:503}):undefined);
   eq(persistent.report.status,'unverified');eq(persistent.counts.get(ledger),2);eq(persistent.report.checks.find(c=>c.path===ledger).retryFromHttp,503);
+  eq(persistent.report.retrySummary,{attempted:1,recovered:0,unresolved:1,fromHttp:{502:0,503:1,504:0}});
   const badRetry=await retryScenario((p,n)=>p===referencePath?(n===1?new Response(null,{status:502}):new Response('wrong')):undefined);
   eq(badRetry.report.status,'unverified');eq(badRetry.report.reference.status,'unverified');eq(badRetry.counts.get(referencePath),2);eq(badRetry.report.checks.find(c=>c.path===referencePath).status,'mismatch');
   for(const failure of [()=>new Response(null,{status:404}),()=>new Response(null,{status:429}),()=>new Response(null,{status:503,headers:{'Retry-After':'60'}}),()=>new Response('wrong'),()=>{throw Error('network unavailable')}]){
@@ -355,7 +359,13 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   const liveReport={kind:'production-verification',sourceCommit:commit,sourceScope:scope,packageId:ms[0].packageId,deployment:'not-performed',evidence:summaryEvidence,...automated};
   put(probeFile,liveReport);
   const manualSummary=await operationalSummary(summaryRoot,manual);ok(manualSummary.includes(automated.total+'/'+automated.total+' match; reference match')&&manualSummary.includes('production-probe-12345-2')&&!manualSummary.includes('change-impact-'));
-  put(probeFile,{...liveReport,...recovered.report});ok((await operationalSummary(summaryRoot,manual)).includes('1 transient retries recovered'));
+  put(probeFile,{...liveReport,...recovered.report});
+  const retryNote=await operationalSummary(summaryRoot,manual);
+  ok(retryNote.includes('1 transient retries recovered')&&retryNote.includes('HTTP 503 → 200')&&retryNote.includes(ledger));
+  put(probeFile,{...liveReport,...recovered.report,retrySummary:automated.retrySummary});
+  await reject(()=>operationalSummary(summaryRoot,manual),/retry summary mismatch/);
+  const {retrySummary:omittedRetrySummary,...oldReport}=liveReport;
+  put(probeFile,oldReport);eq(await operationalSummary(summaryRoot,manual),manualSummary);
   put(probeFile,{...liveReport,checks:liveReport.checks.map((c,i)=>i?c:{...c,retryFromHttp:429})});await reject(()=>operationalSummary(summaryRoot,manual),/Live probe target/);
   put(probeFile,{...liveReport,checks:liveReport.checks.map((c,i)=>i<9?{...c,retryFromHttp:503}:c)});await reject(()=>operationalSummary(summaryRoot,manual),/Live probe target/);
   put(probeFile,{...liveReport,checks:liveReport.checks.map((c,i)=>i?c:{...c,sha256:'a'.repeat(64)})});
@@ -366,6 +376,24 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   ok((await operationalSummary(summaryRoot,context)).includes('not-run (browser unavailable)'));
   await reject(()=>operationalSummary(summaryRoot,manual),/Frontend evidence/);
   await reject(()=>validateEvidence(commit,ms,summarySnap,summaryRestore,noBrowser,perf,seal(hostBody)),/Frontend evidence/);
+  const launchAttempts=['early-exit','target-unavailable','cdp-unavailable'].map(outcome=>({command:'chromium',outcome}));
+  const withLaunch=(browser,startup)=>seal({...frontBody,browser:{...browser,startup}});
+  put(frontendFile,withLaunch(noBrowser.browser,launchAttempts));
+  const prGap=await operationalSummary(summaryRoot,context),pushGap=await operationalSummary(summaryRoot,push);
+  for(const note of [prGap,pushGap]){
+   ok(note.includes('browser-launch-unavailable')&&note.includes('3 attempts')&&note.includes('cdp-unavailable'));
+   ok(note.includes('--browser-required')&&note.includes(ms[1].packageId)&&note.includes('0 checks'));
+  }
+  ok(prGap.includes('--package preview')&&!prGap.includes('Extract '));
+  ok(pushGap.includes('Extract ')&&!pushGap.includes('--package preview'));
+  await reject(()=>operationalSummary(summaryRoot,manual),/browser-launch-unavailable/);
+  put(frontendFile,withLaunch({...noBrowser.browser,reason:'no-working-installed-chromium'},[]));
+  ok((await operationalSummary(summaryRoot,push)).includes('no-working-installed-chromium'));
+  put(frontendFile,withLaunch(noBrowser.browser,launchAttempts.map(a=>({...a,outcome:'<script>'}))));
+  await reject(()=>operationalSummary(summaryRoot,context),/startup diagnostics/);
+  put(frontendFile,withLaunch(frontBody.browser,[launchAttempts[0],{command:'chromium',outcome:'connected'}]));
+  const fallbackSummary=await operationalSummary(summaryRoot,push);
+  ok(fallbackSummary.includes('2 attempts')&&fallbackSummary.includes('connected')&&!fallbackSummary.includes('--browser-required'));
   put(frontendFile,seal({...frontBody,browser:{...frontBody.browser,status:'fail'}}));await reject(()=>operationalSummary(summaryRoot,context),/Frontend evidence/);
   put(frontendFile,seal({...frontBody,sourceCommit:'b'.repeat(40)}));await reject(()=>operationalSummary(summaryRoot,context),/Frontend evidence/);
   put(frontendFile,seal(frontBody));

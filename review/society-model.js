@@ -177,3 +177,60 @@ export function householdImpact(kind,amount){
   public:budget(20000,2500,2500)
  };
 }
+
+// All measures below are shares. Align every cell to the same two economies
+// and the same years before describing any structural difference.
+export const structures=[
+ ['產業與出口',['NV.IND.MANF.ZS','NE.EXP.GNFS.ZS','SL.IND.EMPL.ZS'],
+  '產值、就業和出口的分母各異。製造業佔比無法顯示個別企業的控制權。'],
+ ['住屋與資金',['FS.AST.PRVT.GD.ZS','NE.GDI.FTOT.ZS','NE.CON.PRVT.ZS'],
+  '私人信貸包含企業貸款。這些比例只反映資金用途的背景，判斷住屋負擔另需家庭租金和收入。'],
+ ['人口與照顧',['SP.POP.0014.TO.ZS','SP.POP.65UP.TO.ZS','SL.TLF.CACT.FE.ZS'],
+  '勞動參與取決於就學、就業機會和照顧安排。同期變化不能確定因果。'],
+ ['青年與就業',['SL.UEM.1524.ZS','SL.UEM.TOTL.ZS','SL.EMP.VULN.ZS'],
+  '青年已計入整體勞動人口。失業率不涵蓋退出勞動市場的青年。'],
+ ['醫療與公共開支',['SH.XPD.GHED.GD.ZS','SH.XPD.CHEX.GD.ZS','SH.XPD.OOPC.CH.ZS'],
+  '自付比例的分母為醫療開支。每戶負擔還取決於服務使用量及保障範圍。']
+];
+export function compareStructure(dates,codes,theme){
+ if(!Number.isInteger(theme)||!structures[theme])throw Error('結構主題無效');
+ const keys=structures[theme][1];
+ const series=keys.map(k=>compareSeries(dates,k,codes).rows);
+ const common=dates.filter((_,i)=>series.every(rows=>rows[i].values.every(finite)));
+ const first=common[0],last=common.at(-1);
+ function point(d,k){
+  const values=codes.map(c=>value(d,k,c));
+  return {values,gap:codes.includes('EUU')?null:change(values[1],values[0])};
+ }
+ const rows=last?keys.map(k=>{
+  const start=point(first,k),end=point(last,k);
+  return {k,start,end,shift:first===last?null:change(start.gap,end.gap)};
+ }):[];
+ return {common,first,last,rows};
+}
+
+export const cpi='FP.CPI.TOTL',gniPPP='NY.GNP.PCAP.PP.CD';
+// Compare changes within each economy. Never treat two CPI levels as a
+// price-level ratio across currencies. Use only the requested endpoints.
+export function livingCosts(dates,codes){
+ const {rows,first,last}=compareSeries(dates,cpi,codes);
+ const ppp=compareSeries(dates,gniPPP,codes).common.at(-1);
+ const series=codes.map((code,i)=>{
+  const base=first.values[i];
+  const trend=rows.map(({year,values})=>{
+   const x=values[i],v=x/base*100;
+   return {year,value:base>0&&x>0&&finite(v)&&v>0?v:null};
+  });
+  return {code,base,end:last.values[i],trend};
+ });
+ return {series,ppp};
+}
+export function budgetAtPrices(base,end,expense,growth){
+ if(![base,end,expense,growth].every(finite)||base<=0||end<=0||
+    expense<=0||expense>1e9||growth< -100||growth>500||
+    [expense,growth].some(x=>Number(x.toFixed(2))!==x))return null;
+ const ratio=end/base;
+ const cost=expense*ratio,price=(ratio-1)*100,power=(100+growth)/ratio-100;
+ if(!(cost>0)||![cost,price,power].every(finite))return null;
+ return {cost,price,power:Math.abs(power)<1e-10?0:power};
+}

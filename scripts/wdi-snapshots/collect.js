@@ -24,12 +24,14 @@ function isRefreshWeek(now){
  return Math.floor((+now-monday)/(7*86400000))%2===0;
 }
 
-async function requestJson(url,{fetcher=fetch,pause=sleep}={}){
+async function requestJson(url,{fetcher=fetch,pause=sleep,signal}={}){
  let last;
  for(let attempt=0;attempt<3;attempt++){
+  signal?.throwIfAborted();
   let wait=1000*2**attempt;
   try{
-   const res=await fetcher(url,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(30000),headers:{Accept:'application/json'}});
+   const timeout=AbortSignal.timeout(30000);
+   const res=await fetcher(url,{redirect:'error',credentials:'omit',signal:signal?AbortSignal.any([signal,timeout]):timeout,headers:{Accept:'application/json'}});
    if(res.ok)return await readBounded(res,MAX_API_BYTES);
    await res.body?.cancel().catch(()=>{});
    if(res.status!==429&&res.status<500)throw Object.assign(Error('WDI HTTP '+res.status),{permanent:true});
@@ -41,17 +43,19 @@ async function requestJson(url,{fetcher=fetch,pause=sleep}={}){
    }
    last=Error('WDI HTTP '+res.status);
   }catch(error){
-   if(error.permanent||!['AbortError','TimeoutError','TypeError'].includes(error.name))throw error;
+   signal?.throwIfAborted();
+   if(error.permanent||error.code==='ERR_ENCODING_INVALID_ENCODED_DATA'||!['AbortError','TimeoutError','TypeError'].includes(error.name))throw error;
    last=error;
   }
-  if(attempt<2)await pause(wait);
+  if(attempt<2)await pause(wait,undefined,{signal});
  }
  throw last;
 }
 
 async function readRevision(options){
  const reply=await requestJson(API+'source/2?format=json',options),source=reply?.[1]?.[0];
- need(String(source?.id)==='2'&&validDate(source.lastupdated),'WDI source metadata is incomplete');
+ need(Array.isArray(reply)&&reply.length===2&&Array.isArray(reply[1])&&reply[1].length===1&&
+  (source?.id==='2'||source?.id===2)&&validDate(source.lastupdated),'WDI source metadata is incomplete or ambiguous');
  return source.lastupdated;
 }
 
@@ -78,7 +82,18 @@ function collectPage(payload,{code,page,last,updated,prior},countries){
  return {pages,total,received:(prior?.received||0)+rows.length};
 }
 
-async function collectIndicator(code,last,updated,options){
+// Use the same coverage rules on completed source series and on the independently
+// re-read snapshot. Only individual economies with usable observations count.
+function addCoverage(stats,code,economy,rows){
+ if(economy==='EUU')return;
+ const count=rows.reduce((n,row)=>n+Number(usable(code,row)),0);
+ if(count){stats.values+=count;stats.economies++}
+}
+function checkCoverage(code,stats,old){
+ need(stats.values>0,code+': no usable WDI observations');
+ if(old)need(stats.values*2>old.values&&stats.economies*2>old.economies,code+': WDI coverage regressed by at least half');
+}
+async function collectIndicator(code,last,updated,options,old){
  const rows=new Map(ECONOMY_CODES.map(code=>[code,new Map()]));
  let info,page=1;
  do{
@@ -87,27 +102,41 @@ async function collectIndicator(code,last,updated,options){
   page++;
  }while(page<=info.pages);
  need(info.received===info.total,code+': row total mismatch');
- need([...rows].some(([economy,years])=>economy!=='EUU'&&[...years.values()].some(row=>usable(code,row))),
-  code+': no usable WDI observations');
- return new Map([...rows].map(([economy,years])=>[economy,[...years.values()].sort((a,b)=>a[0]-b[0])]));
+ const series=new Map(),stats={values:0,economies:0};
+ for(const [economy,years] of rows){
+  const values=[...years.values()].sort((a,b)=>a[0]-b[0]);
+  addCoverage(stats,code,economy,values);
+  series.set(economy,values);
+ }
+ checkCoverage(code,stats,old);
+ return series;
 }
 
-async function collect({now=()=>new Date(),fetcher=fetch,pause=sleep,concurrency=3}={}){
+async function collect({now=()=>new Date(),fetcher=fetch,pause=sleep,concurrency=3}={},prior){
  need(Number.isInteger(concurrency)&&concurrency>=1&&concurrency<=4,'Invalid WDI concurrency');
- const started=now(),last=started.getUTCFullYear(),options={fetcher,pause};
- const updated=await readRevision(options);
+ const started=now(),last=started.getUTCFullYear(),fetchedAt=started.toISOString();
+ need(!prior||fetchedAt>=prior.meta.fetchedAt,'WDI retrieval date regressed');
+ const updated=await readRevision({fetcher,pause});
+ need(!prior||updated>=prior.meta.updated,'WDI source date regressed');
+ need(updated<=fetchedAt.slice(0,10),'WDI source date exceeds retrieval date');
+ const batch=new AbortController(),options={fetcher,pause,signal:batch.signal};
  const series=new Map();let next=0,failure;
  async function worker(){
   while(!failure&&next<INDICATOR_CODES.length){
    const code=INDICATOR_CODES[next++];
-   try{series.set(code,await collectIndicator(code,last,updated,options))}
-   catch(error){failure??=Error(code+': '+error.message,{cause:error})}
+   try{series.set(code,await collectIndicator(code,last,updated,options,prior?.coverage.get(code)))}
+   catch(error){
+    if(!failure){
+     failure=Error(code+': '+error.message,{cause:error});
+     batch.abort();
+    }
+   }
   }
  }
  await Promise.all(Array.from({length:concurrency},worker));
  if(failure)throw failure;
- need(await readRevision(options)===updated,'WDI updated during the collection');
- return {updated,last,fetchedAt:started.toISOString(),series};
+ need(await readRevision({fetcher,pause})===updated,'WDI updated during the collection');
+ return {updated,last,fetchedAt,series};
 }
 
 function versionFor(metadata,files){return hex(json({metadata,files:files.map(({path,digest,bytes})=>({path,digest,bytes}))}))}
@@ -167,13 +196,7 @@ async function verifyVersion(dir,version){
   const canonical=json(shard);
   need(shardVersion===version&&body.equals(Buffer.from(json({version,...shard})))&&hex(canonical)===entry.digest&&Buffer.byteLength(canonical)===entry.bytes,'Snapshot shard bytes mismatch');
   validateShard({version:shardVersion,...shard},m,economy,Number(group.slice(0,-5)));
-  if(economy!=='EUU')for(const [code,rows] of Object.entries(shard.series)){
-   const count=rows.reduce((n,row)=>n+Number(usable(code,row)),0);
-   if(count){
-    const c=coverage.get(code);
-    c.values+=count;c.economies++;
-   }
-  }
+  for(const [code,rows] of Object.entries(shard.series))addCoverage(coverage.get(code),code,economy,rows);
   need((total+=body.length)<=MAX_CACHE_BYTES,'Snapshot exceeds its storage limit');
  }
  return {meta:bare,total,coverage};
@@ -183,16 +206,9 @@ async function verifyVersion(dir,version){
 function verifyCoverage(current,prior){
  if(prior)need(current.meta.updated>=prior.meta.updated&&current.meta.fetchedAt>=prior.meta.fetchedAt,
   'WDI source or retrieval date regressed');
- for(const [code,stats] of current.coverage){
-  need(stats.values>0,code+': no usable WDI observations');
-  if(!prior)continue;
-  const old=prior.coverage.get(code);
-  // Compare counts, never levels. Block losses of half or more across either
-  // observations or represented economies, without imputing individual gaps.
-  need(stats.values*2>old.values&&stats.economies*2>old.economies,code+': WDI coverage regressed by at least half');
- }
+ for(const [code,stats] of current.coverage)checkCoverage(code,stats,prior?.coverage.get(code));
 }
-async function verifyCache(dir,{forRelease=false}={}){
+async function inspectCache(dir,{forRelease=false}={}){
  await regularDirectory(dir);
  const pointer=validateMetadata(JSON.parse(await safeRead(path.join(dir,'latest.json'),4096)));
  const versions=(await readdir(dir)).filter(name=>name!=='latest.json').sort();
@@ -209,18 +225,22 @@ async function verifyCache(dir,{forRelease=false}={}){
  }
  need(bytes<=MAX_CACHE_BYTES,'Snapshot cache exceeds its storage limit');
  if(forRelease)verifyCoverage(current,prior);
- return pointer;
+ return {pointer,current};
+}
+async function verifyCache(dir,options){
+ return (await inspectCache(dir,options)).pointer;
 }
 
 async function refresh(destination,previous,options={}){
- const cache=previous?await verifyCache(previous):null;
+ const cache=previous?await inspectCache(previous,{forRelease:true}):null;
  const work=destination+'.partial';
  try{await lstat(destination);throw Error('Snapshot destination already exists')}
  catch(error){if(error.code!=='ENOENT')throw error}
  await mkdir(work);
  try{
-  const current=await writeVersion(work,await collect(options));
-  if(cache&&cache.version!==current.version)await cp(path.join(previous,cache.version),path.join(work,cache.version),{recursive:true,errorOnExist:true,force:false});
+  const current=await writeVersion(work,await collect(options,cache?.current));
+  const prior=cache?.pointer.version;
+  if(prior&&prior!==current.version)await cp(path.join(previous,prior),path.join(work,prior),{recursive:true,errorOnExist:true,force:false});
   await writeFile(path.join(work,'latest.json'),json(current),{flag:'wx'});
   await verifyCache(work,{forRelease:true});
   await rename(work,destination);

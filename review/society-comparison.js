@@ -3,7 +3,7 @@ import {RD_INDICATOR,rdPath} from './rd-supplement.js';
 import {comparisonDOM,renderTrendPlot} from './comparison-ui.js';
 import {openAnnual} from './benchmark.js';
 import {countries,value} from './benchmark-model.js';
-import {windowYears,deltaUnit,comparable,compareSeries,pairedContext,policyWindow} from './society-model.js';
+import {structures,compareStructure,budgetAtPrices,cpi,gniPPP,livingCosts,windowYears,deltaUnit,comparable,compareSeries,pairedContext,policyWindow} from './society-model.js';
 
 const fmt=new Intl.NumberFormat('zh-HK',{maximumSignificantDigits:7});
 const num=x=>Number.isFinite(x)?fmt.format(x):'—';
@@ -27,7 +27,7 @@ async function collect(read,years,signal,progress){
  return dates;
 }
 
-export async function mountComparison(host,{c,context,policy,preset,indicators,signal,snapshot}){
+export async function mountComparison(host,{c,context,policy,preset,guide,indicators,signal,snapshot}){
  const s=snapshot();
  if(!s?.snapshot)throw Error('沒有快照');
  const {index,read}=await openAnnual(host,s,signal);
@@ -45,10 +45,10 @@ export async function mountComparison(host,{c,context,policy,preset,indicators,s
  const candidates=countries.filter(x=>x!==c);
  const peer=select('soc-peer','與'+name(c)+'比較',candidates.map(x=>[x,name(x)+' · '+x]));
  const other=policy?.find(p=>p.code!==c)?.code;
- peer.s.value=other??({KOR:'JPN',JPN:'KOR',CHN:'HKG',HKG:'CHN'}[c]??candidates[0]);
+ peer.s.value=guide?.peer??other??({KOR:'JPN',JPN:'KOR',CHN:'HKG',HKG:'CHN'}[c]??candidates[0]);
  const metric=select('soc-indicator','比較指標',[...new Set([...indicators,...Object.keys(INDICATORS)])]
   .map(k=>[k,(indicators.includes(k)?'本題 · ':'')+label(k)]));
- metric.s.value=preset&&context.policyIndicator||indicators[0];
+ metric.s.value=guide?.indicator??((preset&&context.policyIndicator)||indicators[0]);
  const from=select('soc-first','起年',options.slice(1)),to=select('soc-last','終年',options.slice(0,-1));
  const run=btn('soc-run','比較所選年期');
  from.s.value=String(preset?Math.max(min,Math.min(...policy.map(p=>p.year))-2):Math.max(min,max-10));
@@ -147,6 +147,121 @@ export async function mountComparison(host,{c,context,policy,preset,indicators,s
   box.append(note('兩地可能在不同年份起步。這些變化亦受經濟周期、人口和其他措施影響，不能取代政策評估。'));
   out.append(box);
  }
+ // Secondary views consume only the selected years, already validated by
+ // openAnnual. Keep scenario assumptions in this panel, never in a URL.
+ let theme=0,expense='10000',income='10',showStructure=false,showCosts=false;
+ function studies(dates,codes){
+  const choice=select('soc-theme','結構主題',structures.map(([title],i)=>[String(i),title]));
+  choice.s.value=String(theme);
+  const structure=details('structure','兩地結構比較 · 同年看三項指標');
+  const result=block('structure-result');
+  result.setAttribute('aria-live','polite');
+  function describe(){
+   theme=Number(choice.s.value);
+   const {common,first,last,rows}=compareStructure(dates,codes,theme);
+   result.replaceChildren(note(structures[theme][2]));
+   if(!rows.length){
+    result.append(note('沒有兩地三項指標齊備的年份。請改選主題或擴闊年期。'));return;
+   }
+   const pair=codes.map(name);
+   result.append(note('兩地三項都有值的年份共 '+common.length+' 年。'+
+    (first===last?'只列該年，無法計算變化。':'列最早及最近共同年份。')+
+    (codes.includes('EUU')?'歐盟合計只作背景，略去差值。':'差距按'+pair[0]+'減'+pair[1]+'計算。')));
+   for(const {k,start,end,shift} of rows){
+    const card=html('div','','soc-card');
+    card.append(heading(label(k)));
+    for(const d of first===last?[last]:[first,last]){
+     const {values,gap}=d===last?end:start;
+     const line=html('div','','soc-row');
+     line.append(html('b',d.year+' 年'+(gap===null?'':' · 差距 '+delta(gap,'個百分點'))));
+     codes.forEach((code,i)=>{
+      const cell=html('div',pair[i]+' '+num(values[i])+'% ');
+      cell.append(raw(d,k,code));line.append(cell);
+     });
+     card.append(line);
+    }
+    if(shift!==null)card.append(note('差距變化 '+delta(shift,'個百分點')));
+    result.append(card);
+   }
+  }
+  choice.s.onchange=describe;
+  const selectors=block('topics','explorer-fields');
+  selectors.append(choice.l);structure.append(selectors,result);
+  structure.ontoggle=()=>{
+   showStructure=structure.open;
+   if(showStructure&&!result.firstChild)describe();
+  };
+  structure.open=showStructure;
+  const costs=details('living','家庭生活成本與購買力 · 試算');
+  let built=false;
+  costs.ontoggle=()=>{
+   showCosts=costs.open;
+   if(showCosts&&!built){living(costs,dates,codes);built=true}
+  };
+  costs.open=showCosts;
+  out.append(structure,costs);
+ }
+ function living(panel,dates,codes){
+  const {series,ppp}=livingCosts(dates,codes);
+  const start=dates[0],end=dates.at(-1);
+  const fields=block('budget','explorer-fields'),results=block('purchasing');
+  function field(id,title,initial,min,max){
+   const label=html('label',title),input=html('input');
+   input.type='number';input.step='0.01';input.min=String(min);input.max=String(max);
+   input.id='soc-'+id;input.value=initial;
+   label.setAttribute('for',input.id);label.append(input);fields.append(label);
+   return input;
+  }
+  const cost=field('expense','起年月支出（各地本幣）',expense,.01,1e9);
+  const pay=field('income','全期名義收入變幅（%）',income,-100,500);
+  const reset=btn('soc-budget-reset','重設試算');
+  results.setAttribute('role','status');
+  function update(){
+   expense=cost.value;income=pay.value;
+   for(const input of [cost,pay]){
+    const x=input.valueAsNumber;
+    input.setAttribute('aria-invalid',String(!(x>=+input.min&&x<=+input.max&&Number(x.toFixed(2))===x)));
+   }
+   if([cost,pay].some(input=>input.getAttribute('aria-invalid')==='true')){
+    results.replaceChildren(note('月支出須為 0.01 至 10 億，收入變幅須為 −100% 至 500%，最多兩位小數。'));return;
+   }
+   results.replaceChildren();
+   for(const {code,base,end} of series){
+    const card=html('div','','soc-card');
+    const b=budgetAtPrices(base,end,cost.valueAsNumber,pay.valueAsNumber);
+    card.append(heading(name(code)));
+    if(b)card.append(html('strong','實質購買力變化 '+delta(b.power,'%')),
+     note('維持相同消費的月支出約 '+num(b.cost)+' 本幣，物價累計變化 '+delta(b.price,'%')+'。'));
+    else card.append(note('起訖年消費物價指數缺失或無效，無法試算。'));
+    results.append(card);
+   }
+  }
+  cost.oninput=pay.oninput=update;
+  reset.onclick=()=>{cost.value='10000';pay.value='10';update()};
+  panel.append(note(start.year+'–'+end.year+' 年 · 假設兩地各有一戶，沿用各自消費模式。數額用各地貨幣表示，不能直接比較金額。輸入只供試算，不會儲存。'),
+   fields,reset,results);
+  update();
+  const plot=block('prices','explorer-plot');
+  renderTrendPlot(plot,series.map(({code,trend},i)=>({r:{economy:code,indicator:cpi},label:name(code),i,rows:trend})),
+   {first:start.year,last:end.year,unit:'起年 = 100',format:num,small:true});
+  panel.append(heading('本地消費物價走勢 · 起年 = 100'),plot,
+   note('實線為'+name(codes[0])+'，虛線為'+name(codes[1])+'。只比較各地變化幅度，不能用指數高低判斷哪裏較昂貴。'));
+  const methods=details('cost-basis','核對公式、原值及來源');
+  methods.append(note('物價倍數 = 終年 CPI ÷ 起年 CPI。月支出乘以此倍數。購買力變化 =（1 ＋ 名義收入累計變幅）÷ 物價倍數 − 1。個別家庭的租金和消費組合可能與平均水平不同。'));
+  for(const {code,base,end:last} of series){
+   const row=html('div',name(code)+' · CPI '+num(base)+' → '+num(last)+' ');
+   row.append(source({economy:code,indicator:cpi,first:start.year,last:end.year}));
+   methods.append(row);
+  }
+  panel.append(methods,heading('同年收入背景 · 人均 GNI（購買力平價）'));
+  if(ppp)codes.forEach((code,i)=>{
+   const line=note(name(code)+' · '+ppp.year+' 年 '+num(ppp.values[i])+' 現價國際元／人 ');
+   line.append(source({economy:code,indicator:gniPPP,first:ppp.year,last:ppp.year}));
+   panel.append(line);
+  });
+  else panel.append(note('所選期間沒有共同收入年份。'));
+  panel.append(note('取兩地最近的共同年份。這是全體人均國民收入，不能當作家庭可支配收入，也不代入試算。'));
+ }
  let active;
  function reset(){
   active?.abort();out.replaceChildren();status.textContent='請按「比較所選年期」更新。';
@@ -162,7 +277,7 @@ export async function mountComparison(host,{c,context,policy,preset,indicators,s
   try{
    const dates=await collect(read,years,task,status);
    if(task.aborted)return;
-   comparison(dates,k,codes);policyRows(dates,k,codes);contextRows(dates,codes);
+   studies(dates,codes);comparison(dates,k,codes);policyRows(dates,k,codes);contextRows(dates,codes);
    status.textContent='';
   }catch{
    if(task.aborted)return;
