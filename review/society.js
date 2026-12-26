@@ -5,13 +5,13 @@ import {asia} from './society-asia.js';
 import {america} from './society-america.js';
 import {europe} from './society-europe.js';
 import {africa} from './society-africa.js';
-import {features} from './society-features.js';
-import {lenses,housing} from './society-model.js';
+import {features,hkHouseholds,hkDeciles,hkSources} from './society-features.js';
+import {lenses,housing,shocks,householdImpact} from './society-model.js';
 import {policies} from './society-policies.js';
 
 export const articles={...asia,...europe,...america,...africa};
 const codes=Object.keys(ECONOMIES),name=c=>ECONOMIES[c]+' · '+c;
-const aliases={HKG:'高樓價 樓價 Hong Kong',KOR:'韓國 財閥 財佛 chaebol',CHN:'中國大陸 房地產 房地产',JPN:'日本財團 財閥 系列 keiretsu zaibatsu'};
+const aliases={HKG:'高樓價 樓價 Hong Kong 家庭經濟影響分析 住戶 準買家 供款戶 私人租戶 公屋 租金 按揭',KOR:'韓國 財閥 財佛 chaebol',CHN:'中國大陸 房地產 房地产',JPN:'日本財團 財閥 系列 keiretsu zaibatsu'};
 const topics=[...new Set(codes.map(c=>articles[c][0]))];
 const keys=new Map(codes.map(c=>{
  const [topic,title,evidence,why,test]=articles[c];
@@ -117,6 +117,7 @@ export function mountSociety(host,origin,stop,snapshot){
    essay.append(html('b','甚麼結果會改變判斷？'),note(f.test));reading.append(essay);
   }
   analysis.replaceChildren();
+  if(c==='HKG'&&(stage==='147'||stage==='149'))analysis.append(households());
   if(context)renderLens(stage,context);
   const list=context?.indicators??metrics;
   analysis.append(html('h4','可核對的背景指標'),note(list.map(k=>INDICATORS[k][0]).join('、')),
@@ -145,6 +146,92 @@ export function mountSociety(host,origin,stop,snapshot){
    compare.firstChild.focus();
   };
   panel.append(use);analysis.append(panel);
+ }
+ function households(){
+  const panel=details('households','家庭經濟影響分析 · 香港四類住戶');
+  const money=n=>Math.round(n).toLocaleString('zh-HK')+' 元';
+  const refs=(...keys)=>{
+   const list=html('div','','explorer-actions');
+   for(const key of keys)list.append(link(...hkSources[key]));
+   return list;
+  };
+  panel.append(html('h3','樓價下跌，住屋負擔就會減輕嗎？'),
+   note('2023 至 2024 年，全港私人住宅售價指數由 337.4 跌至 298.7，租金指數卻由 181.1 升至 190.5。兩者均為全年、所有類別，1999 年為 100。售價不計一手交易。個別租約未必跟隨市場。'),
+   refs('price','rent'));
+  const record=details('records','四類住戶的官方資料與限制');
+  for(const g of hkHouseholds)record.append(html('h4',g.title),note(g.fact),refs(...g.refs));
+  record.append(html('h4','哪些資料只能按房屋類型查閱？'),
+   note('2021 年普查中，公營租住房屋住戶月入中位數為 18,500 港元，室內樓面面積中位數為 32 平方米。私人永久性房屋住戶相應為 37,470 港元及 47 平方米，按實用面積計。兩種面積定義不同，不宜相減。'),
+   note('私人永久性房屋涵蓋業主和租戶，不能把整組收入和面積套在個別組別。準買家也可能是租戶。以上資料沒有追蹤同一批家庭。'),
+   refs('income','area','terms'));
+  const distribution=details('distribution','收入不同，住屋開支佔比相差多少？');
+  const table=html('table'),head=html('tr'),rows=html('tbody');
+  table.append(html('caption','2021 年 6 月 · 每月金額及佔住戶收入比率的中位數'));
+  for(const title of ['收入組別','月租','按揭及借貸還款']){
+   const th=html('th',title);th.scope='col';head.append(th);
+  }
+  const top=html('thead');top.append(head);table.append(top,rows);
+  hkDeciles.forEach(([rent,rentShare,loan,loanShare],i)=>{
+   const row=html('tr'),group=html('th','第 '+(i+1)+' 組');
+   group.scope='row';row.append(group);
+   for(const [amount,share] of [[rent,rentShare],[loan,loanShare]]){
+    const cell=html('td');
+    cell.append(html('strong',share.toFixed(1)+'%'),html('small',money(amount)));
+    row.append(cell);
+   }
+   rows.append(row);
+  });
+  distribution.append(note('全港家庭住戶按月入由低至高分為十等份，不包括船艇住戶。第 1 組的租金佔比中位數為 54.6%，第 8 組為 7.5%，第 10 組回升至 15.6%。若要解釋差距，還須核對各組的公私營房屋比例和居住面積。'),
+   note('各組分別統計租戶及供款戶，沒有再按公私營房屋細分。金額以港元計。'),table,
+   note('月入中位數包括零收入戶。租金及供款中位數剔除零付款戶，比率再剔除零收入戶。租金包括差餉、地租和管理費，供款則不包括。比率取自逐戶計算，不能用兩個中位數相除。'),
+   refs('deciles','terms'));
+  panel.append(record,distribution,html('h3','試算同一變化對四戶的影響'),
+   note('以下為四個假設的香港兩人家庭，金額以港元計。只改一項條件，比較變化前後的即時負擔。數字只在本機計算，不會儲存。'));
+  const fields=block('household-fields','explorer-fields');
+  const shock=select('soc-shock','經濟變化',Object.entries(shocks).map(([k,v])=>[k,v.label]));
+  const amount=html('input'),label=html('label'),caption=html('span');
+  amount.type='number';amount.id='soc-magnitude';amount.min='0';amount.step='0.01';
+  label.append(caption,amount);fields.append(shock.l,label);
+  const reset=btn('soc-household-reset','重設試算'),status=note(''),result=block('impact');
+  status.setAttribute('role','status');
+  status.id='soc-impact-status';amount.setAttribute('aria-describedby',status.id);
+  panel.append(fields,reset,status,
+   note('兩個置業例子的原樓價均為 600 萬元，年息 3%，按 20 年等額月供。租金固定，收入全來自工資。未計稅費、資助和其他開支。金額顯示至元，比率顯示至小數後兩位。'),result);
+  function update(){
+   const kind=shock.s.value,change=amount.valueAsNumber,model=householdImpact(kind,change);
+   result.replaceChildren();
+   amount.setAttribute('aria-invalid',String(!model));
+   if(!model){
+    status.textContent='請填寫 0 至 '+amount.max+' 之間的數字，最多兩位小數。';return;
+   }
+   const {label,unit}=shocks[kind];
+   const {buyer,owner,tenant,public:prh}=model;
+   const summary={
+    price:'首期少付 '+money(buyer.deposit-buyer.newDeposit)+'，原業主的物業淨值減少 '+money(owner.equity-owner.newEquity)+'。',
+    rate:'年息由 3% 變為 '+Number((3+change).toFixed(2))+'%，現有供款戶每月多付 '+money(owner.after-owner.before)+'。',
+    wage:'私人租戶每月多收 '+money(tenant.next-tenant.income)+'，公屋住戶多收 '+money(prh.next-prh.income)+'。'
+   };
+   status.textContent=change?'假設'+label+' '+change+unit+'。'+summary[kind]:'幅度為零，四戶均維持原有負擔。';
+   const pair=(a,b,format=money)=>a===b?format(a)+'（不變）':format(a)+' → '+format(b);
+   const percent=n=>n.toFixed(2)+'%';
+   for(const group of hkHouseholds){
+    const {id,title}=group,row=model[id],card=block('impact-'+id,'soc-card');
+    const cost=id==='buyer'?'購入後月供':id==='owner'?'現有月供':'月租';
+    card.append(html('h4',title),html('strong',cost+'佔月入 '+pair(row.share,row.newShare,percent)),
+     note('月入 '+pair(row.income,row.next)),note(cost+' '+pair(row.before,row.after)));
+    if(id==='buyer')card.append(note('三成首期 '+pair(row.deposit,row.newDeposit)));
+    if(id==='owner')card.append(note('欠款 480 萬元。物業淨值 '+pair(row.equity,row.newEquity)+(row.newEquity<0?'（負資產）':'')));
+    card.append(note(change===0?'沒有改變假設。':group[kind]));result.append(card);
+   }
+  }
+  function preset(){
+   const {start,max,unit}=shocks[shock.s.value];
+   caption.textContent='幅度（'+unit+'，0–'+max+'）';
+   amount.max=String(max);amount.value=String(start);update();
+  }
+  amount.oninput=update;shock.s.onchange=preset;
+  reset.onclick=()=>{shock.s.value='price';preset()};
+  preset();return panel;
  }
  function calculator(){
   const panel=details('housing','試算住屋負擔'),fields=block('assumptions','explorer-fields'),numbers={},result=block('cost','soc-card');

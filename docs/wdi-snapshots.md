@@ -303,3 +303,27 @@ Pages 建置以已核對的 WDI 快取和經核對的 UIS 補充值產生衍生�
 沿用跨經濟體年度索引的版本、覆蓋及大小檢查。面板最多同時讀取三個年度檔，快取最多 40 年。若版本不符或讀取失敗，舊結果會清除，可重試。文章、政策註解及試算與正式研究數據分開，沒有新增數據收集或發布工作。
 
 執行 `node --unhandled-rejections=strict tests/canada-rd-interpretation.test.js` 可連同既有分析測試核對文章覆蓋、來源、計算、缺值、圖表來源標記、按需載入、取消及重試。
+
+## Stage 156　香港家庭經濟影響與利益分配
+
+在地圖選取香港，或開啟 `wdi-review.html?economy=HKG`，展開「社會議題與政策比較」及「家庭經濟影響分析 · 香港四類住戶」。可從「本地個案與背景指標」或「房地產、土地制度與住屋負擔」進入。更換經濟體或分析角度會清除試算。原有的按揭試算及跨地比較各自獨立。
+
+### 如何解讀官方資料
+
+香港個案以 2023 至 2024 年的樓價和租金變化為背景，另列 2021 年人口普查的分布。市場指數、不同住戶組別及政策資料的觀察時間有別，不能從中推斷同一住戶在樓價下跌後的得失。準買家是置業意向，可能同時是租戶。四組不能相加為全港總數。
+
+| 來源及位置 | 適用範圍和限制 |
+| --- | --- |
+| 差餉物業估價署《香港物業報告 2026》[表 14](https://www.rvd.gov.hk/doc/en/hkpr26/HKPR2026_Fullbook_TC.pdf#page=96)及[表 15](https://www.rvd.gov.hk/doc/en/hkpr26/HKPR2026_Fullbook_TC.pdf#page=97) | 全港私人住宅所有類別的年度租金及售價指數，1999 年為 100。售價剔除一手交易。年度指數變動與年末按年升跌可不同。 |
+| 金管局 2025 年 3 月半年度報告[圖 4.21 及註 47](https://www.hkma.gov.hk/media/eng/publication-and-research/quarterly-bulletin/qb202503/E_Half-yearly_202503.pdf#page=38)及[圖 4.23](https://www.hkma.gov.hk/media/eng/publication-and-research/quarterly-bulletin/qb202503/E_Half-yearly_202503.pdf#page=39) | 2024 年底典型 50 平方米單位的模型、私人房屋住戶入息和負資產貸款估計。模型不能代替準買家實際收入或還款紀錄。 |
+| 政府統計處《2021 年人口普查主要結果》[表 7.13](https://www.censtatd.gov.hk/en/data/stat_report/product/B1120109/att/B11201092021XXXXB0100.pdf#page=232)、[表 7.14](https://www.censtatd.gov.hk/en/data/stat_report/product/B1120109/att/B11201092021XXXXB0100.pdf#page=233)和[表 7.15](https://www.censtatd.gov.hk/en/data/stat_report/product/B1120109/att/B11201092021XXXXB0100.pdf#page=234) | 2021 年 6 月。私人租戶選整個單位或洋房，包括可在公開市場出售的前資助出售單位。供款戶選私人永久性房屋自置戶，剔除僅由非住戶成員付款者。全港住戶按收入分十組，剔除船艇住戶，各組分別列租金與還款的金額及比率中位數，無法交叉細分房屋類型。 |
+| 同一普查[表 4.12](https://www.censtatd.gov.hk/en/data/stat_report/product/B1120109/att/B11201092021XXXXB0100.pdf#page=116)、[表 7.8](https://www.censtatd.gov.hk/en/data/stat_report/product/B1120109/att/B11201092021XXXXB0100.pdf#page=227)及[詞彙 46–61](https://www.censtatd.gov.hk/en/data/stat_report/product/B1120109/att/B11201092021XXXXB0100.pdf#page=340) | 按房屋類型列月入和面積。月入包括零收入住戶，付款額剔除零付款，比率亦剔除零收入。房屋面積剔除共用空間，公屋按室內樓面面積、私人永久性房屋按實用面積計。不得相減或用兩個中位數相除。 |
+| [房委會 2024 年 7 月 19 日公布](https://www.info.gov.hk/gia/general/202407/19/P2024071900252p.htm) | 2024 年 10 月起的租金調整、首三個月寬免額外租金及「富戶」例外。這次檢討不能預測往後的租金。 |
+
+### 試算假設及驗證
+
+四個兩人家庭均為教學假設，使用名義港元。準買家和供款戶月入各 50,000 元，原樓價 600 萬元，起始年息 3%，新造或餘下年期為 20 年。準買家借更新後樓價的七成。現有供款戶欠款固定 480 萬元，物業淨值為更新後市值減欠款。兩者共用原有試算的等額月供公式。私人租戶和公屋住戶月入分別為 40,000 和 20,000 元，月租固定為 14,000 和 2,500 元。收入全數來自工資。每月付款除以當時月入得負擔比率。沒有把普查中位數當成四戶的輸入。
+
+每次只模擬樓價下跌（0–50%）、按息上升（0–10 個百分點，即時全數調整）或工資上升（0–50%）。以原值計算，顯示時才四捨五入。零幅度保持原值，空白、越界或超過兩位小數時清除結果。沒有模擬續租、生活開支、稅費、補助、利率上限或銀行審批。情境範圍只供教學，不能視為預測或貸款資格。
+
+資料以附來源的個案註解保存，和 WDI 快照、正式研究數據及發布流程分開。日後更新時逐表核對年份、範圍、原值及缺項。面板按需載入，試算不儲存或上傳輸入。執行 `node --unhandled-rejections=strict tests/canada-rd-interpretation.test.js` 及 `npm test`。另在手機和桌面核對來源、重設、經濟體切換、比較及重試。

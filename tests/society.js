@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 
 module.exports=async function testSociety(){
  const {articles,mountSociety,findArticles}=await import('../review/society.js');
- const {features}=await import('../review/society-features.js');
- const {lenses,housing,windowYears,compareSeries,pairedContext,policyWindow,deltaUnit}=await import('../review/society-model.js');
+ const {features,hkHouseholds,hkDeciles,hkSources}=await import('../review/society-features.js');
+ const {lenses,housing,householdImpact,shocks,windowYears,compareSeries,pairedContext,policyWindow,deltaUnit}=await import('../review/society-model.js');
  const {policies}=await import('../review/society-policies.js');
  const {countries,individual,indicators,growth,inflation}=await import('../review/benchmark-model.js');
  const {REGIONS}=await import('../review/economy-map-model.js');
@@ -36,6 +36,56 @@ module.exports=async function testSociety(){
    assert(p.title&&p.policy&&p.observed&&p.limit&&p.source);secure(p.url);
   }
  }
+ // Separate directly published medians from the example households.
+ assert.deepEqual(hkHouseholds.map(g=>g.id),['buyer','owner','tenant','public']);
+ assert.deepEqual(Object.keys(shocks),['price','rate','wage']);
+ for(const group of hkHouseholds){
+  assert(group.fact&&group.refs.length&&Object.keys(shocks).every(k=>group[k]));
+  for(const key of group.refs)assert(hkSources[key]);
+ }
+ for(const [title,url] of Object.values(hkSources)){
+  secure(url);assert(title);
+  assert(['www.censtatd.gov.hk','www.hkma.gov.hk','www.rvd.gov.hk','www.info.gov.hk'].includes(new URL(url).hostname));
+ }
+ assert.equal(new URL(hkSources.deciles[1]).hash,'#page=234');
+ assert.equal(hkDeciles.length,10);
+ assert.deepEqual(hkDeciles[0],[2030,54.6,4670,73.4]);
+ assert.deepEqual(hkDeciles[7],[3930,7.5,12000,22.2]);
+ assert.deepEqual(hkDeciles[9],[22000,15.6,19000,13.4]);
+ for(const row of hkDeciles)assert(row.length===4&&row.every(n=>Number.isFinite(n)&&n>0));
+ for(const [kind,config] of Object.entries(shocks)){
+  for(const bad of [null,undefined,'',false,'5',NaN,Infinity,-1,.001,config.max+.01])
+   assert.equal(householdImpact(kind,bad),null);
+  for(const n of [0,.01,config.start,config.max]){
+   const scenario=householdImpact(kind,n);
+   for(const x of Object.values(scenario)){
+    assert(Object.values(x).every(Number.isFinite));
+    if(!n){assert.equal(x.share,x.newShare);assert.equal(x.before,x.after)}
+   }
+  }
+ }
+ for(const key of ['constructor','__proto__','rent',['price']])assert.equal(householdImpact(key,1),null);
+ const drop=householdImpact('price',10);
+ assert.equal(drop.buyer.newDeposit,1620000);
+ assert.equal(drop.owner.newEquity,600000);
+ assert.equal(drop.owner.after,drop.owner.before);
+ assert(Math.abs(drop.buyer.after/drop.buyer.before-.9)<1e-10);
+ assert.equal(householdImpact('price',20).owner.newEquity,0);
+ assert.equal(householdImpact('price',20.01).owner.newEquity,-600);
+ const rise=householdImpact('rate',1);
+ const payment=4800000*(.04/12)/(1-(1+.04/12)**-240);
+ assert(Math.abs(rise.owner.after-payment)<1e-6);
+ assert(rise.buyer.after>rise.buyer.before);
+ assert.equal(rise.buyer.newDeposit,rise.buyer.deposit);
+ assert.equal(rise.owner.newEquity,rise.owner.equity);
+ for(const x of [drop.tenant,drop.public,rise.tenant,rise.public])assert.equal(x.newShare,x.share);
+ const wages=householdImpact('wage',5);
+ for(const x of Object.values(wages)){
+  assert.equal(x.before,x.after);
+  assert(Math.abs(x.newShare-x.share/1.05)<1e-9);
+ }
+ assert.equal(wages.tenant.next-wages.tenant.income,2000);
+ assert.equal(wages.public.next-wages.public.income,1000);
  const example={multiple:10,deposit:20,rate:0,term:20,saving:25};
  assert.deepEqual(housing(example),{upfront:2,years:8,share:40});
  assert.equal(housing({...example,saving:0}).years,null);
@@ -124,20 +174,50 @@ module.exports=async function testSociety(){
   };
   mountSociety(host,'HKG',ctl.signal,()=>ready?s:null);
   assert(get('deep'));assert.equal(get('economy').children.length,170);
-  get('search').value='財佛';get('search').oninput();assert.equal(get('economy').value,'KOR');
-  get('search').value='no-such-article';get('search').oninput();assert(get('body').hidden);
+  assert(get('households')&&findArticles('準買家').includes('HKG'));
+  assert.equal(get('distribution').nodes().filter(n=>n.tag==='td').length,20);
+  assert.match(text('distribution'),/54\.6%/);
+  const originalFacts=text('records'),originalResult=text('impact');
+  for(const [title,url] of Object.values(hkSources)){
+   const a=get('households').nodes().find(node=>node.href===url&&node.textContent.includes(title));
+   assert(a&&a.rel==='noopener noreferrer'&&a.target==='_blank');
+  }
+  function magnitude(v){get('magnitude').value=v;get('magnitude').oninput()}
+  assert.equal(get('impact').children.length,4);
+  assert.match(text('impact-buyer'),/1,620,000/);
+  magnitude('20.01');assert.match(text('impact-owner'),/-600 元（負資產）/);
+  magnitude('20');assert.match(text('impact-owner'),/→ 0 元/);
+  await choose('shock','rate');
+  assert.equal(get('magnitude').value,'1');assert.match(text('impact-status'),/4%/);
+  for(const v of ['','11','0.001','-1']){
+   magnitude(v);assert.equal(get('impact').children.length,0);
+   assert.equal(get('magnitude').attributes['aria-invalid'],'true');
+  }
+  magnitude('0');assert.match(text('impact-status'),/幅度為零/);
+  assert.equal(get('magnitude').attributes['aria-invalid'],'false');
+  await choose('shock','wage');assert.match(text('impact-tenant'),/42,000/);
+  assert.equal(text('records'),originalFacts);
+  get('household-reset').onclick();assert.equal(text('impact'),originalResult);
+  await choose('lens','150');assert(!get('households'));
+  await choose('lens','149');assert(get('households')&&get('housing'));
+  await choose('economy','KOR');assert(!get('households')&&get('housing'));
+  await choose('economy','HKG');assert.equal(text('impact'),originalResult);
+  assert.equal(calls.length,0);
+  get('search').value='財佛';assert(get('households'));get('search').oninput();assert.equal(get('economy').value,'KOR');assert(!get('households'));
+  get('search').value='no-such-article';get('search').oninput();assert(get('body').hidden);assert(!get('households'));
   get('clear').onclick();assert.equal(get('economy').value,'HKG');
   await choose('lens','149');assert.match(text('cost'),/19.5 年/);
   get('saving').value='0';get('saving').oninput();assert.match(text('cost'),/無法累積/);
   assert.equal(calls.length,0);
   await toggle(true);assert(get('retry')&&get('case'));assert.equal(calls.length,0);
   ready=true;await get('retry').onclick();
-  assert(get('retry')&&!get('summary'));assert.equal(calls[0],'index.json');
+  assert(get('retry')&&!get('summary')&&get('households'));assert.equal(calls[0],'index.json');
   corrupt=null;await get('retry').onclick();
   assert(get('summary')&&get('plot'));assert.equal(get('indicator').children.length,112);
   assert.equal(get('annual').nodes().filter(x=>x.tag==='a').length,22);
   assert(!calls.includes('2026.json'));assert.equal(get('last').value,'2025');
   const count=calls.length;
+  await choose('shock','wage');assert(get('summary'));assert.equal(calls.length,count);
   await choose('indicator',rd);
   assert.equal(get('plot').nodes().filter(e=>e.attributes['data-source']==='uis').length,1);
   assert.match(text('plot'),/UNESCO UIS 補充 · 估計/);
@@ -166,5 +246,6 @@ module.exports=async function testSociety(){
   const pending=get('run').onclick();assert(cancel&&!cancel.aborted);
   await toggle(false);assert(cancel.aborted);release();await pending;assert(!get('summary'));
  }finally{ctl.abort();globalThis.fetch=saved}
+ console.log('Stage 156 passed: HK households, income deciles, cited evidence, isolated price, rate and pay scenarios.');
  console.log('Stages 147–155 passed: 170 readings, 4 features, 7 lenses, housing scenarios, 14 policies, matched years, provenance, retry and cancellation.');
 };
