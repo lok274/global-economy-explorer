@@ -3,7 +3,7 @@ const {mkdtemp,rm,readFile,writeFile}=require('node:fs/promises');
 const os=require('node:os'),path=require('node:path');
 
 (async()=>{
- const {collectIndicator,refresh,verifyCache,isRefreshWeek}=await import('../scripts/wdi-snapshots/collect.js');
+ const {collect,collectIndicator,refresh,verifyCache,isRefreshWeek}=await import('../scripts/wdi-snapshots/collect.js');
  const {createSnapshotReader,readSnapshot}=await import('../review/snapshot-transport.js');
  const {mapMarkerGroups}=await import('../review/map-marker-groups.js');
  const {LOCATIONS}=await import('../review/economy-map-data.js');
@@ -48,6 +48,47 @@ const os=require('node:os'),path=require('node:path');
    return Response.json([{sourceid:'2',page:1,pages:1,total:result.length,lastupdated:revision},result]);
   };
  }
+ // A permanent failure must interrupt both another download and a retry wait.
+ // Hold the first response until the other two workers are in those states.
+ const {setImmediate:turn}=require('node:timers/promises');
+ const stopped=[],requestsBeforeStop=[];
+ const hold=async(label,signal)=>{
+  try{await turn(undefined,{signal})}
+  catch(error){assert.equal(error.name,'AbortError');stopped.push(label);throw error}
+  throw Error('Worker was not cancelled');
+ };
+ await assert.rejects(()=>collect({now,fetcher:async(url,{signal})=>{
+  requestsBeforeStop.push(url);
+  switch(requestsBeforeStop.length){
+   case 1:return source()(url);
+   case 2:await turn();return new Response('',{status:403});
+   case 3:return new Response('',{status:503});
+   case 4:return hold('download',signal);
+   default:throw Error('Unexpected request');
+  }
+ },pause:(ms,_,{signal})=>{
+  assert.equal(ms,1000);
+  return hold('backoff',signal);
+ }}),/WDI HTTP 403/);
+ assert.deepEqual(stopped.sort(),['backoff','download']);
+ assert.equal(requestsBeforeStop.length,4);
+ // A malformed payload cannot become valid through a transport retry.
+ for(const [response,reason] of [
+  [Response.json([{},[{id:2,lastupdated:updated},{id:2,lastupdated:updated}]]),/ambiguous/],
+  [new Response(Uint8Array.of(255)),{code:'ERR_ENCODING_INVALID_ENCODED_DATA'}],
+  [new Response('{'),/JSON/],
+  [new Response('',{status:429,headers:{'Retry-After':'61'}}),/longer retry window/]
+ ]){
+  let calls=0;
+  await assert.rejects(()=>collect({now,fetcher:async()=>{calls++;return response},pause:async()=>assert.fail('unexpected retry')}),reason);
+  assert.equal(calls,1);
+ }
+ const retryDelays=[];
+ let attempts503=0;
+ await assert.rejects(()=>collect({now,fetcher:async()=>{attempts503++;return new Response('',{status:503})},
+  pause:async delay=>retryDelays.push(delay)}),/WDI HTTP 503/);
+ assert.equal(attempts503,3);
+ assert.deepEqual(retryDelays,[1000,2000]);
  const dir=await mkdtemp(path.join(os.tmpdir(),'wdi-snapshot-test-'));
  try{
   const a=path.join(dir,'wdi-snapshots'),b=path.join(dir,'b'),c=path.join(dir,'c'),bad=path.join(dir,'failed');
@@ -167,16 +208,26 @@ const os=require('node:os'),path=require('node:path');
   await assert.rejects(()=>collectIndicator(GDP,2026,updated,{fetcher:async()=>Response.json([{sourceid:'2',lastupdated:updated,page:1,pages:2,total:4001},[]])}),/pagination/);
   const empty=async()=>Response.json([{page:0,pages:0,total:0,sourceid:null,lastupdated:null},null]);
   await assert.rejects(()=>collectIndicator(GDP,2026,updated,{fetcher:empty}),/empty WDI/);
-  const rejectRefresh=async(options,reason)=>{
-   await assert.rejects(()=>refresh(bad,a,{now,fetcher:source(options)}),reason);
+  const rejectRefresh=async(options,reason,clock=now)=>{
+   const requests=[],fetch=source(options);
+   await assert.rejects(()=>refresh(bad,a,{now:clock,concurrency:1,fetcher:url=>{requests.push(new URL(url).pathname);return fetch(url)}}),reason);
    await assert.rejects(()=>readFile(path.join(bad,'latest.json')),/ENOENT/);
+   await assert.rejects(()=>readFile(path.join(bad+'.partial','latest.json')),/ENOENT/);
+   return requests;
   };
   await rejectRefresh({filter:(code,rows)=>code===GDP?rows.slice(2):rows},/no usable WDI/); // F, null, aggregate
-  await rejectRefresh({filter:(code,rows)=>code===GDP?rows.slice(1):rows},/coverage regressed/); // half the points
-  await rejectRefresh({filter:(code,rows)=>code==='AG.LND.TOTL.K2'?rows.filter(r=>r.countryiso3code!=='USA'):rows},/coverage regressed/);
+  const fewerRows=await rejectRefresh({filter:(code,rows)=>code===GDP?rows.slice(1):rows},/coverage regressed/); // half the points
+  assert.equal(fewerRows.at(-1),'/v2/country/all/indicator/'+GDP);
+  const fewerPeers=await rejectRefresh({filter:(code,rows)=>code==='AG.LND.TOTL.K2'?rows.filter(r=>r.countryiso3code!=='USA'):rows},/coverage regressed/);
+  assert.equal(fewerPeers.at(-1),'/v2/country/all/indicator/AG.LND.TOTL.K2');
   await rejectRefresh({filter:(code,rows)=>code==='AG.LND.TOTL.K2'?[rows[0]]:rows},/no usable WDI/); // negative area
-  await rejectRefresh({revision:'2026-12-15'},/date regressed/);
+  assert.deepEqual(await rejectRefresh({},/date regressed/,()=>new Date('2026-12-24T17:59:59+08:00')),[]);
+  assert.deepEqual(await rejectRefresh({revision:'2026-12-15'},/date regressed/),['/v2/source/2']);
+  assert.deepEqual(await rejectRefresh({revision:'2026-12-25'},/exceeds retrieval date/),['/v2/source/2']);
   assert.deepEqual(await verifyCache(a,{forRelease:true}),first);
+  const unchanged=await refresh(path.join(dir,'same'),a,{now:()=>new Date('2026-12-24T18:00:00+08:00'),fetcher:source()});
+  assert.deepEqual(unchanged,first);
+  // An unchanged provider date must still allow corrected observations.
   const next=await refresh(b,a,{now,fetcher:source({value:1})});
   assert.notEqual(next.version,first.version);
   await readFile(path.join(b,first.version,'HKG','0.json'));
@@ -209,5 +260,5 @@ const os=require('node:os'),path=require('node:path');
    assert.ok(Math.hypot(x-ox,y-oy)*width/720>=28);
   }
  }
- console.log('Verified coverage and freshness guards, Pages inventory and smoke, fortnight boundaries, WDI collection and full catalog, outage/partial isolation, two-version retention, snapshot-only sharing and map spacing.');
+ console.log('Verified early date and coverage guards, batch cancellation and retry limits, Pages inventory and smoke, fortnight boundaries, WDI collection and full catalog, outage/partial isolation, two-version retention, snapshot-only sharing and map spacing.');
 })().catch(error=>{console.error(error);process.exitCode=1});

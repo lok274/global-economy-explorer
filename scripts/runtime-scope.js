@@ -35,7 +35,23 @@ function compactAngleCatalog(bytes){
  const start=match.index+match[0].indexOf('[');
  return Buffer.from(source.slice(0,start)+compact+source.slice(start+match[1].length));
 }
+// The two public entrypoints already ship the reference catalogue. Only
+// compact the two canonical JSON literals. Never rewrite executable JS.
+function compactCatalog(bytes){
+ const source=bytes.toString('utf8');
+ need(Buffer.from(source).equals(bytes),'invalid UTF-8 catalogue');
+ const seen=new Set();
+ const output=source.replace(/^const (INDICATORS|ECONOMY_IDENTITIES) = ([\s\S]*?);$/gm,(_,name,json)=>{
+  const records=JSON.parse(json);
+  need(!seen.has(name)&&JSON.stringify(records,null,2)===json,'expected canonical '+name);
+  seen.add(name);
+  return 'const '+name+' = '+JSON.stringify(records)+';';
+ });
+ need(seen.size===2,'incomplete catalogue');
+ return Buffer.from(output);
+}
 function projectRuntimeFile(file,bytes,kind){
+ if((kind==='review'||kind==='asset')&&file==='data/catalog.js')return compactCatalog(bytes);
  if(file===SCOPE_FILE)return Buffer.from(PAGE_SCOPE_MODULE);
  if(kind==='review'&&file==='data/research-angles.js')return compactAngleCatalog(bytes);
  return bytes;

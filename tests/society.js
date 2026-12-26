@@ -138,6 +138,48 @@ module.exports=async function testSociety(){
   }
  }
 
+ // Structures must use the same observations across ALL columns. Do not mix
+ // asynchronous "latest" values or compute a national gap against an aggregate.
+ const {structures,compareStructure,livingCosts,budgetAtPrices,cpi,gniPPP}=await import('../review/society-model.js');
+ for(const [,group] of structures){
+  assert.equal(new Set(group).size,3);
+  for(const id of group)assert.equal(deltaUnit(id),'個百分點');
+ }
+ const shape=dates.map(d=>({...d,values:{...d.values}}));
+ for(const key of structures[0][1]){
+  shape.forEach((d,i)=>{
+   const a=d.values[key]=countries.map(()=>null);
+   for(const [code,v] of [['HKG',10+2*i],['CHN',10+i],['EUU',5]])a[countries.indexOf(code)]=v;
+  });
+ }
+ shape[4].values[structures[0][1][1]][countries.indexOf('HKG')]=null;
+ const aligned=compareStructure(shape,pair,0);
+ assert.equal(aligned.last.year,2024);assert.equal(aligned.common.length,4);
+ assert.equal(aligned.rows[0].start.gap,0);assert.equal(aligned.rows[0].shift,3);
+ assert.equal(compareStructure(shape,pair.slice().reverse(),0).rows[0].shift,-3);
+ assert.equal(compareStructure(shape.slice(-2),pair,0).rows[0].shift,null);
+ assert.equal(compareStructure(shape,['HKG','EUU'],0).rows[0].end.gap,null);
+ assert.throws(()=>compareStructure(shape,pair,99));
+ assert.throws(()=>compareStructure(shape,[pair[0],pair[0]],0));
+
+ put(cpi,'HKG',[100,null,110,115,120]);put(cpi,'CHN',[50,45,45,45,45]);
+ put(gniPPP,'HKG',[0,5,null,80,null]);put(gniPPP,'CHN',[4,3,null,25,32]);
+ const {series,ppp}=livingCosts(dates,pair);
+ assert.deepEqual(ppp,{year:2024,values:[80,25]});
+ assert.equal(series[0].trend[1].value,null);
+ assert.equal(series[1].trend.at(-1).value,90);
+ assert.deepEqual(budgetAtPrices(100,100,8000,0),{cost:8000,price:0,power:0});
+ assert.equal(budgetAtPrices(100,120,8000,20).power,0);
+ assert.equal(budgetAtPrices(50,45,8000,-100).power,-100);
+ const r=budgetAtPrices(100,120,8000,10);
+ assert.equal(r.cost,9600);assert(Math.abs(r.power+100/12)<1e-10);
+ assert.equal(budgetAtPrices(100,80,100,0).power,25);
+ for(const bad of [[0,90,1,0],[null,10,1,0],[10,null,1,0],[1,0,1,0],[1,2,0,0],[1,2,1e10,0],
+  [1,2,1,-101],[1,2,1,501],[1,2,1,.001],[1,1,1.001,2],[1,2,1,Infinity],[1,2,NaN,0]])
+  assert.equal(budgetAtPrices(...bad),null);
+ assert.equal(livingCosts(dates,['HKG','SGP']).ppp,undefined);
+ assert.throws(()=>livingCosts([dates[0],dates[2]],pair));
+ console.log('Stages 162–163: aligned structure panels, gaps, GNI, indexed CPI, inflation, deflation and household sensitivity passed.');
  // Exercise the real demand-loaded UI against a synthetic, version-locked snapshot.
  const rd='GB.XPD.RSDV.GD.ZS';
  put(rd,'HKG',[0,1,2,3,4]);dates[1].supplements.HKG='estimated';
@@ -150,7 +192,7 @@ module.exports=async function testSociety(){
  const doc={baseURI:'https://example.invalid/app/',createElementNS(ns,tag){return this.createElement(tag)},
   createElement(tag){return {tag,ownerDocument:doc,children:[],dataset:{},attributes:{},value:'',
    get firstChild(){return this.children[0]},get valueAsNumber(){return this.value===''?NaN:Number(this.value)},
-   setAttribute(k,v){this.attributes[k]=v},addEventListener(){},focus(){},
+   getAttribute(k){return this.attributes[k]},setAttribute(k,v){this.attributes[k]=v},addEventListener(){},focus(){},
    append(...nodes){if(tag==='select'&&!this.children.length)this.value=nodes[0].value;this.children.push(...nodes)},
    replaceChildren(...nodes){this.children=nodes},
    nodes(){return [this,...this.children.flatMap(x=>x.nodes())]}}}};
@@ -217,6 +259,28 @@ module.exports=async function testSociety(){
   assert.equal(get('annual').nodes().filter(x=>x.tag==='a').length,22);
   assert(!calls.includes('2026.json'));assert.equal(get('last').value,'2025');
   const count=calls.length;
+  // Re-use the current window, even on missing data. Only explicit input
+  // changes may update the local examples; they never trigger a request.
+  {
+   const open=id=>{const p=get(id);p.open=true;p.ontoggle()};
+   assert(!get('purchasing'));
+   open('structure');open('living');
+   assert.match(text('structure-result'),/沒有兩地三項/);
+   assert.match(text('purchasing'),/無法試算/);
+   await choose('peer','CHN');await choose('first','2021');await get('run').onclick();
+   open('living');
+   assert.match(text('purchasing'),/12,000/);
+   assert.match(text('living'),/2024 年 80/);
+   assert(get('prices').nodes().some(x=>x.tag==='svg'));
+   assert.equal(get('cost-basis').nodes().filter(x=>x.tag==='a').length,2);
+   const field=get('income');
+   field.value='';field.oninput();assert.equal(field.attributes['aria-invalid'],'true');
+   assert.doesNotMatch(text('purchasing'),/12,000/);
+   field.value='20';field.oninput();assert.match(text('purchasing'),/購買力變化 0 %/);
+   get('budget-reset').onclick();assert.equal(field.value,'10');
+   assert.equal(calls.length,count);
+   await choose('first','2015');await get('run').onclick();
+  }
   // The same page already loaded 2015–25 for society. These three panels
   // should reuse the validated index and every year, even after map navigation.
   const {mountBenchmark}=await import('../review/benchmark.js');
@@ -240,6 +304,46 @@ module.exports=async function testSociety(){
   await choose('first','1960');await get('run').onclick();
   assert(!get('summary'));assert.equal(calls.length,count);
   await toggle(false);
+  // Stage 161. Preview both citations without requesting annual data or resetting inputs.
+  {
+   const {guides}=await import('../review/society-features.js');
+   assert.deepEqual(Object.keys(guides).sort(),['CHN','HKG','JPN','KOR','SGP','VNM']);
+   const before=calls.length;
+   await choose('lens','147');
+   for(const code of countries){
+    await choose('economy',code);
+    const peer=get('guide-peer').value,keys=articles[code][5];
+    assert.notEqual(peer,code);assert.notEqual(peer,'EUU');
+    assert.equal(articles[code][0],articles[peer][0]);
+    assert.deepEqual(get('guide-topic').children.map(e=>e.value),keys);
+    assert.deepEqual(get('guide-reading').nodes().filter(n=>n.href).map(n=>n.href),
+     [code,peer].map(c=>new URL(articles[c][7]).href));
+    if(!guides[code])continue;
+    const [partner,questions]=guides[code];
+    assert.equal(peer,partner);assert.deepEqual(Object.keys(questions),keys);
+    for(const key of keys){
+     await choose('guide-topic',key);
+     for(const line of questions[key])assert(line&&text('guide-reading').includes(line));
+    }
+   }
+   assert.equal(calls.length,before);
+   await choose('economy','HKG');await choose('shock','wage');
+   const impact=text('impact');
+   await choose('guide-topic',inflation);await choose('guide-peer','SGP');
+   assert(text('guide-reading').includes(articles.SGP[2]));
+   assert.equal(calls.length,before);
+   get('guide-run').onclick();assert(get('compare').open);await toggle(true);
+   assert.equal(get('peer').value,'SGP');assert.equal(get('indicator').value,inflation);
+   await choose('guide-topic','FS.AST.PRVT.GD.ZS');
+   assert.equal(get('indicator').value,inflation);
+   await get('guide-run').onclick();
+   assert.equal(get('indicator').value,'FS.AST.PRVT.GD.ZS');
+   assert.equal(text('impact'),impact);assert.equal(calls.length,before);
+   await choose('economy','KOR');
+   assert.equal(get('peer').value,'JPN');assert.equal(get('indicator').value,articles.KOR[5][0]);
+   await toggle(false);await choose('lens','149');assert(!get('guide'));
+  }
+
   for(const [id,list] of Object.entries(policies)){
    await choose('lens',id);assert(get('policy'));
    get('use-pair').onclick();await toggle(true);

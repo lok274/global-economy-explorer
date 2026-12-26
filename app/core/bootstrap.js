@@ -13,8 +13,17 @@ async function startApplication(location=window.location){
     openResearchProfile(codes[0],location);
   }catch(error){
     console.error('Research profile failed to start',error);
-    document.getElementById('app-main').setAttribute('aria-busy','false');
-    document.getElementById('app-main').querySelector('[role=status]').textContent='檔案暫時未能載入，請重新整理。';
+    const main=document.getElementById('app-main');
+    main.setAttribute('aria-busy','false');
+    const message=document.createElement('p'),retry=document.createElement('button');
+    message.setAttribute('role','status');
+    message.textContent='經濟體檔案暫時未能載入。可重試或返回世界地圖。';
+    retry.id='profile-retry';retry.type='button';retry.className='mt-4 px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer';
+    retry.textContent='重新載入檔案';
+    // Reload the document so failed module imports are not reused.
+    retry.onclick=()=>{retry.disabled=true;location.reload()};
+    const title=document.createElement('h1');title.textContent='經濟體檔案';
+    main.replaceChildren(title,message,retry);
   }
 }
 const startup=startApplication();

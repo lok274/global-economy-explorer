@@ -185,7 +185,7 @@
 #soc-filters label:nth-child(1),#soc-filters label:nth-child(n+4){grid-column:1/-1}
 #soc-choices label:nth-child(-n+2){grid-column:1/-1}
 #soc-policy .soc-card{border-color:#a8592b}
-#soc-plot svg{max-width:560px}
+#soc-plot svg,#soc-prices svg{max-width:560px}
 #soc-cost{font-weight:650}
 #soc-annual .bench-list{background:white;padding:0 10px}
 #soc-intro{padding-block:2px;color:#184e57}
@@ -194,12 +194,12 @@
  #explorer-society button,#explorer-society select,#explorer-society input{min-height:44px}
  #explorer-society{padding:8px}
 }
-#soc-impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;font-variant-numeric:tabular-nums}
-#soc-impact .soc-card{margin:0}
+#soc-purchasing,#soc-impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;font-variant-numeric:tabular-nums}
+#soc-purchasing .soc-card,#soc-impact .soc-card{margin:0}
 #soc-impact strong,#soc-distribution strong{color:#155d68}
 #soc-distribution table{min-width:0;table-layout:fixed;background:white;font-size:15px;font-variant-numeric:tabular-nums}
 #soc-distribution :is(th,td){padding:6px 3px;text-align:center;white-space:normal;overflow-wrap:anywhere}
 #soc-distribution th:first-child{width:26%}
 #soc-distribution caption{text-align:left;padding:4px 0}
-#soc-magnitude[aria-invalid=true]{border-color:#a23121}
+#soc-budget [aria-invalid=true],#soc-magnitude[aria-invalid=true]{border-color:#a23121}
 #soc-impact-status{font-weight:650;color:#184e57}
