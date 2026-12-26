@@ -310,22 +310,49 @@ module.exports=async function testSociety(){
    assert.deepEqual(Object.keys(guides).sort(),['CHN','HKG','JPN','KOR','SGP','VNM']);
    const before=calls.length;
    await choose('lens','147');
+   const locators={
+    JPN:['https://www.chusho.meti.go.jp/keiei/torihiki/follow-up/dl/202509/result_01.pdf#page=9','https://www.chusho.meti.go.jp/pamflet/hakusyo/2026/PDF/chusho/03Hakusyo_part1_web.pdf#page=36','圖 1-1-36'],
+    KOR:['https://www.oecd.org/content/dam/oecd/en/publications/reports/2026/11/exploring-korea-s-fertility-work-and-family-policy-trends_1fe07ba5/1155864e-en.pdf#page=146','https://mods.go.kr/board.es?act=view&bid=11735&list_no=439078&mainXml=Y&mid=a20101000000','38.2%']
+   };
+   function expected(code){
+    const primary=new URL(articles[code][7]).href;
+    if(!locators[code])return [primary];
+    const [url,other]=locators[code];
+    assert.equal(primary,url);secure(other);
+    return [primary,other];
+   }
+   function checkLinks(id,codes){
+    const links=get(id).nodes().filter(n=>n.href);
+    assert.deepEqual(links.map(n=>n.href),codes.flatMap(expected));
+    for(const a of links){
+     assert.equal(a.target,'_blank');assert.equal(a.rel,'noopener noreferrer');
+    }
+    for(const c of codes)if(locators[c]){
+     assert(text(id).includes(articles[c][6]));
+     assert(text(id).includes(locators[c][2]));
+    }
+   }
    for(const code of countries){
     await choose('economy',code);
     const peer=get('guide-peer').value,keys=articles[code][5];
     assert.notEqual(peer,code);assert.notEqual(peer,'EUU');
     assert.equal(articles[code][0],articles[peer][0]);
     assert.deepEqual(get('guide-topic').children.map(e=>e.value),keys);
-    assert.deepEqual(get('guide-reading').nodes().filter(n=>n.href).map(n=>n.href),
-     [code,peer].map(c=>new URL(articles[c][7]).href));
+    checkLinks('evidence',[code]);
+    checkLinks('guide-reading',[code,peer]);
     if(!guides[code])continue;
     const [partner,questions]=guides[code];
     assert.equal(peer,partner);assert.deepEqual(Object.keys(questions),keys);
     for(const key of keys){
      await choose('guide-topic',key);
+     checkLinks('guide-reading',[code,partner]);
      for(const line of questions[key])assert(line&&text('guide-reading').includes(line));
     }
    }
+   await choose('economy','JPN');await choose('guide-peer','VNM');
+   checkLinks('guide-reading',['JPN','VNM']);
+   await choose('economy','KOR');
+   assert(get('deep').nodes().some(a=>a.href==='https://www.oecd.org/content/dam/oecd/en/publications/reports/2026/11/exploring-korea-s-fertility-work-and-family-policy-trends_1fe07ba5/1155864e-en.pdf#page=145'));
    assert.equal(calls.length,before);
    await choose('economy','HKG');await choose('shock','wage');
    const impact=text('impact');

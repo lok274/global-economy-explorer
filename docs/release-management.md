@@ -33,7 +33,7 @@ The local server validates entire package first, binds only the fixed loopback p
 
 ### Stage 157 — Local package documents
 
-Preview and development omit exactly seven unlinked Markdown guides listed in `LOCAL_DOC_OMISSIONS` in `scripts/release-management.js`. Each package saves seven file slots under the unchanged v42 ceiling. The repository, production candidate, Pages site and backup retain the guides. The runtime retention registry and research evidence remain in every candidate.
+Preview and development omit exactly seven unlinked Markdown guides listed in `LOCAL_DOC_OMISSIONS` in `scripts/release-management.js`. These omissions save seven file slots under the unchanged v42 ceiling. The repository, production candidate, Pages site and backup retain the guides. The runtime retention registry and research evidence remain in every candidate.
 
 The planner checks retained content for literal filenames, including percent-encoded references. It ignores only the matching source metadata rows in the generated change index. If a page, guide or module starts referring to an omitted guide, planning fails with the referring file and target. Restore that guide to the local package by removing its omission, check capacity and run the release tests. Check dynamically constructed URLs separately. Files already packaged retain their original manifest and integrity rules.
 
@@ -141,3 +141,15 @@ The existing CI summary lists browser startup attempts when available. A missing
 Check the preview manifest package ID against the summary. Run `node scripts/accessibility-management.js --assess release-output/preview --browser-required` and keep the resulting JSON separately. The recheck must pass before its evidence can be used for strict verification.
 
 The bounded production probe retains the Stage 97 retry rules. Its `retrySummary` counts attempted, recovered and unresolved retries and groups attempts by first HTTP status. A retry counts as recovered only after the file passes the byte and SHA-256 checks. When the trusted manual probe succeeds, the summary lists each retried path with the original HTTP code and final 200. Older reports without the aggregate use the per-path checks. On failure, inspect the production probe artifact directly. The CI summary runs only after successful evidence collection.
+
+## Stage 164 — Historical notes in local candidates
+
+Preview and development keep the full text of the nine historical guides for
+Stages 29–34, 41, 42 and 48 in a labelled appendix to their local `agent.md`.
+Each plain reference in the manual points to its stage in the appendix.
+The planner checks the stage heading, rejects dependent links and scans all
+retained content for references to the previous paths. If a guide starts
+using relative links or a page needs its URL, restore it as a separate file.
+The production candidate, Pages and Git sources keep every original path.
+The two local packages each regain nine file slots. Capacity limits, research
+evidence and historical runtime retention stay unchanged.
