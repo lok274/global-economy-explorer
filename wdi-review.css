@@ -205,3 +205,14 @@
 #soc-distribution caption{text-align:left;padding:4px 0}
 #soc-budget [aria-invalid=true],#soc-magnitude[aria-invalid=true]{border-color:#a23121}
 #soc-impact-status{font-weight:650;color:#184e57}
+#soc-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:5px;margin-block:10px}
+#soc-timeline span{padding:6px;border-radius:5px;font-size:14px;text-align:center;background:#dff2eb;color:#16584e}
+#soc-timeline b{display:block}
+#soc-timeline .gap1{background:#fff0d0;color:#744311}
+#soc-timeline .gap2{background:#e6eaf0;color:#3f4b60}
+#soc-sensitivity,#soc-welfare{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(min-width:780px){
+ #soc-sensitivity .soc-row{grid-template-columns:1.3fr 1fr 1fr}
+ #soc-welfare .soc-row{grid-template-columns:1fr 1fr}
+ #soc-welfare .soc-row b{grid-column:1/-1}
+}

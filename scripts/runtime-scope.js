@@ -22,6 +22,19 @@ function bindPageScope(html,scope){
  const stripped=normalizePageScope(html),{tag}=pageTag(stripped);
  return stripped.replace(tag,tag.slice(0,-1)+' data-release-scope="'+scope+'">');
 }
+// Share field names across rows only when every record uses the same key
+// order. Keep the plain JSON projection for small or heterogeneous catalogs.
+function angleRows(records){
+ const literal=rows=>'[\n'+rows.map(row=>' '+JSON.stringify(row)).join(',\n')+'\n]';
+ const plain=literal(records);
+ if(records.length<2||!records.every(row=>row&&typeof row==='object'&&!Array.isArray(row)))return plain;
+ const fields=Object.keys(records[0]),schema=JSON.stringify(fields);
+ if(!records.every(row=>JSON.stringify(Object.keys(row))===schema))return plain;
+ // Keys and values are JSON literals. Only the column offsets are generated.
+ const columns=fields.map((key,i)=>' '+JSON.stringify(key)+':row['+i+']');
+ const packed=literal(records.map(Object.values))+'.map(row=>({\n'+columns.join(',\n')+'\n}))';
+ return Buffer.byteLength(packed)<Buffer.byteLength(plain)?packed:plain;
+}
 // The WDI build already includes the catalog via its optional review tools.
 // Keep the checked-in source and all other page closures byte-for-byte intact.
 function compactAngleCatalog(bytes){
@@ -31,7 +44,7 @@ function compactAngleCatalog(bytes){
  const records=JSON.parse(match[1]);
  // Reject lossy parsing (e.g. repeated keys) and non-data expressions.
  need(JSON.stringify(records,null,2)===match[1].replace(/\r\n/g,'\n'),'expected canonical angle catalog JSON');
- const compact='[\n'+records.map(record=>' '+JSON.stringify(record)).join(',\n')+'\n]';
+ const compact=angleRows(records);
  const start=match.index+match[0].indexOf('[');
  return Buffer.from(source.slice(0,start)+compact+source.slice(start+match[1].length));
 }

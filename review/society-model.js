@@ -1,7 +1,7 @@
 // Each lens supplies a question and a measurable context. The latter cannot identify a policy effect.
 import {INDICATORS,ECONOMIES} from './simple-query.js';
 import {comparable} from './trend-model.js';
-import {value} from './benchmark-model.js';
+import {value,growth,inflation} from './benchmark-model.js';
 
 export const lenses={
  148:{
@@ -93,6 +93,22 @@ export function windowYears(a,b,min,max){
 // The observation year is distinct from the publication year. The published
 // values and primary sources stay in the article rows, never in WDI series.
 export const caseEvidence={
+ SGP:{
+  previous:2023,year:2024,period:'10 月至 2024 年 4 月',measure:'選樓考慮因素',
+  population:'受訪的 1,661 名 21 至 54 歲從未結婚的新加坡公民，登記為組屋居住者，不含業主或公開市場租戶',
+  base:'各項均以該類居住者為分母，加權估算。可選多項，比例不能相加。',
+  location:'建屋發展局專刊二，PDF 第 38、224 頁及第 235 頁表 6.7',
+  mechanism:'可選地區增加，或讓照顧者找到既近父母又能負擔的單位。',
+  limit:'調查在放寬選址前已結束。選樓意向不能證明新政策縮短了照顧路程。'
+ },
+ VNM:{
+  previous:2009,year:2023,period:'及 2023 年',measure:'全球價值鏈聯繫率',
+  population:'世銀越南企業調查涵蓋的企業，按行業、規模及地區分層',
+  base:'以當輪或相應規模組的企業為分母。外資持股逾 10%、採用外國授權技術、出口佔銷售至少 10% 或有進口（僅製造業），符合一項便計入。',
+  location:'世銀《Viet Nam 2045》PDF 第 13、14 頁圖 S.2 及第 66 頁第 62 段',
+  mechanism:'認證費用若大致固定，訂單較少的小廠平均每件產品要分攤更高成本。',
+  limit:'這個比例涵蓋多種聯繫，不能量度跨國企業向本地小廠採購的金額。'
+ },
  HKG:{
   year:2024,period:'全年',measure:'住宅售價及租金變幅',
   population:'香港私人住宅市場的售價及租金指數',
@@ -127,8 +143,8 @@ export const caseEvidence={
  }
 };
 
-export function evidencePeriod({year,period}){
- return year+' 年'+(period==='全年'?'':' ')+period;
+export function evidencePeriod({previous,year,period}){
+ return (previous??year)+' 年'+(/^\d/.test(period)?' ':'')+period;
 }
 
 // The article compares different measures. A shared WDI series is a separate
@@ -148,8 +164,12 @@ export function evidenceScope(codes,years){
   lines.push(parts[0]+'只描述該地。'+ECONOMIES[other]+'的口徑須另查原文。');
  }else lines.push('兩地個案須分別核對統計期、對象及分母。');
  if(years){
-  const outside=known.filter(c=>!years.includes(caseEvidence[c].year));
-  if(outside.length)lines.push('選期未涵蓋'+outside.map(c=>ECONOMIES[c]+' '+caseEvidence[c].year+' 年').join('、')+'的個案證據。');
+  const outside=[];
+  for(const c of known){
+   const {previous,year}=caseEvidence[c];
+   for(const y of [previous,year])if(y&&!years.includes(y))outside.push(ECONOMIES[c]+' '+y+' 年');
+  }
+  if(outside.length)lines.push('選期未涵蓋'+outside.join('、')+'的個案證據。');
  }
  return lines.join('');
 }
@@ -180,6 +200,74 @@ export function compareSeries(dates,k,codes){
   if(Math.abs(contrast)<=4*Number.EPSILON*scale)contrast=0;
  }
  return {...edges,rows,common,contrast};
+}
+
+// Input rows come from compareSeries: consecutive years from one snapshot.
+// A gap ends a run, including when matching values exist on both sides.
+export function periodStudy(rows){
+ let run=0,length=0,end=0;
+ for(const [i,r] of rows.entries()){
+  run=r.values.every(finite)?run+1:0;
+  if(run>=length){length=run;end=i}
+ }
+ const best=length>=2?rows.slice(end+1-length,end+1):[];
+ const windows=[rows,...[3,5,10].filter(n=>n<rows.length).map(n=>rows.slice(-n))]
+  .map(series=>({...endpoints(series),n:series.length,common:series.filter(r=>r.values.every(finite)).length}));
+ const reversed=[0,1].map(i=>windows.some(w=>w.deltas[i]>0)&&windows.some(w=>w.deltas[i]<0));
+ return {best,windows,reversed};
+}
+
+// Rank changes in a common decimal unit. For example 2 → 1.9 and
+// 1.9 → 1.8 are equal drops even though binary subtraction differs.
+// Keep the original numbers for display and all other calculations.
+function decimalUnits(rows,i){
+ const parts=rows.map(r=>{
+  const x=r.values[i];
+  if(!finite(x))return null;
+  const [text,exponent=0]=String(x).split('e');
+  const [whole,fraction='']=text.split('.');
+  return {digits:BigInt(whole+fraction),places:fraction.length-Number(exponent)};
+ });
+ const scale=Math.max(0,...parts.map(p=>p?.places??0));
+ return parts.map(p=>p&&p.digits*10n**BigInt(scale-p.places));
+}
+
+// Only strict two-year rises followed by two falls (or vice versa).
+// Display the most recent tied maximum absolute move. Never bridge gaps.
+export function turningPoints(rows,i){
+ const turns=[];
+ const units=decimalUnits(rows,i);
+ let largest,maximum=0n,run=0,previous=0;
+ for(let j=1;j<rows.length;j++){
+  const a=rows[j-1],b=rows[j];
+  const d=b.year===a.year+1?change(a.values[i],b.values[i]):null;
+  if(!d){run=previous=0;continue}
+  const magnitude=d>0?units[j]-units[j-1]:units[j-1]-units[j];
+  if(magnitude>=maximum){maximum=magnitude;largest={year:b.year,d}}
+  const sign=Math.sign(d);
+  if(Math.sign(run)!==sign){previous=run;run=0}
+  run+=sign;
+  if(Math.abs(run)===2&&Math.abs(previous)>=2){
+   const r=rows[j-2];
+   turns.push({year:r.year,peak:sign<0,value:r.values[i]});
+  }
+ }
+ return {largest,turns};
+}
+
+export const welfareKeys=[growth,'NY.GDP.PCAP.KD.ZG','SL.UEM.TOTL.ZS',inflation];
+export function welfareRows(dates,code){
+ return dates.map((date,i)=>{
+  const values=welfareKeys.map(k=>value(date,k,code));
+  const prior=dates[i-1];
+  const signals=values.slice(1).map((x,j)=>{
+   if(!finite(values[0])||!finite(x))return null;
+   if(!j)return values[0]>0&&x<=0;
+   const base=prior?.year===date.year-1?value(prior,welfareKeys[j+1],code):null;
+   return finite(base)?values[0]>0&&x>base:null;
+  });
+  return {year:date.year,values,signals};
+ });
 }
 
 // Scores are deliberately not constructed. Both inputs must exist for both
