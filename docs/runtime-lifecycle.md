@@ -72,3 +72,9 @@ On the deployed Stage 89 inventory, 20,392 logical runtime paths (259,057,109 by
 Only the active WDI browser runtime emits `data/research-angles.js` with one JSON record per line. The source file stays in its canonical two-space format and remains an acceptance input. The projection reads the data literal without evaluating JavaScript, rejects noncanonical or lossy input and retains the module wrapper. Changing the projected bytes produces a new content-addressed root. Other page runtimes keep the source representation. The runtime test loads both modules and compares the complete ordered set of 100 records, including nested fields.
 
 The WDI stylesheet removes rules for the retired simple-query form, keeps the map table width and keyboard focus indicator, and shares identical ranking, recovery and selection styles. Generate both assets together with the normal plan and apply commands. Keep older roots available to cached pages.
+
+## Stage 170 — Shared fields in the WDI catalog
+
+The WDI build now checks whether the angle records share the same fields in the same order. When they do, it can store one JSON array of values per line and write the field names once in a mapping expression. At module load, each row becomes an object with the original field order and nested values. The build keeps the Stage 157 representation if the layout varies or the new output would not save bytes.
+
+Maintain the original catalog as usual. The existing canonical JSON checks run before projection. The runtime test compares the generated export with the source and checks mixed layouts, escaped field names and nested values. This change adds no requests, dependencies or extra files.

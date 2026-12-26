@@ -3,7 +3,7 @@ import {RD_INDICATOR,rdPath} from './rd-supplement.js';
 import {comparisonDOM,renderTrendPlot} from './comparison-ui.js';
 import {openAnnual} from './benchmark.js';
 import {countries,value} from './benchmark-model.js';
-import {structures,compareStructure,budgetAtPrices,cpi,gniPPP,livingCosts,windowYears,deltaUnit,comparable,compareSeries,pairedContext,policyWindow,evidenceScope} from './society-model.js';
+import {periodStudy,turningPoints,welfareKeys,welfareRows,structures,compareStructure,budgetAtPrices,cpi,gniPPP,livingCosts,windowYears,deltaUnit,comparable,compareSeries,pairedContext,policyWindow,evidenceScope} from './society-model.js';
 
 const fmt=new Intl.NumberFormat('zh-HK',{maximumSignificantDigits:7});
 const num=x=>Number.isFinite(x)?fmt.format(x):'—';
@@ -66,7 +66,97 @@ export async function mountComparison(host,{c,context,policy,preset,guide,indica
   }
   return a;
  }
- function comparison(dates,k,codes){
+ function period(dates,k,codes,result,original,focus){
+  const {rows,common}=result;
+  const {best,windows,reversed}=periodStudy(rows);
+  const span=list=>list[0].year+'–'+list.at(-1).year;
+  const panel=details('period','智能選期與比較可靠性 · 共同覆蓋 '+Number((100*common.length/rows.length).toFixed(1))+'%');
+  const timeline=block('timeline');
+  panel.append(note('每格代表一年。覆蓋率只計兩地同年均有值的比例，不能保證統計口徑相同。'),timeline);
+  for(const {year,values} of rows){
+   const missing=codes.filter((_,i)=>values[i]===null);
+   const cell=html('span',year+' 年','gap'+missing.length);
+   cell.append(html('b',!missing.length?'兩地齊備':missing.length===2?'兩地缺值':name(missing[0])+'缺值'));
+   timeline.append(cell);
+  }
+  const suggest=best.length>0&&best.length<rows.length;
+  const target=original||(suggest?dates.slice(best[0].year-rows[0].year,best.at(-1).year-rows[0].year+1):null);
+  if(!best.length)panel.append(note('未有連續兩個共同年份，無法推薦完整時段。'));
+  else if(suggest){
+   const proposed=compareSeries(target,k,codes);
+   panel.append(note('建議 '+span(best)+' 年，兩地連續 '+best.length+' 年有值，並列時取最近一段。'),
+    note('建議期內變化 · '+codes.map((code,i)=>name(code)+' '+delta(proposed.deltas[i],deltaUnit(k))).join(' ／ ')),
+    note('按建議年期核對個案 · '+evidenceScope(codes,best.map(r=>r.year))));
+  }else panel.append(note('整段選期已有連續共同數據。'));
+  if(target){
+   const button=btn(original?'soc-restore':'soc-suggest',(original?'還原原選期':'套用建議年期')+' · '+span(target));
+   const current=active.signal;
+   button.onclick=()=>{
+    if(signal.aborted||current.aborted)return;
+    from.s.value=String(target[0].year);to.s.value=String(target.at(-1).year);
+    reset();
+    active=new AbortController();
+    present(target,k,codes,original?null:dates,true);
+   };
+   panel.append(button);
+  }
+  const sensitivity=block('sensitivity');
+  sensitivity.append(heading('選期敏感度 · 各地首尾變化'),
+   note('近 3、5、10 年從所選終年起倒數，含首尾。只列選期內能容納的時段，同期只列一次。缺少端點時不計該地變化。'));
+  for(const {first,last,deltas,n,common:count} of windows){
+   const line=html('div','','soc-row');
+   line.append(html('b',first.year+'–'+last.year+' 年 · 共同 '+count+'/'+n+' 年'));
+   codes.forEach((code,i)=>line.append(html('span',name(code)+' '+delta(deltas[i],deltaUnit(k)))));
+   sensitivity.append(line);
+  }
+  codes.forEach((code,i)=>{
+   if(reversed[i])sensitivity.append(note(name(code)+'的變化方向隨選期反轉。請核對各期起點及中間缺值。'));
+  });
+  panel.append(sensitivity);out.append(panel);
+  if(focus){panel.open=true;panel.firstChild.focus()}
+ }
+ function turning(panel,rows,k,codes){
+  panel.append(note('連升兩年後連跌兩年為高點，反向為低點。最大變動按相鄰年份差的絕對值選取，同幅取最近一次。缺值會中斷判斷。'));
+  codes.forEach((code,i)=>{
+   const {turns,largest}=turningPoints(rows,i);
+   panel.append(heading(name(code)+' · '+label(k)),note(largest?
+    '最大按年變動 '+(largest.year-1)+'–'+largest.year+' 年 · '+delta(largest.d,deltaUnit(k)):'沒有可確認的非零按年變動。'));
+   panel.append(note(turns.length?turns.map(t=>t.year+' 年'+(t.peak?'高點 ':'低點 ')+num(t.value)+' '+unit(k)).join('、'):'未找到符合條件的轉折。'));
+  });
+  panel.append(note('轉折只描述所選指標。請在逐年原值及來源核對，不能據此斷定發生結構改變。'));
+ }
+ function welfare(panel,dates,codes){
+  const labels=['人均實質 GDP 無增長','失業率上升','通脹率上升'];
+  panel.append(note('按各地實質 GDP 正增長的年份，查看人均增長及就業、物價壓力。失業率及通脹率與上年比較，首年不作這兩項比較，遇缺值不跨年推算。'));
+  for(const code of codes){
+   const rows=welfareRows(dates,code),positive=rows.filter(r=>r.values[0]>0);
+   const card=html('div','','soc-card');
+   card.append(heading(name(code)+' · 實質 GDP 正增長 '+positive.length+' 年'),
+    note('全期 '+rows.length+' 年，增長率缺值 '+rows.filter(r=>r.values[0]===null).length+' 年。'));
+   labels.forEach((title,i)=>{
+    const usable=positive.filter(r=>r.signals[i]!==null);
+    const years=usable.filter(r=>r.signals[i]).map(r=>r.year);
+    card.append(note(title+' · '+(usable.length?years.length+' / '+usable.length+' 個可核對年份'+
+     (years.length?'（'+years.join('、')+'）':''):'沒有可核對年份')));
+   });
+   const annual=details('living-'+code,name(code)+' · 核對逐年數值及來源');
+   for(const key of welfareKeys){
+    const link=source({economy:code,indicator:key,first:dates[0].year,last:dates.at(-1).year});
+    link.textContent=label(key)+' ↗';
+    link.setAttribute('aria-label',name(code)+' · '+label(key)+' · WDI 原始來源');
+    const row=html('div');row.append(link);annual.append(row);
+   }
+   for(const r of rows){
+    const line=html('div','','soc-row');
+    line.append(html('b',r.year+' 年'));
+    r.values.forEach((v,i)=>line.append(html('span',['實質 GDP 增長','實質人均增長','失業率','通脹率'][i]+' '+(v===null?'缺值':num(v)+'%'))));
+    annual.append(line);
+   }
+   card.append(annual);panel.append(card);
+  }
+  panel.append(note('三項情況可以同時出現。失業率為 ILO 模型估計，通脹率上升也可能是通縮收窄。這些宏觀變化不能代表個別家庭的收入、支出或生活質素。'));
+ }
+ function comparison(dates,k,codes,original,focus){
   const result=compareSeries(dates,k,codes);
   const {first,last,rows,common,deltas,contrast}=result;
   const box=block('summary','soc-card'),tail=common.at(-1);
@@ -91,6 +181,17 @@ export async function mountComparison(host,{c,context,policy,preset,guide,indica
   if(codes.includes('EUU'))box.append(note('歐盟合計只供對照，可能包括另一比較對象。'));
   if(deltas.some(v=>v===null))box.append(note('起年或終年缺值時不計該地變化，不以鄰近年份代替。'));
   out.append(box);
+  period(dates,k,codes,result,original,focus);
+  function more(id,title,build){
+   const panel=details(id,title);
+   panel.ontoggle=()=>{
+    if(!panel.open)return;
+    panel.ontoggle=null;build(panel);
+   };
+   out.append(panel);
+  }
+  more('turns','轉折與最大按年變動',panel=>turning(panel,rows,k,codes));
+  more('welfare','經濟增長與民生指標的背離',panel=>welfare(panel,dates,codes));
   const plot=block('plot','explorer-plot');
   renderTrendPlot(plot,codes.map((code,i)=>({r:{economy:code,indicator:k},label:name(code),i,
    rows:rows.map(({year,values},j)=>{
@@ -289,6 +390,11 @@ export async function mountComparison(host,{c,context,policy,preset,guide,indica
   status.textContent='請按「比較所選年期」更新。';
   return years;
  }
+ function present(dates,k,codes,original,focus){
+  studies(dates,codes);comparison(dates,k,codes,original,focus);
+  policyRows(dates,k,codes);contextRows(dates,codes);
+  status.textContent=focus?'已套用 '+dates[0].year+'–'+dates.at(-1).year+' 年。':'';
+ }
  async function render(){
   const years=reset();
   if(!years.length)return;
@@ -299,8 +405,7 @@ export async function mountComparison(host,{c,context,policy,preset,guide,indica
   try{
    const dates=await collect(read,years,task,status);
    if(task.aborted)return;
-   studies(dates,codes);comparison(dates,k,codes);policyRows(dates,k,codes);contextRows(dates,codes);
-   status.textContent='';
+   present(dates,k,codes);
   }catch{
    if(task.aborted)return;
    active.abort();
