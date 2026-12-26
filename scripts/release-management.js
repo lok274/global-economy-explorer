@@ -43,6 +43,23 @@ function markHtml(html,environment){
  ensure(/<html\b[^>]*>/i.test(html)&&/<body\b[^>]*>/i.test(html),'Page marker cannot be applied');
  return html.replace(/<html\b([^>]*)>/i,'<html$1 data-release-environment="'+environment+'">').replace(/<title>/i,'<title>['+environment.toUpperCase()+'] ').replace(/<body\b([^>]*)>/i,'<body$1><div role="status" style="padding:10px 16px;background:#fff4d6;color:#653b00;font-weight:700;font-size:14px;border-bottom:1px solid #d9b36c">'+label+' · 本機隔離套件 · 非正式部署；治理頁為來源版本參考，禁止提交測試覆核封包。</div>');
 }
+// Only these unlinked guides stay out of preview and development. Their
+// sources and the production candidate, including Pages, remain complete.
+const LOCAL_DOC_OMISSIONS=new Set([
+ 'docs/conflict-followup.md','docs/followup-manifest.md','docs/handoff-audit-receipt.md',
+ 'docs/m12-retrieval.md','docs/modular-review-tools.md','docs/remediation-progress.md','docs/research-coverage.md'
+]);
+function checkLocalDocLinks(file,bytes){
+ // Check literal filenames regardless of relative directory, query or fragment.
+ // The generated change inventory records paths as inert source metadata.
+ let text=bytes.toString('utf8');
+ const index=/^runtime\/changes-[a-f0-9]{24}\/changes\/impact-index\.js$/.test(file);
+ if(index)for(const doc of LOCAL_DOC_OMISSIONS)text=text.replace(JSON.stringify([doc,'public-code',[]]),'');
+ text=text.replace(/%([a-f\d]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
+ for(const doc of LOCAL_DOC_OMISSIONS){
+  ensure(!text.includes(path.posix.basename(doc)),'Local package references omitted guide: '+file+' -> '+doc);
+ }
+}
 // Standalone planning never accepts a caller-supplied history audit; only the
 // clean, exact-source batch below may share its freshly verified inventory.
 async function createPlan(environment,options={}){return planRelease(environment,options);}
@@ -60,6 +77,7 @@ async function planRelease(environment,{commit=sourceCommit(),base=root,files=nu
  for(const p of inventory){
   if(!payloadPath(p))continue;
   if(!mayPublish(p))throw Error('Unclassified release path: '+p);
+  if(environment!=='production'&&LOCAL_DOC_OMISSIONS.has(p))continue;
   if(p.startsWith('runtime/')&&!selectedRoots.has(lifecycle.runtimeRoot(p)))continue;
   const bytes=safeRead(base,p);
   // Never use cached source bytes. Bind every selected runtime read to the
@@ -100,6 +118,7 @@ async function planRelease(environment,{commit=sourceCommit(),base=root,files=nu
    }
    p.html=markHtml(p.html,environment);contents.set(p.page,Buffer.from(p.html));
   }
+  for(const [file,bytes] of contents)checkLocalDocLinks(file,bytes);
  }
  const scopeBytes=contents.get(SCOPE_FILE),bound=readPageScope(pageInfo.find(p=>p.page==='index.html').html)!==null;
  for(const p of pageInfo)verifyScopeBinding(p.html,sourceScope,contents.get(p.bootstrap.slice(0,-PAGE_MAIN[p.page].length)+SCOPE_FILE),scopeBytes,{bound,primary:p.page==='index.html'});
@@ -301,4 +320,4 @@ async function main(){
  throw Error('Use --verify | --package-all EMPTY_DIR | --package ENV NEW_DIR | --package-full-compat NEW_DIR | --verify-package DIR | --serve DIR | --plan-rollback TARGET_DIR CURRENT_DIR | --probe-production');
 }
 if(require.main===module)main().catch(e=>{console.error('Release blocked: '+e.message);process.exitCode=1});
-module.exports={sourceCommit,createPlan,writePackage,verifyPackage,packageAll,rollbackPlan,servePackage,probeProduction,referenceProbeTargets,runtimeId};
+module.exports={sourceCommit,checkLocalDocLinks,createPlan,writePackage,verifyPackage,packageAll,rollbackPlan,servePackage,probeProduction,referenceProbeTargets,runtimeId};

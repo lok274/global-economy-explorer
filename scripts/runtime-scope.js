@@ -22,7 +22,24 @@ function bindPageScope(html,scope){
  const stripped=normalizePageScope(html),{tag}=pageTag(stripped);
  return stripped.replace(tag,tag.slice(0,-1)+' data-release-scope="'+scope+'">');
 }
-function projectRuntimeFile(file,bytes){return file===SCOPE_FILE?Buffer.from(PAGE_SCOPE_MODULE):bytes}
+// The WDI build already includes the catalog via its optional review tools.
+// Keep the checked-in source and all other page closures byte-for-byte intact.
+function compactAngleCatalog(bytes){
+ const source=bytes.toString('utf8');
+ const match=/^const RESEARCH_ANGLE_CATALOG = (\[[\s\S]*\]);$/m.exec(source);
+ need(match&&Buffer.from(source).equals(bytes),'unexpected angle catalog module');
+ const records=JSON.parse(match[1]);
+ // Reject lossy parsing (e.g. repeated keys) and non-data expressions.
+ need(JSON.stringify(records,null,2)===match[1].replace(/\r\n/g,'\n'),'expected canonical angle catalog JSON');
+ const compact='[\n'+records.map(record=>' '+JSON.stringify(record)).join(',\n')+'\n]';
+ const start=match.index+match[0].indexOf('[');
+ return Buffer.from(source.slice(0,start)+compact+source.slice(start+match[1].length));
+}
+function projectRuntimeFile(file,bytes,kind){
+ if(file===SCOPE_FILE)return Buffer.from(PAGE_SCOPE_MODULE);
+ if(kind==='review'&&file==='data/research-angles.js')return compactAngleCatalog(bytes);
+ return bytes;
+}
 function verifyScopeBinding(html,sourceScope,runtimeBytes,sourceBytes,{bound,primary=false}){
  need(validScope(sourceScope),'invalid package source scope');
  const actual=readPageScope(html);

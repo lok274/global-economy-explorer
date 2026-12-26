@@ -56,6 +56,47 @@ async function measureAll(dir){
  for(const env of ENVIRONMENTS)results.push(await measureVerifiedPackage(path.join(dir,env),gzipSizes));return results;
 }
 function percentile(xs,q){const sorted=[...xs].sort((a,b)=>a-b);return sorted[Math.ceil(q*sorted.length)-1]}
+// Advisory presentation only. The verified report supplies each environment's
+// actual limits, including the policy's conditional two-module allowance.
+function capacitySummary({packages,checks}){
+ const warnings=[],lines=[
+  '### WDI 候選套件容量餘量',
+  '',
+  '| 環境 | 套件檔位 | 套件 B | 可達 JS B | CSS B | HTML B | 初始 JS（檔 / B） | 快速載入條件 |',
+  '| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |'
+ ];
+ for(const {environment,pages} of packages){
+  const wdi='wdi-review.html';
+  const {initialJsFiles,initialJsBytes}=pages.find(p=>p.page===wdi);
+  const quick=initialJsFiles===2&&initialJsBytes<=24000;
+  function remaining(page,metric,threshold){
+   const {actual,limit}=checks.find(c=>c.environment===environment&&c.page===page&&c.metric===metric);
+   const left=limit-actual;
+   if(threshold!==undefined&&left<threshold){
+    const unit=metric==='packageFiles'?'檔':'B';
+    warnings.push(environment+' '+(page?'WDI ':'')+metric+' 餘量 '+left+' '+unit+'，低於 '+threshold+' '+unit+'（已用 '+actual+' / '+limit+'）。');
+   }
+   return left;
+  }
+  const cells=[environment,remaining(null,'packageFiles',environment==='production'?undefined:5),remaining(null,'packageBytes'),
+   remaining(wdi,'reachableJsBytes',15000),remaining(wdi,'cssBytes',1500),remaining(wdi,'htmlBytes'),
+   initialJsFiles+' / '+initialJsBytes,quick?'符合':'不符合'];
+  lines.push('| '+cells.join(' | ')+' |');
+ }
+ lines.push('','餘量為上限減用量，負數表示超額。快速載入條件為 2 檔合計 ≤ 24,000 B，原始碼測試要求 < 24,000 B。','');
+ return {markdown:lines.join('\n'),warnings};
+}
+function publishCapacity(report){
+ const {markdown,warnings}=capacitySummary(report);
+ // stdout is redirected to the fingerprinted performance-assessment.json.
+ for(const message of warnings)console.error('::warning title=WDI capacity::'+message);
+ const summary=process.env.GITHUB_STEP_SUMMARY;
+ if(summary){
+  try{fs.appendFileSync(summary,markdown);return}
+  catch{console.error('::warning title=WDI capacity::無法寫入工作摘要，請查閱步驟記錄。')}
+ }
+ console.error(markdown);
+}
 async function workloads(){
  const {SCENARIOS}=await import('../performance/policy.js'),{compareEconomySeries}=await import('../data/comparison-engine.js'),{isolateObservationEconomies}=await import('../data/observation-repository.js');
  // No real or released observations: synthetic fixtures use the actual pure engine and partition boundary.
@@ -80,9 +121,13 @@ async function main(){
  if(op==='--collect'&&dir){
   const packages=await measureAll(dir);
   if(process.env.GITHUB_ACTIONS==='true')need(process.env.GITHUB_REPOSITORY==='lok274/global-economy-explorer'&&packages.every(p=>p.sourceCommit===process.env.GITHUB_SHA),'Package Git provenance does not match current CI checkout');
-  const report=await createReport(packages,await workloads());console.log(JSON.stringify(report,null,2));if(report.budgetStatus==='fail')process.exitCode=1;return;
+  const report=await createReport(packages,await workloads());
+  console.log(JSON.stringify(report,null,2));
+  if(report.budgetStatus==='fail')process.exitCode=1;
+  if(process.env.GITHUB_ACTIONS==='true')publishCapacity(report);
+  return;
  }
  throw Error('Use --verify-policy | --freeze-baseline ROOT | --collect ROOT');
 }
 if(require.main===module)main().catch(e=>{console.error('Performance analysis rejected: '+e.message);process.exitCode=1});
-module.exports={measureManifest,measurePackage,measureAll,workloads,percentile};
+module.exports={measureManifest,measurePackage,measureAll,workloads,percentile,capacitySummary};

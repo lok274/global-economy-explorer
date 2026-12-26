@@ -26,6 +26,29 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
  try{
   const commit=sourceCommit({requireClean:true});ok(commit&&/^[a-f0-9]{40}$/.test(commit));
   const plans=await Promise.all(TARGETS.map(t=>createPlan(t.id,{commit}))),[prod,preview,dev]=plans;
+  const omitted=['conflict-followup','followup-manifest','handoff-audit-receipt','m12-retrieval',
+   'modular-review-tools','remediation-progress','research-coverage'].map(name=>'docs/'+name+'.md');
+  const docs=plan=>plan.manifest.files.filter(row=>row.path.startsWith('docs/'));
+  for(const file of omitted)ok(prod.contents.has(file));
+  for(const plan of [preview,dev]){
+   eq(docs(plan),docs(prod).filter(row=>!omitted.includes(row.path)));
+   for(const file of omitted)ok(!plan.contents.has(file));
+   for(const file of ['docs/runtime-retention.json','docs/wdi-rd-review.json'])ok(plan.contents.has(file));
+  }
+  const checkDoc=(file,text)=>release.checkLocalDocLinks(file,Buffer.from(text));
+  const changeIndex='runtime/changes-'+'a'.repeat(24)+'/changes/impact-index.js';
+  const entry=JSON.stringify([omitted[0],'public-code',[]]);
+  checkDoc(changeIndex,entry);
+  const refError=/Local package references omitted guide/;
+  for(const [file,text] of [
+   ['index.html','<a href="./docs/research-coverage.md?lang=en#top">'],
+   ['docs/guide.md','[guide](../docs/m12-retrieval.md#examples)'],
+   ['docs/nested.md','[more](followup-manifest.md)'],
+   ['runtime/module.js',"fetch('./docs/modular-review-tools.md')"],
+   ['runtime/data.js',"link.href='./docs/handoff%2Daudit%2Dreceipt.md'"],
+   [changeIndex,entry+";link.href='./docs/conflict-followup.md'"],
+   ['data/paths.json',entry]
+  ])assert.throws(()=>checkDoc(file,text),refError);
   // Retain the lower-level API's explicit unbound fixture contract.
   const unbound=await createPlan('production',{commit:null});eq(unbound.manifest.sourceCommit,null);eq(unbound.manifest.files,prod.manifest.files);ok(unbound.manifest.packageId!==prod.manifest.packageId);
   // Validate unsafe/occupied destinations before any candidate output.

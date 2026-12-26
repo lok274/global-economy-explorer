@@ -87,6 +87,38 @@ const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{cla
  console.log('Stage 99: '+parsedModules+' exact module-path parses across three independent real package plans; no duplicate parsing or measured file reads within a plan.');
  const w=await workloads(),report=await createReport(packages,w);eq(report.budgetStatus,'pass');ok(report.packages.every(p=>p.pages.find(x=>x.page==='wdi-review.html').initialJsBytes<=24000));ok(report.checks.length>180);eq(report.packages[0].pages.length,PAGES.length);ok(report.packages[0].pages[0].initialJsBytes<=LIMITS.mainInitialJsBytes);eq(w.map(x=>x.verifiedOperations),[200,20]);eq(percentile([7,1,2,3],.95),7);eq(percentile([7,1,2,3],.5),2);
  eq(report.policyVersion,'performance-capacity-v42');
+ // The CI summary must leave the digest-protected report and its gates intact.
+ const originalReport=JSON.stringify(report);
+ const summary=perf.capacitySummary(report);
+ eq(JSON.stringify(report),originalReport);
+ eq(summary.markdown.split('\n').filter(line=>/^\| (production|preview|development) /.test(line)).length,3);
+ ok(summary.markdown.includes('≤ 24,000 B')&&summary.markdown.includes('< 24,000 B'));
+ // Exercise exact advisory boundaries independently of current release sizes.
+ const margins=structuredClone(report);
+ const setMargin=(env,metric,left)=>{
+  const page=metric==='packageFiles'?null:'wdi-review.html';
+  const c=margins.checks.find(x=>x.environment===env&&x.page===page&&x.metric===metric);
+  c.actual=c.limit-left;
+ };
+ for(const env of ENVIRONMENTS){
+  setMargin(env,'packageFiles',env==='production'?0:5);
+  setMargin(env,'cssBytes',1500);
+  setMargin(env,'reachableJsBytes',15000);
+ }
+ eq(perf.capacitySummary(margins).warnings,[]);
+ setMargin('production','cssBytes',1499);
+ setMargin('preview','packageFiles',4);
+ setMargin('development','packageFiles',0);
+ setMargin('development','reachableJsBytes',14999);
+ const tight=perf.capacitySummary(margins);
+ eq(tight.warnings.length,4);
+ for(const part of ['production WDI cssBytes 餘量 1499 B','preview packageFiles 餘量 4 檔','development packageFiles 餘量 0 檔','development WDI reachableJsBytes 餘量 14999 B']){
+  ok(tight.warnings.some(line=>line.includes(part)));
+ }
+ ok(tight.markdown.includes('| development | 0 |')&&tight.markdown.includes('| 14999 | 1500 |'));
+ setMargin('preview','cssBytes',-1);
+ ok(perf.capacitySummary(margins).markdown.includes('| 15000 | -1 |'));
+ eq(margins.budgetStatus,'pass');
  const stage146=await createReport(packages,w,{version:'performance-capacity-v41'});
  eq(await validateReport(stage146),stage146);
  eq(report.baselineSha256,stage146.baselineSha256);
@@ -122,6 +154,9 @@ const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{cla
  for(const [initialJsFiles,initialJsBytes,eligible] of [[2,23999,true],[2,24000,true],[2,24001,false],[1,24000,false],[3,24000,false]]){
   const fixture=structuredClone(packages);
   for(const p of fixture)Object.assign(p.pages.find(x=>x.page==='wdi-review.html'),{initialJsFiles,initialJsBytes});
+  const rendered=perf.capacitySummary({packages:fixture,checks:comparePackages(fixture,fixed,report.policyVersion)});
+  const suffix='| '+initialJsFiles+' / '+initialJsBytes+' | '+(eligible?'符合':'不符合')+' |';
+  eq(rendered.markdown.split('\n').filter(line=>line.endsWith(suffix)).length,3);
   const limits=version=>comparePackages(fixture,fixed,version).map(c=>c.limit);
   const current=limits(report.policyVersion),v41=limits(stage146.policyVersion),previous=limits(stage145.policyVersion),priorLimits=limits(stage144.policyVersion);
   const expected=report.checks.map(c=>eligible&&c.page==='wdi-review.html'?({reachableJsBytes:16384,cssBytes:1024}[c.metric]||0):0);
