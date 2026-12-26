@@ -55,7 +55,6 @@ export function mountSociety(host,origin,stop,snapshot){
  body.append(intro,reading,analysis,compare);
  host.replaceChildren(note('選讀 169 個經濟體及歐盟合計。此處的選擇只影響本面板。'),shortcuts,fields,count,body);
  let c=origin,active,preset;
- const cache={};
  function cancel(){
   active?.abort();target.replaceChildren();
  }
@@ -71,7 +70,7 @@ export function mountSociety(host,origin,stop,snapshot){
    if(signal.aborted)return;
    const stage=lens.s.value,context=lenses[stage];
    await mountComparison(slot,{c,stage,context,policy:policies[stage],preset,
-    indicators:context?.indicators??articles[c][5],signal,stop,cache,snapshot});
+    indicators:context?.indicators??articles[c][5],signal,snapshot});
   }catch{
    if(signal.aborted)return;
    const retry=btn('soc-retry','重試數據比較');retry.onclick=open;

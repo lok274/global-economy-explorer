@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 
 module.exports=async function testBenchmark(){
  const {benchmark,cycle,signals,validateIndex,validateYear,countries,individual,indicators,growth,inflation}=await import('../review/benchmark-model.js');
- const {startYear,mountBenchmark}=await import('../review/benchmark.js');
+ const {startYear,mountBenchmark,openAnnual}=await import('../review/benchmark.js');
  const {RD_INDICATOR}=await import('../review/rd-supplement.js');
  const keys={schema:1,version:'a'.repeat(64),uis:'b'.repeat(64)};
  const vector=()=>countries.map(()=>null);
@@ -102,5 +102,105 @@ module.exports=async function testBenchmark(){
   assert.deepEqual(rankCodes(),['HKG','JPN','SGP']);
   ctl.abort();
  }finally{globalThis.fetch=saved}
+ // One document, many subscribers. This transport deliberately lets an aborted
+ // request complete late so that the reader must protect the replacement job.
+ const shared={baseURI:'https://example.invalid/app/wdi-review.html?economy=HKG'};
+ const spec={...s,fetchedAt:'2000-12-31T00:00:00.000Z'};
+ const blank={...index,last:2000,years:{},growth:{},inflation:{}};
+ for(let y=1960;y<=blank.last;y++){
+  blank.years[y]=indicators.map(()=>0);blank.growth[y]=vector();blank.inflation[y]=vector();
+ }
+ const requests=[],scope=new AbortController(),tick=()=>new Promise(resolve=>setImmediate(resolve));
+ const open=(meta=spec,life=scope.signal,initial=life,ownerDocument=shared)=>
+  openAnnual({ownerDocument},meta,life,initial);
+ let held=false,failure,timer;
+ async function exercise(){
+  globalThis.fetch=async(url,{signal,credentials,redirect})=>{
+   assert.equal(credentials,'omit');assert.equal(redirect,'error');
+   const [version,uis,file]=new URL(url).pathname.split('/').slice(-3);
+   const id=file.slice(0,-5),payload={...(id==='index'?blank:annual(+id)),version,uis};
+   const job={id,signal,payload,url:String(url)};requests.push(job);
+   if(failure){const response=failure;failure=null;return response}
+   if(held)await new Promise(resolve=>job.finish=resolve);
+   return Response.json(payload);
+  };
+  failure=Response.json({...blank,schema:0});
+  await assert.rejects(open());
+  held=true;
+  const left=new AbortController(),right=new AbortController();
+  const first=open(spec,scope.signal,left.signal);
+  shared.baseURI='https://example.invalid/app/wdi-review.html?economy=CAN#topic';
+  const second=open(spec,scope.signal,right.signal);
+  await tick();assert.deepEqual(requests.map(j=>j.id),['index','index']);
+  left.abort();await assert.rejects(first);
+  assert(!requests[1].signal.aborted);requests[1].finish();
+  const reader=await second;right.abort(); // Initial cancellation must not poison subsequent reads.
+  const panel=new AbortController(),otherReader=await open(spec,panel.signal);
+  const a=otherReader.read(1960),b=reader.read(1960);
+  await tick();assert.equal(requests.length,3);
+  panel.abort();await assert.rejects(a);
+  assert(!requests[2].signal.aborted);requests[2].finish();
+  assert.equal((await b).year,1960);
+  await assert.rejects(otherReader.read(1960));
+  await assert.rejects(reader.read(1960,AbortSignal.abort()));
+  for(const invalid of [1959,2001,1961.5,'1960','../index'])await assert.rejects(reader.read(invalid));
+  assert.equal(requests.length,3);
+
+  const last=new AbortController(),abandoned=reader.read(1961,last.signal);
+  await tick();const stale=requests.at(-1);
+  last.abort();const replacement=reader.read(1961);
+  await assert.rejects(abandoned);await tick();
+  const fresh=requests.at(-1);
+  assert(stale.signal.aborted&&!fresh.signal.aborted);
+  stale.finish();await tick();
+  const join=reader.read(1961);await tick();assert.equal(requests.length,5);
+  // A valid but different EU aggregate distinguishes stale from fresh results.
+  write(fresh.payload,gdp,'EUU',42);fresh.finish();
+  for(const value of await Promise.all([replacement,join,reader.read(1961)])){
+   assert.equal(value.values[gdp][countries.indexOf('EUU')],42);
+  }
+  const peer=await open(),cancel=new AbortController();
+  const batch=[reader.read(1962),peer.read(1963),reader.read(1964),peer.read(1965),reader.read(1965)];
+  const skipped=peer.read(1966,cancel.signal);
+  await tick();assert.equal(requests.length,8);
+  cancel.abort();await assert.rejects(skipped);
+  held=false;for(const job of requests.slice(5))job.finish();
+  assert.deepEqual((await Promise.all(batch)).map(d=>d.year),[1962,1963,1964,1965,1965]);
+  assert.deepEqual(requests.slice(5).map(j=>j.id),['1962','1963','1964','1965']);
+
+  for(const response of [new Response(null,{status:404}),new Response('{'),Response.json(annual(1968)),
+   new Response(JSON.stringify(annual(1967)).padEnd(1024*1024+1))]){
+   failure=response;await assert.rejects(reader.read(1967));
+  }
+  assert.equal((await peer.read(1967)).year,1967);
+  const separate={baseURI:shared.baseURI},at=requests.length;
+  const cache=await open(spec,scope.signal,scope.signal,separate);
+  for(let y=1960;y<2000;y++)await cache.read(y);
+  await cache.read(1960);await cache.read(2000);
+  await (await open(spec,scope.signal,scope.signal,separate)).read(1960);
+  assert.equal(requests.length-at,42); // Pinned index + 41 distinct years.
+  await cache.read(1961);assert.equal(requests.length-at,43); // Least recently used.
+
+  let current=reader,meta=spec;
+  for(const change of [{snapshot:'c'.repeat(64)},{uis:'d'.repeat(64)},{uis:'none'},
+   {fetchedAt:'2000-12-31T01:00:00.000Z'},{}]){
+   if(!Object.keys(change).length)shared.baseURI='https://example.invalid/other/page.html';
+   const before=requests.length;
+   const cached=current.read(1960);
+   meta={...meta,...change};
+   const [next]=await Promise.all([open(meta),assert.rejects(cached)]);
+   await assert.rejects(current.read(1960));
+   const row=await next.read(1960);
+   assert.equal(row.version,meta.snapshot);assert.equal(row.uis,meta.uis);
+   assert.deepEqual(requests.slice(before).map(j=>j.url),['index','1960'].map(id=>
+    new URL('./wdi-benchmarks/'+meta.snapshot+'/'+meta.uis+'/'+id+'.json',shared.baseURI).href));
+   current=next;
+  }
+ }
+ try{
+  const timeout=new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('Annual reader stalled')),5000));
+  await Promise.race([exercise(),timeout]);
+ }finally{clearTimeout(timer);scope.abort();globalThis.fetch=saved}
  console.log('Stage 144: same-year ranks, peers, ties, exclusions, cycle groups, sparse data and stale responses passed.');
+ console.log('Stage 158: annual reader sharing, independent cancellation, queue, retry, 40-year LRU and snapshot isolation passed.');
 };

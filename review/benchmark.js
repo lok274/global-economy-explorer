@@ -26,19 +26,113 @@ export function startYear(s,custom,index){
  return Math.min(s.last,index.last);
 }
 
-// Shared bounded, version-checked reader for analytical panels.
-export async function openAnnual(host,s,signal,initial=signal){
- const ref={version:s.snapshot,uis:s.uis,last:Number(s.fetchedAt.slice(0,4))};
- if(!validVersion(ref.version)||ref.uis!=='none'&&!validVersion(ref.uis))throw Error();
- const base='./wdi-benchmarks/'+ref.version+'/'+ref.uis+'/';
- async function load(file,cancel){
-  const url=new URL(base+file+'.json',host.ownerDocument.baseURI);
-  const response=await fetch(url,{credentials:'omit',redirect:'error',signal:AbortSignal.any([signal,cancel,AbortSignal.timeout(15000)])});
-  if(!response.ok)throw Error();
-  return readBounded(response,1024*1024);
+// One verified index and at most one full comparison window per document.
+// Panel lifetimes belong to subscribers, never to the shared transport.
+const annualStores=new WeakMap();
+const YEAR_LIMIT=40,PARALLEL=3;
+function annualStore(base,ref,stamp){
+ const lifetime=new AbortController(),years=new Map(),pending=new Map();
+ let index,running=0;
+
+ async function load(file,controller){
+  const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]);
+  const response=await fetch(new URL(file+'.json',base),{credentials:'omit',redirect:'error',signal});
+  if(!response.ok){
+   await response.body?.cancel().catch(()=>{});
+   throw Error();
+  }
+  const payload=await readBounded(response,1024*1024);
+  signal.throwIfAborted();
+  if(file==='index')return validateIndex(payload,ref);
+  return validateYear(payload,index,file);
  }
- const index=validateIndex(await load('index',initial),ref);
- return {index,read:async(y,cancel)=>validateYear(await load(y,cancel),index,y)};
+ function finish(job,value,error){
+  running--;
+  // A final cancellation may already have admitted a retry for the same year.
+  if(pending.get(job.file)===job){
+   pending.delete(job.file);
+   if(value){
+    if(job.file==='index')index=value;
+    else{
+     years.set(job.file,value);
+     if(years.size>YEAR_LIMIT)years.delete(years.keys().next().value);
+    }
+   }
+   for(const waiter of job.waiters)waiter(value,error);
+  }
+  drain();
+ }
+ function drain(){
+  if(lifetime.signal.aborted)return;
+  for(const job of pending.values()){
+   if(running>=PARALLEL)break;
+   if(job.controller)continue;
+   job.controller=new AbortController();
+   running++;
+   load(job.file,job.controller).then(data=>finish(job,data),err=>finish(job,null,err));
+  }
+ }
+ function request(file,signal){
+  signal.throwIfAborted();
+  if(file==='index'&&index)return Promise.resolve(index);
+  if(years.has(file)){
+   const data=years.get(file);
+   years.delete(file);years.set(file,data);
+   return Promise.resolve(data);
+  }
+  return new Promise((resolve,reject)=>{
+   let job=pending.get(file);
+   if(!job){
+    job={file,waiters:new Set()};
+    pending.set(file,job);
+   }
+   function settle(data,error){
+    signal.removeEventListener('abort',cancel);
+    job.waiters.delete(settle);
+    if(data)resolve(data);else reject(error);
+   }
+   function cancel(){
+    settle(null,signal.reason);
+    if(!job.waiters.size){
+     pending.delete(file);
+     job.controller?.abort();
+    }
+   }
+   job.waiters.add(settle);
+   signal.addEventListener('abort',cancel,{once:true});
+   drain();
+  });
+ }
+ return {base,stamp,request,signal:lifetime.signal,retire(){
+  lifetime.abort();
+  years.clear();index=undefined;
+ }};
+}
+
+export async function openAnnual(host,s,signal,initial=signal){
+ signal.throwIfAborted();initial.throwIfAborted();
+ const doc=host.ownerDocument,ref={version:s.snapshot,uis:s.uis,last:Number(s.fetchedAt.slice(0,4))};
+ if(!validVersion(ref.version)||ref.uis!=='none'&&!validVersion(ref.uis))throw Error();
+ const base=new URL('./wdi-benchmarks/'+ref.version+'/'+ref.uis+'/',doc.baseURI).href;
+ let store=annualStores.get(doc);
+ if(!store||store.base!==base||store.stamp!==s.fetchedAt){
+  store?.retire();
+  store=annualStore(base,ref,s.fetchedAt);
+  annualStores.set(doc,store);
+ }
+ // Check again after awaiting even a cache hit. Another panel may select
+ // a new snapshot before the continuation runs.
+ async function get(file,cancel){
+  const active=AbortSignal.any([signal,store.signal,cancel]);
+  const data=await store.request(file,active);
+  active.throwIfAborted();
+  return data;
+ }
+ const index=await get('index',initial);
+ return {index,async read(year,cancel=signal){
+  if(!Number.isInteger(year)||year<index.first||year>index.last)throw Error();
+  return get(year,cancel);
+ }};
 }
 
 export async function mountBenchmark(host,s,custom,signal){

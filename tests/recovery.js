@@ -98,10 +98,14 @@ module.exports=async function testRecovery(){
   };
   await mountBenchmark(root,s,true,ctl.signal);
   assert.deepEqual(calls,['index.json','2025.json']);assert(!get('rec-metric'));
+  await toggle('bench-evolution');
+  assert.deepEqual(calls,['index.json','2025.json','2024.json']);
   await toggle('bench-recovery');assert(get('rec-retry'));assert(!get('rec-summary'));
   corrupt=null;await get('rec-retry').onclick();
   assert.match(text('rec-summary'),/2023 年首次恢復/);
   assert.equal(calls.filter(f=>f==='2025.json').length,1);
+  assert.equal(calls.filter(f=>f==='2024.json').length,1);
+  assert.equal(calls.filter(f=>f==='2020.json').length,2);
   assert.equal(get('rec-annual').nodes().filter(x=>x.tag==='a').length,7);
   assert.equal(get('rec-group').nodes().filter(x=>x.dataset.recCode).length,4);
   assert.match(text('rec-group'),/2021 年轉差 · 2022 年首次恢復/);

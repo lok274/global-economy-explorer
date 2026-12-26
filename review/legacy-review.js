@@ -39,12 +39,12 @@ function showDetail(o){
   selectedDetailId=o.id;
   const c=citationMap.get(o.primaryCitationId),s=bundle.sources[0],d=$('detail-fields');d.replaceChildren();
   const field=(name,value)=>{d.append(text('dt',name));const dd=text('dd','');if(value instanceof Node)dd.append(value);else dd.textContent=value;d.append(dd);};
-  field('Observation ID',o.id);field('Citation ID',c.id);field('資料血緣',link('開啟指定觀測的完整血緣 ↗','./lineage.html?archive=1&batch='+encodeURIComponent(manifest.batchId)+'&observation='+encodeURIComponent(o.id)+'#explore'));field('快照狀態','draft · 原始待覆核快照（不代表目前正式版本）');field('覆核者','此原始快照不包含正式覆核結果');
+  field('Observation ID',o.id);field('Citation ID',c.id);field('資料血緣',link('開啟指定觀測的完整血緣 ↗','./lineage.html?archive=1&batch='+encodeURIComponent(manifest.batchId)+'&observation='+encodeURIComponent(o.id)+'#explore'));field('快照狀態','draft · 歷史草稿，未正式發布');
   field('原始數值',fmt(o.rawValue)+' '+o.rawUnit);field('標準值',fmt(o.value)+' '+o.unit);field('轉換',o.transformation.note);
   field('期間（擬定）',dateSpan(o)+' · '+o.periodNote);field('口徑',o.geographyScope+'；'+o.populationScope+'；'+o.sectorScope);
   field('來源版本',s.version+' · 資料庫更新 '+s.releaseDate+' · 擷取 '+s.retrievedAt);
   field('精確來源',link('官方 API 記錄（可能更新）',c.locator.url));field('鎖定原始快照',link(series(o.seriesCode).rawPath,base+series(o.seriesCode).rawPath,true));field('引證定位',c.locator.reference);
-  field('來源說明',c.evidenceNote);field('缺失原因',o.missingReason||'—');field('限制／待覆核',c.limitation);
+  field('來源說明',c.evidenceNote);field('缺失原因',o.missingReason||'—');field('原始快照註記（歷史流程）',c.limitation);
   field('授權',link(s.rights.note,s.rights.termsUrl));reviewWorkspace.openRow(o.id);$('record-detail').hidden=false;$('record-detail').focus();
 }
 function renderRows(){
@@ -97,7 +97,9 @@ function initReview(){
   $('reset').addEventListener('click',()=>{for(const id of ['filter-economy','filter-series','filter-year','filter-value','filter-quality','filter-review','filter-readiness'])$(id).value='';applyFilters();});
   $('prev').addEventListener('click',()=>{page--;renderRows();});$('next').addEventListener('click',()=>{page++;renderRows();});
   $('csv-filter').addEventListener('click',()=>downloadCSV(filtered,'filtered'));$('csv-all').addEventListener('click',()=>downloadCSV(rows,'all'));$('json-all').addEventListener('click',downloadBundle);$('close-detail').addEventListener('click',()=>{$('record-detail').hidden=true;reviewWorkspace.closeRow();selectedDetailId=null;$('result-count').scrollIntoView({block:'nearest'});});
-  $('review-content').hidden=false;$('load-status').textContent='原始快照、SHA-256、資料契約及可取得的第二次 API 數值檢查均通過。'+(stage.summary.machineRechecked===stage.summary.records?'全部記錄完成同來源第二次查詢；仍須獨立人工覆核。':'未完成的獨立人工覆核及未完成的第二次查詢仍列為待辦。');applyFilters();
+  $('review-content').hidden=false;
+  $('load-status').textContent='歷史快照的 SHA-256 及資料契約檢查通過。第二次 API 核對使用同一來源。';
+  applyFilters();
 }
 async function main(){
   try{
@@ -107,7 +109,7 @@ async function main(){
     rows=Object.values(bundle.observations).flat();citationMap=new Map(bundle.citations.map(c=>[c.id,c]));initReview();
     const requestedObservation=new URLSearchParams(location.search).get('observation');
     if(requestedObservation){const record=rows.find(o=>o.id===requestedObservation);if(record){$('filter-economy').value=record.economyId;$('filter-series').value=record.seriesCode;$('filter-year').value=String(record.year);applyFilters();showDetail(record)}else $('load-status').textContent+=' 指定觀測不屬於此批次。';}
-  }catch(err){$('load-status').textContent='待覆核資料已封鎖：'+String(err.message||err);$('review-content').hidden=true;}
+  }catch(err){$('load-status').textContent='歷史批次已封鎖：'+String(err.message||err);$('review-content').hidden=true;}
 }
 main();
 })();
