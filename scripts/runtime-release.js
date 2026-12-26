@@ -11,7 +11,7 @@ const scope=read('data/acceptance-release.js').match(/"(?<scope>scope-[0-9a-f]{1
 if(!scope)throw Error('Invalid release scope.');
 function verifyRuntime(page){
  const {main,html,kind,stylesheet}=page,pattern=entryPattern(page);
- const modules=reachableModuleGraph(main),files=stylesheet?[...modules,stylesheet]:modules,projected=new Map(files.map(file=>[file,projectRuntimeFile(file,fs.readFileSync(path.join(root,file)))])),hash=require('node:crypto').createHash('sha256');
+ const modules=reachableModuleGraph(main),files=stylesheet?[...modules,stylesheet]:modules,projected=new Map(files.map(file=>[file,projectRuntimeFile(file,fs.readFileSync(path.join(root,file)),kind)])),hash=require('node:crypto').createHash('sha256');
  // Independent content ID includes acceptance-reviews.js without forcing a new review scope.
  for(const file of [...files].sort()){const bytes=projected.get(file);hash.update(file+'\0'+bytes.length+'\0');hash.update(bytes);}
  const assetId=kind+'-'+hash.digest('hex').slice(0,24),prefix='runtime/'+assetId+'/',entry=prefix+main,expected=new Set(files.map(f=>prefix+f));

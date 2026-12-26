@@ -86,15 +86,41 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
  const first=await evaluate(a),second=await evaluate(b);assert.equal(first.namespace.ACCEPTANCE_RELEASE_ID,a);assert.equal(second.namespace.ACCEPTANCE_RELEASE_ID,b);
  first.dataset.releaseScope=b;assert.equal(first.namespace.ACCEPTANCE_RELEASE_ID,a,'module pins the original page scope once evaluated');
  for(const invalid of [undefined,'',a+'\n','scope-no','https://example.invalid/'])await assert.rejects(()=>evaluate(invalid),/Scope/);
- let consumers=0;
+ // Stage 157: only the browser copy in the WDI closure changes formatting.
+ const angleFile='data/research-angles.js',angleSource=fs.readFileSync(path.join(root,angleFile));
+ const projectAngles=bytes=>projectRuntimeFile(angleFile,bytes,'review');
+ const compact=projectAngles(angleSource);
+ assert.ok(compact.length<angleSource.length);
+ assert.deepEqual(projectAngles(angleSource),compact);
+ assert.equal(projectRuntimeFile(angleFile,angleSource,'asset'),angleSource);
+ assert.equal(projectRuntimeFile('data/catalog.js',angleSource,'review'),angleSource);
+ const fixture=rows=>Buffer.from('const RESEARCH_ANGLE_CATALOG = '+rows+';\n');
+ assert.throws(()=>projectAngles(fixture('[{"x":1,"x":2}]')),/canonical/);
+ assert.throws(()=>projectAngles(fixture('[makeAngle()]')),SyntaxError);
+ assert.throws(()=>projectAngles(Buffer.from('export default [];')),/unexpected angle/);
+ const escaped=[{text:'空格   引號 "   \\ \n $&',list:[null,true,['[]','🌐']]}];
+ assert.deepEqual(projectAngles(fixture(JSON.stringify(escaped,null,2))),fixture('[\n '+JSON.stringify(escaped[0])+'\n]'));
+ const {RESEARCH_ANGLE_CATALOG:original}=await import('../data/research-angles.js');
+ assert.equal(original.length,100);
+ let projectedCatalogs=0,consumers=0;
  for(const page of PAGES){
   const html=read(page);assert.equal(readPageScope(html),scope,page+' page binding');
   const entry=html.match(/src="\.\/(runtime\/[a-z0-9-]+\/[A-Za-z0-9_.\/-]+\.js)"/g).map(x=>x.slice(7,-1)).find(x=>x.endsWith('/'+PAGE_MAIN[page]));
   assert.ok(entry,page+' entry');
   const prefix=entry.slice(0,-PAGE_MAIN[page].length),files=reachableModuleGraph(PAGE_MAIN[page]);
+  if(files.includes(angleFile)){
+   const version=fs.readFileSync(path.join(root,prefix,angleFile));
+   assert.deepEqual(version,page==='wdi-review.html'?compact:angleSource);
+   if(page==='wdi-review.html'){
+    const {RESEARCH_ANGLE_CATALOG:actual}=await import('../'+prefix+angleFile);
+    assert.deepEqual(actual,original,'All 100 angle records must round-trip in order');
+    projectedCatalogs++;
+   }
+  }
   if(files.includes(SCOPE_FILE)){consumers++;assert.deepEqual(fs.readFileSync(path.join(root,prefix,SCOPE_FILE)),PAGE_SCOPE_MODULE);}
   verifyScopeBinding(html,scope,files.includes(SCOPE_FILE)?PAGE_SCOPE_MODULE:undefined,fs.readFileSync(path.join(root,SCOPE_FILE)),{bound:true,primary:page==='index.html'});
  }
+ assert.equal(projectedCatalogs,1);
  assert.ok(consumers>0);
  // Stage 84: the consolidated runtime gate must fail closed before reading
  // scope or touching runtime assets, even in explicit generation modes.
