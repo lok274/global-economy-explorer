@@ -197,6 +197,7 @@ const assert=require('node:assert/strict');
  near(status.rates[0].change,0.2);near(status.rates[1].change,-0.1);
  await require('./series-analysis.js')();
  await require('./benchmark-model.js')();
+ await require('./evolution.js')();
  await require('./benchmark-build.js')();
  console.log('Stages 135–142: 22 R&D tables, 13 economic and 11 labour indicators, contributions, gaps, common years and missing inputs passed.');
 })().catch(error=>{console.error(error);process.exitCode=1});

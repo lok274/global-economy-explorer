@@ -52,19 +52,19 @@ export async function mountBenchmark(host,s,custom,signal){
  dates.s.value=String(initial);indicator.s.value=s.indicator;
  controls.append(indicator.l,dates.l,group.l);
  host.replaceChildren(html('h3',name(c)),html('p','以下設定只用於本面板。每個經濟體等權，歐盟合計不參與排名。'),controls,status,body);
- let active,data;
+ let active,data,session;
 
  function details(id,title){
   const d=html('details');d.id=id;
   d.append(html('summary',title));
   return d;
  }
- function raw(code,k){
-  const a=source({economy:code,indicator:k,first:data.year,last:data.year});
+ function raw(code,k,d=data){
+  const a=source({economy:code,indicator:k,first:d.year,last:d.year});
   a.textContent='WDI 原值';
-  if(k===RD_INDICATOR&&data.supplements[code]){
+  if(k===RD_INDICATOR&&d.supplements[code]){
    a.href='./'+rdPath(ref.uis);
-   a.textContent='UIS '+RD_STATUSES[data.supplements[code]];
+   a.textContent='UIS '+RD_STATUSES[d.supplements[code]];
   }
   return a;
  }
@@ -181,11 +181,39 @@ export async function mountBenchmark(host,s,custom,signal){
   box.append(grid,names,html('p','按年比較兩項比率的升跌。增長加快可包括跌幅收窄，通脹回落不一定表示物價下跌。'),history);
   body.append(box);
  }
+ function evolutionPanel(k,mode){
+  const box=details('bench-evolution','排名與差距演變'),target=html('div');
+  body.append(box);box.append(target);
+  const end=data;
+  if(aggregate||end.year===index.first){
+   target.append(html('p',aggregate?'歐盟為合計，不計排名演變。':'快照首年沒有更早年份可比較。'));return;
+  }
+  const life=AbortSignal.any([signal,session.signal]);
+  let pending;
+  async function open(){
+   pending?.abort();
+   if(!box.open||life.aborted){target.replaceChildren();return}
+   pending=new AbortController();
+   const stop=AbortSignal.any([life,pending.signal]);
+   target.replaceChildren(html('p','正在開啟歷年比較…'));
+   try{
+    const {mountEvolution}=await import('./evolution.js');
+    if(!stop.aborted)await mountEvolution(target,{end,k,c,mode,stop,years,raw,details,num,diff,gapUnit,
+     read:async(y,cancel)=>validateYear(await load(y,cancel),index,y)});
+   }catch{
+    if(stop.aborted)return;
+    const b=btn('evo-retry','重試開啟');b.onclick=open;target.replaceChildren(b);
+   }
+  }
+  box.ontoggle=open;
+ }
  function draw(){
   if(!data||signal.aborted)return;
+  session?.abort();session=new AbortController();
   body.replaceChildren();
   const k=indicator.s.value;
   drawRank(k,group.s.value);
+  evolutionPanel(k,group.s.value);
   insights(group.s.value);
   cyclePanel();
   const notes=details('bench-method','比較方法及來源');
@@ -198,7 +226,7 @@ export async function mountBenchmark(host,s,custom,signal){
   body.append(notes);
  }
  async function changeYear(){
-  active?.abort();
+  active?.abort();session?.abort();
   const controller=new AbortController(),y=Number(dates.s.value);
   active=controller;
   data=null;body.replaceChildren();

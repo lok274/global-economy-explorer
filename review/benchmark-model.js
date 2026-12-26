@@ -39,7 +39,7 @@ export function validateYear(d,index,y){
 }
 
 const byCode=(a,b)=>a.code<b.code?-1:a.code>b.code?1:0;
-function membersFor(data,c,mode){
+export function membersFor(data,c,mode){
  if(mode==='global')return individual;
  if(!individual.includes(c))return [];
  if(mode==='region')return individual.filter(k=>REGIONS[k]===REGIONS[c]);
@@ -54,7 +54,10 @@ function membersFor(data,c,mode){
 }
 
 export function benchmark(data,k,c,mode='global'){
- const members=membersFor(data,c,mode);
+ return rankMembers(data,k,membersFor(data,c,mode));
+}
+
+export function rankMembers(data,k,members){
  const rows=members.map(code=>({code,value:value(data,k,code)})).filter(r=>finite(r.value))
   .sort((a,b)=>b.value-a.value||byCode(a,b));
  const n=rows.length;
@@ -90,12 +93,14 @@ export function cycle(index,y,c){
 const higher=['SP.DYN.LE00.IN','IT.NET.USER.ZS','EG.ELC.ACCS.ZS','SH.H2O.BASW.ZS','SH.STA.BASS.ZS',
  'SE.ADT.LITR.ZS','SH.IMM.IDPT','SH.IMM.MEAS','SL.EMP.TOTL.SP.ZS'];
 const lower=['SL.UEM.TOTL.ZS','SL.UEM.1524.ZS','SH.DYN.MORT','SP.DYN.IMRT.IN','SH.STA.MMRT'];
+export const outcomes=[...higher,...lower];
+export const favourable=(k,p)=>higher.includes(k)?p:100-p;
 export function signals(data,c,mode){
  const groups=[[],[]];
- for(const k of [...higher,...lower]){
+ for(const k of outcomes){
   const {rows}=benchmark(data,k,c,mode),point=rows.find(r=>r.code===c);
   if(rows.length<5||!point)continue;
-  const p=point.percentile,score=higher.includes(k)?p:100-p;
+  const p=point.percentile,score=favourable(k,p);
   if(score>=75||score<=25)groups[score>=75?0:1].push({k,p,score,n:rows.length});
  }
  return groups.map(a=>a.sort((x,y)=>Math.abs(y.score-50)-Math.abs(x.score-50)).slice(0,3));
