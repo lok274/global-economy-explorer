@@ -21,7 +21,7 @@ const assert=require('node:assert/strict');
   SGP:[2018,2024,2.01707,1.96283],DEU:[2023,2024,3.10247,3.12427],MDA:[2024,2025,0.21582,0.23354]
  };
  const {changeFor,latestPair,ratioChange,RD_ECONOMIES}=await import('../review/change-model.js');
- const {interpret}=await import('../review/change-interpretation.js');
+ const {interpret,changeSeries}=await import('../review/change-interpretation.js');
  const {INDICATORS,ECONOMIES}=await import('../review/simple-query.js');
  // Published Eurostat PC_GDP, independently of the derived contribution values.
  const euro={"ESP": [1.4, 1.5, 1.5, 1.5],
@@ -127,6 +127,19 @@ const assert=require('node:assert/strict');
  const sectors=['SL.AGR.EMPL.ZS','SL.IND.EMPL.ZS','SL.SRV.EMPL.ZS'];
  const paid='SL.EMP.WORK.ZS',vulnerable='SL.EMP.VULN.ZS';
  const jobs=[employment,participation,unemployment];
+ // A rejected chart operand must be detected before starting any extra reads.
+ const loaded=new Map(),reads=[];
+ const fetchExtra=async code=>{reads.push(code);return code};
+ loaded.set(unemployment,{status:'rejected',reason:Error('offline')});
+ await assert.rejects(changeSeries(unemployment,loaded,fetchExtra),/offline/);
+ assert.deepEqual(reads,[]);
+ loaded.set(unemployment,{status:'fulfilled',value:unemployment});
+ assert.deepEqual(await changeSeries(unemployment,loaded,fetchExtra),jobs);
+ assert.deepEqual(reads,[employment,participation]);
+ await assert.rejects(changeSeries(unemployment,loaded,code=>{
+  if(code===participation)throw Error('sync');
+  return Promise.reject(Error('async'));
+ }),/sync|async/);
  const topics={employment:jobs,youth:[youth,unemployment],gender:[female,male],sector:sectors,status:[paid,vulnerable]};
  const entries=registered.filter(code=>changeFor(code).kind==='labour');
  assert.deepEqual(entries.sort(),[...new Set(Object.values(topics).flat())].sort());

@@ -8,8 +8,18 @@ const sum=values=>values.reduce((a,b)=>a+b,0);
 const ageNames=['0–14 歲','15–64 歲','65 歲及以上'];
 const valid=(code,row,kind)=>observed(row)&&(
  code==='SP.POP.TOTL'?row.value>0:
- kind==='labour'||/^SP\.POP\.\d/.test(code)?row.value>=0&&row.value<=100:
+ (kind==='labour'||/^SP\.POP\.\d/.test(code))?row.value>=0&&row.value<=100:
  code==='SP.POP.GROW'||row.value>=0);
+
+export async function changeSeries(indicator,results,read){
+ const {codes}=changeFor(indicator);
+ // Check the entire chart first. Its failed series can be the last operand.
+ for(const code of codes){
+  const result=results.get(code);
+  if(result?.status==='rejected')throw result.reason;
+ }
+ return Promise.all(codes.map(async code=>results.has(code)?results.get(code).value:read(code)));
+}
 
 function income([published,gdp,pop]){
  const {start,end,numerator,denominator}=ratioChange(gdp,pop);
