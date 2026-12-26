@@ -6,6 +6,7 @@ import path from 'node:path';
 import {verifyCache} from './collect.js';
 import {writeLandArea} from './land-area.js';
 import {publishResearchDevelopment} from './research-development.js';
+import {writeBenchmarks} from './benchmarks.js';
 
 const require=createRequire(import.meta.url);
 const {repoFiles,scanPublicTree}=require('../security-framework.js');
@@ -40,12 +41,13 @@ async function assemblePages(commit,cache,out,population){
   ],{encoding:'utf8'})).bytes:0;
   const reviewed=JSON.parse(await readFile(path.join(root,'docs/wdi-rd-review.json'),'utf8'));
   const rd=await publishResearchDevelopment(reviewed,cache,pointer,work);
+  const benchmarkBytes=await writeBenchmarks(cache,pointer,work,rd.index);
   const mode=JSON.stringify({mode:'snapshot',...pointer,...(rd.index?{rdSupplement:rd.index}:{})})+'\n';
   await writeFile(path.join(work,'wdi-source.json'),mode);
   // verifyCache bounds the cache independently. Leave room under the provider's 1 GB site limit.
-  need(bytes+mapBytes+populationBytes+rd.bytes+256*1024*1024+Buffer.byteLength(mode)<1000*1000*1000,'Pages output exceeds the hosting envelope');
+  need(bytes+mapBytes+populationBytes+rd.bytes+benchmarkBytes+256*1024*1024+Buffer.byteLength(mode)<1000*1000*1000,'Pages output exceeds the hosting envelope');
   await rename(work,out);
-  return {commit,snapshot:pointer.version,sourceFiles:files.length,sourceBytes:bytes,populationBytes,rdObservations:rd.observations??0};
+  return {commit,snapshot:pointer.version,sourceFiles:files.length,sourceBytes:bytes,populationBytes,benchmarkBytes,rdObservations:rd.observations??0};
  }finally{await rm(work,{recursive:true,force:true})}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){

@@ -105,7 +105,7 @@ function createSnapshotReader(base,fetcher,{pause=wait}={}){
     }
    }
   }
-  return {...spec,rows,updated:meta.updated,fetchedAt:meta.fetchedAt,snapshot:meta.version};
+  return {...spec,rows,updated:meta.updated,fetchedAt:meta.fetchedAt,snapshot:meta.version,uis:meta.rdSupplement?.version??'none'};
  };
 }
 
