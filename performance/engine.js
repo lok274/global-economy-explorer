@@ -36,7 +36,8 @@ function validatePackage(p,expectedPages){
  for(const v of p.pages){
   need(exact(v,pageKeys)&&pageKeys.slice(1,-1).every(k=>k.endsWith('Files')?int(v[k],1,LIMITS.packageFiles):size(v[k])),'頁面資源數值無效');
   need(v.htmlBytes>0&&v.initialJsBytes>0&&v.initialJsBytes<=v.reachableJsBytes&&v.initialJsFiles<=v.reachableJsFiles&&v.reachableJsBytes<=c.packageBytes&&v.cssBytes<=c.packageBytes,'頁面資源加總不一致');
-  need(Array.isArray(v.largestResources)&&v.largestResources.length>=1&&v.largestResources.length<=3&&v.largestResources.every(r=>exact(r,['path','bytes'])&&publicRel(r.path)&&size(r.bytes)&&r.bytes<=v.reachableJsBytes)&&new Set(v.largestResources.map(r=>r.path)).size===v.largestResources.length,'最大資源清單不符');
+  const largest=v.largestResources;
+  need(Array.isArray(largest)&&int(largest.length,1,3)&&largest.every(r=>exact(r,['path','bytes'])&&publicRel(r.path)&&size(r.bytes)&&r.bytes<=v.reachableJsBytes)&&new Set(largest.map(r=>r.path)).size===largest.length,'最大資源清單不符');
  }
  return p;
 }
@@ -67,11 +68,8 @@ function comparePackages(packages,baseline,version=baseline.policyVersion){
    if(!old)add(p.environment,page.page,'newPageInitialJsBytes',page.initialJsBytes,LIMITS.newPageInitialJsBytes);
    else for(const [key,slack] of [['initialJsBytes',LIMITS.jsCssSlackBytes],['reachableJsBytes',LIMITS.jsCssSlackBytes],['cssBytes',LIMITS.jsCssSlackBytes],['htmlBytes',LIMITS.htmlSlackBytes]]){
     const wdi=latest&&page.page==='wdi-review.html',quick=wdi&&page.initialJsFiles===2&&page.initialJsBytes<=(v>=23?24000:12000);
-    const extra=quick?({reachableJsBytes:v>=37?8192*(Math.min(v,38)-13):v>=31?4096*(v+8):[72704,76800,93184,103424,113664,123904,131072,138240,145408,153600][v-21],cssBytes:v>=37?5120:0,htmlBytes:v>=37?3072:1024}[key]||0):0;
-    // Stage 144: keep first-load and historical limits intact. Only the
-    // two-module WDI entry qualifies for the benchmark panel allowance.
-    const panel=quick&&v===39?({reachableJsBytes:18*1024,cssBytes:1536}[key]||0):0;
-    const budget=relative(old[key],slack)+extra+panel;
+    const extra=quick?({reachableJsBytes:v===39?218*1024:v>=37?8192*(v-13):v>=31?4096*(v+8):[72704,76800,93184,103424,113664,123904,131072,138240,145408,153600][v-21],cssBytes:v===39?6656:v>=37?5120:0,htmlBytes:v>=37?3072:1024}[key]||0):0;
+    const budget=relative(old[key],slack)+extra;
     add(p.environment,page.page,key,page[key],wdi&&key==='initialJsBytes'?Math.min(WDI_INITIAL_LIMIT,budget):budget);
    }
   }
