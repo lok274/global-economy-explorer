@@ -3,7 +3,7 @@ import {RD_INDICATOR,rdPath} from './rd-supplement.js';
 import {comparisonDOM,renderTrendPlot} from './comparison-ui.js';
 import {openAnnual} from './benchmark.js';
 import {countries,value} from './benchmark-model.js';
-import {structures,compareStructure,budgetAtPrices,cpi,gniPPP,livingCosts,windowYears,deltaUnit,comparable,compareSeries,pairedContext,policyWindow} from './society-model.js';
+import {structures,compareStructure,budgetAtPrices,cpi,gniPPP,livingCosts,windowYears,deltaUnit,comparable,compareSeries,pairedContext,policyWindow,evidenceScope} from './society-model.js';
 
 const fmt=new Intl.NumberFormat('zh-HK',{maximumSignificantDigits:7});
 const num=x=>Number.isFinite(x)?fmt.format(x):'—';
@@ -54,8 +54,10 @@ export async function mountComparison(host,{c,context,policy,preset,guide,indica
  from.s.value=String(preset?Math.max(min,Math.min(...policy.map(p=>p.year))-2):Math.max(min,max-10));
  to.s.value=String(preset?Math.min(max,Math.max(...policy.map(p=>p.year))+2):max);
  const fields=block('choices','explorer-fields'),status=note(''),out=block('results');
+ const scope=block('compare-scope','soc-scope');
+ scope.setAttribute('aria-live','polite');
  status.setAttribute('role','status');fields.append(peer.l,metric.l,from.l,to.l);
- host.replaceChildren(note('最多 40 年，僅列快照擷取年前已完結的年份。原值缺漏及預測均不補入。'),fields,run,status,out);
+ host.replaceChildren(note('最多 40 年，僅列快照擷取年前已完結的年份。原值缺漏及預測均不補入。'),fields,scope,run,status,out);
  function raw(d,k,code){
   const a=source({economy:code,indicator:k,first:d.year,last:d.year});
   a.textContent='WDI';
@@ -69,6 +71,15 @@ export async function mountComparison(host,{c,context,policy,preset,guide,indica
   const {first,last,rows,common,deltas,contrast}=result;
   const box=block('summary','soc-card'),tail=common.at(-1);
   box.append(heading(label(k)+' · '+unit(k)),note('兩地同年均有值 '+common.length+' / '+rows.length+' 年'));
+  const coverage=block('coverage');
+  if(common.length===rows.length)coverage.textContent='兩地在選期內每年都有觀測值。';
+  else for(const [i,code] of codes.entries()){
+   const missing=rows.filter(row=>row.values[i]===null).map(row=>row.year);
+   if(!missing.length)continue;
+   const sample=missing.length===rows.length?'整段選期':missing.slice(0,3).join('、')+(missing.length>3?' 等年份':' 年');
+   coverage.append(note(name(code)+'缺值 '+missing.length+' 年（'+sample+'），不以零代替。'));
+  }
+  box.append(coverage);
   if(tail)box.append(note('最近共同年份 '+tail.year+' 年 · '+codes.map((x,i)=>name(x)+' '+num(tail.values[i])).join(' ／ ')));
   else box.append(note('沒有共同年份，不能比較同年水平。'));
   for(const [i,code] of codes.entries()){
@@ -264,12 +275,23 @@ export async function mountComparison(host,{c,context,policy,preset,guide,indica
  }
  let active;
  function reset(){
-  active?.abort();out.replaceChildren();status.textContent='請按「比較所選年期」更新。';
+  active?.abort();out.replaceChildren();
+  const years=windowYears(Number(from.s.value),Number(to.s.value),min,max);
+  if(!years.length){
+   scope.hidden=true;scope.textContent='';
+   status.textContent='終年須晚於起年，連同起訖年份不可超過 40 年。';
+   return years;
+  }
+  scope.hidden=false;
+  const k=metric.s.value;
+  scope.textContent=evidenceScope([c,peer.s.value],years)+'所選的「'+label(k)+'」'+
+   (comparable(k)?'只用來比較同年背景。':'須分開看各地變化，不計兩地之差。');
+  status.textContent='請按「比較所選年期」更新。';
+  return years;
  }
  async function render(){
-  reset();
-  const years=windowYears(Number(from.s.value),Number(to.s.value),min,max);
-  if(!years.length){status.textContent='終年須晚於起年，連同起訖年份不可超過 40 年。';return}
+  const years=reset();
+  if(!years.length)return;
   const k=metric.s.value,codes=[c,peer.s.value];
   active=new AbortController();
   const task=AbortSignal.any([signal,active.signal]);

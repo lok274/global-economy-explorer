@@ -90,6 +90,70 @@ export function windowYears(a,b,min,max){
  return Array.from({length:b-a+1},(_,i)=>a+i);
 }
 
+// The observation year is distinct from the publication year. The published
+// values and primary sources stay in the article rows, never in WDI series.
+export const caseEvidence={
+ HKG:{
+  year:2024,period:'全年',measure:'住宅售價及租金變幅',
+  population:'香港私人住宅市場的售價及租金指數',
+  base:'分別與上年末的售價和租金指數比較，採用金管局當期公布值。',
+  location:'2025 年 3 月報告第 4.5 節，PDF 第 38 頁',
+  mechanism:'買家若因貸款成本推遲置業，租住需求可能增加，令準買家和續租戶面對不同壓力。',
+  limit:'市場指數沒有追蹤同一戶的租約或供款。年末變幅也不能用兩個全年平均指數重算。'
+ },
+ CHN:{
+  year:2025,period:'全年',measure:'開發投資及銷售面積變幅',
+  population:'全國有房地產開發經營活動的法人單位，商品房包括非住宅',
+  base:'投資額及新建商品房合約建築面積，各自與經修訂的 2024 年可比總量比較。',
+  location:'國家統計局 2026 年 1 月 19 日發布，表 1 及附注 1、2、6',
+  mechanism:'預售減少可能拖慢資金回籠，承建商或要等候更久才收到工程款。',
+  limit:'銷售面積減少不代表樓價按同一幅度下跌。判斷買家能否收樓，還要查原定交付日期及實際竣工紀錄。'
+ },
+ JPN:{
+  year:2025,period:'4 至 9 月',measure:'成本轉嫁率',
+  population:'受訪中小企等，每家最多填報三個主要客戶的交易情況',
+  base:'以每項成本的增加額為分母，計算能反映在交易價格的比例。毋須轉嫁的回答不計。',
+  location:'9 月輪跟進調查，PDF 第 2 頁列範圍，第 9 頁列分項',
+  mechanism:'若大客戶不肯調高採購價，供應商可能先削減利潤，繼而縮小加薪空間。',
+  limit:'50.0% 衡量轉嫁了多少新增勞務費。它不能告訴我們多少企業成功加價、工人加薪多少，或企業系列是否造成差異。'
+ },
+ KOR:{
+  year:2025,period:'8 月',measure:'非正規僱員比例',
+  population:'韓國全體受薪僱員，涵蓋各種企業規模和年齡層',
+  base:'非正規僱員人數除以全體受薪僱員人數。官方數字保留一位小數，與 OECD 的整數約值相符。',
+  location:'韓國就業形態補充調查首項結果及 OECD 第 5 章第 144 頁',
+  mechanism:'訂單若有波動，部分供應商可能用短期合約調節人手，令僱員較難預算家庭開支。',
+  limit:'8 月的比例不能當作全年平均、財閥內部比例或青年失業率。2019 年調查有改動，跨期比較須另核對口徑。'
+ }
+};
+
+export function evidencePeriod({year,period}){
+ return year+' 年'+(period==='全年'?'':' ')+period;
+}
+
+// The article compares different measures. A shared WDI series is a separate
+// question, even when it has the same unit or includes both observation years.
+export function evidenceScope(codes,years){
+ const known=codes.filter(c=>Object.hasOwn(caseEvidence,c));
+ const parts=known.map(c=>{
+  const entry=caseEvidence[c];
+  return ECONOMIES[c]+'的'+entry.measure+'（'+evidencePeriod(entry)+'）';
+ });
+ const lines=[];
+ if(parts.length===2){
+  const differentYear=caseEvidence[known[0]].year!==caseEvidence[known[1]].year;
+  lines.push(parts.join('與')+(differentYear?'的年份不同':'的統計期不同')+'，對象和分母也不同，不能把個案百分比相減或排名。');
+ }else if(parts.length===1){
+  const other=codes.find(c=>c!==known[0]);
+  lines.push(parts[0]+'只描述該地。'+ECONOMIES[other]+'的口徑須另查原文。');
+ }else lines.push('兩地個案須分別核對統計期、對象及分母。');
+ if(years){
+  const outside=known.filter(c=>!years.includes(caseEvidence[c].year));
+  if(outside.length)lines.push('選期未涵蓋'+outside.map(c=>ECONOMIES[c]+' '+caseEvidence[c].year+' 年').join('、')+'的個案證據。');
+ }
+ return lines.join('');
+}
+
 const finite=Number.isFinite;
 function change(x,y){
  return finite(x)&&finite(y)&&finite(y-x)?y-x:null;

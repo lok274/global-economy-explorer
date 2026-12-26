@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 
 module.exports=async function testSociety(){
  const {articles,mountSociety,findArticles}=await import('../review/society.js');
- const {features,hkHouseholds,hkDeciles,hkSources}=await import('../review/society-features.js');
- const {lenses,housing,householdImpact,shocks,windowYears,compareSeries,pairedContext,policyWindow,deltaUnit}=await import('../review/society-model.js');
+ const {features,hkHouseholds,hkDeciles,hkSources,japanSummary}=await import('../review/society-features.js');
+ const {lenses,housing,householdImpact,shocks,windowYears,compareSeries,pairedContext,policyWindow,deltaUnit,caseEvidence,evidenceScope,evidencePeriod}=await import('../review/society-model.js');
  const {policies}=await import('../review/society-policies.js');
  const {countries,individual,indicators,growth,inflation}=await import('../review/benchmark-model.js');
  const {REGIONS}=await import('../review/economy-map-model.js');
@@ -19,6 +19,33 @@ module.exports=async function testSociety(){
   assert(findArticles(code,REGIONS[code],topic).includes(code));
  }
  assert.deepEqual(Object.keys(features).sort(),['CHN','HKG','JPN','KOR']);
+ assert.deepEqual(Object.keys(caseEvidence).sort(),Object.keys(features).sort());
+ const published={
+  JPN:['2025 年 4 至 9 月','50.0%','55.0%','48.9%'],
+  KOR:['2025 年 8 月','856.8 萬','38.2%','約 38%'],
+  HKG:['2024 年全年','7.1%','3.4%'],
+  CHN:['2025 年全年','82,788 億','17.2%','88,101 萬','8.7%']
+ };
+ for(const [code,[date,...numbers]] of Object.entries(published)){
+  const entry=caseEvidence[code];
+  assert.equal(evidencePeriod(entry),date);
+  for(const key of ['measure','population','base','location','mechanism','limit'])assert(entry[key].trim());
+  for(const v of numbers)assert(articles[code][2].includes(v));
+ }
+ secure(japanSummary[1]);
+ assert.equal(japanSummary[1],'https://j-net21.smrj.go.jp/report/corona/index.html#:~:text='+encodeURIComponent('価格交渉促進月間（2025年9月）'));
+ assert.notEqual(new URL(japanSummary[1]).hostname,new URL(articles.JPN[7]).hostname);
+ for(const [a,b] of [['JPN','KOR'],['HKG','CHN']]){
+  for(const pair of [[a,b],[b,a]]){
+   const aligned=evidenceScope(pair,[2024,2025]);
+   assert.match(aligned,a==='JPN'?/統計期不同/:/年份不同/);
+   assert.match(aligned,/分母.*不能.*相減或排名/);
+   assert(!aligned.includes('未涵蓋'));
+   assert.match(evidenceScope(pair,[2023,2024]),/未涵蓋.*2025/);
+  }
+ }
+ assert.match(evidenceScope(['VNM','JPN']),/越南的口徑須另查/);
+ assert(!evidenceScope(['SGP','VNM'],[2010,2011]).includes('未涵蓋'));
  for(const f of Object.values(features)){
   assert(f.lead&&f.test&&f.title);assert.equal(f.sections.length,4);
   for(const [title,body,url,by] of f.sections){assert(title&&body);if(url){secure(url);assert(by)}}
@@ -181,6 +208,9 @@ module.exports=async function testSociety(){
  assert.throws(()=>livingCosts([dates[0],dates[2]],pair));
  console.log('Stages 162–163: aligned structure panels, gaps, GNI, indexed CPI, inflation, deflation and household sensitivity passed.');
  // Exercise the real demand-loaded UI against a synthetic, version-locked snapshot.
+ // The lens fixtures above reuse these keys. Pin the UI's zero and single gap.
+ put(k,'HKG',[0,4,91,6,10]);put(k,'CHN',[3,4,null,4,5]);
+ put('SI.POV.GINI','HKG',[20,18,17,16,15]);put('SI.POV.GINI','CHN',[27,26,25,24,23]);
  const rd='GB.XPD.RSDV.GD.ZS';
  put(rd,'HKG',[0,1,2,3,4]);dates[1].supplements.HKG='estimated';
  const index={...keys,economies:countries,indicators,first:1960,last:2026,years:{},growth:{},inflation:{}};
@@ -300,9 +330,32 @@ module.exports=async function testSociety(){
   const uis=get('annual').nodes().find(e=>e.textContent==='UIS 估計');
   assert.equal(uis.href,'./wdi-supplements/rd-'+keys.uis+'.json');
   await choose('indicator',k);assert.match(text('summary'),/起年或終年缺值/);
+  // Distinguish gaps, complete windows, zeroes and absent case years.
+  assert.match(text('coverage'),/香港缺值 6 年（2015、2016、2017 等年份）/);
+  assert.match(text('coverage'),/中國內地缺值 7 年（2015、2016、2017 等年份）/);
+  assert(!text('coverage').includes('2018'));
+  await choose('first','2021');
+  assert(!get('summary')&&!get('coverage'));
+  assert.match(text('compare-scope'),/年份不同/);
+  await get('run').onclick();
+  assert.match(text('coverage'),/中國內地缺值 1 年（2023 年）/);
+  assert(!text('coverage').includes('香港缺值'));
+  await choose('indicator','SI.POV.GINI');
+  assert.match(text('coverage'),/每年都有觀測值/);
+  assert.match(text('compare-scope'),/不計兩地之差/);
+  assert(!text('summary').includes('兩地變化之差'));
+  await choose('last','2024');
+  assert(!get('coverage'));assert.match(text('compare-scope'),/未涵蓋中國內地 2025/);
+  await choose('last','2025');await choose('indicator',k);
+  assert(!text('compare-scope').includes('未涵蓋'));
+  await choose('peer','JPN');
+  assert.match(text('coverage'),/日本缺值 5 年（整段選期）/);
+  assert(!text('compare-scope').includes('中國內地'));
+  await choose('peer','CHN');
   assert.equal(calls.length,count);
   await choose('first','1960');await get('run').onclick();
   assert(!get('summary'));assert.equal(calls.length,count);
+  assert(get('compare-scope').hidden);assert.equal(text('compare-scope'),'');
   await toggle(false);
   // Stage 161. Preview both citations without requesting annual data or resetting inputs.
   {
@@ -319,9 +372,15 @@ module.exports=async function testSociety(){
     if(!locators[code])return [primary];
     const [url,other]=locators[code];
     assert.equal(primary,url);secure(other);
-    return [primary,other];
+    return code==='JPN'?[primary,other,japanSummary[1]]:[primary,other];
    }
    function checkLinks(id,codes){
+    const cards=get(id).nodes().filter(n=>n.className==='soc-basis');
+    assert.equal(cards.length,codes.filter(c=>caseEvidence[c]).length);
+    for(const code of codes)if(caseEvidence[code]){
+     const entry=caseEvidence[code];
+     for(const v of [articles[code][2],evidencePeriod(entry),entry.population,entry.base,entry.location])assert(text(id).includes(v));
+    }
     const links=get(id).nodes().filter(n=>n.href);
     assert.deepEqual(links.map(n=>n.href),codes.flatMap(expected));
     for(const a of links){
@@ -340,6 +399,12 @@ module.exports=async function testSociety(){
     assert.deepEqual(get('guide-topic').children.map(e=>e.value),keys);
     checkLinks('evidence',[code]);
     checkLinks('guide-reading',[code,peer]);
+    assert.equal(text('guide-scope'),evidenceScope([code,peer]));
+    if(caseEvidence[code]){
+     assert(text('deep').includes(caseEvidence[code].mechanism));
+     assert(text('deep').includes(caseEvidence[code].limit));
+     assert.equal(get('deep').nodes().filter(n=>n.href===japanSummary[1]).length,code==='JPN'?1:0);
+    }
     if(!guides[code])continue;
     const [partner,questions]=guides[code];
     assert.equal(peer,partner);assert.deepEqual(Object.keys(questions),keys);
@@ -351,6 +416,7 @@ module.exports=async function testSociety(){
    }
    await choose('economy','JPN');await choose('guide-peer','VNM');
    checkLinks('guide-reading',['JPN','VNM']);
+   assert.match(text('guide-scope'),/越南的口徑/);assert(!text('guide-scope').includes('南韓'));
    await choose('economy','KOR');
    assert(get('deep').nodes().some(a=>a.href==='https://www.oecd.org/content/dam/oecd/en/publications/reports/2026/11/exploring-korea-s-fertility-work-and-family-policy-trends_1fe07ba5/1155864e-en.pdf#page=145'));
    assert.equal(calls.length,before);
@@ -368,6 +434,10 @@ module.exports=async function testSociety(){
    assert.equal(text('impact'),impact);assert.equal(calls.length,before);
    await choose('economy','KOR');
    assert.equal(get('peer').value,'JPN');assert.equal(get('indicator').value,articles.KOR[5][0]);
+   assert.match(text('compare-scope'),/統計期不同/);
+   await choose('last','2024');
+   assert.match(text('compare-scope'),/未涵蓋南韓 2025 年、日本 2025 年/);
+   assert(!get('summary'));assert.equal(calls.length,before);
    await toggle(false);await choose('lens','149');assert(!get('guide'));
   }
 
@@ -389,6 +459,7 @@ module.exports=async function testSociety(){
   const pending=get('run').onclick();assert(cancel&&!cancel.aborted);
   await toggle(false);assert(cancel.aborted);release();await pending;assert(!get('summary'));
  }finally{ctl.abort();globalThis.fetch=saved}
+ console.log('Stage 165 passed: four evidence cards, J-Net21, paired scope and year warnings, no stale coverage or extra reads.');
  console.log('Stage 156 passed: HK households, income deciles, cited evidence, isolated price, rate and pay scenarios.');
  console.log('Stages 147–155 passed: 170 readings, 4 features, 7 lenses, housing scenarios, 14 policies, matched years, provenance, retry and cancellation.');
 };
