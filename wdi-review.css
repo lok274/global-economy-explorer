@@ -206,3 +206,12 @@
  #explorer-society button,#explorer-society select,#explorer-society input{min-height:44px}
  #explorer-society{padding:8px}
 }
+#soc-impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;font-variant-numeric:tabular-nums}
+#soc-impact .soc-card{margin:0}
+#soc-impact strong,#soc-distribution strong{color:#155d68}
+#soc-distribution table{min-width:0;table-layout:fixed;background:white;font-size:15px;font-variant-numeric:tabular-nums}
+#soc-distribution :is(th,td){padding:6px 3px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+#soc-distribution th:first-child{width:26%}
+#soc-distribution caption{text-align:left;padding:4px 0}
+#soc-magnitude[aria-invalid=true]{border-color:#a23121}
+#soc-impact-status{font-weight:650;color:#184e57}

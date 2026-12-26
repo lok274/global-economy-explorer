@@ -65,6 +65,12 @@ export const lenses={
 export const comparable=k=>k!=='SI.POV.NAHC'&&k!=='SI.POV.GINI';
 export const deltaUnit=k=>INDICATORS[k][1]==='%'?'個百分點':INDICATORS[k][1]==='指數'?'點':INDICATORS[k][1];
 
+// Fixed-term, fully amortising monthly instalment. Principal and result share a unit.
+function instalment(principal,rate,term){
+ const r=rate/1200,n=term*12;
+ return principal*(r?r/-Math.expm1(-n*Math.log1p(r)):1/n);
+}
+
 // Model input is expressed in years of gross income, percentage points and years.
 // No currency, personal income, market rate or local law is assumed.
 export function housing({multiple,deposit,rate,term,saving}){
@@ -72,8 +78,7 @@ export function housing({multiple,deposit,rate,term,saving}){
     multiple<0.01||multiple>100||deposit<0||deposit>100||rate<0||rate>30||
     !Number.isInteger(term)||term<1||term>50||saving<0||saving>100)return null;
  const upfront=multiple*deposit/100,loan=multiple*(100-deposit)/100;
- const r=rate/1200,n=term*12;
- const monthly=loan*(r?r/-Math.expm1(-n*Math.log1p(r)):1/n);
+ const monthly=instalment(loan,rate,term);
  const years=upfront===0?0:saving?upfront*100/saving:null;
  if(!Number.isFinite(monthly*1200)||years!==null&&!Number.isFinite(years))return null;
  return {upfront,years,share:monthly*1200};
@@ -139,4 +144,35 @@ export function policyWindow(dates,k,{year,code}){
  if(missing.length)return {years,values,missing};
  const [a,b,c,d]=values,before=a/2+b/2,after=c/2+d/2;
  return {years,values,missing,before,after,delta:change(before,after)};
+}
+
+// Independent illustrations in nominal HKD. No survey medians or user records
+// feed the examples. Each shock changes one input at the same point in time.
+export const shocks={
+ price:{label:'樓價下跌',unit:'%',start:10,max:50},
+ rate:{label:'按揭年利率上升',unit:'個百分點',start:1,max:10},
+ wage:{label:'工資上升',unit:'%',start:5,max:50}
+};
+export function householdImpact(kind,amount){
+ if(typeof kind!=='string'||!Object.hasOwn(shocks,kind)||!finite(amount)||
+    amount<0||amount>shocks[kind].max||Number(amount.toFixed(2))!==amount)return null;
+ const price=6000000,debt=4800000,rate=3,term=20;
+ const basisPoints=Math.round(amount*100);
+ const market=kind==='price'?price*(10000-basisPoints)/10000:price;
+ const interest=kind==='rate'?rate+amount:rate;
+
+ function budget(income,before,after){
+  const next=kind==='wage'?income*(10000+basisPoints)/10000:income;
+  return {income,next,before,after,share:before/income*100,newShare:after/next*100};
+ }
+ // New buyers finance 70% of the new price. Repricing a home does not
+ // change existing principal. Keep rents fixed until lease/rent review.
+ return {
+  buyer:{...budget(50000,instalment(price*.7,rate,term),instalment(market*.7,interest,term)),
+   deposit:price*.3,newDeposit:market*.3},
+  owner:{...budget(50000,instalment(debt,rate,term),instalment(debt,interest,term)),
+   equity:price-debt,newEquity:market-debt},
+  tenant:budget(40000,14000,14000),
+  public:budget(20000,2500,2500)
+ };
 }
