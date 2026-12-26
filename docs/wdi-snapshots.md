@@ -119,3 +119,45 @@ node scripts/wdi-snapshots/pages.js "$(git rev-parse HEAD)" /path/to/verified-wd
 - [GDP 81000-117 · 2026-11-25](https://www.destatis.de/DE/Themen/Wirtschaft/Volkswirtschaftliche-Gesamtrechnungen-Inlandsprodukt/Publikationen/Downloads-Inlandsprodukt/statistischer-bericht-2180120.xlsx?__blob=publicationFile&v=32) `d3cc295114df9a69456131f20677c767075c19139432ed5eb558159cbc48e49f`
 
 美國 NCSES 的國內序列可獨立覆算，但 UIS 標示與 Frascati 方法不同，2023 年另有斷點。英國 ONS 表 5 與註 4 指定的 2026-03-31 財政部曆年 GDP 未能重現同一比重。兩地均暫不啟用。
+
+## Stage 137–138　研發比重的共同年份與原額
+
+在地圖中選擇「研發開支佔 GDP 比重」，展開「解讀變化」。原額及版本集中在 `review/rd-tables.js`，僅在開啟研發解讀時載入。支援名單在 `review/change-model.js`，測試檢查名單與原表一致。共有 22 個經濟體、97 組年度原額。每次查詢在範圍內尋找網站比重及官方原額齊備的最近兩個連續年份，排除缺值及 F。網站未能提供完整配對時，另列已核實的官方年份，明示網站缺值或超出範圍。自訂年份不自動換年。資料來源保留各自版本，官方原額只用於覆算。
+
+### 摩爾多瓦與毛里裘斯
+
+- 摩爾多瓦採 [國家統計局研發活動表 5](https://statistica.gov.md/index.php/ro/activitatea-de-cercetare-dezvoltare-in-anul-2025-9454_62421.html) 的境內研發經常及資本支出，以及 [2026 統計年鑑表 13.20](https://statistica.gov.md/files/files/publicatii_electronice/Anuar_Statistic/2026/13_AS.pdf#page=26) 的當價 GDP。2024、2025 年分別為 699.1 / 323932、825.6 / 353521，均以百萬列伊計。研發調查地域及活動範圍見註 1、3、6。研發公告的 GDP 尚屬暫定，覆算依年鑑，2025 年為第二次估算。
+- 毛里裘斯保留 WDI 比重。[統計局 SDG 工作簿](https://statsmauritius.govmu.org/Documents/Statistics/By_Subject/SDGs/un_sdg_database_Yr10-Yr25_241126.xlsx) Goal 9 第 30 行註明截至六月的財政年度，沒有可核對的 2024、2025 年原額。[MRIC 調查](https://www.mric.mu/r-d-survey) 亦按財政年度進行。[國民帳表 1 修訂版](https://statsmauritius.govmu.org/Documents/Statistics/ESI/2026/EI1960/NAE_Sep26_071026.pdf#page=26) 已修訂曆年 GDP。取得同期間、同口徑的官方原額前不作貢獻拆解，亦不以比重反推原額。
+
+### 歐盟統計局原表
+
+另採 Eurostat 的[全國全部門境內研發總額與公布比重](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/rd_e_gerdtot?lang=en&sectperf=TOTAL&unit=MIO_NAC&unit=PC_GDP&sinceTimePeriod=1996)（2026-12-07）及[當價 GDP](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?lang=en&na_item=B1GQ&unit=CP_MNAC&sinceTimePeriod=1996)（2026-12-23）。逐表按 JSON-stat 維度索引配對 geo 和年份。分子 MIO_NAC、分母 CP_MNAC 均為百萬本幣。只納入兩項原額均為正、兩表及 PC_GDP 均無旗標或僅有 p，且覆算比重捨入至小數兩位後與 PC_GDP 相符的連續序列。逐項標記暫定值，未標狀態不表示已定稿。兩表均屬 Eurostat 版本，與 WDI 或 UIS 可有差異。
+
+| 年份 | Eurostat 地區代碼 | 本幣 |
+|---|---|---|
+| 2022–2025 | ES、FI、FR、IT、PT、SI、EE、EL、SK、LV | 歐元 |
+| 2022–2025 | PL、CZ、RO | 波蘭茲羅提、捷克克朗、羅馬尼亞列伊 |
+| 2022–2024 | SE | 瑞典克朗 |
+
+瑞典 2025 年以 233626.735 ÷ 6650753 覆算為 3.51279%，與表列 3.52% 不符，暫不延伸至該年。測試另存每地逐年 PC_GDP 對照值。
+
+2026-12-26 取用的檔案 SHA-256 如下。網站內容或 API 回應更新後，須先覆核新版表註及單位。
+
+| 來源 | SHA-256 |
+|---|---|
+| 摩爾多瓦研發公告 HTML | `1b8593a08411006d536811d6cc9af21d9c29824720b71ee3aab53099a761e0df` |
+| 摩爾多瓦年鑑第 13 章 | `e5bb92767b4de174cc6fe6a8866f390c9ad9b3e0ff3cbf29ede689b88bebf0ff` |
+| 毛里裘斯 SDG 工作簿 | `5b4cdd9868f07abdd82e89ae7fa1d5f92a561018b9779d207c4ba25da5c48a0f` |
+| 毛里裘斯國民帳 | `ad2b2cab3f863d2ba93e25f6517c8097cb57382ffa39ee1defe0e01c2b558373` |
+| Eurostat rd_e_gerdtot | `bcb73466a9ebdf037ee4ea8ffa6eb350c1ed829003d48f8dc8ed48ed0c33546b` |
+| Eurostat nama_10_gdp | `70f3f149242a6b698fd03f87e2dde135ab4598d5993bb53da3784968fcb8197c` |
+
+## Stage 139–141　解讀人均 GDP、貿易和人口變化
+
+在地圖或 WDI 檔案中切換到下列指標，於圖表下展開「解讀變化」。只有展開後才補讀相關序列。沿用同一經濟體、範圍與 WDI 版本，預設選最近連續兩個完整年份，亦可自訂非連續起訖年。任一必要數值缺失或屬 F 時不補零。展開「查看原值及來源」可核對輸入值與連結。
+
+- 人均 GDP 可選現價美元、2015 年不變美元或 PPP 現價國際元。以相應 GDP 除以正數總人口，依次替換分子與分母，再反向計算，兩次貢獻取平均。另列 WDI 人均數值的變化和重算差額。
+- 貨物及服務進出口可選現價美元或佔 GDP 比重。差額為出口減進口，差額的變動等於出口變動減進口變動。總額為兩者相加。進出口總額達一億美元時，摘要金額換算為億美元，原值照列。比重的變化用百分點，順差或逆差的大小用正數呈現。選貿易佔比時另列 WDI 總比重變化。
+- 選總人口、[年度人口增長率](https://databank.worldbank.org/metadataglossary/2/series/SP.POP.GROW) 或三個年齡層佔比。期內增幅為總人口差除以期初人口。期內年均複合增長率以期末除以期初人口，再取相隔年數的方根減一。WDI 公布的年度人口增長率以對數計算。分組人數由各年總人口乘該組佔比估算，列明與總增減的餘差，不推算出生、死亡或遷移成因。
+
+執行 `node tests/canada-rd-interpretation.test.js` 可重驗這些計算。自動化測試沿用現有 CI 入口，不寫入正式研究資料。
