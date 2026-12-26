@@ -25,9 +25,8 @@ export function startYear(s,custom,index){
  return Math.min(s.last,index.last);
 }
 
-export async function mountBenchmark(host,s,custom,signal){
- const {html,select,btn,source}=comparisonDOM(host.ownerDocument);
- const c=s.economy,aggregate=c==='EUU';
+// Shared bounded, version-checked reader for analytical panels.
+export async function openAnnual(host,s,signal,initial=signal){
  const ref={version:s.snapshot,uis:s.uis,last:Number(s.fetchedAt.slice(0,4))};
  if(!validVersion(ref.version)||ref.uis!=='none'&&!validVersion(ref.uis))throw Error();
  const base='./wdi-benchmarks/'+ref.version+'/'+ref.uis+'/';
@@ -37,7 +36,14 @@ export async function mountBenchmark(host,s,custom,signal){
   if(!response.ok)throw Error();
   return readBounded(response,1024*1024);
  }
- const index=validateIndex(await load('index',signal),ref);
+ const index=validateIndex(await load('index',initial),ref);
+ return {index,read:async(y,cancel)=>validateYear(await load(y,cancel),index,y)};
+}
+
+export async function mountBenchmark(host,s,custom,signal){
+ const {html,select,btn,source}=comparisonDOM(host.ownerDocument);
+ const c=s.economy,aggregate=c==='EUU';
+ const {index,read}=await openAnnual(host,s,signal);
  if(signal.aborted)return;
  const years=Object.keys(index.years).map(Number).sort((a,b)=>b-a);
  const dates=select('bench-year','比較年份',years.map(y=>[String(y),y+' 年']));
@@ -63,7 +69,7 @@ export async function mountBenchmark(host,s,custom,signal){
   const a=source({economy:code,indicator:k,first:d.year,last:d.year});
   a.textContent='WDI 原值';
   if(k===RD_INDICATOR&&d.supplements[code]){
-   a.href='./'+rdPath(ref.uis);
+   a.href='./'+rdPath(index.uis);
    a.textContent='UIS '+RD_STATUSES[d.supplements[code]];
   }
   return a;
@@ -200,7 +206,7 @@ export async function mountBenchmark(host,s,custom,signal){
    try{
     const mount=recovery?(await import('./recovery.js')).mountRecovery:(await import('./evolution.js')).mountEvolution;
     if(!stop.aborted)await mount(target,{end,k,c,mode,stop,years,raw,details,num,diff,gapUnit,
-     read:async(y,cancel)=>validateYear(await load(y,cancel),index,y)});
+     read});
    }catch{
     if(stop.aborted)return;
     const b=btn(recovery?'rec-retry':'evo-retry','重試開啟');b.onclick=open;target.replaceChildren(b);
@@ -235,7 +241,7 @@ export async function mountBenchmark(host,s,custom,signal){
   if(!Number.isInteger(y)||y<index.first||y>index.last){status.textContent='快照未涵蓋此年份。';return}
   status.textContent='正在讀取 '+y+' 年資料…';
   try{
-   const next=validateYear(await load(y,controller.signal),index,y);
+   const next=await read(y,controller.signal);
    if(signal.aborted||controller.signal.aborted)return;
    data=next;
    status.textContent='';

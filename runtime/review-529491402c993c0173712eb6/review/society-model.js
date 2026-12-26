@@ -1,0 +1,142 @@
+// Each lens supplies a question and a measurable context. The latter cannot identify a policy effect.
+import {INDICATORS,ECONOMIES} from './simple-query.js';
+import {value} from './benchmark-model.js';
+
+export const lenses={
+ 148:{
+  title:'企業集團、壟斷與經濟權力',examples:['KOR','JPN','VNM','IRL'],
+  question:'出口和產值增加，供應商及員工能否分享到收益？',
+  mechanism:'先分開家族控制、交叉持股和買家集中。長約能穩定訂單，也可能提高轉換客戶的成本。比較同業不同客戶集中度的分判商，查實收單價、付款期及工資。',
+  limits:'工業包括建造業。產值與就業比重的比值只能描述產業結構。判斷壟斷還要界定市場、核對企業市佔、最終控制人和新企業進入成本。',
+  indicators:['NV.IND.TOTL.ZS','SL.IND.EMPL.ZS','NV.IND.MANF.ZS','NE.EXP.GNFS.ZS'],
+  calculation:'工業增加值佔 GDP 比重 ÷ 工業就業佔比',unit:'倍',derive:(a,b)=>b>0?a/b:null
+ },
+ 149:{
+  title:'房地產、土地制度與住屋負擔',examples:['HKG','CHN','SGP','GBR'],
+  question:'土地何時變成可入住的房屋？租戶、準買家和供款人如何分擔成本？',
+  mechanism:'由土地批出、動工、竣工追到入伙。若首期靠家庭資助，收入相近的青年也可能在不同年齡置業。另按租住類別核對租金、面積和輪候時間。',
+  limits:'私人信貸包括企業貸款，固定資本形成亦包含設備。兩者都不是樓價或住屋負擔指數。請另查同區成交、住戶收入及按揭條件。',
+  indicators:['FS.AST.PRVT.GD.ZS','NE.GDI.FTOT.ZS','NE.CON.PRVT.ZS','SP.URB.TOTL.IN.ZS']
+ },
+ 150:{
+  title:'貧富差距、財富集中與階級流動',examples:['USA','NAM','NPL','ZAF'],
+  question:'人均產出增加時，收入分布和跨代機會也有改善嗎？',
+  mechanism:'工資是流量，物業、存款扣除負債後才是淨財富。比較相同年齡的租戶和業主，分開遺產、首期資助與勞動收入，再按父母收入分組追蹤子女成年後的收入位置。',
+  limits:'堅尼系數可按收入或消費計算，並不量度財富集中或代際流動。各地貧窮線有別，僅看同一地區的變動，先核對調查方法。',
+  indicators:['SI.POV.GINI','NY.GDP.PCAP.KD','SI.POV.NAHC','SL.EMP.VULN.ZS'],
+  policyIndicator:'NY.GDP.PCAP.KD',
+  calculation:'同年對照堅尼系數與實質人均 GDP'
+ },
+ 151:{
+  title:'教育競爭與跨代不平等',examples:['FIN','HUN','BGD','LAO'],
+  question:'離開小學後，家庭背景會否影響繼續升學的機會？',
+  mechanism:'從學位分配、交通、補習費和家庭照顧責任入手。按父母教育程度和同一入學年份追蹤升班、離校及考試成績，再看學費支援是否改善低收入組的出席率。',
+  limits:'同年的小學及初中完成率並非同一屆學生，差值不是輟學率。毛入學率可超過 100%。學歷擴張亦不保證就業或收入流動。',
+  indicators:['SE.PRM.CMPT.ZS','SE.SEC.CMPT.LO.ZS','SE.TER.ENRR','SE.XPD.TOTL.GD.ZS'],
+  policyIndicator:'SE.TER.ENRR',
+  calculation:'小學完成率 − 初中完成率',unit:'個百分點',derive:(a,b)=>a-b
+ },
+ 152:{
+  title:'少子化、婚姻與家庭結構',examples:['KOR','ITA','CAN','IND'],
+  question:'推遲成家、照顧長者和生育決定如何互相影響？',
+  mechanism:'一方退出職場可減少眼前的照顧費，亦可能損失年資和退休保障。按出生世代、初婚年齡、婚姻狀況、育兒假資格和托兒名額，分開追蹤首胎與再生育。',
+  limits:'自然增減不包括淨遷移。總和生育率按當年各年齡生育率合成，不能據此推定一代人最終的子女數，更不能代替婚姻登記。',
+  indicators:['SP.DYN.CBRT.IN','SP.DYN.CDRT.IN','SP.DYN.TFRT.IN','SP.POP.65UP.TO.ZS','SL.TLF.CACT.FE.ZS'],
+  calculation:'粗出生率 − 粗死亡率',unit:'人／每千人口',derive:(a,b)=>a-b
+ },
+ 153:{
+  title:'勞工權益、工時與就業分層',examples:['ESP','QAT','MAC','KHM'],
+  question:'失業下降後，哪些人仍面對短工時、欠薪或無保障的工作？',
+  mechanism:'分開僱員、自僱、無酬家屬及外判工人。工時上限可減少過勞，也可能令依靠加班的家庭月入減少。應同時查實際工時、時薪、實收月薪及執法覆蓋。',
+  limits:'整體勞動人口包括青年。脆弱就業是按就業身份劃分，不等於遭受侵權。非正規僱用、非正式工作及短期合約也不能互換。',
+  indicators:['SL.UEM.1524.ZS','SL.UEM.TOTL.ZS','SL.EMP.VULN.ZS','SL.EMP.WORK.ZS','SL.UEM.TOTL.FE.ZS','SL.UEM.TOTL.MA.ZS'],
+  calculation:'青年失業率 − 整體失業率',unit:'個百分點',derive:(a,b)=>a-b
+ },
+ 154:{
+  title:'政商關係與公共資源分配',examples:['NOR','TLS','KWT','NGA'],
+  question:'誰取得公共合約，誰真正享用得到公共服務？',
+  mechanism:'由預算、招標、投標家數、最終受益人到交付成果逐步核對。單一投標可能反映偏遠市場或技術門檻。比較同類合約的競投率、單價、延誤及服務覆蓋，再檢查利益申報。',
+  limits:'教育和醫療開支的統計範圍可不同。支出比重不代表服務質素，不能用來指控任何企業或官員。合約關係需採購紀錄和審計文件支持。',
+  indicators:['SE.XPD.TOTL.GD.ZS','SH.XPD.GHED.GD.ZS','GC.TAX.TOTL.GD.ZS','SH.XPD.OOPC.CH.ZS'],
+  calculation:'同年對照政府教育與醫療開支佔 GDP 比重'
+ }
+};
+
+export const comparable=k=>k!=='SI.POV.NAHC'&&k!=='SI.POV.GINI';
+export const deltaUnit=k=>INDICATORS[k][1]==='%'?'個百分點':INDICATORS[k][1]==='指數'?'點':INDICATORS[k][1];
+
+// Model input is expressed in years of gross income, percentage points and years.
+// No currency, personal income, market rate or local law is assumed.
+export function housing({multiple,deposit,rate,term,saving}){
+ if(![multiple,deposit,rate,term,saving].every(Number.isFinite)||
+    multiple<0.01||multiple>100||deposit<0||deposit>100||rate<0||rate>30||
+    !Number.isInteger(term)||term<1||term>50||saving<0||saving>100)return null;
+ const upfront=multiple*deposit/100,loan=multiple*(100-deposit)/100;
+ const r=rate/1200,n=term*12;
+ const monthly=loan*(r?r/-Math.expm1(-n*Math.log1p(r)):1/n);
+ const years=upfront===0?0:saving?upfront*100/saving:null;
+ if(!Number.isFinite(monthly*1200)||years!==null&&!Number.isFinite(years))return null;
+ return {upfront,years,share:monthly*1200};
+}
+
+export function windowYears(a,b,min,max){
+ if(![a,b,min,max].every(Number.isInteger)||a<min||a>=b||b>max||b-a>=40)return [];
+ return Array.from({length:b-a+1},(_,i)=>a+i);
+}
+
+const finite=Number.isFinite;
+function change(x,y){
+ return finite(x)&&finite(y)&&finite(y-x)?y-x:null;
+}
+function endpoints(series){
+ const first=series[0],last=series.at(-1);
+ return {first,last,deltas:first.values.map((v,i)=>change(v,last.values[i]))};
+}
+
+// Never pick a different "latest" year per economy. Endpoints remain the requested
+// years even if a complete pair can only be found inside the interval.
+export function compareSeries(dates,k,codes){
+ const initial=dates[0];
+ if(!initial||dates.length<2||!dates.every((d,i)=>d.year===initial.year+i&&
+   d.version===initial.version&&d.uis===initial.uis)||!Object.hasOwn(INDICATORS,k)||
+   codes.length!==2||!codes.every(c=>Object.hasOwn(ECONOMIES,c))||codes[0]===codes[1])throw Error('比較範圍無效');
+ const rows=dates.map(d=>({year:d.year,values:codes.map(code=>value(d,k,code))}));
+ const common=rows.filter(r=>r.values.every(finite));
+ const edges=endpoints(rows);
+ let contrast=comparable(k)&&!codes.includes('EUU')?change(edges.deltas[1],edges.deltas[0]):null;
+ // Equal decimal changes can differ by a few binary rounding units after subtraction.
+ if(contrast!==null){
+  const scale=Math.max(...edges.first.values.map(Math.abs),...edges.last.values.map(Math.abs));
+  if(Math.abs(contrast)<=4*Number.EPSILON*scale)contrast=0;
+ }
+ return {...edges,rows,common,contrast};
+}
+
+// Scores are deliberately not constructed. Both inputs must exist for both
+// economies in the same year. Each result can be traced to its component pair.
+export function pairedContext(dates,lens,codes){
+ if(!lens.calculation)return null;
+ const [a,b]=lens.indicators,rows=[];
+ for(const d of dates){
+  const inputs=codes.map(c=>[value(d,a,c),value(d,b,c)]);
+  if(!inputs.every(pair=>pair.every(finite)))continue;
+  const results=lens.derive?inputs.map(pair=>lens.derive(...pair)):null;
+  if(results&&!results.every(finite))continue;
+  rows.push({year:d.year,inputs,values:results});
+ }
+ return rows;
+}
+
+// Symmetric two-year means use complete windows only. The intervention year
+// itself is excluded. These are descriptive differences, not treatment effects.
+export function policyWindow(dates,k,{year,code}){
+ const years=[year-2,year-1,year+1,year+2];
+ const values=years.map(y=>{
+  const d=dates.find(row=>row.year===y);
+  return d?value(d,k,code):null;
+ });
+ const missing=years.filter((_,i)=>!finite(values[i]));
+ if(missing.length)return {years,values,missing};
+ const [a,b,c,d]=values,before=a/2+b/2,after=c/2+d/2;
+ return {years,values,missing,before,after,delta:change(before,after)};
+}

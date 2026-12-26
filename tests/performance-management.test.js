@@ -86,14 +86,17 @@ const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{cla
  for(const env of ENVIRONMENTS){const p=await createPlan(env,{commit:null}),o=observeMeasurement(p.manifest,x=>p.contents.get(x));ok([...o.parses.values()].every(n=>n===1));ok([...o.reads.values()].every(n=>n===1));parsedModules+=o.parses.size;packages.push(o.result)}
  console.log('Stage 99: '+parsedModules+' exact module-path parses across three independent real package plans; no duplicate parsing or measured file reads within a plan.');
  const w=await workloads(),report=await createReport(packages,w);eq(report.budgetStatus,'pass');ok(report.packages.every(p=>p.pages.find(x=>x.page==='wdi-review.html').initialJsBytes<=24000));ok(report.checks.length>180);eq(report.packages[0].pages.length,PAGES.length);ok(report.packages[0].pages[0].initialJsBytes<=LIMITS.mainInitialJsBytes);eq(w.map(x=>x.verifiedOperations),[200,20]);eq(percentile([7,1,2,3],.95),7);eq(percentile([7,1,2,3],.5),2);
- eq(report.policyVersion,'performance-capacity-v41');
+ eq(report.policyVersion,'performance-capacity-v42');
+ const stage146=await createReport(packages,w,{version:'performance-capacity-v41'});
+ eq(await validateReport(stage146),stage146);
+ eq(report.baselineSha256,stage146.baselineSha256);
  const stage145=await createReport(packages,w,{version:'performance-capacity-v40'});
  eq(await validateReport(stage145),stage145);
  eq(report.baselineSha256,stage145.baselineSha256);
  const stage144=await createReport(packages,w,{version:'performance-capacity-v39'});
  eq(await validateReport(stage144),stage144);
  eq(report.baselineSha256,stage144.baselineSha256);
- await reject(()=>validateBaseline({version:'performance-capacity-v42'}),/未知效能政策/);
+ await reject(()=>validateBaseline({version:'performance-capacity-v43'}),/未知效能政策/);
  const stage130=await createReport(packages,w,{version:'performance-capacity-v38'});
  eq(await validateReport(stage130),stage130);
  eq(report.baselineSha256,stage130.baselineSha256);
@@ -101,10 +104,13 @@ const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{cla
  eq(await validateReport(stage129),stage129);
  const stage128=await createReport(packages,w,{version:'performance-capacity-v36'}),stage126=await createReport(packages,w,{version:'performance-capacity-v35'});
  eq(await validateReport(stage128),stage128);eq(await validateReport(stage126),stage126);eq(report.baselineSha256,stage128.baselineSha256);
+ const societySlack={reachableJsBytes:208*1024,cssBytes:2*1024};
+ const fileSlack=c=>c.metric==='packageFiles'&&['preview','development'].includes(c.environment)?5:0;
  const explorerSlack={reachableJsBytes:16384,cssBytes:5120,htmlBytes:2048};
  for(const [i,c] of report.checks.entries()){
   const increment=c.page==='wdi-review.html'?({reachableJsBytes:16384,cssBytes:1024}[c.metric]||0):0;
-  eq(c.limit-stage145.checks[i].limit,increment);
+  eq(c.limit-stage146.checks[i].limit,c.page==='wdi-review.html'?(societySlack[c.metric]||0):fileSlack(c));
+  eq(stage146.checks[i].limit-stage145.checks[i].limit,increment);
   eq(stage145.checks[i].limit-stage144.checks[i].limit,increment);
   eq(stage144.checks[i].limit-stage130.checks[i].limit,c.page==='wdi-review.html'?({reachableJsBytes:18432,cssBytes:1536}[c.metric]||0):0);
   eq(stage130.checks[i].limit-stage129.checks[i].limit,c.page==='wdi-review.html'&&c.metric==='reachableJsBytes'?8192:0);
@@ -113,14 +119,37 @@ const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{cla
  }
  // At the two-module boundary only the WDI JS and CSS allowances change.
  const fixed=await validateBaseline({version:report.policyVersion});
- for(const [initialJsFiles,initialJsBytes,eligible] of [[2,24000,true],[2,24001,false],[1,24000,false],[3,24000,false]]){
+ for(const [initialJsFiles,initialJsBytes,eligible] of [[2,23999,true],[2,24000,true],[2,24001,false],[1,24000,false],[3,24000,false]]){
   const fixture=structuredClone(packages);
   for(const p of fixture)Object.assign(p.pages.find(x=>x.page==='wdi-review.html'),{initialJsFiles,initialJsBytes});
   const limits=version=>comparePackages(fixture,fixed,version).map(c=>c.limit);
-  const current=limits(report.policyVersion),previous=limits(stage145.policyVersion),priorLimits=limits(stage144.policyVersion);
+  const current=limits(report.policyVersion),v41=limits(stage146.policyVersion),previous=limits(stage145.policyVersion),priorLimits=limits(stage144.policyVersion);
   const expected=report.checks.map(c=>eligible&&c.page==='wdi-review.html'?({reachableJsBytes:16384,cssBytes:1024}[c.metric]||0):0);
-  eq(current.map((v,i)=>v-previous[i]),expected);
+  eq(current.map((v,i)=>v-v41[i]),report.checks.map(c=>eligible&&c.page==='wdi-review.html'?(societySlack[c.metric]||0):fileSlack(c)));
+  eq(v41.map((v,i)=>v-previous[i]),expected);
   eq(previous.map((v,i)=>v-priorLimits[i]),expected);
+ }
+ // Only preview and development receive the five additional file slots.
+ for(const environment of ['preview','development']){
+  const fixture=structuredClone(packages);
+  const capacity=fixture.find(p=>p.environment===environment).capacity;
+  const count=version=>comparePackages(fixture,fixed,version).find(c=>c.environment===environment&&c.metric==='packageFiles');
+  capacity.packageFiles=600;
+  eq(count(stage146.policyVersion).limit,595);eq(count(stage146.policyVersion).status,'fail');
+  eq(count(report.policyVersion).limit,600);eq(count(report.policyVersion).status,'pass');
+  capacity.packageFiles=601;
+  eq(count(report.policyVersion).status,'fail');
+ }
+ // Both budgets enforce an inclusive limit, even with the deferred library.
+ for(const metric of Object.keys(societySlack)){
+  const fixture=structuredClone(packages);
+  const boundary=report.checks.find(c=>c.environment==='production'&&c.page==='wdi-review.html'&&c.metric===metric);
+  const page=fixture[0].pages.find(x=>x.page===boundary.page);
+  const status=version=>comparePackages(fixture,fixed,version).find(c=>c.environment===boundary.environment&&c.page===boundary.page&&c.metric===metric).status;
+  page[metric]=boundary.limit;
+  eq(status(report.policyVersion),'pass');eq(status(stage146.policyVersion),'fail');
+  page[metric]++;
+  eq(status(report.policyVersion),'fail');
  }
  const stage46=await validateBaseline({version:'performance-capacity-v21'});eq(stage46.packages[0].capacity.packageFiles,8891);const stage43=await validateBaseline({version:'performance-capacity-v20'});eq(stage43.packages[0].capacity.packageFiles,8135);const stage42=await validateBaseline({version:'performance-capacity-v19'});eq(stage42.packages[0].capacity.packageFiles,7905);eq(await validateReport(await createReport(stage43.packages,w,{version:'performance-capacity-v19'})),await createReport(stage43.packages,w,{version:'performance-capacity-v19'}));const stage41=await validateBaseline({version:'performance-capacity-v18'});eq(stage41.packages[0].capacity.packageFiles,7627);const v17=await createReport(stage41.packages,w,{version:'performance-capacity-v17'});eq(await validateReport(v17),v17);const stage40=await validateBaseline({version:'performance-capacity-v17'});eq(stage40.packages[0].capacity.packageFiles,7353);const v16=await createReport(stage40.packages,w,{version:'performance-capacity-v16'});eq(await validateReport(v16),v16);const stage39=await validateBaseline({version:'performance-capacity-v16'});eq(stage39.packages[0].capacity.packageFiles,7083);const v15=await createReport(stage39.packages,w,{version:'performance-capacity-v15'});eq(await validateReport(v15),v15);const stage38=await validateBaseline({version:'performance-capacity-v15'});eq(stage38.packages[0].capacity.packageFiles,6817);const v14=await createReport(stage38.packages,w,{version:'performance-capacity-v14'});eq(await validateReport(v14),v14);const stage37=await validateBaseline({version:'performance-capacity-v14'});eq(stage37.packages[0].capacity.packageFiles,6554);const v13=await createReport(stage37.packages,w,{version:'performance-capacity-v13'});eq(await validateReport(v13),v13);const stage36=await validateBaseline({version:'performance-capacity-v13'});eq(stage36.packages[0].capacity.packageFiles,6295);const v12=await createReport(stage36.packages,w,{version:'performance-capacity-v12'});eq(await validateReport(v12),v12);const stage35=await validateBaseline({version:'performance-capacity-v12'});eq(stage35.packages[0].capacity.packageFiles,6040);const v11=await createReport(stage35.packages,w,{version:'performance-capacity-v11'});eq(await validateReport(v11),v11);const stage34=await validateBaseline({version:'performance-capacity-v11'});eq(stage34.packages[0].capacity.packageFiles,5773);const v10=await createReport(stage34.packages,w,{version:'performance-capacity-v10'});eq(await validateReport(v10),v10);const stage33=await validateBaseline({version:'performance-capacity-v10'});eq(stage33.packages[0].capacity.packageFiles,5526);const v9=await createReport(stage33.packages,w,{version:'performance-capacity-v9'});eq(await validateReport(v9),v9);const stage32=await validateBaseline({version:'performance-capacity-v9'});eq(stage32.packages[0].capacity.packageFiles,5283);const v8=await createReport(stage32.packages,w,{version:'performance-capacity-v8'});eq(await validateReport(v8),v8);const stage31=await validateBaseline({version:'performance-capacity-v8'});eq(stage31.packages[0].capacity.packageFiles,5044);const v7=await createReport(stage31.packages,w,{version:'performance-capacity-v7'});eq(await validateReport(v7),v7);const stage30=await validateBaseline({version:'performance-capacity-v7'});eq(stage30.packages[0].capacity.packageFiles,4807);const stage29=await validateBaseline({version:'performance-capacity-v6'});eq(stage29.packages[0].capacity.packageFiles,4578);const stage28=await validateBaseline({version:'performance-capacity-v5'});eq(stage28.packages[0].capacity.packageFiles,4353);const stage27=await validateBaseline({version:'performance-capacity-v4'});eq(stage27.packages[0].capacity.packageFiles,4132);eq(await validateReport(await createReport(stage27.packages,w,{version:'performance-capacity-v3'})),await createReport(stage27.packages,w,{version:'performance-capacity-v3'}));const latest=await validateBaseline({version:'performance-capacity-v3'});eq(latest.packages[0].capacity.packageFiles,3913);const v2=await createReport(latest.packages,w,{version:'performance-capacity-v2'});eq(await validateReport(v2),v2);eq(await validateReport(report),report);const historical=await createReport(prior.packages,w);eq(historical.policyVersion,'performance-capacity-v1');eq(await validateReport(historical),historical);eq(await readReport(new Blob([JSON.stringify(report)])),report);await reject(()=>readReport(new Blob(['{'])),/JSON/);await reject(()=>readReport(new Blob(['x'.repeat(MAX_REPORT_BYTES+1)])),/2 MiB/);
  await reject(()=>validateReport({...report,budgetStatus:'fail'}),/不一致/);await reject(()=>validateReport({...report,reportSha256:'0'.repeat(64)}),/不一致/);await reject(()=>createReport([packages[0],packages[0],packages[2]],w),/混合/);

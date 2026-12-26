@@ -1,0 +1,170 @@
+const assert=require('node:assert/strict');
+
+module.exports=async function testSociety(){
+ const {articles,mountSociety,findArticles}=await import('../review/society.js');
+ const {features}=await import('../review/society-features.js');
+ const {lenses,housing,windowYears,compareSeries,pairedContext,policyWindow,deltaUnit}=await import('../review/society-model.js');
+ const {policies}=await import('../review/society-policies.js');
+ const {countries,individual,indicators,growth,inflation}=await import('../review/benchmark-model.js');
+ const {REGIONS}=await import('../review/economy-map-model.js');
+ function secure(url){
+  const u=new URL(url);assert.equal(u.protocol,'https:');assert(!u.username&&!u.password);
+ }
+ assert.deepEqual(Object.keys(articles).sort(),[...countries].sort());
+ assert.equal(countries.length,170);
+ assert.equal(new Set(Object.values(articles).map(row=>row[0])).size,10);
+ for(const [code,[topic,title,fact,why,test,keys,source,url]] of Object.entries(articles)){
+  assert([topic,title,fact,why,test,source].every(v=>typeof v==='string'&&v.trim()));
+  assert.equal(new Set(keys).size,3);assert(keys.every(k=>indicators.includes(k)));secure(url);
+  assert(findArticles(code,REGIONS[code],topic).includes(code));
+ }
+ assert.deepEqual(Object.keys(features).sort(),['CHN','HKG','JPN','KOR']);
+ for(const f of Object.values(features)){
+  assert(f.lead&&f.test&&f.title);assert.equal(f.sections.length,4);
+  for(const [title,body,url,by] of f.sections){assert(title&&body);if(url){secure(url);assert(by)}}
+ }
+ for(const [q,c] of [['財佛','KOR'],['keiretsu','JPN'],['房地產','CHN'],['高樓價','HKG']])assert(findArticles(q).includes(c));
+ assert.equal(Object.keys(lenses).length,7);
+ for(const [id,l] of Object.entries(lenses)){
+  assert(l.examples.every(c=>individual.includes(c)));
+  assert(l.indicators.every(k=>indicators.includes(k)));
+  if(l.policyIndicator)assert(l.indicators.includes(l.policyIndicator));
+  assert.equal(policies[id].length,2);
+  assert.notEqual(policies[id][0].code,policies[id][1].code);
+  for(const p of policies[id]){
+   assert(individual.includes(p.code)&&Number.isInteger(p.year));
+   assert(p.title&&p.policy&&p.observed&&p.limit&&p.source);secure(p.url);
+  }
+ }
+ const example={multiple:10,deposit:20,rate:0,term:20,saving:25};
+ assert.deepEqual(housing(example),{upfront:2,years:8,share:40});
+ assert.equal(housing({...example,saving:0}).years,null);
+ assert.equal(housing({...example,saving:0,deposit:0}).years,0);
+ assert.equal(housing({...example,deposit:100,rate:3}).share,0);
+ assert(Math.abs(housing({...example,rate:3}).share-53.2414)<0.001);
+ for(const invalid of [{rate:-1},{saving:1e-308},{multiple:0},{deposit:101},{term:1.5},{saving:NaN}])
+  assert.equal(housing({...example,...invalid}),null);
+ assert.equal(windowYears(1986,2025,1960,2025).length,40);
+ for(const [a,b] of [[1985,2025],[2025,2025],[2025,2026],[1959,1963],[2012,2000],[2011.5,2020]])
+  assert.deepEqual(windowYears(a,b,1960,2025),[]);
+ const keys={version:'a'.repeat(64),uis:'b'.repeat(64),schema:1};
+ const data=Array.from({length:67},(_,i)=>({...keys,year:1960+i,supplements:{},
+  values:Object.fromEntries(indicators.map(k=>[k,countries.map(()=>null)]))}));
+ const dates=data.slice(-6,-1),pair=['HKG','CHN'],k='SL.UEM.TOTL.ZS';
+ const put=(key,code,values)=>values.forEach((v,i)=>{dates[i].values[key][countries.indexOf(code)]=v});
+ put(k,'HKG',[0,4,91,6,10]);put(k,'CHN',[3,4,null,4,5]);
+ put(k,'SGP',[null,4,1,2,0]);put(k,'EUU',[1,1,1,1,2]);
+ assert.equal(deltaUnit(k),'個百分點');
+ const result=compareSeries(dates,k,pair);
+ assert.deepEqual(result.deltas,[10,2]);assert.equal(result.common.length,4);assert.equal(result.contrast,8);
+ assert.equal(compareSeries(dates,k,['HKG','EUU']).contrast,null);
+ assert.deepEqual(compareSeries(dates,k,['HKG','SGP']).deltas,[10,null]);
+ for(const key of ['SI.POV.NAHC','SI.POV.GINI']){
+  put(key,'HKG',[20,18,17,16,15]);put(key,'CHN',[27,26,25,24,23]);
+  assert.equal(compareSeries(dates,key,pair).contrast,null);
+ }
+ put(k,'BOL',[1.2,1,1,1,1.1]);put(k,'COG',[9.3,9,9,9,9.2]);
+ assert.equal(compareSeries(dates,k,['BOL','COG']).contrast,0);
+ put(k,'COG',[9.3,9,9,9,9.20000001]);
+ assert(compareSeries(dates,k,['BOL','COG']).contrast<0);
+ assert.throws(()=>compareSeries(dates,k,['CHN','CHN']));
+ assert.throws(()=>compareSeries(dates,'bad',pair));
+ for(const bad of [[],[dates[0]],[dates[0],dates[2]],dates.slice().reverse(),
+  [dates[0],{...dates[1],uis:'new'}],[dates[0],{...dates[1],version:'different'}]])
+  assert.throws(()=>compareSeries(bad,k,pair));
+ assert.deepEqual(policyWindow(dates,k,{year:2023,code:'HKG'}),{
+  years:[2021,2022,2024,2025],values:[0,4,6,10],missing:[],before:2,after:8,delta:6});
+ const gap=policyWindow(dates,k,{year:2023,code:'SGP'});
+ assert.deepEqual(gap.missing,[2021]);assert(!('delta' in gap));
+ for(const [id,lens] of Object.entries(lenses)){
+  if(id==='149'){assert.equal(pairedContext(dates,lens,pair),null);continue}
+  const [a,b]=lens.indicators;
+  put(a,'HKG',[9,0]);put(a,'CHN',[6,1]);put(b,'HKG',[3,0]);put(b,'CHN',[2,null]);
+  const rows=pairedContext(dates.slice(0,2),lens,pair);
+  assert.equal(rows.length,1);
+  assert.deepEqual(rows[0].values,id==='148'?[3,3]:['150','154'].includes(id)?null:[6,4]);
+  if(id==='148'){
+   put(b,'HKG',[0]);assert.deepEqual(pairedContext(dates.slice(0,1),lens,pair),[]);
+  }
+ }
+
+ // Exercise the real demand-loaded UI against a synthetic, version-locked snapshot.
+ const rd='GB.XPD.RSDV.GD.ZS';
+ put(rd,'HKG',[0,1,2,3,4]);dates[1].supplements.HKG='estimated';
+ const index={...keys,economies:countries,indicators,first:1960,last:2026,years:{},growth:{},inflation:{}};
+ for(const d of data){
+  index.years[d.year]=indicators.map(key=>individual.filter(code=>d.values[key][countries.indexOf(code)]!==null).length);
+  index.growth[d.year]=d.values[growth];index.inflation[d.year]=d.values[inflation];
+ }
+ const s={snapshot:keys.version,uis:keys.uis,fetchedAt:'2026-12-20T00:00:00.000Z'};
+ const doc={baseURI:'https://example.invalid/app/',createElementNS(ns,tag){return this.createElement(tag)},
+  createElement(tag){return {tag,ownerDocument:doc,children:[],dataset:{},attributes:{},value:'',
+   get firstChild(){return this.children[0]},get valueAsNumber(){return this.value===''?NaN:Number(this.value)},
+   setAttribute(k,v){this.attributes[k]=v},addEventListener(){},focus(){},
+   append(...nodes){if(tag==='select'&&!this.children.length)this.value=nodes[0].value;this.children.push(...nodes)},
+   replaceChildren(...nodes){this.children=nodes},
+   nodes(){return [this,...this.children.flatMap(x=>x.nodes())]}}}};
+ const host=doc.createElement('div'),get=id=>host.nodes().find(x=>x.id==='soc-'+id);
+ const text=id=>get(id).nodes().map(x=>x.textContent).join(' ');
+ const choose=async(id,v)=>{const field=get(id);field.value=v;await field.onchange()};
+ const toggle=async open=>{const panel=get('compare');panel.open=open;await panel.ontoggle()};
+ const calls=[],ctl=new AbortController(),saved=globalThis.fetch;
+ let corrupt=2020,ready=false,hold,cancel,release;
+ try{
+  globalThis.fetch=async(url,options)=>{
+   assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');
+   const file=url.pathname.split('/').pop();calls.push(file);
+   if(file==='index.json')return Response.json(index);
+   const year=parseInt(file,10),d=data[year-1960];
+   if(hold===year){
+    cancel=options.signal;
+    return new Promise(resolve=>{release=()=>resolve(Response.json(d))});
+   }
+   return Response.json(year===corrupt?{...d,version:'bad'}:d);
+  };
+  mountSociety(host,'HKG',ctl.signal,()=>ready?s:null);
+  assert(get('deep'));assert.equal(get('economy').children.length,170);
+  get('search').value='財佛';get('search').oninput();assert.equal(get('economy').value,'KOR');
+  get('search').value='no-such-article';get('search').oninput();assert(get('body').hidden);
+  get('clear').onclick();assert.equal(get('economy').value,'HKG');
+  await choose('lens','149');assert.match(text('cost'),/19.5 年/);
+  get('saving').value='0';get('saving').oninput();assert.match(text('cost'),/無法累積/);
+  assert.equal(calls.length,0);
+  await toggle(true);assert(get('retry')&&get('case'));assert.equal(calls.length,0);
+  ready=true;await get('retry').onclick();
+  assert(get('retry')&&!get('summary'));assert.equal(calls[0],'index.json');
+  corrupt=null;await get('retry').onclick();
+  assert(get('summary')&&get('plot'));assert.equal(get('indicator').children.length,112);
+  assert.equal(get('annual').nodes().filter(x=>x.tag==='a').length,22);
+  assert(!calls.includes('2026.json'));assert.equal(get('last').value,'2025');
+  const count=calls.length;
+  await choose('indicator',rd);
+  assert.equal(get('plot').nodes().filter(e=>e.attributes['data-source']==='uis').length,1);
+  assert.match(text('plot'),/UNESCO UIS 補充 · 估計/);
+  const uis=get('annual').nodes().find(e=>e.textContent==='UIS 估計');
+  assert.equal(uis.href,'./wdi-supplements/rd-'+keys.uis+'.json');
+  await choose('indicator',k);assert.match(text('summary'),/起年或終年缺值/);
+  assert.equal(calls.length,count);
+  await choose('first','1960');await get('run').onclick();
+  assert(!get('summary'));assert.equal(calls.length,count);
+  await toggle(false);
+  for(const [id,list] of Object.entries(policies)){
+   await choose('lens',id);assert(get('policy'));
+   get('use-pair').onclick();await toggle(true);
+   assert.equal(get('economy').value,list[0].code);assert.equal(get('peer').value,list[1].code);
+   assert.equal(get('indicator').value,lenses[id].policyIndicator??lenses[id].indicators[0]);
+   assert.equal(get('first').value,String(Math.min(...list.map(x=>x.year))-2));
+   assert.equal(get('last').value,String(Math.max(...list.map(x=>x.year))+2));
+   assert.equal(Boolean(get('joint')),id!=='149');
+   for(const p of list)assert(text('windows').includes(p.title));
+   await get('pick-0').onclick();assert.equal(get('indicator').value,lenses[id].indicators[0]);
+   await toggle(false);
+  }
+  assert.equal(calls.filter(x=>x==='index.json').length,1);
+  await toggle(true);hold=1960;
+  await choose('first','1960');await choose('last','1961');
+  const pending=get('run').onclick();assert(cancel&&!cancel.aborted);
+  await toggle(false);assert(cancel.aborted);release();await pending;assert(!get('summary'));
+ }finally{ctl.abort();globalThis.fetch=saved}
+ console.log('Stages 147–155 passed: 170 readings, 4 features, 7 lenses, housing scenarios, 14 policies, matched years, provenance, retry and cancellation.');
+};
