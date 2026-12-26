@@ -8,6 +8,7 @@ import {trendChart} from './chart-presentation.js';
 import {eligibleRows,renderResult} from './query-result.js';
 import {failureLabel} from './query-transport.js';
 import {breakdownFor,renderIndicatorBreakdown} from './indicator-breakdown.js';
+import {RD_INDICATOR} from './rd-supplement.js';
 
 const GROWTH='NY.GDP.MKTP.KD.ZG';
 const METRICS=[['SP.POP.TOTL','人口'],['NY.GDP.PCAP.CD','人均 GDP'],[GROWTH,'實質 GDP 增長率']];
@@ -52,7 +53,11 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
 
  const chartPanel=html('div','','explorer-preview'),plot=html('div','','explorer-plot'),chartTitle=html('h3');
  chartTitle.id='explorer-trend-title';plot.setAttribute('aria-labelledby',chartTitle.id);
- chartPanel.append(chartTitle,plot);trend.append(chartPanel);
+ const rdDetails=html('details','','trend-compare trend-detail'),rdSummary=html('summary','解讀變化'),rdBody=html('div');
+ rdDetails.id='explorer-rd-interpretation';rdDetails.hidden=true;
+ rdDetails.append(rdSummary,rdBody);
+ chartPanel.append(chartTitle,plot,rdDetails);trend.append(chartPanel);
+ let rdInterpreter;
  const indicator=select('explorer-indicator','指標',[]),period=select('explorer-period','年份範圍',PERIODS);
  const search=html('input'),searchLabel=html('label','搜尋指標（中英文／代碼）');
  search.type='search';search.maxLength=80;search.id='explorer-indicator-search';searchLabel.append(search);
@@ -93,6 +98,30 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   if(dates.hidden){const range=periodYears(period.s.value,current);from.field.value=range.from;to.field.value=range.to}
  }
  applyPeriod();
+
+ async function showRdInterpretation(plan){
+  const main=plan?.results.get(RD_INDICATOR);
+  if(rdDetails.hidden||!rdDetails.open||!main)return;
+  try{
+   if(!rdInterpreter)rdInterpreter=await import('./canada-rd-interpretation.js');
+   if(overview!==plan||!rdDetails.open||plan.results.get(RD_INDICATOR)!==main)return;
+   rdInterpreter.renderCanadaRdInterpretation(rdBody,{
+    response:main.value,plot,
+    years:plan.customPeriod?[plan.spec.first,plan.spec.last]:undefined,
+    reset([first,last]){
+     period.s.value='custom';applyPeriod();from.field.value=String(first);to.field.value=String(last);
+     refresh(true);
+    }
+   });
+   if(plan.focusRdSummary)rdSummary.focus({preventScroll:true});
+  }catch{
+   if(overview===plan&&rdDetails.open)rdBody.replaceChildren(html('p','解讀面板暫時未能載入，請重新開啟。'));
+  }
+ }
+ rdDetails.addEventListener('toggle',()=>{
+  if(rdDetails.open)showRdInterpretation(overview);
+  else rdInterpreter?.markComparisonYears(plot);
+ });
 
  function current(){
   if(!economy)return null;
@@ -191,6 +220,7 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
   }else if(main?.status==='fulfilled'){
    renderHistory(plot,spec,main.value);
   }else if(main)plot.replaceChildren(html('p','趨勢未能讀取：'+failureLabel(main.reason)));
+  showRdInterpretation(plan);
   const received=[...byCode.values()],complete=byCode.size===codes.length;
   metrics.setAttribute('aria-busy',String(!complete));
   retry.hidden=!complete||received.every(item=>item.status==='fulfilled');
@@ -213,16 +243,19 @@ function mountExplorer(doc=document,{query=fetchQuery,now=()=>new Date(),loadCha
     reason=>finish(indicator,{status:'rejected',reason}));
   }
  }
- function refresh(){
+ function refresh(focusRdSummary=false){
   clearTimeout(timer);overview?.controller.abort();overview=null;resetComparison();showSelection();
   const spec=current();metrics.replaceChildren();trend.hidden=true;retry.hidden=true;
+  rdDetails.hidden=!(spec?.economy==='CAN'&&spec.indicator===RD_INDICATOR);
+  if(rdDetails.hidden)rdDetails.open=false;
+  rdBody.replaceChildren();
   metrics.setAttribute('aria-busy',String(Boolean(spec)));
   if(!spec){status.textContent='請選擇指標及有效年份（最多 40 年）。';return}
   status.textContent='正在讀取 WDI 數據…';
   const breakdown=breakdownFor(spec.indicator);
   const defaultSummary=!customizedIndicator;
   const codes=defaultSummary?METRICS.map(([code])=>code):breakdown?.codes||[spec.indicator];
-  const plan={spec,codes,breakdown,defaultSummary,controller:new AbortController(),results:new Map()};
+  const plan={spec,codes,breakdown,defaultSummary,customPeriod:period.s.value==='custom',focusRdSummary,controller:new AbortController(),results:new Map()};
   overview=plan;
   timer=setTimeout(()=>readOverview(plan),200);
  }

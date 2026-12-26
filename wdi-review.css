@@ -91,6 +91,7 @@
 .explorer-preview{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}
 .explorer-preview h3{font-size:13px;margin:0;color:#405467}
 .explorer-plot svg{display:block;width:100%;height:auto}
+.explorer-plot [data-rd-comparison]{stroke:#a35324;stroke-width:3.5}
 .explorer-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .explorer-actions button,.explorer-comparison .solid{min-height:40px}
 .explorer-settings{border-top:1px solid var(--line);padding-top:8px;font-size:13px}

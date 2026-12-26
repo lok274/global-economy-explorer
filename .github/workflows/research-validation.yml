@@ -32,6 +32,7 @@ jobs:
           node tests/wdi-snapshot.test.js
           node tests/population-pyramid.test.js
           node tests/rd-supplement.test.js
+          node tests/canada-rd-interpretation.test.js
       # Stage 93: one fail-closed shell step, each full test retains its own Node process.
       - name: Validate legacy review and closure compatibility
         shell: bash
