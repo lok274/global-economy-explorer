@@ -7,6 +7,13 @@ const p=require('../scripts/publication/pipeline'),m=require('../scripts/publica
  assert.equal(result.publicationAllowed,false);
  assert.ok(result.rows.every(r=>r.classification==='unspecified'&&!r.eligible));
  assert.deepEqual(result,await m.audit());
+ const archive=fs.readFileSync(path.join(p.root,'wdi-review.html'),'utf8').split('id="legacy-review"')[1];
+ const legacy=fs.readFileSync(path.join(p.root,'review/legacy-review.js'),'utf8');
+ assert.match(archive,/唯讀機器核驗/);
+ assert.match(archive,/正式發布暫停/);
+ assert.ok(legacy.includes("field('原始快照註記（歷史流程）',c.limitation)"));
+ assert.match(legacy,/第二次 API 核對使用同一來源/);
+ assert.doesNotMatch(archive+legacy,/獨立人工覆核|待人工覆核|仍須人工核對口徑|人工覆核指引|仍須身分核驗及正式發布審查/);
  await assert.rejects(()=>p.replay({schemaVersion:'1.0.0',transactions:[{}]}),/retired release policy/);
  for(const name of ['authorize','apply','ai-prepare','ai-apply','preview','rollback-apply','verify-authority']){
   assert.equal(p[name],undefined);

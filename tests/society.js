@@ -217,6 +217,18 @@ module.exports=async function testSociety(){
   assert.equal(get('annual').nodes().filter(x=>x.tag==='a').length,22);
   assert(!calls.includes('2026.json'));assert.equal(get('last').value,'2025');
   const count=calls.length;
+  // The same page already loaded 2015–25 for society. These three panels
+  // should reuse the validated index and every year, even after map navigation.
+  const {mountBenchmark}=await import('../review/benchmark.js');
+  const rank=doc.createElement('div'),panel=id=>rank.nodes().find(x=>x.id===id);
+  doc.baseURI+='?economy=HKG';
+  await mountBenchmark(rank,{...s,economy:'HKG',indicator:growth,last:2025},true,ctl.signal);
+  for(const id of ['bench-evolution','bench-recovery']){
+   const box=panel(id);box.open=true;await box.ontoggle();
+  }
+  assert(panel('evo-results')&&panel('rec-summary'));
+  assert(!panel('evo-retry')&&!panel('rec-retry'));
+  assert.equal(calls.length,count);
   await choose('shock','wage');assert(get('summary'));assert.equal(calls.length,count);
   await choose('indicator',rd);
   assert.equal(get('plot').nodes().filter(e=>e.attributes['data-source']==='uis').length,1);

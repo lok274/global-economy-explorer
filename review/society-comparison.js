@@ -12,38 +12,25 @@ const label=k=>INDICATORS[k][0];
 const unit=k=>INDICATORS[k][1];
 const name=c=>ECONOMIES[c];
 
-// One session per open reading panel. Cancelling a display must not poison the
-// validated index retained for subsequent changes within the same snapshot.
-async function start(cache,host,snapshot,stop,signal){
- const s=snapshot();
- if(!s?.snapshot)throw Error('沒有快照');
- const id=[s.snapshot,s.uis,s.fetchedAt].join('/');
- if(id!==cache.id){
-  const reader=await openAnnual(host,s,stop,signal);
-  if(signal.aborted)return;
-  Object.assign(cache,{id,reader,years:new Map()});
- }
- return cache.reader.index;
-}
-async function collect(reader,cache,years,signal,progress){
+async function collect(read,years,signal,progress){
  let next=0,done=0;
- const jobs=years.filter(y=>!cache.has(y)),found=new Map();
- for(const y of years)if(cache.has(y))found.set(y,cache.get(y));
+ const dates=[];
  async function worker(){
-  while(!signal.aborted&&next<jobs.length){
-   const y=jobs[next++],d=await reader.read(y,signal);
+  while(!signal.aborted&&next<years.length){
+   const i=next++;
+   dates[i]=await read(years[i],signal);
    if(signal.aborted)return;
-   found.set(y,d);cache.set(y,d);
-   if(cache.size>40)cache.delete(cache.keys().next().value);
-   progress.textContent='正在讀取年度資料 '+(++done)+' / '+jobs.length;
+   progress.textContent='正在讀取年度資料 '+(++done)+' / '+years.length;
   }
  }
  await Promise.all([worker(),worker(),worker()]);
- return years.map(y=>found.get(y));
+ return dates;
 }
 
-export async function mountComparison(host,{c,context,policy,preset,indicators,signal,stop,cache,snapshot}){
- const index=await start(cache,host,snapshot,stop,signal);
+export async function mountComparison(host,{c,context,policy,preset,indicators,signal,snapshot}){
+ const s=snapshot();
+ if(!s?.snapshot)throw Error('沒有快照');
+ const {index,read}=await openAnnual(host,s,signal);
  if(signal.aborted)return;
  const {html,select,btn,source}=comparisonDOM(host.ownerDocument);
  const min=index.first,max=index.last-1;
@@ -173,7 +160,7 @@ export async function mountComparison(host,{c,context,policy,preset,indicators,s
   const task=AbortSignal.any([signal,active.signal]);
   status.textContent='正在準備年度資料…';
   try{
-   const dates=await collect(cache.reader,cache.years,years,task,status);
+   const dates=await collect(read,years,task,status);
    if(task.aborted)return;
    comparison(dates,k,codes);policyRows(dates,k,codes);contextRows(dates,codes);
    status.textContent='';

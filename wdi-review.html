@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-Hant" data-release-scope="scope-01aa242a5f1d8032">
+<html lang="zh-Hant" data-release-scope="scope-034b5c7c411ab30e">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.worldbank.org; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>世界地圖與經濟體檔案 | Global Economy Explorer</title>
-<link rel="stylesheet" href="./runtime/review-38f51bfc7491cf486df851ed/wdi-review.css">
-<script type="module" src="./runtime/review-38f51bfc7491cf486df851ed/wdi-review.js"></script>
+<link rel="stylesheet" href="./runtime/review-be380f529eafc4d1b350b68b/wdi-review.css">
+<script type="module" src="./runtime/review-be380f529eafc4d1b350b68b/wdi-review.js"></script>
 </head>
 <body>
 <a class="skip" href="#review-main">跳至主要內容</a>
@@ -49,20 +49,20 @@
  <footer class="explorer-footer"><span>資料來源：World Bank WDI</span></footer>
 </section>
 <div id="legacy-review" hidden>
-<div class="intro"><div><div class="eyebrow">資料治理 / 官方統計擷取</div><h2>官方統計待覆核資料區</h2><p>World Development Indicators（世界銀行）· 可追溯原始快照與逐筆證據</p></div><span class="status">未發布 · 待人工覆核</span></div>
-<div class="notice"><strong>僅供資料覆核，不是網站已發布統計。</strong><span>本批次保存官方來源數據，但不會進入正式比較、排名、研究報告或正式 CSV。擬定資料狀態及期間均須核准。</span></div>
-<section class="panel"><p class="review-warn"><strong>公開資料警告：</strong>此網站公開；品質封包只能在本機保存；不要輸入密碼、Token、私人資料或未獲公開授權的內容。本機草稿不等於加密私有儲存。</p><div class="section-head"><div><h2>資料更新與待覆核批次</h2><p>選擇已登記的凍結批次。新更新由 GitHub Actions 或本機 ETL 產生，須另外登記才能在此檢視。</p></div><a href="https://github.com/lok274/global-economy-explorer/actions" target="_blank" rel="noopener noreferrer">執行及查看更新 →</a></div><label>待覆核批次 <select id="batch-select"></select></label><p><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/etl-pipeline.md" target="_blank" rel="noopener noreferrer">資料更新、失敗處理及人工覆核指引 ↗</a></p></section>
+<div class="intro"><div><div class="eyebrow">資料治理 / 官方統計擷取</div><h2>官方統計歷史快照</h2><p>World Development Indicators（世界銀行）· 可追溯原始快照與逐筆證據</p></div><span class="status">歷史草稿 · 未發布</span></div>
+<div class="notice"><strong>正式發布暫停。</strong><span>現行政策採用唯讀機器核驗，已取消獨立覆核。歷史草稿不會進入正式比較、排名、研究報告或正式 CSV。</span></div>
+<section class="panel"><p class="review-warn"><strong>公開資料警告：</strong>此網站公開；品質封包只能在本機保存；不要輸入密碼、Token、私人資料或未獲公開授權的內容。本機草稿不等於加密私有儲存。</p><div class="section-head"><div><h2>資料更新與歷史批次</h2><p>選擇已登記的凍結批次。新更新由 GitHub Actions 或本機 ETL 產生，須另外登記才能在此檢視。</p></div><a href="https://github.com/lok274/global-economy-explorer/actions" target="_blank" rel="noopener noreferrer">執行及查看更新 →</a></div><label>歷史批次 <select id="batch-select"></select></label><p><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/etl-pipeline.md" target="_blank" rel="noopener noreferrer">資料更新及失敗處理指引 ↗</a></p></section>
 <div id="load-status" role="status" class="panel">正在驗證原始資料快照、SHA-256 及資料契約…</div>
 <section id="review-content" hidden>
 <section class="metrics" aria-label="匯入批次統計">
- <div class="metric"><span>待覆核記錄</span><strong id="stat-total">—</strong><small id="stat-scope">—</small></div>
+ <div class="metric"><span>批次記錄</span><strong id="stat-total">—</strong><small id="stat-scope">—</small></div>
  <div class="metric"><span>來源有值</span><strong id="stat-valid">—</strong><small id="stat-missing">—</small></div>
  <div class="metric"><span>第二次 API 數值核對</span><strong id="stat-recheck">—</strong><small>機器核對，非人工覆核</small></div>
  <div class="metric"><span>本批次目前正式使用</span><strong id="stat-published">—</strong><small id="publication-release-id">載入發布版本</small></div>
 </section>
 <section class="panel" id="quality-panel">
  <div class="section-head"><div><h2>資料品質評級</h2><p>依已驗證原始快照逐筆計算；只反映機器檢查結果，不是官方統計真確性評分或人工核准。</p></div><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/quality-review-workflow.md" target="_blank" rel="noopener noreferrer">品質及覆核規則 ↗</a></div>
- <div class="quality-grid"><div class="quality-card grade-a"><span>A · 有值、複查通過</span><strong id="quality-a">—</strong><small>仍須人工核對口徑</small></div><div class="quality-card grade-b"><span>B · 有值、待複查</span><strong id="quality-b">—</strong><small>補做同來源查詢才可擬核准</small></div><div class="quality-card grade-c"><span>C · 來源缺失</span><strong id="quality-c">—</strong><small>保留 null，只可確認缺失</small></div></div>
+ <div class="quality-grid"><div class="quality-card grade-a"><span>A · 有值、複查通過</span><strong id="quality-a">—</strong><small>資料口徑仍待核實</small></div><div class="quality-card grade-b"><span>B · 有值、待複查</span><strong id="quality-b">—</strong><small>尚未完成同來源核對</small></div><div class="quality-card grade-c"><span>C · 來源缺失</span><strong id="quality-c">—</strong><small>保留 null，只可確認缺失</small></div></div>
  <div class="scroll"><table aria-label="分指標品質評級"><thead><tr><th>指標</th><th>A</th><th>B</th><th>C</th><th>機器核對</th><th>待核准比較映射</th></tr></thead><tbody id="quality-series"></tbody></table></div>
 </section>
 <section class="panel" id="release-readiness"></section>
@@ -71,14 +71,14 @@
 <section class="panel" id="review-findings"></section>
 <section class="panel" id="findings-reconciliation"></section>
 <section class="panel" id="review-workspace">
- <div class="section-head"><div><h2>人工覆核工作台</h2><p id="review-session-state"></p></div><span class="status">本機記錄 · 未驗證身分</span></div>
+ <div class="section-head"><div><h2>本機品質檢查工作台</h2><p id="review-session-state"></p></div><span class="status">本機記錄 · 未驗證身分</span></div>
  <div class="notice"><strong>此工作台不會直接核准或發布資料。</strong><span>此工具只供本機資料品質診斷。輸入名稱不代表帳戶或身份驗證；不得將私人封包上傳 GitHub。勿記錄秘密或個人敏感資料。</span></div>
  <div class="review-controls"><label>本機操作名稱<input id="review-login" type="text" maxlength="39" autocomplete="off" placeholder="local-operator"></label><button id="review-start" class="solid" type="button">開始本機覆核</button><label>匯入未驗證封包<input type="file" id="review-import" accept=".json,application/json"></label></div>
  <p id="review-storage"></p>
  <div class="review-status-grid" aria-label="本機覆核統計">
  <div><span>尚未覆核</span><strong id="review-count-pending">0</strong></div><div><span>擬核准候選</span><strong id="review-count-candidate">0</strong></div><div><span>已記錄缺失</span><strong id="review-count-confirmedMissing">0</strong></div><div><span>待修正</span><strong id="review-count-needsCorrection">0</strong></div><div><span>不建議發布</span><strong id="review-count-rejected">0</strong></div><div><span>須重新覆核</span><strong id="review-count-stale">0</strong></div>
  </div>
- <div class="review-gate"><strong>正式映射閘門</strong><p id="review-global-blockers"></p><p>擬核准候選中：<strong id="review-count-mappingBlocked">0</strong> 筆缺比較映射；<strong id="review-count-eligibleForHandoff">0</strong> 筆通過映射檢查（仍須身分核驗及正式發布審查）。</p></div>
+ <div class="review-gate"><strong>本機比較映射檢查</strong><p id="review-global-blockers"></p><p>擬核准候選中：<strong id="review-count-mappingBlocked">0</strong> 筆缺比較映射；<strong id="review-count-eligibleForHandoff">0</strong> 筆通過映射檢查。本機結果不會觸發正式發布。</p></div>
  <h3>來源與使用權利覆核 <small id="review-source-state"></small></h3><div id="review-source-form"></div>
  <div class="review-controls review-actions"><button id="review-export" class="solid" type="button" disabled>匯出未驗證覆核封包 JSON</button><button id="review-report" class="outline" type="button" disabled>匯出品質及覆核報告</button></div>
  <div class="review-clear"><label><input id="review-clear-confirm" type="checkbox"> 我已備份並確認清除此批次本機草稿</label> <button id="review-clear" class="outline" type="button" disabled>清除本機草稿</button> <button id="review-backup" class="outline" type="button" hidden>備份無效草稿</button></div>
@@ -92,7 +92,7 @@
 <div class="toolbar"><strong id="result-count" aria-live="polite"></strong><div class="actions"><a href="#review-plan">返回工作清單</a><button id="csv-filter" class="outline">下載篩選待覆核 CSV</button><button id="csv-all" class="solid">下載全批待覆核 CSV</button><button id="json-all" class="outline">下載完整草稿證據 JSON</button></div></div>
 <div class="scroll"><table aria-label="待覆核觀測"><thead><tr><th>經濟體</th><th>指標</th><th>年份 / 擬定期間</th><th>原始數值</th><th>標準值</th><th>擬定模式</th><th>品質</th><th>本機覆核</th><th>證據</th></tr></thead><tbody id="observations"></tbody></table></div><div class="pager"><button class="outline" id="prev">上一頁</button><span id="page-info" aria-live="polite"></span><button class="outline" id="next">下一頁</button></div><div id="export-feedback" role="status"></div>
 </section>
-<section class="panel" id="record-detail" hidden tabindex="-1"><div class="section-head"><h2>觀測及引證詳情</h2><div class="review-controls"><button id="plan-add-detail" class="outline" type="button">加入工作清單</button><button id="close-detail" class="outline">關閉詳情</button></div></div><dl id="detail-fields"></dl><div class="review-record"><h3>逐筆人工覆核決定</h3><div id="review-row-form"></div></div></section>
+<section class="panel" id="record-detail" hidden tabindex="-1"><div class="section-head"><h2>觀測及引證詳情</h2><div class="review-controls"><button id="plan-add-detail" class="outline" type="button">加入工作清單</button><button id="close-detail" class="outline">關閉詳情</button></div></div><dl id="detail-fields"></dl><div class="review-record"><h3>逐筆本機覆核記錄</h3><div id="review-row-form"></div></div></section>
 <section class="panel"><h2>正式發布前的資料品質要求</h2><ul id="limitations"></ul><p><strong>本頁只記錄本機品質檢查，沒有正式發布按鈕。</strong> 系統將自動核驗原始值、來源、分類和品質；證據不足不得發布。目前正式發布暫停。原始草稿永遠保留。 <a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/machine-quality-publication.md" target="_blank" rel="noopener noreferrer">機器發布政策</a> · <a href="https://github.com/lok274/global-economy-explorer/actions/workflows/research-validation.yml" target="_blank" rel="noopener noreferrer">研究資料品質驗證工作流</a></p><div class="links"><a id="terms-link" target="_blank" rel="noopener noreferrer">世界銀行資料使用條款</a><a id="period-link" target="_blank" rel="noopener noreferrer">WDI 年度口徑規則</a><a id="india-link" target="_blank" rel="noopener noreferrer">印度經濟體元資料</a><a id="eu-link" target="_blank" rel="noopener noreferrer">歐盟來源聚合及成員</a><a href="https://github.com/lok274/global-economy-explorer/blob/gh-pages/docs/wdi-core-import.md" target="_blank" rel="noopener noreferrer">完整匯入及驗收規則</a></div></section>
 </section>
 </div></main><footer class="wrap">Global Economy Explorer · 世界銀行 WDI 資料來源歸屬及 CC BY-4.0 條件詳見指標頁與使用條款。</footer>

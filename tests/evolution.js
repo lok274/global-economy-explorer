@@ -118,11 +118,21 @@ module.exports=async function testEvolution(){
   sample.value='full';sample.onchange();assert.equal(marks().length,4);
   for(const key of ['gap','percentile','rank']){field.value=key;field.onchange();assert.equal(marks().length,4)}
   assert.equal(calls.length,prior);
+  // Reopen warm controls without a fetch. Force a cold directory for the
+  // transport cancellation cases below so they still exercise real requests.
+  await get('evo-1').onclick();await get('evo-3').onclick();await toggle('evo-trend');
+  assert.equal(calls.length,prior);
+  doc.baseURI='https://example.invalid/cold/';
+  await mountBenchmark(root,s,true,controller.signal);
+  corrupt=1962;await toggle('bench-evolution');assert(get('evo-retry'));
+  corrupt=null;
   hold=1962;const stale=get('evo-1').onclick();await get('evo-3').onclick();assert(cancel.aborted);
   finish();await stale;assert.match(text('evo-results'),/第 4 名 → 第 3 名/);
-  hold=1961;const pending=toggle('evo-trend');await toggle('evo-trend',false);
+  hold=1961;cancel=null;const pending=toggle('evo-trend');assert(cancel&&!cancel.aborted);
+  await toggle('evo-trend',false);
   assert(cancel.aborted);finish();await pending;
-  hold=1962;const change=get('evo-1').onclick();const indicator=get('bench-indicator');
+  hold=1962;cancel=null;const change=get('evo-1').onclick();assert(cancel&&!cancel.aborted);
+  const indicator=get('bench-indicator');
   indicator.value=rd;indicator.onchange();assert(cancel.aborted);finish();await change;assert(!get('evo-results'));
   await toggle('bench-evolution');await get('evo-3').onclick();
   assert.match(text('evo-results'),/少於兩地/);assert(!get('evo-trend'));
