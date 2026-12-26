@@ -49,14 +49,39 @@ const LOCAL_DOC_OMISSIONS=new Set([
  'docs/conflict-followup.md','docs/followup-manifest.md','docs/handoff-audit-receipt.md',
  'docs/m12-retrieval.md','docs/modular-review-tools.md','docs/remediation-progress.md','docs/research-coverage.md'
 ]);
+// These self-contained historical notes have one plain-text reference each.
+// Move the original bytes into the local manual only after normal path checks.
+const LOCAL_APPENDIX=new Map([
+ ['docs/workspace-portability.md',29],['docs/research-link.md',30],
+ ['docs/comparison-receipt.md',31],['docs/receipt-batch-audit.md',32],
+ ['docs/audit-report-review.md',33],['docs/audit-receipt-crosscheck.md',34],
+ ['docs/review-findings.md',41],['docs/findings-reconciliation.md',42],
+ ['docs/closure-bundle.md',48]
+]);
+const LOCAL_ABSENT_PATHS=[...LOCAL_DOC_OMISSIONS,...LOCAL_APPENDIX.keys()];
+function packLocalAppendix(contents){
+ let manual=contents.get('agent.md').toString('utf8');
+ const parts=[Buffer.from('\n\n---\n\n# 歷史指引附錄（只供查閱，以現行政策為準）\n')];
+ for(const [file,stage] of LOCAL_APPENDIX){
+  const bytes=contents.get(file),title='Stage '+stage;
+  ensure(bytes&&bytes.toString('utf8').startsWith('# '+title+' '),'Missing or unexpected guide: '+file);
+  ensure(!/\]\(|\b(?:src|href)\s*=|\.\.\/|^\s*\[[^\]]+\]:/im.test(bytes.toString('utf8')),'Guide requires its own link base: '+file);
+  const reference='\n依 '+file;
+  ensure(manual.includes(reference+' ')||manual.includes(reference+'，'),'Missing manual reference: '+file);
+  manual=manual.replace(reference,'\n依本檔附錄 '+title);
+  parts.push(Buffer.from('\n\n'),bytes);
+  contents.delete(file);
+ }
+ contents.set('agent.md',Buffer.concat([Buffer.from(manual),...parts]));
+}
 function checkLocalDocLinks(file,bytes){
  // Check literal filenames regardless of relative directory, query or fragment.
  // The generated change inventory records paths as inert source metadata.
  let text=bytes.toString('utf8');
  const index=/^runtime\/changes-[a-f0-9]{24}\/changes\/impact-index\.js$/.test(file);
- if(index)for(const doc of LOCAL_DOC_OMISSIONS)text=text.replace(JSON.stringify([doc,'public-code',[]]),'');
+ if(index)for(const doc of LOCAL_ABSENT_PATHS)text=text.replace(JSON.stringify([doc,'public-code',[]]),'');
  text=text.replace(/%([a-f\d]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
- for(const doc of LOCAL_DOC_OMISSIONS){
+ for(const doc of LOCAL_ABSENT_PATHS){
   ensure(!text.includes(path.posix.basename(doc)),'Local package references omitted guide: '+file+' -> '+doc);
  }
 }
@@ -118,6 +143,7 @@ async function planRelease(environment,{commit=sourceCommit(),base=root,files=nu
    }
    p.html=markHtml(p.html,environment);contents.set(p.page,Buffer.from(p.html));
   }
+  packLocalAppendix(contents);
   for(const [file,bytes] of contents)checkLocalDocLinks(file,bytes);
  }
  const scopeBytes=contents.get(SCOPE_FILE),bound=readPageScope(pageInfo.find(p=>p.page==='index.html').html)!==null;

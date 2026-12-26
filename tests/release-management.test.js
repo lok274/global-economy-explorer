@@ -28,10 +28,25 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   const plans=await Promise.all(TARGETS.map(t=>createPlan(t.id,{commit}))),[prod,preview,dev]=plans;
   const omitted=['conflict-followup','followup-manifest','handoff-audit-receipt','m12-retrieval',
    'modular-review-tools','remediation-progress','research-coverage'].map(name=>'docs/'+name+'.md');
+  const appendix=['workspace-portability','research-link','comparison-receipt','receipt-batch-audit',
+   'audit-report-review','audit-receipt-crosscheck','review-findings','findings-reconciliation','closure-bundle']
+   .map(name=>'docs/'+name+'.md');
+  const removedPaths=new Set([...omitted,...appendix]);
+  eq(prod.contents.get('agent.md').toString(),read('agent.md'));
+  for(const file of appendix)eq(prod.contents.get(file).toString(),read(file));
   const docs=plan=>plan.manifest.files.filter(row=>row.path.startsWith('docs/'));
   for(const file of omitted)ok(prod.contents.has(file));
   for(const plan of [preview,dev]){
-   eq(docs(plan),docs(prod).filter(row=>!omitted.includes(row.path)));
+   eq(docs(plan),docs(prod).filter(row=>!removedPaths.has(row.path)));
+   const local=plan.contents.get('agent.md');
+   let end=0;
+   for(const file of appendix){
+    ok(!plan.contents.has(file));
+    const bytes=prod.contents.get(file),offset=local.indexOf(bytes);
+    ok(offset>=end);end=offset+bytes.length;
+    ok(local.toString().includes('依本檔附錄 '+bytes.toString().match(/^# (Stage \d+)/)[1]));
+   }
+   eq(end,local.length);
    for(const file of omitted)ok(!plan.contents.has(file));
    for(const file of ['docs/runtime-retention.json','docs/wdi-rd-review.json'])ok(plan.contents.has(file));
   }
@@ -47,6 +62,8 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
    ['runtime/module.js',"fetch('./docs/modular-review-tools.md')"],
    ['runtime/data.js',"link.href='./docs/handoff%2Daudit%2Dreceipt.md'"],
    [changeIndex,entry+";link.href='./docs/conflict-followup.md'"],
+   ['docs/index.md','[guide](./research-link.md#instructions)'],
+   ['agent.md','[guide](docs/closure%2Dbundle.md)'],
    ['data/paths.json',entry]
   ])assert.throws(()=>checkDoc(file,text),refError);
   // Retain the lower-level API's explicit unbound fixture contract.

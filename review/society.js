@@ -10,6 +10,11 @@ import {lenses,housing,shocks,householdImpact} from './society-model.js';
 import {policies} from './society-policies.js';
 
 export const articles={...asia,...europe,...america,...africa};
+// Render both references from the article bundle without contacting publishers.
+const additionalSources={
+ JPN:["日本《2026 年版中小企業白書》第 1 部第 36 頁，圖 1-1-36","https://www.chusho.meti.go.jp/pamflet/hakusyo/2026/PDF/chusho/03Hakusyo_part1_web.pdf#page=36"],
+ KOR:["韓國統計部門《2025 年 8 月就業形態補充調查》原值 38.2%","https://mods.go.kr/board.es?act=view&bid=11735&list_no=439078&mainXml=Y&mid=a20101000000"]
+};
 const codes=Object.keys(ECONOMIES),name=c=>ECONOMIES[c]+' · '+c;
 const aliases={HKG:'高樓價 樓價 Hong Kong 家庭經濟影響分析 住戶 準買家 供款戶 私人租戶 公屋 租金 按揭',KOR:'韓國 財閥 財佛 chaebol',CHN:'中國大陸 房地產 房地产',JPN:'日本財團 財閥 系列 keiretsu zaibatsu'};
 const topics=[...new Set(codes.map(c=>articles[c][0]))];
@@ -35,6 +40,14 @@ export function mountSociety(host,origin,stop,snapshot){
   const u=new URL(url);
   if(u.protocol!=='https:'||u.username||u.password)throw Error('來源網址無效');
   const a=html('a',label+' ↗');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;
+ }
+ function citation(code){
+  const row=articles[code],primary=link(row[6],row[7]);
+  const other=additionalSources[code];
+  if(!other)return primary;
+  const group=html('div'),second=note('另一官方來源 · ');
+  second.append(link(...other));group.append(primary,second);
+  return group;
  }
  const query=html('input'),label=html('label','搜尋經濟體或本地議題');
  query.id='soc-search';query.type='search';query.maxLength=80;query.placeholder='例：財閥、租金、輪班';label.append(query);
@@ -99,11 +112,11 @@ export function mountSociety(host,origin,stop,snapshot){
  function render(pair=false){
   const stage=lens.s.value,context=lenses[stage];
   preset=pair;guide=undefined;
-  const [category,title,evidence,why,test,metrics,source,url]=articles[c];
+  const [category,title,evidence,why,test,metrics]=articles[c];
   intro.replaceChildren(html('h3',name(c)),note(REGIONS[c]+' · '+category+(c==='EUU'?' · 只作區域背景':'')+' · '+(context?.title??'本地個案')));
   reading.replaceChildren(html('h4',title));
   const fact=block('evidence','soc-card');
-  fact.append(html('b','來源記錄'),note(evidence),link(source,url));
+  fact.append(html('b','來源記錄'),note(evidence),citation(c));
   reading.append(fact,html('b','可能影響誰？'),note(why),html('b','還有哪些解釋？怎樣驗證？'),note(test));
   const f=features[c];
   if(f){
@@ -139,12 +152,12 @@ export function mountSociety(host,origin,stop,snapshot){
   fields.append(study.l,peer.l);
   function preview(){
    const code=peer.s.value,key=study.s.value,[title,unit]=INDICATORS[key];
-   const [,question,fact,,test,,source,url]=articles[code];
+   const [,question,fact,,test]=articles[code];
    focus.textContent=ECONOMIES[c]+'與'+ECONOMIES[code]+' · '+title+'（'+unit+'）';
    card.replaceChildren(html('h4',questions[key]?.[0]??articles[c][1]),
     note(questions[key]?.[1]??'對照兩地相同年份的變化，再檢查調查涵蓋的人群與政策實施時間。'),
-    link(articles[c][6],articles[c][7]),html('h4',name(code)+' · '+question),
-    note(fact),link(source,url),html('b','如何核對另一個案？'),note(test));
+    citation(c),html('h4',name(code)+' · '+question),
+    note(fact),citation(code),html('b','如何核對另一個案？'),note(test));
   }
   apply.onclick=()=>{
    guide={peer:peer.s.value,indicator:study.s.value};
