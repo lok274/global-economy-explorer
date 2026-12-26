@@ -118,8 +118,11 @@ const readers=new WeakMap();
 function readSnapshot(spec,{fetcher=globalThis.fetch,base=document.baseURI,now=()=>new Date(),signal}={}){
  let byBase=readers.get(fetcher);
  if(!byBase){byBase=new Map();readers.set(fetcher,byBase)}
- if(!byBase.has(base))byBase.set(base,createSnapshotReader(base,fetcher));
- return byBase.get(base)(spec,now,signal);
+ // Map navigation updates the query string. Only a different data directory
+ // should select another pointer, shard cache and concurrency queue.
+ const directory=new URL('.',base).href;
+ if(!byBase.has(directory))byBase.set(directory,createSnapshotReader(directory,fetcher));
+ return byBase.get(directory)(spec,now,signal);
 }
 
 export {createSnapshotReader,readSnapshot};

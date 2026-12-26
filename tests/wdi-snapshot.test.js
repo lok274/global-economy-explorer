@@ -4,7 +4,7 @@ const os=require('node:os'),path=require('node:path');
 
 (async()=>{
  const {collectIndicator,refresh,verifyCache,isRefreshWeek}=await import('../scripts/wdi-snapshots/collect.js');
- const {createSnapshotReader}=await import('../review/snapshot-transport.js');
+ const {createSnapshotReader,readSnapshot}=await import('../review/snapshot-transport.js');
  const {mapMarkerGroups}=await import('../review/map-marker-groups.js');
  const {LOCATIONS}=await import('../review/economy-map-data.js');
  const {project}=await import('../review/economy-map-model.js');
@@ -84,6 +84,22 @@ const os=require('node:os'),path=require('node:path');
    return new Response(await readFile(path.join(a,url.split('/wdi-snapshots/')[1])));
   });
   const spec=(economy,indicator,from=2023,to=2026)=>querySpec({economy,indicator,from,to},now());
+  // replaceState updates the visible economy without repinning the snapshot.
+  const visited=[];
+  const routeRead=async url=>{
+   visited.push(url);
+   if(url.endsWith('/wdi-source.json'))return Response.json({mode:'snapshot',...first});
+   return new Response(await readFile(path.join(a,url.split('/wdi-snapshots/')[1])));
+  };
+  for(const code of ['HKG','USA','HKG']){
+   const base=root+'wdi-review.html?economy='+code+'#map';
+   const r=await readSnapshot(spec(code,GDP),{base,now,fetcher:routeRead});
+   assert.equal(r.economy,code);
+  }
+  assert.deepEqual(visited,[root+'wdi-source.json',...['HKG','USA'].map(c=>root+'wdi-snapshots/'+first.version+'/'+c+'/0.json')]);
+  await readSnapshot(spec('HKG',GDP),{base:root+'other/wdi-review.html',now,fetcher:routeRead});
+  assert.equal(visited.length,5);
+  assert.equal(visited[3],root+'other/wdi-source.json');
   const [hk,pop]=await Promise.all([read(spec('HKG',GDP),now),read(spec('HKG','SP.POP.TOTL'),now)]);
   assert.equal(requests.length,2,'one mode request and one common shard for the three overview measures');
   assert.equal(hk.rows[0].returned,false);
