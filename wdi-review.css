@@ -216,3 +216,15 @@
  #soc-welfare .soc-row{grid-template-columns:1fr 1fr}
  #soc-welfare .soc-row b{grid-column:1/-1}
 }
+#soc-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;align-items:start;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#soc-checks .soc-card{margin:0}
+#soc-checks .available{color:#16584e}
+#soc-checks .missing{color:#82460f}
+#soc-checks .outside{color:#495769}
+#soc-checks .soc-basis dl{grid-template-columns:1fr;gap:0}
+#soc-checks dt:not(:first-child){margin-top:6px}
+@media(max-width:480px){
+ #explorer-society summary{min-height:44px;overflow-wrap:anywhere}
+ #soc-checks .soc-card{padding:8px}
+ #soc-checks a,#soc-welfare a{display:inline-block;padding-block:8px;max-width:100%}
+}
