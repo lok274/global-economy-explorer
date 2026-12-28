@@ -637,6 +637,16 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
         add('explorer-map-switches-overview',await wait(overviewReady+"&&document.getElementById('explorer-economy').textContent==='美國'&&document.getElementById('explorer-selection').textContent.includes('香港')")&&chartRequests===6);
         await evalJS("document.getElementById('explorer-add').click();document.getElementById('explorer-compare').click()");
         add('explorer-full-width-comparison-reuses-data',await wait("document.querySelectorAll('#explorer-comparison .trend-smart tbody tr').length===2&&!document.getElementById('query-result').hidden&&document.getElementById('explorer-compare-status').hidden")&&chartRequests===6);
+        await evalJS("(()=>{document.querySelector('.indicator-compare').open=true;const s=document.getElementById('indicator-extra-1');s.value='NY.GDP.PCAP.CD';s.dispatchEvent(new Event('change'));document.getElementById('indicator-compare-run').click()})()");
+        add('indicators-inspection-uses-cached-series',await wait("document.querySelectorAll('.indicator-plots .query-year-highlight').length===2")&&chartRequests===6);
+        const inspectedYear=year-1;
+        await evalJS("(()=>{const s=document.getElementById('indicator-trend-year');s.value='"+inspectedYear+"';s.dispatchEvent(new Event('change'))})()");
+        const linked="[...document.querySelectorAll('.indicator-plots .query-year-highlight')].every(mark=>mark.dataset.selectedYear==='"+inspectedYear+"')";
+        add('indicators-inspection-links-years-and-shows-forecast',await evalJS(linked+"&&document.getElementById('indicator-trend-values').textContent.includes('F（預測）')")&&chartRequests===6);
+        add('indicators-inspection-reveals-selected-year',await wait("[...document.querySelectorAll('.indicator-plots .query-year-highlight')].every(mark=>{const band=mark.getBoundingClientRect(),scroll=mark.closest('.indicator-graph').getBoundingClientRect();return band.width>0&&band.left>=scroll.left-1&&band.right<=scroll.right+1})"));
+        await evalJS("document.querySelector('.indicator-plots [data-inspect-year=\""+year+"\"]').dispatchEvent(new MouseEvent('click'))");
+        add('indicators-inspection-selects-a-gap',await evalJS("document.getElementById('indicator-trend-year').value==='"+year+"'&&document.getElementById('indicator-trend-values').textContent.includes('來源缺值')&&[...document.querySelectorAll('.indicator-plots .query-year-highlight')].every(mark=>mark.dataset.selectedYear==='"+year+"')")&&chartRequests===6);
+        await evalJS("document.querySelector('.indicator-compare').open=false");
         const visible=`(()=>{
           const table=document.querySelector('#explorer-comparison .trend-smart table'),bounds=table.parentElement.getBoundingClientRect();
           const fits=rect=>rect.width>0&&rect.left>=bounds.left-1&&rect.right<=bounds.right+1;

@@ -49,10 +49,10 @@ function mountRegionalGroups(host,{spec,available,code,unit}){
   const controls=el('div','','trend-toolbar'),legend=el('div','','trend-legend'),plot=el('div','','query-chart-scroll'),detail=el('div','','trend-detail');detail.setAttribute('aria-live','polite');
   controls.append(mode.l,year.l);
   content.append(el('p','只使用本次已選的個別經濟體（最多三個），每個等權；平均和範圍不是整個區域統計、加權平均或總量。歐盟等 WDI 官方聚合只顯示來源原值，與樣本分開。網站分類不是收入分組。'),controls,legend,plot,detail);
-  let model;
+  let model,highlight;
   const fmt=v=>v===null?'—':derived.format(v),original=p=>p?String(p.value??'—')+' '+unit+'（'+statusLabel(p)+'）':'—（未回傳）';
-  function showYear(y){
-   year.s.value=String(y);const date=Number(y),list=el('div'),state=el('p',model.series.length<2?'只有一個分組，不作跨組比較。':model.common.includes(date)?'所有已選組別同年有值；樣本與官方聚合仍屬不同統計口徑。':'並非全組同年可比；有缺值、預測或讀取未完成。');
+  function showYear(y,reveal=false){
+   year.s.value=String(y);highlight?.(Number(y),reveal);const date=Number(y),list=el('div'),state=el('p',model.series.length<2?'只有一個分組，不作跨組比較。':model.common.includes(date)?'所有已選組別同年有值；樣本與官方聚合仍屬不同統計口徑。':'並非全組同年可比；有缺值、預測或讀取未完成。');
    state.setAttribute('role','status');list.append(state);
    for(const g of model.series){
     const p=g.rows.find(r=>r.year===date);if(!p)continue;
@@ -67,9 +67,9 @@ function mountRegionalGroups(host,{spec,available,code,unit}){
    if(initial)year.s.value=String(model.common.at(-1)??spec.last);
    legend.replaceChildren(...model.series.map((g,i)=>{const e=el('span',g.label+'（'+g.members.map(k=>ECONOMIES[k]).join('、')+'）');e.setAttribute('style','border-left:5px solid '+COLORS[i]+';padding-left:6px');return e}));
    const sets=model.series.map((g,i)=>({r:{economy:g.id},i,rows:g.rows}));
-   renderTrendPlot(plot,sets,{first:spec.first,last:spec.last,unit,format:fmt,onYear:showYear});showYear(year.s.value);
+   highlight=renderTrendPlot(plot,sets,{first:spec.first,last:spec.last,unit,format:fmt,onYear:showYear,inspectYear:Number(year.s.value)});showYear(year.s.value);
   }
-  mode.s.addEventListener('change',()=>draw());year.s.addEventListener('change',()=>showYear(year.s.value));draw(true);
+  mode.s.addEventListener('change',()=>draw());year.s.addEventListener('change',()=>showYear(year.s.value,true));draw(true);
  }
  box.addEventListener('toggle',open);
 }
