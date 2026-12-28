@@ -79,7 +79,11 @@ async function audit(){
  const batchId=listWdiBatches().at(-1).id,model=await readModel(batchId);
  const ids=model.rows.filter(o=>o.indicatorId==='gdp_nominal'&&o.year===2024&&ECONOMIES.includes(o.economyId)).map(o=>o.id).sort();
  ok(ids.length===13,'Exact pilot coverage required');
- const w=await buildAudit(await buildRehearsal({batchId,selection:{ids},state:await p.verifyReleaseGate()}));
+ const active=await p.verifyReleaseGate();
+ // The retired first-release worksheet is just the input grid for the WDI audit.
+ // Its genesis view neither replaces the active ledger nor authorizes a WDI release.
+ const genesis=await p.replay({schemaVersion:active.ledger.schemaVersion,transactions:[]});
+ const w=await buildAudit(await buildRehearsal({batchId,selection:{ids},state:genesis}));
  const rows=w.rows.map(r=>({id:r.observationId,classification:r.primary.value===null?'missing':'unspecified',sourceStatus:r.primary.obsStatus,grade:r.grade,checks:r.machine,eligible:false,blockers:r.unresolved}));
  const body={policy:POLICY,batchId,manifestSha256:w.manifestSha256,sourceVersion:w.sourceVersion,counts:{selected:rows.length,rawMatched:rows.filter(r=>r.checks.exactRawRow).length,normalizationMatched:rows.filter(r=>r.checks.exactNormalization).length,citationMatched:rows.filter(r=>r.checks.exactCitation).length,secondValueStatusMatched:rows.filter(r=>r.checks.secondValueAndStatusMatch).length,blankStatus:rows.filter(r=>r.sourceStatus==='').length,eligible:0},rows,publicationAllowed:false};
  return {...body,auditSha256:hash(body)};

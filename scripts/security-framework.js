@@ -133,7 +133,7 @@ function checkPages(){
  return findings;
 }
 function isImmutable(p){
- return /^(?:runtime\/|schemas\/contracts\/evidence-bundle\/|data\/imports\/|data\/governance\/releases\/|data\/lineage\/|review-submissions\/[^/]+\.json$|data\/monitoring\/coverage-anchor\.json$|data\/regression\/baseline-[a-z0-9-]+\.json$|data\/configuration\/releases\/|performance\/baseline(?:-v[0-9]+)?\.js$)/.test(p);
+ return /^(?:runtime\/|schemas\/contracts\/evidence-bundle\/|data\/imports\/|scripts\/publication\/sources\/|data\/governance\/releases\/|data\/lineage\/|review-submissions\/[^/]+\.json$|data\/monitoring\/coverage-anchor\.json$|data\/regression\/baseline-[a-z0-9-]+\.json$|data\/configuration\/releases\/|performance\/baseline(?:-v[0-9]+)?\.js$)/.test(p);
 }
 function immutableChanges(diff){
  return diff.split('\n').filter(Boolean).map(line=>line.split('\t')).filter(([status,...paths])=>status!=='A'&&paths.some(isImmutable)).map(([status,...paths])=>({status,paths:paths.filter(isImmutable)}));

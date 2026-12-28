@@ -12,6 +12,7 @@ const CLAIM_TYPES = {
 };
 
 const SOURCES = {
+  'HK-CSD-GDP': { id: 'HK-CSD-GDP', org: '香港特別行政區政府統計處', dataset: '本地生產總值（表 310-31001）', scope: '香港本地生產總值及相關序列', url: 'https://www.censtatd.gov.hk/tc/web_table.html?id=310-31001', cycle: '季度發布及修訂' },
   S1: { id: 'S1', org: '世界銀行 World Bank', dataset: 'World Development Indicators (WDI)', scope: '宏觀經濟、人口、產業、教育及基建跨國統計', url: 'https://datatopics.worldbank.org/world-development-indicators/', cycle: '季度／年度修訂' },
   S2: { id: 'S2', org: '世界銀行 World Bank', dataset: 'Country and Lending Groups（FY2027）', scope: '按 2025 年 Atlas 方法人均 GNI 劃分收入組別；不以人均 GDP 或 PPP 判定', url: 'https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-group', cycle: '每年 7 月更新；2026-12-17 覆核' },
   S3: { id: 'S3', org: '國際貨幣基金組織 IMF', dataset: 'World Economic Outlook (WEO)', scope: 'GDP 增長、通脹、財政、對外收支實績及預測', url: 'https://data.imf.org/datasets/WEO', cycle: '每年 4 月及 10 月' },
@@ -99,6 +100,19 @@ const INDICATORS = {
     "allowNegative": false,
     "decimals": 0,
     "definition": "衡量一個經濟體於指定年度內在境內生產的所有最終貨物與服務的市場總值（以當年價格及市場匯率換算成美元）。"
+  },
+  "gdp_nominal_hkd": {
+    "id": "gdp_nominal_hkd",
+    "name": "按當時市價計算的本地生產總值（港元）",
+    "shortName": "名義 GDP（港元）",
+    "unit": "百萬港元",
+    "priceBasis": "當時市價",
+    "frequency": "年度",
+    "seriesCode": "310-31001/CUR/Raw_M_hkd_d",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": false,
+    "decimals": 0,
+    "definition": "香港境內在曆年內生產的最終貨物與服務總值，以當年的市價及港元表示。"
   },
   "gdp_pc_ppp": {
     "id": "gdp_pc_ppp",

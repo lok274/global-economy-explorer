@@ -20,7 +20,13 @@ function history(state){
   const add=(id,action,other=null)=>{(trail[id]??=[]).push({releaseId:t.id,action,other})};
   for(const id of after)if(!before.has(id))add(id,plan.kind==='rollback'?'restored':'published',plan.changes?.find(c=>c.id===id)?.replaces??null);
   for(const id of before)if(!after.has(id))add(id,plan.kind==='rollback'?'removed_by_rollback':'superseded',plan.changes?.find(c=>c.replaces===id)?.id??null);
-  releases.push({id:t.id,kind:plan.kind,date:plan.publicationDate,previousReleaseId:plan.previousReleaseId,targetReleaseId:plan.targetReleaseId??null,planSha256:t.planSha256,snapshotSha256:plan.snapshotSha256,batchId:plan.batchId??null,packetSha256:plan.packetSha256??null,review:plan.review?(false?{kind:'ai',pr:plan.review.pullRequest,signerId:plan.review.signer.signerId,headSha:plan.review.headSha,login:plan.review.reviewerLogin,approvedAt:plan.review.reviewedAt}:{pr:plan.review.pullRequest,reviewId:plan.review.reviewId,headSha:plan.review.headSha,login:plan.review.reviewerLogin,approvedAt:plan.review.approvedAt}):null,authorization:t.authorization.kind==='configured-ai-policy'?{kind:'ai',pr:t.authorization.prNumber,login:'Configured AI policy: '+t.authorization.signerId,authorizedAt:t.authorization.authorizedAt}:{pr:t.authorization.prNumber,commentId:t.authorization.commentId,login:t.authorization.login,authorizedAt:t.authorization.authorizedAt}});
+  const a=t.authorization;
+  releases.push({id:t.id,kind:plan.kind,date:plan.publicationDate,previousReleaseId:plan.previousReleaseId,
+   targetReleaseId:plan.targetReleaseId??null,planSha256:t.planSha256??p.hash(plan),snapshotSha256:plan.snapshotSha256,
+   batchId:plan.batchId??null,packetSha256:plan.packetSha256??null,
+   evidence:plan.evidenceKey?{key:plan.evidenceKey,sha256:plan.evidenceSha256,policy:t.policy}:null,
+   review:plan.review?{pr:plan.review.pullRequest,reviewId:plan.review.reviewId,headSha:plan.review.headSha,login:plan.review.reviewerLogin,approvedAt:plan.review.approvedAt}:null,
+   authorization:a?{pr:a.prNumber,commentId:a.commentId,login:a.login,authorizedAt:a.authorizedAt}:null});
  }
  return {current,trail,releases};
 }
@@ -71,7 +77,9 @@ async function build(){
   }
   batches.push({id:e.id,folder:e.folder,source:model.source,manifest:pin(base+'manifest.json'),sourceMetadata:pin(base+manifest.sourceMetadataPath),retrievedAtUtc:model.retrievedAtUtc,economies:manifest.economyIds,firstYear:manifest.firstYear,lastYear:manifest.lastYear,counts:model.counts,series,revision:diff?{baseline:diff.baseline,counts:diff.counts,metadataChanges:diff.metadataChanges.length,file:pin(base+'changes.json')}:null,activeCount:gb.activeIds.length,historicalCount:gb.historicalIds.length});
  }
- ok([...h.current,...Object.keys(h.trail)].every(id=>allIds.has(id)),'Publication lineage contains unregistered observation');
+ const imported=new Set([...state.history.values()].flatMap(bundle=>p.rows(bundle)
+  .filter(o=>bundle.sources.some(s=>s.id===o.sourceRef&&s.catalogId!=='S1')).map(o=>o.id)));
+ ok([...h.current,...Object.keys(h.trail)].every(id=>allIds.has(id)||imported.has(id)),'Publication lineage contains unregistered observation');
  const index={schemaVersion:'1.0.0',policyVersion:POLICY,scope:'registered WDI snapshots and locally replayed publication ledger; teaching excluded',totals:{batches:batches.length,series:batches.reduce((n,b)=>n+b.series.length,0),observations:allIds.size,citations:allIds.size,sources:new Set(batches.map(b=>b.source.id)).size,missing:batches.reduce((n,b)=>n+b.counts.missing,0),crosschecked:batches.reduce((n,b)=>n+b.counts.crosschecked,0),active:h.current.size,claims:state.bundle.claims.length,transactions:h.releases.length,submissions:g.submissions.length},activeReleaseId:state.activeId,ledger:pin('data/publication-ledger.json'),releases:h.releases,batches};
  const body='// Generated lineage index; read-only. No live authority claim.\nconst LINEAGE_INDEX = '+JSON.stringify(index,null,2)+';\nexport { LINEAGE_INDEX };\n';
  ok(Buffer.byteLength(body)<=8*1024*1024,'Lineage index too large; partition lifecycle');

@@ -13,24 +13,26 @@ function projection(state,batchInputs,submissions){
   const plan=t.plan,a=t.authorization,isPromote=plan.kind==='promote',prior=state.history.get(plan.previousReleaseId),next=state.history.get(t.id);
   ok(prior&&next,'Missing replayed release snapshot');
   const prevRows=new Map(p.rows(prior).map(o=>[o.id,o])),nextRows=new Map(p.rows(next).map(o=>[o.id,o]));
-  if(isPromote){for(const id of plan.selectedIds){history.add(id)}}
+  if(isPromote){for(const id of nextRows.keys())history.add(id)}
   const added=p.rows(next).filter(o=>!prevRows.has(o.id)),removed=p.rows(prior).filter(o=>!nextRows.has(o.id));
   for(const [action,records] of [['added',added],['removed',removed]])for(const o of records){if(!trail.has(o.id))trail.set(o.id,[]);trail.get(o.id).push({id:t.id,kind:plan.kind,action})}
+  const rowDetail=({id,economyId,indicatorId,year,status,value})=>({id,economyId,indicatorId,year,status,value});
+  const changes=plan.changes??added.map(o=>({...rowDetail(o),previousValue:null,replaces:null}));
   const details={releaseId:t.id,kind:plan.kind,previousReleaseId:plan.previousReleaseId,targetReleaseId:plan.targetReleaseId??null,
-   changes:isPromote?plan.changes:[],restored:isPromote?[]:added.map(o=>({id:o.id,economyId:o.economyId,indicatorId:o.indicatorId,year:o.year,status:o.status,value:o.value})),
-   removed:isPromote?[]:removed.map(o=>({id:o.id,economyId:o.economyId,indicatorId:o.indicatorId,year:o.year,status:o.status,value:o.value})),
-   comparisonMappings:plan.comparisonMappings};
+   changes:isPromote?changes:[],restored:isPromote?[]:added.map(rowDetail),
+   removed:isPromote?[]:removed.map(rowDetail),comparisonMappings:p.mappings(next)};
   const body=json(details),digest=sha256(body),rel='data/governance/releases/'+t.id+'-'+digest.slice(0,16)+'.json';
   ok(/^data\/governance\/releases\/release-[a-f0-9]{24}-[a-f0-9]{16}\.json$/.test(rel),'Invalid release detail path');
   files[rel]=body;
   const r={id:t.id,sequence:i+1,kind:plan.kind,date:plan.publicationDate,previousReleaseId:plan.previousReleaseId,targetReleaseId:plan.targetReleaseId??null,
-    reason:plan.reason,batchId:plan.batchId??null,baseSha:plan.baseSha,planSha256:t.planSha256,snapshotSha256:plan.snapshotSha256,
-    counts:p.counts(next),added:added.length,removed:removed.length,revised:isPromote?plan.changes.filter(c=>c.replaces).length:0,
-    review:isPromote?({login:plan.review.reviewerLogin,pr:plan.review.pullRequest,reviewId:plan.review.reviewId,approvedAt:plan.review.approvedAt,headSha:plan.review.headSha,packetSha256:plan.packetSha256}):null,
-    authorization:a.kind==='configured-ai-policy'?{kind:'ai',login:'Configured AI policy: '+a.signerId,pr:a.prNumber,authorizedAt:a.authorizedAt}:{login:a.login,pr:a.prNumber,commentId:a.commentId,authorizedAt:a.authorizedAt},detail:{path:rel,sha256:digest}};
+    reason:plan.reason??(isPromote?'匯入已核驗的來源觀測':'回復歷史資料快照'),batchId:plan.batchId??null,baseSha:plan.baseSha,
+    planSha256:t.planSha256??p.hash(plan),snapshotSha256:plan.snapshotSha256,evidence:plan.evidenceKey?{key:plan.evidenceKey,sha256:plan.evidenceSha256,policy:t.policy}:null,
+    counts:p.counts(next),added:added.length,removed:removed.length,revised:isPromote?changes.filter(c=>c.replaces).length:0,
+    review:plan.review?({login:plan.review.reviewerLogin,pr:plan.review.pullRequest,reviewId:plan.review.reviewId,approvedAt:plan.review.approvedAt,headSha:plan.review.headSha,packetSha256:plan.packetSha256}):null,
+    authorization:a?{login:a.login,pr:a.prNumber,commentId:a.commentId,authorizedAt:a.authorizedAt}:null,detail:{path:rel,sha256:digest}};
   releases.push(r);
   if(r.review)addEvent(t.id+':review','review',r.review.approvedAt,r.review.login,t.id,r.review.kind==='ai'?'封存之已登記簽署鍵 AI 證據（非真人身分核驗）':'封存之獨立 GitHub PR 覆核證明','ledger');
-  addEvent(t.id+':authorization','authorization',a.authorizedAt,r.authorization.login,t.id,r.authorization.kind==='ai'?'已設定 AI 政策自動通過（非真人批准）':'封存之維護者授權證明','ledger');
+  if(a)addEvent(t.id+':authorization','authorization',a.authorizedAt,r.authorization.login,t.id,'封存之維護者授權證明','ledger');
   addEvent(t.id+':transaction',isPromote?'promote':'rollback',plan.publicationDate,null,t.id,isPromote?'正式晉升交易':'歷史快照回滾交易','ledger');
  }
  const batches=batchInputs.map(({entry,manifest,model,revision})=>{
@@ -50,11 +52,12 @@ function projection(state,batchInputs,submissions){
  for(const s of submissions)addEvent('packet:'+s.file,'submission',s.lastRecordedAtUtc,s.reviewerLogin,s.file,s.kind==='ai'?'AI 簽署證據封包（非真人批准）':'封包最後記錄時間（身分及實際 PR 批准未核驗）','unattested');
  const snapshot={schemaVersion:'1.0.0',policyVersion:'governance-console-1',ledgerSha256:p.hash(state.ledger),
   activeReleaseId:state.activeId,snapshotSha256:p.hash(state.bundle),counts:p.counts(state.bundle),
-  formal:{sources:state.bundle.sources.length,citations:state.bundle.citations.length,claims:state.bundle.claims.length,mappings:p.mappings(state.bundle).length},
+  formal:{sources:state.bundle.sources.length,citations:state.bundle.citations.length,claims:state.bundle.claims.length,mappings:p.mappings(state.bundle).length,
+   sourceImports:p.rows(state.bundle).filter(o=>state.bundle.sources.some(s=>s.id===o.sourceRef&&s.catalogId!=='S1')).length},
   localVerification:{replayedTransactions:releases.length,validatedBatches:batches.length,validatedSubmissions:submissions.length,remoteAuthority:'not-checked-by-this-projection'},
   batches,releases,submissions:submissions.map(({decisions,...s})=>s),
   events:events.sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))};
- ok(active.size===batches.reduce((n,b)=>n+b.activeIds.length,0),'Active rows are not attributable to registered batch');
+ ok(active.size===snapshot.formal.sourceImports+batches.reduce((n,b)=>n+b.activeIds.length,0),'Active rows are not attributable to registered batch');
  const body='// Generated read-only governance projection. No live approval or remote authority claims.\nconst GOVERNANCE_INDEX = '+json(snapshot).trimEnd()+';\nexport { GOVERNANCE_INDEX };\n';
  ok(Buffer.byteLength(body)<=8*1024*1024,'Governance index exceeds 8 MiB; partition it before release');
  files[target]=body;return {snapshot,files};

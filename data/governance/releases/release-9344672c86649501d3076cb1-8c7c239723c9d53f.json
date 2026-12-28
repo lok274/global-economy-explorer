@@ -1,0 +1,29 @@
+{
+  "releaseId": "release-9344672c86649501d3076cb1",
+  "kind": "promote",
+  "previousReleaseId": null,
+  "targetReleaseId": null,
+  "changes": [
+    {
+      "id": "obs-hk-csd-gdp-2024-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2024,
+      "status": "reported",
+      "value": 3186526,
+      "previousValue": null,
+      "replaces": null
+    }
+  ],
+  "restored": [],
+  "removed": [],
+  "comparisonMappings": [
+    {
+      "indicatorId": "gdp_nominal_hkd",
+      "sourceId": "HK-CSD-GDP",
+      "seriesCode": "310-31001/CUR/Raw_M_hkd_d",
+      "methodologyId": "hk-csd-gdp-expenditure-current-hkd",
+      "scopeKey": "hkg-domestic-economy"
+    }
+  ]
+}
