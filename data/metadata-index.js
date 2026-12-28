@@ -65,7 +65,7 @@ export const METADATA_INDEX = {
     },
     {
       "path": "data/partition-inventory.json",
-      "sha256": "9f1fd5c4fdbd9953aa2a9549fe86e3548d9a0826487280509268aa0f94ecab42",
+      "sha256": "6321f52de85d75103b67be3941c31d8f7122bce783cd8ba16f5e62dd8ea6c486",
       "bytes": 11169
     },
     {

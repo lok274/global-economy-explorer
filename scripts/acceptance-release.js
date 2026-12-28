@@ -36,6 +36,7 @@ function main(){
   // Preserve the existing deterministic regeneration order before reading scope inputs.
   const {execFileSync}=require('node:child_process');
   for(const [script,flag] of [
+   ['scripts/partition-inventory.js','--write'],
    ['scripts/governance-index.js','--write'],
    ['scripts/observability.js','--write-baseline'],
    ['scripts/lineage-index.js','--write'],

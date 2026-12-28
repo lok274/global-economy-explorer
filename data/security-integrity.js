@@ -492,7 +492,7 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/metadata-index.js",
       "group": "public-operations",
-      "sha256": "f1adea68be0bd347cfb0d80db27a87296d2f98e17427c23234b547a3614a5b35",
+      "sha256": "ae94ac205f36ef9ccbff7e98ea78323572ea7d6210109b8d456b5f77725fa336",
       "bytes": 3136
     },
     {
@@ -546,7 +546,7 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/partition-inventory.json",
       "group": "public-contract",
-      "sha256": "9f1fd5c4fdbd9953aa2a9549fe86e3548d9a0826487280509268aa0f94ecab42",
+      "sha256": "6321f52de85d75103b67be3941c31d8f7122bce783cd8ba16f5e62dd8ea6c486",
       "bytes": 11169
     },
     {
