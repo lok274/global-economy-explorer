@@ -9,7 +9,7 @@ const ENV=['production','preview','development'],CONCURRENCY=8,MAX_TARGETS=256,M
 const RETRY_HTTP=[502,503,504],RETRY_DELAY_MS=1000;
 const FIXED=['README.md','agent.md','SECURITY.md','app/core/theme-prepaint.js','app/styles/theme.css',
  'docs/release-management.md','docs/simplified-operations.md','docs/disaster-recovery.md','docs/incident-management.md','docs/configuration-management.md','docs/observability-monitoring.md','docs/performance-management.md','docs/etl-pipeline.md',
- 'data/acceptance-release.js','data/monitoring-baseline.js','data/wdi-batch-catalog.js','data/publication-ledger.json','data/reference-publication-ledger.json','data/reference-publication.js','data/official-observations.js',
+ 'data/acceptance-release.js','data/monitoring-baseline.js','data/wdi-batch-catalog.js','data/publication-ledger.json','data/reference-publication-ledger.json','data/reference-publication.js','data/official-observations.js','data/evidence-registry.js','data/publication-state.js',
  'data/partitions/published/reported.js','data/partitions/published/estimate.js','data/partitions/published/forecast.js'];
 function readReport(file,maxBytes=2*1024*1024){
  const p=path.resolve(file),s=fs.lstatSync(p);

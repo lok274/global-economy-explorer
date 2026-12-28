@@ -18,7 +18,7 @@ function summarizeBaseline(b,now=new Date()){
   freshnessTone:freshness?.status==='warn'?'warn':freshness?.status==='pass'?'pass':'unknown',
   integrity:result==='pass'?'部署基線通過':result==='fail'?'部署基線異常':'部署基線待查',
   tone:result,
-  detail:'格點 '+q.total+' / '+q.expected+'；歷史引證 '+b.citations.linked+' / '+b.citations.observations+'。WDI 正式交易 '+b.publication.transactions+' 筆；正式發布仍暫停。這是部署時基線，不是即時逐檔核證。'
+  detail:'格點 '+q.total+' / '+q.expected+'；歷史引證 '+b.citations.linked+' / '+b.citations.observations+'。正式交易 '+b.publication.transactions+' 筆。這是部署時基線，不是即時逐檔核證。'
  };
 }
 

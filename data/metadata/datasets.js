@@ -193,20 +193,20 @@ export const RECORDS = [
     "id": "formal-ledger",
     "name": "正式發布資料集",
     "status": "formal",
-    "releaseId": null,
+    "releaseId": "release-9344672c86649501d3076cb1",
     "ledger": {
       "path": "data/publication-ledger.json",
-      "sha256": "978a8d889a9bf6e46d0992b850db1d96acc6bc1cfb697b1aefc8e215dc25bbb3",
-      "bytes": 53
+      "sha256": "9c1b552fb94c9057ae73701b9a24fedcbb084606f74f5a15b8d05dd690ee77f1",
+      "bytes": 606
     },
     "counts": {
-      "reported": 0,
+      "reported": 1,
       "estimate": 0,
       "forecast": 0
     },
-    "formalCount": 0,
+    "formalCount": 1,
     "claims": 0,
-    "transactions": 0
+    "transactions": 1
   },
   {
     "kind": "dataset",
@@ -571,6 +571,24 @@ export const RECORDS = [
         "entries": 6
       }
     ]
+  },
+  {
+    "id": "HK-CSD-GDP",
+    "org": "香港特別行政區政府統計處",
+    "dataset": "本地生產總值（表 310-31001）",
+    "scope": "香港本地生產總值及相關序列",
+    "url": "https://www.censtatd.gov.hk/tc/web_table.html?id=310-31001",
+    "cycle": "季度發布及修訂",
+    "kind": "source",
+    "name": "本地生產總值（表 310-31001）",
+    "registeredBatchIds": [],
+    "directoryIndicatorIds": [
+      "gdp_nominal_hkd"
+    ],
+    "actualIndicatorIds": [],
+    "partialAngleIds": [],
+    "candidateAngleIds": [],
+    "status": "reference"
   },
   {
     "id": "S1",

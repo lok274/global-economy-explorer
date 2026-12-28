@@ -13,7 +13,7 @@ const assert=require('node:assert/strict'),{htmlEntries,read,reachableModuleGrap
  assert.equal(run(stale).tone,'warn');assert.equal(run(stale,false).tone,'pass');assert.equal(run({...stale,conclusion:'failure'}).tone,'fail');
  for(const patch of [{id:-1},{sha:'bogus'},{updatedAt:'2090-01-01'},{createdAt:'invalid'},{createdAt:'2026-12-20T11:30:00Z'}])assert.equal(run(patch).tone,'unknown');
  assert.equal(summarizeRun(null,{now}).tone,'unknown');
- const base=summarizeBaseline(MONITORING_BASELINE,now);assert.match(base.source,/World Bank WDI/);assert.match(base.source,/715 格中 3 格缺值/);assert.match(base.detail,/1430 \/ 1430/);assert.match(base.detail,/正式交易 0/);assert.equal(base.integrity,'部署基線通過');
+ const base=summarizeBaseline(MONITORING_BASELINE,now);assert.match(base.source,/World Bank WDI/);assert.match(base.source,/715 格中 3 格缺值/);assert.match(base.detail,/1430 \/ 1430/);assert.ok(base.detail.includes('正式交易 '+MONITORING_BASELINE.publication.transactions+' 筆'));assert.equal(base.integrity,'部署基線通過');
  assert.equal(summarizeBaseline(null,now).tone,'unknown');const bad=structuredClone(MONITORING_BASELINE);bad.citations.linked--;assert.equal(summarizeBaseline(bad,now).tone,'fail');
  // Only the fixed bounded public endpoints, no authenticated or write request.
  const requests=[],fixture={workflow_runs:[{id:123,head_branch:'gh-pages',head_sha:r.sha,status:'completed',conclusion:'success',created_at:time,updated_at:time}]};

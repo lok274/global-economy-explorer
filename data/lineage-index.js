@@ -11,18 +11,37 @@ const LINEAGE_INDEX = {
     "sources": 2,
     "missing": 6,
     "crosschecked": 1287,
-    "active": 0,
+    "active": 1,
     "claims": 0,
-    "transactions": 0,
+    "transactions": 1,
     "submissions": 0
   },
-  "activeReleaseId": null,
+  "activeReleaseId": "release-9344672c86649501d3076cb1",
   "ledger": {
     "path": "data/publication-ledger.json",
-    "sha256": "978a8d889a9bf6e46d0992b850db1d96acc6bc1cfb697b1aefc8e215dc25bbb3",
-    "bytes": 53
+    "sha256": "9c1b552fb94c9057ae73701b9a24fedcbb084606f74f5a15b8d05dd690ee77f1",
+    "bytes": 606
   },
-  "releases": [],
+  "releases": [
+    {
+      "id": "release-9344672c86649501d3076cb1",
+      "kind": "promote",
+      "date": "2026-12-28",
+      "previousReleaseId": null,
+      "targetReleaseId": null,
+      "planSha256": "2ee6bba23c56014cf0a74806b66bd87bed42a97d1ef47017fcfc73ccbd4ebee0",
+      "snapshotSha256": "07e2b500cd727db00a0ea2f0c6c88f804761e317437d302112fa125425c11f37",
+      "batchId": null,
+      "packetSha256": null,
+      "evidence": {
+        "key": "hk-csd-gdp-2024-2026-11-13",
+        "sha256": "8e1617f4046205c7db736cd6911b8435b06d0ef8b138ff54b27fafdb0bf97cf1",
+        "policy": "hk-csd-gdp-1"
+      },
+      "review": null,
+      "authorization": null
+    }
+  ],
   "batches": [
     {
       "id": "WDI-CORE-001",

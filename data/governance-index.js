@@ -2,22 +2,23 @@
 const GOVERNANCE_INDEX = {
   "schemaVersion": "1.0.0",
   "policyVersion": "governance-console-1",
-  "ledgerSha256": "f16d97afee24f46a0828f3d0716785c750d0752578ea81b49c16a99974b3ed76",
-  "activeReleaseId": null,
-  "snapshotSha256": "cfc1b80a71291b6b45cca11ccdeff098813ab7ef025fe94425d8cdb531daa60c",
+  "ledgerSha256": "0b204c3b4a5e622a3ef214d2055ff24110af02be243b62bcd052157ce756c65f",
+  "activeReleaseId": "release-9344672c86649501d3076cb1",
+  "snapshotSha256": "07e2b500cd727db00a0ea2f0c6c88f804761e317437d302112fa125425c11f37",
   "counts": {
-    "reported": 0,
+    "reported": 1,
     "estimate": 0,
     "forecast": 0
   },
   "formal": {
-    "sources": 0,
-    "citations": 0,
+    "sources": 1,
+    "citations": 1,
     "claims": 0,
-    "mappings": 0
+    "mappings": 1,
+    "sourceImports": 1
   },
   "localVerification": {
-    "replayedTransactions": 0,
+    "replayedTransactions": 1,
     "validatedBatches": 2,
     "validatedSubmissions": 0,
     "remoteAuthority": "not-checked-by-this-projection"
@@ -210,9 +211,51 @@ const GOVERNANCE_INDEX = {
       }
     }
   ],
-  "releases": [],
+  "releases": [
+    {
+      "id": "release-9344672c86649501d3076cb1",
+      "sequence": 1,
+      "kind": "promote",
+      "date": "2026-12-28",
+      "previousReleaseId": null,
+      "targetReleaseId": null,
+      "reason": "匯入已核驗的來源觀測",
+      "batchId": null,
+      "baseSha": "26e7060561649ba12c14c4dc6d7dc8e3c6c4b94c",
+      "planSha256": "2ee6bba23c56014cf0a74806b66bd87bed42a97d1ef47017fcfc73ccbd4ebee0",
+      "snapshotSha256": "07e2b500cd727db00a0ea2f0c6c88f804761e317437d302112fa125425c11f37",
+      "evidence": {
+        "key": "hk-csd-gdp-2024-2026-11-13",
+        "sha256": "8e1617f4046205c7db736cd6911b8435b06d0ef8b138ff54b27fafdb0bf97cf1",
+        "policy": "hk-csd-gdp-1"
+      },
+      "counts": {
+        "reported": 1,
+        "estimate": 0,
+        "forecast": 0
+      },
+      "added": 1,
+      "removed": 0,
+      "revised": 0,
+      "review": null,
+      "authorization": null,
+      "detail": {
+        "path": "data/governance/releases/release-9344672c86649501d3076cb1-8c7c239723c9d53f.json",
+        "sha256": "8c7c239723c9d53f80cfacb81d40b10480d9e1ee4ef3828db6bbc2fe7575671c"
+      }
+    }
+  ],
   "submissions": [],
   "events": [
+    {
+      "id": "release-9344672c86649501d3076cb1:transaction",
+      "type": "promote",
+      "date": "2026-12-28",
+      "actor": null,
+      "reference": "release-9344672c86649501d3076cb1",
+      "detail": "正式晉升交易",
+      "trust": "ledger"
+    },
     {
       "id": "WDI-CORE-921E25BD81C51A40EC453299:retrieval",
       "type": "retrieval",

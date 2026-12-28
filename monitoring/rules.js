@@ -61,7 +61,7 @@ export function snapshotChecks(b,now=new Date(),policy=POLICY){
  check('citation.integrity','citation','逐筆引證完整性',b.citations.linked===b.citations.observations?'pass':'fail','歷史版本逐筆引證已重建；不等於外部網址可用',b.citations.linked,b.citations.observations),
  check('anomaly.annual','statistics','年度變動異常訊號',an.findings.length?'warn':an.tested?'pass':'unknown',an.tested+' 組可測；'+an.insufficient+' 組歷史不足；'+an.missing+' 組當期／前期缺失或不可算',an.findings.length,0),
  check('publication.integrity','publication','正式交易鏈及分區','pass','本地交易鏈重播通過；'+(gate.activeReleaseId||'尚無正式發布'),gate.transactions),
- check('publication.coverage','publication','WDI 正式資料規模',gate.total>0?'pass':'na','正式 Observation 數；0 表示尚未發布而非工作流故障',gate.total),
+ check('publication.coverage','publication','正式資料規模',gate.total>0?'pass':'na','正式 Observation 數；0 表示尚未發布而非工作流故障',gate.total),
  ];
  return outputs;
 }

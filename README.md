@@ -15,7 +15,7 @@
 
 - **唯一日常維護入口：[精簡操作手冊](docs/simplified-operations.md)**（本機預覽、改版、CI、正式核驗、更新與復原）。
 - [開發規格](agent.md) · [配置及歷史 feature flags](docs/configuration-management.md) · [前端模組架構](docs/module-architecture.md)。
-- [正式與教學資料隔離](docs/data-isolation.md) · [資料契約](docs/evidence-contracts.md) · [機器品質核驗及發布政策](docs/machine-quality-publication.md)。
+- [正式與教學資料隔離](docs/data-isolation.md) · [資料契約](docs/evidence-contracts.md) · [正式研究數據匯入與發布](docs/publication-pipeline.md) · [WDI 機器品質核驗政策](docs/machine-quality-publication.md)。
 
 正式研究數據與唯讀 WDI 查詢隔離；缺值不得用教學數值或估計填補。已登記原件、正式數據、來源、歷史 runtime 和備份復原規則保留。獨立真人／AI 覆核已退役，正式數據發布仍暫停。日常 CSV／研究報告下載已退役，不應由舊配置重新啟用。
 

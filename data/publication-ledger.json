@@ -1,4 +1,19 @@
 {
   "schemaVersion": "1.0.0",
-  "transactions": []
+  "transactions": [
+    {
+      "id": "release-9344672c86649501d3076cb1",
+      "policy": "hk-csd-gdp-1",
+      "plan": {
+        "kind": "promote",
+        "baseSha": "26e7060561649ba12c14c4dc6d7dc8e3c6c4b94c",
+        "previousReleaseId": null,
+        "publicationDate": "2026-12-28",
+        "evidenceKey": "hk-csd-gdp-2024-2026-11-13",
+        "evidenceSha256": "8e1617f4046205c7db736cd6911b8435b06d0ef8b138ff54b27fafdb0bf97cf1",
+        "snapshotSha256": "07e2b500cd727db00a0ea2f0c6c88f804761e317437d302112fa125425c11f37"
+      },
+      "packetBase64": null
+    }
+  ]
 }

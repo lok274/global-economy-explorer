@@ -36,7 +36,7 @@ function safeRead(base,f){
  if(st.size>32*1024*1024)throw Error('file-size-limit');
  return fs.readFileSync(p);
 }
-const textFile=f=>/\.(?:js|json|md|html|css|yml|csv|txt)$/.test(f)||['.gitignore','.nojekyll'].includes(f)||
+const textFile=f=>/\.(?:js|json|md|html|css|yml|csv|txt)$/.test(f)||['.gitattributes','.gitignore','.nojekyll'].includes(f)||
  /^scripts\/wpp-snapshots\/(?:collect|collect-test)\.py$/.test(f);
 function scanPublicTree({base=root,files=repoFiles({base}),contents=null}={}){
  const findings=[],counts=Object.create(null),scanText=createPublicTextScanner();
@@ -133,7 +133,7 @@ function checkPages(){
  return findings;
 }
 function isImmutable(p){
- return /^(?:runtime\/|schemas\/contracts\/evidence-bundle\/|data\/imports\/|data\/governance\/releases\/|data\/lineage\/|review-submissions\/[^/]+\.json$|data\/monitoring\/coverage-anchor\.json$|data\/regression\/baseline-[a-z0-9-]+\.json$|data\/configuration\/releases\/|performance\/baseline(?:-v[0-9]+)?\.js$)/.test(p);
+ return /^(?:runtime\/|schemas\/contracts\/evidence-bundle\/|data\/imports\/|scripts\/publication\/sources\/|data\/governance\/releases\/|data\/lineage\/|review-submissions\/[^/]+\.json$|data\/monitoring\/coverage-anchor\.json$|data\/regression\/baseline-[a-z0-9-]+\.json$|data\/configuration\/releases\/|performance\/baseline(?:-v[0-9]+)?\.js$)/.test(p);
 }
 function immutableChanges(diff){
  return diff.split('\n').filter(Boolean).map(line=>line.split('\t')).filter(([status,...paths])=>status!=='A'&&paths.some(isImmutable)).map(([status,...paths])=>({status,paths:paths.filter(isImmutable)}));

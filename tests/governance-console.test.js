@@ -11,7 +11,7 @@ let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=(a)=>{assert.ok(a);n++},r
  const {snapshot}=await build(),batch=snapshot.batches.at(-1);
  eq(snapshot.batches.length,(await etl.catalog()).length);eq(batch.quality.total,batch.quality.A+batch.quality.B+batch.quality.C);
  eq(snapshot.localVerification.remoteAuthority,'not-checked-by-this-projection');eq(snapshot.releases.length,snapshot.localVerification.replayedTransactions);
- eq(Object.values(snapshot.counts).reduce((a,b)=>a+b,0),snapshot.batches.reduce((a,b)=>a+b.activeIds.length,0));
+ eq(Object.values(snapshot.counts).reduce((a,b)=>a+b,0),snapshot.formal.sourceImports+snapshot.batches.reduce((a,b)=>a+b.activeIds.length,0));
  eq(freshness('2026-12-18T00:00:00Z',NOW).age,1);eq(freshness('2026-01-01T00:00:00Z',NOW).level,'due');eq(freshness('2099-01-01T00:00:00Z',NOW).level,'unknown');
  const fixtures={activeIds:['active'],historicalIds:['old'],signals:{id:[{packet:'a.json',status:'candidate'},{packet:'b.json',status:'rejected'}],approved:[{packet:'a.json',status:'candidate'}]}};
  eq(stateFor(fixtures,'active','rejected').state,'active');eq(stateFor(fixtures,'old','candidate').state,'historical');
