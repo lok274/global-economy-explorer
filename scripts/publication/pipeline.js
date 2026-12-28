@@ -56,12 +56,13 @@ async function planTransaction(state, {kind, baseSha, publicationDate, target}) 
  const plan={kind,baseSha,previousReleaseId:state.activeId,publicationDate};
  let bundle;
  if(kind==='promote'){
-  const {source,citation,observation,evidenceSha256}=hk.importObservation(target,publicationDate);
-  ok(!rows(state.bundle).some(row=>row.id===observation.id),'Observation is already active');
-  bundle={...state.bundle,sources:sorted([...state.bundle.sources,source]),
-   citations:sorted([...state.bundle.citations,citation]),
-   observations:{...state.bundle.observations,reported:sorted([...state.bundle.observations.reported,observation])}};
-  Object.assign(plan,{evidenceKey:target,evidenceSha256});
+  const additions=hk.importBatch(target,publicationDate,state.bundle);
+  const activeIds=new Set(rows(state.bundle).map(row=>row.id));
+  ok(additions.observations.every(row=>!activeIds.has(row.id)),'Observation is already active');
+  bundle={...state.bundle,sources:sorted([...state.bundle.sources,...additions.sources]),
+   citations:sorted([...state.bundle.citations,...additions.citations]),
+   observations:{...state.bundle.observations,reported:sorted([...state.bundle.observations.reported,...additions.observations])}};
+  Object.assign(plan,{evidenceKey:target,evidenceSha256:additions.evidenceSha256});
  }else{
   ok(kind==='rollback'&&state.history.has(target),'Unknown historic release');
   bundle=state.history.get(target);

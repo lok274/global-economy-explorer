@@ -5,10 +5,10 @@ export const METADATA_INDEX = {
   "scope": "public-metadata-only",
   "ledger": {
     "path": "data/publication-ledger.json",
-    "sha256": "9c1b552fb94c9057ae73701b9a24fedcbb084606f74f5a15b8d05dd690ee77f1",
-    "bytes": 606
+    "sha256": "e7bf8e0212d43575b8cf452fbf6c278556ab813547a657770d55a794e1423987",
+    "bytes": 1192
   },
-  "activeReleaseId": "release-9344672c86649501d3076cb1",
+  "activeReleaseId": "release-256aeea5b2d267f6e5262067",
   "coverageStatus": {
     "not_started": "未建立專屬記錄",
     "overview": "概覽／候選文字",
@@ -28,7 +28,7 @@ export const METADATA_INDEX = {
     "series": 5,
     "versionedObservations": 1430,
     "missing": 6,
-    "formal": 1,
+    "formal": 11,
     "claims": 0,
     "mappedAngles": 48,
     "stagedAngles": 5,
@@ -65,18 +65,18 @@ export const METADATA_INDEX = {
     },
     {
       "path": "data/partition-inventory.json",
-      "sha256": "6321f52de85d75103b67be3941c31d8f7122bce783cd8ba16f5e62dd8ea6c486",
-      "bytes": 11169
+      "sha256": "1b996cc7c43f42e3bfcc468e9a25a6ff05ee3012304c81d3da3b47c884307ab9",
+      "bytes": 11170
     },
     {
       "path": "data/lineage-index.js",
-      "sha256": "4d0c6eb03fdb88d12f600a05da4c6ca20e439a0805e308da7195e5e35751032c",
-      "bytes": 30384
+      "sha256": "bb9863b0453c399134f2bc98cf3fc2e5fc1d7797553ba1c9e7bec3683bf0356b",
+      "bytes": 31073
     },
     {
       "path": "data/publication-state.js",
-      "sha256": "b4308834f295d45ee136fd056c3a9f0cd2d81c09e4c8634432a04494927979af",
-      "bytes": 760
+      "sha256": "2e5f21b89c1100f4c0fb8cf8197e7a75f8428ca722d899b68264a97457bfe1d9",
+      "bytes": 761
     },
     {
       "path": "schemas/evidence-bundle.schema.json",
@@ -87,13 +87,13 @@ export const METADATA_INDEX = {
   "partitions": [
     {
       "path": "data/metadata/datasets.js",
-      "sha256": "4442a272004d82fc9b8727cd59a47035173cd5bc23c21679498549e3001b204f",
-      "bytes": 49020
+      "sha256": "d9f429131040ddb127cafda88cb701f1d2f27a3b6b80171fc54ffc77a69ba860",
+      "bytes": 49023
     },
     {
       "path": "data/metadata/dictionary.js",
-      "sha256": "ba7a02eb1e1df4afcf17470f1dd7065f751de5b02fbb4bf3bd9e7c811c95be0b",
-      "bytes": 65162
+      "sha256": "9989594ba37fbb2d8977d30600fdd4a0647f3b39602ed573e0c41417721e4f47",
+      "bytes": 65163
     },
     {
       "path": "data/metadata/angles.js",

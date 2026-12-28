@@ -3,18 +3,17 @@ import { escapeHtml, formatMetricValue } from "../core/format.js";
 
 /* Reusable SVG observation charts (null, negative values and status rules unchanged). */
 /* SVG Chart 1: Multi-Year Trend Line Chart (Handles negative values & null gaps honestly) */
-function renderTrendLineSvg(seriesList, indicator) {
+function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.catalog.teachingYears(),markPandemic=true}={}) {
   // seriesList: [{ economy, colorVar, points: [{ year, value }] }]
   const W = 640, H = 250;
-  const pad = { top: 24, right: 24, bottom: 36, left: 58 };
-  const plotW = W - pad.left - pad.right;
-  const plotH = H - pad.top - pad.bottom;
-
-  const allVals = seriesList.flatMap(s => s.points.map(p => p.value).filter(v => v !== null));
+  const allVals = seriesList.flatMap(s => s.points.map(p => p.value).filter(Number.isFinite));
   if (allVals.length === 0) {
     return `<div class="p-6 text-center text-xs text-[var(--muted-foreground)] border border-dashed border-[var(--border)] rounded-lg">所選組合在此指標沒有可繪製的連續數值（已保留缺失狀態，不繪製空白假線）。</div>`;
   }
 
+  const pad = { top: 24, right: 24, bottom: 36, left: allVals.some(v=>Math.abs(v)>=1e6)?90:58 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
   let minV = Math.min(...allVals);
   let maxV = Math.max(...allVals);
   if (!indicator.allowNegative) {
@@ -28,7 +27,8 @@ function renderTrendLineSvg(seriesList, indicator) {
   maxV = maxV + span * 0.12;
   const totalSpan = (maxV - minV) || 1;
 
-  const xPos = idx => pad.left + (idx / (researchRepository.catalog.teachingYears().length - 1)) * plotW;
+  const firstYear=years[0],lastYear=years.at(-1);
+  const xPos = year => pad.left + ((year-firstYear) / Math.max(1,lastYear-firstYear)) * plotW;
   const yPos = val => pad.top + ((maxV - val) / totalSpan) * plotH;
 
   // Gridlines (4 steps)
@@ -51,15 +51,15 @@ function renderTrendLineSvg(seriesList, indicator) {
   }
 
   // Event annotation marker for 2020 COVID shock (time reference per agent.md §4)
-  const x2020 = xPos(1);
-  const eventMarker = `
+  const x2020 = xPos(2020);
+  const eventMarker = markPandemic&&years.includes(2020)?`
     <line x1="${x2020}" y1="${pad.top}" x2="${x2020}" y2="${H - pad.bottom}" stroke="var(--muted-foreground)" stroke-opacity="0.35" stroke-dasharray="4,3" />
     <text x="${x2020 + 4}" y="${pad.top + 12}" font-size="12" fill="var(--muted-foreground)">2020 疫情衝擊（時間對照）</text>
-  `;
+  `:'';
 
   // X axis labels
-  const xLabels = researchRepository.catalog.teachingYears().map((yr, i) => `
-    <text x="${xPos(i)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" class="tabular-nums">${yr}</text>
+  const xLabels = years.map(yr => `
+    <text x="${xPos(yr)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" class="tabular-nums">${yr}</text>
   `).join('');
 
   // Line paths (break path on null so missing years are NEVER bridged dishonestly!)
@@ -68,11 +68,11 @@ function renderTrendLineSvg(seriesList, indicator) {
     const strokeDash = dashStyles[sIdx % dashStyles.length];
     let segs = [];
     let current = [];
-    s.points.forEach((p, idx) => {
-      if (p.value === null) {
+    s.points.forEach(p => {
+      if (!Number.isFinite(p.value)) {
         if (current.length) { segs.push(current); current = []; }
       } else {
-        current.push({ x: xPos(idx), y: yPos(p.value), year: p.year, value: p.value });
+        current.push({ ...p, x: xPos(p.year), y: yPos(p.value) });
       }
     });
     if (current.length) segs.push(current);
@@ -83,7 +83,7 @@ function renderTrendLineSvg(seriesList, indicator) {
 
     const dots = segs.flat().map(pt => `
       <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="var(${s.colorVar})" stroke="var(--card)" stroke-width="1.5">
-        <title>${escapeHtml(s.economy.name)} ${pt.year} 年：${formatMetricValue(pt.value, indicator)} (${indicator.unit})</title>
+        <title>${escapeHtml(s.economy.name)} ${pt.year} 年：${formatMetricValue(pt.value, indicator)} (${escapeHtml(indicator.unit)})${pt.note?' · '+escapeHtml(pt.note):''}</title>
       </circle>
     `).join('');
 
@@ -95,7 +95,7 @@ function renderTrendLineSvg(seriesList, indicator) {
 
   return `
     <div class="w-full overflow-x-auto">
-      <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[460px] h-auto" role="img" aria-label="${escapeHtml(indicator.name)} 2019至2024年趨勢折線圖">
+      <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[460px] h-auto" role="img" aria-label="${escapeHtml(indicator.name)} ${firstYear}至${lastYear}年趨勢折線圖">
         ${gridHtml}
         ${zeroLineHtml}
         ${eventMarker}

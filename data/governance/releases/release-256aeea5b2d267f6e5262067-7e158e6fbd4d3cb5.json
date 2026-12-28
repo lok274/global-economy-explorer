@@ -1,0 +1,119 @@
+{
+  "releaseId": "release-256aeea5b2d267f6e5262067",
+  "kind": "promote",
+  "previousReleaseId": "release-9344672c86649501d3076cb1",
+  "targetReleaseId": null,
+  "changes": [
+    {
+      "id": "obs-hk-csd-gdp-2015-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2015,
+      "status": "reported",
+      "value": 2398280,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-2016-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2016,
+      "status": "reported",
+      "value": 2490598,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-2017-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2017,
+      "status": "reported",
+      "value": 2659611,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-2018-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2018,
+      "status": "reported",
+      "value": 2835429,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-2019-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2019,
+      "status": "reported",
+      "value": 2845022,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-2020-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2020,
+      "status": "reported",
+      "value": 2675793,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-2021-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2021,
+      "status": "reported",
+      "value": 2867973,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-2022-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2022,
+      "status": "reported",
+      "value": 2808922,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-2023-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2023,
+      "status": "reported",
+      "value": 2981210,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-2025-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_nominal_hkd",
+      "year": 2025,
+      "status": "reported",
+      "value": 3329843,
+      "previousValue": null,
+      "replaces": null
+    }
+  ],
+  "restored": [],
+  "removed": [],
+  "comparisonMappings": [
+    {
+      "indicatorId": "gdp_nominal_hkd",
+      "sourceId": "HK-CSD-GDP",
+      "seriesCode": "310-31001/CUR/Raw_M_hkd_d",
+      "methodologyId": "hk-csd-gdp-expenditure-current-hkd",
+      "scopeKey": "hkg-domestic-economy"
+    }
+  ]
+}

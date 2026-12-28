@@ -1,0 +1,106 @@
+{
+  "tableId": "310-31001",
+  "url": "https://www.censtatd.gov.hk/api/get.php?id=310-31001&lang=en&full_series=1",
+  "releaseDate": "2026-11-13",
+  "releaseCalendar": "https://www.censtatd.gov.hk/en/scode250.html",
+  "retrievedAt": "2026-12-28T06:28:39+00:00",
+  "attribution": "Source: Census and Statistics Department website, Hong Kong Special Administrative Region Government. The Government owns the intellectual property rights. Eleven annual rows and selected metadata extracted from the original response. Figures and markers are unchanged.",
+  "termsUrl": "https://www.censtatd.gov.hk/en/page_31.html",
+  "responseSha256": "dcc570c765cd141404099b18217b7b4700abde9682fd0905b2d75ad1c02013ea",
+  "header": {
+    "title": "Gross Domestic Product (GDP), implicit price deflator of GDP and per capita GDP",
+    "tablenote": [
+      "r Revised figure"
+    ]
+  },
+  "dataSet": [
+    {
+      "freq": "Y",
+      "period": "2015",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 2398280,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2016",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 2490598,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2017",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 2659611,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2018",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 2835429,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2019",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 2845022,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2020",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 2675793,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2021",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 2867973,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2022",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 2808922,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2023",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 2981210,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2024",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 3186526,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Y",
+      "period": "2025",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 3329843,
+      "sd_value": "r"
+    }
+  ]
+}
