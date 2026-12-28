@@ -27,4 +27,4 @@ npm test
 
 ## 回復資料
 
-預覽使用 `preview-rollback TARGET_RELEASE_ID BASE_SHA YYYY-MM-DD`，暫存使用 `stage-rollback TARGET_RELEASE_ID BASE_SHA YYYY-MM-DD`。目標為既有發布 ID，回復至空白初始版本則填 `genesis`。回復會新增一筆交易並保留歷史，再走同一套本機生成、測試與 GitHub 驗證流程。原有備份和事故復原步驟見[災難復原手冊](disaster-recovery.md)。
+預覽使用 `preview-rollback TARGET_RELEASE_ID BASE_SHA YYYY-MM-DD`，暫存使用 `stage-rollback TARGET_RELEASE_ID BASE_SHA YYYY-MM-DD`。目標為既有發布 ID，回復至空白初始版本則填 `genesis`。回復會新增一筆交易並保留歷史，再走同一套本機生成、測試與 GitHub 驗證流程。正式分區同來源摘錄固定用 LF 換行，讓 Windows 還原後仍可逐位元核驗。原有備份和事故復原步驟見[災難復原手冊](disaster-recovery.md)。

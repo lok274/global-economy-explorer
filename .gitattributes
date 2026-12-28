@@ -1,0 +1,6 @@
+# Formal source digests and generated publication files use LF across checkouts.
+/data/evidence-registry.js text eol=lf
+/data/publication-ledger.json text eol=lf
+/data/publication-state.js text eol=lf
+/data/partitions/published/*.js text eol=lf
+/scripts/publication/sources/*.json text eol=lf

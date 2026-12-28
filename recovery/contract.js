@@ -8,7 +8,7 @@ const int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
 const blocked=/^(?:private|secrets|credentials|backups|security-backups|security-output|recovery-output|release-output|etl-output|migration-output|regression-output|configuration-output|review-results|publication-output|monitoring-output|node_modules|__pycache__)$/i;
 function snapshotPath(p){
  if(typeof p!=='string'||p.length>320||!/^[A-Za-z0-9_.\/-]+$/.test(p)||p.split('/').some(s=>!s||s==='.'||s==='..'||blocked.test(s)))return false;
- if(p==='.gitignore'||p==='.nojekyll')return true;
+ if(p==='.gitattributes'||p==='.gitignore'||p==='.nojekyll')return true;
  if(/^\.github\/workflows\/[a-z0-9-]+\.yml$/.test(p))return true;
  if(/^scripts\/wpp-snapshots\/(?:collect|collect-test)\.py$/.test(p))return true;
  return !p.split('/').some(s=>s.startsWith('.'))&&/\.(?:js|json|md|html|css|yml|csv|txt)$/.test(p);
