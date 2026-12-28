@@ -55,7 +55,7 @@ export function mountSociety(host,origin,stop,snapshot){
   row.append(link(...japanSummary));
   return row;
  }
- function record(code){
+ function record(code,explain=false){
   const entry=caseEvidence[code],observed=articles[code][2];
   const group=html('div');
   if(entry){
@@ -68,6 +68,10 @@ export function mountSociety(host,origin,stop,snapshot){
    group.append(html('b',name(code)+' · 研究證據'),note(observed),list);
   }else group.append(html('b','來源記錄'),note(observed));
   group.append(citation(code));
+  if(explain){
+   group.append(html('h4','可能機制'),note(entry?.mechanism??articles[code][3]),
+    html('h4',entry?'研究限制':'還要核對甚麼？'),note(entry?.limit??articles[code][4]));
+  }
   return group;
  }
  const query=html('input'),label=html('label','搜尋經濟體或本地議題');
@@ -103,7 +107,7 @@ export function mountSociety(host,origin,stop,snapshot){
    const {mountComparison}=await import('./society-comparison.js');
    if(signal.aborted)return;
    const stage=lens.s.value,context=lenses[stage];
-   await mountComparison(slot,{c,stage,context,policy:policies[stage],preset,guide,
+   await mountComparison(slot,{c,stage,context,policy:policies[stage],preset,guide,record,
     indicators:context?.indicators??articles[c][5],signal,snapshot});
   }catch{
    if(signal.aborted)return;

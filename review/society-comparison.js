@@ -3,7 +3,7 @@ import {RD_INDICATOR,rdPath} from './rd-supplement.js';
 import {comparisonDOM,renderTrendPlot} from './comparison-ui.js';
 import {openAnnual} from './benchmark.js';
 import {countries,value} from './benchmark-model.js';
-import {periodStudy,turningPoints,welfareKeys,welfareRows,structures,compareStructure,budgetAtPrices,cpi,gniPPP,livingCosts,windowYears,deltaUnit,comparable,compareSeries,pairedContext,policyWindow,evidenceScope} from './society-model.js';
+import {periodStudy,turningPoints,welfareKeys,welfareRows,structures,compareStructure,budgetAtPrices,cpi,gniPPP,livingCosts,windowYears,deltaUnit,comparable,compareSeries,pairedContext,policyWindow,evidenceScope,evidenceMatch,evidencePeriod,caseEvidence} from './society-model.js';
 
 const fmt=new Intl.NumberFormat('zh-HK',{maximumSignificantDigits:7});
 const num=x=>Number.isFinite(x)?fmt.format(x):'—';
@@ -27,7 +27,7 @@ async function collect(read,years,signal,progress){
  return dates;
 }
 
-export async function mountComparison(host,{c,context,policy,preset,guide,indicators,signal,snapshot}){
+export async function mountComparison(host,{c,context,policy,preset,guide,record,indicators,signal,snapshot}){
  const s=snapshot();
  if(!s?.snapshot)throw Error('沒有快照');
  const {index,read}=await openAnnual(host,s,signal);
@@ -125,6 +125,47 @@ export async function mountComparison(host,{c,context,policy,preset,guide,indica
   });
   panel.append(note('轉折只描述所選指標。請在逐年原值及來源核對，不能據此斷定發生結構改變。'));
  }
+ // A pending toggle from a replaced comparison must not build old content.
+ function deferred(id,title,build){
+  const panel=details(id,title),current=active.signal;
+  panel.ontoggle=()=>{
+   if(!panel.open||signal.aborted||current.aborted)return;
+   panel.ontoggle=null;
+   build(panel);
+  };
+  return panel;
+ }
+ function crosscheck(panel,dates,k,codes,rows){
+  const grid=block('checks');
+  panel.append(note('依個案統計期查閱當年的經濟背景。即使年份相同，也不能據此判斷因果或直接比較個案比率。'),grid);
+  const states={available:'同年有背景數據',missing:'選期內缺值',outside:'選期外'};
+  codes.forEach((code,i)=>{
+   const {kind,points}=evidenceMatch(code,rows,i);
+   const entry=caseEvidence[code],card=block('check-'+code,'soc-card');
+   card.append(heading(name(code)+(entry?' · '+entry.measure:'')));
+   if(kind==='unknown')card.append(note('個案統計期未確定，請查閱原文。'));
+   else{
+    const type=kind==='span'?'跨年調查':kind==='waves'?'兩輪調查':'統計期';
+    card.append(note(type+' · '+evidencePeriod(entry)));
+    if(kind==='span')card.append(note('同一次調查橫跨兩年，以下分列兩年的經濟背景。'));
+    if(kind==='waves')card.append(note('個案只列兩次調查的結果，不推算中間各年。'));
+   }
+   for(const {year,status,value:v} of points){
+    const row=html('div','','soc-row');
+    row.append(html('b',year+' 年 · '+states[status],status));
+    if(status!=='outside'){
+     const link=raw(dates.find(d=>d.year===year),k,code);
+     link.setAttribute('aria-label',name(code)+' · '+year+' 年 · '+label(k)+' · '+link.textContent);
+     const line=html('span',(status==='available'?String(v)+' '+unit(k):'無觀測值')+' · ');
+     line.append(link);row.append(html('div','背景指標 · '+label(k)),line);
+    }
+    card.append(row);
+   }
+   const origin=details('origin-'+code,name(code)+' · 個案原文與解讀');
+   origin.append(record(code,true));
+   card.append(origin);grid.append(card);
+  });
+ }
  function welfare(panel,dates,codes){
   const labels=['人均實質 GDP 無增長','失業率上升','通脹率上升'];
   panel.append(note('按各地實質 GDP 正增長的年份，查看人均增長及就業、物價壓力。失業率及通脹率與上年比較，首年不作這兩項比較，遇缺值不跨年推算。'));
@@ -139,20 +180,21 @@ export async function mountComparison(host,{c,context,policy,preset,guide,indica
     card.append(note(title+' · '+(usable.length?years.length+' / '+usable.length+' 個可核對年份'+
      (years.length?'（'+years.join('、')+'）':''):'沒有可核對年份')));
    });
-   const annual=details('living-'+code,name(code)+' · 核對逐年數值及來源');
-   for(const key of welfareKeys){
-    const link=source({economy:code,indicator:key,first:dates[0].year,last:dates.at(-1).year});
-    link.textContent=label(key)+' ↗';
-    link.setAttribute('aria-label',name(code)+' · '+label(key)+' · WDI 原始來源');
-    const row=html('div');row.append(link);annual.append(row);
-   }
-   for(const r of rows){
-    const line=html('div','','soc-row');
-    line.append(html('b',r.year+' 年'));
-    r.values.forEach((v,i)=>line.append(html('span',['實質 GDP 增長','實質人均增長','失業率','通脹率'][i]+' '+(v===null?'缺值':num(v)+'%'))));
-    annual.append(line);
-   }
-   card.append(annual);panel.append(card);
+   const breakdown=deferred('living-'+code,name(code)+' · 核對逐年數值及來源',annual=>{
+    for(const key of welfareKeys){
+     const link=source({economy:code,indicator:key,first:dates[0].year,last:dates.at(-1).year});
+     link.textContent=label(key)+' ↗';
+     link.setAttribute('aria-label',name(code)+' · '+label(key)+' · WDI 原始來源');
+     const row=html('div');row.append(link);annual.append(row);
+    }
+    for(const r of rows){
+     const line=html('div','','soc-row');
+     line.append(html('b',r.year+' 年'));
+     r.values.forEach((v,i)=>line.append(html('span',['實質 GDP 增長','實質人均增長','失業率','通脹率'][i]+' '+(v===null?'缺值':num(v)+'%'))));
+     annual.append(line);
+    }
+   });
+   card.append(breakdown);panel.append(card);
   }
   panel.append(note('三項情況可以同時出現。失業率為 ILO 模型估計，通脹率上升也可能是通縮收窄。這些宏觀變化不能代表個別家庭的收入、支出或生活質素。'));
  }
@@ -182,16 +224,11 @@ export async function mountComparison(host,{c,context,policy,preset,guide,indica
   if(deltas.some(v=>v===null))box.append(note('起年或終年缺值時不計該地變化，不以鄰近年份代替。'));
   out.append(box);
   period(dates,k,codes,result,original,focus);
-  function more(id,title,build){
-   const panel=details(id,title);
-   panel.ontoggle=()=>{
-    if(!panel.open)return;
-    panel.ontoggle=null;build(panel);
-   };
-   out.append(panel);
-  }
-  more('turns','轉折與最大按年變動',panel=>turning(panel,rows,k,codes));
-  more('welfare','經濟增長與民生指標的背離',panel=>welfare(panel,dates,codes));
+  out.append(
+   deferred('crosscheck','個案年份與指標對照 · '+first.year+'–'+last.year,panel=>crosscheck(panel,dates,k,codes,rows)),
+   deferred('turns','轉折與最大按年變動',panel=>turning(panel,rows,k,codes)),
+   deferred('welfare','經濟增長與民生指標的背離',panel=>welfare(panel,dates,codes))
+  );
   const plot=block('plot','explorer-plot');
   renderTrendPlot(plot,codes.map((code,i)=>({r:{economy:code,indicator:k},label:name(code),i,
    rows:rows.map(({year,values},j)=>{

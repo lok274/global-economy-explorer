@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 module.exports=async function testSociety(){
  const {articles,mountSociety,findArticles}=await import('../review/society.js');
  const {features,hkHouseholds,hkDeciles,hkSources,japanSummary}=await import('../review/society-features.js');
- const {periodStudy,turningPoints,welfareKeys,welfareRows,lenses,housing,householdImpact,shocks,windowYears,compareSeries,pairedContext,policyWindow,deltaUnit,caseEvidence,evidenceScope,evidencePeriod}=await import('../review/society-model.js');
+ const {periodStudy,turningPoints,welfareKeys,welfareRows,lenses,housing,householdImpact,shocks,windowYears,compareSeries,pairedContext,policyWindow,deltaUnit,caseEvidence,evidenceScope,evidencePeriod,evidenceMatch}=await import('../review/society-model.js');
  const {policies}=await import('../review/society-policies.js');
  const {countries,individual,indicators,growth,inflation}=await import('../review/benchmark-model.js');
  const {REGIONS}=await import('../review/economy-map-model.js');
@@ -54,6 +54,22 @@ module.exports=async function testSociety(){
  assert.match(caseEvidence.SGP.population,/1,661/);
  assert.match(caseEvidence.SGP.location,/表 6.7/);assert.match(caseEvidence.VNM.location,/圖 S.2/);
  assert(!evidenceScope(['SGP','VNM'],[2009,2023,2024]).includes('未涵蓋'));
+ // One survey can span two years. Separate waves do not cover intervening years.
+ {
+  const rows=Array.from({length:17},(_,i)=>({year:2009+i,values:[i,-i-1]}));
+  rows[14].values=[0,null];rows[16].values=[null,7.123456789];
+  const point=(year,status,value=null)=>({year,status,value});
+  const single=p=>({kind:'single',points:[p]});
+  assert.deepEqual(evidenceMatch('JPN',rows,0),single(point(2025,'missing')));
+  assert.deepEqual(evidenceMatch('KOR',rows,1),single(point(2025,'available',7.123456789)));
+  assert.deepEqual(evidenceMatch('HKG',rows,0),single(point(2024,'available',15)));
+  assert.deepEqual(evidenceMatch('CHN',rows.slice(0,-1),1),single(point(2025,'outside')));
+  assert.deepEqual(evidenceMatch('SGP',rows,0),{kind:'span',points:[point(2023,'available',0),point(2024,'available',15)]});
+  assert.deepEqual(evidenceMatch('SGP',rows.slice(-2),1),{kind:'span',points:[point(2023,'outside'),point(2024,'available',-16)]});
+  assert.deepEqual(evidenceMatch('VNM',rows,1),{kind:'waves',points:[point(2009,'available',-1),point(2023,'missing')]});
+  assert.deepEqual(evidenceMatch('VNM',rows.slice(1,-3),0),{kind:'waves',points:[point(2009,'outside'),point(2023,'outside')]});
+  for(const c of countries)if(!Object.hasOwn(caseEvidence,c))assert.deepEqual(evidenceMatch(c,rows,0),{kind:'unknown',points:[]});
+ }
  for(const f of Object.values(features)){
   assert(f.lead&&f.test&&f.title);assert.equal(f.sections.length,4);
   for(const [title,body,url,by] of f.sections){assert(title&&body);if(url){secure(url);assert(by)}}
@@ -261,6 +277,12 @@ module.exports=async function testSociety(){
  put('SI.POV.GINI','HKG',[20,18,17,16,15]);put('SI.POV.GINI','CHN',[27,26,25,24,23]);
  const rd='GB.XPD.RSDV.GD.ZS';
  put(rd,'HKG',[0,1,2,3,4]);dates[1].supplements.HKG='estimated';
+ put(rd,'SGP',[null,null,0,1,null]);dates[3].supplements.SGP='estimated';
+ const manufacturing='NV.IND.MANF.ZS';
+ for(const d of data)if(d.year>=2015&&d.year<=2025){
+  d.values[manufacturing][countries.indexOf('KOR')]=7.123456789;
+  d.values[manufacturing][countries.indexOf('JPN')]=d.year===2025?null:11;
+ }
  const index={...keys,economies:countries,indicators,first:1960,last:2026,years:{},growth:{},inflation:{}};
  for(const d of data){
   index.years[d.year]=indicators.map(key=>individual.filter(code=>d.values[key][countries.indexOf(code)]!==null).length);
@@ -401,11 +423,17 @@ module.exports=async function testSociety(){
    assert(!get('living-HKG'));
    open('turns');open('welfare');
    assert.match(text('turns'),/2022–2023 年 · [+]87 個百分點/);assert(!text('turns').includes('高點 91'));
+   const empty=code=>!get('living-'+code).nodes().some(n=>n.href||n.className==='soc-row');
+   assert(empty('HKG')&&empty('CHN'));
+   open('living-HKG');assert(empty('CHN'));open('living-CHN');
    assert.equal(get('welfare').nodes().filter(n=>n.href).length,8);
    assert(get('living-HKG').nodes().filter(n=>n.href).every(n=>n.attributes['aria-label'].startsWith('香港 · ')));
    assert.equal(get('living-HKG').nodes().filter(n=>n.className==='soc-row').length,5);
    const stale=get('suggest');
+   const pendingCheck=get('crosscheck');
    stale.onclick();
+   pendingCheck.open=true;pendingCheck.ontoggle();
+   assert(!pendingCheck.nodes().some(n=>n.id==='soc-checks'));
    assert.equal(get('first').value,'2024');assert.equal(get('last').value,'2025');
    assert(get('period').open&&get('restore')&&!get('suggest'));
    assert.equal(get('annual').nodes().filter(x=>x.tag==='a').length,4);
@@ -509,10 +537,65 @@ module.exports=async function testSociety(){
    await get('guide-run').onclick();
    assert.equal(get('indicator').value,'FS.AST.PRVT.GD.ZS');
    assert.equal(text('impact'),impact);assert.equal(calls.length,before);
+   // Stage 171. The original article and the selected annual series have
+   // independent dates and sources, even for the same economy and year.
+   const {querySpec,INDICATORS}=await import('../review/simple-query.js');
+   function crosscheck(){
+    const p=get('crosscheck');
+    assert.equal(p.tag,'details');
+    const codes=[get('economy').value,get('peer').value];
+    for(const code of codes)assert(!get('check-'+code)&&!get('origin-'+code));
+    p.open=true;p.ontoggle();
+    for(const code of codes){
+     const id='origin-'+code,entry=caseEvidence[code];
+     assert.equal(get(id).tag,'details');checkLinks(id,[code]);
+     assert(text(id).includes(articles[code][2]));
+     for(const v of [entry?.mechanism??articles[code][3],entry?.limit??articles[code][4]])assert(text(id).includes(v));
+    }
+    assert.equal(calls.length,before);
+   }
+   function check(code,labels,years){
+    const id='check-'+code,origin=get('origin-'+code).nodes();
+    for(const word of labels)assert(text(id).includes(word),code+' '+word);
+    const links=get(id).nodes().filter(n=>n.href&&!origin.includes(n));
+    for(const a of links)assert(a.attributes['aria-label'].includes(a.textContent)&&a.rel==='noopener noreferrer');
+    if(years.length)assert(text(id).includes('背景指標 · '+INDICATORS[get('indicator').value][0]));
+    assert.deepEqual(links.map(a=>a.href),years.map(y=>typeof y==='string'?y:
+     querySpec({economy:code,indicator:get('indicator').value,from:y,to:y}).url));
+   }
+   crosscheck();
+   check('HKG',['2024','選期內缺值'],[2024]);
+   check('SGP',['跨年調查','2023','2024'],[2023,2024]);
+   await choose('indicator',rd);crosscheck();
+   check('SGP',['同年有背景數據','UIS 估計'],[2023,uis.href]);
+   assert.match(text('check-SGP'),/\b0\b/);
+   await choose('peer','VNM');crosscheck();
+   assert(!get('origin-SGP'));
+   check('VNM',['兩輪調查','2009','選期外','2023','選期內缺值'],[2023]);
+   await choose('peer','IRL');crosscheck();
+   check('IRL',['個案統計期未確定'],[]);
+   await choose('peer','CHN');crosscheck();
+   check('CHN',['2025','選期內缺值'],[2025]);
    await choose('economy','KOR');
    assert.equal(get('peer').value,'JPN');assert.equal(get('indicator').value,articles.KOR[5][0]);
    assert.match(text('compare-scope'),/統計期不同/);
+   assert.equal(get('indicator').value,manufacturing);
+   function check2025(){
+    crosscheck();
+    check('KOR',['同年有背景數據','7.123456789'],[2025]);
+    check('JPN',['選期內缺值'],[2025]);
+    assert(!text('check-JPN').includes('同年有背景數據'));
+   }
+   check2025();
+   assert.match(text('suggest'),/2015–2024/);
+   get('suggest').onclick();crosscheck();
+   for(const code of ['KOR','JPN']){
+    check(code,['選期外','2025'],[]);
+    assert.doesNotMatch(text('check-'+code),/選期內缺值|同年有背景數據/);
+   }
+   get('restore').onclick();check2025();
    await choose('last','2024');
+   assert(!get('crosscheck')&&!get('origin-KOR')&&!get('check-JPN'));
    assert.match(text('compare-scope'),/未涵蓋南韓 2025 年、日本 2025 年/);
    assert(!get('summary'));assert.equal(calls.length,before);
    await toggle(false);await choose('lens','149');assert(!get('guide'));
@@ -536,6 +619,7 @@ module.exports=async function testSociety(){
   const pending=get('run').onclick();assert(cancel&&!cancel.aborted);
   await toggle(false);assert(cancel.aborted);release();await pending;assert(!get('summary'));
  }finally{ctl.abort();globalThis.fetch=saved}
+ console.log('Stage 171 passed: case dates, missing and zero values, original sources, UIS, lazy details and apply/restore without extra reads.');
  console.log('Stages 166–169 passed: 2048 period masks, sensitivity, turns, welfare, apply/restore and six sourced case studies.');
  console.log('Stage 165 passed: evidence cards, J-Net21, paired scope and year warnings, no stale coverage or extra reads.');
  console.log('Stage 156 passed: HK households, income deciles, cited evidence, isolated price, rate and pay scenarios.');

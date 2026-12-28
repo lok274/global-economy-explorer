@@ -94,7 +94,7 @@ export function windowYears(a,b,min,max){
 // values and primary sources stay in the article rows, never in WDI series.
 export const caseEvidence={
  SGP:{
-  previous:2023,year:2024,period:'10 月至 2024 年 4 月',measure:'選樓考慮因素',
+  kind:'span',previous:2023,year:2024,period:'10 月至 2024 年 4 月',measure:'選樓考慮因素',
   population:'受訪的 1,661 名 21 至 54 歲從未結婚的新加坡公民，登記為組屋居住者，不含業主或公開市場租戶',
   base:'各項均以該類居住者為分母，加權估算。可選多項，比例不能相加。',
   location:'建屋發展局專刊二，PDF 第 38、224 頁及第 235 頁表 6.7',
@@ -102,7 +102,7 @@ export const caseEvidence={
   limit:'調查在放寬選址前已結束。選樓意向不能證明新政策縮短了照顧路程。'
  },
  VNM:{
-  previous:2009,year:2023,period:'及 2023 年',measure:'全球價值鏈聯繫率',
+  kind:'waves',previous:2009,year:2023,period:'及 2023 年',measure:'全球價值鏈聯繫率',
   population:'世銀越南企業調查涵蓋的企業，按行業、規模及地區分層',
   base:'以當輪或相應規模組的企業為分母。外資持股逾 10%、採用外國授權技術、出口佔銷售至少 10% 或有進口（僅製造業），符合一項便計入。',
   location:'世銀《Viet Nam 2045》PDF 第 13、14 頁圖 S.2 及第 66 頁第 62 段',
@@ -147,6 +147,27 @@ export function evidencePeriod({previous,year,period}){
  return (previous??year)+' 年'+(/^\d/.test(period)?' ':'')+period;
 }
 
+// One survey may span two calendar years. Separate waves refer only to the
+// named years, even when the selected series has data throughout the gap.
+function evidenceYears({kind,previous,year}){
+ if(kind==='span')return Array.from({length:year-previous+1},(_,i)=>previous+i);
+ return kind==='waves'?[previous,year]:[year];
+}
+
+// Only match the chosen economy's column in the validated comparison.
+// An absent row is outside the window. A present row may lack a value.
+export function evidenceMatch(code,rows,i){
+ if(!Object.hasOwn(caseEvidence,code))return {kind:'unknown',points:[]};
+ const entry=caseEvidence[code];
+ const points=evidenceYears(entry).map(year=>{
+  const row=rows.find(r=>r.year===year);
+  const v=row?.values[i];
+  const status=!row?'outside':Number.isFinite(v)?'available':'missing';
+  return {year,status,value:status==='available'?v:null};
+ });
+ return {kind:entry.kind??'single',points};
+}
+
 // The article compares different measures. A shared WDI series is a separate
 // question, even when it has the same unit or includes both observation years.
 export function evidenceScope(codes,years){
@@ -166,8 +187,7 @@ export function evidenceScope(codes,years){
  if(years){
   const outside=[];
   for(const c of known){
-   const {previous,year}=caseEvidence[c];
-   for(const y of [previous,year])if(y&&!years.includes(y))outside.push(ECONOMIES[c]+' '+y+' 年');
+   for(const y of evidenceYears(caseEvidence[c]))if(!years.includes(y))outside.push(ECONOMIES[c]+' '+y+' 年');
   }
   if(outside.length)lines.push('選期未涵蓋'+outside.join('、')+'的個案證據。');
  }
