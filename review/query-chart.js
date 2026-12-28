@@ -59,9 +59,9 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
   if(!projected||projectedMode!==m){projectedMode=m;projected=comparison.series.map((r,i)=>({r,i,rows:projectRows(r.rows,m,unit,result.first)}))}
   return projected;
  }
- function showYear(y){
+ function showYear(y,reveal=false){
   year.s.value=String(y);
-  highlight?.(Number(y));
+  highlight?.(Number(y),reveal);
   const items=html('ul');let shown=0;for(const {r,rows} of points()){
    if(hidden.has(r.economy))continue;
    const p=rows.find(p=>p.year===Number(y)),m=mode.s.value,u=trendUnit(m,unit);
@@ -160,7 +160,7 @@ function renderChart(host,result,unit,latest=false,{query=fetchQuery,automation,
   }
  }
  inputs.forEach(({s},i)=>{s.value=restored[i]||'';s.addEventListener('change',comparison.changed)});comparison.refresh();if(restored.length)comparison.schedule();
- mode.s.addEventListener('change',drawPlot);type.s.addEventListener('change',drawPlot);year.s.addEventListener('change',()=>showYear(year.s.value));redrawLegend();draw();
+ mode.s.addEventListener('change',drawPlot);type.s.addEventListener('change',drawPlot);year.s.addEventListener('change',()=>showYear(year.s.value,true));redrawLegend();draw();
  return comparison.read;
 }
 export {renderChart};

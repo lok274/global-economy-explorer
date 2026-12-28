@@ -31,9 +31,9 @@ function mountHistoricalRank(host,{spec,available,code,unit}){
   const controls=el('div','','trend-toolbar'),legend=el('div','','trend-legend'),status=el('p'),plot=el('div','','query-chart-scroll'),detail=el('div','','trend-detail');
   status.id='historical-rank-status';status.setAttribute('role','status');detail.setAttribute('aria-live','polite');controls.append(mode.l,year.l);
   content.append(el('p','只排名本次固定選取的個別經濟體，並非全球排名。不評價優劣；相同原值並列（例如 1、1、3）。官方聚合不參與排名。全組同年均有非 F 數值才計名次；非 F 不代表確認實績。'),controls,status,legend,plot,detail);
-  let model;
-  function showYear(v){
-   year.s.value=String(v);const row=model.rows.find(p=>p.year===Number(v));if(!row)return;
+  let model,highlight;
+  function showYear(v,reveal=false){
+   year.s.value=String(v);highlight?.(Number(v),reveal);const row=model.rows.find(p=>p.year===Number(v));if(!row)return;
    const prev=model.rows.find(p=>p.year===row.year-1),list=el('ul');
    const points=[...row.points].sort((a,b)=>(a.value??Infinity)-(b.value??Infinity));
    for(const p of points){
@@ -52,11 +52,11 @@ function mountHistoricalRank(host,{spec,available,code,unit}){
    status.textContent='固定樣本 '+model.members.length+' 個；共同非 F 有值 '+model.years.length+' / '+model.rows.length+' 年。'+(model.excluded.length?' 排除官方聚合：'+model.excluded.map(e=>ECONOMIES[e]).join('、')+'。':'')+(model.members.length<2?' 至少需兩個個別經濟體，不排名。':'');
    legend.replaceChildren(...model.series.map(s=>{const label=el('span',ECONOMIES[s.r.economy]);label.setAttribute('style','border-left:5px solid '+COLORS[s.i]+';padding-left:6px');return label}));
    plot.replaceChildren();
-   if(model.years.length)renderTrendPlot(plot,model.series,{first:spec.first,last:spec.last,unit:'名',format:v=>'第 '+v,onYear:showYear,rankCount:model.members.length});
-   else plot.append(el('p','沒有可繪製的全組同年排名。'));
+   highlight=model.years.length?renderTrendPlot(plot,model.series,{first:spec.first,last:spec.last,unit:'名',format:v=>'第 '+v,onYear:showYear,rankCount:model.members.length,inspectYear:Number(year.s.value)}):undefined;
+   if(!model.years.length)plot.append(el('p','沒有可繪製的全組同年排名。'));
    showYear(year.s.value);
   }
-  mode.s.addEventListener('change',()=>draw());year.s.addEventListener('change',()=>showYear(year.s.value));draw(true);
+  mode.s.addEventListener('change',()=>draw());year.s.addEventListener('change',()=>showYear(year.s.value,true));draw(true);
  }
  box.addEventListener('toggle',open);
 }

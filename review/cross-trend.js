@@ -18,7 +18,7 @@ function crossTrendContext(spec,results,failed,code){
 }
 const options=years=>years.map(y=>[String(y),String(y)]);
 function showCrossTrend(host,spec,results,failed,code,trigger){
- const {html:el,select,btn,source}=comparisonDOM(host.ownerDocument),{available,absent,years,bases,unit}=crossTrendContext(spec,results,failed,code);
+ const {html:el,select,btn,source,options:optionNodes}=comparisonDOM(host.ownerDocument),{available,absent,years,bases,unit}=crossTrendContext(spec,results,failed,code);
  const title=el('h3',INDICATORS[code][0]+' · 歷年趨勢'),close=btn('cross-trend-close','收起趨勢');
  host.hidden=false;host.replaceChildren(title,close);title.setAttribute('tabindex','-1');title.focus();
  close.addEventListener('click',()=>{host.hidden=true;host.replaceChildren();trigger?.focus()});
@@ -35,8 +35,8 @@ function showCrossTrend(host,spec,results,failed,code,trigger){
  host.append(el('p','沿用已讀取的 '+first+'–'+last+' 年數據，不另行查詢。'),controls,method,legend,plot,detail);
  let sets=[],highlight,start=first;
  const format=v=>v===null?'—':mode.s.value==='raw'?String(v):derived.format(v);
- function showYear(y){
-  year.s.value=String(y);highlight?.(Number(y));const list=el('ul');let shown=0;
+ function showYear(y,reveal=false){
+  year.s.value=String(y);highlight?.(Number(y),reveal);const list=el('ul');let shown=0;
   for(const {r,rows} of sets){
    const p=rows.find(v=>v.year===Number(y)),raw=r.rows.find(v=>v.year===Number(y));
    if(chartable(p))shown++;
@@ -51,7 +51,7 @@ function showCrossTrend(host,spec,results,failed,code,trigger){
   start=indexed?b:first;
   base.l.hidden=!indexed;
   sets=available.map(r=>({r,i:spec.economies.indexOf(r.economy),rows:projectRows(r.rows,m,unit,start).filter(p=>p.year>=start)}));
-  const y=+year.s.value;year.s.replaceChildren(...options(Array.from({length:last-start+1},(_,i)=>start+i)).map(([v,t])=>{const o=el('option',t);o.value=v;return o}));
+  const y=+year.s.value;year.s.replaceChildren(...optionNodes(options(Array.from({length:last-start+1},(_,i)=>start+i))));
   year.s.value=String(y>=start&&y<=last?y:last);
   drawPlot();
  }
@@ -63,7 +63,7 @@ function showCrossTrend(host,spec,results,failed,code,trigger){
   showYear(year.s.value);
  }
  type.s.addEventListener('change',drawPlot);
- mode.s.addEventListener('change',draw);base.s.addEventListener('change',draw);year.s.addEventListener('change',()=>showYear(year.s.value));draw();
+ mode.s.addEventListener('change',draw);base.s.addEventListener('change',draw);year.s.addEventListener('change',()=>showYear(year.s.value,true));draw();
  if(years.length>1){
   const a=select('cross-trend-from','期間起始年',options(years)),b=select('cross-trend-to','期間結束年',options(years)),summary=el('div');
   a.s.value=String(years[0]);b.s.value=String(years.at(-1));host.append(el('h4','共同年份期間變化'),a.l,b.l,summary);

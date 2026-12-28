@@ -38,17 +38,16 @@ export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,include
   if(!vals.length){plot.append(html('p','目前顯示方式及經濟體沒有可繪製數據。'));return}
   if(includeZero||columns)vals.push(0);
   const [W,H,L,R,T,B]=small?[400,180,74,380,16,140]:[700,280,112,678,20,228];
-  const band=(R-L)/(last-first+1),inset=columns||inspectYear!==undefined?band/2:0;
+  const band=(R-L)/(last-first+1),inset=columns||inspectYear!==undefined||first===last?band/2:0;
   const scale=plotScale(vals,first,last,L+inset,R-inset,T,B),{lo,hi,x}=scale;
   const n=rankCount,rank=n>=2,ticks=rank?n===2?[1,2]:[1,Math.ceil(n/2),n]:scale.ticks,labels=rank?ticks.map(v=>'第 '+v+' 名'):scale.labels,y=rank?v=>T+(v-1)/(n-1)*(B-T):scale.y;
   const graph=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':(rank?'逐年固定樣本排名，第 1 名在上方':columns?'從零起算的年度長條圖':'逐年數據趨勢')+' · '+unit+(onYear?'；可用查看年份選單讀取精確資料':'；精確資料見原值表')});
   const line=(x1,y1,x2,y2,cls,stroke,dash='')=>graph.append(svg('line',{x1,y1,x2,y2,class:cls,stroke,'pointer-events':'none','stroke-width':cls==='query-trend'?2.5:1,...(dash?{'stroke-dasharray':dash}:{})}));
   const label=(t,px,py,anchor)=>graph.append(svg('text',{x:px,y:py,'text-anchor':anchor,'font-size':12,fill:'#182638'},t));
-  let highlight;
-  if(inspectYear!==undefined){
-   highlight=svg('rect',{class:'query-year-highlight',x:x(inspectYear)-inset,y:T,width:band,height:B-T,fill:'#e3eff0','pointer-events':'none'});
-   graph.append(highlight);
-  }
+  const highlight=inspectYear===undefined?null:
+   svg('rect',{class:'query-year-highlight','data-selected-year':inspectYear,x:x(inspectYear)-inset,y:T,width:band,height:B-T,fill:'#e3eff0','pointer-events':'none'});
+  if(highlight)graph.append(highlight);
+
   ticks.forEach((n,i)=>{const py=y(n);line(L,py,R,py,'query-grid','#dce4ed');label(labels[i],L-8,py+4,'end')});
   if(!rank&&(includeZero||columns||lo<0&&hi>0))line(L,y(0),R,y(0),'query-zero','#607185','4 3');
   line(L,B,R,B,'query-axis','#607185');line(L,T,L,B,'query-axis','#607185');
@@ -61,7 +60,7 @@ export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,include
    }
    graph.append(mark);
   };
-  if(highlight)for(let year=first;year<=last;year++){
+  if(highlight&&onYear)for(let year=first;year<=last;year++){
    bindYear(svg('rect',{class:'query-year-target',x:x(year)-inset,y:T,width:band,height:B-T,'data-inspect-year':year,fill:'transparent'}),year);
   }
   const groupWidth=Math.min(56,band*.8),slot=groupWidth/sets.length;
@@ -82,7 +81,16 @@ export function renderTrendPlot(plot,sets,{first,last,unit,format,onYear,include
    }
   }
   plot.append(graph);
-  if(highlight)return year=>highlight.setAttribute('x',String(x(year)-inset));
+  if(highlight)return (year,reveal=false)=>{
+   const left=x(year)-inset;
+   highlight.setAttribute('x',String(left));
+   highlight.setAttribute('data-selected-year',String(year));
+   if(reveal&&plot.scrollWidth>plot.clientWidth){
+    const ratio=graph.clientWidth/W, start=left*ratio, end=(left+band)*ratio;
+    if(start<plot.scrollLeft)plot.scrollLeft=start;
+    else if(end>plot.scrollLeft+plot.clientWidth)plot.scrollLeft=end-plot.clientWidth;
+   }
+  };
 }
 export function comparisonControls({primary,byIndicator=false,query,inputs,extra=[],run,clear,retry,reuse,message,active,resetView,render,automation}){
  const key=byIndicator?'indicator':'economy',catalog=byIndicator?INDICATORS:ECONOMIES;

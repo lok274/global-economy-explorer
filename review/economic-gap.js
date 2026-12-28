@@ -48,10 +48,10 @@ function mountEconomicGap(host,{available,absent,years,unit,first,last}){
   content.append(el('h4','共同年份差距幅度變化'));
   if(years.length>1)content.append(a.l,b.l,summary);
   else content.append(el('p','不足兩個全組共同非 F 有值年份；僅顯示各組同年差距，不作全組期間收斂比較。'));
-  let sets=[];
+  let sets=[],highlight;
   const fmt=v=>v===null?'—':derived.format(v),raw=p=>p?String(p.value??'—')+' '+unit+'（'+statusLabel(p)+'）':'—（未回傳）';
-  function showYear(y){
-   year.s.value=String(y);const list=el('ul');
+  function showYear(y,reveal=false){
+   year.s.value=String(y);highlight?.(Number(y),reveal);const list=el('ul');
    for(const {r,rows} of sets){const p=rows.find(x=>x.year===Number(y));if(p)list.append(el('li',ECONOMIES[r.economy]+' − '+ECONOMIES[reference.s.value]+'：'+fmt(p.value)+(p.value===null?'（'+p.reason+'）':' '+gapUnit(mode.s.value,unit))+'；原值 '+raw(p.other)+' ／ 基準 '+raw(p.ref)))}
    detail.replaceChildren(el('strong',y+' 年'),list);
   }
@@ -72,9 +72,9 @@ function mountEconomicGap(host,{available,absent,years,unit,first,last}){
    note.textContent='基準：'+ECONOMIES[ref.economy]+'。'+(m==='relative'?'（比較值／基準值 − 1）×100；基準須為正值、比較值非負。':'比較值 − 基準值；'+(unit==='%'?'百分比相減為百分點。':'保留原單位。'))+' 零表示相同；正負只表示數值高低。缺值／未回傳／F 預測不計算、不跨缺口連線。差距收窄按兩端點絕對幅度判定，不代表福利改善或統計上的長期收斂；非 F 不代表已核實實績。';
    sets=available.filter(r=>r!==ref).map(r=>({r,i:available.indexOf(r),rows:gapRows(ref,r,unit,m)}));
    legend.replaceChildren(...sets.map(({r,i})=>{const e=el('span',ECONOMIES[r.economy]);e.setAttribute('style','border-left:5px solid '+COLORS[i]+';padding-left:6px');return e}));
-   renderTrendPlot(plot,sets,{first,last,unit:u,format:fmt,onYear:showYear,includeZero:true});showYear(year.s.value);period();
+   highlight=renderTrendPlot(plot,sets,{first,last,unit:u,format:fmt,onYear:showYear,includeZero:true,inspectYear:Number(year.s.value)});showYear(year.s.value);period();
   }
-  reference.s.addEventListener('change',draw);mode.s.addEventListener('change',draw);year.s.addEventListener('change',()=>showYear(year.s.value));a.s.addEventListener('change',period);b.s.addEventListener('change',period);draw();
+  reference.s.addEventListener('change',draw);mode.s.addEventListener('change',draw);year.s.addEventListener('change',()=>showYear(year.s.value,true));a.s.addEventListener('change',period);b.s.addEventListener('change',period);draw();
  }
  box.addEventListener('toggle',open);
 }

@@ -4,7 +4,6 @@ export const chartTypes=[['auto','自動選擇'],['line','趨勢折線'],['colum
 export function trendChart(type,sets,first,last){
  if(type!=='auto')return {columns:type==='columns',reason:''};
  if(first===last)return {columns:true,reason:'自動選擇年度長條：目前只查看一年。'};
- if(last-first>=12)return {columns:false,reason:'自動選擇折線：較長期間較易沿時間軸閱讀。'};
  return hasTrendSegment(sets)
   ?{columns:false,reason:'自動選擇折線：有相鄰的非 F 數值可連線。'}
   :{columns:true,reason:'自動選擇年度長條：沒有相鄰的非 F 數值可連線。'};
