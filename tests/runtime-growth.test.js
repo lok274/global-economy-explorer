@@ -101,6 +101,12 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
  assert.equal(projectRuntimeFile(file,src,'metadata'),src);
  assert.throws(()=>projectRuntimeFile(file,angleSource,'review'),/incomplete/);
  assert.throws(()=>projectRuntimeFile(file,Buffer.from(src.toString().replace('"gdp_nominal": {','"gdp_nominal": {}, "gdp_nominal": {')),'asset'),/canonical/);
+ const govFile='data/governance-index.js',govSource=fs.readFileSync(path.join(root,govFile));
+ const govPacked=projectRuntimeFile(govFile,govSource,'governance');
+ assert.ok(govPacked.length<govSource.length);
+ assert.equal(projectRuntimeFile(govFile,govSource,'asset'),govSource);
+ assert.throws(()=>projectRuntimeFile(govFile,Buffer.from('const GOVERNANCE_INDEX = {"a":1,"a":2};\n'),'governance'),/canonical/);
+ const originalGovernance=await import('../'+govFile);
  const catalog=await import('../data/catalog.js');let checkedCopies=0;
  const fixture=rows=>Buffer.from('const RESEARCH_ANGLE_CATALOG = '+rows+';\n');
  assert.throws(()=>projectAngles(fixture('[{"x":1,"x":2}]')),/canonical/);
@@ -135,6 +141,10 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
    assert.deepEqual(fs.readFileSync(path.join(root,prefix,file)),packed);
    const copy=await import('../'+prefix+file);
    assert.deepEqual({...copy},{...catalog});checkedCopies++;
+  }
+  if(page==='governance.html'){
+   assert.deepEqual(fs.readFileSync(path.join(root,prefix,govFile)),govPacked);
+   assert.deepEqual({...await import('../'+prefix+govFile)},{...originalGovernance});
   }
   if(files.includes(angleFile)){
    const version=fs.readFileSync(path.join(root,prefix,angleFile));
