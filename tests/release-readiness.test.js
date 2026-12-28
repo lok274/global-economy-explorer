@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),p=require('./fixtures/legacy-publication-fixture');
 const {readModel,validatePacket,gitBlobSha}=require('../scripts/review/packet');
 const {runSiteTest}=require('./esm-harness');
+const publication=require('../scripts/publication/pipeline');
 const NOW=new Date('2026-12-19T00:00:00Z'),start=new Date('2026-12-18T13:00:00Z'),at=new Date('2026-12-18T13:05:00Z');
 let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=x=>{assert.ok(x);n++};
 (async()=>{
@@ -62,7 +63,10 @@ let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=x=>{assert.ok(x);n++};
  `,['bundle','mappings','ids','empty'],[candidate.bundle,p.mappings(candidate.bundle),{h:h.id,s:s.id,u:u.id},p.empty()]);n+=res;
  const rollback=await p.rollbackPlan({previous:candidate.bundle,activeId:'fixture-release',target:p.empty(),targetId:null,baseSha:'c'.repeat(40),prNumber:123,publicationDate:'2026-12-18',reason:'Synthetic rollback only'});
  eq(p.counts(rollback.bundle),{reported:0,estimate:0,forecast:0});eq(p.hash(rollback.bundle),p.hash(p.empty()));
- eq(PUBLICATION_STATE.counts,{reported:0,estimate:0,forecast:0});
+ const live=await publication.verifyReleaseGate();
+ eq(PUBLICATION_STATE.counts,publication.counts(live.bundle));
+ eq(PUBLICATION_STATE.activeReleaseId,live.activeId);
+ eq(PUBLICATION_STATE.snapshotSha256,publication.hash(live.bundle));
  for(let i=0;i<protectedPaths.length;i++)eq(fs.readFileSync(protectedPaths[i]),original[i]);
  console.log('Release readiness and research activation: '+n+' checks passed; rehearsal only, formal files byte-identical.');
 })().catch(e=>{console.error(e);process.exitCode=1});
