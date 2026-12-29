@@ -11,16 +11,16 @@ const LINEAGE_INDEX = {
     "sources": 2,
     "missing": 6,
     "crosschecked": 1287,
-    "active": 75,
+    "active": 129,
     "claims": 0,
-    "transactions": 3,
+    "transactions": 4,
     "submissions": 0
   },
-  "activeReleaseId": "release-9412f9257925afd3e4725135",
+  "activeReleaseId": "release-8d7f93923cd91735f3d21fb8",
   "ledger": {
     "path": "data/publication-ledger.json",
-    "sha256": "a29cef5bdf30fbe075d63f727e0e27318ded823fbce31ccb35aef6cea5aad3fb",
-    "bytes": 1786
+    "sha256": "d903ed3c99cac7c0f5fcde76e76313a3db922a01c105aed6d1b278eb404a812a",
+    "bytes": 2372
   },
   "releases": [
     {
@@ -72,6 +72,24 @@ const LINEAGE_INDEX = {
       "evidence": {
         "key": "hk-csd-real-growth-1962-2025-2026-11-13",
         "sha256": "a9baae10f8d82b37ce37511fb2dcf6231a91a913e0fffc73e87df67876cadad3",
+        "policy": "hk-csd-gdp-1"
+      },
+      "review": null,
+      "authorization": null
+    },
+    {
+      "id": "release-8d7f93923cd91735f3d21fb8",
+      "kind": "promote",
+      "date": "2026-12-29",
+      "previousReleaseId": "release-9412f9257925afd3e4725135",
+      "targetReleaseId": null,
+      "planSha256": "d6bb8bde88fccd7e78549a8e3daafc19729c907bbbec3bc1d1b29397c8615cef",
+      "snapshotSha256": "df59423b60bb9cee2a7d603cdd3a958bc435caf888c51f116d93a2022532c7c3",
+      "batchId": null,
+      "packetSha256": null,
+      "evidence": {
+        "key": "hk-csd-gdp-1961-2025-2026-11-13",
+        "sha256": "f676a37295c48e862459628603f9966847e60ac07d5fbb9850d8ceeb3e79a3bf",
         "policy": "hk-csd-gdp-1"
       },
       "review": null,

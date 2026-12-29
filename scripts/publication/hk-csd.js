@@ -5,6 +5,7 @@ const { sha256, requireOk: ok } = require('../review/packet');
 
 const KEY = 'hk-csd-gdp-2024-2026-11-13';
 const SERIES_KEY = 'hk-csd-gdp-2015-2025-2026-11-13';
+const HISTORY_KEY = 'hk-csd-gdp-1961-2025-2026-11-13';
 const GROWTH_KEY = 'hk-csd-real-growth-1962-2025-2026-11-13';
 const POLICY = 'hk-csd-gdp-1';
 const CATALOG_ID = 'HK-CSD-GDP';
@@ -30,8 +31,10 @@ const EXTRACTS = {
     sha256: 'a9baae10f8d82b37ce37511fb2dcf6231a91a913e0fffc73e87df67876cadad3' },
   [KEY]: { file: 'hk-gdp-2024.json', firstYear: 2024, lastYear: 2024,
     sha256: '8e1617f4046205c7db736cd6911b8435b06d0ef8b138ff54b27fafdb0bf97cf1' },
-  [SERIES_KEY]: { file: 'hk-gdp-2015-2025.json', firstYear: 2015, lastYear: 2025,
-    sha256: 'd99a52d5ee33716fb87569fd0376f3f5e1e76e066a74a4f2c2657ea43f869677' }
+  [SERIES_KEY]: { file: 'hk-gdp-2015-2025.json', firstYear: 2015, lastYear: 2025, extends: KEY,
+    sha256: 'd99a52d5ee33716fb87569fd0376f3f5e1e76e066a74a4f2c2657ea43f869677' },
+  [HISTORY_KEY]: { file: 'hk-gdp-1961-2025.json', firstYear: 1961, lastYear: 2025, extends: SERIES_KEY,
+    sha256: 'f676a37295c48e862459628603f9966847e60ac07d5fbb9850d8ceeb3e79a3bf' }
 };
 
 function readEvidence(key) {
@@ -127,28 +130,33 @@ function importBatch(key, publicationDate, previous) {
     publishedAt: publicationDate
   };
 
-  const extension = key === SERIES_KEY;
-  if (extension) {
-    const { proof: pilot } = readEvidence(KEY);
-    const pilotRow = proof.dataSet.find(row => row.period === '2024');
-    ok(proof.responseSha256 === pilot.responseSha256 && proof.retrievedAt === pilot.retrievedAt &&
-      proof.url === pilot.url && JSON.stringify(pilotRow) === JSON.stringify(pilot.dataSet[0]),
-    'The annual series must come from the exact pilot response');
-    const activePilot = previous.observations.reported.find(row => row.id === 'obs-' + KEY);
-    ok(activePilot?.sourceRef === SOURCE_REF && activePilot.value === pilotRow.figure &&
-      previous.sources.some(source => source.id === SOURCE_REF &&
-        source.version === proof.tableId + '-' + proof.releaseDate),
-    'The unchanged 2024 pilot must be active before extending the series');
+  const priorKey = EXTRACTS[key].extends;
+  const retained = new Set();
+  if (priorKey) {
+    const { proof: prior } = readEvidence(priorKey);
+    ok(proof.responseSha256 === prior.responseSha256 && proof.retrievedAt === prior.retrievedAt &&
+      proof.url === prior.url, 'The annual series must come from the same C&SD response');
+    const active = new Map(previous.observations.reported.map(row => [row.id, row]));
+    const byPeriod = new Map(proof.dataSet.map(row => [row.period, row]));
+    for (const row of prior.dataSet) {
+      ok(JSON.stringify(byPeriod.get(row.period)) === JSON.stringify(row), 'Changed overlap in ' + row.period);
+      const current = active.get('obs-' + series.prefix + row.period + '-' + proof.releaseDate);
+      ok(current?.sourceRef === series.sourceRef && current.seriesCode === series.seriesCode &&
+        current.value === row.figure, 'Missing or changed prior GDP observation for ' + row.period);
+      retained.add(row.period);
+    }
+    ok(previous.sources.some(source => source.id === series.sourceRef &&
+      source.version === proof.tableId + '-' + proof.releaseDate), 'Missing prior C&SD source version');
   }
 
-  const annualRecords = proof.dataSet.filter(row => !extension || row.period !== '2024')
+  const annualRecords = proof.dataSet.filter(row => !retained.has(row.period))
     .map(row => buildAnnualRecords(proof, row, editorial, series));
   return {
-    sources: extension ? [] : [buildSource(proof, editorial, series)],
+    sources: priorKey ? [] : [buildSource(proof, editorial, series)],
     citations: annualRecords.map(row => row.citation),
     observations: annualRecords.map(row => row.observation),
     evidenceSha256
   };
 }
 
-module.exports = { KEY, SERIES_KEY, GROWTH_KEY, POLICY, CATALOG_ID, importBatch };
+module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, POLICY, CATALOG_ID, importBatch };

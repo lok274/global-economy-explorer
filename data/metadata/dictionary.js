@@ -169,7 +169,7 @@ export const RECORDS = [
     "angleIds": [],
     "versions": [],
     "stagedVersionRows": 0,
-    "formalCount": 11,
+    "formalCount": 65,
     "approvedMappings": [
       {
         "indicatorId": "gdp_nominal_hkd",

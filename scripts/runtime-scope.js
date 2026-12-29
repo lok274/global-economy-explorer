@@ -68,7 +68,9 @@ function compactJsonLiterals(bytes,names){
 function annualRows(records){
  const runs=[];
  for(const record of records){
-  if(!runs.length||runs.at(-1)[0].sourceRef!==record.sourceRef)runs.push([]);
+  // Historical additions may share a source but have different review dates.
+  const prior=runs.at(-1)?.[0];
+  if(!prior||prior.sourceRef!==record.sourceRef||prior.publishedAt!==record.publishedAt)runs.push([]);
   runs.at(-1).push(record);
  }
  const groups=runs.map(rows=>{
@@ -83,6 +85,18 @@ function annualRows(records){
     }
    }
    const index=values[0].length;
+   // Most annual rows carry the same revision note. Share repeated strings
+   // only when the lookup and indices together are smaller than the literals.
+   if(column.every(value=>typeof value==='string')){
+    const dictionary=new Map();
+    for(const value of column)if(!dictionary.has(value))dictionary.set(value,dictionary.size);
+    const indices=column.map(value=>dictionary.get(value));
+    const lookup=JSON.stringify([...dictionary.keys()])+'[row['+index+']]';
+    if(Buffer.byteLength(lookup+JSON.stringify(indices))<Buffer.byteLength(JSON.stringify(column))){
+     indices.forEach((value,i)=>values[i].push(value));
+     return lookup;
+    }
+   }
    column.forEach((value,i)=>values[i].push(value));
    return 'row['+index+']';
   }

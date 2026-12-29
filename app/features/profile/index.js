@@ -7,7 +7,7 @@ import { render, setView } from "../../core/router.js";
 import { state, updateState } from "../../core/state.js";
 import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
 import { renderProfileEconomicDemography } from "./panels-economic-demography.js";
-import { bindGrowthRange, renderOfficialGDPTrend } from "./gdp-trend.js";
+import { bindGDPRange, renderOfficialGDPTrend } from "./gdp-trend.js";
 import { renderProfileFutureCapabilities } from "./panels-future-capabilities.js";
 import { renderProfileLivingFinanceTax } from "./panels-living-finance-tax.js";
 import { renderProfileResilienceInstitutions } from "./panels-resilience-institutions.js";
@@ -415,7 +415,8 @@ function switchPerspective(perspId) {
 }
 
 function bindProfileEvents(){
-  bindGrowthRange(state.activeEconomyId);
+  bindGDPRange(state.activeEconomyId, 'gdp_growth', 'gdp-growth-range');
+  bindGDPRange(state.activeEconomyId, 'gdp_nominal_hkd', 'gdp-nominal-range');
   const profSwitch = document.getElementById('profile-economy-switch');
   if (profSwitch) profSwitch.addEventListener('change', e => openEconomyProfile(e.target.value, state.activeModuleId));
   const trendSel = document.getElementById('profile-trend-select');
