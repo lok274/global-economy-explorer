@@ -63,7 +63,51 @@ function compactJsonLiterals(bytes,names){
  need(seen.size===names.length,'incomplete data module');
  return Buffer.from(output);
 }
+// Keep a single literal for shared fields in each run of annual observations
+// or citations. Each map call creates fresh objects, including nested locators.
+function annualRows(records){
+ const runs=[];
+ for(const record of records){
+  if(!runs.length||runs.at(-1)[0].sourceRef!==record.sourceRef)runs.push([]);
+  runs.at(-1).push(record);
+ }
+ const groups=runs.map(rows=>{
+  const values=rows.map(()=>[]);
+  function field(column){
+   const first=column[0],literal=JSON.stringify(first);
+   if(column.every(value=>JSON.stringify(value)===literal))return literal;
+   if(first&&typeof first==='object'&&!Array.isArray(first)){
+    const keys=Object.keys(first);
+    if(column.every(value=>value&&JSON.stringify(Object.keys(value))===JSON.stringify(keys))){
+     return '{'+keys.map(key=>JSON.stringify(key)+':'+field(column.map(value=>value[key]))).join(',')+'}';
+    }
+   }
+   const index=values[0].length;
+   column.forEach((value,i)=>values[i].push(value));
+   return 'row['+index+']';
+  }
+  const shape=field(rows);
+  const packed=JSON.stringify(values)+'.map(row=>('+shape+'))';
+  const plain=JSON.stringify(rows);
+  return Buffer.byteLength(packed)<Buffer.byteLength(plain)?packed:plain;
+ });
+ return '['+groups.map(group=>'...'+group).join(',')+']';
+}
+function compactPublication(bytes,name){
+ const source=bytes.toString('utf8');
+ const prefix='const '+name+' = Object.freeze(';
+ const start=source.indexOf(prefix),end=source.lastIndexOf(');');
+ need(start>=0&&end>start&&Buffer.from(source).equals(bytes),'unexpected publication module');
+ const json=source.slice(start+prefix.length,end);
+ const data=JSON.parse(json);
+ need(JSON.stringify(data,null,2)===json&&!json.includes('"__proto__":'),'expected canonical publication JSON');
+ const packed=name==='REPORTED_OBSERVATIONS'?annualRows(data):
+  '{"sources":'+JSON.stringify(data.sources)+',"citations":'+annualRows(data.citations)+',"claims":'+JSON.stringify(data.claims)+'}';
+ return Buffer.from(source.slice(0,start+prefix.length)+packed+source.slice(end));
+}
 function projectRuntimeFile(file,bytes,kind){
+ if(kind==='asset'&&file==='data/partitions/published/reported.js')return compactPublication(bytes,'REPORTED_OBSERVATIONS');
+ if(kind==='asset'&&file==='data/evidence-registry.js')return compactPublication(bytes,'EVIDENCE_REGISTRY');
  if((kind==='review'||kind==='asset')&&file==='data/catalog.js')return compactJsonLiterals(bytes,['INDICATORS','ECONOMY_IDENTITIES']);
  if(kind==='governance'&&file==='data/governance-index.js')return compactJsonLiterals(bytes,['GOVERNANCE_INDEX']);
  if(file===SCOPE_FILE)return Buffer.from(PAGE_SCOPE_MODULE);

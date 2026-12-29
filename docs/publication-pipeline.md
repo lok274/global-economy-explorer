@@ -10,13 +10,19 @@
 - **正式觀測**由摘錄、來源紀錄及逐筆引證組成。匯入規則核對表號、數列、港元單位、回應雜湊及每年的原表標記。擴展版須以完整的 2024 年試行紀錄為起點。世界銀行 WDI 仍按其原有唯讀政策處理。
 - **發布交易**連接上一筆交易、可信的 `gh-pages` 提交和新快照。採用現有 GitHub 驗證與部署流程。瀏覽器按正式分區讀取資料，開啟香港的「正式已公布統計」即可看到港元 GDP 卡片。
 
+## 香港實質 GDP 按年增長率
+
+表 310-31001 的 2026 年 11 月 13 日版本另有 1962–2025 年共 64 筆年度實質增長率。2026 年 12 月 29 日另行擷取這個數列，保留獨立的回應雜湊和引證。選取年度（Y）、環比物量計算的 GDP（CON）及按年百分比（Year-on-year % change）。直接照錄百分比至一位小數，1961 年的 N.A. 保留為缺值。2024、2025 年標 r，其他年份的標記欄留白。
+
+研究頁預設顯示完整歷史，可切換至 2015–2025 年對照名義 GDP。展開逐年表即可查看所有數值及修訂標記。兩個時段共用已載入的正式研究數據。
+
 ## 本機預覽及暫存
 
 以當時可信的 `gh-pages` SHA 作為 `BASE_SHA`，並以實際發布日期替換 `YYYY-MM-DD`。在獨立分支執行。先執行預覽核對來源、金額及正式分區，再執行暫存。程式會以一次 Git 補丁暫存正式分區和交易紀錄，隨即離線重播核對。暫存命令只修改本機分支。
 
 ```text
-node scripts/wdi-publication.js preview-add hk-csd-gdp-2015-2025-2026-11-13 BASE_SHA YYYY-MM-DD
-node scripts/wdi-publication.js stage-add hk-csd-gdp-2015-2025-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js preview-add hk-csd-real-growth-1962-2025-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js stage-add hk-csd-real-growth-1962-2025-2026-11-13 BASE_SHA YYYY-MM-DD
 node scripts/wdi-publication.js verify-chain BASE_SHA
 npm run maintenance:prepare
 npm run maintenance:apply

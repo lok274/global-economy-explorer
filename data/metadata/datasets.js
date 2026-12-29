@@ -193,20 +193,20 @@ export const RECORDS = [
     "id": "formal-ledger",
     "name": "正式發布資料集",
     "status": "formal",
-    "releaseId": "release-256aeea5b2d267f6e5262067",
+    "releaseId": "release-9412f9257925afd3e4725135",
     "ledger": {
       "path": "data/publication-ledger.json",
-      "sha256": "e7bf8e0212d43575b8cf452fbf6c278556ab813547a657770d55a794e1423987",
-      "bytes": 1192
+      "sha256": "a29cef5bdf30fbe075d63f727e0e27318ded823fbce31ccb35aef6cea5aad3fb",
+      "bytes": 1786
     },
     "counts": {
-      "reported": 11,
+      "reported": 75,
       "estimate": 0,
       "forecast": 0
     },
-    "formalCount": 11,
+    "formalCount": 75,
     "claims": 0,
-    "transactions": 2
+    "transactions": 3
   },
   {
     "kind": "dataset",

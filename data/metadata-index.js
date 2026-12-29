@@ -5,10 +5,10 @@ export const METADATA_INDEX = {
   "scope": "public-metadata-only",
   "ledger": {
     "path": "data/publication-ledger.json",
-    "sha256": "e7bf8e0212d43575b8cf452fbf6c278556ab813547a657770d55a794e1423987",
-    "bytes": 1192
+    "sha256": "a29cef5bdf30fbe075d63f727e0e27318ded823fbce31ccb35aef6cea5aad3fb",
+    "bytes": 1786
   },
-  "activeReleaseId": "release-256aeea5b2d267f6e5262067",
+  "activeReleaseId": "release-9412f9257925afd3e4725135",
   "coverageStatus": {
     "not_started": "未建立專屬記錄",
     "overview": "概覽／候選文字",
@@ -28,13 +28,13 @@ export const METADATA_INDEX = {
     "series": 5,
     "versionedObservations": 1430,
     "missing": 6,
-    "formal": 11,
+    "formal": 75,
     "claims": 0,
     "mappedAngles": 48,
     "stagedAngles": 5,
-    "formalLinkedAngles": 0,
+    "formalLinkedAngles": 1,
     "registeredIndicators": 5,
-    "approvedMappings": 1,
+    "approvedMappings": 2,
     "coverage": {
       "not_started": 286,
       "overview": 208,
@@ -65,18 +65,18 @@ export const METADATA_INDEX = {
     },
     {
       "path": "data/partition-inventory.json",
-      "sha256": "1b996cc7c43f42e3bfcc468e9a25a6ff05ee3012304c81d3da3b47c884307ab9",
+      "sha256": "715873557395724e32639443ccc82a8f636f1b4e061c9ff6182270a8d5a4cdfd",
       "bytes": 11170
     },
     {
       "path": "data/lineage-index.js",
-      "sha256": "bb9863b0453c399134f2bc98cf3fc2e5fc1d7797553ba1c9e7bec3683bf0356b",
-      "bytes": 31073
+      "sha256": "7399f4ae7413fadecadd324d15ef20f902b034db0a8945e87a2d2c0d63ad492c",
+      "bytes": 31768
     },
     {
       "path": "data/publication-state.js",
-      "sha256": "2e5f21b89c1100f4c0fb8cf8197e7a75f8428ca722d899b68264a97457bfe1d9",
-      "bytes": 761
+      "sha256": "bb018bbf440cf2c3717c4c12dfbb51d4bde84f552ad8c6f20a0a7991332f2558",
+      "bytes": 971
     },
     {
       "path": "schemas/evidence-bundle.schema.json",
@@ -87,18 +87,18 @@ export const METADATA_INDEX = {
   "partitions": [
     {
       "path": "data/metadata/datasets.js",
-      "sha256": "d9f429131040ddb127cafda88cb701f1d2f27a3b6b80171fc54ffc77a69ba860",
+      "sha256": "1ddfad880e3eb755db03acded22a9c3ec5d086c11fec854d594f50186a3bf397",
       "bytes": 49023
     },
     {
       "path": "data/metadata/dictionary.js",
-      "sha256": "9989594ba37fbb2d8977d30600fdd4a0647f3b39602ed573e0c41417721e4f47",
-      "bytes": 65163
+      "sha256": "73fce2ca6446d101f3cf73f55cee9e282a9fcf836bf6a312753661ee9cc49681",
+      "bytes": 65412
     },
     {
       "path": "data/metadata/angles.js",
-      "sha256": "90b8fde3f4ce4dae3a8d72e466c6ec7dbcd449b6f10a23472f3eccac0f09dba0",
-      "bytes": 117538
+      "sha256": "6a81fff0716f4d2862a51bc9f2dfea08212efbd75a768877059a8f8a05ffa3f0",
+      "bytes": 117545
     },
     {
       "path": "data/metadata/reference.js",

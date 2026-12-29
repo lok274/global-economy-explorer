@@ -139,3 +139,4 @@
 
 /* Keep long research indicator labels within narrow profile cards. */
 #research-profile-page select{max-width:100%}
+#research-profile-page article[data-observation-status]{overflow-wrap:anywhere}

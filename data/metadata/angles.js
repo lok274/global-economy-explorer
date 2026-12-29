@@ -622,7 +622,7 @@ export const RECORDS = [
       "NY.GDP.MKTP.KD.ZG"
     ],
     "registeredVersionCount": 2,
-    "formalObservationCount": 0,
+    "formalObservationCount": 64,
     "counts": {
       "not_started": 0,
       "overview": 0,
@@ -636,7 +636,7 @@ export const RECORDS = [
     },
     "auditSummary": "2019–2024 GDP 增長示範、時間軸",
     "nextStep": "實績、長期與季度週期、增長來源",
-    "status": "staging"
+    "status": "formal-linked"
   },
   {
     "kind": "angle",
