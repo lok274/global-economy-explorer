@@ -3,6 +3,10 @@ import { renderTrendLineSvg } from "../../components/charts.js";
 import { escapeHtml, formatMetricValue } from "../../core/format.js";
 
 const trends = {
+  gdp_deflator: {
+    id: 'official-gdp-deflator', rangeId: 'gdp-deflator-range',
+    title: '香港本地生產總值內含平減物價指數（GDP 平減指數）', column: 'GDP 平減指數'
+  },
   gdp_growth: {
     id: 'official-gdp-growth', rangeId: 'gdp-growth-range',
     title: '香港實質 GDP 按年增長率', column: '按年增長率'

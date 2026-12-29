@@ -11,6 +11,7 @@ const PER_CAPITA_KEY = 'hk-csd-gdp-pc-1961-2025-2026-11-13';
 const PC_GROWTH_KEY = 'hk-csd-gdp-pc-real-growth-1962-2025-2026-11-13';
 const REAL_KEY = 'hk-csd-real-gdp-1961-2025-2026-11-13';
 const PC_REAL_KEY = 'hk-csd-real-gdp-pc-1961-2025-2026-11-13';
+const DEFLATOR_KEY = 'hk-csd-gdp-deflator-1961-2025-2026-11-13';
 const POLICY = 'hk-csd-gdp-1';
 const CATALOG_ID = 'HK-CSD-GDP';
 const INDICATOR_ID = 'gdp_nominal_hkd';
@@ -58,7 +59,16 @@ const PC_GROWTH = {
   prefix: 'hk-csd-gdp-pc-real-growth-', name: '人均實質本地生產總值按年變動率',
   method: 'hk-csd-gdp-per-capita-chain-volume-yoy'
 };
+const DEFLATOR = {
+  indicatorId: 'gdp_deflator', seriesCode: '310-31001/DEF/Index_2024_100',
+  sourceRef: 'src-' + DEFLATOR_KEY, prefix: 'hk-csd-gdp-deflator-',
+  name: '本地生產總值的內含平減物價指數', unit: '指數（2024 年＝100）',
+  priceBasis: '本地生產總值內含價格', currency: null, baseYear: 2024,
+  method: 'hk-csd-gdp-implicit-price-deflator', rawLabel: 'Index (Year 2024=100)'
+};
 const EXTRACTS = {
+  [DEFLATOR_KEY]: { file: 'hk-gdp-deflator-1961-2025.json', series: DEFLATOR, firstYear: 1961, lastYear: 2025,
+    sha256: '15282d77002f1b832580c7ffa0b8b1db8a0b8a25e0e326b0a0b2420fce959b7f' },
   [PC_REAL_KEY]: { file: 'hk-real-gdp-per-capita-1961-2025.json', series: PC_REAL, firstYear: 1961, lastYear: 2025,
     sha256: '4c871a8c66a7dbbc04dbf74e3ffafdda36cb30466b07e992f96d17b188043dd8' },
   [REAL_KEY]: { file: 'hk-real-gdp-1961-2025.json', series: REAL, firstYear: 1961, lastYear: 2025,
@@ -93,7 +103,11 @@ function readEvidence(key) {
     ok(row.freq === 'Y' && row.period === String(year), 'Missing or duplicate C&SD year ' + year);
     ok(row.sv === series.seriesCode.split('/')[1] && row.svDesc === series.rawLabel,
       'Unexpected GDP measure or unit in ' + year);
-    if (series.unit === '%') {
+    if (series === DEFLATOR) {
+      ok(Number.isFinite(row.figure) && row.figure > 0 && Number.isSafeInteger(row.figure * 10),
+        'Expected a positive annual GDP deflator to one decimal place');
+      if (year === series.baseYear) ok(row.figure === 100, 'Expected GDP deflator reference year to equal 100');
+    } else if (series.unit === '%') {
       ok(Number.isFinite(row.figure) && Number.isSafeInteger(row.figure * 10), 'Expected annual real GDP growth in percent');
     } else ok(Number.isSafeInteger(row.figure) && row.figure > 0, 'Expected a positive GDP amount');
     // This vintage marks only 2024 and 2025 with r within the selected historical series.
@@ -158,17 +172,19 @@ function importBatch(key, publicationDate, previous) {
   const { proof, series, evidenceSha256 } = readEvidence(key);
   const retrievedAt = proof.retrievedAt.slice(0, 10);
   ok(publicationDate >= retrievedAt, 'Publication date precedes source retrieval');
-  if (series.perCapita || series === REAL) {
+  if (series.perCapita || series === REAL || series === DEFLATOR) {
     const { proof: nominal } = readEvidence(HISTORY_KEY);
     ok(proof.responseSha256 === nominal.responseSha256 && proof.retrievedAt === nominal.retrievedAt &&
-      proof.url === nominal.url, 'GDP amounts and per capita series must use the same original response');
+      proof.url === nominal.url, 'Expected the same C&SD response as nominal GDP');
   }
   const editorial = {
     schemaVersion: '1.0.0', publicationStatus: 'published', supersedesId: null,
     editor: '香港政府統計處資料匯入程序', editedAt: retrievedAt,
     review: {
       reviewer: '機器核驗規則 ' + POLICY, reviewedAt: publicationDate,
-      evidenceNote: series.unit === '%'
+      evidenceNote: series === DEFLATOR
+        ? '核對原表摘錄雜湊、年度、GDP 平減指數、基準年及修訂標記。'
+        : series.unit === '%'
         ? '核對原表摘錄雜湊、年度、實質按年百分比及修訂標記。'
         : '離線比對來源摘錄雜湊、表號、年度、數列、港元單位及修訂標記。'
     },
@@ -204,4 +220,4 @@ function importBatch(key, publicationDate, previous) {
   };
 }
 
-module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, POLICY, CATALOG_ID, importBatch };
+module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, DEFLATOR_KEY, POLICY, CATALOG_ID, importBatch };

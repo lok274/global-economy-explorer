@@ -359,7 +359,8 @@ const RESEARCH_ANGLE_CATALOG = [
     ],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
-      "cpi_inflation"
+      "cpi_inflation",
+      "gdp_deflator"
     ],
     "keywords": [
       "通脹",

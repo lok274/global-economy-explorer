@@ -32,13 +32,17 @@
 
 表 310-31001 的年度 CONPGDP 同時列出每人港元金額及按年百分比。選取 HK$ 欄，直接照錄 1961–2025 年的 65 筆人均實質 GDP，以 2024 年為參照年。原表只在 2024、2025 年標 r。這兩項指標沿用同一份 2026 年 12 月 28 日擷取的回應，新增金額的來源版本包含單位代碼 Raw_hkd_d，以保留既有增長率的引證。圖表預設完整歷史，亦可切換到 2015–2025 年，逐年表保留全部年份。
 
+## 香港本地生產總值內含平減物價指數
+
+沿用同一份 2026 年 12 月 28 日擷取的表 310-31001，選取年度 Y、DEF 和 Index (Year 2024=100)，以 2024 年為 100。直接照錄 1961–2025 年 65 筆指數，顯示至一位小數。原表亦有 DEF 按年百分比，匯入時按欄位名稱分開。1961–2023 年修訂欄留白，2024、2025 年標 r。圖表預設完整歷史，可切換至 2015–2025 年，逐年表保留所有年份。
+
 ## 本機預覽及暫存
 
-以當時可信的 `gh-pages` SHA 作為 `BASE_SHA`，並以實際發布日期替換 `YYYY-MM-DD`。在獨立分支執行。先執行預覽核對來源、金額及正式分區，再執行暫存。程式會以一次 Git 補丁暫存正式分區和交易紀錄，隨即離線重播核對。暫存命令只修改本機分支。
+以當時可信的 `gh-pages` SHA 作為 `BASE_SHA`，並以實際發布日期替換 `YYYY-MM-DD`。在獨立分支執行。先執行預覽核對來源、數值及正式分區，再執行暫存。程式會以一次 Git 補丁暫存正式分區和交易紀錄，隨即離線重播核對。暫存命令只修改本機分支。
 
 ```text
-node scripts/wdi-publication.js preview-add hk-csd-real-gdp-pc-1961-2025-2026-11-13 BASE_SHA YYYY-MM-DD
-node scripts/wdi-publication.js stage-add hk-csd-real-gdp-pc-1961-2025-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js preview-add hk-csd-gdp-deflator-1961-2025-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js stage-add hk-csd-gdp-deflator-1961-2025-2026-11-13 BASE_SHA YYYY-MM-DD
 node scripts/wdi-publication.js verify-chain BASE_SHA
 npm run maintenance:prepare
 npm run maintenance:apply
