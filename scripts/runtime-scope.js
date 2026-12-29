@@ -48,23 +48,24 @@ function compactAngleCatalog(bytes){
  const start=match.index+match[0].indexOf('[');
  return Buffer.from(source.slice(0,start)+compact+source.slice(start+match[1].length));
 }
-// The two public entrypoints already ship the reference catalogue. Only
-// compact the two canonical JSON literals. Never rewrite executable JS.
-function compactCatalog(bytes){
+// Compact only the nominated canonical JSON literals in browser copies.
+function compactJsonLiterals(bytes,names){
  const source=bytes.toString('utf8');
- need(Buffer.from(source).equals(bytes),'invalid UTF-8 catalogue');
+ need(Buffer.from(source).equals(bytes),'invalid UTF-8 data module');
  const seen=new Set();
- const output=source.replace(/^const (INDICATORS|ECONOMY_IDENTITIES) = ([\s\S]*?);$/gm,(_,name,json)=>{
+ const declaration=new RegExp('^const ('+names.join('|')+') = ([\\s\\S]*?);$','gm');
+ const output=source.replace(declaration,(_,name,json)=>{
   const records=JSON.parse(json);
   need(!seen.has(name)&&JSON.stringify(records,null,2)===json,'expected canonical '+name);
   seen.add(name);
   return 'const '+name+' = '+JSON.stringify(records)+';';
  });
- need(seen.size===2,'incomplete catalogue');
+ need(seen.size===names.length,'incomplete data module');
  return Buffer.from(output);
 }
 function projectRuntimeFile(file,bytes,kind){
- if((kind==='review'||kind==='asset')&&file==='data/catalog.js')return compactCatalog(bytes);
+ if((kind==='review'||kind==='asset')&&file==='data/catalog.js')return compactJsonLiterals(bytes,['INDICATORS','ECONOMY_IDENTITIES']);
+ if(kind==='governance'&&file==='data/governance-index.js')return compactJsonLiterals(bytes,['GOVERNANCE_INDEX']);
  if(file===SCOPE_FILE)return Buffer.from(PAGE_SCOPE_MODULE);
  if(kind==='review'&&file==='data/research-angles.js')return compactAngleCatalog(bytes);
  return bytes;
