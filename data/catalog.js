@@ -144,6 +144,19 @@ const INDICATORS = {
     "decimals": 0,
     "definition": "香港政府統計處按當時市價及人口平均計算的本地生產總值，以每人港元表示。"
   },
+  "gdp_pc_real_hkd": {
+    "id": "gdp_pc_real_hkd",
+    "name": "人均實質 GDP（以環比物量計算）",
+    "shortName": "人均實質 GDP（環比物量）",
+    "unit": "港元",
+    "priceBasis": "環比物量（2024 年參照）",
+    "frequency": "年度",
+    "seriesCode": "310-31001/CONPGDP/Raw_hkd_d",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": false,
+    "decimals": 0,
+    "definition": "香港政府統計處公布的平均每人實質產出，以 2024 年為參照年，已剔除價格變動的影響。"
+  },
   "gdp_pc_growth": {
     "id": "gdp_pc_growth",
     "name": "人均實質 GDP 按年增長率",

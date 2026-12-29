@@ -55,6 +55,8 @@ ok(ids('中國香港 Hong Kong SAR, China')==='HKG','Hong Kong not misclassified
 ok(ids('EU-27 與德國')==='EUU,DEU','aggregate and member distinguished');
 ok(indIds('名義 GDP 與 GDP growth')==='gdp_nominal,gdp_growth','indicators resolved independently');
 ok(indIds('香港人均名義 GDP（港元）')==='gdp_pc_nominal_hkd'&&indIds('香港人均 GDP PPP')==='gdp_pc_ppp','per capita current HKD and PPP are distinct');
+ok(indIds('香港人均實質 GDP（以環比物量計算）')==='gdp_pc_real_hkd'&&indIds('real GDP per capita')==='gdp_pc_real_hkd','chained GDP amount per person');
+ok(indIds('per capita real GDP growth')==='gdp_pc_growth','real growth per person stays distinct from amount');
 ok(indIds('香港人均實質 GDP 按年增長率')==='gdp_pc_growth'&&indIds('real GDP per capita growth')==='gdp_pc_growth','per capita real growth is distinct from aggregate GDP growth');
 ok(indIds('香港實質 GDP（以環比物量計算）')==='gdp_real_hkd'&&indIds('real GDP')==='gdp_real_hkd','annual chained value');
 ok(indIds('香港實質 GDP 按年增長率')==='gdp_growth'&&indIds('real GDP growth')==='gdp_growth','growth remains distinct from the level');

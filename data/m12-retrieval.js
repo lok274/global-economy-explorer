@@ -18,7 +18,8 @@ const M12_LOCAL_NAMES={USA:['紐約','纽约','加州','加利福尼亞','Califo
 const M12_INDICATOR_ALIASES={
  gdp_nominal:['名義GDP','名义GDP','GDP總量','GDP总量','nominal GDP','GDP (current US$)'],
  gdp_pc_nominal_hkd:['人均名義 GDP','人均名义 GDP','人均 GDP（港元）','nominal GDP per capita (HKD)'],
- gdp_pc_growth:['人均實質 GDP 增長','人均实际 GDP 增长率','人均实际 GDP 同比增长率','real GDP per capita growth','real GDP growth per capita'],
+ gdp_pc_real_hkd:['人均實質 GDP','人均實質本地生產總值','人均实际 GDP','real GDP per capita','per capita real GDP'],
+ gdp_pc_growth:['per capita real GDP growth','人均實質 GDP 增長','人均实际 GDP 增长率','人均实际 GDP 同比增长率','real GDP per capita growth','real GDP growth per capita'],
  gdp_real_hkd:['實質 GDP','香港實質本地生產總值','環比物量','实际 GDP','real GDP','chained dollar GDP'],
  gdp_growth:['實質 GDP 增長','實質 GDP 增長率','實質 GDP 按年增長率','GDP增長率','GDP增长率','GDP增長','GDP增长','經濟增長率','经济增长率','real GDP growth','GDP growth','實質增長率','实际GDP增长率'],
  gdp_pc_ppp:['人均 GDP PPP','PPP人均GDP','人均GDP（購買力平價）','GDP per capita PPP','PPP GDP per capita'],

@@ -19,6 +19,10 @@ const trends = {
     id: 'official-gdp-per-capita', rangeId: 'gdp-per-capita-range',
     title: '香港人均名義 GDP（港元）', column: '人均 GDP（港元）'
   },
+  gdp_pc_real_hkd: {
+    id: 'official-gdp-per-capita-real', rangeId: 'gdp-per-capita-real-range',
+    title: '香港人均實質 GDP（以 2024 年環比物量計算）', column: '人均實質 GDP（港元）'
+  },
   gdp_pc_growth: {
     id: 'official-gdp-per-capita-growth', rangeId: 'gdp-per-capita-growth-range',
     title: '香港人均實質 GDP 按年增長率', column: '人均實質增長率'

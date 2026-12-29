@@ -151,6 +151,15 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
    const copy=await import('../'+prefix+file);
    assert.deepEqual({...copy},{...catalog});checkedCopies++;
   }
+  if(page==='security.html'){
+   const manifest='data/security-integrity.js';
+   const source=fs.readFileSync(path.join(root,manifest));
+   const projected=projectRuntimeFile(manifest,source,'security');
+   assert.ok(projected.length<source.length);
+   assert.deepEqual(fs.readFileSync(path.join(root,prefix,manifest)),projected);
+   assert.equal(JSON.stringify(await import('../'+prefix+manifest)),JSON.stringify(await import('../'+manifest)));
+   assert.throws(()=>projectRuntimeFile(manifest,Buffer.from('const SECURITY_INTEGRITY = {"a":1,"a":2};\n'),'security'),/canonical/);
+  }
   if(page==='governance.html'){
    assert.deepEqual(fs.readFileSync(path.join(root,prefix,govFile)),govPacked);
    assert.equal(JSON.stringify(await import('../'+prefix+govFile)),JSON.stringify(originalGovernance));
