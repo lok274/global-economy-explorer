@@ -570,7 +570,7 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/metadata-index.js",
       "group": "public-operations",
-      "sha256": "85b312e016e3f8b8b0a6fc91c80d3f3abf51015cd3ed369055a05a6a1b30d38b",
+      "sha256": "7483d2b894f3aeea3a094b4c1db79721af50eada558c5fa5e961afb351ff8a28",
       "bytes": 3142
     },
     {
@@ -888,8 +888,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/research-angles.js",
       "group": "public-contract",
-      "sha256": "e700df040d80f2c00cb224925b0cac568622a0decf8419db462c468dc8b7e1b5",
-      "bytes": 71246
+      "sha256": "d0bb1abac2772767a1e2e5dcc4835b36600d12e5b26c0ce370a9abe00bf91b5c",
+      "bytes": 67754
     },
     {
       "path": "data/research-coverage.js",

@@ -41,13 +41,15 @@ function compactAngleCatalog(bytes){
  const match=/^const RESEARCH_ANGLE_CATALOG = (\[[\s\S]*\]);$/m.exec(source);
  need(match&&Buffer.from(source).equals(bytes),'unexpected angle catalog module');
  const records=JSON.parse(match[1]);
- // Only the short phase and indicator lists use single-line JSON.
+ // Only short phase, indicator and keyword lists use single-line JSON.
  const canonical=JSON.stringify(records,null,2);
  const inline=canonical.replace(/"phases": \[\n([\d,\s]+)\]/g,(_,items)=>'"phases": ['+items.trim().split(/,\s*/).join(', ')+']');
  const shortLists=inline.replace(/"indicatorIds": (\[\n(?: +"[a-z0-9_]+",?\n)+ +\])/g,
   (_,list)=>'"indicatorIds": '+JSON.stringify(JSON.parse(list)).replaceAll('","','", "'));
+ const shortKeywords=shortLists.replace(/"keywords": (\[\n(?: +"[^"\\\n]+",?\n)+ +\])/g,
+  (_,list)=>'"keywords": ['+JSON.parse(list).map(k=>JSON.stringify(k)).join(', ')+']');
  const input=match[1].replace(/\r\n/g,'\n');
- need(input===canonical||input===inline||input===shortLists,'expected canonical angle catalog JSON');
+ need(input===canonical||input===inline||input===shortLists||input===shortKeywords,'expected canonical angle catalog JSON');
  const compact=records.length>=50&&records.every(row=>row&&typeof row.id==='string')
   ? packRecordRuns(records) : uniformRows(records);
  const start=match.index+match[0].indexOf('[');

@@ -55,8 +55,8 @@ export const METADATA_INDEX = {
     },
     {
       "path": "data/research-angles.js",
-      "sha256": "e700df040d80f2c00cb224925b0cac568622a0decf8419db462c468dc8b7e1b5",
-      "bytes": 71246
+      "sha256": "d0bb1abac2772767a1e2e5dcc4835b36600d12e5b26c0ce370a9abe00bf91b5c",
+      "bytes": 67754
     },
     {
       "path": "data/research-coverage.js",
