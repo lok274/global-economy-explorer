@@ -36,7 +36,7 @@ const assert=require('node:assert/strict'),{createHash}=require('node:crypto');
  const edits=[
  [o=>o.entries[0].query.manualYear=2022,['query']],
  [o=>{o.entries[0].sourceReference.scope='scope-1111111111111111';o.entries[0].referenceDifferences=['scope'];o.entries[0].verification.referencesMatch=false;o.entries[0].status='projection_match_reference_changed';o.summary.match--;o.summary.projection_match_reference_changed++},['source_reference','reference_differences']],
- [o=>{o.entries[0].claimedValidCount=1;o.entries[0].verification.summaryMatches=false;o.entries[0].status='different';o.summary.match--;o.summary.different++},['receipt_summary']],
+ [o=>{const entry=o.entries[0];entry.claimedValidCount=entry.claimedValidCount===0?1:0;entry.verification.summaryMatches=false;entry.status='different';o.summary.match--;o.summary.different++},['receipt_summary']],
  [o=>{o.entries[0].verification.currentTableSha256='0'.repeat(64)},['table_claim']],
  [o=>{o.entries[0].verification.tableMatches=false;o.entries[0].status='different';o.summary.match--;o.summary.different++},['table_claim']]
  ];

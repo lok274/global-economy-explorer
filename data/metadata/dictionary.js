@@ -352,9 +352,17 @@ export const RECORDS = [
       }
     ],
     "stagedVersionRows": 286,
-    "formalCount": 0,
-    "approvedMappings": [],
-    "status": "staging"
+    "formalCount": 64,
+    "approvedMappings": [
+      {
+        "indicatorId": "gdp_growth",
+        "sourceId": "HK-CSD-GDP",
+        "seriesCode": "310-31001/CON/YoY_1dp_%_s",
+        "methodologyId": "hk-csd-gdp-chain-volume-yoy",
+        "scopeKey": "hkg-domestic-economy"
+      }
+    ],
+    "status": "formal-linked"
   },
   {
     "id": "cpi_inflation",

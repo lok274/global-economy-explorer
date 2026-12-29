@@ -61,6 +61,30 @@ const hk=require('../scripts/publication/hk-csd');
  assert.deepEqual((await p.replay(restoredPilot.ledger)).bundle,staged.bundle);
  assert.deepEqual(restoredPilot.ledger.transactions.slice(0,2),annual.ledger.transactions);
 
+ const growthIntent={...intent,target:hk.GROWTH_KEY,baseSha:'c'.repeat(40),publicationDate:'2026-12-29'};
+ const expanded=await p.prepareRelease(annual,growthIntent);
+ const source=require('../scripts/publication/sources/hk-real-growth-1962-2025.json');
+ const growth=p.rows(expanded.bundle).filter(o=>o.indicatorId==='gdp_growth');
+ assert.equal(growth.length,64);
+ assert.deepEqual(p.counts(expanded.bundle),{reported:75,estimate:0,forecast:0});
+ assert.deepEqual(p.rows(expanded.bundle).filter(o=>o.indicatorId===row.indicatorId),p.rows(annual.bundle));
+ assert.deepEqual(expanded.ledger.transactions.slice(0,2),annual.ledger.transactions);
+ for(const [index,o] of growth.entries()){
+  const original=source.dataSet[index];
+  assert.deepEqual([original.freq,original.sv,original.svDesc],['Y','CON','Year-on-year % change']);
+  assert.deepEqual([o.year,o.value,o.rawValue,o.unit,o.currency],[1962+index,original.figure,original.figure,'%',null]);
+  assert.equal(String(o.year),original.period);
+  assert.deepEqual(o.qualityNotes,[original.sd_value==='r'?'修訂數字（原表標記 r）':'原表未加修訂標記']);
+  const cite=expanded.bundle.citations.find(c=>c.id===o.primaryCitationId);
+  assert.equal(cite.target.id,o.id);
+  assert.equal(cite.locator.seriesCode,'310-31001/CON/YoY_1dp_%_s');
+  assert.equal(cite.sourceRef,o.sourceRef);
+ }
+ assert.deepEqual(p.generated(await p.replay(expanded.ledger)),p.generated(expanded));
+ await assert.rejects(()=>p.prepareRelease(expanded,growthIntent),/already active/);
+ const restoredAnnual=await p.prepareRelease(expanded,{...growthIntent,kind:'rollback',target:annual.activeId,baseSha:'d'.repeat(40)});
+ assert.deepEqual((await p.replay(restoredAnnual.ledger)).bundle,annual.bundle);
+
  const live=await p.verifyReleaseGate();
  const liveRows=p.rows(live.bundle).filter(o=>o.economyId==='HKG'&&o.indicatorId===row.indicatorId).sort((a,b)=>a.year-b.year);
  const {researchRepository}=await import('../data/repository.js');
@@ -84,6 +108,15 @@ const hk=require('../scripts/publication/hk-csd');
   const {prepareTeachingGroups}=await import('../data/repositories/teaching.js');
   await prepareTeachingGroups(['profiles','research']);
   const html=renderProfileView();
+  const growthSection=html.match(/<section[^>]*id="official-gdp-growth"[\s\S]*?<\/section>/)?.[0];
+  if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_growth')){
+   assert.match(growthSection,/1962至2025年趨勢折線圖/);
+   assert.equal((growthSection.match(/<circle\b/g)||[]).length,64);
+   assert.equal((growthSection.match(/data-gdp-year=/g)||[]).length,64);
+   assert.match(growthSection,/2020 年：-6\.5%/);
+   assert.match(growthSection,/2025 年：3\.6% · 修訂數字/);
+   assert.match(growthSection,/近年（2015–2025）/);
+  }else assert.equal(growthSection,undefined);
   assert.ok(html.includes(lookup.value.toLocaleString('en-US')));
   assert.ok(html.includes(lookup.periodStart));
   if(liveRows.length>1){
@@ -102,9 +135,9 @@ const hk=require('../scripts/publication/hk-csd');
   assert.match(html,/香港特別行政區政府擁有知識產權/);
   assert.match(html,/censtatd\.gov\.hk/);
   updateState({activeEconomyId:'USA'},'test/formal-series');
-  assert.doesNotMatch(renderProfileView(),/id="official-gdp-trend"/);
+  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|growth)"/);
   updateState({activeEconomyId:'HKG',compareDataMode:'estimate'},'test/formal-series');
-  assert.doesNotMatch(renderProfileView(),/id="official-gdp-trend"/);
+  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|growth)"/);
  }
  console.log('Formal research: exact C&SD rows and revision markers, deterministic replay, tamper rejection, rollback and profile trend verified.');
 })().catch(e=>{console.error(e);process.exitCode=1});

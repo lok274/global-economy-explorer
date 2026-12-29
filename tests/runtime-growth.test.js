@@ -137,6 +137,15 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   const entry=html.match(/src="\.\/(runtime\/[a-z0-9-]+\/[A-Za-z0-9_.\/-]+\.js)"/g).map(x=>x.slice(7,-1)).find(x=>x.endsWith('/'+PAGE_MAIN[page]));
   assert.ok(entry,page+' entry');
   const prefix=entry.slice(0,-PAGE_MAIN[page].length),files=reachableModuleGraph(PAGE_MAIN[page]);
+  if(page==='index.html'){
+   for(const dataFile of ['data/evidence-registry.js','data/partitions/published/reported.js']){
+    const source=fs.readFileSync(path.join(root,dataFile));
+    const projected=projectRuntimeFile(dataFile,source,'asset');
+    assert.deepEqual(fs.readFileSync(path.join(root,prefix,dataFile)),projected);
+    assert.equal(JSON.stringify(await import('../'+prefix+dataFile)),JSON.stringify(await import('../'+dataFile)));
+    assert.throws(()=>projectRuntimeFile(dataFile,Buffer.from('invalid'),'asset'),/publication module/);
+   }
+  }
   if(files.includes(file)&&['wdi-review.html','index.html'].includes(page)){
    assert.deepEqual(fs.readFileSync(path.join(root,prefix,file)),packed);
    const copy=await import('../'+prefix+file);

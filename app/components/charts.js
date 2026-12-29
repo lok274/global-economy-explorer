@@ -57,8 +57,11 @@ function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.cat
     <text x="${x2020 + 4}" y="${pad.top + 12}" font-size="12" fill="var(--muted-foreground)">2020 疫情衝擊（時間對照）</text>
   `:'';
 
-  // X axis labels
-  const xLabels = years.map(yr => `
+  // Keep every observation. Only thin axis labels when the years would overlap.
+  const labelYears = years.length <= 12 ? years : years.filter(year =>
+    year === firstYear || year === lastYear ||
+    (year % 10 === 0 && xPos(year) - pad.left >= 40 && W - pad.right - xPos(year) >= 40));
+  const xLabels = labelYears.map(yr => `
     <text x="${xPos(yr)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" class="tabular-nums">${yr}</text>
   `).join('');
 
@@ -83,7 +86,7 @@ function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.cat
 
     const dots = segs.flat().map(pt => `
       <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="var(${s.colorVar})" stroke="var(--card)" stroke-width="1.5">
-        <title>${escapeHtml(s.economy.name)} ${pt.year} 年：${formatMetricValue(pt.value, indicator)} (${escapeHtml(indicator.unit)})${pt.note?' · '+escapeHtml(pt.note):''}</title>
+        <title>${escapeHtml(s.economy.name)} ${pt.year} 年：${formatMetricValue(pt.value, indicator)}${indicator.unit === '%' ? '' : ' (' + escapeHtml(indicator.unit) + ')'}${pt.note?' · '+escapeHtml(pt.note):''}</title>
       </circle>
     `).join('');
 

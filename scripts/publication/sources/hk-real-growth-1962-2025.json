@@ -1,0 +1,530 @@
+{
+  "tableId": "310-31001",
+  "url": "https://www.censtatd.gov.hk/api/get.php?id=310-31001&lang=en&full_series=1",
+  "releaseDate": "2026-11-13",
+  "releaseCalendar": "https://www.censtatd.gov.hk/en/scode250.html",
+  "retrievedAt": "2026-12-29T01:04:26+00:00",
+  "attribution": "Source: Census and Statistics Department website, Hong Kong Special Administrative Region Government. The Government owns the intellectual property rights. 64 annual real GDP growth rows and selected metadata extracted from the original response. Figures and markers are unchanged.",
+  "termsUrl": "https://www.censtatd.gov.hk/en/page_31.html",
+  "responseSha256": "f962c3911a44db75bfddaca630f3f9ff8176dac05cd8d751d7889d8e3d700e82",
+  "header": {
+    "title": "Gross Domestic Product (GDP), implicit price deflator of GDP and per capita GDP",
+    "tablenote": [
+      "r Revised figure"
+    ]
+  },
+  "dataSet": [
+    {
+      "freq": "Y",
+      "period": "1962",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 14.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1963",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 15.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1964",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 8.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1965",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 14.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1966",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 1.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1967",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 1.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1968",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 3.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1969",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 11.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1970",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 9.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1971",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 7.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1972",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 10.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1973",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 12.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1974",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1975",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 0.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1976",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 16.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1977",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 11.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1978",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 8.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1979",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 11.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1980",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 10.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1981",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 9.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1982",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1983",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1984",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 10,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1985",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 0.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1986",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 11.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1987",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 13.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1988",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 8.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1989",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1990",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 3.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1991",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 5.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1992",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 6.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1993",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 6.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1994",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1995",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1996",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 4.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1997",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 5.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1998",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": -5.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1999",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2000",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 7.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2001",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 0.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2002",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 1.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2003",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 3.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2004",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 8.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2005",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 7.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2006",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2007",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 6.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2008",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2009",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": -2.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2010",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 6.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2011",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 4.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2012",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 1.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2013",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 3.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2014",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2015",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2016",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2017",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 3.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2018",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2019",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": -1.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2020",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": -6.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2021",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 6.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2022",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": -3.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2023",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 3.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2024",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 2.6,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Y",
+      "period": "2025",
+      "sv": "CON",
+      "svDesc": "Year-on-year % change",
+      "figure": 3.6,
+      "sd_value": "r"
+    }
+  ]
+}

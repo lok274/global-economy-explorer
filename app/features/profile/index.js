@@ -7,7 +7,7 @@ import { render, setView } from "../../core/router.js";
 import { state, updateState } from "../../core/state.js";
 import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
 import { renderProfileEconomicDemography } from "./panels-economic-demography.js";
-import { renderOfficialGDPTrend } from "./gdp-trend.js";
+import { bindGrowthRange, renderOfficialGDPTrend } from "./gdp-trend.js";
 import { renderProfileFutureCapabilities } from "./panels-future-capabilities.js";
 import { renderProfileLivingFinanceTax } from "./panels-living-finance-tax.js";
 import { renderProfileResilienceInstitutions } from "./panels-resilience-institutions.js";
@@ -50,7 +50,8 @@ function renderOfficialProfileView(){
       ${renderComparisonResultTable({rows:[r]},ind)}
       <p class="text-xs text-[var(--muted-foreground)]">缺少正式觀測時，表格會顯示缺失原因。</p>
     </section>
-    ${renderOfficialGDPTrend(ec,localGDP,state.compareDataMode)}
+    ${renderOfficialGDPTrend(ec,rows[indicatorIds.indexOf('gdp_growth')],state.compareDataMode,'gdp_growth')}
+    ${renderOfficialGDPTrend(ec,localGDP,state.compareDataMode,'gdp_nominal_hkd')}
     ${renderPublishedClaims(ec.id,state.compareDataMode)}
     <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="text-lg font-bold">模組原型入口及正式研究覆核</h2><p class="text-xs text-[var(--muted-foreground)]">候選內容覆蓋與正式研究覆核分開；未覆核的內容僅在教學工作區閱讀。</p><button type="button" ${actionAttr(["openEconomyCoverage",ec.id])} class="text-[var(--link)] text-sm">查看 100 個角度獨立覆蓋 →</button><div class="grid grid-cols-2 md:grid-cols-4 gap-2">${researchRepository.catalog.listModules().map(m=>`<button type="button" class="rounded border border-[var(--border)] p-2 text-left text-xs" ${actionAttr(["setView",'profile',{activeModuleId:m.id,compareDataMode:'illustrative'}])}>${escapeHtml(m.id+' '+m.name)}<span class="block text-[var(--warning)]">教學工作區 →</span></button>`).join('')}</div></section>
   </div>`;
@@ -414,6 +415,7 @@ function switchPerspective(perspId) {
 }
 
 function bindProfileEvents(){
+  bindGrowthRange(state.activeEconomyId);
   const profSwitch = document.getElementById('profile-economy-switch');
   if (profSwitch) profSwitch.addEventListener('change', e => openEconomyProfile(e.target.value, state.activeModuleId));
   const trendSel = document.getElementById('profile-trend-select');
