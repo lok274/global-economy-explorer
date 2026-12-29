@@ -96,16 +96,20 @@ async function exercisePackages(dir,[prod,...local]){
     assert.equal(result.status,'pass');
    }
    for(const p of [...PACKS,'unknown.json'])assert.equal((await fetch(server.origin+'/'+p)).status,404);
-   const r=originals[0],p=path.join(site,packFor(r.path)),b=fs.readFileSync(p),changed=Buffer.from(b);
-   changed[8]^=1;
-   try{
-    fs.writeFileSync(p,changed);
-    assert.equal((await fetch(server.origin+'/'+r.path)).status,409);
-    await assert.rejects(()=>verifyPackage(base),/integrity mismatch/);
-    fs.unlinkSync(p);
-    assert.equal((await fetch(server.origin+'/'+r.path)).status,409);
-    await assert.rejects(()=>verifyPackage(base),/missing or extra/);
-   }finally{fs.writeFileSync(p,b)}
+   for(const storage of PACKS){
+    const r=originals.find(row=>packFor(row.path)===storage);
+    const p=path.join(site,storage),b=fs.readFileSync(p),changed=Buffer.from(b);
+    changed[8]^=1;
+    try{
+     fs.writeFileSync(p,changed);
+     assert.equal((await fetch(server.origin+'/'+r.path)).status,409);
+     await assert.rejects(()=>verifyPackage(base),/integrity mismatch/);
+     fs.unlinkSync(p);
+     assert.equal((await fetch(server.origin+'/'+r.path)).status,409);
+     const empty=fs.readdirSync(path.dirname(p)).length===0;
+     await assert.rejects(()=>verifyPackage(base),empty?/Unexpected empty directory/:/Payload missing or extra paths/);
+    }finally{fs.writeFileSync(p,b)}
+   }
    assert.deepEqual(await verifyPackage(base),m);
   }finally{await server.close()}
   const altered=structuredClone(m);
