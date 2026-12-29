@@ -26,7 +26,10 @@ async function inventory(read,pages){
  const index=projection(read('data/security-index.js'),'SECURITY_INDEX');
  const entry=pages.find(p=>p.page==='security.html')?.bootstrap;
  need(/^runtime\/security-[a-f0-9]{24}\/security\/console\.js$/.test(entry),'missing scoped security entry');
- index.integrity=projection(read(entry.replace(/console\.js$/,'integrity-summary.js')),'INTEGRITY_SUMMARY');
+ const series=require('./series-runtime');
+ const summary=series.binding(read('security.html').toString('utf8'),'security').get('security/integrity-summary.js');
+ index.integrity=summary?series.decode(summary,read(summary),'integritysummary').INTEGRITY_SUMMARY:
+  projection(read(entry.replace(/console\.js$/,'integrity-summary.js')),'INTEGRITY_SUMMARY');
  const data=projection(read('data/security-integrity.js'),'SECURITY_INTEGRITY');
  const records=await verifyInventory(data,index,{digest:webcrypto.subtle});
  const selected=records.filter(r=>packFor(r.path)).map(({path,bytes,sha256})=>({path,bytes,sha256}));
@@ -62,10 +65,10 @@ async function pack(contents,pages){
 // The manifest binds both physical files and logical records. Recheck against
 // the original security index even if the package has been re-sealed.
 async function open(m,read){
- const {LOCAL_POLICY,PACKS,packFor}=await import('../release/manifest.js');
+ const {LOCAL_POLICY,PREVIOUS_LOCAL_POLICY,PACKS,packFor}=await import('../release/manifest.js');
  const {RELEASE_POLICY}=await import('../release/policy.js');
  const files=new Map(m.files.map(r=>[r.path,r])),routes=new Map();
- const packed=m.policyVersion===LOCAL_POLICY;
+ const policy=m.policyVersion,packed=policy===LOCAL_POLICY||policy===PREVIOUS_LOCAL_POLICY;
  const bytes=p=>{need(files.has(p),'missing '+p);return checked(files.get(p),read(p))};
  need(PACKS.every(p=>files.has(p)===packed),'reserved pack paths');
  if(!packed&&m.policyVersion===RELEASE_POLICY&&m.environment!=='production'&&files.has('data/security-integrity.js')){
@@ -77,11 +80,15 @@ async function open(m,read){
   }
  }
  if(packed){
-  const expected=await inventory(bytes,m.pages);
+  const indexed=await inventory(bytes,m.pages);
+  // v9 stored the canonical JS leaves as plain files. Do not let a
+  // re-sealed older envelope silently discard them or pack extra URLs.
+  const expected=indexed.filter(r=>packFor(r.path,policy));
+  for(const r of indexed)if(!packFor(r.path,policy))checked(r,bytes(r.path));
   need(m.environment!=='production'&&JSON.stringify(expected)===JSON.stringify(m.attachments),'index mismatch');
   const decoded=new Map();
   for(const file of PACKS){
-   const list=expected.filter(r=>packFor(r.path)===file);
+   const list=expected.filter(r=>packFor(r.path,policy)===file);
    need(list.length&&files.get(file).bytes<=MAX_PACK,'invalid pack size');
    const data=bytes(file),rows=JSON.parse(data.toString('utf8'));
    need(Array.isArray(rows)&&rows.length===list.length&&wire(rows).equals(data),'noncanonical or incomplete archive');

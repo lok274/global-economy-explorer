@@ -8,11 +8,15 @@ const record=([path,b])=>({path,bytes:b.length,sha256:hash(b)});
 const cmp=(a,b)=>a.path<b.path?-1:a.path>b.path?1:0;
 const wire=x=>Buffer.from(JSON.stringify(x)+'\n');
 async function exercise(){
- const {PACKS,LOCAL_POLICY,packFor}=await import('../release/manifest.js');
+ const {PACKS,LOCAL_POLICY,PREVIOUS_LOCAL_POLICY,packFor}=await import('../release/manifest.js');
  const originals=SECURITY_INTEGRITY.records.filter(r=>packFor(r.path));
+ const leaves=originals.filter(r=>r.path.endsWith('.js'));
+ assert.deepEqual(leaves.map(r=>r.path),['catalog','research-angles','hk-series','publication-state','evidence-registry','partitions/published/reported','governance-index','lineage-index','metadata-index','metadata/datasets','metadata/dictionary','metadata/angles','monitoring-baseline'].map(name=>'data/'+name+'.js').sort());
+ for(const p of ['data/security-index.js','data/security-integrity.js','security/integrity-summary.js','changes/impact-index.js','data/metadata/reference.js','data/other.js'])assert.equal(packFor(p),undefined);
  const entry=fs.readFileSync('security.html','utf8').match(/src="\.\/(runtime\/security-[a-f0-9]{24}\/security\/console\.js)"/)[1];
  const pages=[{page:'security.html',bootstrap:entry}];
  const source=[...originals.map(r=>r.path),'data/security-integrity.js','data/security-index.js',entry.replace('console.js','integrity-summary.js')];
+ source.push('security.html',...require('../scripts/series-runtime').binding(fs.readFileSync('security.html','utf8'),'security').values());
  const inputs=()=>new Map(source.map(p=>[p,fs.readFileSync(p)]));
  const c=inputs(),attachments=await pack(c,pages);
  const m={environment:'preview',pages,policyVersion:LOCAL_POLICY,attachments,files:[...c].map(record).sort(cmp)};
@@ -56,6 +60,19 @@ async function exercise(){
  stored[5]^=1;
  assert.throws(()=>read(originals.find(r=>packFor(r.path)===PACKS[0]).path),/content changed/);
  stored[5]^=1;
+ // Recreate the v9 on-disk layout with the original two archive groups.
+ const older=new Map(c),v9Path=p=>packFor(p,PREVIOUS_LOCAL_POLICY);
+ for(const r of leaves){
+  assert.equal(v9Path(r.path),undefined);
+  older.set(r.path,read(r.path));
+ }
+ for(const p of PACKS)older.set(p,wire(JSON.parse(c.get(p)).filter(([url])=>v9Path(url)===p)));
+ const v9={...m,policyVersion:PREVIOUS_LOCAL_POLICY,attachments:attachments.filter(r=>v9Path(r.path)),files:[...older].map(record).sort(cmp)};
+ assert.ok(v9.attachments.length>=25);
+ const legacyPacked=await open(v9,p=>older.get(p));
+ for(const r of originals)assert.deepEqual(legacyPacked(r.path),read(r.path));
+ await assert.rejects(()=>broken({...m,policyVersion:PREVIOUS_LOCAL_POLICY}),/missing/);
+ await assert.rejects(()=>open({...v9,policyVersion:LOCAL_POLICY},p=>older.get(p)),/index mismatch/);
  // Legacy v8 remains valid with physical originals, never with missing URLs.
  const staticFiles=inputs();
  const prior={...m,policyVersion:'release-environment-v8',files:[...staticFiles].map(record)};
@@ -85,12 +102,13 @@ async function exercisePackages(dir,[prod,...local]){
    for(const r of originals){
     assert.ok(!fs.existsSync(path.join(site,r.path)));
     const url=server.origin+'/'+r.path;
-    const res=await fetch(url+'?stage=188');
+    const res=await fetch(url+'?stage=189');
     assert.equal(res.status,200);
-    assert.equal(res.headers.get('content-type'),r.path.endsWith('.csv')?'text/csv; charset=utf-8':'application/json; charset=utf-8');
+    const mime={'.csv':'text/csv','.json':'application/json','.js':'text/javascript'}[path.extname(r.path)]+'; charset=utf-8';
+    assert.equal(res.headers.get('content-type'),mime);
     assert.deepEqual(Buffer.from(await res.arrayBuffer()),prod.contents.get(r.path));
     const head=await fetch(url,{method:'HEAD'});
-    assert.equal(head.status,200);assert.equal(Number(head.headers.get('content-length')),r.bytes);
+    assert.equal(head.status,200);assert.equal(Number(head.headers.get('content-length')),r.bytes);assert.equal(head.headers.get('content-type'),mime);
     assert.equal((await head.arrayBuffer()).byteLength,0);
     const result=await verifyRecord(r,{base:server.origin+'/',digest:webcrypto.subtle});
     assert.equal(result.status,'pass');

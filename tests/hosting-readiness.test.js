@@ -19,12 +19,23 @@ const {firebaseConfig,responseHeaders,verifyPolicy,prepare,verifyCandidate,shell
  const config=firebaseConfig();eq(config.hosting.public,'release/site');eq(config.hosting.cleanUrls,false);ok(!('rewrites' in config.hosting));ok(!('redirects' in config.hosting));ok(!('site' in config.hosting));ok(!('target' in config.hosting));ok(!('functions' in config));eq(responseHeaders('')['Cache-Control'],'no-cache');eq(responseHeaders('index.html')['Cache-Control'],'no-cache');eq(responseHeaders('data/example.js')['Cache-Control'],'no-cache');eq(responseHeaders('runtime/asset-x/app.js')['Cache-Control'],'public, max-age=31536000, immutable');eq(responseHeaders('index.html')['X-Frame-Options'],'DENY');ok(responseHeaders('index.html')['Content-Security-Policy'].includes("frame-ancestors 'none'"));throws(()=>verifyPolicy({files:[{path:'unreviewed.exe'}]}),/Cache policy/);
  const m={pages:[{page:'index.html'}],files:[{path:'index.html'},{path:'styles.css'},{path:'runtime/a/main.js'}]},html='<main><a href="#main">Skip</a><a href="https://github.com/lok274/global-economy-explorer">Reference</a><link href="./styles.css?v=1"><script src="./runtime/a/main.js"></script></main>';
  const targets=shellTargets(m,()=>html,'/');eq(targets,shellTargets(m,()=>html,'/global-economy-explorer/'));eq(targets.targets,['','index.html','runtime/a/main.js','styles.css?v=1']);eq(targets.references,4);eq(targets.externalAnchors,1);
+ eq(verifyPolicy(m).hosting.headers,config.hosting.headers.filter(rule=>rule.source!=='series/**'));
  for(const s of ['/styles.css','../styles.css','//example.com/styles.css','https://example.com/x.js','./unknown.js'])throws(()=>shellTargets(m,()=>html.replace('./runtime/a/main.js',s),'/global-economy-explorer/'),/Nonrelative|escaped|Missing/);
  throws(()=>shellTargets(m,()=>'<base href="/">'+html,'/'),/Unsupported/);
  const {payloadPath}=await import('../release/policy.js');for(const p of ['hosting-output/firebase-candidate/firebase.json','docs/hosting-manifest.json','docs/hosting-assessment-test.json','data/firebase.json','.firebaserc','.firebase/cache']){eq(classify(p),'private-never-commit');ok(!payloadPath(p))}
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'gese-hosting-')),prod=path.join(tmp,'production'),preview=path.join(tmp,'preview'),dest=path.join(tmp,'candidate');
  try{
   const source=await writePackage(await createPlan('production',{commit:null}),prod),pre=await writePackage(await createPlan('preview',{commit:null}),preview);
+  const series=source.files.filter(f=>f.path.startsWith('series/'));
+  ok(series.length>0);
+  const readPage=p=>fs.readFileSync(path.join(prod,'site',p),'utf8');
+  for(const mount of MOUNTS){
+   const plan=shellTargets(source,readPage,mount);
+   eq(plan.targets.filter(p=>p.startsWith('series/')),series.map(f=>f.path));
+   for(const f of series)eq(responseHeaders(f.path)['Cache-Control'],'public, max-age=31536000, immutable');
+   throws(()=>shellTargets({...source,files:source.files.filter(f=>f!==series[0])},readPage,mount),/series resource/);
+  }
+  throws(()=>verifyPolicy({files:[{path:'series/latest.json'}]}),/Cache policy/);
   eq(pre.environment,'preview');await reject(()=>prepare(preview,dest),/Only verified production/);
   await reject(()=>prepare(prod,path.join(prod,'inside')),/separate/);
   await reject(()=>prepare(prod,path.join(root,'not-an-output')),/outside-repo/);

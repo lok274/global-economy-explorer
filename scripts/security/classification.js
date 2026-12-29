@@ -9,6 +9,7 @@ const OPS=new Set(['data/governance-index.js','data/monitoring-baseline.js','dat
 function validPath(p){return typeof p==='string'&&p.length<=320&&/^[A-Za-z0-9_.\/-]+$/.test(p)&&!p.startsWith('/')&&p.split('/').every(s=>s&&s!=='.'&&s!=='..')&&path.posix.normalize(p)===p}
 function classify(p){
  if(!validPath(p))return 'blocked-path';
+ if(/^series\/[a-f0-9]{64}\.json$/.test(p)||p==='data/hk-series.js')return 'public-contract';
  const parts=p.split('/'),name=parts.at(-1);
  if(parts.some(s=>PRIVATE_DIRS.has(s.toLowerCase()))||PRIVATE_FILES.test(name)||parts.includes('.git'))return 'private-never-commit';
  if(FORMAL.has(p)||p.startsWith('data/partitions/published/'))return 'public-formal';

@@ -1,7 +1,8 @@
 import { RELEASE_POLICY, FULL_HISTORY_RELEASE_POLICY, LEGACY_RELEASE_POLICY, PRIOR_RELEASE_POLICY, INCIDENT_RELEASE_POLICY, CHANGE_RELEASE_POLICY, SERVICE_RELEASE_POLICY, PERFORMANCE_RELEASE_POLICY, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, payloadPath } from "./policy.js";
 const MAX_MANIFEST_BYTES=4*1024*1024;
-export const LOCAL_POLICY='release-environment-v9',PACKS=['data/imports/local-drafts-v1.json','data/governance/local-releases-v1.json'];
-export function packFor(p){
+export const LOCAL_POLICY='release-environment-v10',PREVIOUS_LOCAL_POLICY='release-environment-v9',PACKS=['data/imports/local-drafts-v1.json','data/governance/local-releases-v1.json'];
+export function packFor(p,v=LOCAL_POLICY){
+ if(v===LOCAL_POLICY&&/^data\/(?:catalog|research-angles|hk-series|publication-state|evidence-registry|partitions\/published\/reported|(?:governance|lineage|metadata)-index|metadata\/(?:datasets|dictionary|angles)|monitoring-baseline)\.js$/.test(p))return PACKS[1];
  if(/^data\/imports\/wdi-core-(?:001|[a-f0-9]{24})\/(?:drafts\/[A-Z0-9]+(?:\.[A-Z0-9]+)*\.json|draft-review\.csv)$/.test(p))return PACKS[0];
  if(/^data\/governance\/releases\/release-[a-f0-9]{24}-[a-f0-9]{16}\.json$/.test(p))return PACKS[1];
 }
@@ -17,7 +18,7 @@ async function digestText(text,digest=globalThis.crypto?.subtle){
  return Array.from(new Uint8Array(await digest.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
 }
 async function validateManifest(m,{digest}={}){
- const packed=m?.policyVersion===LOCAL_POLICY,policy=packed?RELEASE_POLICY:m?.policyVersion,current=policy===RELEASE_POLICY;
+ const v=m?.policyVersion,packed=v===LOCAL_POLICY||v===PREVIOUS_LOCAL_POLICY,policy=packed?RELEASE_POLICY:v,current=policy===RELEASE_POLICY;
  need(exact(m,['schemaVersion','policyVersion','environment','sourceCommit','sourceScope','configurationRevision','configurationSha256','pages','files','totalBytes','payloadSha256','packageId',...(current?['runtimeRetention']:[]),...(packed?['attachments']:[])]),'發布 manifest 欄位不合格');
  need(m.schemaVersion==='1.0.0'&&[RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY,PERFORMANCE_RELEASE_POLICY,SERVICE_RELEASE_POLICY,CHANGE_RELEASE_POLICY,INCIDENT_RELEASE_POLICY,PRIOR_RELEASE_POLICY,LEGACY_RELEASE_POLICY].includes(policy)&&TARGETS.some(t=>t.id===m.environment),'不支援的發布政策／環境');
  need((m.sourceCommit===null||typeof m.sourceCommit==='string'&&/^[a-f0-9]{40}$/.test(m.sourceCommit))&&typeof m.sourceScope==='string'&&/^scope-[a-f0-9]{16}$/.test(m.sourceScope),'來源識別無效');
@@ -30,6 +31,7 @@ async function validateManifest(m,{digest}={}){
  for(const r of m.files){
   need(exact(r,['path','bytes','sha256'])&&payloadPath(r.path)&&r.path>previous&&int(r.bytes,0,32*1024*1024)&&sha(r.sha256),'檔案路徑、次序、大小或 digest 不合格');
   previous=r.path;total+=r.bytes;need(total<=MAX_TOTAL,'發布 payload 超限');records.set(r.path,r);
+  if(r.path.startsWith('series/'))need(r.path==='series/'+r.sha256+'.json','數據網址不符');
  }
  need(roots.every(p=>records.has(p))&&m.totalBytes===total&&sha(m.payloadSha256)&&await digestText(canonical(m.files),digest)===m.payloadSha256,'發布檔案清單或 aggregate hash 不符');
  need(Array.isArray(m.pages)&&m.pages.length===pages.length,'頁面清單不完整');
@@ -56,10 +58,10 @@ async function validateManifest(m,{digest}={}){
  need(PACKS.every(p=>records.has(p)===packed),'附件包與版本不符');
  if(packed){
   const a=m.attachments,groups=new Set();
-  need(m.environment!=='production'&&Array.isArray(a)&&a.length+m.files.length<=MAX_FILES&&!m.files.some(r=>packFor(r.path)),'附件範圍無效');
+  need(m.environment!=='production'&&Array.isArray(a)&&a.length+m.files.length<=MAX_FILES&&!m.files.some(r=>packFor(r.path,v)),'附件範圍無效');
   previous='';
   for(const r of a){
-   const pack=packFor(r?.path);
+   const pack=packFor(r?.path,v);
    need(pack&&exact(r,['path','bytes','sha256'])&&payloadPath(r.path)&&r.path>previous&&int(r.bytes,1,32*1024*1024)&&sha(r.sha256),'附件記錄無效');
    previous=r.path;total+=r.bytes;groups.add(pack);
   }
@@ -73,7 +75,7 @@ function compareManifests(older,newer){
  const before=new Map(older.files.map(r=>[r.path,r])),after=new Map(newer.files.map(r=>[r.path,r])),changes=[];
  for(const p of [...new Set([...before.keys(),...after.keys()])].sort()){
   const a=before.get(p),b=after.get(p);if(a?.sha256===b?.sha256)continue;
-  changes.push({path:p,change:a?b?'modified':'removed':'added',protected:p.startsWith('data/')||p.startsWith('schemas/')||p.startsWith('review-submissions/')||p.startsWith('runtime/')});
+  changes.push({path:p,change:a?b?'modified':'removed':'added',protected:/^(data|series|schemas|review-submissions|runtime)\//.test(p)});
  }
  return {status:'forward-recovery-only',target:older.packageId,current:newer.packageId,changedFiles:changes.length,protectedChanges:changes.filter(c=>c.protected).length,configurationChanged:older.configurationSha256!==newer.configurationSha256,changes};
 }

@@ -176,11 +176,36 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
  }
  assert.ok(projectedRows(original).length<fixture(plainRows(original)).length);
  let projectedCatalogs=0,consumers=0;
+ const series=require('../scripts/series-runtime'),nativeFetch=globalThis.fetch;
+ const allowed=new Set(),fetched=new Set();
+ globalThis.fetch=async (url,options)=>{
+  assert.ok(url.startsWith('./series/')&&allowed.has(url.slice(2)));
+  assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');
+  fetched.add(url.slice(2));
+  return new Response(fs.readFileSync(path.join(root,url.slice(2))));
+ };
+ try{
  for(const page of PAGES){
   const html=read(page);assert.equal(readPageScope(html),scope,page+' page binding');
   const entry=html.match(/src="\.\/(runtime\/[a-z0-9-]+\/[A-Za-z0-9_.\/-]+\.js)"/g).map(x=>x.slice(7,-1)).find(x=>x.endsWith('/'+PAGE_MAIN[page]));
   assert.ok(entry,page+' entry');
   const prefix=entry.slice(0,-PAGE_MAIN[page].length),files=reachableModuleGraph(PAGE_MAIN[page]);
+  const kind=series.kindFor(page),mapping=series.binding(html,kind);
+  allowed.clear();fetched.clear();
+  for(const p of mapping.values())allowed.add(p);
+  globalThis.document={documentElement:{dataset:{series:html.match(/ data-series="([^"]+)"/)?.[1]}}};
+  const expected=(name,legacy)=>{
+   const spec=series.forKind(kind).find(s=>s.file===name);
+   return spec?series.adapter(spec):legacy;
+  };
+  for(const spec of series.forKind(kind)){
+   assert.ok(files.includes(spec.file));
+   assert.deepEqual(fs.readFileSync(path.join(root,prefix,spec.file)),series.adapter(spec));
+   const emitted=await import('../'+prefix+spec.file);
+   assert.deepEqual({...emitted},series.values(spec));
+   for(const key of spec.fields)assert.equal(Object.isFrozen(emitted[key]),Object.isFrozen(series.values(spec)[key]));
+  }
+  assert.deepEqual(fetched,allowed);
   if(page==='index.html'){
    const teaching='data/partitions/teaching/';
    for(const name of files.filter(f=>f.startsWith(teaching))){
@@ -195,13 +220,13 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
    for(const dataFile of ['data/evidence-registry.js','data/partitions/published/reported.js']){
     const source=fs.readFileSync(path.join(root,dataFile));
     const projected=projectRuntimeFile(dataFile,source,'asset');
-    assert.deepEqual(fs.readFileSync(path.join(root,prefix,dataFile)),projected);
+    assert.deepEqual(fs.readFileSync(path.join(root,prefix,dataFile)),expected(dataFile,projected));
     assert.equal(JSON.stringify(await import('../'+prefix+dataFile)),JSON.stringify(await import('../'+dataFile)));
     assert.throws(()=>projectRuntimeFile(dataFile,Buffer.from('invalid'),'asset'),/publication module/);
    }
   }
   if(files.includes(file)){
-   assert.deepEqual(fs.readFileSync(path.join(root,prefix,file)),packed);
+   assert.deepEqual(fs.readFileSync(path.join(root,prefix,file)),expected(file,packed));
    const copy=await import('../'+prefix+file);
    assert.deepEqual({...copy},{...catalog});checkedCopies++;
   }
@@ -212,7 +237,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
     const source=fs.readFileSync(path.join(root,name));
     const projected=projectRuntimeFile(name,source,'metadata');
     assert.ok(projected.length<source.length);
-    assert.deepEqual(fs.readFileSync(path.join(root,prefix,name)),projected);
+    assert.deepEqual(fs.readFileSync(path.join(root,prefix,name)),expected(name,projected));
     assert.equal(JSON.stringify(await import('../'+prefix+name)),JSON.stringify(await import('../'+name)));
     assert.throws(()=>projectRuntimeFile(name,Buffer.from('export const RECORDS = [{"a":1,"a":2}];\n'),'metadata'),/canonical/);
    }
@@ -222,7 +247,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
    const source=fs.readFileSync(path.join(root,index));
    const projected=projectRuntimeFile(index,source,'lineage');
    assert.ok(projected.length<source.length);
-   assert.deepEqual(fs.readFileSync(path.join(root,prefix,index)),projected);
+   assert.deepEqual(fs.readFileSync(path.join(root,prefix,index)),expected(index,projected));
    assert.deepEqual((await import('../'+prefix+index)).LINEAGE_INDEX,(await import('../'+index)).LINEAGE_INDEX);
    assert.throws(()=>projectRuntimeFile(index,Buffer.from('const LINEAGE_INDEX = {"a":1,"a":2};\n'),'lineage'),/canonical/);
   }
@@ -231,12 +256,12 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
    const source=fs.readFileSync(path.join(root,manifest));
    const projected=projectRuntimeFile(manifest,source,'security');
    assert.ok(projected.length<source.length);
-   assert.deepEqual(fs.readFileSync(path.join(root,prefix,manifest)),projected);
+   assert.deepEqual(fs.readFileSync(path.join(root,prefix,manifest)),expected(manifest,projected));
    assert.equal(JSON.stringify(await import('../'+prefix+manifest)),JSON.stringify(await import('../'+manifest)));
    assert.throws(()=>projectRuntimeFile(manifest,Buffer.from('const SECURITY_INTEGRITY = {"a":1,"a":2};\n'),'security'),/canonical/);
   }
   if(page==='governance.html'){
-   assert.deepEqual(fs.readFileSync(path.join(root,prefix,govFile)),govPacked);
+   assert.deepEqual(fs.readFileSync(path.join(root,prefix,govFile)),expected(govFile,govPacked));
    assert.equal(JSON.stringify(await import('../'+prefix+govFile)),JSON.stringify(originalGovernance));
    const stateFile='data/publication-state.js';
    const {PUBLICATION_STATE}=await import('../'+stateFile);
@@ -247,7 +272,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   }
   if(files.includes(angleFile)){
    const version=fs.readFileSync(path.join(root,prefix,angleFile));
-   assert.deepEqual(version,compact);
+   assert.deepEqual(version,expected(angleFile,compact));
    {
     const {RESEARCH_ANGLE_CATALOG:actual}=await import('../'+prefix+angleFile);
     assert.deepEqual(actual,original,'All 100 angle records must round-trip in order');
@@ -258,6 +283,8 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   if(files.includes(SCOPE_FILE)){consumers++;assert.deepEqual(fs.readFileSync(path.join(root,prefix,SCOPE_FILE)),PAGE_SCOPE_MODULE);}
   verifyScopeBinding(html,scope,files.includes(SCOPE_FILE)?PAGE_SCOPE_MODULE:undefined,fs.readFileSync(path.join(root,SCOPE_FILE)),{bound:true,primary:page==='index.html'});
  }
+ }finally{globalThis.fetch=nativeFetch;delete globalThis.document}
+ await require('./series-runtime')();
  assert.equal(checkedCopies,4);
  assert.equal(projectedCatalogs,4);
  assert.ok(consumers>0);

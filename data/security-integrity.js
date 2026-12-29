@@ -190,6 +190,12 @@ const SECURITY_INTEGRITY = {
       "bytes": 41910
     },
     {
+      "path": "data/hk-series.js",
+      "group": "public-contract",
+      "sha256": "27ffd8b62f9945c363abfd22005148564a2d3c927739b3d34a6113696fe82a22",
+      "bytes": 6626
+    },
+    {
       "path": "data/illustrative-profiles.js",
       "group": "public-teaching",
       "sha256": "89e8096f9104aa76db4fbabbba3e2969b5903c2a247ae3bad08848caa1c49b49",
@@ -564,8 +570,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/m12-retrieval.js",
       "group": "public-contract",
-      "sha256": "9f23d71b5759036ccb60f7108f14fa7143b85460ad4e01e86562db82968d6ad1",
-      "bytes": 27624
+      "sha256": "27c05bc633d801b385f53feb48686e64a7f712a2a017d2015e65e06b07796336",
+      "bytes": 25552
     },
     {
       "path": "data/metadata-index.js",
@@ -760,6 +766,12 @@ const SECURITY_INTEGRITY = {
       "bytes": 265
     },
     {
+      "path": "data/providers/static-hk-series.js",
+      "group": "public-contract",
+      "sha256": "23eb046fa3f46b5909e5835bffa344b60bef062588ea2184541cb453702c136f",
+      "bytes": 114
+    },
+    {
       "path": "data/providers/static-teaching-profiles.js",
       "group": "public-contract",
       "sha256": "ca1c8b7ff160679cc7fd8cdd0c2b11cbf99a98833dc79897600417d62763b9cd",
@@ -848,6 +860,12 @@ const SECURITY_INTEGRITY = {
       "group": "public-contract",
       "sha256": "093a5894190b7c6bf8974756ee1e853861be67b4b1dfa7ad0ce326bb8d7a2555",
       "bytes": 2293
+    },
+    {
+      "path": "data/repositories/hk-series.js",
+      "group": "public-contract",
+      "sha256": "ce1146d609a7a95a571fd03cb96d2d43947ccdff99c2ba9cf229c9d3d11b1313",
+      "bytes": 393
     },
     {
       "path": "data/repositories/lazy-resource.js",
