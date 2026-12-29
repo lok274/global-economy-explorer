@@ -54,11 +54,19 @@ function rootId(files){
  for(const [name,b] of files){h.update(name+'\0'+b.length+'\0');h.update(b)}
  return h.digest('hex').slice(0,24);
 }
-function catalog(base=root){
- const names=packFiles(base),roots=new Set(),paths=new Map(),objects=new Map(),external=new Map();
+function catalog(base=root,snapshot=null){
+ const names=snapshot?[...snapshot.keys()].filter(p=>p.startsWith(DIR)).sort():packFiles(base);
+ const roots=new Set(),paths=new Map(),objects=new Map(),external=new Map();
+ const read=(p,max=MAX_ROOT)=>{
+  if(!snapshot)return regular(base,p,max);
+  const b=snapshot.get(p);
+  need(Buffer.isBuffer(b)&&b.length<=max,'missing or oversized snapshot member '+p);
+  return b;
+ };
+ need(names.length<=2000,'archive count');
  let prior=BASE,size=0,uniqueBytes=0,expectedRules='';
  for(const [index,name] of names.entries()){
-  const bytes=regular(base,name,MAX_PACK);
+  const bytes=read(name,MAX_PACK);
   need(name===packName(index+1,bytes),'pack digest or sequence mismatch');
   const {parent,entries,added}=JSON.parse(bytes);
   need(parent===prior&&Array.isArray(entries)&&entries.length>0&&entries.length<=4096&&
@@ -96,15 +104,15 @@ function catalog(base=root){
   for(const dir of newRoots)roots.add(dir);
   expectedRules+=rules(name,newRoots);
  }
- const ignore=regular(base,'.gitignore',MiB).toString('utf8').replace(/\r\n/g,'\n');
+ const ignore=read('.gitignore',MiB).toString('utf8').replace(/\r\n/g,'\n');
  need(ignore.slice(ignore.indexOf('# Runtime delta ')<0?ignore.length:ignore.indexOf('# Runtime delta '))===expectedRules,'archive and generated URL list differ');
  for(const file of external.values())need(!roots.has(prefix(file)),'base reference to generated path');
- return {base,names,roots,paths,objects,external,prior,size};
+ return {base,names,roots,paths,objects,external,prior,size,read};
 }
 function resolve(c){
  const files=new Map(),groups=new Map();
  for(const [id,p] of c.external){
-  const b=regular(c.base,p);need(sha(b)===id,'base digest mismatch '+p);
+  const b=c.read(p);need(sha(b)===id,'base digest mismatch '+p);
   files.set(id,b);
  }
  const expanded=new Map();

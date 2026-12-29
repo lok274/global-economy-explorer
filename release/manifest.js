@@ -1,5 +1,10 @@
 import { RELEASE_POLICY, FULL_HISTORY_RELEASE_POLICY, LEGACY_RELEASE_POLICY, PRIOR_RELEASE_POLICY, INCIDENT_RELEASE_POLICY, CHANGE_RELEASE_POLICY, SERVICE_RELEASE_POLICY, PERFORMANCE_RELEASE_POLICY, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, payloadPath } from "./policy.js";
 const MAX_MANIFEST_BYTES=4*1024*1024;
+export const LOCAL_POLICY='release-environment-v9',PACKS=['data/imports/local-drafts-v1.json','data/governance/local-releases-v1.json'];
+export function packFor(p){
+ if(/^data\/imports\/wdi-core-(?:001|[a-f0-9]{24})\/(?:drafts\/[A-Z0-9]+(?:\.[A-Z0-9]+)*\.json|draft-review\.csv)$/.test(p))return PACKS[0];
+ if(/^data\/governance\/releases\/release-[a-f0-9]{24}-[a-f0-9]{16}\.json$/.test(p))return PACKS[1];
+}
 // Full-history compatibility is an explicit local export, not the default production package.
 const MAX_FILES=12000,MAX_FULL_COMPATIBILITY_FILES=19800,MAX_TOTAL=256*1024*1024;
 const exact=(o,keys)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
@@ -12,12 +17,12 @@ async function digestText(text,digest=globalThis.crypto?.subtle){
  return Array.from(new Uint8Array(await digest.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
 }
 async function validateManifest(m,{digest}={}){
- const current=m?.policyVersion===RELEASE_POLICY;
- need(exact(m,['schemaVersion','policyVersion','environment','sourceCommit','sourceScope','configurationRevision','configurationSha256','pages','files','totalBytes','payloadSha256','packageId',...(current?['runtimeRetention']:[])]),'發布 manifest 欄位不合格');
- need(m.schemaVersion==='1.0.0'&&[RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY,PERFORMANCE_RELEASE_POLICY,SERVICE_RELEASE_POLICY,CHANGE_RELEASE_POLICY,INCIDENT_RELEASE_POLICY,PRIOR_RELEASE_POLICY,LEGACY_RELEASE_POLICY].includes(m.policyVersion)&&TARGETS.some(t=>t.id===m.environment),'不支援的發布政策／環境');
+ const packed=m?.policyVersion===LOCAL_POLICY,policy=packed?RELEASE_POLICY:m?.policyVersion,current=policy===RELEASE_POLICY;
+ need(exact(m,['schemaVersion','policyVersion','environment','sourceCommit','sourceScope','configurationRevision','configurationSha256','pages','files','totalBytes','payloadSha256','packageId',...(current?['runtimeRetention']:[]),...(packed?['attachments']:[])]),'發布 manifest 欄位不合格');
+ need(m.schemaVersion==='1.0.0'&&[RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY,PERFORMANCE_RELEASE_POLICY,SERVICE_RELEASE_POLICY,CHANGE_RELEASE_POLICY,INCIDENT_RELEASE_POLICY,PRIOR_RELEASE_POLICY,LEGACY_RELEASE_POLICY].includes(policy)&&TARGETS.some(t=>t.id===m.environment),'不支援的發布政策／環境');
  need((m.sourceCommit===null||typeof m.sourceCommit==='string'&&/^[a-f0-9]{40}$/.test(m.sourceCommit))&&typeof m.sourceScope==='string'&&/^scope-[a-f0-9]{16}$/.test(m.sourceScope),'來源識別無效');
  need(int(m.configurationRevision,1,1000)&&sha(m.configurationSha256),'設定修訂無效');
- const legacyOmitted=m.policyVersion===LEGACY_RELEASE_POLICY?['recovery.html','recovery.css','incidents.html','incidents.css','changes.html','changes.css','services.html','services.css']:m.policyVersion===PRIOR_RELEASE_POLICY?['incidents.html','incidents.css','changes.html','changes.css','services.html','services.css']:m.policyVersion===INCIDENT_RELEASE_POLICY?['changes.html','changes.css','services.html','services.css']:m.policyVersion===CHANGE_RELEASE_POLICY?['services.html','services.css']:[],omitted=[...legacyOmitted,...([RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY,PERFORMANCE_RELEASE_POLICY].includes(m.policyVersion)?[]:['performance.html','performance.css']),...([RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY].includes(m.policyVersion)?[]:['finops.html','finops.css'])],pages=PAGES.filter(p=>!omitted.includes(p)),roots=ROOT_FILES.filter(p=>!omitted.includes(p));
+ const legacyOmitted=m.policyVersion===LEGACY_RELEASE_POLICY?['recovery.html','recovery.css','incidents.html','incidents.css','changes.html','changes.css','services.html','services.css']:m.policyVersion===PRIOR_RELEASE_POLICY?['incidents.html','incidents.css','changes.html','changes.css','services.html','services.css']:m.policyVersion===INCIDENT_RELEASE_POLICY?['changes.html','changes.css','services.html','services.css']:m.policyVersion===CHANGE_RELEASE_POLICY?['services.html','services.css']:[],omitted=[...legacyOmitted,...([RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY,PERFORMANCE_RELEASE_POLICY].includes(policy)?[]:['performance.html','performance.css']),...([RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY].includes(policy)?[]:['finops.html','finops.css'])],pages=PAGES.filter(p=>!omitted.includes(p)),roots=ROOT_FILES.filter(p=>!omitted.includes(p));
  const fullHistory=m.environment==='production'&&(m.policyVersion===FULL_HISTORY_RELEASE_POLICY||(current&&m.runtimeRetention?.mode==='full-compatibility'));
  need(Array.isArray(m.files)&&m.files.length>=roots.length&&m.files.length<=(fullHistory?MAX_FULL_COMPATIBILITY_FILES:MAX_FILES),'發布檔案數超限');
  let previous='',total=0;
@@ -48,6 +53,18 @@ async function validateManifest(m,{digest}={}){
   need(m.files.filter(r=>r.path.startsWith('runtime/')).every(r=>active.some(p=>r.path.startsWith(p))),'非正式環境包含未選取或歷史 runtime');
  }
  const {packageId,...body}=m;
+ need(PACKS.every(p=>records.has(p)===packed),'附件包與版本不符');
+ if(packed){
+  const a=m.attachments,groups=new Set();
+  need(m.environment!=='production'&&Array.isArray(a)&&a.length+m.files.length<=MAX_FILES&&!m.files.some(r=>packFor(r.path)),'附件範圍無效');
+  previous='';
+  for(const r of a){
+   const pack=packFor(r?.path);
+   need(pack&&exact(r,['path','bytes','sha256'])&&payloadPath(r.path)&&r.path>previous&&int(r.bytes,1,32*1024*1024)&&sha(r.sha256),'附件記錄無效');
+   previous=r.path;total+=r.bytes;groups.add(pack);
+  }
+  need(groups.size===PACKS.length&&total<=MAX_TOTAL,'附件不完整或超限');
+ }
  need(typeof packageId==='string'&&/^release-[a-f0-9]{64}$/.test(packageId)&&packageId==='release-'+await digestText(canonical(body),digest),'發布套件識別不符');
  return m;
 }

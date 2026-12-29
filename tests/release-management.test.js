@@ -125,6 +125,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
   eq(batch.packages.map(x=>x.environment),TARGETS.map(t=>t.id));
   eq(batch.packages.map(x=>x.packageId),plans.map(p=>p.manifest.packageId));
   eq(fs.readdirSync(tmp).sort(),TARGETS.map(t=>t.id).sort());
+  await require('./local-attachments').exercisePackages(tmp,plans);
   await reject(()=>packageAll(tmp),/empty/);
   // Inject a changed selected runtime read AFTER the fresh full audit, without
   // mutating any repository file. No READY envelope may be written for it.

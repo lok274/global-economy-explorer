@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{createHash,webcrypto}=require('node:crypto'),{execFileSync}=require('node:child_process');
 const {root,read}=require('./site-manifest'),{repoFiles,scanPublicTree}=require('./security-framework'),{mayPublish}=require('./security/classification');
 const config=require('./configuration-management'),lifecycle=require('./runtime-lifecycle');
+const attachments=require('./local-attachments');
 const {SCOPE_FILE,readPageScope,verifyScopeBinding}=require('./runtime-scope');
 const json=x=>JSON.stringify(x,null,2)+'\n',canonical=JSON.stringify,hash=b=>createHash('sha256').update(b).digest('hex');
 const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -90,7 +91,7 @@ function checkLocalDocLinks(file,bytes){
 async function createPlan(environment,options={}){return planRelease(environment,options);}
 async function planRelease(environment,{commit=sourceCommit(),base=root,files=null,configuration=null,fullCompatibility=false}={},batchSource=null){
  const {TARGETS,PAGES,PAGE_MAIN,ROOT_FILES,payloadPath,RELEASE_POLICY}=await import('../release/policy.js');
- const {validateManifest}=await import('../release/manifest.js');
+ const {validateManifest,LOCAL_POLICY}=await import('../release/manifest.js');
  ensure(TARGETS.some(t=>t.id===environment),'Unknown release target');
  const b=configuration||await config.build(),inventory=batchSource?.files||files||repoFiles({base}),sourceScope=safeRead(base,'data/acceptance-release.js').toString('utf8').match(/"(?<id>scope-[a-f0-9]{16})"/)?.groups.id;
  ensure(sourceScope,'Invalid source acceptance scope');
@@ -151,8 +152,10 @@ async function planRelease(environment,{commit=sourceCommit(),base=root,files=nu
  // Re-keyed, unchanged runtime buffers keep their freshly verified digest.
  // Newly generated environment/configuration buffers and every other payload
  // still hash independently; both write-time and reopened disk checks rehash.
+ const local=environment==='production'?null:await attachments.pack(contents,pageInfo);
  const records=[...contents].map(([p,bytes])=>({path:p,bytes:bytes.length,sha256:verifiedRuntimeDigests.get(bytes)??hash(bytes)})).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
  const body={schemaVersion:'1.0.0',policyVersion:RELEASE_POLICY,environment,sourceCommit:commit,sourceScope,configurationRevision:b.runtime.revision,configurationSha256:b.runtime.revisionSha256,pages:pageInfo.map(p=>({page:p.page,bootstrap:p.bootstrap})),files:records,totalBytes:records.reduce((n,r)=>n+r.bytes,0),payloadSha256:hash(canonical(records)),runtimeRetention:retention};
+ if(local){body.policyVersion=LOCAL_POLICY;body.attachments=local}
  const manifest={...body,packageId:'release-'+hash(canonical(body))};
  await validateManifest(manifest,{digest});return {manifest,contents};
 }
@@ -207,7 +210,9 @@ async function verifyPayload(dir,m){
   ensure(payloadPath(r.path)&&mayPublish(r.path),'Blocked payload path');
   const bytes=safeRead(site,r.path);ensure(bytes.length===r.bytes&&(r.path.startsWith('runtime/')?runtimeDigest(bytes):hash(bytes))===r.sha256,'Payload integrity mismatch: '+r.path);
  }
- if(m.policyVersion===RELEASE_POLICY)lifecycle.verifyRetention(m,safeRead(site,lifecycle.REGISTRY,256*1024));
+ const {LOCAL_POLICY}=await import('../release/manifest.js');
+ if(m.policyVersion===RELEASE_POLICY||m.policyVersion===LOCAL_POLICY)lifecycle.verifyRetention(m,safeRead(site,lifecycle.REGISTRY,256*1024));
+ await attachments.open(m,p=>safeRead(site,p));
  // Build root membership once per disk verification; do not reuse the
  // payload digest memo for closure checks. Re-read every active closure.
  const runtimeGroups=lifecycle.indexRoots(m.files);
@@ -271,7 +276,8 @@ async function packageAll(dir){
  for(const [i,t] of targets.entries()){
   const m=await verifyPackage(t.dir);
   ensure(m.packageId===planned[i].packageId&&m.environment===t.environment&&m.sourceCommit===commit,'Batch verification differs from expected package identity');
-  packages.push({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,status:'integrity-verified-not-deployed'});
+  const storage=m.attachments?{attachmentURLs:m.attachments.length,attachmentBytes:m.attachments.reduce((n,r)=>n+r.bytes,0)}:{};
+  packages.push({packageId:m.packageId,environment:m.environment,files:m.files.length,totalBytes:m.totalBytes,...storage,status:'integrity-verified-not-deployed'});
  }
  checkSource();
  ensure(fs.readdirSync(base).sort().join('\0')===targets.map(t=>t.environment).sort().join('\0'),'Unexpected batch output');
@@ -283,19 +289,22 @@ async function rollbackPlan(target,current){
  let ancestry='not-verified';if(a.sourceCommit&&b.sourceCommit){try{execFileSync('git',['merge-base','--is-ancestor',a.sourceCommit,b.sourceCommit],{cwd:root,stdio:'ignore',timeout:10000});ancestry='ancestor'}catch{ancestry='not-proven'}}
  return {...compareManifests(a,b),ancestry,instruction:'Use a new reviewed forward-recovery PR. Never reset or redeploy old formal data/runtime/configuration history.'};
 }
-async function servePackage(dir){
- const m=await verifyPackage(dir),{TARGETS}=await import('../release/policy.js'),site=path.join(path.resolve(dir),'site'),records=new Map(m.files.map(r=>[r.path,r])),port=TARGETS.find(t=>t.id===m.environment).port;
+async function packageHandler(dir,m){
+ const site=path.join(path.resolve(dir),'site'),lookup=await attachments.open(m,p=>safeRead(site,p));
  const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.md':'text/plain; charset=utf-8','.csv':'text/csv; charset=utf-8','.txt':'text/plain; charset=utf-8'};
- const server=http.createServer((req,res)=>{
+ return (req,res)=>{
   try{
    if(!['GET','HEAD'].includes(req.method)||!req.url?.startsWith('/')||req.url.startsWith('//')||/[%\\]/.test(req.url.split('?')[0])||req.url.split('?')[0].split('/').includes('..')){res.writeHead(400);res.end();return}
-   const p=req.url.split('?')[0].slice(1)||'index.html',r=records.get(p);
-   if(!r){res.writeHead(404);res.end();return}
-   const bytes=safeRead(site,p);ensure(bytes.length===r.bytes&&hash(bytes)===r.sha256,'File changed');
+   const p=req.url.split('?')[0].slice(1)||'index.html',bytes=lookup(p);
+   if(!bytes){res.writeHead(404);res.end();return}
    res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'text/plain','Content-Length':bytes.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
    res.end(req.method==='HEAD'?undefined:bytes);
   }catch{res.writeHead(409);res.end('Package integrity check failed')}
- });
+ };
+}
+async function servePackage(dir){
+ const m=await verifyPackage(dir),{TARGETS}=await import('../release/policy.js'),port=TARGETS.find(t=>t.id===m.environment).port;
+ const server=http.createServer(await packageHandler(dir,m));
  server.on('error',e=>{console.error('Local release server unavailable: '+e.code);process.exitCode=1});
  server.listen(port,'127.0.0.1',()=>console.log('Verified '+m.environment+' package at http://127.0.0.1:'+port+'/ (local only).'));
  return server;
@@ -346,4 +355,4 @@ async function main(){
  throw Error('Use --verify | --package-all EMPTY_DIR | --package ENV NEW_DIR | --package-full-compat NEW_DIR | --verify-package DIR | --serve DIR | --plan-rollback TARGET_DIR CURRENT_DIR | --probe-production');
 }
 if(require.main===module)main().catch(e=>{console.error('Release blocked: '+e.message);process.exitCode=1});
-module.exports={sourceCommit,checkLocalDocLinks,createPlan,writePackage,verifyPackage,packageAll,rollbackPlan,servePackage,probeProduction,referenceProbeTargets,runtimeId};
+module.exports={sourceCommit,checkLocalDocLinks,createPlan,writePackage,verifyPackage,packageAll,rollbackPlan,servePackage,packageHandler,probeProduction,referenceProbeTargets,runtimeId};

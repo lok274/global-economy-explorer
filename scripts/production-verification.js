@@ -145,7 +145,7 @@ async function probeTargets(selection,{fetcher=fetch}={}){
 async function verifyProduction(commit,releaseRoot,frontend,performance,hosting,snapshotDir,restoreReport,{fetcher=fetch,live=true}={}){
  need(/^[a-f0-9]{40}$/.test(commit),'Expected exact source commit');
  const manifests=[];for(const e of ENV)manifests.push(await verifyPackage(path.join(releaseRoot,e)));
- const {manifest:snapshot}=await verifySnapshot(snapshotDir);
+ const {manifest:snapshot,contents}=await verifySnapshot(snapshotDir);
  const evidence=await validateEvidence(commit,manifests,snapshot,readReport(restoreReport),readReport(frontend),readReport(performance),readReport(hosting));
  const prod=manifests[0],site=path.resolve(releaseRoot,'production','site'),inventory=new Map(prod.files.map(f=>[f.path,f]));
  const selection=await selectTargets(prod,p=>{
@@ -153,6 +153,16 @@ async function verifyProduction(commit,releaseRoot,frontend,performance,hosting,
   const bytes=fs.readFileSync(path.join(site,p));need(bytes.length===expected.bytes&&sha(bytes)===expected.sha256,'Reference bytes changed');return bytes;
  });
  const source=new Map(snapshot.files.map(f=>[f.path,f]));
+ // The Git snapshot stores delta packs. Reconstruct only from independently
+ // verified backup bytes, never trust a URL merely because the site serves it.
+ const delta=require('./runtime-delta');
+ if(snapshot.files.some(f=>f.path.startsWith(delta.DIR))){
+  const restored=delta.resolve(delta.catalog(undefined,contents));
+  for(const [p,b] of restored){
+   need(!source.has(p),'Generated URL shadows source');
+   source.set(p,{bytes:b.length,sha256:sha(b)});
+  }
+ }
  for(const f of selection.files){const s=source.get(f.path);need(s&&s.bytes===f.bytes&&s.sha256===f.sha256,'Production target differs from verified source: '+f.path)}
  const result=live?await probeTargets(selection,{fetcher}):{status:'not-run',matched:0,total:selection.files.length,checks:[]};
  return {schemaVersion:'1.0.0',kind:'production-verification',sourceCommit:commit,sourceScope:prod.sourceScope,packageId:prod.packageId,checkedAt:new Date().toISOString(),evidenceTrust:'local-artifact-integrity-not-authentication',coverage:'bounded-current-and-pinned-entrypoints-not-whole-site',deployment:'not-performed',evidence,...result};

@@ -1,5 +1,23 @@
 # Stage 20 — Release & Environment Management
 
+## Stage 188 — Local historical attachments
+
+Preview and development use release-environment-v9. The two local JSON
+containers hold individually compressed WDI review drafts and governance
+release details. The manifest binds each original URL, byte count and SHA-256
+as well as both physical containers. Verification compares every decoded
+member with the scoped security inventory and scans the original bytes.
+The existing file and byte ceilings apply to physical payloads. The expanded
+URLs also count toward manifest safety bounds and have a separate 32 MiB
+aggregate limit. The original content remains available at the same URL.
+
+Serve these packages through `node scripts/release-management.js --serve DIR`
+on loopback. A plain static file server cannot resolve the packed URLs.
+The built-in browser checks use the same handler. If an attachment fails
+verification, rebuild from verified source and check the package again.
+Production v8, GitHub Pages, source snapshots and original evidence retain
+the individual files. Earlier static candidates remain readable.
+
 ## Trust boundary
 
 Existing GitHub Pages still deploys the gh-pages branch as previously configured; this stage **does not** set up hosting, tags, GitHub Environments, secrets, Firebase, preview domains, a deploy job or release automation with write permission. CI artifacts are candidates, not verified live deployments. The same code and already public data drive all three targets. No test/preview data is promoted; no new official observation, authority or ledger modification.

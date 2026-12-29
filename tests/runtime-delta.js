@@ -29,6 +29,10 @@ module.exports=function testDeltas(){
   assert.equal(c.paths.size,6);
   assert.equal(c.objects.size,3);
   assert.equal(c.external.size,1);
+  const snapshot=new Map([['.gitignore',fs.readFileSync(ignore)],[a.name,a.raw],[b.name,b.raw],[old,value]]);
+  assert.deepEqual(delta.resolve(delta.catalog(undefined,snapshot)),new Map([...a.entries,...b.entries]));
+  snapshot.delete(old);
+  assert.throws(()=>delta.resolve(delta.catalog(undefined,snapshot)),/snapshot member/);
   assert.deepEqual(delta.verifyTree(c,true),new Map([...a.entries,...b.entries]));
   assert.equal(delta.verifyTree(c).size,6);
   const first=a.dir+file;
