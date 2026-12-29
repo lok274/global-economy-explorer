@@ -23,7 +23,7 @@ const {siteScripts,moduleGraph,reachableModuleGraph,moduleImports,read,root}=req
  ok(!main.some(f=>/wdi-staging|repositories\/staging|\/imports\//.test(f)),'main graph cannot import staging');
  ok(!review.some(f=>/partitions\/teaching|illustrative-|static-teaching|repositories\/teaching|static-evidence|evidence-registry|official-observations|repositories\/evidence/.test(f)),'review graph imports neither teaching nor live publication');
  const identities=r.catalog.listEconomies(),indicators=r.catalog.indicatorMap();
- eq(identities.length,13,'identity count');eq(Object.keys(indicators).length,54,'indicator count');eq(r.catalog.listResearchAngles().length,100,'angle count');
+ eq(identities.length,13,'identity count');eq(Object.keys(indicators).length,55,'indicator count');eq(r.catalog.listResearchAngles().length,100,'angle count');
  ok(Object.isFrozen(identities)&&Object.isFrozen(identities[0])&&Object.isFrozen(indicators.gdp_growth),'nested immutable catalog');
  eq(r.catalog.getEconomy('__proto__'),undefined,'unknown IDs do not resolve inherited values');
  eq(r.catalog.getIndicator('constructor'),undefined,'unknown indicator');eq(r.catalog.getSourceCandidate('toString'),undefined,'unknown source');

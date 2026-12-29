@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {root,sha256,requireOk:ok}=require('../review/packet');
 const hk=require('./hk-csd');
-const {PACKED_PUBLICATION,compactPublication}=require('../runtime-scope');
+const {PACKED_PUBLICATION,compactPublication,uniformRows}=require('../runtime-scope');
 const POLICY='wdi-machine-quality-1',REPO='lok274/global-economy-explorer',MODES=['reported','estimate','forecast'];
 const empty=()=>({schemaVersion:'1.0.0',sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}});
 const json=v=>JSON.stringify(v,null,2)+'\n';
@@ -48,7 +48,10 @@ function generated(state){
   out['data/partitions/published/'+mode+'.js']=publicationModule(key,bundle.observations[mode]);
  }
  const releasedByBatch={}; // No WDI staging batches are accepted by this policy.
- out['data/publication-state.js']='// Generated from formal publication ledger; only active metadata, not staging or archives.\nconst PUBLICATION_STATE = Object.freeze('+json({activeReleaseId:activeId,publicationDate:latest?.plan.publicationDate||null,kind:latest?.plan.kind||null,snapshotSha256:hash(bundle),counts:counts(bundle),releasedByBatch}).trim()+');\nconst PUBLICATION_MAPPINGS = Object.freeze('+json(mappings(bundle)).trim()+');\nexport { PUBLICATION_STATE, PUBLICATION_MAPPINGS };\n';
+ // Keep the first seven releases byte-identical. Share column names in larger catalogues.
+ const series=mappings(bundle);
+ const mappingSource=series.length>5?uniformRows(series):json(series).trim();
+ out['data/publication-state.js']='// Generated from formal publication ledger; only active metadata, not staging or archives.\nconst PUBLICATION_STATE = Object.freeze('+json({activeReleaseId:activeId,publicationDate:latest?.plan.publicationDate||null,kind:latest?.plan.kind||null,snapshotSha256:hash(bundle),counts:counts(bundle),releasedByBatch}).trim()+');\nconst PUBLICATION_MAPPINGS = Object.freeze('+mappingSource+');\nexport { PUBLICATION_STATE, PUBLICATION_MAPPINGS };\n';
  return out;
 }
 async function readLedger(){return replay(JSON.parse(fs.readFileSync(path.join(root,'data/publication-ledger.json'),'utf8')))}

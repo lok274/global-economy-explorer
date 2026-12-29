@@ -187,7 +187,42 @@ const hk=require('../scripts/publication/hk-csd');
  const restoreReal=await p.prepareRelease(withReal,{...realIntent,kind:'rollback',target:full.activeId,baseSha:'6'.repeat(40)});
  assert.deepEqual((await p.replay(restoreReal.ledger)).bundle,full.bundle);
 
+ const perPersonIntent={...realIntent,target:hk.PC_REAL_KEY,baseSha:'7'.repeat(40)};
+ const withRealPC=await p.prepareRelease(withReal,perPersonIntent);
+ const pcVolumeSource=require('../scripts/publication/sources/hk-real-gdp-per-capita-1961-2025.json');
+ const pcVolume=p.rows(withRealPC.bundle).filter(o=>o.indicatorId==='gdp_pc_real_hkd');
+ assert.equal(pcVolumeSource.responseSha256,pcGrowthSource.responseSha256);
+ assert.equal(pcVolumeSource.retrievedAt,pcGrowthSource.retrievedAt);
+ assert.equal(pcVolume.length,65);
+ assert.deepEqual(p.counts(withRealPC.bundle),{reported:388,estimate:0,forecast:0});
+ assert.deepEqual(withRealPC.ledger.transactions.slice(0,-1),withReal.ledger.transactions);
+ assert.deepEqual(p.rows(withRealPC.bundle).filter(o=>o.indicatorId!=='gdp_pc_real_hkd'),p.rows(withReal.bundle));
+ const sourceVersion=o=>withRealPC.bundle.sources.find(s=>s.id===o.sourceRef).version;
+ assert.notEqual(sourceVersion(pcVolume[0]),sourceVersion(pcGrowth[0]));
+ for(const [i,o] of pcVolume.entries()){
+  const year=1961+i,raw=pcVolumeSource.dataSet[i];
+  assert.deepEqual([raw.freq,raw.sv,raw.svDesc,raw.period,raw.sd_value],
+    ['Y','CONPGDP','HK$',String(year),year>=2024?'r':'']);
+  assert.deepEqual([o.year,o.rawValue,o.value,o.unit,o.currency,o.baseYear,o.priceBasis],
+    [year,raw.figure,raw.figure,'港元','HKD',2024,'環比物量（2024 年參照）']);
+  assert.equal(o.populationScope,'香港人口（按原表人均口徑）');
+  assert.deepEqual(o.qualityNotes,[raw.sd_value==='r'?'修訂數字（原表標記 r）':'原表未加修訂標記']);
+  const cite=withRealPC.bundle.citations.find(c=>c.id===o.primaryCitationId);
+  assert.equal(cite.target.id,o.id);
+  assert.equal(cite.locator.seriesCode,'310-31001/CONPGDP/Raw_hkd_d');
+  assert.equal(cite.sourceRef,o.sourceRef);
+ }
+ assert.deepEqual([pcVolume[0].value,pcVolume[63].value,pcVolume[64].value],[37449,423509,440261]);
+ assert.deepEqual(p.generated(await p.replay(withRealPC.ledger)),p.generated(withRealPC));
+ await assert.rejects(()=>p.prepareRelease(withRealPC,perPersonIntent),/already active/);
+ const restoreVolume=await p.prepareRelease(withRealPC,{...perPersonIntent,kind:'rollback',target:withReal.activeId,baseSha:'8'.repeat(40)});
+ assert.deepEqual(p.generated(await p.replay(restoreVolume.ledger))['data/partitions/published/reported.js'],
+   p.generated(withReal)['data/partitions/published/reported.js']);
+ assert.deepEqual(restoreVolume.bundle,withReal.bundle);
+
  const live=await p.verifyReleaseGate();
+ const {PUBLICATION_MAPPINGS}=await import('../data/publication-state.js');
+ assert.deepEqual(PUBLICATION_MAPPINGS,p.mappings(live.bundle));
  const {REPORTED_OBSERVATIONS}=await import('../data/partitions/published/reported.js');
  const {EVIDENCE_REGISTRY}=await import('../data/evidence-registry.js');
  assert.deepEqual(REPORTED_OBSERVATIONS,live.bundle.observations.reported);
@@ -214,6 +249,18 @@ const hk=require('../scripts/publication/hk-csd');
   const {prepareTeachingGroups}=await import('../data/repositories/teaching.js');
   await prepareTeachingGroups(['profiles','research']);
   const html=renderProfileView();
+  const pcRealTrend=html.match(/<section[^>]*id="official-gdp-per-capita-real"[\s\S]*?<\/section>/)?.[0];
+  if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_pc_real_hkd')){
+   assert.match(pcRealTrend,/人均實質 GDP（以 2024 年環比物量計算）/);
+   assert.match(pcRealTrend,/1961 年：37,449/);
+   assert.match(pcRealTrend,/2025 年：440,261 .*修訂數字/);
+   assert.match(pcRealTrend,/id="gdp-per-capita-real-range"/);
+   assert.match(pcRealTrend,/完整歷史（1961–2025）/);
+   assert.match(pcRealTrend,/近年（2015–2025）/);
+   assert.equal((pcRealTrend.match(/<circle\b/g)||[]).length,65);
+   assert.equal((pcRealTrend.match(/data-gdp-year=/g)||[]).length,65);
+   assert.doesNotMatch(pcRealTrend,/增長率|百萬港元|當時市價/);
+  }else assert.equal(pcRealTrend,undefined);
   const realTrend=html.match(/<section[^>]*id="official-gdp-real"[\s\S]*?<\/section>/)?.[0];
   if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_real_hkd')){
    assert.match(realTrend,/以 2024 年環比物量計算/);
@@ -282,9 +329,9 @@ const hk=require('../scripts/publication/hk-csd');
   assert.match(html,/香港特別行政區政府擁有知識產權/);
   assert.match(html,/censtatd\.gov\.hk/);
   updateState({activeEconomyId:'USA'},'test/formal-series');
-  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|growth|per-capita|per-capita-growth)"/);
+  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|real|growth|per-capita|per-capita-real|per-capita-growth)"/);
   updateState({activeEconomyId:'HKG',compareDataMode:'estimate'},'test/formal-series');
-  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|growth|per-capita|per-capita-growth)"/);
+  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|real|growth|per-capita|per-capita-real|per-capita-growth)"/);
  }
  console.log('Formal research: exact C&SD rows and revision markers, deterministic replay, tamper rejection, rollback and profile trend verified.');
 })().catch(e=>{console.error(e);process.exitCode=1});

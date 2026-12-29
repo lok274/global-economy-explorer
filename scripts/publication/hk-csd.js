@@ -10,6 +10,7 @@ const GROWTH_KEY = 'hk-csd-real-growth-1962-2025-2026-11-13';
 const PER_CAPITA_KEY = 'hk-csd-gdp-pc-1961-2025-2026-11-13';
 const PC_GROWTH_KEY = 'hk-csd-gdp-pc-real-growth-1962-2025-2026-11-13';
 const REAL_KEY = 'hk-csd-real-gdp-1961-2025-2026-11-13';
+const PC_REAL_KEY = 'hk-csd-real-gdp-pc-1961-2025-2026-11-13';
 const POLICY = 'hk-csd-gdp-1';
 const CATALOG_ID = 'HK-CSD-GDP';
 const INDICATOR_ID = 'gdp_nominal_hkd';
@@ -44,6 +45,13 @@ const PER_CAPITA = {
   priceBasis: '當時市價', currency: 'HKD', baseYear: null,
   method: 'hk-csd-gdp-per-capita-current-hkd', rawLabel: 'HK$'
 };
+const PC_REAL = {
+  ...PER_CAPITA, indicatorId: 'gdp_pc_real_hkd', seriesCode: '310-31001/CONPGDP/Raw_hkd_d',
+  sourceRef: 'src-' + PC_REAL_KEY, prefix: 'hk-csd-real-gdp-pc-',
+  name: '按人口平均計算的本地生產總值（以2024年環比物量計算）',
+  priceBasis: REAL.priceBasis, baseYear: REAL.baseYear,
+  method: 'hk-csd-gdp-per-capita-chain-volume-hkd'
+};
 const PC_GROWTH = {
   ...GROWTH, perCapita: true, indicatorId: 'gdp_pc_growth',
   seriesCode: '310-31001/CONPGDP/YoY_1dp_%_s', sourceRef: 'src-' + PC_GROWTH_KEY,
@@ -51,6 +59,8 @@ const PC_GROWTH = {
   method: 'hk-csd-gdp-per-capita-chain-volume-yoy'
 };
 const EXTRACTS = {
+  [PC_REAL_KEY]: { file: 'hk-real-gdp-per-capita-1961-2025.json', series: PC_REAL, firstYear: 1961, lastYear: 2025,
+    sha256: '4c871a8c66a7dbbc04dbf74e3ffafdda36cb30466b07e992f96d17b188043dd8' },
   [REAL_KEY]: { file: 'hk-real-gdp-1961-2025.json', series: REAL, firstYear: 1961, lastYear: 2025,
     sha256: '1ad3f0b4286e6117a944ec67686737ddbaa0e5640c7a1c665960f3e72e9365ee' },
   [PC_GROWTH_KEY]: { file: 'hk-gdp-pc-real-growth-1962-2025.json', series: PC_GROWTH, firstYear: 1962, lastYear: 2025,
@@ -93,10 +103,12 @@ function readEvidence(key) {
 }
 
 function buildSource(proof, editorial, series) {
-  // Keep the original release and its retrieval date intact. The CON extract
-  // has a separate retrieval timestamp and independently pinned response.
+  // Preserve historical source IDs. CONPGDP shares one retrieval for both
+  // the published growth rate and the amount, so qualify the new amount by unit.
   const vintage = proof.tableId + '-' + proof.releaseDate;
-  const version = series === AMOUNT ? vintage : vintage + '/' + series.seriesCode.split('/')[1] + '/' + proof.retrievedAt;
+  const [,measure,unit] = series.seriesCode.split('/');
+  const variant = series === PC_REAL ? measure + '/' + unit : measure;
+  const version = series === AMOUNT ? vintage : vintage + '/' + variant + '/' + proof.retrievedAt;
   return {
     ...editorial, id: series.sourceRef, catalogId: CATALOG_ID,
     publisher: '香港特別行政區政府統計處', title: proof.header.title, kind: 'dataset',
@@ -192,4 +204,4 @@ function importBatch(key, publicationDate, previous) {
   };
 }
 
-module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, POLICY, CATALOG_ID, importBatch };
+module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, POLICY, CATALOG_ID, importBatch };

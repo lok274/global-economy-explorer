@@ -61,8 +61,7 @@ function compactJsonLiterals(bytes,names){
   if(name==='GOVERNANCE_INDEX'){
    const fields=Object.entries(records).map(([key,value])=>{
     let encoded=JSON.stringify(value);
-    if(key==='releases')encoded=packRecordRuns(value);
-    if(key==='events')encoded=uniformRows(value);
+    if(['releases','events','batches'].includes(key))encoded=packRecordRuns(value);
     return JSON.stringify(key)+':'+encoded;
    });
    const packed='{'+fields.join(',')+'}';
@@ -164,6 +163,7 @@ function projectRuntimeFile(file,bytes,kind){
  if(kind==='asset'&&file==='data/partitions/published/reported.js')return compactPublication(bytes,'REPORTED_OBSERVATIONS');
  if(kind==='asset'&&file==='data/evidence-registry.js')return compactPublication(bytes,'EVIDENCE_REGISTRY');
  if((kind==='review'||kind==='asset')&&file==='data/catalog.js')return compactJsonLiterals(bytes,['INDICATORS','ECONOMY_IDENTITIES']);
+ if(kind==='security'&&file==='data/security-integrity.js')return compactJsonLiterals(bytes,['SECURITY_INTEGRITY']);
  if(kind==='governance'&&file==='data/governance-index.js')return compactJsonLiterals(bytes,['GOVERNANCE_INDEX']);
  if(file===SCOPE_FILE)return Buffer.from(PAGE_SCOPE_MODULE);
  if(kind==='review'&&file==='data/research-angles.js')return compactAngleCatalog(bytes);
@@ -181,4 +181,4 @@ function verifyScopeBinding(html,sourceScope,runtimeBytes,sourceBytes,{bound,pri
   else if(runtimeBytes!==undefined)need(!runtimeBytes.equals(PAGE_SCOPE_MODULE),'page-bound adapter without page scope');
  }
 }
-module.exports={SCOPE_FILE,PAGE_SCOPE_MODULE,validScope,readPageScope,normalizePageScope,bindPageScope,PACKED_PUBLICATION,compactPublication,projectRuntimeFile,verifyScopeBinding};
+module.exports={SCOPE_FILE,PAGE_SCOPE_MODULE,validScope,readPageScope,normalizePageScope,bindPageScope,PACKED_PUBLICATION,compactPublication,uniformRows,projectRuntimeFile,verifyScopeBinding};

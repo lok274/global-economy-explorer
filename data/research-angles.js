@@ -68,6 +68,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "indicatorIds": [
       "gdp_pc_ppp",
       "gdp_pc_nominal_hkd",
+      "gdp_pc_real_hkd",
       "gdp_pc_growth"
     ],
     "keywords": [
