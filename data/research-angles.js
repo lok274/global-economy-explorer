@@ -284,7 +284,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": ["gdp_growth", "gdp_real_hkd", "gdp_real_hkd_q", "gdp_sa_qoq"],
+    "indicatorIds": ["gdp_growth", "gdp_real_hkd", "gdp_real_hkd_q", "gdp_growth_q", "gdp_sa_qoq"],
     "keywords": [
       "經濟增長",
       "實質增長",

@@ -128,12 +128,17 @@ function packReleases(releases){
  const linked=releases.every((r,i)=>r.previousReleaseId===(i?releases[i-1].id:null));
  const rows=releases.map(row=>({...row,previousReleaseId:linked?null:row.previousReleaseId,detail:row.detail.sha256}));
  const previous=linked?'previousReleaseId:i?a[i-1].id:null,':'';
- const compact=packRecordRuns(rows)+'.map((r,i,a)=>({...r,'+previous+'detail:{path:'+JSON.stringify(prefix)+'+r.id+"-"+r.detail.slice(0,16)+".json",sha256:r.detail}}))';
+ // Hex digests dominate long release lists. Encode only complete lowercase
+ // digest columns and restore the original strings before building any paths.
+ const plain=packRecordRuns(rows);
+ const encoded='((hex)=>'+packRecordRuns(rows,true)+')(s=>Array.from(atob(s),c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join(""))';
+ const body=Buffer.byteLength(encoded)<Buffer.byteLength(plain)?encoded:plain;
+ const compact=body+'.map((r,i,a)=>({...r,'+previous+'detail:{path:'+JSON.stringify(prefix)+'+r.id+"-"+r.detail.slice(0,16)+".json",sha256:r.detail}}))';
  return Buffer.byteLength(compact)<Buffer.byteLength(original)?compact:original;
 }
 // Keep a single literal for shared fields in each run of annual observations
 // or citations. Each map call creates fresh objects, including nested locators.
-function packRecordRuns(records){
+function packRecordRuns(records,packDigests=false){
  const runs=[];
  for(const record of records){
   // Historical additions may share a source but have different review dates.
@@ -182,6 +187,10 @@ function packRecordRuns(records){
     }
    }
    const index=values[0].length;
+   if(packDigests&&column.every(value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value))){
+    column.forEach((value,i)=>values[i].push(Buffer.from(value,'hex').toString('base64')));
+    return 'hex(row['+index+'])';
+   }
    // Most annual rows carry the same revision note. Share repeated strings
    // only when the lookup and indices together are smaller than the literals.
    if(column.every(value=>typeof value==='string')){
@@ -231,6 +240,13 @@ function governanceState(bytes){
  return Buffer.from('const PUBLICATION_STATE = Object.freeze('+JSON.stringify(state)+');\nexport { PUBLICATION_STATE };\n');
 }
 function projectRuntimeFile(file,bytes,kind){
+ // Remove indentation in browser copies of teaching partitions only. Leave
+ // template literals and continued strings intact by skipping the whole file.
+ if(kind==='asset'&&file.startsWith('data/partitions/teaching/')&&file.endsWith('.js')){
+  const source=bytes.toString('utf8');
+  if(!Buffer.from(source).equals(bytes)||source.includes('`')||/\\[\r\n]/.test(source))return bytes;
+  return Buffer.from(source.replace(/^ +/gm,''));
+ }
  if(kind==='governance'&&file==='data/publication-state.js')return governanceState(bytes);
  if(kind==='asset'&&file==='data/partitions/published/reported.js')return compactPublication(bytes,'REPORTED_OBSERVATIONS');
  if(kind==='asset'&&file==='data/evidence-registry.js')return compactPublication(bytes,'EVIDENCE_REGISTRY');

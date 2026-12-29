@@ -398,6 +398,38 @@ export const RECORDS = [
     "status": "reference"
   },
   {
+    "id": "gdp_growth_q",
+    "name": "季度實質 GDP 按年增長率",
+    "shortName": "季度實質 GDP 按年增長率",
+    "unit": "%",
+    "priceBasis": "環比物量（2024 年參照）・按年變動",
+    "frequency": "季度",
+    "seriesCode": "310-31001/CON/YoY_1dp_%_s/Q",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": true,
+    "decimals": 1,
+    "definition": "香港季度實質 GDP 較上年同季的百分比變動，未經季節性調整或年率化。",
+    "kind": "indicator",
+    "directorySourceId": "HK-CSD-GDP",
+    "providerCatalogIds": [],
+    "angleIds": [
+      "D13"
+    ],
+    "versions": [],
+    "stagedVersionRows": 0,
+    "formalCount": 211,
+    "approvedMappings": [
+      {
+        "indicatorId": "gdp_growth_q",
+        "sourceId": "HK-CSD-GDP",
+        "seriesCode": "310-31001/CON/YoY_1dp_%_s/Q",
+        "methodologyId": "hk-csd-gdp-chain-volume-yoy-quarterly",
+        "scopeKey": "hkg-domestic-economy"
+      }
+    ],
+    "status": "formal-linked"
+  },
+  {
     "id": "gdp_sa_qoq",
     "name": "經季節性調整的實質 GDP 按季變動率",
     "shortName": "實質 GDP 按季變動率（季調）",

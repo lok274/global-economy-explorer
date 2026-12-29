@@ -16,6 +16,7 @@ const DEFLATOR_YOY_KEY = 'hk-csd-gdp-deflator-yoy-1962-2025-2026-11-13';
 const QOQ_KEY = 'hk-csd-real-gdp-qoq-1990q1-2026q3-2026-11-13';
 const QUARTERLY_KEY = 'hk-csd-gdp-quarterly-1973q1-2026q3-2026-11-13';
 const QUARTERLY_REAL_KEY = 'hk-csd-real-gdp-quarterly-1973q1-2026q3-2026-11-13';
+const QUARTERLY_YOY_KEY = 'hk-csd-real-gdp-yoy-1974q1-2026q3-2026-11-13';
 const POLICY = 'hk-csd-gdp-1';
 const CATALOG_ID = 'HK-CSD-GDP';
 const INDICATOR_ID = 'gdp_nominal_hkd';
@@ -91,6 +92,14 @@ const QUARTERLY_REAL = {
   name: '以2024年環比物量計算的季度本地生產總值',
   method: 'hk-csd-gdp-chain-volume-hkd-quarterly'
 };
+const QUARTERLY_YOY = {
+  ...GROWTH, indicatorId: 'gdp_growth_q', seriesCode: GROWTH.seriesCode + '/Q',
+  sourceRef: 'src-' + QUARTERLY_YOY_KEY, prefix: 'hk-csd-real-gdp-yoy-',
+  quarterly: true, seasonalAdjustment: 'unadjusted',
+  name: '季度實質本地生產總值按年增長率',
+  priceBasis: '環比物量（2024 年參照）・按年變動',
+  method: 'hk-csd-gdp-chain-volume-yoy-quarterly'
+};
 const QOQ = {
   seasonalAdjustment: 'adjusted',
   indicatorId: 'gdp_sa_qoq', seriesCode: '310-31001/SA1/QoQ_1dp_%_s',
@@ -100,6 +109,8 @@ const QOQ = {
   method: 'hk-csd-real-gdp-sa-qoq', rawLabel: 'Quarter-to-quarter % change'
 };
 const EXTRACTS = {
+  [QUARTERLY_YOY_KEY]: { file: 'hk-real-gdp-yoy-1974q1-2026q3.json', series: QUARTERLY_YOY, firstYear: 1974, lastYear: 2026, lastQuarter: 3,
+    sha256: 'b95105334b6943dc00897a12a5db35370c4c1c949bbcf798418c42f1e5b4b632' },
   [QUARTERLY_REAL_KEY]: { file: 'hk-real-gdp-1973q1-2026q3.json', series: QUARTERLY_REAL, firstYear: 1973, lastYear: 2026, lastQuarter: 3,
     sha256: 'bca54f0b0e8855e2fc5ca8fbe1e0149d4fd56e136b56bfab42aa72d4b20f145a' },
   [QUARTERLY_KEY]: { file: 'hk-nominal-gdp-1973q1-2026q3.json', series: QUARTERLY_AMOUNT, firstYear: 1973, lastYear: 2026, lastQuarter: 3,
@@ -167,7 +178,8 @@ function buildSource(proof, editorial, series) {
   const vintage = proof.tableId + '-' + proof.releaseDate;
   const [,measure,unit,frequency] = series.seriesCode.split('/');
   const qualifier = series === PC_REAL || series === DEFLATOR_YOY ? unit : frequency;
-  const variant = qualifier ? measure + '/' + qualifier : measure;
+  const variant = series === QUARTERLY_YOY ? [measure, unit, frequency].join('/') :
+    qualifier ? measure + '/' + qualifier : measure;
   const version = series === AMOUNT ? vintage : vintage + '/' + variant + '/' + proof.retrievedAt;
   return {
     ...editorial, id: series.sourceRef, catalogId: CATALOG_ID,
@@ -233,6 +245,7 @@ function importBatch(key, publicationDate, previous) {
   let evidenceNote = '離線比對來源摘錄雜湊、表號、年度、數列、港元單位及修訂標記。';
   if (series === QUARTERLY_AMOUNT) evidenceNote = '核對原表摘錄雜湊、季度、當時市價、百萬港元金額及修訂標記。';
   else if (series === QUARTERLY_REAL) evidenceNote = '核對原表摘錄雜湊、季度、2024 年環比物量、百萬港元金額及修訂標記。';
+  else if (series === QUARTERLY_YOY) evidenceNote = '核對原表摘錄雜湊、季度、實質 GDP 按年增長率及修訂標記。';
   else if (series === QOQ) evidenceNote = '核對原表摘錄雜湊、季度、經季節性調整的實質 GDP 按季變動率及修訂標記。';
   else if (series === DEFLATOR) evidenceNote = '核對原表摘錄雜湊、年度、GDP 平減指數、基準年及修訂標記。';
   else if (series === DEFLATOR_YOY) evidenceNote = '核對原表摘錄雜湊、年度、GDP 平減指數按年百分比及修訂標記。';
@@ -276,4 +289,4 @@ function importBatch(key, publicationDate, previous) {
   };
 }
 
-module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, DEFLATOR_KEY, DEFLATOR_YOY_KEY, QOQ_KEY, QUARTERLY_KEY, QUARTERLY_REAL_KEY, POLICY, CATALOG_ID, importBatch };
+module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, DEFLATOR_KEY, DEFLATOR_YOY_KEY, QOQ_KEY, QUARTERLY_KEY, QUARTERLY_REAL_KEY, QUARTERLY_YOY_KEY, POLICY, CATALOG_ID, importBatch };

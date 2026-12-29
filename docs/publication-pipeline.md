@@ -58,13 +58,17 @@
 
 1973–1986 年的四季合計與政府公布的年度數值相差 9 至 607 百萬港元，1987–2025 年則逐年相符。保留兩組原值，查閱全年數值時請使用年度系列。2026 年只有前三季，未計算全年合計。
 
+## 香港季度實質 GDP 按年增長率
+
+政府統計處表 310-31001 的 Q、CON、Year-on-year % change 比較本季與上年同季的實質 GDP，未經季節性調整或年率化。1973 年四季標示 N.A.，不補零。照錄 1974Q1 至 2026Q3 共 211 季，2024Q1 起 11 季標 r。測試另以同表兩季相隔一年的環比物量金額覆算，核對至小數點後一位。香港研究頁預設完整歷史，近年由 2015Q1 起。查詢例子為「香港 2026Q2 實質 GDP 按年增長率」。
+
 ## 本機預覽及暫存
 
 以當時可信的 `gh-pages` SHA 作為 `BASE_SHA`，並以實際發布日期替換 `YYYY-MM-DD`。在獨立分支執行。先執行預覽核對來源、數值及正式分區，再執行暫存。程式會以一次 Git 補丁暫存正式分區和交易紀錄，隨即離線重播核對。暫存命令只修改本機分支。
 
 ```text
-node scripts/wdi-publication.js preview-add hk-csd-real-gdp-quarterly-1973q1-2026q3-2026-11-13 BASE_SHA YYYY-MM-DD
-node scripts/wdi-publication.js stage-add hk-csd-real-gdp-quarterly-1973q1-2026q3-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js preview-add hk-csd-real-gdp-yoy-1974q1-2026q3-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js stage-add hk-csd-real-gdp-yoy-1974q1-2026q3-2026-11-13 BASE_SHA YYYY-MM-DD
 node scripts/wdi-publication.js verify-chain BASE_SHA
 npm run maintenance:prepare
 npm run maintenance:apply

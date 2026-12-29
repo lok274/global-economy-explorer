@@ -208,6 +208,19 @@ const INDICATORS = {
     "decimals": 0,
     "definition": "將經濟體總產出按購買力平價（消除各國物價水平差異）調整後，除以總人口得出的平均產出。"
   },
+  "gdp_growth_q": {
+    "id": "gdp_growth_q",
+    "name": "季度實質 GDP 按年增長率",
+    "shortName": "季度實質 GDP 按年增長率",
+    "unit": "%",
+    "priceBasis": "環比物量（2024 年參照）・按年變動",
+    "frequency": "季度",
+    "seriesCode": "310-31001/CON/YoY_1dp_%_s/Q",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": true,
+    "decimals": 1,
+    "definition": "香港季度實質 GDP 較上年同季的百分比變動，未經季節性調整或年率化。"
+  },
   "gdp_sa_qoq": {
     "id": "gdp_sa_qoq",
     "name": "經季節性調整的實質 GDP 按季變動率",
