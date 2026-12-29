@@ -62,8 +62,10 @@ async function smokePages(site,pointer,withPopulation){
 
 async function assemblePages(commit,cache,out,population){
  need(/^[a-f0-9]{40}$/.test(commit)&&git('rev-parse','HEAD')===commit&&!git('status','--porcelain','--untracked-files=all'),'Require exact clean source checkout');
+ const delta=require('../runtime-delta.js');
+ const generated=delta.verifyTree(delta.catalog(),true);
  const pointer=await verifyCache(cache,{forRelease:true});
- const files=repoFiles({base:root}).filter(file=>file==='.nojekyll'||!file.startsWith('scripts/wpp-snapshots/')&&
+ const files=repoFiles({base:root}).filter(file=>file==='.nojekyll'||!file.startsWith('scripts/wpp-snapshots/')&&!file.startsWith(delta.DIR)&&
   !file.split('/').some(segment=>segment.startsWith('.')));
  const scan=scanPublicTree({base:root,files});
  need(!scan.findings.length,'Pages source failed the public security scan');
@@ -79,6 +81,11 @@ async function assemblePages(commit,cache,out,population){
    const source=path.join(root,file),size=(await lstat(source)).size;
    bytes+=size;
    await copyFile(source,path.join(work,file));
+   if(generated.has(file))need((await readFile(path.join(work,file))).equals(generated.get(file)),'Published runtime differs from delta');
+  }
+  const published=new Set(files);
+  for(const file of generated.keys()){
+   need(published.has(file),'Missing restored Pages URL');
   }
   await cp(cache,path.join(work,'wdi-snapshots'),{recursive:true,errorOnExist:true,force:false});
   const mapBytes=await writeLandArea(cache,pointer,work);

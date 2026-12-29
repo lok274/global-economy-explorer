@@ -9,6 +9,8 @@ const growth={newRoots:0,newFiles:0,newBytes:0,updatedPages:0,reusedRoots:0};
 execFileSync(process.execPath,[path.join(root,'scripts/acceptance-release.js')],{cwd:root,stdio:'inherit'});
 const scope=read('data/acceptance-release.js').match(/"(?<scope>scope-[0-9a-f]{16})"/)?.groups.scope;
 if(!scope)throw Error('Invalid release scope.');
+const delta=require('./runtime-delta'),archive=delta.catalog(),pending=new Map(),pages=new Map();
+delta.verifyTree(archive,writing);
 function verifyRuntime(page){
  const {main,html,kind,stylesheet}=page,pattern=entryPattern(page);
  const modules=reachableModuleGraph(main),files=stylesheet?[...modules,stylesheet]:modules,projected=new Map(files.map(file=>[file,projectRuntimeFile(file,fs.readFileSync(path.join(root,file)),kind)])),hash=require('node:crypto').createHash('sha256');
@@ -44,7 +46,9 @@ function verifyRuntime(page){
     missing++;growth.newFiles++;growth.newBytes+=source.length;
     if(planning)continue;
     if(!writing)throw Error('Missing versioned asset '+prefix+file);
-    fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,source,{flag:'wx'});
+    if(exists)throw Error('Incomplete existing root '+prefix);
+    pending.set(prefix+file,source);
+    continue;
   }
   if(!fs.readFileSync(dest).equals(source))throw Error('Immutable asset differs: '+prefix+file+'; regenerate after source changes.');
  }
@@ -56,10 +60,15 @@ function verifyRuntime(page){
   }
  }
  if(fs.existsSync(path.join(root,prefix)))visit(prefix);
- if(!planning||!missing){const graph=reachableModuleGraph(entry);if(graph.length!==modules.length||graph.some(f=>!expected.has(f)))throw Error('Versioned assets import outside their scope.');}
- if(newHtml!==oldHtml){growth.updatedPages++;if(writing)fs.writeFileSync(path.join(root,html),newHtml);else if(!planning)throw Error('HTML runtime scope is stale. Run node scripts/runtime-release.js --write.');}
- if(!planning)console.log('Immutable '+kind+' runtime release verified: '+assetId+' (acceptance '+scope+'); '+modules.length+' versioned ESM files'+(stylesheet?' and a stylesheet.':'.'));
+ if(!missing){const graph=reachableModuleGraph(entry);if(graph.length!==modules.length||graph.some(f=>!expected.has(f)))throw Error('Versioned assets import outside their scope.');}
+ if(newHtml!==oldHtml){growth.updatedPages++;if(writing)pages.set(html,newHtml);else if(!planning)throw Error('HTML runtime scope is stale. Run node scripts/runtime-release.js --write.');}
+ if(!planning&&!missing)console.log('Immutable '+kind+' runtime release verified: '+assetId+' (acceptance '+scope+'); '+modules.length+' versioned ESM files'+(stylesheet?' and a stylesheet.':'.'));
 }
 for(const page of RUNTIME_PAGES)verifyRuntime(page);
+if(writing){
+ delta.append(archive,pending);
+ for(const [html,body] of pages)fs.writeFileSync(path.join(root,html),body);
+ if(pending.size)execFileSync(process.execPath,[__filename],{cwd:root,stdio:'inherit'});
+}
 
 if(planning||writing)console.log(JSON.stringify(growth));

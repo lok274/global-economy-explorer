@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (pinned upstream commit)
         with:
           node-version: '22'
+      - name: Materialize and verify immutable runtime deltas
+        run: node scripts/runtime-delta.js --hydrate
       - name: Validate bounded WDI source resilience and diagnostic replay
         run: node tests/source-resilience.test.js
       - name: Validate WDI snapshots, clustering and fortnight scheduling
@@ -279,6 +281,7 @@ jobs:
           node scripts/disaster-recovery.js --backup-and-drill recovery-output/snapshot recovery-output/restored > recovery-output/capacity.json
           cat recovery-output/capacity.json
           cat recovery-output/restored/report.json
+          node scripts/runtime-delta.js --check-restored recovery-output/restored/source
       - name: Store recovery rehearsal evidence (not deployment)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (pinned upstream commit)
         with:

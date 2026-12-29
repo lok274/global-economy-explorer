@@ -96,3 +96,5 @@ gese-comparison-receipt*.json
 
 # Local batch research audit reports are not publishable evidence.
 gese-comparison-batch-audit*.json
+# Runtime delta scripts/runtime-deltas/000001-92957aec43b3af02db42f387ea508958513ef9e9e366cdfd6097da2a3170ea36.json
+/runtime/changes-a1ce364ddc5908723f577158/
