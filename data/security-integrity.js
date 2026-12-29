@@ -18,8 +18,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/catalog.js",
       "group": "public-contract",
-      "sha256": "ec1226c77960f7327d143804abd8a490f86db41f72a8209150ccd5528fc32877",
-      "bytes": 65427
+      "sha256": "8e745cb9448bc7c22f2c40f5e0d45e32bad70990e013dba0111e32fa600d92b0",
+      "bytes": 64528
     },
     {
       "path": "data/comparison-engine.js",
@@ -522,7 +522,7 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/metadata-index.js",
       "group": "public-operations",
-      "sha256": "f0dfd0b3a052f71f2481ea2c815d9924f61ba3e9c8c7202099a1b464d4c4f629",
+      "sha256": "96ac67d2f59a85313483a483a762c389484ad736f2d3b7356774052dffcc08e6",
       "bytes": 3140
     },
     {
