@@ -35,10 +35,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "gdp_nominal",
-      "gdp_nominal_hkd_q"
-    ],
+    "indicatorIds": ["gdp_nominal", "gdp_nominal_hkd_q"],
     "keywords": [
       "經濟總量",
       "GDP 總量",
@@ -60,12 +57,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "gdp_pc_ppp",
-      "gdp_pc_nominal_hkd",
-      "gdp_pc_real_hkd",
-      "gdp_pc_growth"
-    ],
+    "indicatorIds": ["gdp_pc_ppp", "gdp_pc_nominal_hkd", "gdp_pc_real_hkd", "gdp_pc_growth"],
     "keywords": [
       "收入組別",
       "人均收入",
@@ -133,9 +125,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "immigrant_share_pct"
-    ],
+    "indicatorIds": ["immigrant_share_pct"],
     "keywords": [
       "人口老化",
       "人口結構",
@@ -158,11 +148,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "tertiary_attainment_25_34_pct",
-      "youth_neet_pct",
-      "hale_years"
-    ],
+    "indicatorIds": ["tertiary_attainment_25_34_pct", "youth_neet_pct", "hale_years"],
     "keywords": [
       "技能",
       "職業教育",
@@ -185,9 +171,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "electricity_price_kwh"
-    ],
+    "indicatorIds": ["electricity_price_kwh"],
     "keywords": [
       "基礎設施",
       "電力",
@@ -210,9 +194,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "services_share"
-    ],
+    "indicatorIds": ["services_share"],
     "keywords": [
       "產業結構",
       "製造業",
@@ -234,9 +216,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "household_cons_gdp_pct"
-    ],
+    "indicatorIds": ["household_cons_gdp_pct"],
     "keywords": [
       "內需",
       "消費",
@@ -281,9 +261,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "sme_employment_pct"
-    ],
+    "indicatorIds": ["sme_employment_pct"],
     "keywords": [
       "中小企",
       "企業競爭",
@@ -306,11 +284,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "gdp_growth",
-      "gdp_real_hkd",
-      "gdp_sa_qoq"
-    ],
+    "indicatorIds": ["gdp_growth", "gdp_real_hkd", "gdp_real_hkd_q", "gdp_sa_qoq"],
     "keywords": [
       "經濟增長",
       "實質增長",
@@ -332,11 +306,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "cpi_inflation",
-      "gdp_deflator",
-      "gdp_deflator_yoy"
-    ],
+    "indicatorIds": ["cpi_inflation", "gdp_deflator", "gdp_deflator_yoy"],
     "keywords": [
       "通脹",
       "通縮",
@@ -358,13 +328,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "unemployment",
-      "informal_employment_pct",
-      "annual_work_hours",
-      "female_lfp_pct",
-      "youth_neet_pct"
-    ],
+    "indicatorIds": ["unemployment", "informal_employment_pct", "annual_work_hours", "female_lfp_pct", "youth_neet_pct"],
     "keywords": [
       "失業",
       "就業",
@@ -386,10 +350,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "household_cons_gdp_pct",
-      "gross_savings_gdp_pct"
-    ],
+    "indicatorIds": ["household_cons_gdp_pct", "gross_savings_gdp_pct"],
     "keywords": [
       "消費",
       "儲蓄",
@@ -433,9 +394,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2],
     "phaseLabel": "Phase 2",
-    "indicatorIds": [
-      "policy_rate_pct"
-    ],
+    "indicatorIds": ["policy_rate_pct"],
     "keywords": [
       "央行",
       "中央銀行",
@@ -457,9 +416,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2],
     "phaseLabel": "Phase 2",
-    "indicatorIds": [
-      "financial_account_pct"
-    ],
+    "indicatorIds": ["financial_account_pct"],
     "keywords": [
       "融資",
       "金融市場",
@@ -481,10 +438,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2],
     "phaseLabel": "Phase 2",
-    "indicatorIds": [
-      "household_debt_gdp_pct",
-      "corporate_debt_gdp_pct"
-    ],
+    "indicatorIds": ["household_debt_gdp_pct", "corporate_debt_gdp_pct"],
     "keywords": [
       "家庭債務",
       "企業債務",
@@ -507,10 +461,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2],
     "phaseLabel": "Phase 2",
-    "indicatorIds": [
-      "cpi_score",
-      "wjp_rule_of_law"
-    ],
+    "indicatorIds": ["cpi_score", "wjp_rule_of_law"],
     "keywords": [
       "治理",
       "廉政",
@@ -532,10 +483,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2],
     "phaseLabel": "Phase 2",
-    "indicatorIds": [
-      "tax_revenue_gdp_pct",
-      "indirect_tax_share_pct"
-    ],
+    "indicatorIds": ["tax_revenue_gdp_pct", "indirect_tax_share_pct"],
     "keywords": [
       "稅制",
       "稅收",
@@ -557,9 +505,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2],
     "phaseLabel": "Phase 2",
-    "indicatorIds": [
-      "gov_debt_gdp_pct"
-    ],
+    "indicatorIds": ["gov_debt_gdp_pct"],
     "keywords": [
       "財政赤字",
       "政府債務",
@@ -670,9 +616,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
-    "indicatorIds": [
-      "fx_reserves_gdp_pct"
-    ],
+    "indicatorIds": ["fx_reserves_gdp_pct"],
     "keywords": [
       "經常帳",
       "國際收支",
@@ -695,9 +639,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "gini"
-    ],
+    "indicatorIds": ["gini"],
     "keywords": [
       "基尼",
       "收入分配",
@@ -719,10 +661,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "rent_to_median_wage_pct",
-      "electricity_price_kwh"
-    ],
+    "indicatorIds": ["rent_to_median_wage_pct", "electricity_price_kwh"],
     "keywords": [
       "住屋負擔",
       "生活成本",
@@ -745,10 +684,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "elderly_pension_coverage_pct",
-      "pension_replacement_pct"
-    ],
+    "indicatorIds": ["elderly_pension_coverage_pct", "pension_replacement_pct"],
     "keywords": [
       "貧窮",
       "福利",
@@ -771,9 +707,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "regional_gap_ratio"
-    ],
+    "indicatorIds": ["regional_gap_ratio"],
     "keywords": [
       "社會流動",
       "地區差異",
@@ -796,11 +730,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [3],
     "phaseLabel": "Phase 3",
-    "indicatorIds": [
-      "rd_gdp_pct",
-      "basic_research_share_pct",
-      "ip_net_receipts_gdp_pct"
-    ],
+    "indicatorIds": ["rd_gdp_pct", "basic_research_share_pct", "ip_net_receipts_gdp_pct"],
     "keywords": [
       "科研",
       "研發",
@@ -823,10 +753,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [3],
     "phaseLabel": "Phase 3",
-    "indicatorIds": [
-      "energy_import_dep_pct",
-      "electricity_price_kwh"
-    ],
+    "indicatorIds": ["energy_import_dep_pct", "electricity_price_kwh"],
     "keywords": [
       "能源結構",
       "能源轉型",
@@ -849,10 +776,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [3],
     "phaseLabel": "Phase 3",
-    "indicatorIds": [
-      "co2_prod_per_capita",
-      "co2_cons_per_capita"
-    ],
+    "indicatorIds": ["co2_prod_per_capita", "co2_cons_per_capita"],
     "keywords": [
       "碳排",
       "氣候",
@@ -875,9 +799,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [3],
     "phaseLabel": "Phase 3",
-    "indicatorIds": [
-      "food_self_sufficiency_pct"
-    ],
+    "indicatorIds": ["food_self_sufficiency_pct"],
     "keywords": [
       "糧食",
       "水資源",
@@ -946,11 +868,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [3, 4],
     "phaseLabel": "Phase 3–4",
-    "indicatorIds": [
-      "fx_reserves_gdp_pct",
-      "gov_debt_gdp_pct",
-      "natcat_protection_gap_pct"
-    ],
+    "indicatorIds": ["fx_reserves_gdp_pct", "gov_debt_gdp_pct", "natcat_protection_gap_pct"],
     "keywords": [
       "韌性",
       "風險",
@@ -1043,9 +961,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": [
-      "natcat_protection_gap_pct"
-    ],
+    "indicatorIds": ["natcat_protection_gap_pct"],
     "keywords": [
       "氣候",
       "颱風",
@@ -1256,10 +1172,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "egov_index",
-      "cpi_score"
-    ],
+    "indicatorIds": ["egov_index", "cpi_score"],
     "keywords": [
       "公務員",
       "廉政",
@@ -1306,9 +1219,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2],
     "phaseLabel": "Phase 2",
-    "indicatorIds": [
-      "wjp_rule_of_law"
-    ],
+    "indicatorIds": ["wjp_rule_of_law"],
     "keywords": [
       "司法",
       "法院",
@@ -1401,10 +1312,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
-    "indicatorIds": [
-      "solo_household_pct",
-      "unpaid_care_hours"
-    ],
+    "indicatorIds": ["solo_household_pct", "unpaid_care_hours"],
     "keywords": [
       "家庭",
       "婚姻",
@@ -1427,10 +1335,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
-    "indicatorIds": [
-      "immigrant_share_pct",
-      "remittances_gdp_pct"
-    ],
+    "indicatorIds": ["immigrant_share_pct", "remittances_gdp_pct"],
     "keywords": [
       "移民",
       "外籍",
@@ -1476,9 +1381,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2],
     "phaseLabel": "Phase 2",
-    "indicatorIds": [
-      "gini"
-    ],
+    "indicatorIds": ["gini"],
     "keywords": [
       "階層",
       "收入分配",
@@ -1523,11 +1426,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2],
     "phaseLabel": "Phase 2",
-    "indicatorIds": [
-      "female_lfp_pct",
-      "female_management_pct",
-      "unpaid_care_hours"
-    ],
+    "indicatorIds": ["female_lfp_pct", "female_management_pct", "unpaid_care_hours"],
     "keywords": [
       "平等",
       "性別",
@@ -1827,11 +1726,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2],
     "phaseLabel": "Phase 2",
-    "indicatorIds": [
-      "rd_gdp_pct",
-      "basic_research_share_pct",
-      "ip_net_receipts_gdp_pct"
-    ],
+    "indicatorIds": ["rd_gdp_pct", "basic_research_share_pct", "ip_net_receipts_gdp_pct"],
     "keywords": [
       "科研",
       "研發",
@@ -1854,9 +1749,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "hale_years"
-    ],
+    "indicatorIds": ["hale_years"],
     "keywords": [
       "醫療",
       "公共衛生",
@@ -1878,10 +1771,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "pension_replacement_pct",
-      "elderly_pension_coverage_pct"
-    ],
+    "indicatorIds": ["pension_replacement_pct", "elderly_pension_coverage_pct"],
     "keywords": [
       "福利",
       "社會保障",
@@ -1904,10 +1794,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "hale_years",
-      "unhealthy_years_gap"
-    ],
+    "indicatorIds": ["hale_years", "unhealthy_years_gap"],
     "keywords": [
       "身心健康",
       "心理健康",
@@ -1950,10 +1837,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "urbanization_pct",
-      "regional_gap_ratio"
-    ],
+    "indicatorIds": ["urbanization_pct", "regional_gap_ratio"],
     "keywords": [
       "城市化",
       "城鎮化",
@@ -1976,9 +1860,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "rent_to_median_wage_pct"
-    ],
+    "indicatorIds": ["rent_to_median_wage_pct"],
     "keywords": [
       "住屋",
       "房屋",
@@ -2001,10 +1883,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
-    "indicatorIds": [
-      "vehicles_per_1000",
-      "ev_sales_share_pct"
-    ],
+    "indicatorIds": ["vehicles_per_1000", "ev_sales_share_pct"],
     "keywords": [
       "交通",
       "通勤",
@@ -2050,9 +1929,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2, 3],
     "phaseLabel": "Phase 2–3",
-    "indicatorIds": [
-      "financial_account_pct"
-    ],
+    "indicatorIds": ["financial_account_pct"],
     "keywords": [
       "數碼生活",
       "互聯網",
@@ -2075,9 +1952,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [2, 3],
     "phaseLabel": "Phase 2–3",
-    "indicatorIds": [
-      "egov_index"
-    ],
+    "indicatorIds": ["egov_index"],
     "keywords": [
       "數碼政府",
       "電子政務",
@@ -2283,10 +2158,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [3],
     "phaseLabel": "Phase 3",
-    "indicatorIds": [
-      "natcat_protection_gap_pct",
-      "nonlife_insurance_gdp_pct"
-    ],
+    "indicatorIds": ["natcat_protection_gap_pct", "nonlife_insurance_gdp_pct"],
     "keywords": [
       "危機管理",
       "災害管理",
@@ -2309,10 +2181,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [3],
     "phaseLabel": "Phase 3",
-    "indicatorIds": [
-      "food_self_sufficiency_pct",
-      "energy_import_dep_pct"
-    ],
+    "indicatorIds": ["food_self_sufficiency_pct", "energy_import_dep_pct"],
     "keywords": [
       "關鍵資源",
       "糧食安全",
@@ -2358,9 +2227,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [4],
     "phaseLabel": "Phase 4",
-    "indicatorIds": [
-      "youth_neet_pct"
-    ],
+    "indicatorIds": ["youth_neet_pct"],
     "keywords": [
       "人工智能",
       "AI",
@@ -2383,10 +2250,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [4],
     "phaseLabel": "Phase 4",
-    "indicatorIds": [
-      "co2_prod_per_capita",
-      "co2_cons_per_capita"
-    ],
+    "indicatorIds": ["co2_prod_per_capita", "co2_cons_per_capita"],
     "keywords": [
       "老化",
       "能源轉型",

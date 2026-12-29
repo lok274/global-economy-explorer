@@ -1,20 +1,20 @@
 // Generated public aggregate counts and digest only; no access policies, file paths or identity information.
 const INTEGRITY_SUMMARY = {
-  "manifestSha256": "f9b31952f62c861616f2886ee407a79fac2b41cfe0374d099e9b76b573e10eed",
-  "total": 156,
-  "bytes": 8698929,
+  "manifestSha256": "4a3da1c717f6f3de33606181a59e317adff0462b7b9f176f6b0784c04941f900",
+  "total": 157,
+  "bytes": 8781044,
   "groups": {
     "public-operations": {
-      "count": 39,
-      "bytes": 993769
+      "count": 40,
+      "bytes": 1060886
     },
     "public-contract": {
       "count": 39,
-      "bytes": 550208
+      "bytes": 550274
     },
     "public-formal": {
       "count": 9,
-      "bytes": 90998
+      "bytes": 105930
     },
     "public-teaching": {
       "count": 18,

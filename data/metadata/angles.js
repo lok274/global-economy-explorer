@@ -620,6 +620,7 @@ export const RECORDS = [
     "indicatorIds": [
       "gdp_growth",
       "gdp_real_hkd",
+      "gdp_real_hkd_q",
       "gdp_sa_qoq"
     ],
     "partialSourceIds": [],
@@ -631,7 +632,7 @@ export const RECORDS = [
       "NY.GDP.MKTP.KD.ZG"
     ],
     "registeredVersionCount": 2,
-    "formalObservationCount": 276,
+    "formalObservationCount": 491,
     "counts": {
       "not_started": 0,
       "overview": 0,

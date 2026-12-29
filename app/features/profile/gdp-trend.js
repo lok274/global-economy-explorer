@@ -8,6 +8,12 @@ const trends = {
     title: '香港按當時市價計算的季度名義 GDP（港元）', column: 'GDP（百萬港元）',
     adjustment: 'unadjusted', basis: '單季金額，未經季節性調整或年率化'
   },
+  gdp_real_hkd_q: {
+    id: 'official-gdp-real-quarterly', rangeId: 'gdp-real-quarterly-range',
+    title: '香港季度實質 GDP（以 2024 年環比物量計算）', column: '實質 GDP（百萬港元）',
+    adjustment: 'unadjusted', basis: '單季金額，未經季節性調整或年率化',
+    note: '1973–1986 年的四季合計與政府公布的年度數值有差異。查閱全年數值時，請使用年度實質 GDP 圖表。'
+  },
   gdp_sa_qoq: {
     adjustment: 'adjusted', basis: '與上一季比較，未經年率化',
     id: 'official-gdp-qoq', rangeId: 'gdp-qoq-range',
@@ -90,7 +96,7 @@ function renderOfficialGDPTrend(economy, latest, mode, indicatorId) {
   const quarterly = indicator.frequency === '季度';
   const start = points[0].label, end = points.at(-1).label;
   const recent = quarterly ? '2015Q1' : '2015';
-  const {id, rangeId, title, column, basis} = trends[indicatorId];
+  const {id, rangeId, title, column, basis, note} = trends[indicatorId];
   const range = points[0].year < 2015 && points.at(-1).year >= 2015 ? `
     <label class="flex flex-wrap items-center gap-2 text-sm">${quarterly?"圖表季度":"圖表年份"}
       <select id="${rangeId}" aria-label="${title}圖表期間" class="rounded border border-[var(--border)] bg-[var(--card)] p-2" aria-controls="${id}-chart">
@@ -102,6 +108,7 @@ function renderOfficialGDPTrend(economy, latest, mode, indicatorId) {
   return `<section class="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3" id="${id}" aria-labelledby="${id}-title">
     <h2 class="font-editorial text-lg font-bold" id="${id}-title">${title}</h2>
     <p class="text-xs text-[var(--muted-foreground)]">${start}–${end}${quarterly?' · '+escapeHtml(basis):' 年'} · ${escapeHtml(indicator.unit)} · <a class="text-[var(--link)]" href="${escapeHtml(latest.sourceLandingUrl||latest.sourceUrl)}" target="_blank" rel="noopener noreferrer">政府統計處表 310-31001</a> · ${escapeHtml(latest.releaseDate)} 版</p>
+    ${note ? `<p class="text-sm">${escapeHtml(note)}</p>` : ""}
     ${range}
     <div id="${id}-chart" aria-live="polite">${trendChart(economy, indicator, points)}</div>
     <details>

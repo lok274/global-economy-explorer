@@ -98,6 +98,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
  const packed=projectRuntimeFile(file,src,'review');
  assert.ok(src.length-packed.length>6000);
  assert.deepEqual(projectRuntimeFile(file,src,'asset'),packed);
+ assert.deepEqual(projectRuntimeFile(file,src,'governance'),packed);
  assert.equal(projectRuntimeFile(file,src,'metadata'),src);
  assert.throws(()=>projectRuntimeFile(file,angleSource,'review'),/incomplete/);
  assert.throws(()=>projectRuntimeFile(file,Buffer.from(src.toString().replace('"gdp_nominal": {','"gdp_nominal": {}, "gdp_nominal": {')),'asset'),/canonical/);
@@ -131,6 +132,14 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   const output=projectRuntimeFile(govFile,input,'governance');
   const restored=await import('data:text/javascript;base64,'+output.toString('base64'));
   assert.deepEqual(restored.GOVERNANCE_INDEX,customEvents);
+ }
+ const otherRef=structuredClone(originalGovernance.GOVERNANCE_INDEX);
+ if(otherRef.events.length){
+  otherRef.events[0].id='0:external';
+  otherRef.events[0].reference='0';
+  const input=Buffer.from('const GOVERNANCE_INDEX = '+JSON.stringify(otherRef,null,2)+';\nexport { GOVERNANCE_INDEX };\n');
+  const restored=await import('data:text/javascript;base64,'+projectRuntimeFile(govFile,input,'governance').toString('base64'));
+  assert.deepEqual(restored.GOVERNANCE_INDEX,otherRef);
  }
  const catalog=await import('../data/catalog.js');let checkedCopies=0;
  const fixture=rows=>Buffer.from('const RESEARCH_ANGLE_CATALOG = '+rows+';\n');
@@ -171,7 +180,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
     assert.throws(()=>projectRuntimeFile(dataFile,Buffer.from('invalid'),'asset'),/publication module/);
    }
   }
-  if(files.includes(file)&&['wdi-review.html','index.html'].includes(page)){
+  if(files.includes(file)){
    assert.deepEqual(fs.readFileSync(path.join(root,prefix,file)),packed);
    const copy=await import('../'+prefix+file);
    assert.deepEqual({...copy},{...catalog});checkedCopies++;
@@ -229,7 +238,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   if(files.includes(SCOPE_FILE)){consumers++;assert.deepEqual(fs.readFileSync(path.join(root,prefix,SCOPE_FILE)),PAGE_SCOPE_MODULE);}
   verifyScopeBinding(html,scope,files.includes(SCOPE_FILE)?PAGE_SCOPE_MODULE:undefined,fs.readFileSync(path.join(root,SCOPE_FILE)),{bound:true,primary:page==='index.html'});
  }
- assert.equal(checkedCopies,2);
+ assert.equal(checkedCopies,4);
  assert.equal(projectedCatalogs,4);
  assert.ok(consumers>0);
  // Stage 84: the consolidated runtime gate must fail closed before reading
