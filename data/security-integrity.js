@@ -84,8 +84,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/evidence-registry.js",
       "group": "public-formal",
-      "sha256": "8264b63d0f6e98f3e69bead26ccf4119aaa999325624ba22e45b41f3156a19c4",
-      "bytes": 170313
+      "sha256": "29aabfa44c4d8c2f17a4da901cca4abb709073b34f3a51fa047433d07017186c",
+      "bytes": 29023
     },
     {
       "path": "data/evidence-ui.js",
@@ -582,8 +582,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/partitions/published/reported.js",
       "group": "public-formal",
-      "sha256": "9c9ba07aade3de2b18bdf777c9bd1c2967fc2ffe18c56289a6bfba73430cf3f3",
-      "bytes": 240754
+      "sha256": "a8fac36f748828358801a0b3897b7683b79e3a5689ef0cd49550935473366246",
+      "bytes": 27202
     },
     {
       "path": "data/partitions/teaching-manifest.js",

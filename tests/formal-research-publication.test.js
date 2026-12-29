@@ -112,6 +112,10 @@ const hk=require('../scripts/publication/hk-csd');
  assert.deepEqual((await p.replay(undo.ledger)).bundle,expanded.bundle);
 
  const live=await p.verifyReleaseGate();
+ const {REPORTED_OBSERVATIONS}=await import('../data/partitions/published/reported.js');
+ const {EVIDENCE_REGISTRY}=await import('../data/evidence-registry.js');
+ assert.deepEqual(REPORTED_OBSERVATIONS,live.bundle.observations.reported);
+ for(const key of ['sources','citations','claims'])assert.deepEqual(EVIDENCE_REGISTRY[key],live.bundle[key]);
  const liveRows=p.rows(live.bundle).filter(o=>o.economyId==='HKG'&&o.indicatorId===row.indicatorId).sort((a,b)=>a.year-b.year);
  const {researchRepository}=await import('../data/repository.js');
  const {renderProfileView}=await import('../app/features/profile/index.js');

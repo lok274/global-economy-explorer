@@ -107,11 +107,15 @@ function annualRows(records){
  });
  return '['+groups.map(group=>'...'+group).join(',')+']';
 }
+const PACKED_PUBLICATION = '// Packed annual series\n';
 function compactPublication(bytes,name){
  const source=bytes.toString('utf8');
  const prefix='const '+name+' = Object.freeze(';
  const start=source.indexOf(prefix),end=source.lastIndexOf(');');
  need(start>=0&&end>start&&Buffer.from(source).equals(bytes),'unexpected publication module');
+ // New large publications already use this representation on disk. Their
+ // complete bytes are regenerated and checked by the ledger replay gate.
+ if(source.startsWith(PACKED_PUBLICATION))return bytes.subarray(PACKED_PUBLICATION.length);
  const json=source.slice(start+prefix.length,end);
  const data=JSON.parse(json);
  need(JSON.stringify(data,null,2)===json&&!json.includes('"__proto__":'),'expected canonical publication JSON');
@@ -140,4 +144,4 @@ function verifyScopeBinding(html,sourceScope,runtimeBytes,sourceBytes,{bound,pri
   else if(runtimeBytes!==undefined)need(!runtimeBytes.equals(PAGE_SCOPE_MODULE),'page-bound adapter without page scope');
  }
 }
-module.exports={SCOPE_FILE,PAGE_SCOPE_MODULE,validScope,readPageScope,normalizePageScope,bindPageScope,projectRuntimeFile,verifyScopeBinding};
+module.exports={SCOPE_FILE,PAGE_SCOPE_MODULE,validScope,readPageScope,normalizePageScope,bindPageScope,PACKED_PUBLICATION,compactPublication,projectRuntimeFile,verifyScopeBinding};
