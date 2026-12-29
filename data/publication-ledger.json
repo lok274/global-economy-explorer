@@ -56,6 +56,20 @@
         "snapshotSha256": "df59423b60bb9cee2a7d603cdd3a958bc435caf888c51f116d93a2022532c7c3"
       },
       "packetBase64": null
+    },
+    {
+      "id": "release-44bfb5c165f770b8514fa4a6",
+      "policy": "hk-csd-gdp-1",
+      "plan": {
+        "kind": "promote",
+        "baseSha": "a61a5d503f3e7a6d00de0f9fa2323d458d24b1b3",
+        "previousReleaseId": "release-8d7f93923cd91735f3d21fb8",
+        "publicationDate": "2026-12-29",
+        "evidenceKey": "hk-csd-gdp-pc-1961-2025-2026-11-13",
+        "evidenceSha256": "7da49ce6782a6d3d1ffc3e6e2416314a7d602fdbe381b504b66f83f25c4f998e",
+        "snapshotSha256": "6d57189975369e0e70b38fee2073d860d08ab1ec2c61da9f39b51dc2b6ad92b3"
+      },
+      "packetBase64": null
     }
   ]
 }

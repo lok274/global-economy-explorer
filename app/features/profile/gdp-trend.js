@@ -2,6 +2,21 @@ import { researchRepository } from "../../../data/repository.js";
 import { renderTrendLineSvg } from "../../components/charts.js";
 import { escapeHtml, formatMetricValue } from "../../core/format.js";
 
+const trends = {
+  gdp_growth: {
+    id: 'official-gdp-growth', rangeId: 'gdp-growth-range',
+    title: '香港實質 GDP 按年增長率', column: '按年增長率'
+  },
+  gdp_nominal_hkd: {
+    id: 'official-gdp-trend', rangeId: 'gdp-nominal-range',
+    title: '香港按當時市價計算的 GDP 趨勢', column: 'GDP（百萬港元）'
+  },
+  gdp_pc_nominal_hkd: {
+    id: 'official-gdp-per-capita', rangeId: 'gdp-per-capita-range',
+    title: '香港人均名義 GDP（港元）', column: '人均 GDP（港元）'
+  }
+};
+
 function annualPoints(economy, indicator, latest) {
   const records = researchRepository.evidence.findObservations('reported', economy.id, indicator.id)
     .filter(row => row.sourceRef === latest.sourceRef && row.seriesCode === latest.seriesCode &&
@@ -27,12 +42,10 @@ function renderOfficialGDPTrend(economy, latest, mode, indicatorId) {
   const points = annualPoints(economy, indicator, latest);
   if (!points.length) return '';
   const start = points[0].year, end = points.at(-1).year;
-  const growth = indicatorId === 'gdp_growth';
-  const id = growth ? 'official-gdp-growth' : 'official-gdp-trend';
-  const title = growth ? '香港實質 GDP 按年增長率' : '香港按當時市價計算的 GDP 趨勢';
+  const {id, rangeId, title, column} = trends[indicatorId];
   const range = start < 2015 && end >= 2015 ? `
     <label class="flex flex-wrap items-center gap-2 text-sm">圖表年份
-      <select id="${growth ? 'gdp-growth-range' : 'gdp-nominal-range'}" aria-label="${title}圖表年份" class="rounded border border-[var(--border)] bg-[var(--card)] p-2" aria-controls="${id}-chart">
+      <select id="${rangeId}" aria-label="${title}圖表年份" class="rounded border border-[var(--border)] bg-[var(--card)] p-2" aria-controls="${id}-chart">
         <option value="${start}">完整歷史（${start}–${end}）</option>
         <option value="2015">近年（2015–${end}）</option>
       </select>
@@ -46,7 +59,7 @@ function renderOfficialGDPTrend(economy, latest, mode, indicatorId) {
     <details>
       <summary class="cursor-pointer text-sm font-semibold">逐年數值及修訂標記（${start}–${end}）</summary>
       <table class="w-full mt-2 text-xs sm:text-sm text-left">
-        <thead><tr class="border-b border-[var(--border)]"><th class="p-2" scope="col">年份</th><th class="p-2 text-right" scope="col">${growth ? '按年增長率' : 'GDP（百萬港元）'}</th><th class="p-2" scope="col">原表修訂標記</th></tr></thead>
+        <thead><tr class="border-b border-[var(--border)]"><th class="p-2" scope="col">年份</th><th class="p-2 text-right" scope="col">${column}</th><th class="p-2" scope="col">原表修訂標記</th></tr></thead>
         <tbody>${points.map(point=>`<tr class="border-b border-[var(--border)]" data-gdp-year="${point.year}">
           <th class="p-2" scope="row">${point.year}</th>
           <td class="p-2 text-right tabular-nums">${escapeHtml(formatMetricValue(point.value,indicator))}</td>
@@ -71,4 +84,10 @@ function bindGDPRange(economyId, indicatorId, rangeId) {
   });
 }
 
-export { bindGDPRange, renderOfficialGDPTrend };
+function bindGDPRanges(economyId) {
+  for (const [indicatorId, trend] of Object.entries(trends)) {
+    bindGDPRange(economyId, indicatorId, trend.rangeId);
+  }
+}
+
+export { bindGDPRanges, renderOfficialGDPTrend };

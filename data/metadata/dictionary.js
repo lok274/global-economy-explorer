@@ -182,6 +182,38 @@ export const RECORDS = [
     "status": "formal-linked"
   },
   {
+    "id": "gdp_pc_nominal_hkd",
+    "name": "人均名義 GDP（港元）",
+    "shortName": "人均名義 GDP（港元）",
+    "unit": "港元",
+    "priceBasis": "當時市價",
+    "frequency": "年度",
+    "seriesCode": "310-31001/CURPGDP/Raw_hkd_d",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": false,
+    "decimals": 0,
+    "definition": "香港政府統計處按當時市價及人口平均計算的本地生產總值，以每人港元表示。",
+    "kind": "indicator",
+    "directorySourceId": "HK-CSD-GDP",
+    "providerCatalogIds": [],
+    "angleIds": [
+      "A03"
+    ],
+    "versions": [],
+    "stagedVersionRows": 0,
+    "formalCount": 65,
+    "approvedMappings": [
+      {
+        "indicatorId": "gdp_pc_nominal_hkd",
+        "sourceId": "HK-CSD-GDP",
+        "seriesCode": "310-31001/CURPGDP/Raw_hkd_d",
+        "methodologyId": "hk-csd-gdp-per-capita-current-hkd",
+        "scopeKey": "hkg-domestic-economy"
+      }
+    ],
+    "status": "formal-linked"
+  },
+  {
     "id": "gdp_pc_ppp",
     "name": "人均 GDP（購買力平價 PPP）",
     "shortName": "人均 GDP (PPP)",

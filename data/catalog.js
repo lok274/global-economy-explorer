@@ -114,6 +114,19 @@ const INDICATORS = {
     "decimals": 0,
     "definition": "香港境內在曆年內生產的最終貨物與服務總值，以當年的市價及港元表示。"
   },
+  "gdp_pc_nominal_hkd": {
+    "id": "gdp_pc_nominal_hkd",
+    "name": "人均名義 GDP（港元）",
+    "shortName": "人均名義 GDP（港元）",
+    "unit": "港元",
+    "priceBasis": "當時市價",
+    "frequency": "年度",
+    "seriesCode": "310-31001/CURPGDP/Raw_hkd_d",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": false,
+    "decimals": 0,
+    "definition": "香港政府統計處按當時市價及人口平均計算的本地生產總值，以每人港元表示。"
+  },
   "gdp_pc_ppp": {
     "id": "gdp_pc_ppp",
     "name": "人均 GDP（購買力平價 PPP）",

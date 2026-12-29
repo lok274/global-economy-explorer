@@ -66,7 +66,8 @@ const RESEARCH_ANGLE_CATALOG = [
     ],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
-      "gdp_pc_ppp"
+      "gdp_pc_ppp",
+      "gdp_pc_nominal_hkd"
     ],
     "keywords": [
       "收入組別",

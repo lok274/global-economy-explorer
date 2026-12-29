@@ -17,8 +17,9 @@ const M12_ECONOMY_ALIASES={
 const M12_LOCAL_NAMES={USA:['紐約','纽约','加州','加利福尼亞','California','New York','Texas','德州','華盛頓州','Washington state'],CHN:['北京','上海','深圳','廣東','广东','Beijing','Shanghai','Shenzhen','Guangdong'],JPN:['東京','东京','大阪','Tokyo','Osaka'],IND:['孟買','孟买','德里','Mumbai','Delhi'],BRA:['聖保羅','圣保罗','São Paulo','Sao Paulo'],MEX:['墨西哥城','Mexico City'],DEU:['柏林','巴伐利亞','巴伐利亚','柏林州','Berlin','Bavaria'],IDN:['雅加達','雅加达','Jakarta'],SAU:['利雅得','Riyadh'],ZAF:['約翰內斯堡','约翰内斯堡','開普敦','开普敦','Johannesburg','Cape Town']};
 const M12_INDICATOR_ALIASES={
  gdp_nominal:['名義GDP','名义GDP','GDP總量','GDP总量','nominal GDP','GDP (current US$)'],
+ gdp_pc_nominal_hkd:['人均名義 GDP','人均名义 GDP','人均 GDP（港元）','nominal GDP per capita (HKD)'],
  gdp_growth:['GDP增長率','GDP增长率','GDP增長','GDP增长','經濟增長率','经济增长率','real GDP growth','GDP growth','實質增長率','实际GDP增长率'],
- gdp_pc_ppp:['人均GDP PPP','PPP人均GDP','人均GDP（購買力平價）','GDP per capita PPP','PPP GDP per capita'],
+ gdp_pc_ppp:['人均 GDP PPP','PPP人均GDP','人均GDP（購買力平價）','GDP per capita PPP','PPP GDP per capita'],
  cpi_inflation:['通脹率','通膨率','通胀率','通脹','通膨','通胀','inflation rate','CPI inflation','inflation','消費物價通脹'],
  unemployment:['失業率','失业率','unemployment rate','unemployment'],
  services_share:['服務業佔GDP比重','服务业占GDP比重','服務業比重','服务业比重','services share','services value added','services % of GDP'],

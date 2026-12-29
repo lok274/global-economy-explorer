@@ -1,0 +1,683 @@
+{
+  "releaseId": "release-44bfb5c165f770b8514fa4a6",
+  "kind": "promote",
+  "previousReleaseId": "release-8d7f93923cd91735f3d21fb8",
+  "targetReleaseId": null,
+  "changes": [
+    {
+      "id": "obs-hk-csd-gdp-pc-1961-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1961,
+      "status": "reported",
+      "value": 2353,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1962-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1962,
+      "status": "reported",
+      "value": 2628,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1963-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1963,
+      "status": "reported",
+      "value": 3048,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1964-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1964,
+      "status": "reported",
+      "value": 3392,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1965-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1965,
+      "status": "reported",
+      "value": 3878,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1966-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1966,
+      "status": "reported",
+      "value": 3935,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1967-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1967,
+      "status": "reported",
+      "value": 4157,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1968-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1968,
+      "status": "reported",
+      "value": 4348,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1969-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1969,
+      "status": "reported",
+      "value": 5030,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1970-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1970,
+      "status": "reported",
+      "value": 5836,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1971-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1971,
+      "status": "reported",
+      "value": 6596,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1972-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1972,
+      "status": "reported",
+      "value": 7812,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1973-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1973,
+      "status": "reported",
+      "value": 9743,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1974-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1974,
+      "status": "reported",
+      "value": 10791,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1975-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1975,
+      "status": "reported",
+      "value": 11115,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1976-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1976,
+      "status": "reported",
+      "value": 13979,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1977-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1977,
+      "status": "reported",
+      "value": 15988,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1978-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1978,
+      "status": "reported",
+      "value": 18379,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1979-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1979,
+      "status": "reported",
+      "value": 22860,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1980-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1980,
+      "status": "reported",
+      "value": 28366,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1981-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1981,
+      "status": "reported",
+      "value": 33487,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1982-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1982,
+      "status": "reported",
+      "value": 37231,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1983-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1983,
+      "status": "reported",
+      "value": 40651,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1984-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1984,
+      "status": "reported",
+      "value": 48536,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1985-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1985,
+      "status": "reported",
+      "value": 50975,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1986-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1986,
+      "status": "reported",
+      "value": 58018,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1987-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1987,
+      "status": "reported",
+      "value": 70741,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1988-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1988,
+      "status": "reported",
+      "value": 82820,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1989-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1989,
+      "status": "reported",
+      "value": 94361,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1990-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1990,
+      "status": "reported",
+      "value": 105050,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1991-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1991,
+      "status": "reported",
+      "value": 120188,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1992-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1992,
+      "status": "reported",
+      "value": 139148,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1993-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1993,
+      "status": "reported",
+      "value": 157772,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1994-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1994,
+      "status": "reported",
+      "value": 173909,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1995-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1995,
+      "status": "reported",
+      "value": 181772,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1996-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1996,
+      "status": "reported",
+      "value": 191951,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1997-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1997,
+      "status": "reported",
+      "value": 211592,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1998-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1998,
+      "status": "reported",
+      "value": 199898,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-1999-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 1999,
+      "status": "reported",
+      "value": 194649,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2000-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2000,
+      "status": "reported",
+      "value": 200675,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2001-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2001,
+      "status": "reported",
+      "value": 196765,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2002-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2002,
+      "status": "reported",
+      "value": 192367,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2003-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2003,
+      "status": "reported",
+      "value": 186704,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2004-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2004,
+      "status": "reported",
+      "value": 194140,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2005-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2005,
+      "status": "reported",
+      "value": 207263,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2006-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2006,
+      "status": "reported",
+      "value": 219240,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2007-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2007,
+      "status": "reported",
+      "value": 238676,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2008-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2008,
+      "status": "reported",
+      "value": 245406,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2009-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2009,
+      "status": "reported",
+      "value": 237960,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2010-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2010,
+      "status": "reported",
+      "value": 252887,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2011-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2011,
+      "status": "reported",
+      "value": 273549,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2012-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2012,
+      "status": "reported",
+      "value": 284899,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2013-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2013,
+      "status": "reported",
+      "value": 297860,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2014-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2014,
+      "status": "reported",
+      "value": 312609,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2015-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2015,
+      "status": "reported",
+      "value": 328924,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2016-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2016,
+      "status": "reported",
+      "value": 339476,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2017-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2017,
+      "status": "reported",
+      "value": 359737,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2018-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2018,
+      "status": "reported",
+      "value": 380462,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2019-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2019,
+      "status": "reported",
+      "value": 378937,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2020-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2020,
+      "status": "reported",
+      "value": 357679,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2021-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2021,
+      "status": "reported",
+      "value": 386879,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2022-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2022,
+      "status": "reported",
+      "value": 382369,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2023-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2023,
+      "status": "reported",
+      "value": 395591,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2024-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2024,
+      "status": "reported",
+      "value": 423509,
+      "previousValue": null,
+      "replaces": null
+    },
+    {
+      "id": "obs-hk-csd-gdp-pc-2025-2026-11-13",
+      "economyId": "HKG",
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "year": 2025,
+      "status": "reported",
+      "value": 444044,
+      "previousValue": null,
+      "replaces": null
+    }
+  ],
+  "restored": [],
+  "removed": [],
+  "comparisonMappings": [
+    {
+      "indicatorId": "gdp_growth",
+      "sourceId": "HK-CSD-GDP",
+      "seriesCode": "310-31001/CON/YoY_1dp_%_s",
+      "methodologyId": "hk-csd-gdp-chain-volume-yoy",
+      "scopeKey": "hkg-domestic-economy"
+    },
+    {
+      "indicatorId": "gdp_nominal_hkd",
+      "sourceId": "HK-CSD-GDP",
+      "seriesCode": "310-31001/CUR/Raw_M_hkd_d",
+      "methodologyId": "hk-csd-gdp-expenditure-current-hkd",
+      "scopeKey": "hkg-domestic-economy"
+    },
+    {
+      "indicatorId": "gdp_pc_nominal_hkd",
+      "sourceId": "HK-CSD-GDP",
+      "seriesCode": "310-31001/CURPGDP/Raw_hkd_d",
+      "methodologyId": "hk-csd-gdp-per-capita-current-hkd",
+      "scopeKey": "hkg-domestic-economy"
+    }
+  ]
+}
