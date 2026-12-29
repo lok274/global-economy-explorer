@@ -130,6 +130,19 @@ const INDICATORS = {
     "decimals": 0,
     "definition": "香港按當時市價計算的單季本地生產總值，未經季節性調整或年率化。"
   },
+  "gdp_real_hkd_q": {
+    "id": "gdp_real_hkd_q",
+    "name": "季度實質 GDP（以環比物量計算）",
+    "shortName": "季度實質 GDP",
+    "unit": "百萬港元",
+    "priceBasis": "環比物量（2024 年參照）",
+    "frequency": "季度",
+    "seriesCode": "310-31001/CON/Raw_M_hkd_d/Q",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": false,
+    "decimals": 0,
+    "definition": "香港單季實質產出，以 2024 年為參照年，按環比物量計算，未經季節性調整或年率化。"
+  },
   "gdp_real_hkd": {
     "id": "gdp_real_hkd",
     "name": "實質 GDP（以環比物量計算）",

@@ -18,8 +18,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/catalog.js",
       "group": "public-contract",
-      "sha256": "261b8145319f2c8ca3116cb7d860156a73e556e2872974907909a10b7f6e7a8b",
-      "bytes": 65294
+      "sha256": "69d4b1a7af8a09fed71b86225b451a3c4e2a9694597c868b62b7a05d51b295ac",
+      "bytes": 65815
     },
     {
       "path": "data/comparison-engine.js",
@@ -84,8 +84,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/evidence-registry.js",
       "group": "public-formal",
-      "sha256": "4d30cd921f8bb9e28861acdcccfd562aa15ae2c73195167ec11f06429654ba17",
-      "bytes": 35250
+      "sha256": "5f9ff6ab67687fc4c185213aacaaf898aadcebd58601458a568420da87449dae",
+      "bytes": 41226
     },
     {
       "path": "data/evidence-ui.js",
@@ -102,8 +102,14 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/governance-index.js",
       "group": "public-operations",
-      "sha256": "2699ac5360c4b4a6a4732a737cec152164a5de98e8d332c29dce02294e998ea3",
-      "bytes": 23643
+      "sha256": "204c6c36064374a7ede93915a1897c4eb89ab7d80ade0c36b44a13b2566c40f3",
+      "bytes": 25090
+    },
+    {
+      "path": "data/governance/releases/release-1423e7b9fb72b810554f2b3d-53483ca2c6819e35.json",
+      "group": "public-operations",
+      "sha256": "53483ca2c6819e35df95a3d5a5dde9c9fa2a8a826e8d6896527b64b8e60dbaa2",
+      "bytes": 63887
     },
     {
       "path": "data/governance/releases/release-256aeea5b2d267f6e5262067-7e158e6fbd4d3cb5.json",
@@ -486,8 +492,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/lineage-index.js",
       "group": "public-operations",
-      "sha256": "5f6d402add525a5d8a4c7ecabd519cb9165ce9ce1d6805c37395d1665e64aac1",
-      "bytes": 38033
+      "sha256": "da56901c9736c6fbfcf6c81f49a9e1f85de8d8ba8bef4e2a206bcfadc1b042f3",
+      "bytes": 38740
     },
     {
       "path": "data/lineage/wdi-core-001-FP.CPI.TOTL.ZG-76247ac568086678.json",
@@ -552,32 +558,32 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/m12-retrieval.js",
       "group": "public-contract",
-      "sha256": "3e589dd9b958a4f6bbc78241ad75053029d1ae5c0c4166580622181fd87d28de",
-      "bytes": 26915
+      "sha256": "c2669bd6a4e84d5f8057ca68232c55aff225ced64199b0eab180fb23715a16a5",
+      "bytes": 27257
     },
     {
       "path": "data/metadata-index.js",
       "group": "public-operations",
-      "sha256": "13d82d0a894462d3daad6ae59e600755d0ea1f32752e7c48f3bd94f31232a784",
-      "bytes": 3141
+      "sha256": "9b7fc477aac8a64d24522ef3a6b67ead16f3cced55dc1eda42f86642b57b4ab2",
+      "bytes": 3142
     },
     {
       "path": "data/metadata/angles.js",
       "group": "public-operations",
-      "sha256": "e5f2d654f3d17b64cb91e102771ffbb0e6a9a4999d62ff9cbfd0ad538fab0d0c",
-      "bytes": 117837
+      "sha256": "c1c16c1f5e22e29117c418667df058c590c69e31bb6929b361bdee6d69ea7de2",
+      "bytes": 117861
     },
     {
       "path": "data/metadata/datasets.js",
       "group": "public-operations",
-      "sha256": "e0abb74986170082694eac573781da8e7b8a5c5db0406bb331ff648ef5e677a4",
-      "bytes": 49275
+      "sha256": "d2283c32e929b7e9f653a12ea92c8134187e1965b15081554abfc4fa8793eaf5",
+      "bytes": 49301
     },
     {
       "path": "data/metadata/dictionary.js",
       "group": "public-operations",
-      "sha256": "0c250ed2a33dc5d2d0cca3c658fce96ea16883ad5ab61ab2aac7dd7aca34a757",
-      "bytes": 73578
+      "sha256": "c2e265440c72d8af65390ba024a91b1eed08c1fdf13f5c39e3596a5f3ad7a7f5",
+      "bytes": 74601
     },
     {
       "path": "data/metadata/reference.js",
@@ -588,8 +594,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/monitoring-baseline.js",
       "group": "public-operations",
-      "sha256": "d5a9faca83ac701194e35267564337ba6204a8d447444261bb122f1bd2f02d2d",
-      "bytes": 1786
+      "sha256": "0cfa43b1ebf1b9b2b5f139651ff1cee1666407d17e24787a6319b4fa67eef39c",
+      "bytes": 1788
     },
     {
       "path": "data/monitoring/coverage-anchor.json",
@@ -612,8 +618,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/partition-inventory.json",
       "group": "public-contract",
-      "sha256": "e47f5cd9b718da7c872cc187d3521eb53c60598ed599ce9d9e2d909b6ff9e2e8",
-      "bytes": 11171
+      "sha256": "240f6dd44c5c1704e864a244236c0498b38b8534f31a1c1bd835853ad1f51741",
+      "bytes": 11172
     },
     {
       "path": "data/partitions/published/estimate.js",
@@ -630,8 +636,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/partitions/published/reported.js",
       "group": "public-formal",
-      "sha256": "cf184ab14617d58920a95131c7ffbbe1e665d8852b3a440dea7044533022a6a3",
-      "bytes": 39913
+      "sha256": "86566e94ceb7c5534f3bf2ef74126ea9c26df1bf4be048cf5212fba555986098",
+      "bytes": 48136
     },
     {
       "path": "data/partitions/teaching-manifest.js",
@@ -774,14 +780,14 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/publication-ledger.json",
       "group": "public-formal",
-      "sha256": "b9f1cb6a029ebd94bdc628b6ba38ba48facab9711568b211ed3efd1bf29faae4",
-      "bytes": 7140
+      "sha256": "0baca4e472e5d6810d369cc9dd3da2257ad611b03b2dc6703989a9d6f407e102",
+      "bytes": 7745
     },
     {
       "path": "data/publication-state.js",
       "group": "public-formal",
-      "sha256": "0b86b914e7681df6adbe59ed9c5ecb12b2fa11301cd5230027b44a8562bc0a2a",
-      "bytes": 1891
+      "sha256": "03f068c0173fc59efdc9d74dc5fd9e411e062014707ce293111013c1579846e3",
+      "bytes": 2019
     },
     {
       "path": "data/quality-review.js",
@@ -876,8 +882,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/research-angles.js",
       "group": "public-contract",
-      "sha256": "59068eff1e2f20fbf23e53cbcf7ae56f2926ae2955e8d9b65785f87f1408a2a7",
-      "bytes": 72028
+      "sha256": "644920f4f33f22ad5d33f568a999817c9b11ed459a38bec278bbe749386846a4",
+      "bytes": 71230
     },
     {
       "path": "data/research-coverage.js",

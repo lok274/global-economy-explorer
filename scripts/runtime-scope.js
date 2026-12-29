@@ -41,12 +41,15 @@ function compactAngleCatalog(bytes){
  const match=/^const RESEARCH_ANGLE_CATALOG = (\[[\s\S]*\]);$/m.exec(source);
  need(match&&Buffer.from(source).equals(bytes),'unexpected angle catalog module');
  const records=JSON.parse(match[1]);
- // Accept single-line phase lists without relaxing duplicate-key checks.
+ // Only the short phase and indicator lists use single-line JSON.
  const canonical=JSON.stringify(records,null,2);
  const inline=canonical.replace(/"phases": \[\n([\d,\s]+)\]/g,(_,items)=>'"phases": ['+items.trim().split(/,\s*/).join(', ')+']');
+ const shortLists=inline.replace(/"indicatorIds": (\[\n(?: +"[a-z0-9_]+",?\n)+ +\])/g,
+  (_,list)=>'"indicatorIds": '+JSON.stringify(JSON.parse(list)).replaceAll('","','", "'));
  const input=match[1].replace(/\r\n/g,'\n');
- need(input===canonical||input===inline,'expected canonical angle catalog JSON');
- const compact=uniformRows(records);
+ need(input===canonical||input===inline||input===shortLists,'expected canonical angle catalog JSON');
+ const compact=records.length>=50&&records.every(row=>row&&typeof row.id==='string')
+  ? packRecordRuns(records) : uniformRows(records);
  const start=match.index+match[0].indexOf('[');
  return Buffer.from(source.slice(0,start)+compact+source.slice(start+match[1].length));
 }
@@ -62,18 +65,27 @@ function compactJsonLiterals(bytes,names){
   seen.add(name);
   if(name==='RECORDS'){
    need(prefix&&Array.isArray(records)&&!json.includes('"__proto__":'),'invalid metadata records');
-   return 'export const RECORDS = '+uniformRows(records)+';';
+   const simple=uniformRows(records);
+   const packed=packRecordRuns(records);
+   return 'export const RECORDS = '+(Buffer.byteLength(packed)<Buffer.byteLength(simple)?packed:simple)+';';
   }
   need(!prefix,'unexpected exported declaration');
+  if(name==='INDICATORS'){
+   const rows=Object.values(records);
+   const keys=Object.keys(records);
+   need(rows.every((r,i)=>r.id===keys[i]),'indicator ID mismatch');
+   return 'const INDICATORS = Object.fromEntries('+uniformRows(rows)+'.map(r=>[r.id,r]));';
+  }
+  if(name==='ECONOMY_IDENTITIES')return 'const ECONOMY_IDENTITIES = '+uniformRows(records)+';';
   if(name==='GOVERNANCE_INDEX'){
    const fields=Object.entries(records).map(([key,value])=>{
     let encoded=JSON.stringify(value);
-    if(key==='releases')encoded=packReleases(value);
-    if(key==='events')encoded=packEvents(value);
+    if(key==='releases')encoded='releases';
+    if(key==='events')encoded=packEvents(value,records.releases);
     if(key==='batches')encoded=packBatches(value);
     return JSON.stringify(key)+':'+encoded;
    });
-   const packed='{'+fields.join(',')+'}';
+   const packed='((releases)=>({'+fields.join(',')+'}))('+packReleases(records.releases)+')';
    return 'const '+name+' = '+packed+';';
   }
   return 'const '+name+' = '+JSON.stringify(records)+';';
@@ -82,11 +94,13 @@ function compactJsonLiterals(bytes,names){
  return Buffer.from(output);
 }
 // Events repeat their reference as an ID prefix. Keep all other IDs intact.
-function packEvents(events){
+function packEvents(events,releases){
  const original=packRecordRuns(events);
  if(!events.every(e=>typeof e.reference==='string'&&e.id.startsWith(e.reference+':')))return original;
- const suffixes=events.map(e=>({...e,id:e.id.slice(e.reference.length)}));
- const compact=packRecordRuns(suffixes)+'.map(e=>({...e,id:e.reference+e.id}))';
+ // Ledger events can point to the already encoded release IDs by position.
+ const ids=new Map(releases.map((r,i)=>[r.id,i]));
+ const suffixes=events.map(e=>({...e,id:e.id.slice(e.reference.length),reference:ids.get(e.reference)??e.reference}));
+ const compact=packRecordRuns(suffixes)+'.map(e=>{const r=typeof e.reference==="number"?releases[e.reference].id:e.reference;return {...e,id:r+e.id,reference:r}})';
  return Buffer.byteLength(compact)<Buffer.byteLength(original)?compact:original;
 }
 // Equal-width batches can share the column definitions of their series.
@@ -220,7 +234,7 @@ function projectRuntimeFile(file,bytes,kind){
  if(kind==='governance'&&file==='data/publication-state.js')return governanceState(bytes);
  if(kind==='asset'&&file==='data/partitions/published/reported.js')return compactPublication(bytes,'REPORTED_OBSERVATIONS');
  if(kind==='asset'&&file==='data/evidence-registry.js')return compactPublication(bytes,'EVIDENCE_REGISTRY');
- if((kind==='review'||kind==='asset')&&file==='data/catalog.js')return compactJsonLiterals(bytes,['INDICATORS','ECONOMY_IDENTITIES']);
+ if(['asset','review','governance','migration'].includes(kind)&&file==='data/catalog.js')return compactJsonLiterals(bytes,['INDICATORS','ECONOMY_IDENTITIES']);
  if(kind==='metadata'&&file.startsWith('data/metadata/'))return compactJsonLiterals(bytes,['RECORDS']);
  if(kind==='lineage'&&file==='data/lineage-index.js')return compactJsonLiterals(bytes,['LINEAGE_INDEX']);
  if(kind==='security'&&file==='data/security-integrity.js')return compactJsonLiterals(bytes,['SECURITY_INTEGRITY']);
