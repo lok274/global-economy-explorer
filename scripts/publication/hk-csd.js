@@ -7,6 +7,7 @@ const KEY = 'hk-csd-gdp-2024-2026-11-13';
 const SERIES_KEY = 'hk-csd-gdp-2015-2025-2026-11-13';
 const HISTORY_KEY = 'hk-csd-gdp-1961-2025-2026-11-13';
 const GROWTH_KEY = 'hk-csd-real-growth-1962-2025-2026-11-13';
+const PER_CAPITA_KEY = 'hk-csd-gdp-pc-1961-2025-2026-11-13';
 const POLICY = 'hk-csd-gdp-1';
 const CATALOG_ID = 'HK-CSD-GDP';
 const INDICATOR_ID = 'gdp_nominal_hkd';
@@ -26,8 +27,17 @@ const GROWTH = {
   priceBasis: '不變價格・按年實質變動', currency: null, baseYear: 2024,
   method: 'hk-csd-gdp-chain-volume-yoy', rawLabel: 'Year-on-year % change'
 };
+const PER_CAPITA = {
+  indicatorId: 'gdp_pc_nominal_hkd', seriesCode: '310-31001/CURPGDP/Raw_hkd_d',
+  sourceRef: 'src-' + PER_CAPITA_KEY, prefix: 'hk-csd-gdp-pc-',
+  name: '按當時市價及人口平均計算的本地生產總值', unit: '港元',
+  priceBasis: '當時市價', currency: 'HKD', baseYear: null,
+  method: 'hk-csd-gdp-per-capita-current-hkd', rawLabel: 'HK$'
+};
 const EXTRACTS = {
-  [GROWTH_KEY]: { file: 'hk-real-growth-1962-2025.json', firstYear: 1962, lastYear: 2025,
+  [PER_CAPITA_KEY]: { file: 'hk-gdp-per-capita-1961-2025.json', series: PER_CAPITA, firstYear: 1961, lastYear: 2025,
+    sha256: '7da49ce6782a6d3d1ffc3e6e2416314a7d602fdbe381b504b66f83f25c4f998e' },
+  [GROWTH_KEY]: { file: 'hk-real-growth-1962-2025.json', series: GROWTH, firstYear: 1962, lastYear: 2025,
     sha256: 'a9baae10f8d82b37ce37511fb2dcf6231a91a913e0fffc73e87df67876cadad3' },
   [KEY]: { file: 'hk-gdp-2024.json', firstYear: 2024, lastYear: 2024,
     sha256: '8e1617f4046205c7db736cd6911b8435b06d0ef8b138ff54b27fafdb0bf97cf1' },
@@ -43,6 +53,7 @@ function readEvidence(key) {
   const bytes = fs.readFileSync(path.join(__dirname, 'sources', extract.file));
   ok(sha256(bytes) === extract.sha256, 'C&SD source extract checksum mismatch');
   const proof = JSON.parse(bytes);
+  const series = extract.series || AMOUNT;
   ok(proof.tableId === '310-31001' && proof.releaseDate === '2026-11-13' &&
     proof.header.tablenote.includes('r Revised figure') &&
     proof.dataSet.length === extract.lastYear - extract.firstYear + 1,
@@ -50,24 +61,22 @@ function readEvidence(key) {
   for (const [index,row] of proof.dataSet.entries()) {
     const year = extract.firstYear + index;
     ok(row.freq === 'Y' && row.period === String(year), 'Missing or duplicate C&SD year ' + year);
-    if (key === GROWTH_KEY) {
-      ok(row.sv === 'CON' && row.svDesc === GROWTH.rawLabel && Number.isFinite(row.figure) &&
-        Number.isSafeInteger(row.figure * 10), 'Expected annual real GDP growth in percent');
-    } else {
-      ok(row.sv === 'CUR' && row.svDesc === AMOUNT.rawLabel && Number.isSafeInteger(row.figure) &&
-        row.figure > 0, 'Expected current-market-price GDP in HKD millions');
-    }
+    ok(row.sv === series.seriesCode.split('/')[1] && row.svDesc === series.rawLabel,
+      'Unexpected GDP measure or unit in ' + year);
+    if (series === GROWTH) {
+      ok(Number.isFinite(row.figure) && Number.isSafeInteger(row.figure * 10), 'Expected annual real GDP growth in percent');
+    } else ok(Number.isSafeInteger(row.figure) && row.figure > 0, 'Expected a positive nominal GDP amount');
     // This vintage marks only 2024 and 2025 with r within the selected historical series.
     ok(row.sd_value === (year >= 2024 ? 'r' : ''), 'Unexpected C&SD revision marker for ' + year);
   }
-  return { proof, evidenceSha256: extract.sha256 };
+  return { proof, series, evidenceSha256: extract.sha256 };
 }
 
 function buildSource(proof, editorial, series) {
   // Keep the original release and its retrieval date intact. The CON extract
   // has a separate retrieval timestamp and independently pinned response.
   const vintage = proof.tableId + '-' + proof.releaseDate;
-  const version = series === GROWTH ? vintage + '/CON/' + proof.retrievedAt : vintage;
+  const version = series === AMOUNT ? vintage : vintage + '/' + series.seriesCode.split('/')[1] + '/' + proof.retrievedAt;
   return {
     ...editorial, id: series.sourceRef, catalogId: CATALOG_ID,
     publisher: '香港特別行政區政府統計處', title: proof.header.title, kind: 'dataset',
@@ -102,7 +111,7 @@ function buildAnnualRecords(proof, observationRow, editorial, series) {
     status: 'reported', year: Number(year), ...period, periodBasis: 'calendar', periodNote: '1 月至 12 月',
     frequency: '年度', unit, scale: unit, priceBasis, currency, baseYear,
     seasonalAdjustment: 'not_applicable', annualized: null, scopeKey: 'hkg-domestic-economy',
-    geographyScope: '香港特別行政區', populationScope: '全港境內經濟活動', sectorScope: '所有經濟行業',
+    geographyScope: '香港特別行政區', populationScope: series === PER_CAPITA ? '香港人口（按原表人均口徑）' : '全港境內經濟活動', sectorScope: '所有經濟行業',
     methodologyId: series.method, membershipSetId: null,
     rawValue: observationRow.figure, rawUnit: unit, rawScale: unit, value: observationRow.figure,
     transformation: { kind: 'identity', factor: 1, note: '照錄 ' + series.rawLabel + ' 原值。' },
@@ -114,10 +123,14 @@ function buildAnnualRecords(proof, observationRow, editorial, series) {
 }
 
 function importBatch(key, publicationDate, previous) {
-  const { proof, evidenceSha256 } = readEvidence(key);
+  const { proof, series, evidenceSha256 } = readEvidence(key);
   const retrievedAt = proof.retrievedAt.slice(0, 10);
   ok(publicationDate >= retrievedAt, 'Publication date precedes source retrieval');
-  const series = key === GROWTH_KEY ? GROWTH : AMOUNT;
+  if (series === PER_CAPITA) {
+    const { proof: nominal } = readEvidence(HISTORY_KEY);
+    ok(proof.responseSha256 === nominal.responseSha256 && proof.retrievedAt === nominal.retrievedAt &&
+      proof.url === nominal.url, 'Per capita and aggregate GDP must use the same original response');
+  }
   const editorial = {
     schemaVersion: '1.0.0', publicationStatus: 'published', supersedesId: null,
     editor: '香港政府統計處資料匯入程序', editedAt: retrievedAt,
@@ -159,4 +172,4 @@ function importBatch(key, publicationDate, previous) {
   };
 }
 
-module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, POLICY, CATALOG_ID, importBatch };
+module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, POLICY, CATALOG_ID, importBatch };

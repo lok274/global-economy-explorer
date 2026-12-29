@@ -7,7 +7,7 @@ import { render, setView } from "../../core/router.js";
 import { state, updateState } from "../../core/state.js";
 import { comparisonRowSource, comparisonStatusLabel, renderComparisonResultTable } from "../../components/comparison-display.js";
 import { renderProfileEconomicDemography } from "./panels-economic-demography.js";
-import { bindGDPRange, renderOfficialGDPTrend } from "./gdp-trend.js";
+import { bindGDPRanges, renderOfficialGDPTrend } from "./gdp-trend.js";
 import { renderProfileFutureCapabilities } from "./panels-future-capabilities.js";
 import { renderProfileLivingFinanceTax } from "./panels-living-finance-tax.js";
 import { renderProfileResilienceInstitutions } from "./panels-resilience-institutions.js";
@@ -31,11 +31,13 @@ const publicProfileActions=new Set(['inspectIndicator','inspectConcept','selectP
 function renderOfficialProfileView(){
   const ec=researchRepository.catalog.getEconomy(state.activeEconomyId)||researchRepository.catalog.listEconomies()[0];
   const ind=researchRepository.catalog.indicatorMap()[state.profileTrendIndicator]||researchRepository.catalog.indicatorMap().gdp_growth;
-  const r=researchRepository.observations.latest(ec.id,ind.id,state.compareDataMode);
-  const indicatorIds=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'];
-  const localGDP=researchRepository.observations.latest(ec.id,'gdp_nominal_hkd',state.compareDataMode);
-  if(Number.isFinite(localGDP.value)) indicatorIds.unshift('gdp_nominal_hkd');
-  const rows=indicatorIds.map(id=>id==='gdp_nominal_hkd'?localGDP:researchRepository.observations.latest(ec.id,id,state.compareDataMode));
+  const latest=id=>researchRepository.observations.latest(ec.id,id,state.compareDataMode);
+  const localIds=['gdp_nominal_hkd','gdp_pc_nominal_hkd'];
+  const commonIds=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'];
+  const latestById=new Map([...localIds,...commonIds].map(id=>[id,latest(id)]));
+  const r=latestById.get(ind.id)??latest(ind.id);
+  const indicatorIds=localIds.filter(id=>Number.isFinite(latestById.get(id).value)).concat(commonIds);
+  const rows=indicatorIds.map(id=>latestById.get(id));
   return `<div class="space-y-5" data-profile-workspace="${escapeHtml(state.compareDataMode)}">
     <div class="flex flex-wrap justify-between items-center gap-3"><button type="button" ${actionAttr(["setView",'explore'])} class="text-sm text-[var(--link)]">← 返回世界探索</button><label class="text-xs" for="profile-economy-switch">切換經濟體：</label><select id="profile-economy-switch" class="rounded border border-[var(--border)] bg-[var(--card)] p-2">${researchRepository.catalog.listEconomies().map(x=>`<option value="${x.id}" ${x.id===ec.id?'selected':''}>${escapeHtml(x.name)} (${x.id})</option>`).join('')}</select><button class="border border-[var(--border)] rounded p-2 text-xs" ${actionAttr(["toggleCompareEconomy",ec.id])}>${state.compareIds.includes(ec.id)?'✓ 已加入比較':'+ 加入比較'}</button></div>
     <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
@@ -50,8 +52,7 @@ function renderOfficialProfileView(){
       ${renderComparisonResultTable({rows:[r]},ind)}
       <p class="text-xs text-[var(--muted-foreground)]">缺少正式觀測時，表格會顯示缺失原因。</p>
     </section>
-    ${renderOfficialGDPTrend(ec,rows[indicatorIds.indexOf('gdp_growth')],state.compareDataMode,'gdp_growth')}
-    ${renderOfficialGDPTrend(ec,localGDP,state.compareDataMode,'gdp_nominal_hkd')}
+    ${['gdp_growth',...localIds].map(id=>renderOfficialGDPTrend(ec,latestById.get(id),state.compareDataMode,id)).join('')}
     ${renderPublishedClaims(ec.id,state.compareDataMode)}
     <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="text-lg font-bold">模組原型入口及正式研究覆核</h2><p class="text-xs text-[var(--muted-foreground)]">候選內容覆蓋與正式研究覆核分開；未覆核的內容僅在教學工作區閱讀。</p><button type="button" ${actionAttr(["openEconomyCoverage",ec.id])} class="text-[var(--link)] text-sm">查看 100 個角度獨立覆蓋 →</button><div class="grid grid-cols-2 md:grid-cols-4 gap-2">${researchRepository.catalog.listModules().map(m=>`<button type="button" class="rounded border border-[var(--border)] p-2 text-left text-xs" ${actionAttr(["setView",'profile',{activeModuleId:m.id,compareDataMode:'illustrative'}])}>${escapeHtml(m.id+' '+m.name)}<span class="block text-[var(--warning)]">教學工作區 →</span></button>`).join('')}</div></section>
   </div>`;
@@ -415,8 +416,7 @@ function switchPerspective(perspId) {
 }
 
 function bindProfileEvents(){
-  bindGDPRange(state.activeEconomyId, 'gdp_growth', 'gdp-growth-range');
-  bindGDPRange(state.activeEconomyId, 'gdp_nominal_hkd', 'gdp-nominal-range');
+  bindGDPRanges(state.activeEconomyId);
   const profSwitch = document.getElementById('profile-economy-switch');
   if (profSwitch) profSwitch.addEventListener('change', e => openEconomyProfile(e.target.value, state.activeModuleId));
   const trendSel = document.getElementById('profile-trend-select');

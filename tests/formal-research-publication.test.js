@@ -111,6 +111,30 @@ const hk=require('../scripts/publication/hk-csd');
  const undo=await p.prepareRelease(history,{...historyIntent,kind:'rollback',target:expanded.activeId,baseSha:'f'.repeat(40)});
  assert.deepEqual((await p.replay(undo.ledger)).bundle,expanded.bundle);
 
+ const pcIntent={...historyIntent,target:hk.PER_CAPITA_KEY,baseSha:'1'.repeat(40)};
+ const withPerCapita=await p.prepareRelease(history,pcIntent);
+ const pcSource=require('../scripts/publication/sources/hk-gdp-per-capita-1961-2025.json');
+ const pcRows=p.rows(withPerCapita.bundle).filter(o=>o.indicatorId==='gdp_pc_nominal_hkd');
+ assert.equal(pcSource.responseSha256,original.responseSha256);
+ assert.equal(pcRows.length,65);
+ assert.deepEqual(p.counts(withPerCapita.bundle),{reported:194,estimate:0,forecast:0});
+ assert.deepEqual(withPerCapita.ledger.transactions.slice(0,4),history.ledger.transactions);
+ for(const [index,o] of pcRows.entries()){
+  const year=1961+index,raw=pcSource.dataSet[index];
+  assert.deepEqual([raw.freq,raw.sv,raw.svDesc,raw.period],['Y','CURPGDP','HK$',String(year)]);
+  assert.deepEqual([o.year,o.rawValue,o.value,o.unit,o.currency,o.priceBasis],[year,raw.figure,raw.figure,'港元','HKD','當時市價']);
+  assert.deepEqual(o.qualityNotes,[raw.sd_value==='r'?'修訂數字（原表標記 r）':'原表未加修訂標記']);
+  const cite=withPerCapita.bundle.citations.find(c=>c.id===o.primaryCitationId);
+  assert.equal(cite.target.id,o.id);
+  assert.equal(cite.locator.seriesCode,'310-31001/CURPGDP/Raw_hkd_d');
+  assert.equal(cite.sourceRef,o.sourceRef);
+ }
+ assert.deepEqual(pcRows.filter(o=>o.qualityNotes[0].includes('標記 r')).map(o=>o.year),[2024,2025]);
+ assert.deepEqual(p.generated(await p.replay(withPerCapita.ledger)),p.generated(withPerCapita));
+ await assert.rejects(()=>p.prepareRelease(withPerCapita,pcIntent),/already active/);
+ const restoreHistory=await p.prepareRelease(withPerCapita,{...pcIntent,kind:'rollback',target:history.activeId,baseSha:'2'.repeat(40)});
+ assert.deepEqual((await p.replay(restoreHistory.ledger)).bundle,history.bundle);
+
  const live=await p.verifyReleaseGate();
  const {REPORTED_OBSERVATIONS}=await import('../data/partitions/published/reported.js');
  const {EVIDENCE_REGISTRY}=await import('../data/evidence-registry.js');
@@ -138,6 +162,17 @@ const hk=require('../scripts/publication/hk-csd');
   const {prepareTeachingGroups}=await import('../data/repositories/teaching.js');
   await prepareTeachingGroups(['profiles','research']);
   const html=renderProfileView();
+  const perCapita=html.match(/<section[^>]*id="official-gdp-per-capita"[\s\S]*?<\/section>/)?.[0];
+  if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_pc_nominal_hkd')){
+   assert.match(perCapita,/人均名義 GDP（港元） 1961至2025年趨勢折線圖/);
+   assert.match(perCapita,/1961 年：2,353 \(港元\)/);
+   assert.match(perCapita,/2025 年：444,044 \(港元\) · 修訂數字/);
+   assert.match(perCapita,/id="gdp-per-capita-range"/);
+   assert.match(perCapita,/近年（2015–2025）/);
+   assert.equal((perCapita.match(/<circle\b/g)||[]).length,65);
+   assert.equal((perCapita.match(/data-gdp-year=/g)||[]).length,65);
+   assert.doesNotMatch(perCapita,/百萬港元|購買力平價/);
+  }else assert.equal(perCapita,undefined);
   const growthSection=html.match(/<section[^>]*id="official-gdp-growth"[\s\S]*?<\/section>/)?.[0];
   if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_growth')){
    assert.match(growthSection,/1962至2025年趨勢折線圖/);
@@ -171,9 +206,9 @@ const hk=require('../scripts/publication/hk-csd');
   assert.match(html,/香港特別行政區政府擁有知識產權/);
   assert.match(html,/censtatd\.gov\.hk/);
   updateState({activeEconomyId:'USA'},'test/formal-series');
-  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|growth)"/);
+  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|growth|per-capita)"/);
   updateState({activeEconomyId:'HKG',compareDataMode:'estimate'},'test/formal-series');
-  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|growth)"/);
+  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|growth|per-capita)"/);
  }
  console.log('Formal research: exact C&SD rows and revision markers, deterministic replay, tamper rejection, rollback and profile trend verified.');
 })().catch(e=>{console.error(e);process.exitCode=1});

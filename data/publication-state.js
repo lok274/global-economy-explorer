@@ -1,11 +1,11 @@
 // Generated from formal publication ledger; only active metadata, not staging or archives.
 const PUBLICATION_STATE = Object.freeze({
-  "activeReleaseId": "release-8d7f93923cd91735f3d21fb8",
+  "activeReleaseId": "release-44bfb5c165f770b8514fa4a6",
   "publicationDate": "2026-12-29",
   "kind": "promote",
-  "snapshotSha256": "df59423b60bb9cee2a7d603cdd3a958bc435caf888c51f116d93a2022532c7c3",
+  "snapshotSha256": "6d57189975369e0e70b38fee2073d860d08ab1ec2c61da9f39b51dc2b6ad92b3",
   "counts": {
-    "reported": 129,
+    "reported": 194,
     "estimate": 0,
     "forecast": 0
   },
@@ -24,6 +24,13 @@ const PUBLICATION_MAPPINGS = Object.freeze([
     "sourceId": "HK-CSD-GDP",
     "seriesCode": "310-31001/CUR/Raw_M_hkd_d",
     "methodologyId": "hk-csd-gdp-expenditure-current-hkd",
+    "scopeKey": "hkg-domestic-economy"
+  },
+  {
+    "indicatorId": "gdp_pc_nominal_hkd",
+    "sourceId": "HK-CSD-GDP",
+    "seriesCode": "310-31001/CURPGDP/Raw_hkd_d",
+    "methodologyId": "hk-csd-gdp-per-capita-current-hkd",
     "scopeKey": "hkg-domestic-economy"
   }
 ]);

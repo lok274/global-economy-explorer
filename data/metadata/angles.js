@@ -138,7 +138,8 @@ export const RECORDS = [
       "人均 PPP"
     ],
     "indicatorIds": [
-      "gdp_pc_ppp"
+      "gdp_pc_ppp",
+      "gdp_pc_nominal_hkd"
     ],
     "partialSourceIds": [
       "B19",
@@ -146,11 +147,12 @@ export const RECORDS = [
       "S4"
     ],
     "candidateSourceIds": [
+      "HK-CSD-GDP",
       "S10"
     ],
     "registeredSeries": [],
     "registeredVersionCount": 0,
-    "formalObservationCount": 0,
+    "formalObservationCount": 65,
     "counts": {
       "not_started": 0,
       "overview": 0,

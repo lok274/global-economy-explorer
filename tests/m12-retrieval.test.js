@@ -54,6 +54,7 @@ ok(ids('印度尼西亚 2024')==='IDN'&&ids('印度尼西亞及印度')==='IDN,I
 ok(ids('中國香港 Hong Kong SAR, China')==='HKG','Hong Kong not misclassified as China');
 ok(ids('EU-27 與德國')==='EUU,DEU','aggregate and member distinguished');
 ok(indIds('名義 GDP 與 GDP growth')==='gdp_nominal,gdp_growth','indicators resolved independently');
+ok(indIds('香港人均名義 GDP（港元）')==='gdp_pc_nominal_hkd'&&indIds('香港人均 GDP PPP')==='gdp_pc_ppp','per capita current HKD and PPP are distinct');
 ok(indIds('實質GDP增長率')==='gdp_growth'&&indIds('CPI inflation')==='cpi_inflation','indicator spelling');
 ok(r('香港 GDP').status==='clarify'&&r('香港 2024 人均 GDP').status==='clarify','GDP ambiguity');
 ok(r('香港 2024 名義 GDP 及人均 GDP').status==='clarify','partially ambiguous indicators');

@@ -24,7 +24,7 @@ function bindPageScope(html,scope){
 }
 // Share field names across rows only when every record uses the same key
 // order. Keep the plain JSON projection for small or heterogeneous catalogs.
-function angleRows(records){
+function uniformRows(records){
  const literal=rows=>'[\n'+rows.map(row=>' '+JSON.stringify(row)).join(',\n')+'\n]';
  const plain=literal(records);
  if(records.length<2||!records.every(row=>row&&typeof row==='object'&&!Array.isArray(row)))return plain;
@@ -44,7 +44,7 @@ function compactAngleCatalog(bytes){
  const records=JSON.parse(match[1]);
  // Reject lossy parsing (e.g. repeated keys) and non-data expressions.
  need(JSON.stringify(records,null,2)===match[1].replace(/\r\n/g,'\n'),'expected canonical angle catalog JSON');
- const compact=angleRows(records);
+ const compact=uniformRows(records);
  const start=match.index+match[0].indexOf('[');
  return Buffer.from(source.slice(0,start)+compact+source.slice(start+match[1].length));
 }
@@ -58,6 +58,16 @@ function compactJsonLiterals(bytes,names){
   const records=JSON.parse(json);
   need(!seen.has(name)&&JSON.stringify(records,null,2)===json,'expected canonical '+name);
   seen.add(name);
+  if(name==='GOVERNANCE_INDEX'){
+   const fields=Object.entries(records).map(([key,value])=>{
+    let encoded=JSON.stringify(value);
+    if(key==='releases')encoded=packRecordRuns(value);
+    if(key==='events')encoded=uniformRows(value);
+    return JSON.stringify(key)+':'+encoded;
+   });
+   const packed='{'+fields.join(',')+'}';
+   return 'const '+name+' = '+packed+';';
+  }
   return 'const '+name+' = '+JSON.stringify(records)+';';
  });
  need(seen.size===names.length,'incomplete data module');
@@ -65,7 +75,7 @@ function compactJsonLiterals(bytes,names){
 }
 // Keep a single literal for shared fields in each run of annual observations
 // or citations. Each map call creates fresh objects, including nested locators.
-function annualRows(records){
+function packRecordRuns(records){
  const runs=[];
  for(const record of records){
   // Historical additions may share a source but have different review dates.
@@ -74,10 +84,26 @@ function annualRows(records){
   runs.at(-1).push(record);
  }
  const groups=runs.map(rows=>{
-  const values=rows.map(()=>[]);
+  // For large series, factor the same year out of IDs, dates and locators.
+  // Keep the earlier encoding for smaller, already published snapshots.
+  const years=rows.map(row=>String(row.year??row.locator?.periodStart?.slice(0,4)));
+  const shareYears=records.length>150&&years.every(year=>/^\d{4}$/.test(year));
+  const values=years.map(year=>shareYears?[year]:[]);
   function field(column){
    const first=column[0],literal=JSON.stringify(first);
    if(column.every(value=>JSON.stringify(value)===literal))return literal;
+   if(shareYears){
+    if(column.every((value,i)=>value===Number(years[i])))return 'Number(row[0])';
+    if(column.every(value=>Array.isArray(value)&&value.length===1)){
+     return '['+field(column.map(value=>value[0]))+']';
+    }
+    if(typeof first==='string'&&first.includes(years[0])){
+     const parts=first.split(years[0]);
+     if(column.every((value,i)=>value===parts.join(years[i]))){
+      return parts.map(part=>JSON.stringify(part)).join('+row[0]+');
+     }
+    }
+   }
    if(first&&typeof first==='object'&&!Array.isArray(first)){
     const keys=Object.keys(first);
     if(column.every(value=>value&&JSON.stringify(Object.keys(value))===JSON.stringify(keys))){
@@ -119,8 +145,8 @@ function compactPublication(bytes,name){
  const json=source.slice(start+prefix.length,end);
  const data=JSON.parse(json);
  need(JSON.stringify(data,null,2)===json&&!json.includes('"__proto__":'),'expected canonical publication JSON');
- const packed=name==='REPORTED_OBSERVATIONS'?annualRows(data):
-  '{"sources":'+JSON.stringify(data.sources)+',"citations":'+annualRows(data.citations)+',"claims":'+JSON.stringify(data.claims)+'}';
+ const packed=name==='REPORTED_OBSERVATIONS'?packRecordRuns(data):
+  '{"sources":'+JSON.stringify(data.sources)+',"citations":'+packRecordRuns(data.citations)+',"claims":'+JSON.stringify(data.claims)+'}';
  return Buffer.from(source.slice(0,start+prefix.length)+packed+source.slice(end));
 }
 function projectRuntimeFile(file,bytes,kind){
