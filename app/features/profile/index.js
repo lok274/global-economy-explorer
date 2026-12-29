@@ -32,7 +32,7 @@ function renderOfficialProfileView(){
   const ec=researchRepository.catalog.getEconomy(state.activeEconomyId)||researchRepository.catalog.listEconomies()[0];
   const ind=researchRepository.catalog.indicatorMap()[state.profileTrendIndicator]||researchRepository.catalog.indicatorMap().gdp_growth;
   const latest=id=>researchRepository.observations.latest(ec.id,id,state.compareDataMode);
-  const localIds=['gdp_nominal_hkd','gdp_pc_nominal_hkd','gdp_pc_growth'];
+  const localIds=['gdp_nominal_hkd','gdp_real_hkd','gdp_pc_nominal_hkd','gdp_pc_growth'];
   const commonIds=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'];
   const latestById=new Map([...localIds,...commonIds].map(id=>[id,latest(id)]));
   const r=latestById.get(ind.id)??latest(ind.id);

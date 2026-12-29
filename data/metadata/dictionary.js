@@ -182,6 +182,38 @@ export const RECORDS = [
     "status": "formal-linked"
   },
   {
+    "id": "gdp_real_hkd",
+    "name": "實質 GDP（以環比物量計算）",
+    "shortName": "實質 GDP（環比物量）",
+    "unit": "百萬港元",
+    "priceBasis": "環比物量（2024 年參照）",
+    "frequency": "年度",
+    "seriesCode": "310-31001/CON/Raw_M_hkd_d",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": false,
+    "decimals": 0,
+    "definition": "以 2024 年為參照年，按環比物量計算香港本地生產總值，剔除價格變動對產出比較的影響。",
+    "kind": "indicator",
+    "directorySourceId": "HK-CSD-GDP",
+    "providerCatalogIds": [],
+    "angleIds": [
+      "D13"
+    ],
+    "versions": [],
+    "stagedVersionRows": 0,
+    "formalCount": 65,
+    "approvedMappings": [
+      {
+        "indicatorId": "gdp_real_hkd",
+        "sourceId": "HK-CSD-GDP",
+        "seriesCode": "310-31001/CON/Raw_M_hkd_d",
+        "methodologyId": "hk-csd-gdp-chain-volume-hkd",
+        "scopeKey": "hkg-domestic-economy"
+      }
+    ],
+    "status": "formal-linked"
+  },
+  {
     "id": "gdp_pc_nominal_hkd",
     "name": "人均名義 GDP（港元）",
     "shortName": "人均名義 GDP（港元）",

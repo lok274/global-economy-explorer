@@ -9,6 +9,7 @@ const HISTORY_KEY = 'hk-csd-gdp-1961-2025-2026-11-13';
 const GROWTH_KEY = 'hk-csd-real-growth-1962-2025-2026-11-13';
 const PER_CAPITA_KEY = 'hk-csd-gdp-pc-1961-2025-2026-11-13';
 const PC_GROWTH_KEY = 'hk-csd-gdp-pc-real-growth-1962-2025-2026-11-13';
+const REAL_KEY = 'hk-csd-real-gdp-1961-2025-2026-11-13';
 const POLICY = 'hk-csd-gdp-1';
 const CATALOG_ID = 'HK-CSD-GDP';
 const INDICATOR_ID = 'gdp_nominal_hkd';
@@ -21,6 +22,13 @@ const AMOUNT = {
   prefix: 'hk-csd-gdp-', name: '按當時市價計算的本地生產總值', unit: UNIT,
   priceBasis: '當時市價', currency: 'HKD', baseYear: null,
   method: 'hk-csd-gdp-expenditure-current-hkd', rawLabel: 'HK$ million'
+};
+const REAL = {
+  ...AMOUNT, indicatorId: 'gdp_real_hkd', seriesCode: '310-31001/CON/Raw_M_hkd_d',
+  sourceRef: 'src-' + REAL_KEY, prefix: 'hk-csd-real-gdp-',
+  name: '以2024年環比物量計算的本地生產總值',
+  priceBasis: '環比物量（2024 年參照）', baseYear: 2024,
+  method: 'hk-csd-gdp-chain-volume-hkd'
 };
 const GROWTH = {
   indicatorId: 'gdp_growth', seriesCode: '310-31001/CON/YoY_1dp_%_s', sourceRef: 'src-' + GROWTH_KEY,
@@ -43,6 +51,8 @@ const PC_GROWTH = {
   method: 'hk-csd-gdp-per-capita-chain-volume-yoy'
 };
 const EXTRACTS = {
+  [REAL_KEY]: { file: 'hk-real-gdp-1961-2025.json', series: REAL, firstYear: 1961, lastYear: 2025,
+    sha256: '1ad3f0b4286e6117a944ec67686737ddbaa0e5640c7a1c665960f3e72e9365ee' },
   [PC_GROWTH_KEY]: { file: 'hk-gdp-pc-real-growth-1962-2025.json', series: PC_GROWTH, firstYear: 1962, lastYear: 2025,
     sha256: 'd6d10f9351b7da72c1ca78368565fca400343696367acbf7765ca6125c5d68fd' },
   [PER_CAPITA_KEY]: { file: 'hk-gdp-per-capita-1961-2025.json', series: PER_CAPITA, firstYear: 1961, lastYear: 2025,
@@ -75,7 +85,7 @@ function readEvidence(key) {
       'Unexpected GDP measure or unit in ' + year);
     if (series.unit === '%') {
       ok(Number.isFinite(row.figure) && Number.isSafeInteger(row.figure * 10), 'Expected annual real GDP growth in percent');
-    } else ok(Number.isSafeInteger(row.figure) && row.figure > 0, 'Expected a positive nominal GDP amount');
+    } else ok(Number.isSafeInteger(row.figure) && row.figure > 0, 'Expected a positive GDP amount');
     // This vintage marks only 2024 and 2025 with r within the selected historical series.
     ok(row.sd_value === (year >= 2024 ? 'r' : ''), 'Unexpected C&SD revision marker for ' + year);
   }
@@ -136,10 +146,10 @@ function importBatch(key, publicationDate, previous) {
   const { proof, series, evidenceSha256 } = readEvidence(key);
   const retrievedAt = proof.retrievedAt.slice(0, 10);
   ok(publicationDate >= retrievedAt, 'Publication date precedes source retrieval');
-  if (series.perCapita) {
+  if (series.perCapita || series === REAL) {
     const { proof: nominal } = readEvidence(HISTORY_KEY);
     ok(proof.responseSha256 === nominal.responseSha256 && proof.retrievedAt === nominal.retrievedAt &&
-      proof.url === nominal.url, 'Per capita and aggregate GDP must use the same original response');
+      proof.url === nominal.url, 'GDP amounts and per capita series must use the same original response');
   }
   const editorial = {
     schemaVersion: '1.0.0', publicationStatus: 'published', supersedesId: null,
@@ -182,4 +192,4 @@ function importBatch(key, publicationDate, previous) {
   };
 }
 
-module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, POLICY, CATALOG_ID, importBatch };
+module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, POLICY, CATALOG_ID, importBatch };

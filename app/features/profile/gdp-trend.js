@@ -11,6 +11,10 @@ const trends = {
     id: 'official-gdp-trend', rangeId: 'gdp-nominal-range',
     title: '香港按當時市價計算的 GDP 趨勢', column: 'GDP（百萬港元）'
   },
+  gdp_real_hkd: {
+    id: 'official-gdp-real', rangeId: 'gdp-real-range',
+    title: '香港實質 GDP（以 2024 年環比物量計算）', column: '實質 GDP（百萬港元）'
+  },
   gdp_pc_nominal_hkd: {
     id: 'official-gdp-per-capita', rangeId: 'gdp-per-capita-range',
     title: '香港人均名義 GDP（港元）', column: '人均 GDP（港元）'

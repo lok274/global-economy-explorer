@@ -331,7 +331,8 @@ const RESEARCH_ANGLE_CATALOG = [
     ],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
-      "gdp_growth"
+      "gdp_growth",
+      "gdp_real_hkd"
     ],
     "keywords": [
       "經濟增長",
