@@ -14,6 +14,12 @@ const trends = {
     adjustment: 'unadjusted', basis: '單季金額，未經季節性調整或年率化',
     note: '1973–1986 年的四季合計與政府公布的年度數值有差異。查閱全年數值時，請使用年度實質 GDP 圖表。'
   },
+  gdp_growth_q: {
+    id: 'official-gdp-growth-quarterly', rangeId: 'gdp-growth-quarterly-range',
+    title: '香港季度實質 GDP 按年增長率', column: '按年增長率',
+    adjustment: 'unadjusted', basis: '與上年同季比較，未經季節性調整或年率化',
+    note: '政府統計處原表將 1973 年四季的按年增長率列為 N.A.，首個可用數值為 1974 年第一季。'
+  },
   gdp_sa_qoq: {
     adjustment: 'adjusted', basis: '與上一季比較，未經年率化',
     id: 'official-gdp-qoq', rangeId: 'gdp-qoq-range',

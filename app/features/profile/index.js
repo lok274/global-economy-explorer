@@ -32,7 +32,7 @@ function renderOfficialProfileView(){
   const ec=researchRepository.catalog.getEconomy(state.activeEconomyId)||researchRepository.catalog.listEconomies()[0];
   const ind=researchRepository.catalog.indicatorMap()[state.profileTrendIndicator]||researchRepository.catalog.indicatorMap().gdp_growth;
   const latest=id=>researchRepository.observations.latest(ec.id,id,state.compareDataMode);
-  const localIds=['gdp_nominal_hkd','gdp_nominal_hkd_q','gdp_real_hkd','gdp_real_hkd_q','gdp_pc_nominal_hkd','gdp_pc_real_hkd','gdp_pc_growth','gdp_deflator','gdp_deflator_yoy','gdp_sa_qoq'];
+  const localIds=['gdp_nominal_hkd','gdp_nominal_hkd_q','gdp_real_hkd','gdp_real_hkd_q','gdp_growth_q','gdp_pc_nominal_hkd','gdp_pc_real_hkd','gdp_pc_growth','gdp_deflator','gdp_deflator_yoy','gdp_sa_qoq'];
   const commonIds=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'];
   const latestById=new Map([...localIds,...commonIds].map(id=>[id,latest(id)]));
   const r=latestById.get(ind.id)??latest(ind.id);

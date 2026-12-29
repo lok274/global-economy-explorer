@@ -330,8 +330,8 @@
     {
       "mode": "reported",
       "file": "data/partitions/published/reported.js",
-      "count": 1094,
-      "sha256": "f12857e15b9156c5598060e31ebd35c500d648e74896b1a5df0b150d255616f0"
+      "count": 1305,
+      "sha256": "16a52ac8f81c879da446d00f5f67847c00f820d8a1b725eeb62a9281efa8856c"
     },
     {
       "mode": "estimate",

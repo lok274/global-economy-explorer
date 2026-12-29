@@ -133,6 +133,15 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   const restored=await import('data:text/javascript;base64,'+output.toString('base64'));
   assert.deepEqual(restored.GOVERNANCE_INDEX,customEvents);
  }
+ // Preserve leading zero bytes and leave non-canonical digests alone.
+ const digestCases=structuredClone(originalGovernance.GOVERNANCE_INDEX);
+ if(digestCases.releases.length){
+  digestCases.releases[0].snapshotSha256='00'.repeat(32);
+  digestCases.releases[0].planSha256='AB'.repeat(32);
+  const input=Buffer.from('const GOVERNANCE_INDEX = '+JSON.stringify(digestCases,null,2)+';\nexport { GOVERNANCE_INDEX };\n');
+  const restored=await import('data:text/javascript;base64,'+projectRuntimeFile(govFile,input,'governance').toString('base64'));
+  assert.deepEqual(restored.GOVERNANCE_INDEX,digestCases);
+ }
  const otherRef=structuredClone(originalGovernance.GOVERNANCE_INDEX);
  if(otherRef.events.length){
   otherRef.events[0].id='0:external';
@@ -172,6 +181,16 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   assert.ok(entry,page+' entry');
   const prefix=entry.slice(0,-PAGE_MAIN[page].length),files=reachableModuleGraph(PAGE_MAIN[page]);
   if(page==='index.html'){
+   const teaching='data/partitions/teaching/';
+   for(const name of files.filter(f=>f.startsWith(teaching))){
+    const source=fs.readFileSync(path.join(root,name));
+    assert.deepEqual(fs.readFileSync(path.join(root,prefix,name)),projectRuntimeFile(name,source,'asset'));
+    assert.deepEqual({...await import('../'+prefix+name)},{...await import('../'+name)});
+   }
+   for(const js of ['  const s=\`a\n  b\`;','  const s="a\\\n  b";']){
+    const input=Buffer.from(js);
+    assert.equal(projectRuntimeFile(teaching+'sample.js',input,'asset'),input);
+   }
    for(const dataFile of ['data/evidence-registry.js','data/partitions/published/reported.js']){
     const source=fs.readFileSync(path.join(root,dataFile));
     const projected=projectRuntimeFile(dataFile,source,'asset');

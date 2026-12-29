@@ -13,13 +13,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
-    "keywords": [
-      "統計範圍",
-      "統計口徑",
-      "關稅地區",
-      "區域聚合",
-      "統計身分"
-    ],
+    "keywords": ["統計範圍", "統計口徑", "關稅地區", "區域聚合", "統計身分"],
     "auditSummary": "13 地經濟體身分卡、主要統計口徑及部分官方查核連結；印尼已更正為單一制",
     "nextStep": "補逐系列統計地理邊界及組織成員有效期"
   },
@@ -36,12 +30,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["gdp_nominal", "gdp_nominal_hkd_q"],
-    "keywords": [
-      "經濟總量",
-      "GDP 總量",
-      "名義 GDP",
-      "全球規模"
-    ],
+    "keywords": ["經濟總量", "GDP 總量", "名義 GDP", "全球規模"],
     "auditSummary": "名義 GDP、人均 PPP 示範趨勢",
     "nextStep": "正式名義 GDP、全球份額、匯率及版本"
   },
@@ -58,13 +47,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["gdp_pc_ppp", "gdp_pc_nominal_hkd", "gdp_pc_real_hkd", "gdp_pc_growth"],
-    "keywords": [
-      "收入組別",
-      "人均收入",
-      "人均 GNI",
-      "收入分類",
-      "人均 PPP"
-    ],
+    "keywords": ["收入組別", "人均收入", "人均 GNI", "收入分類", "人均 PPP"],
     "auditSummary": "世界銀行 FY2027、IMF WEO 2026-10 已標示；人均 PPP 仍為示範",
     "nextStep": "正式 GNI、人均 GDP、HDI、來源版本及可比口徑"
   },
@@ -81,12 +64,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
-    "keywords": [
-      "改革",
-      "工業化",
-      "殖民",
-      "發展歷程"
-    ],
+    "keywords": ["改革", "工業化", "殖民", "發展歷程"],
     "auditSummary": "每地 4 簡史事件、D03",
     "nextStep": "長時段原始史料、歷史疆界及多元觀點"
   },
@@ -103,13 +81,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
-    "keywords": [
-      "港口",
-      "航運",
-      "交通網絡",
-      "物流",
-      "地理位置"
-    ],
+    "keywords": ["港口", "航運", "交通網絡", "物流", "地理位置"],
     "auditSummary": "地圖位置、港口及通訊交通敘述",
     "nextStep": "港口吞吐量、物流時間、運輸成本與範圍"
   },
@@ -126,13 +98,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["immigrant_share_pct"],
-    "keywords": [
-      "人口老化",
-      "人口結構",
-      "生育率",
-      "移民",
-      "人口流動"
-    ],
+    "keywords": ["人口老化", "人口結構", "生育率", "移民", "人口流動"],
     "auditSummary": "年齡結構、遷移及勞動示範主題",
     "nextStep": "人口總數、分齡、遷移流量和推算"
   },
@@ -149,13 +115,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["tertiary_attainment_25_34_pct", "youth_neet_pct", "hale_years"],
-    "keywords": [
-      "技能",
-      "職業教育",
-      "教育程度",
-      "學習成果",
-      "健康"
-    ],
+    "keywords": ["技能", "職業教育", "教育程度", "學習成果", "健康"],
     "auditSummary": "教育制度、技能錯配、HALE",
     "nextStep": "學習成果、技能及健康指標獨立來源"
   },
@@ -172,13 +132,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["electricity_price_kwh"],
-    "keywords": [
-      "基礎設施",
-      "電力",
-      "寬頻",
-      "供水",
-      "公共交通"
-    ],
+    "keywords": ["基礎設施", "電力", "寬頻", "供水", "公共交通"],
     "auditSummary": "能源、數碼公共基建及交通卡片",
     "nextStep": "電力、網絡、交通覆蓋及可靠性"
   },
@@ -195,12 +149,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["services_share"],
-    "keywords": [
-      "產業結構",
-      "製造業",
-      "服務業",
-      "增加值"
-    ],
+    "keywords": ["產業結構", "製造業", "服務業", "增加值"],
     "auditSummary": "三大產業份額與服務業序列",
     "nextStep": "細分產業產值及就業同口徑長趨勢"
   },
@@ -217,13 +166,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["household_cons_gdp_pct"],
-    "keywords": [
-      "內需",
-      "消費",
-      "投資",
-      "淨出口",
-      "支出法"
-    ],
+    "keywords": ["內需", "消費", "投資", "淨出口", "支出法"],
     "auditSummary": "居民消費及國民儲蓄示範、GDP 概念",
     "nextStep": "支出法四項及增長貢獻、投資與淨出口"
   },
@@ -240,12 +183,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
-    "keywords": [
-      "生產力",
-      "全要素",
-      "資本形成",
-      "投資效率"
-    ],
+    "keywords": ["生產力", "全要素", "資本形成", "投資效率"],
     "auditSummary": "生產力機制與研發支出；無獨立全套比較系列",
     "nextStep": "每小時勞動生產力、TFP、資本形成與效率"
   },
@@ -262,13 +200,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["sme_employment_pct"],
-    "keywords": [
-      "中小企",
-      "企業競爭",
-      "初創",
-      "市場集中",
-      "國企"
-    ],
+    "keywords": ["中小企", "企業競爭", "初創", "市場集中", "國企"],
     "auditSummary": "中小企就業、融資及競爭敘述",
     "nextStep": "企業分母、規模分類、進入退出、集中度"
   },
@@ -284,13 +216,8 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [],
     "phases": [1],
     "phaseLabel": "Phase 1",
-    "indicatorIds": ["gdp_growth", "gdp_real_hkd", "gdp_real_hkd_q", "gdp_sa_qoq"],
-    "keywords": [
-      "經濟增長",
-      "實質增長",
-      "景氣",
-      "經濟周期"
-    ],
+    "indicatorIds": ["gdp_growth", "gdp_real_hkd", "gdp_real_hkd_q", "gdp_growth_q", "gdp_sa_qoq"],
+    "keywords": ["經濟增長", "實質增長", "景氣", "經濟周期"],
     "auditSummary": "2019–2024 GDP 增長示範、時間軸",
     "nextStep": "實績、長期與季度週期、增長來源"
   },
@@ -307,12 +234,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["cpi_inflation", "gdp_deflator", "gdp_deflator_yoy"],
-    "keywords": [
-      "通脹",
-      "通縮",
-      "物價",
-      "CPI"
-    ],
+    "keywords": ["通脹", "通縮", "物價", "CPI"],
     "auditSummary": "CPI、餐飲故事、電力價格",
     "nextStep": "核心／分項 CPI、工資物價及發布版本"
   },
@@ -329,12 +251,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["unemployment", "informal_employment_pct", "annual_work_hours", "female_lfp_pct", "youth_neet_pct"],
-    "keywords": [
-      "失業",
-      "就業",
-      "工時",
-      "勞動力"
-    ],
+    "keywords": ["失業", "就業", "工時", "勞動力"],
     "auditSummary": "失業、非正式就業、工時及性別",
     "nextStep": "參與率、就業不足、實質薪金及保障分組"
   },
@@ -351,12 +268,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["household_cons_gdp_pct", "gross_savings_gdp_pct"],
-    "keywords": [
-      "消費",
-      "儲蓄",
-      "可支配收入",
-      "家庭收入"
-    ],
+    "keywords": ["消費", "儲蓄", "可支配收入", "家庭收入"],
     "auditSummary": "國民儲蓄及居民消費佔 GDP",
     "nextStep": "可支配收入、家庭儲蓄率、收入分位及支出"
   },
@@ -373,12 +285,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "匯率",
-      "貨幣制度",
-      "聯繫匯率",
-      "歐元"
-    ],
+    "keywords": ["匯率", "貨幣制度", "聯繫匯率", "歐元"],
     "auditSummary": "貨幣口徑及香港、新加坡、歐元區重點制度已補官方來源；未接入匯率序列",
     "nextStep": "補各地官方匯率制度、變更日期及歷史名義／實質匯率"
   },
@@ -395,12 +302,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": ["policy_rate_pct"],
-    "keywords": [
-      "央行",
-      "中央銀行",
-      "政策利率",
-      "貨幣政策"
-    ],
+    "keywords": ["央行", "中央銀行", "政策利率", "貨幣政策"],
     "auditSummary": "政策利率、儲備、加息情境",
     "nextStep": "央行逐期利率、差異指標、貨幣傳導證據"
   },
@@ -417,12 +319,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": ["financial_account_pct"],
-    "keywords": [
-      "融資",
-      "金融市場",
-      "信貸",
-      "金融服務"
-    ],
+    "keywords": ["融資", "金融市場", "信貸", "金融服務"],
     "auditSummary": "中小企融資、帳戶持有及數碼支付",
     "nextStep": "銀行信貸、資本市場／融資成本、分母"
   },
@@ -439,13 +336,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": ["household_debt_gdp_pct", "corporate_debt_gdp_pct"],
-    "keywords": [
-      "家庭債務",
-      "企業債務",
-      "房地產",
-      "房價",
-      "槓桿"
-    ],
+    "keywords": ["家庭債務", "企業債務", "房地產", "房價", "槓桿"],
     "auditSummary": "三部門債務及租金負擔",
     "nextStep": "資產價格指數、債務期限、幣種與家庭槓桿"
   },
@@ -462,12 +353,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": ["cpi_score", "wjp_rule_of_law"],
-    "keywords": [
-      "治理",
-      "廉政",
-      "法治",
-      "問責"
-    ],
+    "keywords": ["治理", "廉政", "法治", "問責"],
     "auditSummary": "法治／清廉示範與制度敘述",
     "nextStep": "官方制度、研究方法、不確定區間、實際執行"
   },
@@ -484,12 +370,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": ["tax_revenue_gdp_pct", "indirect_tax_share_pct"],
-    "keywords": [
-      "稅制",
-      "稅收",
-      "公共服務",
-      "增值稅"
-    ],
+    "keywords": ["稅制", "稅收", "公共服務", "增值稅"],
     "auditSummary": "稅收/GDP、間接稅與三大制度",
     "nextStep": "收入支出分類、直接間接稅、受益分布"
   },
@@ -506,12 +387,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": ["gov_debt_gdp_pct"],
-    "keywords": [
-      "財政赤字",
-      "政府債務",
-      "公共財政",
-      "財政儲備"
-    ],
+    "keywords": ["財政赤字", "政府債務", "公共財政", "財政儲備"],
     "auditSummary": "政府債務示範、財政問責敘述",
     "nextStep": "財政餘額、利息、債務期限及一般政府口徑"
   },
@@ -528,12 +404,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "產業政策",
-      "發展政策",
-      "產業升級",
-      "產業規劃"
-    ],
+    "keywords": ["產業政策", "發展政策", "產業升級", "產業規劃"],
     "auditSummary": "產業政策與長期願景文字",
     "nextStep": "政策工具、預算、對照組與效果評估"
   },
@@ -550,12 +421,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [],
-    "keywords": [
-      "出口",
-      "貿易",
-      "進口",
-      "貿易夥伴"
-    ],
+    "keywords": ["出口", "貿易", "進口", "貿易夥伴"],
     "auditSummary": "貿易網絡、供應鏈故事、夥伴敘述",
     "nextStep": "貨物／服務貿易時間序列、夥伴與產品份額"
   },
@@ -572,12 +438,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [],
-    "keywords": [
-      "供應鏈",
-      "價值鏈",
-      "增加值",
-      "跨國企業"
-    ],
+    "keywords": ["供應鏈", "價值鏈", "增加值", "跨國企業"],
     "auditSummary": "手機 TiVA 示意、全球供應鏈機制",
     "nextStep": "行業級增加值資料、來源年份及交易邊界"
   },
@@ -594,13 +455,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [],
-    "keywords": [
-      "跨境投資",
-      "外商投資",
-      "外資",
-      "FDI",
-      "資本流"
-    ],
+    "keywords": ["跨境投資", "外商投資", "外資", "FDI", "資本流"],
     "auditSummary": "跨國企業、投資及融資描述",
     "nextStep": "FDI、證券與其他投資，流量存量分離"
   },
@@ -617,13 +472,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": ["fx_reserves_gdp_pct"],
-    "keywords": [
-      "經常帳",
-      "國際收支",
-      "外匯儲備",
-      "外債",
-      "淨資產"
-    ],
+    "keywords": ["經常帳", "國際收支", "外匯儲備", "外債", "淨資產"],
     "auditSummary": "外匯儲備、儲蓄與外部失衡機制",
     "nextStep": "國際收支、經常帳、NIIP、外債幣種"
   },
@@ -640,12 +489,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["gini"],
-    "keywords": [
-      "基尼",
-      "收入分配",
-      "財富分配",
-      "貧富"
-    ],
+    "keywords": ["基尼", "收入分配", "財富分配", "貧富"],
     "auditSummary": "基尼示範及代際財富機制",
     "nextStep": "收入中位數、財富分位、稅前後及母體"
   },
@@ -662,13 +506,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["rent_to_median_wage_pct", "electricity_price_kwh"],
-    "keywords": [
-      "住屋負擔",
-      "生活成本",
-      "房租",
-      "租金",
-      "購買力"
-    ],
+    "keywords": ["住屋負擔", "生活成本", "房租", "租金", "購買力"],
     "auditSummary": "城市租金／薪金、電價、餐飲工時",
     "nextStep": "代表城市／家庭支出、租賃品質及期間"
   },
@@ -685,13 +523,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["elderly_pension_coverage_pct", "pension_replacement_pct"],
-    "keywords": [
-      "貧窮",
-      "福利",
-      "醫療保障",
-      "社會保障",
-      "社會救助"
-    ],
+    "keywords": ["貧窮", "福利", "醫療保障", "社會保障", "社會救助"],
     "auditSummary": "醫療、退休保障、家庭角色",
     "nextStep": "貧窮率、服務實際覆蓋、社保資格及成果"
   },
@@ -708,13 +540,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["regional_gap_ratio"],
-    "keywords": [
-      "社會流動",
-      "地區差異",
-      "城鄉",
-      "代際",
-      "區域差距"
-    ],
+    "keywords": ["社會流動", "地區差異", "城鄉", "代際", "區域差距"],
     "auditSummary": "地區倍數、性別及代際機制",
     "nextStep": "分組、地理區域、代際流動矩陣及群體"
   },
@@ -731,13 +557,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": ["rd_gdp_pct", "basic_research_share_pct", "ip_net_receipts_gdp_pct"],
-    "keywords": [
-      "科研",
-      "研發",
-      "科技創新",
-      "數碼化",
-      "創新"
-    ],
+    "keywords": ["科研", "研發", "科技創新", "數碼化", "創新"],
     "auditSummary": "R&D、基礎研究、IP、數碼公共基建",
     "nextStep": "專利、科研成果、數碼普及與創新產出"
   },
@@ -754,13 +574,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": ["energy_import_dep_pct", "electricity_price_kwh"],
-    "keywords": [
-      "能源結構",
-      "能源轉型",
-      "發電",
-      "電網",
-      "能源進口"
-    ],
+    "keywords": ["能源結構", "能源轉型", "發電", "電網", "能源進口"],
     "auditSummary": "能源依賴、電價及能源結構文字",
     "nextStep": "發電結構、能源強度、價格／供電可靠性"
   },
@@ -777,13 +591,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": ["co2_prod_per_capita", "co2_cons_per_capita"],
-    "keywords": [
-      "碳排",
-      "氣候",
-      "污染",
-      "減排",
-      "環境成本"
-    ],
+    "keywords": ["碳排", "氣候", "污染", "減排", "環境成本"],
     "auditSummary": "生產/消費端 CO₂、災害風險",
     "nextStep": "排放口徑、氣候風險、空氣質素與政策成效"
   },
@@ -800,13 +608,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": ["food_self_sufficiency_pct"],
-    "keywords": [
-      "糧食",
-      "水資源",
-      "礦產",
-      "食物供應",
-      "自然資源"
-    ],
+    "keywords": ["糧食", "水資源", "礦產", "食物供應", "自然資源"],
     "auditSummary": "糧食自給及食物故事、關鍵資源",
     "nextStep": "水壓力、農產／能源／礦產來源與存量"
   },
@@ -823,13 +625,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3, 4],
     "phaseLabel": "Phase 3–4",
     "indicatorIds": [],
-    "keywords": [
-      "危機",
-      "疫情",
-      "金融風暴",
-      "災害",
-      "復原"
-    ],
+    "keywords": ["危機", "疫情", "金融風暴", "災害", "復原"],
     "auditSummary": "簡短歷史時間軸、危機與轉型文本",
     "nextStep": "危機前後實績、復原速度、分群差異"
   },
@@ -846,13 +642,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3, 4],
     "phaseLabel": "Phase 3–4",
     "indicatorIds": [],
-    "keywords": [
-      "地緣",
-      "國際規則",
-      "貿易協定",
-      "關稅",
-      "國際組織"
-    ],
+    "keywords": ["地緣", "國際規則", "貿易協定", "關稅", "國際組織"],
     "auditSummary": "外交與貿易網絡、國際規則敘述",
     "nextStep": "條約、生效期、關稅及具體政策變化"
   },
@@ -869,13 +659,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3, 4],
     "phaseLabel": "Phase 3–4",
     "indicatorIds": ["fx_reserves_gdp_pct", "gov_debt_gdp_pct", "natcat_protection_gap_pct"],
-    "keywords": [
-      "韌性",
-      "風險",
-      "供應安全",
-      "緩衝",
-      "儲備"
-    ],
+    "keywords": ["韌性", "風險", "供應安全", "緩衝", "儲備"],
     "auditSummary": "能源、外儲、債務、保險與供應鏈",
     "nextStep": "壓力測試、社會緩衝指標及資料來源"
   },
@@ -892,13 +676,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3, 4],
     "phaseLabel": "Phase 3–4",
     "indicatorIds": [],
-    "keywords": [
-      "情境",
-      "發展願景",
-      "未來",
-      "轉型",
-      "政策取捨"
-    ],
+    "keywords": ["情境", "發展願景", "未來", "轉型", "政策取捨"],
     "auditSummary": "4 種定性情境及未來論述",
     "nextStep": "參數化經濟體差異；正式推算與模型分開"
   },
@@ -915,13 +693,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
-    "keywords": [
-      "地理位置",
-      "地理",
-      "海峽",
-      "群島",
-      "沿海"
-    ],
+    "keywords": ["地理位置", "地理", "海峽", "群島", "沿海"],
     "auditSummary": "概念地圖和地緣位置文本",
     "nextStep": "可追溯地理圖層、位置與交通資料"
   },
@@ -938,14 +710,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
-    "keywords": [
-      "地形",
-      "山脈",
-      "平原",
-      "河流",
-      "海岸",
-      "土地"
-    ],
+    "keywords": ["地形", "山脈", "平原", "河流", "海岸", "土地"],
     "auditSummary": "地形與聚落敘述",
     "nextStep": "地形、土地覆蓋及人口密度分布"
   },
@@ -962,14 +727,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": ["natcat_protection_gap_pct"],
-    "keywords": [
-      "氣候",
-      "颱風",
-      "地震",
-      "洪水",
-      "乾旱",
-      "災害"
-    ],
+    "keywords": ["氣候", "颱風", "地震", "洪水", "乾旱", "災害"],
     "auditSummary": "氣候、災害及保險保護缺口",
     "nextStep": "災害暴露、損失、氣候期別與地區"
   },
@@ -986,13 +744,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
-    "keywords": [
-      "自然資源",
-      "礦產",
-      "生態",
-      "水資源",
-      "耕地"
-    ],
+    "keywords": ["自然資源", "礦產", "生態", "水資源", "耕地"],
     "auditSummary": "能源、糧食及自然資源敘述",
     "nextStep": "生態多樣性與土地、水資源、資產存量"
   },
@@ -1009,13 +761,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "文明",
-      "早期",
-      "王朝",
-      "起源",
-      "建國"
-    ],
+    "keywords": ["文明", "早期", "王朝", "起源", "建國"],
     "auditSummary": "D03 歷史概覽及短時間軸",
     "nextStep": "前現代文明、原始史料、不同史學觀點"
   },
@@ -1032,13 +778,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "殖民",
-      "獨立",
-      "交流",
-      "移民",
-      "通商"
-    ],
+    "keywords": ["殖民", "獨立", "交流", "移民", "通商"],
     "auditSummary": "殖民、交流與制度變遷部分事件",
     "nextStep": "完整事件範圍、當時地域與多方史料"
   },
@@ -1055,14 +795,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "戰爭",
-      "戰後",
-      "重建",
-      "危機",
-      "革命",
-      "政權轉型"
-    ],
+    "keywords": ["戰爭", "戰後", "重建", "危機", "革命", "政權轉型"],
     "auditSummary": "重大歷史轉變與重建部分事件",
     "nextStep": "長期社會影響、史料及歷史空間變化"
   },
@@ -1079,13 +812,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "工業化",
-      "現代化",
-      "改革",
-      "制度演變",
-      "轉型"
-    ],
+    "keywords": ["工業化", "現代化", "改革", "制度演變", "轉型"],
     "auditSummary": "改革與工業化事件和概覽",
     "nextStep": "改革前後證據、時間線與制度效果"
   },
@@ -1102,14 +829,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "政治體制",
-      "總統制",
-      "議會",
-      "憲法",
-      "君主制",
-      "治理"
-    ],
+    "keywords": ["政治體制", "總統制", "議會", "憲法", "君主制", "治理"],
     "auditSummary": "13 地憲制／政體基本描述已加來源；部分架構已覆核",
     "nextStep": "補國家元首、行政、立法、司法及權力監察的逐欄法源與生效期"
   },
@@ -1126,14 +846,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "聯邦",
-      "單一制",
-      "地方自治",
-      "中央地方",
-      "地方政府",
-      "各州"
-    ],
+    "keywords": ["聯邦", "單一制", "地方自治", "中央地方", "地方政府", "各州"],
     "auditSummary": "印尼單一制、地方分權已修正；其他央地分工及 M09 州邦資料為候選入口",
     "nextStep": "逐級管轄範圍、權責流程及實際運作證據"
   },
@@ -1150,13 +863,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "選舉",
-      "諮詢",
-      "民眾參與",
-      "公民參與",
-      "政策程序"
-    ],
+    "keywords": ["選舉", "諮詢", "民眾參與", "公民參與", "政策程序"],
     "auditSummary": "政治參與及問責敘述",
     "nextStep": "具體公共決策、選舉／參與與資料定義"
   },
@@ -1173,13 +880,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["egov_index", "cpi_score"],
-    "keywords": [
-      "公務員",
-      "廉政",
-      "問責",
-      "公共行政",
-      "行政效能"
-    ],
+    "keywords": ["公務員", "廉政", "問責", "公共行政", "行政效能"],
     "auditSummary": "電子政務、治理及公共財政",
     "nextStep": "行政服務覆蓋、申訴處理及績效"
   },
@@ -1196,14 +897,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "普通法",
-      "成文法",
-      "大陸法",
-      "宗教法",
-      "法律傳統",
-      "法律體系"
-    ],
+    "keywords": ["普通法", "成文法", "大陸法", "宗教法", "法律傳統", "法律體系"],
     "auditSummary": "法律傳統、基本制度主張",
     "nextStep": "獨立法律制度矩陣、法源與修訂期"
   },
@@ -1220,13 +914,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": ["wjp_rule_of_law"],
-    "keywords": [
-      "司法",
-      "法院",
-      "執法",
-      "法律援助",
-      "救濟"
-    ],
+    "keywords": ["司法", "法院", "執法", "法律援助", "救濟"],
     "auditSummary": "司法救濟、法治示範指標",
     "nextStep": "法院級別、法律援助及程序實績"
   },
@@ -1243,13 +931,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "權利",
-      "自由",
-      "平等",
-      "私隱",
-      "集會"
-    ],
+    "keywords": ["權利", "自由", "平等", "私隱", "集會"],
     "auditSummary": "公民權利與自由文字",
     "nextStep": "權利的條文、實施資料、多元證據；不排名"
   },
@@ -1266,14 +948,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "國籍",
-      "公民",
-      "居民身分",
-      "居留",
-      "移民資格",
-      "永久居民"
-    ],
+    "keywords": ["國籍", "公民", "居民身分", "居留", "移民資格", "永久居民"],
     "auditSummary": "居留、公民、移工敘述；移民制度規劃",
     "nextStep": "細分身分及資格、日期、法源"
   },
@@ -1290,13 +965,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [],
-    "keywords": [
-      "人口老化",
-      "生育率",
-      "人口結構",
-      "年齡結構",
-      "高齡"
-    ],
+    "keywords": ["人口老化", "生育率", "人口結構", "年齡結構", "高齡"],
     "auditSummary": "年齡結構、人口老化案例",
     "nextStep": "人口總量、出生死亡、性別及長期推算"
   },
@@ -1313,13 +982,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": ["solo_household_pct", "unpaid_care_hours"],
-    "keywords": [
-      "家庭",
-      "婚姻",
-      "獨居",
-      "照顧",
-      "住戶"
-    ],
+    "keywords": ["家庭", "婚姻", "獨居", "照顧", "住戶"],
     "auditSummary": "單人住戶、照顧、家庭生活角色",
     "nextStep": "家庭型態、婚姻、生育分組和實際福利"
   },
@@ -1336,13 +999,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": ["immigrant_share_pct", "remittances_gdp_pct"],
-    "keywords": [
-      "移民",
-      "外籍",
-      "跨境勞動",
-      "僑匯",
-      "外勞"
-    ],
+    "keywords": ["移民", "外籍", "跨境勞動", "僑匯", "外勞"],
     "auditSummary": "移民存量、僑匯、網絡圖層",
     "nextStep": "流量、居民／外籍／出生地定義及時間"
   },
@@ -1359,13 +1016,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [],
-    "keywords": [
-      "生育政策",
-      "人口政策",
-      "移民政策",
-      "老化政策",
-      "育兒"
-    ],
+    "keywords": ["生育政策", "人口政策", "移民政策", "老化政策", "育兒"],
     "auditSummary": "人口政策、移民及老化政策文字",
     "nextStep": "政策對象、目標、成效及替代因素"
   },
@@ -1382,13 +1033,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": ["gini"],
-    "keywords": [
-      "階層",
-      "收入分配",
-      "不平等",
-      "貧富",
-      "財富"
-    ],
+    "keywords": ["階層", "收入分配", "不平等", "貧富", "財富"],
     "auditSummary": "基尼、城鄉與家庭處境、財富機制",
     "nextStep": "階層、職業、教育、收入財富分布"
   },
@@ -1405,12 +1050,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "社會流動",
-      "代際",
-      "教育機會",
-      "階層流動"
-    ],
+    "keywords": ["社會流動", "代際", "教育機會", "階層流動"],
     "auditSummary": "區域差距與代際不平等機制",
     "nextStep": "代際流動率、縱向研究及樣本資訊"
   },
@@ -1427,14 +1067,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": ["female_lfp_pct", "female_management_pct", "unpaid_care_hours"],
-    "keywords": [
-      "平等",
-      "性別",
-      "少數族裔",
-      "共融",
-      "殘疾",
-      "弱勢"
-    ],
+    "keywords": ["平等", "性別", "少數族裔", "共融", "殘疾", "弱勢"],
     "auditSummary": "女性參與、教育 SEN 及弱勢制度",
     "nextStep": "族群、殘疾、移民等分組及實際可及性"
   },
@@ -1451,13 +1084,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "公民社會",
-      "志願",
-      "社區",
-      "互助",
-      "社會資本"
-    ],
+    "keywords": ["公民社會", "志願", "社區", "互助", "社會資本"],
     "auditSummary": "家庭與社區支援說明",
     "nextStep": "社會資本、志願服務、公民組織調查"
   },
@@ -1474,13 +1101,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "民族",
-      "語言",
-      "身分認同",
-      "族群",
-      "多語"
-    ],
+    "keywords": ["民族", "語言", "身分認同", "族群", "多語"],
     "auditSummary": "族群、語言與身分文字",
     "nextStep": "人口普查、自我申報、多語及群體差異"
   },
@@ -1497,13 +1118,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "價值觀",
-      "價值取向",
-      "倫理",
-      "集體主義",
-      "個人主義"
-    ],
+    "keywords": ["價值觀", "價值取向", "倫理", "集體主義", "個人主義"],
     "auditSummary": "文化與家庭價值敘述",
     "nextStep": "具題目、樣本、年份的價值觀調查"
   },
@@ -1520,13 +1135,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "藝術",
-      "節慶",
-      "傳統",
-      "文化遺產",
-      "文學"
-    ],
+    "keywords": ["藝術", "節慶", "傳統", "文化遺產", "文學"],
     "auditSummary": "藝術、節慶、文化遺產文字",
     "nextStep": "文化參與、文化產業、具名原始來源"
   },
@@ -1543,13 +1152,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "文化傳承",
-      "文化變遷",
-      "保育",
-      "世代",
-      "文化融合"
-    ],
+    "keywords": ["文化傳承", "文化變遷", "保育", "世代", "文化融合"],
     "auditSummary": "文化傳承及變遷文字",
     "nextStep": "傳承／政策／世代變化的長期證據"
   },
@@ -1566,14 +1169,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "宗教",
-      "信仰",
-      "佛教",
-      "基督教",
-      "伊斯蘭",
-      "印度教"
-    ],
+    "keywords": ["宗教", "信仰", "佛教", "基督教", "伊斯蘭", "印度教"],
     "auditSummary": "信仰結構文字",
     "nextStep": "人口普查與調查、無宗教及多重身分"
   },
@@ -1590,13 +1186,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "政教",
-      "宗教法",
-      "宗教自由",
-      "世俗",
-      "宗教與"
-    ],
+    "keywords": ["政教", "宗教法", "宗教自由", "世俗", "宗教與"],
     "auditSummary": "政教互動文字",
     "nextStep": "法源、公共制度、不同群體適用與實況"
   },
@@ -1613,13 +1203,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "哲學",
-      "倫理",
-      "儒家",
-      "思想",
-      "世界觀"
-    ],
+    "keywords": ["哲學", "倫理", "儒家", "思想", "世界觀"],
     "auditSummary": "倫理傳統與思想描述",
     "nextStep": "具名哲學文獻、群體多樣性，避免文化歸因"
   },
@@ -1636,13 +1220,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "日常生活",
-      "宗教儀式",
-      "宗教活動",
-      "信仰實踐",
-      "宗教節日"
-    ],
+    "keywords": ["日常生活", "宗教儀式", "宗教活動", "信仰實踐", "宗教節日"],
     "auditSummary": "信仰與生活敘述",
     "nextStep": "參與頻率、群體自述、具方法調查"
   },
@@ -1659,12 +1237,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "學制",
-      "義務教育",
-      "教育制度",
-      "學齡"
-    ],
+    "keywords": ["學制", "義務教育", "教育制度", "學齡"],
     "auditSummary": "教育矩陣、學齡視圖、地方切換",
     "nextStep": "補新四地；學制生效/終止期及直接法源"
   },
@@ -1681,13 +1254,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "課程",
-      "考試",
-      "評估",
-      "教學",
-      "分流"
-    ],
+    "keywords": ["課程", "考試", "評估", "教學", "分流"],
     "auditSummary": "課程評估、分流、職教比較",
     "nextStep": "課綱、考評原文、教學實況及變革效果"
   },
@@ -1704,13 +1271,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
-    "keywords": [
-      "教育公平",
-      "教育共融",
-      "SEN",
-      "特殊教育",
-      "教育機會"
-    ],
+    "keywords": ["教育公平", "教育共融", "SEN", "特殊教育", "教育機會"],
     "auditSummary": "共融／SEN 欄及教育議題",
     "nextStep": "SEN 資格、支援強度、教師資源、學習結果"
   },
@@ -1727,13 +1288,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": ["rd_gdp_pct", "basic_research_share_pct", "ip_net_receipts_gdp_pct"],
-    "keywords": [
-      "科研",
-      "研發",
-      "研究",
-      "知識",
-      "專利"
-    ],
+    "keywords": ["科研", "研發", "研究", "知識", "專利"],
     "auditSummary": "科研投入、IP 淨收支、知識與技能",
     "nextStep": "科研成果、知識開放及跨國合作"
   },
@@ -1750,12 +1305,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["hale_years"],
-    "keywords": [
-      "醫療",
-      "公共衛生",
-      "醫保",
-      "健康服務"
-    ],
+    "keywords": ["醫療", "公共衛生", "醫保", "健康服務"],
     "auditSummary": "醫療制度矩陣、HALE、長照故事",
     "nextStep": "補四地，等候／自付／實際成效來源"
   },
@@ -1772,13 +1322,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["pension_replacement_pct", "elderly_pension_coverage_pct"],
-    "keywords": [
-      "福利",
-      "社會保障",
-      "退休",
-      "救助",
-      "養老金"
-    ],
+    "keywords": ["福利", "社會保障", "退休", "救助", "養老金"],
     "auditSummary": "退休覆蓋、替代率、照顧者及長照",
     "nextStep": "退休、家庭、社保制度矩陣及給付口徑"
   },
@@ -1795,12 +1339,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["hale_years", "unhealthy_years_gap"],
-    "keywords": [
-      "身心健康",
-      "心理健康",
-      "健康壽命",
-      "精神健康"
-    ],
+    "keywords": ["身心健康", "心理健康", "健康壽命", "精神健康"],
     "auditSummary": "HALE／帶病年數及健康環境敘述",
     "nextStep": "心理健康、分齡分群及調查工具"
   },
@@ -1817,11 +1356,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "生活滿意度",
-      "幸福感",
-      "主觀幸福"
-    ],
+    "keywords": ["生活滿意度", "幸福感", "主觀幸福"],
     "auditSummary": "概覽及工作生活相關機制；無獨立生活滿意度比較資料",
     "nextStep": "可比生活滿意度調查、樣本及量表"
   },
@@ -1838,13 +1373,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["urbanization_pct", "regional_gap_ratio"],
-    "keywords": [
-      "城市化",
-      "城鎮化",
-      "城市人口",
-      "人口分布",
-      "城鄉"
-    ],
+    "keywords": ["城市化", "城鎮化", "城市人口", "人口分布", "城鄉"],
     "auditSummary": "城市化率、區域差距",
     "nextStep": "人口密度、都會範圍、城鄉遷移"
   },
@@ -1861,13 +1390,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["rent_to_median_wage_pct"],
-    "keywords": [
-      "住屋",
-      "房屋",
-      "土地",
-      "住房",
-      "租住"
-    ],
+    "keywords": ["住屋", "房屋", "土地", "住房", "租住"],
     "auditSummary": "住屋制度矩陣及租負擔",
     "nextStep": "補新四地、房屋供應、租住類型及負擔口徑"
   },
@@ -1884,13 +1407,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": ["vehicles_per_1000", "ev_sales_share_pct"],
-    "keywords": [
-      "交通",
-      "通勤",
-      "公交",
-      "鐵路",
-      "汽車"
-    ],
+    "keywords": ["交通", "通勤", "公交", "鐵路", "汽車"],
     "auditSummary": "汽車持有、新 EV 及工時購買力",
     "nextStep": "交通制度對照、通勤分組、公交覆蓋"
   },
@@ -1907,13 +1424,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
-    "keywords": [
-      "公共空間",
-      "宜居",
-      "步行",
-      "無障礙",
-      "綠地"
-    ],
+    "keywords": ["公共空間", "宜居", "步行", "無障礙", "綠地"],
     "auditSummary": "宜居、無障礙及空間敘述",
     "nextStep": "步行、公共空間可達性、不同群體資料"
   },
@@ -1930,13 +1441,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2, 3],
     "phaseLabel": "Phase 2–3",
     "indicatorIds": ["financial_account_pct"],
-    "keywords": [
-      "數碼生活",
-      "互聯網",
-      "數碼支付",
-      "科技普及",
-      "網絡"
-    ],
+    "keywords": ["數碼生活", "互聯網", "數碼支付", "科技普及", "網絡"],
     "auditSummary": "金融帳戶／支付及數碼生活",
     "nextStep": "網絡、設備、分齡收入數碼落差"
   },
@@ -1953,12 +1458,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2, 3],
     "phaseLabel": "Phase 2–3",
     "indicatorIds": ["egov_index"],
-    "keywords": [
-      "數碼政府",
-      "電子政務",
-      "數碼身分",
-      "數碼公共"
-    ],
+    "keywords": ["數碼政府", "電子政務", "數碼身分", "數碼公共"],
     "auditSummary": "EGDI、數碼身分與政務文本",
     "nextStep": "實際使用率、服務取得及數碼排斥"
   },
@@ -1977,12 +1477,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2, 3],
     "phaseLabel": "Phase 2–3",
     "indicatorIds": [],
-    "keywords": [
-      "媒體",
-      "資訊環境",
-      "新聞",
-      "社交平台"
-    ],
+    "keywords": ["媒體", "資訊環境", "新聞", "社交平台"],
     "auditSummary": "D08 媒體與資訊敘述及 D09 交叉引用",
     "nextStep": "新聞信任、媒體使用、方法與重複主映射"
   },
@@ -1999,14 +1494,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [2, 3],
     "phaseLabel": "Phase 2–3",
     "indicatorIds": [],
-    "keywords": [
-      "科技治理",
-      "數碼權利",
-      "私隱",
-      "數據保護",
-      "平台監管",
-      "人工智能監管"
-    ],
+    "keywords": ["科技治理", "數碼權利", "私隱", "數據保護", "平台監管", "人工智能監管"],
     "auditSummary": "平台治理、AI／私隱敘述",
     "nextStep": "法例適用期、權利救濟及直接來源"
   },
@@ -2023,12 +1511,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
-    "keywords": [
-      "外交",
-      "國際地位",
-      "國際關係",
-      "外交策略"
-    ],
+    "keywords": ["外交", "國際地位", "國際關係", "外交策略"],
     "auditSummary": "外交定位、網絡圖層及國際關係文字",
     "nextStep": "官方外交資料、日期、關係粒度"
   },
@@ -2045,15 +1528,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
-    "keywords": [
-      "國際組織",
-      "區域合作",
-      "東盟",
-      "歐盟",
-      "WTO",
-      "G20",
-      "BRICS"
-    ],
+    "keywords": ["國際組織", "區域合作", "東盟", "歐盟", "WTO", "G20", "BRICS"],
     "auditSummary": "區域合作、組織／外交圖層",
     "nextStep": "成員有效期間、歷史成員與條約資料"
   },
@@ -2070,12 +1545,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
-    "keywords": [
-      "地緣政治",
-      "區域關係",
-      "地緣",
-      "國際競爭"
-    ],
+    "keywords": ["地緣政治", "區域關係", "地緣", "國際競爭"],
     "auditSummary": "地緣與供應鏈、能源及關稅情境",
     "nextStep": "多角度來源、適用範圍、日期"
   },
@@ -2092,13 +1562,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
-    "keywords": [
-      "軟實力",
-      "國際形象",
-      "文化交流",
-      "留學",
-      "文化外交"
-    ],
+    "keywords": ["軟實力", "國際形象", "文化交流", "留學", "文化外交"],
     "auditSummary": "文化教育交流圖層與敘述",
     "nextStep": "交換學生、文化貿易及調查方法"
   },
@@ -2115,12 +1579,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
-    "keywords": [
-      "國防",
-      "軍事",
-      "國家安全",
-      "安全體系"
-    ],
+    "keywords": ["國防", "軍事", "國家安全", "安全體系"],
     "auditSummary": "公共安全與國防制度敘述",
     "nextStep": "公開制度責任、監督與預算；不列敏感操作細節"
   },
@@ -2137,12 +1596,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
-    "keywords": [
-      "公共安全",
-      "治安",
-      "警政",
-      "犯罪"
-    ],
+    "keywords": ["公共安全", "治安", "警政", "犯罪"],
     "auditSummary": "公共安全文字（不同地區條件）",
     "nextStep": "官方公共安全統計、報案定義及人口分母"
   },
@@ -2159,13 +1613,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": ["natcat_protection_gap_pct", "nonlife_insurance_gdp_pct"],
-    "keywords": [
-      "危機管理",
-      "災害管理",
-      "防災",
-      "救災",
-      "應變"
-    ],
+    "keywords": ["危機管理", "災害管理", "防災", "救災", "應變"],
     "auditSummary": "歷史危機、災害韌性、保險示範",
     "nextStep": "防災制度、應變評估、恢復時間與原始來源"
   },
@@ -2182,13 +1630,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": ["food_self_sufficiency_pct", "energy_import_dep_pct"],
-    "keywords": [
-      "關鍵資源",
-      "糧食安全",
-      "能源安全",
-      "供應安全",
-      "韌性"
-    ],
+    "keywords": ["關鍵資源", "糧食安全", "能源安全", "供應安全", "韌性"],
     "auditSummary": "糧食能源、自給、關鍵資源圖",
     "nextStep": "供應集中度、醫療水電保障及實績"
   },
@@ -2205,13 +1647,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [4],
     "phaseLabel": "Phase 4",
     "indicatorIds": [],
-    "keywords": [
-      "願景",
-      "發展計劃",
-      "政策目標",
-      "2030",
-      "長期規劃"
-    ],
+    "keywords": ["願景", "發展計劃", "政策目標", "2030", "長期規劃"],
     "auditSummary": "D12 各地願景、政策目標型文字",
     "nextStep": "政策原文、生效／修訂時間、目標實績分離"
   },
@@ -2228,13 +1664,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [4],
     "phaseLabel": "Phase 4",
     "indicatorIds": ["youth_neet_pct"],
-    "keywords": [
-      "人工智能",
-      "AI",
-      "自動化",
-      "工作轉型",
-      "技能錯配"
-    ],
+    "keywords": ["人工智能", "AI", "自動化", "工作轉型", "技能錯配"],
     "auditSummary": "AI、技能錯配、科研／工作機制",
     "nextStep": "職業暴露、技能需求及多情境來源"
   },
@@ -2251,13 +1681,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [4],
     "phaseLabel": "Phase 4",
     "indicatorIds": ["co2_prod_per_capita", "co2_cons_per_capita"],
-    "keywords": [
-      "老化",
-      "能源轉型",
-      "人口轉型",
-      "環境",
-      "氣候"
-    ],
+    "keywords": ["老化", "能源轉型", "人口轉型", "環境", "氣候"],
     "auditSummary": "人口老化、能源／碳排、氣候情境",
     "nextStep": "官方人口與氣候情境、假設及不確定性"
   },
@@ -2274,13 +1698,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [4],
     "phaseLabel": "Phase 4",
     "indicatorIds": [],
-    "keywords": [
-      "未來情境",
-      "情境",
-      "政策取捨",
-      "政策選擇",
-      "轉型"
-    ],
+    "keywords": ["未來情境", "情境", "政策取捨", "政策選擇", "轉型"],
     "auditSummary": "4 個定性實驗、25 個關聯圖",
     "nextStep": "不同經濟體與角色下的政策取捨、校驗規則"
   }
