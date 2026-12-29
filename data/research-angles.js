@@ -10,9 +10,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D01",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
     "keywords": [
@@ -35,9 +33,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D01",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "gdp_nominal"
@@ -61,9 +57,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D01",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "gdp_pc_ppp",
@@ -91,9 +85,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D03",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
     "keywords": [
@@ -115,9 +107,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D02",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
     "keywords": [
@@ -140,9 +130,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "immigrant_share_pct"
@@ -167,9 +155,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D09",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "tertiary_attainment_25_34_pct",
@@ -196,9 +182,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "electricity_price_kwh"
@@ -223,9 +207,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "services_share"
@@ -249,9 +231,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "household_cons_gdp_pct"
@@ -276,9 +256,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
     "keywords": [
@@ -300,9 +278,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "sme_employment_pct"
@@ -327,13 +303,12 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "gdp_growth",
-      "gdp_real_hkd"
+      "gdp_real_hkd",
+      "gdp_sa_qoq"
     ],
     "keywords": [
       "經濟增長",
@@ -354,9 +329,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "cpi_inflation",
@@ -382,9 +355,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "unemployment",
@@ -412,9 +383,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "household_cons_gdp_pct",
@@ -439,9 +408,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -463,9 +430,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [
       "policy_rate_pct"
@@ -489,9 +454,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [
       "financial_account_pct"
@@ -515,9 +478,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [
       "household_debt_gdp_pct",
@@ -543,9 +504,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D04",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [
       "cpi_score",
@@ -570,9 +529,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D04",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [
       "tax_revenue_gdp_pct",
@@ -597,9 +554,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D04",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [
       "gov_debt_gdp_pct"
@@ -623,9 +578,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D04",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -647,11 +600,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2,
-      3
-    ],
+    "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [],
     "keywords": [
@@ -673,11 +622,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2,
-      3
-    ],
+    "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [],
     "keywords": [
@@ -699,11 +644,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2,
-      3
-    ],
+    "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [],
     "keywords": [
@@ -726,11 +667,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D06",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2,
-      3
-    ],
+    "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [
       "fx_reserves_gdp_pct"
@@ -755,10 +692,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "gini"
@@ -782,10 +716,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "rent_to_median_wage_pct",
@@ -811,10 +742,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "elderly_pension_coverage_pct",
@@ -840,10 +768,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "regional_gap_ratio"
@@ -868,9 +793,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D09",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [
       "rd_gdp_pct",
@@ -897,9 +820,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D02",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [
       "energy_import_dep_pct",
@@ -925,9 +846,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D02",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [
       "co2_prod_per_capita",
@@ -953,9 +872,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D02",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [
       "food_self_sufficiency_pct"
@@ -980,10 +897,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3,
-      4
-    ],
+    "phases": [3, 4],
     "phaseLabel": "Phase 3–4",
     "indicatorIds": [],
     "keywords": [
@@ -1006,10 +920,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3,
-      4
-    ],
+    "phases": [3, 4],
     "phaseLabel": "Phase 3–4",
     "indicatorIds": [],
     "keywords": [
@@ -1032,10 +943,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3,
-      4
-    ],
+    "phases": [3, 4],
     "phaseLabel": "Phase 3–4",
     "indicatorIds": [
       "fx_reserves_gdp_pct",
@@ -1062,10 +970,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "economic",
     "moduleId": "D12",
     "relatedModuleIds": [],
-    "phases": [
-      3,
-      4
-    ],
+    "phases": [3, 4],
     "phaseLabel": "Phase 3–4",
     "indicatorIds": [],
     "keywords": [
@@ -1088,9 +993,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D02",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
     "keywords": [
@@ -1113,9 +1016,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D02",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
     "keywords": [
@@ -1139,9 +1040,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D02",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
       "natcat_protection_gap_pct"
@@ -1167,9 +1066,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D02",
     "relatedModuleIds": [],
-    "phases": [
-      1
-    ],
+    "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [],
     "keywords": [
@@ -1192,10 +1089,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D03",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1218,10 +1112,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D03",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1244,10 +1135,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D03",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1271,10 +1159,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D03",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1297,10 +1182,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D04",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1324,10 +1206,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D04",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1351,10 +1230,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D04",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1377,10 +1253,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D04",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "egov_index",
@@ -1406,9 +1279,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D05",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1432,9 +1303,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D05",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [
       "wjp_rule_of_law"
@@ -1459,9 +1328,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D05",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1484,9 +1351,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D05",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1510,11 +1375,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2,
-      3
-    ],
+    "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [],
     "keywords": [
@@ -1537,11 +1398,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2,
-      3
-    ],
+    "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [
       "solo_household_pct",
@@ -1567,11 +1424,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2,
-      3
-    ],
+    "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [
       "immigrant_share_pct",
@@ -1597,11 +1450,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2,
-      3
-    ],
+    "phases": [1, 2, 3],
     "phaseLabel": "Phase 1–3",
     "indicatorIds": [],
     "keywords": [
@@ -1624,9 +1473,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [
       "gini"
@@ -1651,9 +1498,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1675,9 +1520,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [
       "female_lfp_pct",
@@ -1705,9 +1548,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D07",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1730,10 +1571,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D08",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1756,10 +1594,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D08",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1782,10 +1617,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D08",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1808,10 +1640,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D08",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -1834,9 +1663,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D08",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1860,9 +1687,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D08",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1885,9 +1710,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D08",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1910,9 +1733,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D08",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1935,9 +1756,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D09",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1959,9 +1778,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D09",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -1984,9 +1801,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D09",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [],
     "keywords": [
@@ -2009,9 +1824,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D09",
     "relatedModuleIds": [],
-    "phases": [
-      2
-    ],
+    "phases": [2],
     "phaseLabel": "Phase 2",
     "indicatorIds": [
       "rd_gdp_pct",
@@ -2038,10 +1851,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "hale_years"
@@ -2065,10 +1875,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "pension_replacement_pct",
@@ -2094,10 +1901,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "hale_years",
@@ -2122,10 +1926,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -2146,10 +1947,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "urbanization_pct",
@@ -2175,10 +1973,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "rent_to_median_wage_pct"
@@ -2203,10 +1998,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [
       "vehicles_per_1000",
@@ -2232,10 +2024,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D10",
     "relatedModuleIds": [],
-    "phases": [
-      1,
-      2
-    ],
+    "phases": [1, 2],
     "phaseLabel": "Phase 1–2",
     "indicatorIds": [],
     "keywords": [
@@ -2258,10 +2047,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D09",
     "relatedModuleIds": [],
-    "phases": [
-      2,
-      3
-    ],
+    "phases": [2, 3],
     "phaseLabel": "Phase 2–3",
     "indicatorIds": [
       "financial_account_pct"
@@ -2286,10 +2072,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D09",
     "relatedModuleIds": [],
-    "phases": [
-      2,
-      3
-    ],
+    "phases": [2, 3],
     "phaseLabel": "Phase 2–3",
     "indicatorIds": [
       "egov_index"
@@ -2315,10 +2098,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "relatedModuleIds": [
       "D08"
     ],
-    "phases": [
-      2,
-      3
-    ],
+    "phases": [2, 3],
     "phaseLabel": "Phase 2–3",
     "indicatorIds": [],
     "keywords": [
@@ -2340,10 +2120,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D09",
     "relatedModuleIds": [],
-    "phases": [
-      2,
-      3
-    ],
+    "phases": [2, 3],
     "phaseLabel": "Phase 2–3",
     "indicatorIds": [],
     "keywords": [
@@ -2367,9 +2144,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
     "keywords": [
@@ -2391,9 +2166,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
     "keywords": [
@@ -2418,9 +2191,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
     "keywords": [
@@ -2442,9 +2213,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
     "keywords": [
@@ -2467,9 +2236,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
     "keywords": [
@@ -2491,9 +2258,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [],
     "keywords": [
@@ -2515,9 +2280,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [
       "natcat_protection_gap_pct",
@@ -2543,9 +2306,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D11",
     "relatedModuleIds": [],
-    "phases": [
-      3
-    ],
+    "phases": [3],
     "phaseLabel": "Phase 3",
     "indicatorIds": [
       "food_self_sufficiency_pct",
@@ -2571,9 +2332,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D12",
     "relatedModuleIds": [],
-    "phases": [
-      4
-    ],
+    "phases": [4],
     "phaseLabel": "Phase 4",
     "indicatorIds": [],
     "keywords": [
@@ -2596,9 +2355,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D12",
     "relatedModuleIds": [],
-    "phases": [
-      4
-    ],
+    "phases": [4],
     "phaseLabel": "Phase 4",
     "indicatorIds": [
       "youth_neet_pct"
@@ -2623,9 +2380,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D12",
     "relatedModuleIds": [],
-    "phases": [
-      4
-    ],
+    "phases": [4],
     "phaseLabel": "Phase 4",
     "indicatorIds": [
       "co2_prod_per_capita",
@@ -2651,9 +2406,7 @@ const RESEARCH_ANGLE_CATALOG = [
     "discipline": "cross",
     "moduleId": "D12",
     "relatedModuleIds": [],
-    "phases": [
-      4
-    ],
+    "phases": [4],
     "phaseLabel": "Phase 4",
     "indicatorIds": [],
     "keywords": [

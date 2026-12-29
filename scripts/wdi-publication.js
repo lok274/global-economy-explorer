@@ -63,7 +63,7 @@ async function main(){
  }
  const transaction=next.ledger.transactions.at(-1);
  console.log(p.json({transaction,counts:p.counts(next.bundle),observations:p.rows(next.bundle).map(row=>({
-  economy:row.economyId,indicator:row.indicatorId,year:row.year,value:row.value,unit:row.unit,qualityNotes:row.qualityNotes,source:row.sourceRef
+  economy:row.economyId,indicator:row.indicatorId,year:row.year,periodStart:row.periodStart,periodEnd:row.periodEnd,value:row.value,unit:row.unit,qualityNotes:row.qualityNotes,source:row.sourceRef
  }))}).trimEnd());
 }
 

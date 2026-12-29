@@ -156,8 +156,9 @@ async function loadRelease(r){
   const d=await readPinnedJson(r.detail);if(token!==releaseToken)return;
   if(d.releaseId!==r.id||d.kind!==r.kind)throw Error('版本 ID 不符');
   const details=dl([['版本',code(r.id)],['前一版本',r.previousReleaseId||'GENESIS'],['回滾目標',r.kind==='rollback'?(r.targetReleaseId||'GENESIS'):'不適用'],['原因',r.reason],['計劃 SHA-256',code(r.planSha256)],['快照 SHA-256',code(r.snapshotSha256)],...(r.evidence?[['來源摘錄',code(r.evidence.key)],['來源 SHA-256',code(r.evidence.sha256)],['驗證規則',r.evidence.policy]]:[]),['證明狀態','歷史交易鏈重播通過；當前權限需另行 GitHub 核驗']]);
-  const changes=r.kind==='promote'?d.changes.map(c=>[c.economyId,c.indicatorId,c.year,modes[c.status],val(c.previousValue),val(c.value),code(c.replaces||'新增'),code(c.id)]):[...d.restored.map(o=>['恢復',o.economyId,o.indicatorId,o.year,modes[o.status],o.value,code(o.id)]),...d.removed.map(o=>['移除',o.economyId,o.indicatorId,o.year,modes[o.status],o.value,code(o.id)])];
-  target.replaceChildren(el('h3','版本細節','subhead'),details,el('h3','正式資料差異','subhead'),table(r.kind==='promote'?['經濟體','指標','年份','模式','前值','後值','前 ID','後 ID']:['變更','經濟體','指標','年份','模式','數值','ID'],changes),el('h3','比較系列映射','subhead'),table(['指標','來源','系列','方法','範圍'],d.comparisonMappings.map(m=>[m.indicatorId,m.sourceId,m.seriesCode,m.methodologyId,m.scopeKey])));
+  const period=o=>o.quarter?o.year+'Q'+o.quarter:o.year;
+  const changes=r.kind==='promote'?d.changes.map(c=>[c.economyId,c.indicatorId,period(c),modes[c.status],val(c.previousValue),val(c.value),code(c.replaces||'新增'),code(c.id)]):[...d.restored.map(o=>['恢復',o.economyId,o.indicatorId,period(o),modes[o.status],o.value,code(o.id)]),...d.removed.map(o=>['移除',o.economyId,o.indicatorId,period(o),modes[o.status],o.value,code(o.id)])];
+  target.replaceChildren(el('h3','版本細節','subhead'),details,el('h3','正式資料差異','subhead'),table(r.kind==='promote'?['經濟體','指標','期間','模式','前值','後值','前 ID','後 ID']:['變更','經濟體','指標','期間','模式','數值','ID'],changes),el('h3','比較系列映射','subhead'),table(['指標','來源','系列','方法','範圍'],d.comparisonMappings.map(m=>[m.indicatorId,m.sourceId,m.seriesCode,m.methodologyId,m.scopeKey])));
  }catch(e){if(token===releaseToken)target.replaceChildren(empty('版本明細已封鎖：'+e.message))}
 }
 async function loadRevision(){

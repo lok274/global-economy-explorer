@@ -16,7 +16,10 @@ function projection(state,batchInputs,submissions){
   if(isPromote){for(const id of nextRows.keys())history.add(id)}
   const added=p.rows(next).filter(o=>!prevRows.has(o.id)),removed=p.rows(prior).filter(o=>!nextRows.has(o.id));
   for(const [action,records] of [['added',added],['removed',removed]])for(const o of records){if(!trail.has(o.id))trail.set(o.id,[]);trail.get(o.id).push({id:t.id,kind:plan.kind,action})}
-  const rowDetail=({id,economyId,indicatorId,year,status,value})=>({id,economyId,indicatorId,year,status,value});
+  const rowDetail=({id,economyId,indicatorId,year,status,value,frequency,periodEnd})=>({
+   id,economyId,indicatorId,year,status,value,
+   ...(frequency==='季度'?{quarter:Number(periodEnd.slice(5,7))/3}:{})
+  });
   const changes=plan.changes??added.map(o=>({...rowDetail(o),previousValue:null,replaces:null}));
   const details={releaseId:t.id,kind:plan.kind,previousReleaseId:plan.previousReleaseId,targetReleaseId:plan.targetReleaseId??null,
    changes:isPromote?changes:[],restored:isPromote?[]:added.map(rowDetail),

@@ -13,6 +13,7 @@ const REAL_KEY = 'hk-csd-real-gdp-1961-2025-2026-11-13';
 const PC_REAL_KEY = 'hk-csd-real-gdp-pc-1961-2025-2026-11-13';
 const DEFLATOR_KEY = 'hk-csd-gdp-deflator-1961-2025-2026-11-13';
 const DEFLATOR_YOY_KEY = 'hk-csd-gdp-deflator-yoy-1962-2025-2026-11-13';
+const QOQ_KEY = 'hk-csd-real-gdp-qoq-1990q1-2026q3-2026-11-13';
 const POLICY = 'hk-csd-gdp-1';
 const CATALOG_ID = 'HK-CSD-GDP';
 const INDICATOR_ID = 'gdp_nominal_hkd';
@@ -74,7 +75,16 @@ const DEFLATOR_YOY = {
   priceBasis: '本地生產總值內含價格・按年變動', rawLabel: 'Year-on-year % change',
   method: 'hk-csd-gdp-implicit-price-deflator-yoy'
 };
+const QOQ = {
+  indicatorId: 'gdp_sa_qoq', seriesCode: '310-31001/SA1/QoQ_1dp_%_s',
+  sourceRef: 'src-' + QOQ_KEY, prefix: 'hk-csd-gdp-sa-qoq-', quarterly: true,
+  name: '經季節性調整的實質本地生產總值按季變動率', unit: '%',
+  priceBasis: '環比物量（2024 年參照）・按季變動', currency: null, baseYear: 2024,
+  method: 'hk-csd-real-gdp-sa-qoq', rawLabel: 'Quarter-to-quarter % change'
+};
 const EXTRACTS = {
+  [QOQ_KEY]: { file: 'hk-real-gdp-qoq-1990q1-2026q3.json', series: QOQ, firstYear: 1990, lastYear: 2026, lastQuarter: 3,
+    sha256: '450bdc40240950f5ecdeebaf49fe3e2ec2c57daa4c12e383ab9d083cba6ce8cf' },
   [DEFLATOR_YOY_KEY]: { file: 'hk-gdp-deflator-yoy-1962-2025.json', series: DEFLATOR_YOY, firstYear: 1962, lastYear: 2025,
     sha256: '07ac89d6691c2d5450b5da21880a9f9fb6688ba9a526fc139296a2d93e08a79f' },
   [DEFLATOR_KEY]: { file: 'hk-gdp-deflator-1961-2025.json', series: DEFLATOR, firstYear: 1961, lastYear: 2025,
@@ -104,13 +114,17 @@ function readEvidence(key) {
   ok(sha256(bytes) === extract.sha256, 'C&SD source extract checksum mismatch');
   const proof = JSON.parse(bytes);
   const series = extract.series || AMOUNT;
+  const span = extract.lastYear - extract.firstYear;
+  const count = series.quarterly ? span * 4 + extract.lastQuarter : span + 1;
   ok(proof.tableId === '310-31001' && proof.releaseDate === '2026-11-13' &&
     proof.header.tablenote.includes('r Revised figure') &&
-    proof.dataSet.length === extract.lastYear - extract.firstYear + 1,
-  'C&SD extract does not match the registered table, vintage, notes or annual range');
+    proof.dataSet.length === count,
+  'C&SD extract does not match the registered table, vintage, notes or period range');
   for (const [index,row] of proof.dataSet.entries()) {
-    const year = extract.firstYear + index;
-    ok(row.freq === 'Y' && row.period === String(year), 'Missing or duplicate C&SD year ' + year);
+    const year = extract.firstYear + (series.quarterly ? Math.floor(index / 4) : index);
+    const period = String(year) + (series.quarterly ? ['03','06','09','12'][index % 4] : '');
+    ok(row.freq === (series.quarterly ? 'Q' : 'Y') && row.period === period,
+      'Missing or duplicate C&SD period ' + period);
     ok(row.sv === series.seriesCode.split('/')[1] && row.svDesc === series.rawLabel,
       'Unexpected GDP measure or unit in ' + year);
     if (series === DEFLATOR) {
@@ -118,10 +132,10 @@ function readEvidence(key) {
         'Expected a positive annual GDP deflator to one decimal place');
       if (year === series.baseYear) ok(row.figure === 100, 'Expected GDP deflator reference year to equal 100');
     } else if (series.unit === '%') {
-      ok(Number.isFinite(row.figure) && Number.isSafeInteger(row.figure * 10), 'Expected an annual percentage change to one decimal place');
+      ok(Number.isFinite(row.figure) && Number.isSafeInteger(row.figure * 10), 'Expected a percentage change to one decimal place');
     } else ok(Number.isSafeInteger(row.figure) && row.figure > 0, 'Expected a positive GDP amount');
-    // This vintage marks only 2024 and 2025 with r within the selected historical series.
-    ok(row.sd_value === (year >= 2024 ? 'r' : ''), 'Unexpected C&SD revision marker for ' + year);
+    // This vintage marks all available periods from 2024 onwards with r.
+    ok(row.sd_value === (year >= 2024 ? 'r' : ''), 'Unexpected C&SD revision marker for ' + period);
   }
   return { proof, series, evidenceSha256: extract.sha256 };
 }
@@ -146,17 +160,22 @@ function buildSource(proof, editorial, series) {
   };
 }
 
-function buildAnnualRecords(proof, observationRow, editorial, series) {
+function buildRecords(proof, observationRow, editorial, series) {
   const { unit, sourceRef, seriesCode, indicatorId, priceBasis, currency, baseYear } = series;
-  const year = observationRow.period, revised = observationRow.sd_value === 'r';
-  const suffix = series.prefix + year + '-' + proof.releaseDate;
+  const year = observationRow.period.slice(0,4), revised = observationRow.sd_value === 'r';
+  const quarter = series.quarterly ? Number(observationRow.period.slice(4)) / 3 : null;
+  const label = series.quarterly ? year + 'Q' + quarter : year;
+  const suffix = series.prefix + label + '-' + proof.releaseDate;
   const observationId = 'obs-' + suffix, citationId = 'cite-' + suffix;
-  const period = { periodStart: year + '-01-01', periodEnd: year + '-12-31' };
+  const period = series.quarterly ? {
+    periodStart: year + ['-01-01','-04-01','-07-01','-10-01'][quarter-1],
+    periodEnd: year + ['-03-31','-06-30','-09-30','-12-31'][quarter-1]
+  } : { periodStart: year + '-01-01', periodEnd: year + '-12-31' };
   const citation = {
     ...editorial, id: citationId, sourceRef, target: { kind: 'observation', id: observationId },
     role: 'supports',
     locator: {
-      kind: 'table', reference: '表 310-31001，' + series.name + '，' + year + ' 年，' + unit,
+      kind: 'table', reference: '表 310-31001，' + series.name + '，' + (series.quarterly ? label : year + ' 年') + '，' + unit,
       url: proof.url, seriesCode, economyId: 'HKG', sourceEconomyCode: 'Hong Kong', ...period
     },
     evidenceNote: revised ? '政府統計處原表標記 r，代表修訂數字。' : '政府統計處原表的修訂標記欄留白。',
@@ -164,9 +183,9 @@ function buildAnnualRecords(proof, observationRow, editorial, series) {
   };
   const observation = {
     ...editorial, id: observationId, economyId: 'HKG', indicatorId, definitionId: indicatorId,
-    status: 'reported', year: Number(year), ...period, periodBasis: 'calendar', periodNote: '1 月至 12 月',
-    frequency: '年度', unit, scale: unit, priceBasis, currency, baseYear,
-    seasonalAdjustment: 'not_applicable', annualized: null, scopeKey: 'hkg-domestic-economy',
+    status: 'reported', year: Number(year), ...period, periodBasis: 'calendar', periodNote: series.quarterly ? '第 ' + quarter + ' 季' : '1 月至 12 月',
+    frequency: series.quarterly ? '季度' : '年度', unit, scale: unit, priceBasis, currency, baseYear,
+    seasonalAdjustment: series.quarterly ? 'adjusted' : 'not_applicable', annualized: series.quarterly ? false : null, scopeKey: 'hkg-domestic-economy',
     geographyScope: '香港特別行政區', populationScope: series.perCapita ? '香港人口（按原表人均口徑）' : '全港境內經濟活動', sectorScope: '所有經濟行業',
     methodologyId: series.method, membershipSetId: null,
     rawValue: observationRow.figure, rawUnit: unit, rawScale: unit, value: observationRow.figure,
@@ -182,13 +201,14 @@ function importBatch(key, publicationDate, previous) {
   const { proof, series, evidenceSha256 } = readEvidence(key);
   const retrievedAt = proof.retrievedAt.slice(0, 10);
   ok(publicationDate >= retrievedAt, 'Publication date precedes source retrieval');
-  if (series.perCapita || series === REAL || series === DEFLATOR || series === DEFLATOR_YOY) {
+  if (series !== AMOUNT && series !== GROWTH) {
     const { proof: nominal } = readEvidence(HISTORY_KEY);
     ok(proof.responseSha256 === nominal.responseSha256 && proof.retrievedAt === nominal.retrievedAt &&
       proof.url === nominal.url, 'Expected the same C&SD response as nominal GDP');
   }
   let evidenceNote = '離線比對來源摘錄雜湊、表號、年度、數列、港元單位及修訂標記。';
-  if (series === DEFLATOR) evidenceNote = '核對原表摘錄雜湊、年度、GDP 平減指數、基準年及修訂標記。';
+  if (series.quarterly) evidenceNote = '核對原表摘錄雜湊、季度、經季節性調整的實質 GDP 按季變動率及修訂標記。';
+  else if (series === DEFLATOR) evidenceNote = '核對原表摘錄雜湊、年度、GDP 平減指數、基準年及修訂標記。';
   else if (series === DEFLATOR_YOY) evidenceNote = '核對原表摘錄雜湊、年度、GDP 平減指數按年百分比及修訂標記。';
   else if (series.unit === '%') evidenceNote = '核對原表摘錄雜湊、年度、實質按年百分比及修訂標記。';
   const editorial = {
@@ -220,14 +240,14 @@ function importBatch(key, publicationDate, previous) {
       source.version === proof.tableId + '-' + proof.releaseDate), 'Missing prior C&SD source version');
   }
 
-  const annualRecords = proof.dataSet.filter(row => !retained.has(row.period))
-    .map(row => buildAnnualRecords(proof, row, editorial, series));
+  const periodRecords = proof.dataSet.filter(row => !retained.has(row.period))
+    .map(row => buildRecords(proof, row, editorial, series));
   return {
     sources: priorKey ? [] : [buildSource(proof, editorial, series)],
-    citations: annualRecords.map(row => row.citation),
-    observations: annualRecords.map(row => row.observation),
+    citations: periodRecords.map(row => row.citation),
+    observations: periodRecords.map(row => row.observation),
     evidenceSha256
   };
 }
 
-module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, DEFLATOR_KEY, DEFLATOR_YOY_KEY, POLICY, CATALOG_ID, importBatch };
+module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, DEFLATOR_KEY, DEFLATOR_YOY_KEY, QOQ_KEY, POLICY, CATALOG_ID, importBatch };

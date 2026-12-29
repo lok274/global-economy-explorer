@@ -222,7 +222,7 @@ function compareEconomySeries({economyIds,indicatorId,mode='common',manualYear=n
     comparisonAllowed=candidates.filter(Boolean).length>=2&&signatures.size===1&&!blockers.length;
     if(signatures.size>1)blockers.push('指定年份內各觀測的實際期間或統計契約不同，只顯示各自紀錄，不直接比較。');
     rows=ecs.map((e,i)=>comparisonRow(e,candidates[i]||comparisonDeclaredMissing(series[i],manualYear),comparisonMissingReason(series[i],dataMode,manualYear),manualYear,latest[i],ind,dataMode));
-    ruleText='嚴格指定 '+manualYear+' 年；缺失保留 null，不以鄰年或零替代。'+(demo?'年份為示範標籤。':'須逐列查看實際起訖期間。');
+    ruleText=(ind.frequency==='季度'?'季度指標顯示指定年份內最近的共同季度，沒有共同季度則列出各自最新季度。':'')+'嚴格指定 '+manualYear+' 年；缺失保留 null，不以鄰年或零替代。'+(demo?'年份為示範標籤。':'須逐列查看實際起訖期間。');
   }else{
     rows=ecs.map((e,i)=>comparisonRow(e,latest[i],comparisonMissingReason(series[i],dataMode),null,latest[i],ind,dataMode));
     ruleText='各自最新：保留每列實際期間／示範年份，僅作資料查閱，不作同期間比較、長條圖或排名。';
