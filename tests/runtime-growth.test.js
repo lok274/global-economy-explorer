@@ -116,6 +116,14 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   const restored=await import('data:text/javascript;base64,'+encoded.toString('base64'));
   assert.deepEqual(restored.GOVERNANCE_INDEX,custom);
  }
+ const unequal=structuredClone(originalGovernance.GOVERNANCE_INDEX);
+ if(unequal.batches.length>1){
+  unequal.batches[0].series.pop();
+  const input=Buffer.from('const GOVERNANCE_INDEX = '+JSON.stringify(unequal,null,2)+';\nexport { GOVERNANCE_INDEX };\n');
+  const output=projectRuntimeFile(govFile,input,'governance');
+  const restored=await import('data:text/javascript;base64,'+output.toString('base64'));
+  assert.deepEqual(restored.GOVERNANCE_INDEX,unequal);
+ }
  const catalog=await import('../data/catalog.js');let checkedCopies=0;
  const fixture=rows=>Buffer.from('const RESEARCH_ANGLE_CATALOG = '+rows+';\n');
  assert.throws(()=>projectAngles(fixture('[{"x":1,"x":2}]')),/canonical/);
@@ -159,6 +167,15 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
    assert.deepEqual(fs.readFileSync(path.join(root,prefix,file)),packed);
    const copy=await import('../'+prefix+file);
    assert.deepEqual({...copy},{...catalog});checkedCopies++;
+  }
+  if(page==='lineage.html'){
+   const index='data/lineage-index.js';
+   const source=fs.readFileSync(path.join(root,index));
+   const projected=projectRuntimeFile(index,source,'lineage');
+   assert.ok(projected.length<source.length);
+   assert.deepEqual(fs.readFileSync(path.join(root,prefix,index)),projected);
+   assert.deepEqual((await import('../'+prefix+index)).LINEAGE_INDEX,(await import('../'+index)).LINEAGE_INDEX);
+   assert.throws(()=>projectRuntimeFile(index,Buffer.from('const LINEAGE_INDEX = {"a":1,"a":2};\n'),'lineage'),/canonical/);
   }
   if(page==='security.html'){
    const manifest='data/security-integrity.js';

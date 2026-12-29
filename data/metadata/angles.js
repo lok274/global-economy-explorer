@@ -666,7 +666,8 @@ export const RECORDS = [
     ],
     "indicatorIds": [
       "cpi_inflation",
-      "gdp_deflator"
+      "gdp_deflator",
+      "gdp_deflator_yoy"
     ],
     "partialSourceIds": [],
     "candidateSourceIds": [
@@ -677,7 +678,7 @@ export const RECORDS = [
       "FP.CPI.TOTL.ZG"
     ],
     "registeredVersionCount": 2,
-    "formalObservationCount": 65,
+    "formalObservationCount": 129,
     "counts": {
       "not_started": 0,
       "overview": 0,

@@ -12,6 +12,7 @@ const PC_GROWTH_KEY = 'hk-csd-gdp-pc-real-growth-1962-2025-2026-11-13';
 const REAL_KEY = 'hk-csd-real-gdp-1961-2025-2026-11-13';
 const PC_REAL_KEY = 'hk-csd-real-gdp-pc-1961-2025-2026-11-13';
 const DEFLATOR_KEY = 'hk-csd-gdp-deflator-1961-2025-2026-11-13';
+const DEFLATOR_YOY_KEY = 'hk-csd-gdp-deflator-yoy-1962-2025-2026-11-13';
 const POLICY = 'hk-csd-gdp-1';
 const CATALOG_ID = 'HK-CSD-GDP';
 const INDICATOR_ID = 'gdp_nominal_hkd';
@@ -66,7 +67,16 @@ const DEFLATOR = {
   priceBasis: '本地生產總值內含價格', currency: null, baseYear: 2024,
   method: 'hk-csd-gdp-implicit-price-deflator', rawLabel: 'Index (Year 2024=100)'
 };
+const DEFLATOR_YOY = {
+  ...DEFLATOR, indicatorId: 'gdp_deflator_yoy', seriesCode: '310-31001/DEF/YoY_1dp_%_s',
+  sourceRef: 'src-' + DEFLATOR_YOY_KEY, prefix: 'hk-csd-gdp-deflator-yoy-',
+  name: '本地生產總值內含平減物價指數按年變動率', unit: '%',
+  priceBasis: '本地生產總值內含價格・按年變動', rawLabel: 'Year-on-year % change',
+  method: 'hk-csd-gdp-implicit-price-deflator-yoy'
+};
 const EXTRACTS = {
+  [DEFLATOR_YOY_KEY]: { file: 'hk-gdp-deflator-yoy-1962-2025.json', series: DEFLATOR_YOY, firstYear: 1962, lastYear: 2025,
+    sha256: '07ac89d6691c2d5450b5da21880a9f9fb6688ba9a526fc139296a2d93e08a79f' },
   [DEFLATOR_KEY]: { file: 'hk-gdp-deflator-1961-2025.json', series: DEFLATOR, firstYear: 1961, lastYear: 2025,
     sha256: '15282d77002f1b832580c7ffa0b8b1db8a0b8a25e0e326b0a0b2420fce959b7f' },
   [PC_REAL_KEY]: { file: 'hk-real-gdp-per-capita-1961-2025.json', series: PC_REAL, firstYear: 1961, lastYear: 2025,
@@ -108,7 +118,7 @@ function readEvidence(key) {
         'Expected a positive annual GDP deflator to one decimal place');
       if (year === series.baseYear) ok(row.figure === 100, 'Expected GDP deflator reference year to equal 100');
     } else if (series.unit === '%') {
-      ok(Number.isFinite(row.figure) && Number.isSafeInteger(row.figure * 10), 'Expected annual real GDP growth in percent');
+      ok(Number.isFinite(row.figure) && Number.isSafeInteger(row.figure * 10), 'Expected an annual percentage change to one decimal place');
     } else ok(Number.isSafeInteger(row.figure) && row.figure > 0, 'Expected a positive GDP amount');
     // This vintage marks only 2024 and 2025 with r within the selected historical series.
     ok(row.sd_value === (year >= 2024 ? 'r' : ''), 'Unexpected C&SD revision marker for ' + year);
@@ -117,11 +127,11 @@ function readEvidence(key) {
 }
 
 function buildSource(proof, editorial, series) {
-  // Preserve historical source IDs. CONPGDP shares one retrieval for both
-  // the published growth rate and the amount, so qualify the new amount by unit.
+  // Preserve published source versions. A second series from the same
+  // measure and retrieval needs its unit to distinguish levels and rates.
   const vintage = proof.tableId + '-' + proof.releaseDate;
   const [,measure,unit] = series.seriesCode.split('/');
-  const variant = series === PC_REAL ? measure + '/' + unit : measure;
+  const variant = series === PC_REAL || series === DEFLATOR_YOY ? measure + '/' + unit : measure;
   const version = series === AMOUNT ? vintage : vintage + '/' + variant + '/' + proof.retrievedAt;
   return {
     ...editorial, id: series.sourceRef, catalogId: CATALOG_ID,
@@ -172,21 +182,21 @@ function importBatch(key, publicationDate, previous) {
   const { proof, series, evidenceSha256 } = readEvidence(key);
   const retrievedAt = proof.retrievedAt.slice(0, 10);
   ok(publicationDate >= retrievedAt, 'Publication date precedes source retrieval');
-  if (series.perCapita || series === REAL || series === DEFLATOR) {
+  if (series.perCapita || series === REAL || series === DEFLATOR || series === DEFLATOR_YOY) {
     const { proof: nominal } = readEvidence(HISTORY_KEY);
     ok(proof.responseSha256 === nominal.responseSha256 && proof.retrievedAt === nominal.retrievedAt &&
       proof.url === nominal.url, 'Expected the same C&SD response as nominal GDP');
   }
+  let evidenceNote = '離線比對來源摘錄雜湊、表號、年度、數列、港元單位及修訂標記。';
+  if (series === DEFLATOR) evidenceNote = '核對原表摘錄雜湊、年度、GDP 平減指數、基準年及修訂標記。';
+  else if (series === DEFLATOR_YOY) evidenceNote = '核對原表摘錄雜湊、年度、GDP 平減指數按年百分比及修訂標記。';
+  else if (series.unit === '%') evidenceNote = '核對原表摘錄雜湊、年度、實質按年百分比及修訂標記。';
   const editorial = {
     schemaVersion: '1.0.0', publicationStatus: 'published', supersedesId: null,
     editor: '香港政府統計處資料匯入程序', editedAt: retrievedAt,
     review: {
       reviewer: '機器核驗規則 ' + POLICY, reviewedAt: publicationDate,
-      evidenceNote: series === DEFLATOR
-        ? '核對原表摘錄雜湊、年度、GDP 平減指數、基準年及修訂標記。'
-        : series.unit === '%'
-        ? '核對原表摘錄雜湊、年度、實質按年百分比及修訂標記。'
-        : '離線比對來源摘錄雜湊、表號、年度、數列、港元單位及修訂標記。'
+      evidenceNote
     },
     publishedAt: publicationDate
   };
@@ -220,4 +230,4 @@ function importBatch(key, publicationDate, previous) {
   };
 }
 
-module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, DEFLATOR_KEY, POLICY, CATALOG_ID, importBatch };
+module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, DEFLATOR_KEY, DEFLATOR_YOY_KEY, POLICY, CATALOG_ID, importBatch };

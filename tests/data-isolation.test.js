@@ -12,7 +12,7 @@ assert(production.valid,'production canonical registry validation');
 testEvidenceCache.value=compileEvidenceBundle({schemaVersion:EVIDENCE_CONTRACT_VERSION,sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}},evidenceContext());
 const statuses=['reported','estimate','forecast','illustrative'];
 assert(ECONOMY_IDENTITIES.length===13&&ECONOMIES.length===13,'all identities and drafts preserved');
-assert(Object.keys(INDICATORS).length===56,'all indicator definitions retained');
+assert(Object.keys(INDICATORS).length===57,'all indicator definitions retained');
 assert(ECONOMY_IDENTITIES.every(e=>!('observations' in e)&&!('modules' in e)&&!('sectorMix' in e)&&!('ageStructure' in e)&&!('tagline' in e)),'identity catalogue lacks demo payloads');
 assert(Object.values(INDICATORS).every(ind=>!('canExplain' in ind)&&!('cannotExplain' in ind)),'sample explanations stored separately');
 assert(observationPartitionIssues().length===0,'official partitions valid');
