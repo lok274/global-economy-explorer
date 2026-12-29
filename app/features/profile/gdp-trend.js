@@ -30,9 +30,9 @@ function renderOfficialGDPTrend(economy, latest, mode, indicatorId) {
   const growth = indicatorId === 'gdp_growth';
   const id = growth ? 'official-gdp-growth' : 'official-gdp-trend';
   const title = growth ? '香港實質 GDP 按年增長率' : '香港按當時市價計算的 GDP 趨勢';
-  const range = growth && start < 2015 ? `
+  const range = start < 2015 && end >= 2015 ? `
     <label class="flex flex-wrap items-center gap-2 text-sm">圖表年份
-      <select id="gdp-growth-range" class="rounded border border-[var(--border)] bg-[var(--card)] p-2" aria-controls="${id}-chart">
+      <select id="${growth ? 'gdp-growth-range' : 'gdp-nominal-range'}" aria-label="${title}圖表年份" class="rounded border border-[var(--border)] bg-[var(--card)] p-2" aria-controls="${id}-chart">
         <option value="${start}">完整歷史（${start}–${end}）</option>
         <option value="2015">近年（2015–${end}）</option>
       </select>
@@ -57,17 +57,18 @@ function renderOfficialGDPTrend(economy, latest, mode, indicatorId) {
   </section>`;
 }
 
-function bindGrowthRange(economyId) {
-  const range = document.getElementById('gdp-growth-range');
+function bindGDPRange(economyId, indicatorId, rangeId) {
+  const range = document.getElementById(rangeId);
   if (!range) return;
-  const chart = document.getElementById('official-gdp-growth-chart');
+  const chart = document.getElementById(range.getAttribute('aria-controls'));
   const economy = researchRepository.catalog.getEconomy(economyId);
-  const indicator = researchRepository.catalog.getIndicator('gdp_growth');
+  const indicator = researchRepository.catalog.getIndicator(indicatorId);
   const latest = researchRepository.observations.latest(economyId, indicator.id, 'reported');
+  const history = annualPoints(economy, indicator, latest);
   range.addEventListener('change', () => {
-    const points = annualPoints(economy, indicator, latest).filter(point => point.year >= Number(range.value));
+    const points = history.filter(point => point.year >= Number(range.value));
     chart.innerHTML = trendChart(economy, indicator, points);
   });
 }
 
-export { bindGrowthRange, renderOfficialGDPTrend };
+export { bindGDPRange, renderOfficialGDPTrend };

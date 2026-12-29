@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {root,sha256,requireOk:ok}=require('../review/packet');
 const hk=require('./hk-csd');
+const {PACKED_PUBLICATION,compactPublication}=require('../runtime-scope');
 const POLICY='wdi-machine-quality-1',REPO='lok274/global-economy-explorer',MODES=['reported','estimate','forecast'];
 const empty=()=>({schemaVersion:'1.0.0',sources:[],citations:[],claims:[],observations:{reported:[],estimate:[],forecast:[]}});
 const json=v=>JSON.stringify(v,null,2)+'\n';
@@ -31,11 +32,21 @@ async function validateBundle(bundle){
  return p;
 }
 function counts(bundle){return Object.fromEntries(MODES.map(m=>[m,bundle.observations[m].length]))}
+// Keep small, historical releases byte-identical. Large data modules use
+// the same lossless representation as the browser copy in all packages.
+function publicationModule(name,records){
+ const source='// Generated from formal publication ledger. Do not edit manually.\nconst '+name+' = Object.freeze('+json(records).trim()+');\nexport { '+name+' };\n';
+ if(!['REPORTED_OBSERVATIONS','EVIDENCE_REGISTRY'].includes(name)||Buffer.byteLength(source)<=150*1024)return source;
+ return PACKED_PUBLICATION+compactPublication(Buffer.from(source),name).toString('utf8');
+}
 function generated(state){
  const {bundle,activeId,ledger}=state,latest=ledger.transactions.at(-1),out={};
  out['data/publication-ledger.json']=json(ledger);
- out['data/evidence-registry.js']='// Generated from formal publication ledger. Do not edit manually.\nconst EVIDENCE_REGISTRY = Object.freeze('+json({sources:bundle.sources,citations:bundle.citations,claims:bundle.claims}).trim()+');\nexport { EVIDENCE_REGISTRY };\n';
- for(const mode of MODES){const key=mode.toUpperCase()+'_OBSERVATIONS';out['data/partitions/published/'+mode+'.js']='// Generated from formal publication ledger. Do not edit manually.\nconst '+key+' = Object.freeze('+json(bundle.observations[mode]).trim()+');\nexport { '+key+' };\n'}
+ out['data/evidence-registry.js']=publicationModule('EVIDENCE_REGISTRY',{sources:bundle.sources,citations:bundle.citations,claims:bundle.claims});
+ for(const mode of MODES){
+  const key=mode.toUpperCase()+'_OBSERVATIONS';
+  out['data/partitions/published/'+mode+'.js']=publicationModule(key,bundle.observations[mode]);
+ }
  const releasedByBatch={}; // No WDI staging batches are accepted by this policy.
  out['data/publication-state.js']='// Generated from formal publication ledger; only active metadata, not staging or archives.\nconst PUBLICATION_STATE = Object.freeze('+json({activeReleaseId:activeId,publicationDate:latest?.plan.publicationDate||null,kind:latest?.plan.kind||null,snapshotSha256:hash(bundle),counts:counts(bundle),releasedByBatch}).trim()+');\nconst PUBLICATION_MAPPINGS = Object.freeze('+json(mappings(bundle)).trim()+');\nexport { PUBLICATION_STATE, PUBLICATION_MAPPINGS };\n';
  return out;

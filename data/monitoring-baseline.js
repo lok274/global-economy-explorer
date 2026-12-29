@@ -50,15 +50,15 @@ const MONITORING_BASELINE = {
     "findings": []
   },
   "publication": {
-    "activeReleaseId": "release-9412f9257925afd3e4725135",
-    "transactions": 3,
-    "snapshotSha256": "196fc63bc7952657de0c79c8d1754ab4fea738807e81f27f90a490d0f48a013a",
+    "activeReleaseId": "release-8d7f93923cd91735f3d21fb8",
+    "transactions": 4,
+    "snapshotSha256": "df59423b60bb9cee2a7d603cdd3a958bc435caf888c51f116d93a2022532c7c3",
     "counts": {
-      "reported": 75,
+      "reported": 129,
       "estimate": 0,
       "forecast": 0
     },
-    "total": 75,
+    "total": 129,
     "authority": "not-checked-by-local-baseline"
   }
 };

@@ -55,7 +55,7 @@ const hk=require('../scripts/publication/hk-csd');
   assert.equal(cite.locator.periodStart,observation.periodStart);
  }
  assert.deepEqual(p.generated(await p.replay(annual.ledger)),p.generated(annual));
- await assert.rejects(()=>p.prepareRelease(genesis,extension),/2024 pilot must be active/);
+ await assert.rejects(()=>p.prepareRelease(genesis,extension),/prior GDP observation for 2024/);
  await assert.rejects(()=>p.prepareRelease(annual,extension),/already active/);
  const restoredPilot=await p.prepareRelease(annual,{...intent,kind:'rollback',baseSha:'c'.repeat(40),target:staged.activeId});
  assert.deepEqual((await p.replay(restoredPilot.ledger)).bundle,staged.bundle);
@@ -85,7 +85,37 @@ const hk=require('../scripts/publication/hk-csd');
  const restoredAnnual=await p.prepareRelease(expanded,{...growthIntent,kind:'rollback',target:annual.activeId,baseSha:'d'.repeat(40)});
  assert.deepEqual((await p.replay(restoredAnnual.ledger)).bundle,annual.bundle);
 
+ const historyIntent={...growthIntent,target:hk.HISTORY_KEY,baseSha:'e'.repeat(40)};
+ const history=await p.prepareRelease(expanded,historyIntent);
+ const original=require('../scripts/publication/sources/hk-gdp-1961-2025.json');
+ const amounts=p.rows(history.bundle).filter(o=>o.indicatorId===row.indicatorId);
+ assert.equal(amounts.length,65);
+ assert.deepEqual(p.counts(history.bundle),{reported:129,estimate:0,forecast:0});
+ assert.deepEqual(history.bundle.sources,expanded.bundle.sources);
+ assert.deepEqual(history.ledger.transactions.slice(0,3),expanded.ledger.transactions);
+ for(const previous of p.rows(expanded.bundle))assert.deepEqual(p.rows(history.bundle).find(o=>o.id===previous.id),previous);
+ for(const previous of expanded.bundle.citations)assert.deepEqual(history.bundle.citations.find(c=>c.id===previous.id),previous);
+ for(const [index,o] of amounts.entries()){
+  const year=1961+index, raw=original.dataSet[index];
+  assert.deepEqual([raw.freq,raw.sv,raw.svDesc,raw.period],['Y','CUR','HK$ million',String(year)]);
+  assert.deepEqual([o.year,o.value,o.rawValue,o.currency,o.unit],[year,raw.figure,raw.figure,'HKD','百萬港元']);
+  assert.deepEqual(o.qualityNotes,[raw.sd_value==='r'?'修訂數字（原表標記 r）':'原表未加修訂標記']);
+  const cite=history.bundle.citations.find(c=>c.id===o.primaryCitationId);
+  assert.equal(cite.target.id,o.id);
+  assert.equal(cite.locator.seriesCode,'310-31001/CUR/Raw_M_hkd_d');
+ }
+ assert.deepEqual(amounts.filter(o=>o.year>=2015),values);
+ assert.deepEqual(p.generated(await p.replay(history.ledger)),p.generated(history));
+ await assert.rejects(()=>p.prepareRelease(staged,historyIntent),/prior GDP observation for 2015/);
+ await assert.rejects(()=>p.prepareRelease(history,historyIntent),/already active/);
+ const undo=await p.prepareRelease(history,{...historyIntent,kind:'rollback',target:expanded.activeId,baseSha:'f'.repeat(40)});
+ assert.deepEqual((await p.replay(undo.ledger)).bundle,expanded.bundle);
+
  const live=await p.verifyReleaseGate();
+ const {REPORTED_OBSERVATIONS}=await import('../data/partitions/published/reported.js');
+ const {EVIDENCE_REGISTRY}=await import('../data/evidence-registry.js');
+ assert.deepEqual(REPORTED_OBSERVATIONS,live.bundle.observations.reported);
+ for(const key of ['sources','citations','claims'])assert.deepEqual(EVIDENCE_REGISTRY[key],live.bundle[key]);
  const liveRows=p.rows(live.bundle).filter(o=>o.economyId==='HKG'&&o.indicatorId===row.indicatorId).sort((a,b)=>a.year-b.year);
  const {researchRepository}=await import('../data/repository.js');
  const {renderProfileView}=await import('../app/features/profile/index.js');
@@ -122,9 +152,15 @@ const hk=require('../scripts/publication/hk-csd');
   if(liveRows.length>1){
    const trend=html.match(/<section[^>]*id="official-gdp-trend"[\s\S]*?<\/section>/)?.[0];
    assert.ok(trend);
-   assert.match(trend,/2015至2025年趨勢折線圖/);
-   assert.equal((trend.match(/<circle\b/g)||[]).length,11);
-   assert.deepEqual([...trend.matchAll(/data-gdp-year="(\d{4})"/g)].map(m=>Number(m[1])),values.map(o=>o.year));
+   if(liveRows[0].year===1961){
+    assert.match(trend,/1961至2025年趨勢折線圖/);
+    assert.match(trend,/id="gdp-nominal-range"/);
+    assert.match(trend,/近年（2015–2025）/);
+    assert.match(trend,/1961 年：7,455/);
+    assert.equal(liveRows.length,65);
+   }else assert.match(trend,/2015至2025年趨勢折線圖/);
+   assert.equal((trend.match(/<circle\b/g)||[]).length,liveRows.length);
+   assert.deepEqual([...trend.matchAll(/data-gdp-year="(\d{4})"/g)].map(m=>Number(m[1])),liveRows.map(o=>o.year));
    assert.match(trend,/原表未加修訂標記/);
    assert.match(trend,/修訂數字（原表標記 r）/);
    assert.match(trend,/2,675,793/);

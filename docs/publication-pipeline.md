@@ -1,13 +1,13 @@
 # 正式研究數據匯入與發布
 
-正式序列使用政府統計處表 310-31001 的 2026 年 11 月 13 日版本，原始回應於 12 月 28 日擷取。首筆是 2024 年的 **3,186,526 百萬港元**。擴展版沿用同一份回應及已發布的 2024 年紀錄，追加 2015–2023 年及 2025 年的 10 筆觀測。香港正式研究頁以曆年及百萬港元展示 2015–2025 年趨勢。
+香港名義 GDP 採用政府統計處表 310-31001 的 2026 年 11 月 13 日版本，於 12 月 28 日擷取。選取年度（Y）、當時市價（CUR）及百萬港元（HK$ million）。完整歷史沿用同一份原始回應，保留 2015–2025 年的 11 筆紀錄及引證，追加 1961–2014 年共 54 筆。研究頁預設顯示 1961–2025 年，可獨立切換到 2015–2025 年，逐年表保留全部 65 筆金額。
 
 [政府統計處原表](https://www.censtatd.gov.hk/tc/web_table.html?id=310-31001) · [原始 JSON](https://www.censtatd.gov.hk/api/get.php?id=310-31001&lang=en&full_series=1) · [發布日程](https://www.censtatd.gov.hk/en/scode250.html) · [使用條款](https://www.censtatd.gov.hk/en/page_31.html)
 
-來源為香港政府統計處網站。香港特別行政區政府擁有知識產權。專案摘錄所需的年度觀測及來源資訊，照錄數值、單位和原表標記。2024 及 2025 年標記 `r`，表示修訂數字。2015–2023 年標記欄留白。
+來源為香港政府統計處網站。香港特別行政區政府擁有知識產權。專案摘錄所需的年度觀測及來源資訊，照錄數值、單位和原表標記。2024 及 2025 年標記 `r`，表示修訂數字。1961–2023 年標記欄留白。
 
 - **來源摘錄**保留原表的指定年度紀錄、註碼解釋、來源日期和回應雜湊。程式核對已登記摘錄的 SHA-256 和原表欄位。新增來源版本時保留舊摘錄，讓過往交易可重演。
-- **正式觀測**由摘錄、來源紀錄及逐筆引證組成。匯入規則核對表號、數列、港元單位、回應雜湊及每年的原表標記。擴展版須以完整的 2024 年試行紀錄為起點。世界銀行 WDI 仍按其原有唯讀政策處理。
+- **正式觀測**由摘錄、來源紀錄及逐筆引證組成。擴展名義 GDP 時，先核對原始回應雜湊、擷取日期及所有重疊年份，確認上一批已發布紀錄仍然有效，才追加較早年份。世界銀行 WDI 仍按其原有唯讀政策處理。
 - **發布交易**連接上一筆交易、可信的 `gh-pages` 提交和新快照。採用現有 GitHub 驗證與部署流程。瀏覽器按正式分區讀取資料，開啟香港的「正式已公布統計」即可看到港元 GDP 卡片。
 
 ## 香港實質 GDP 按年增長率
@@ -21,8 +21,8 @@
 以當時可信的 `gh-pages` SHA 作為 `BASE_SHA`，並以實際發布日期替換 `YYYY-MM-DD`。在獨立分支執行。先執行預覽核對來源、金額及正式分區，再執行暫存。程式會以一次 Git 補丁暫存正式分區和交易紀錄，隨即離線重播核對。暫存命令只修改本機分支。
 
 ```text
-node scripts/wdi-publication.js preview-add hk-csd-real-growth-1962-2025-2026-11-13 BASE_SHA YYYY-MM-DD
-node scripts/wdi-publication.js stage-add hk-csd-real-growth-1962-2025-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js preview-add hk-csd-gdp-1961-2025-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js stage-add hk-csd-gdp-1961-2025-2026-11-13 BASE_SHA YYYY-MM-DD
 node scripts/wdi-publication.js verify-chain BASE_SHA
 npm run maintenance:prepare
 npm run maintenance:apply

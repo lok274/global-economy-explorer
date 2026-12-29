@@ -68,7 +68,9 @@ function compactJsonLiterals(bytes,names){
 function annualRows(records){
  const runs=[];
  for(const record of records){
-  if(!runs.length||runs.at(-1)[0].sourceRef!==record.sourceRef)runs.push([]);
+  // Historical additions may share a source but have different review dates.
+  const prior=runs.at(-1)?.[0];
+  if(!prior||prior.sourceRef!==record.sourceRef||prior.publishedAt!==record.publishedAt)runs.push([]);
   runs.at(-1).push(record);
  }
  const groups=runs.map(rows=>{
@@ -83,6 +85,18 @@ function annualRows(records){
     }
    }
    const index=values[0].length;
+   // Most annual rows carry the same revision note. Share repeated strings
+   // only when the lookup and indices together are smaller than the literals.
+   if(column.every(value=>typeof value==='string')){
+    const dictionary=new Map();
+    for(const value of column)if(!dictionary.has(value))dictionary.set(value,dictionary.size);
+    const indices=column.map(value=>dictionary.get(value));
+    const lookup=JSON.stringify([...dictionary.keys()])+'[row['+index+']]';
+    if(Buffer.byteLength(lookup+JSON.stringify(indices))<Buffer.byteLength(JSON.stringify(column))){
+     indices.forEach((value,i)=>values[i].push(value));
+     return lookup;
+    }
+   }
    column.forEach((value,i)=>values[i].push(value));
    return 'row['+index+']';
   }
@@ -93,11 +107,15 @@ function annualRows(records){
  });
  return '['+groups.map(group=>'...'+group).join(',')+']';
 }
+const PACKED_PUBLICATION = '// Packed annual series\n';
 function compactPublication(bytes,name){
  const source=bytes.toString('utf8');
  const prefix='const '+name+' = Object.freeze(';
  const start=source.indexOf(prefix),end=source.lastIndexOf(');');
  need(start>=0&&end>start&&Buffer.from(source).equals(bytes),'unexpected publication module');
+ // New large publications already use this representation on disk. Their
+ // complete bytes are regenerated and checked by the ledger replay gate.
+ if(source.startsWith(PACKED_PUBLICATION))return bytes.subarray(PACKED_PUBLICATION.length);
  const json=source.slice(start+prefix.length,end);
  const data=JSON.parse(json);
  need(JSON.stringify(data,null,2)===json&&!json.includes('"__proto__":'),'expected canonical publication JSON');
@@ -126,4 +144,4 @@ function verifyScopeBinding(html,sourceScope,runtimeBytes,sourceBytes,{bound,pri
   else if(runtimeBytes!==undefined)need(!runtimeBytes.equals(PAGE_SCOPE_MODULE),'page-bound adapter without page scope');
  }
 }
-module.exports={SCOPE_FILE,PAGE_SCOPE_MODULE,validScope,readPageScope,normalizePageScope,bindPageScope,projectRuntimeFile,verifyScopeBinding};
+module.exports={SCOPE_FILE,PAGE_SCOPE_MODULE,validScope,readPageScope,normalizePageScope,bindPageScope,PACKED_PUBLICATION,compactPublication,projectRuntimeFile,verifyScopeBinding};

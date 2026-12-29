@@ -1,11 +1,11 @@
 // Generated from formal publication ledger; only active metadata, not staging or archives.
 const PUBLICATION_STATE = Object.freeze({
-  "activeReleaseId": "release-9412f9257925afd3e4725135",
+  "activeReleaseId": "release-8d7f93923cd91735f3d21fb8",
   "publicationDate": "2026-12-29",
   "kind": "promote",
-  "snapshotSha256": "196fc63bc7952657de0c79c8d1754ab4fea738807e81f27f90a490d0f48a013a",
+  "snapshotSha256": "df59423b60bb9cee2a7d603cdd3a958bc435caf888c51f116d93a2022532c7c3",
   "counts": {
-    "reported": 75,
+    "reported": 129,
     "estimate": 0,
     "forecast": 0
   },
