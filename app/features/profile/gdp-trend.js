@@ -7,6 +7,10 @@ const trends = {
     id: 'official-gdp-deflator', rangeId: 'gdp-deflator-range',
     title: '香港本地生產總值內含平減物價指數（GDP 平減指數）', column: 'GDP 平減指數'
   },
+  gdp_deflator_yoy: {
+    id: 'official-gdp-deflator-yoy', rangeId: 'gdp-deflator-yoy-range',
+    title: '香港 GDP 平減指數按年變動率', column: '按年變動率'
+  },
   gdp_growth: {
     id: 'official-gdp-growth', rangeId: 'gdp-growth-range',
     title: '香港實質 GDP 按年增長率', column: '按年增長率'

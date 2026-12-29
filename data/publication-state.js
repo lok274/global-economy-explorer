@@ -1,11 +1,11 @@
 // Generated from formal publication ledger; only active metadata, not staging or archives.
 const PUBLICATION_STATE = Object.freeze({
-  "activeReleaseId": "release-965ac0aec4f254d46b8eb661",
+  "activeReleaseId": "release-450b0aad1b30976891c7bbfd",
   "publicationDate": "2026-12-29",
   "kind": "promote",
-  "snapshotSha256": "c120d4c80f55290e7b0e3558f0ef7466065975b1b6b8c1fec0937b9c0a808e54",
+  "snapshotSha256": "0d922c0004d6883b59f54e5e367587645bc36fceeeb722fe34d3cf79d3629470",
   "counts": {
-    "reported": 453,
+    "reported": 517,
     "estimate": 0,
     "forecast": 0
   },
@@ -13,6 +13,7 @@ const PUBLICATION_STATE = Object.freeze({
 });
 const PUBLICATION_MAPPINGS = Object.freeze([
  ["gdp_deflator","HK-CSD-GDP","310-31001/DEF/Index_2024_100","hk-csd-gdp-implicit-price-deflator","hkg-domestic-economy"],
+ ["gdp_deflator_yoy","HK-CSD-GDP","310-31001/DEF/YoY_1dp_%_s","hk-csd-gdp-implicit-price-deflator-yoy","hkg-domestic-economy"],
  ["gdp_growth","HK-CSD-GDP","310-31001/CON/YoY_1dp_%_s","hk-csd-gdp-chain-volume-yoy","hkg-domestic-economy"],
  ["gdp_nominal_hkd","HK-CSD-GDP","310-31001/CUR/Raw_M_hkd_d","hk-csd-gdp-expenditure-current-hkd","hkg-domestic-economy"],
  ["gdp_pc_growth","HK-CSD-GDP","310-31001/CONPGDP/YoY_1dp_%_s","hk-csd-gdp-per-capita-chain-volume-yoy","hkg-domestic-economy"],

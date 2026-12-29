@@ -248,6 +248,37 @@ const hk=require('../scripts/publication/hk-csd');
  const restoreIndex=await p.prepareRelease(withDeflator,{...deflatorIntent,kind:'rollback',target:withRealPC.activeId,baseSha:'a'.repeat(40)});
  assert.deepEqual((await p.replay(restoreIndex.ledger)).bundle,withRealPC.bundle);
 
+ const yoyIntent={...deflatorIntent,target:hk.DEFLATOR_YOY_KEY,baseSha:'b'.repeat(40)};
+ const withYoy=await p.prepareRelease(withDeflator,yoyIntent);
+ const yoySource=require('../scripts/publication/sources/hk-gdp-deflator-yoy-1962-2025.json');
+ const yoyRows=p.rows(withYoy.bundle).filter(o=>o.indicatorId==='gdp_deflator_yoy');
+ assert.equal(yoySource.responseSha256,deflatorSource.responseSha256);
+ assert.equal(yoySource.retrievedAt,deflatorSource.retrievedAt);
+ assert.equal(yoyRows.length,64);
+ assert.deepEqual(p.counts(withYoy.bundle),{reported:517,estimate:0,forecast:0});
+ assert.deepEqual(withYoy.ledger.transactions.slice(0,-1),withDeflator.ledger.transactions);
+ assert.deepEqual(p.rows(withYoy.bundle).filter(o=>o.indicatorId!=='gdp_deflator_yoy'),p.rows(withDeflator.bundle));
+ const versionOf=o=>withYoy.bundle.sources.find(s=>s.id===o.sourceRef).version;
+ assert.notEqual(versionOf(yoyRows[0]),versionOf(indexRows[0]));
+ for(const [i,o] of yoyRows.entries()){
+  const year=1962+i,raw=yoySource.dataSet[i];
+  assert.deepEqual([raw.freq,raw.sv,raw.svDesc,raw.period,raw.sd_value],
+    ['Y','DEF','Year-on-year % change',String(year),year>=2024?'r':'']);
+  assert.deepEqual([o.year,o.rawValue,o.value,o.unit,o.currency,o.baseYear,o.priceBasis],
+    [year,raw.figure,raw.figure,'%',null,2024,'本地生產總值內含價格・按年變動']);
+  assert.deepEqual(o.qualityNotes,[raw.sd_value==='r'?'修訂數字（原表標記 r）':'原表未加修訂標記']);
+  const cite=withYoy.bundle.citations.find(c=>c.id===o.primaryCitationId);
+  assert.equal(cite.target.id,o.id);
+  assert.equal(cite.locator.seriesCode,'310-31001/DEF/YoY_1dp_%_s');
+  assert.equal(cite.sourceRef,o.sourceRef);
+ }
+ // The published 1962 rate differs from the ratio of the two rounded index levels.
+ assert.deepEqual([1962,2003,2024,2025].map(y=>yoyRows[y-1962].value),[2,-6,4.1,0.9]);
+ assert.deepEqual(p.generated(await p.replay(withYoy.ledger)),p.generated(withYoy));
+ await assert.rejects(()=>p.prepareRelease(withYoy,yoyIntent),/already active/);
+ const restoreYoy=await p.prepareRelease(withYoy,{...yoyIntent,kind:'rollback',target:withDeflator.activeId,baseSha:'c'.repeat(40)});
+ assert.deepEqual((await p.replay(restoreYoy.ledger)).bundle,withDeflator.bundle);
+
  const live=await p.verifyReleaseGate();
  const {PUBLICATION_MAPPINGS}=await import('../data/publication-state.js');
  assert.deepEqual(PUBLICATION_MAPPINGS,p.mappings(live.bundle));
@@ -277,6 +308,20 @@ const hk=require('../scripts/publication/hk-csd');
   const {prepareTeachingGroups}=await import('../data/repositories/teaching.js');
   await prepareTeachingGroups(['profiles','research']);
   const html=renderProfileView();
+  const yoyTrend=html.match(/<section[^>]*id="official-gdp-deflator-yoy"[\s\S]*?<\/section>/)?.[0];
+  if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_deflator_yoy')){
+   assert.match(yoyTrend,/GDP 平減指數按年變動率 1962至2025年趨勢折線圖/);
+   assert.match(yoyTrend,/1962 年：2\.0%/);
+   assert.match(yoyTrend,/2003 年：-6\.0%/);
+   assert.match(yoyTrend,/2024 年：4\.1% · 修訂數字/);
+   assert.match(yoyTrend,/2025 年：0\.9% · 修訂數字/);
+   assert.match(yoyTrend,/id="gdp-deflator-yoy-range"/);
+   assert.match(yoyTrend,/完整歷史（1962–2025）/);
+   assert.match(yoyTrend,/近年（2015–2025）/);
+   assert.equal((yoyTrend.match(/<circle\b/g)||[]).length,64);
+   assert.equal((yoyTrend.match(/data-gdp-year=/g)||[]).length,64);
+   assert.doesNotMatch(yoyTrend,/1961|港元|100\.9%/);
+  }else assert.equal(yoyTrend,undefined);
   const priceTrend=html.match(/<section[^>]*id="official-gdp-deflator"[\s\S]*?<\/section>/)?.[0];
   if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_deflator')){
    assert.match(priceTrend,/指數（2024 年＝100）/);
@@ -370,9 +415,9 @@ const hk=require('../scripts/publication/hk-csd');
   assert.match(html,/香港特別行政區政府擁有知識產權/);
   assert.match(html,/censtatd\.gov\.hk/);
   updateState({activeEconomyId:'USA'},'test/formal-series');
-  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|real|growth|per-capita|per-capita-real|per-capita-growth|deflator)"/);
+  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|real|growth|per-capita|per-capita-real|per-capita-growth|deflator|deflator-yoy)"/);
   updateState({activeEconomyId:'HKG',compareDataMode:'estimate'},'test/formal-series');
-  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|real|growth|per-capita|per-capita-real|per-capita-growth|deflator)"/);
+  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|real|growth|per-capita|per-capita-real|per-capita-growth|deflator|deflator-yoy)"/);
  }
  console.log('Formal research: exact C&SD rows and revision markers, deterministic replay, tamper rejection, rollback and profile trend verified.');
 })().catch(e=>{console.error(e);process.exitCode=1});

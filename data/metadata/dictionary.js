@@ -525,6 +525,38 @@ export const RECORDS = [
     "status": "formal-linked"
   },
   {
+    "id": "gdp_deflator_yoy",
+    "name": "GDP 平減指數按年變動率",
+    "shortName": "GDP 平減指數按年變動",
+    "unit": "%",
+    "priceBasis": "本地生產總值內含價格・按年變動",
+    "frequency": "年度",
+    "seriesCode": "310-31001/DEF/YoY_1dp_%_s",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": true,
+    "decimals": 1,
+    "definition": "GDP 平減指數相對上年的百分比變動，反映本地產出的整體價格變化。負值表示價格下降。",
+    "kind": "indicator",
+    "directorySourceId": "HK-CSD-GDP",
+    "providerCatalogIds": [],
+    "angleIds": [
+      "D14"
+    ],
+    "versions": [],
+    "stagedVersionRows": 0,
+    "formalCount": 64,
+    "approvedMappings": [
+      {
+        "indicatorId": "gdp_deflator_yoy",
+        "sourceId": "HK-CSD-GDP",
+        "seriesCode": "310-31001/DEF/YoY_1dp_%_s",
+        "methodologyId": "hk-csd-gdp-implicit-price-deflator-yoy",
+        "scopeKey": "hkg-domestic-economy"
+      }
+    ],
+    "status": "formal-linked"
+  },
+  {
     "id": "cpi_inflation",
     "name": "消費物價通脹率 (CPI)",
     "shortName": "通脹率 (CPI)",

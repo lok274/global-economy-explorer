@@ -62,7 +62,8 @@ function compactJsonLiterals(bytes,names){
    const fields=Object.entries(records).map(([key,value])=>{
     let encoded=JSON.stringify(value);
     if(key==='releases')encoded=packReleases(value);
-    if(key==='events'||key==='batches')encoded=packRecordRuns(value);
+    if(key==='events')encoded=packRecordRuns(value);
+    if(key==='batches')encoded=packBatches(value);
     return JSON.stringify(key)+':'+encoded;
    });
    const packed='{'+fields.join(',')+'}';
@@ -72,6 +73,17 @@ function compactJsonLiterals(bytes,names){
  });
  need(seen.size===names.length,'incomplete data module');
  return Buffer.from(output);
+}
+// Equal-width batches can share the column definitions of their series.
+function packBatches(batches){
+ const original=packRecordRuns(batches);
+ const width=batches[0]?.series?.length;
+ if(!width||!batches.every(b=>Array.isArray(b.series)&&b.series.length===width))return original;
+ const series=batches.flatMap(b=>b.series);
+ const headers=batches.map(batch=>({...batch,series:null}));
+ const compact='((rows,n)=>'+packRecordRuns(headers)+
+   '.map((b,i)=>({...b,series:rows.slice(i*n,(i+1)*n)})))('+packRecordRuns(series)+','+width+')';
+ return Buffer.byteLength(compact)<Buffer.byteLength(original)?compact:original;
 }
 // The detail path repeats the release ID and a digest prefix. Rebuild it
 // only when every path and field matches the canonical release layout.
@@ -179,6 +191,7 @@ function projectRuntimeFile(file,bytes,kind){
  if(kind==='asset'&&file==='data/partitions/published/reported.js')return compactPublication(bytes,'REPORTED_OBSERVATIONS');
  if(kind==='asset'&&file==='data/evidence-registry.js')return compactPublication(bytes,'EVIDENCE_REGISTRY');
  if((kind==='review'||kind==='asset')&&file==='data/catalog.js')return compactJsonLiterals(bytes,['INDICATORS','ECONOMY_IDENTITIES']);
+ if(kind==='lineage'&&file==='data/lineage-index.js')return compactJsonLiterals(bytes,['LINEAGE_INDEX']);
  if(kind==='security'&&file==='data/security-integrity.js')return compactJsonLiterals(bytes,['SECURITY_INTEGRITY']);
  if(kind==='governance'&&file==='data/governance-index.js')return compactJsonLiterals(bytes,['GOVERNANCE_INDEX']);
  if(file===SCOPE_FILE)return Buffer.from(PAGE_SCOPE_MODULE);

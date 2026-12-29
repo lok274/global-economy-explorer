@@ -58,6 +58,8 @@ ok(indIds('香港人均名義 GDP（港元）')==='gdp_pc_nominal_hkd'&&indIds('
 ok(indIds('香港人均實質 GDP（以環比物量計算）')==='gdp_pc_real_hkd'&&indIds('real GDP per capita')==='gdp_pc_real_hkd','chained GDP amount per person');
 ok(indIds('per capita real GDP growth')==='gdp_pc_growth','real growth per person stays distinct from amount');
 ok(['香港 GDP 平減指數','本地生產總值內含平減物價指數','implicit price deflator of GDP'].every(q=>indIds(q)==='gdp_deflator'),'annual GDP deflator');
+ok(['香港 GDP 平減指數按年變動率','本地生產總值內含平減物價指數按年變動率','GDP deflator YoY'].every(q=>indIds(q)==='gdp_deflator_yoy'),'annual percentage change of the GDP deflator');
+ok(indIds('GDP 平減指數、GDP 平減指數按年變動率及 CPI inflation')==='gdp_deflator,gdp_deflator_yoy,cpi_inflation','index, annual change and consumer inflation remain distinct');
 ok(indIds('GDP deflator and CPI inflation')==='gdp_deflator,cpi_inflation','GDP deflator and CPI remain separate');
 ok(indIds('香港人均實質 GDP 按年增長率')==='gdp_pc_growth'&&indIds('real GDP per capita growth')==='gdp_pc_growth','per capita real growth is distinct from aggregate GDP growth');
 ok(indIds('香港實質 GDP（以環比物量計算）')==='gdp_real_hkd'&&indIds('real GDP')==='gdp_real_hkd','annual chained value');

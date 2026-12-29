@@ -126,6 +126,20 @@
         "snapshotSha256": "c120d4c80f55290e7b0e3558f0ef7466065975b1b6b8c1fec0937b9c0a808e54"
       },
       "packetBase64": null
+    },
+    {
+      "id": "release-450b0aad1b30976891c7bbfd",
+      "policy": "hk-csd-gdp-1",
+      "plan": {
+        "kind": "promote",
+        "baseSha": "c6a49998ce7f23ed7f6d0e979253ceb4c380c32b",
+        "previousReleaseId": "release-965ac0aec4f254d46b8eb661",
+        "publicationDate": "2026-12-29",
+        "evidenceKey": "hk-csd-gdp-deflator-yoy-1962-2025-2026-11-13",
+        "evidenceSha256": "07ac89d6691c2d5450b5da21880a9f9fb6688ba9a526fc139296a2d93e08a79f",
+        "snapshotSha256": "0d922c0004d6883b59f54e5e367587645bc36fceeeb722fe34d3cf79d3629470"
+      },
+      "packetBase64": null
     }
   ]
 }
