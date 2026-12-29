@@ -665,17 +665,19 @@ export const RECORDS = [
       "CPI"
     ],
     "indicatorIds": [
-      "cpi_inflation"
+      "cpi_inflation",
+      "gdp_deflator"
     ],
     "partialSourceIds": [],
     "candidateSourceIds": [
+      "HK-CSD-GDP",
       "S3"
     ],
     "registeredSeries": [
       "FP.CPI.TOTL.ZG"
     ],
     "registeredVersionCount": 2,
-    "formalObservationCount": 0,
+    "formalObservationCount": 65,
     "counts": {
       "not_started": 0,
       "overview": 0,
@@ -689,7 +691,7 @@ export const RECORDS = [
     },
     "auditSummary": "CPI、餐飲故事、電力價格",
     "nextStep": "核心／分項 CPI、工資物價及發布版本",
-    "status": "staging"
+    "status": "formal-linked"
   },
   {
     "kind": "angle",

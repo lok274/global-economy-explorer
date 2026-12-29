@@ -61,7 +61,8 @@ function compactJsonLiterals(bytes,names){
   if(name==='GOVERNANCE_INDEX'){
    const fields=Object.entries(records).map(([key,value])=>{
     let encoded=JSON.stringify(value);
-    if(['releases','events','batches'].includes(key))encoded=packRecordRuns(value);
+    if(key==='releases')encoded=packReleases(value);
+    if(key==='events'||key==='batches')encoded=packRecordRuns(value);
     return JSON.stringify(key)+':'+encoded;
    });
    const packed='{'+fields.join(',')+'}';
@@ -71,6 +72,21 @@ function compactJsonLiterals(bytes,names){
  });
  need(seen.size===names.length,'incomplete data module');
  return Buffer.from(output);
+}
+// The detail path repeats the release ID and a digest prefix. Rebuild it
+// only when every path and field matches the canonical release layout.
+function packReleases(releases){
+ const original=packRecordRuns(releases);
+ const prefix='data/governance/releases/';
+ const canonical=releases.every(({id,detail})=>{
+  if(typeof detail?.sha256!=='string')return false;
+  const path=prefix+id+'-'+detail.sha256.slice(0,16)+'.json';
+  return JSON.stringify(detail)===JSON.stringify({path,sha256:detail.sha256});
+ });
+ if(!canonical)return original;
+ const rows=releases.map(row=>({...row,detail:row.detail.sha256}));
+ const compact=packRecordRuns(rows)+'.map(r=>({...r,detail:{path:'+JSON.stringify(prefix)+'+r.id+"-"+r.detail.slice(0,16)+".json",sha256:r.detail}}))';
+ return Buffer.byteLength(compact)<Buffer.byteLength(original)?compact:original;
 }
 // Keep a single literal for shared fields in each run of annual observations
 // or citations. Each map call creates fresh objects, including nested locators.

@@ -23,6 +23,7 @@ const M12_INDICATOR_ALIASES={
  gdp_real_hkd:['實質 GDP','香港實質本地生產總值','環比物量','实际 GDP','real GDP','chained dollar GDP'],
  gdp_growth:['實質 GDP 增長','實質 GDP 增長率','實質 GDP 按年增長率','GDP增長率','GDP增长率','GDP增長','GDP增长','經濟增長率','经济增长率','real GDP growth','GDP growth','實質增長率','实际GDP增长率'],
  gdp_pc_ppp:['人均 GDP PPP','PPP人均GDP','人均GDP（購買力平價）','GDP per capita PPP','PPP GDP per capita'],
+ gdp_deflator:['本地生產總值的內含平減物價指數','GDP 內含平減物價指數','GDP 平減物價指數','GDP 平减指数','GDP deflator','implicit price deflator of GDP','GDP implicit price deflator'],
  cpi_inflation:['通脹率','通膨率','通胀率','通脹','通膨','通胀','inflation rate','CPI inflation','inflation','消費物價通脹'],
  unemployment:['失業率','失业率','unemployment rate','unemployment'],
  services_share:['服務業佔GDP比重','服务业占GDP比重','服務業比重','服务业比重','services share','services value added','services % of GDP'],

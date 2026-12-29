@@ -1,0 +1,538 @@
+{
+  "tableId": "310-31001",
+  "url": "https://www.censtatd.gov.hk/api/get.php?id=310-31001&lang=en&full_series=1",
+  "releaseDate": "2026-11-13",
+  "releaseCalendar": "https://www.censtatd.gov.hk/en/scode250.html",
+  "retrievedAt": "2026-12-28T06:28:39+00:00",
+  "attribution": "Source: Census and Statistics Department website, Hong Kong Special Administrative Region Government. The Government owns the intellectual property rights. 65 annual implicit GDP price deflator index rows and selected metadata extracted from the original response. Figures and markers are unchanged.",
+  "termsUrl": "https://www.censtatd.gov.hk/en/page_31.html",
+  "responseSha256": "dcc570c765cd141404099b18217b7b4700abde9682fd0905b2d75ad1c02013ea",
+  "header": {
+    "title": "Gross Domestic Product (GDP), implicit price deflator of GDP and per capita GDP",
+    "tablenote": [
+      "r Revised figure"
+    ]
+  },
+  "dataSet": [
+    {
+      "freq": "Y",
+      "period": "1961",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 6.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1962",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 6.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1963",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 6.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1964",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1965",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 7.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1966",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 7.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1967",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 7.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1968",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 7.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1969",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 8.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1970",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 9.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1971",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 9.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1972",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 10.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1973",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 12.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1974",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 13.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1975",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 14.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1976",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 15.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1977",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 16.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1978",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 17.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1979",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 20.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1980",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 23.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1981",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 26.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1982",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 29,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1983",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 30.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1984",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 33.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1985",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 35,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1986",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 36.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1987",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 39.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1988",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 42.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1989",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 48.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1990",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 52,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1991",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 56.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1992",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 62.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1993",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 67.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1994",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 72,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1995",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 74.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1996",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 79.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1997",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 83.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1998",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 85,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "1999",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 81.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2000",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 78.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2001",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 77.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2002",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 74.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2003",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 70.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2004",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 67.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2005",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 67.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2006",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 67.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2007",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 69.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2008",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 70.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2009",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 69.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2010",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 70.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2011",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 72.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2012",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 75.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2013",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 76.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2014",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 79,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2015",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 81.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2016",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 83.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2017",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 85.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2018",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 88.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2019",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 90.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2020",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 91.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2021",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 91.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2022",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 93.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2023",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 96,
+      "sd_value": ""
+    },
+    {
+      "freq": "Y",
+      "period": "2024",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 100,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Y",
+      "period": "2025",
+      "sv": "DEF",
+      "svDesc": "Index (Year 2024=100)",
+      "figure": 100.9,
+      "sd_value": "r"
+    }
+  ]
+}

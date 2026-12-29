@@ -107,6 +107,15 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
  assert.equal(projectRuntimeFile(govFile,govSource,'asset'),govSource);
  assert.throws(()=>projectRuntimeFile(govFile,Buffer.from('const GOVERNANCE_INDEX = {"a":1,"a":2};\n'),'governance'),/canonical/);
  const originalGovernance=await import('../'+govFile);
+ // Preserve nonstandard paths rather than guessing a canonical file name.
+ const custom=structuredClone(originalGovernance.GOVERNANCE_INDEX);
+ if(custom.releases.length){
+  custom.releases[0].detail.path='data/governance/releases/custom.json';
+  const fixture=Buffer.from('const GOVERNANCE_INDEX = '+JSON.stringify(custom,null,2)+';\nexport { GOVERNANCE_INDEX };\n');
+  const encoded=projectRuntimeFile(govFile,fixture,'governance');
+  const restored=await import('data:text/javascript;base64,'+encoded.toString('base64'));
+  assert.deepEqual(restored.GOVERNANCE_INDEX,custom);
+ }
  const catalog=await import('../data/catalog.js');let checkedCopies=0;
  const fixture=rows=>Buffer.from('const RESEARCH_ANGLE_CATALOG = '+rows+';\n');
  assert.throws(()=>projectAngles(fixture('[{"x":1,"x":2}]')),/canonical/);

@@ -493,6 +493,38 @@ export const RECORDS = [
     "status": "formal-linked"
   },
   {
+    "id": "gdp_deflator",
+    "name": "本地生產總值內含平減物價指數",
+    "shortName": "GDP 平減指數",
+    "unit": "指數（2024 年＝100）",
+    "priceBasis": "本地生產總值內含價格",
+    "frequency": "年度",
+    "seriesCode": "310-31001/DEF/Index_2024_100",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": false,
+    "decimals": 1,
+    "definition": "反映本地生產的最終貨物及服務整體價格水平，以 2024 年為 100。指數 100.9 表示價格水平較基準年高 0.9%。",
+    "kind": "indicator",
+    "directorySourceId": "HK-CSD-GDP",
+    "providerCatalogIds": [],
+    "angleIds": [
+      "D14"
+    ],
+    "versions": [],
+    "stagedVersionRows": 0,
+    "formalCount": 65,
+    "approvedMappings": [
+      {
+        "indicatorId": "gdp_deflator",
+        "sourceId": "HK-CSD-GDP",
+        "seriesCode": "310-31001/DEF/Index_2024_100",
+        "methodologyId": "hk-csd-gdp-implicit-price-deflator",
+        "scopeKey": "hkg-domestic-economy"
+      }
+    ],
+    "status": "formal-linked"
+  },
+  {
     "id": "cpi_inflation",
     "name": "消費物價通脹率 (CPI)",
     "shortName": "通脹率 (CPI)",
