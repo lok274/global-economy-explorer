@@ -160,6 +160,33 @@ const hk=require('../scripts/publication/hk-csd');
  const restorePC=await p.prepareRelease(full,{...pcGrowthIntent,kind:'rollback',target:withPerCapita.activeId,baseSha:'4'.repeat(40)});
  assert.deepEqual((await p.replay(restorePC.ledger)).bundle,withPerCapita.bundle);
 
+ const realIntent={...pcGrowthIntent,target:hk.REAL_KEY,baseSha:'5'.repeat(40)};
+ const withReal=await p.prepareRelease(full,realIntent);
+ const volumeSource=require('../scripts/publication/sources/hk-real-gdp-1961-2025.json');
+ const volume=p.rows(withReal.bundle).filter(o=>o.indicatorId==='gdp_real_hkd');
+ assert.equal(volumeSource.responseSha256,pcSource.responseSha256);
+ assert.equal(volume.length,65);
+ assert.deepEqual(p.counts(withReal.bundle),{reported:323,estimate:0,forecast:0});
+ assert.deepEqual(withReal.ledger.transactions.slice(0,-1),full.ledger.transactions);
+ assert.deepEqual(p.rows(withReal.bundle).filter(o=>o.indicatorId!=='gdp_real_hkd'),p.rows(full.bundle));
+ for(const [index,o] of volume.entries()){
+  const year=1961+index,raw=volumeSource.dataSet[index];
+  assert.deepEqual([raw.freq,raw.sv,raw.svDesc,raw.period,raw.sd_value],
+    ['Y','CON','HK$ million',String(year),year>=2024?'r':'']);
+  assert.deepEqual([o.year,o.rawValue,o.value,o.unit,o.currency,o.baseYear,o.priceBasis],
+    [year,raw.figure,raw.figure,'百萬港元','HKD',2024,'環比物量（2024 年參照）']);
+  assert.deepEqual(o.qualityNotes,[raw.sd_value==='r'?'修訂數字（原表標記 r）':'原表未加修訂標記']);
+  const cite=withReal.bundle.citations.find(c=>c.id===o.primaryCitationId);
+  assert.equal(cite.target.id,o.id);
+  assert.equal(cite.locator.seriesCode,'310-31001/CON/Raw_M_hkd_d');
+  assert.equal(cite.sourceRef,o.sourceRef);
+ }
+ assert.deepEqual([volume[0].value,volume[63].value,volume[64].value],[118642,3186526,3301474]);
+ assert.deepEqual(p.generated(await p.replay(withReal.ledger)),p.generated(withReal));
+ await assert.rejects(()=>p.prepareRelease(withReal,realIntent),/already active/);
+ const restoreReal=await p.prepareRelease(withReal,{...realIntent,kind:'rollback',target:full.activeId,baseSha:'6'.repeat(40)});
+ assert.deepEqual((await p.replay(restoreReal.ledger)).bundle,full.bundle);
+
  const live=await p.verifyReleaseGate();
  const {REPORTED_OBSERVATIONS}=await import('../data/partitions/published/reported.js');
  const {EVIDENCE_REGISTRY}=await import('../data/evidence-registry.js');
@@ -187,6 +214,18 @@ const hk=require('../scripts/publication/hk-csd');
   const {prepareTeachingGroups}=await import('../data/repositories/teaching.js');
   await prepareTeachingGroups(['profiles','research']);
   const html=renderProfileView();
+  const realTrend=html.match(/<section[^>]*id="official-gdp-real"[\s\S]*?<\/section>/)?.[0];
+  if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_real_hkd')){
+   assert.match(realTrend,/以 2024 年環比物量計算/);
+   assert.match(realTrend,/1961 年：118,642/);
+   assert.match(realTrend,/2025 年：3,301,474.*修訂數字/);
+   assert.match(realTrend,/id="gdp-real-range"/);
+   assert.match(realTrend,/完整歷史（1961–2025）/);
+   assert.match(realTrend,/近年（2015–2025）/);
+   assert.equal((realTrend.match(/<circle\b/g)||[]).length,65);
+   assert.equal((realTrend.match(/data-gdp-year=/g)||[]).length,65);
+   assert.doesNotMatch(realTrend,/增長率|人均|當時市價/);
+  }else assert.equal(realTrend,undefined);
   const pcTrend=html.match(/<section[^>]*id="official-gdp-per-capita-growth"[\s\S]*?<\/section>/)?.[0];
   if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_pc_growth')){
    assert.match(pcTrend,/人均實質 GDP 按年增長率 1962至2025年趨勢折線圖/);

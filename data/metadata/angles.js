@@ -615,17 +615,19 @@ export const RECORDS = [
       "經濟周期"
     ],
     "indicatorIds": [
-      "gdp_growth"
+      "gdp_growth",
+      "gdp_real_hkd"
     ],
     "partialSourceIds": [],
     "candidateSourceIds": [
+      "HK-CSD-GDP",
       "S3"
     ],
     "registeredSeries": [
       "NY.GDP.MKTP.KD.ZG"
     ],
     "registeredVersionCount": 2,
-    "formalObservationCount": 64,
+    "formalObservationCount": 129,
     "counts": {
       "not_started": 0,
       "overview": 0,
