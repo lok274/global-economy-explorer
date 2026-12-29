@@ -5,10 +5,10 @@ export const METADATA_INDEX = {
   "scope": "public-metadata-only",
   "ledger": {
     "path": "data/publication-ledger.json",
-    "sha256": "dfb3148daad94af293e8c2e80267e962c92e89cacee88a6abfe1fe9d68cc05c3",
-    "bytes": 2961
+    "sha256": "4f7c6ba1f70067ce862acd8a83ae381a7b849723b7ce37c7aad6c5bb8389041c",
+    "bytes": 3562
   },
-  "activeReleaseId": "release-44bfb5c165f770b8514fa4a6",
+  "activeReleaseId": "release-d340472a269491aa0f41bc3a",
   "coverageStatus": {
     "not_started": "未建立專屬記錄",
     "overview": "概覽／候選文字",
@@ -20,7 +20,7 @@ export const METADATA_INDEX = {
   "counts": {
     "datasets": 19,
     "sources": 47,
-    "indicators": 52,
+    "indicators": 53,
     "angles": 100,
     "terms": 19,
     "schemas": 5,
@@ -28,13 +28,13 @@ export const METADATA_INDEX = {
     "series": 5,
     "versionedObservations": 1430,
     "missing": 6,
-    "formal": 194,
+    "formal": 258,
     "claims": 0,
     "mappedAngles": 48,
     "stagedAngles": 5,
     "formalLinkedAngles": 2,
     "registeredIndicators": 5,
-    "approvedMappings": 3,
+    "approvedMappings": 4,
     "coverage": {
       "not_started": 286,
       "overview": 208,
@@ -50,13 +50,13 @@ export const METADATA_INDEX = {
   "inputs": [
     {
       "path": "data/catalog.js",
-      "sha256": "ed8932ab4d6c1edcf2be2c69527137f2130cd4b7b2349e8bb517d0ef1fb1ee97",
-      "bytes": 64870
+      "sha256": "8e745cb9448bc7c22f2c40f5e0d45e32bad70990e013dba0111e32fa600d92b0",
+      "bytes": 64528
     },
     {
       "path": "data/research-angles.js",
-      "sha256": "d2f05d84789a4c3377d6a77162631d76878830372fab7a67847cc2d1157b6852",
-      "bytes": 73351
+      "sha256": "7080e16d31d79c94cef26ca8635257199c800b6e796154c97e0c3695f612b68f",
+      "bytes": 73374
     },
     {
       "path": "data/research-coverage.js",
@@ -65,18 +65,18 @@ export const METADATA_INDEX = {
     },
     {
       "path": "data/partition-inventory.json",
-      "sha256": "57403d1338e77e26c96ad55d5389d752126c82747bae4cd65152a867bbb17ea4",
+      "sha256": "8ff84975cfd779936cfc00cb269e101a062d3ccd018aa6d9a70846ad9113b3c6",
       "bytes": 11171
     },
     {
       "path": "data/lineage-index.js",
-      "sha256": "b41d1f7c2136e9775d9b1e6086ffbec5ff4c723b62e306ee8c6b72166b062945",
-      "bytes": 33146
+      "sha256": "0424b4179eea14800e148fb73d540dc1987ca4d03c5d59b7e2f34eb0a8d8004b",
+      "bytes": 33848
     },
     {
       "path": "data/publication-state.js",
-      "sha256": "ebe2549e30dedbebf730c59f436feab3820aaa1aaf5f4c1ddcd778b927cca2e9",
-      "bytes": 1198
+      "sha256": "d6416f3d0142b2695dce83fac38431fa2e8a58dfff555324c198061e6fb42b25",
+      "bytes": 1426
     },
     {
       "path": "schemas/evidence-bundle.schema.json",
@@ -87,18 +87,18 @@ export const METADATA_INDEX = {
   "partitions": [
     {
       "path": "data/metadata/datasets.js",
-      "sha256": "8241be2a2275907b7d1299e0db65e484b925bf299cfe22bc1de066a6b93ef6d3",
-      "bytes": 49070
+      "sha256": "ce5cec28ee40ed13bb3d4c48db441f72cfba9f6bc7898d27800e47aba63c2eb6",
+      "bytes": 49093
     },
     {
       "path": "data/metadata/dictionary.js",
-      "sha256": "f3a222f840e1b91027b5c3dd29b63ced428d74485b897ecbfc6335c0c281989a",
-      "bytes": 66400
+      "sha256": "e28eb946af5b708f5dee001a92643365c0d24e2549d5c9d6179c8f3401d2610f",
+      "bytes": 67461
     },
     {
       "path": "data/metadata/angles.js",
-      "sha256": "330348317175a78cc2403dd07cac16815215cba63ce2d24296d588c409b305db",
-      "bytes": 117594
+      "sha256": "78b03f1c403eef37a76c4bedd62f889f246ae5a29bb6f3e4fa302716beb3763d",
+      "bytes": 117618
     },
     {
       "path": "data/metadata/reference.js",

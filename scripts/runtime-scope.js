@@ -149,7 +149,18 @@ function compactPublication(bytes,name){
   '{"sources":'+JSON.stringify(data.sources)+',"citations":'+packRecordRuns(data.citations)+',"claims":'+JSON.stringify(data.claims)+'}';
  return Buffer.from(source.slice(0,start+prefix.length)+packed+source.slice(end));
 }
+// Only the governance console reads the release summary without the series
+// mappings. Keep that copy independent of the growing indicator catalogue.
+function governanceState(bytes){
+ const source=bytes.toString('utf8');
+ const match=/^const PUBLICATION_STATE = Object\.freeze\((\{[\s\S]*?\})\);$/m.exec(source);
+ need(match&&Buffer.from(source).equals(bytes),'unexpected publication state');
+ const state=JSON.parse(match[1]);
+ need(JSON.stringify(state,null,2)===match[1],'expected canonical publication state');
+ return Buffer.from('const PUBLICATION_STATE = Object.freeze('+JSON.stringify(state)+');\nexport { PUBLICATION_STATE };\n');
+}
 function projectRuntimeFile(file,bytes,kind){
+ if(kind==='governance'&&file==='data/publication-state.js')return governanceState(bytes);
  if(kind==='asset'&&file==='data/partitions/published/reported.js')return compactPublication(bytes,'REPORTED_OBSERVATIONS');
  if(kind==='asset'&&file==='data/evidence-registry.js')return compactPublication(bytes,'EVIDENCE_REGISTRY');
  if((kind==='review'||kind==='asset')&&file==='data/catalog.js')return compactJsonLiterals(bytes,['INDICATORS','ECONOMY_IDENTITIES']);

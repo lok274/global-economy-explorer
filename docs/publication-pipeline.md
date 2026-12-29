@@ -20,13 +20,17 @@
 
 同一份 2026 年 12 月 28 日擷取的原表提供 1961–2025 年共 65 筆人均名義 GDP。選取年度（Y）、按當時市價計算的人均 GDP（CURPGDP）及每人港元（HK$），直接照錄政府公布的金額。1961–2023 年修訂欄留白，2024、2025 年標 r。研究頁預設顯示完整歷史，可獨立切換至 2015–2025 年，展開逐年表可查閱全部金額及標記。
 
+## 香港人均實質 GDP 按年增長率
+
+採用同一份 2026 年 12 月 28 日擷取的表 310-31001，選取年度（Y）、人均實質 GDP（CONPGDP）及按年百分比（Year-on-year % change）。直接照錄政府公布的增長率，顯示至一位小數。1961 年標為 N.A.，有效紀錄由 1962 年開始，至 2025 年共 64 筆。1962–2023 年修訂欄留白，2024 及 2025 年標 r。圖表預設顯示完整歷史，可獨立切換至 2015–2025 年，逐年表保留所有年份。
+
 ## 本機預覽及暫存
 
 以當時可信的 `gh-pages` SHA 作為 `BASE_SHA`，並以實際發布日期替換 `YYYY-MM-DD`。在獨立分支執行。先執行預覽核對來源、金額及正式分區，再執行暫存。程式會以一次 Git 補丁暫存正式分區和交易紀錄，隨即離線重播核對。暫存命令只修改本機分支。
 
 ```text
-node scripts/wdi-publication.js preview-add hk-csd-gdp-pc-1961-2025-2026-11-13 BASE_SHA YYYY-MM-DD
-node scripts/wdi-publication.js stage-add hk-csd-gdp-pc-1961-2025-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js preview-add hk-csd-gdp-pc-real-growth-1962-2025-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js stage-add hk-csd-gdp-pc-real-growth-1962-2025-2026-11-13 BASE_SHA YYYY-MM-DD
 node scripts/wdi-publication.js verify-chain BASE_SHA
 npm run maintenance:prepare
 npm run maintenance:apply

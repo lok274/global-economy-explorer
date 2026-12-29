@@ -139,7 +139,8 @@ export const RECORDS = [
     ],
     "indicatorIds": [
       "gdp_pc_ppp",
-      "gdp_pc_nominal_hkd"
+      "gdp_pc_nominal_hkd",
+      "gdp_pc_growth"
     ],
     "partialSourceIds": [
       "B19",
@@ -152,7 +153,7 @@ export const RECORDS = [
     ],
     "registeredSeries": [],
     "registeredVersionCount": 0,
-    "formalObservationCount": 65,
+    "formalObservationCount": 129,
     "counts": {
       "not_started": 0,
       "overview": 0,

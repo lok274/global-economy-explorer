@@ -214,6 +214,38 @@ export const RECORDS = [
     "status": "formal-linked"
   },
   {
+    "id": "gdp_pc_growth",
+    "name": "人均實質 GDP 按年增長率",
+    "shortName": "人均實質 GDP 增長率",
+    "unit": "%",
+    "priceBasis": "不變價格・按年實質變動",
+    "frequency": "年度",
+    "seriesCode": "310-31001/CONPGDP/YoY_1dp_%_s",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": true,
+    "decimals": 1,
+    "definition": "香港政府統計處公布的人均實質本地生產總值相對上年的百分比變化，已扣除價格變動。負值代表每人平均實質產出下降。",
+    "kind": "indicator",
+    "directorySourceId": "HK-CSD-GDP",
+    "providerCatalogIds": [],
+    "angleIds": [
+      "A03"
+    ],
+    "versions": [],
+    "stagedVersionRows": 0,
+    "formalCount": 64,
+    "approvedMappings": [
+      {
+        "indicatorId": "gdp_pc_growth",
+        "sourceId": "HK-CSD-GDP",
+        "seriesCode": "310-31001/CONPGDP/YoY_1dp_%_s",
+        "methodologyId": "hk-csd-gdp-per-capita-chain-volume-yoy",
+        "scopeKey": "hkg-domestic-economy"
+      }
+    ],
+    "status": "formal-linked"
+  },
+  {
     "id": "gdp_pc_ppp",
     "name": "人均 GDP（購買力平價 PPP）",
     "shortName": "人均 GDP (PPP)",

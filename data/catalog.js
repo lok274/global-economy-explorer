@@ -11,6 +11,7 @@ const CLAIM_TYPES = {
   illustrative_case: { label: '教學示例', en: 'illustrative_case', desc: '為說明機制而設的簡化示例，與真實觀測清楚分離' }
 };
 
+const BASIC_SOURCE_CYCLE = "按法規／制度或資料版本更新；2026-12-17 覆核";
 const SOURCES = {
   'HK-CSD-GDP': { id: 'HK-CSD-GDP', org: '香港特別行政區政府統計處', dataset: '本地生產總值（表 310-31001）', scope: '香港本地生產總值及相關序列', url: 'https://www.censtatd.gov.hk/tc/web_table.html?id=310-31001', cycle: '季度發布及修訂' },
   S1: { id: 'S1', org: '世界銀行 World Bank', dataset: 'World Development Indicators (WDI)', scope: '宏觀經濟、人口、產業、教育及基建跨國統計', url: 'https://datatopics.worldbank.org/world-development-indicators/', cycle: '季度／年度修訂' },
@@ -36,29 +37,29 @@ const SOURCES = {
   S26: { id: 'S26', org: 'UNESCO / Pew Research Center / Reuters Institute', dataset: '文化遺產、宗教多元分布與數碼新聞媒體研究報告', scope: '語言文化保育、宗教人口與政教互動、社交平台資訊消費及媒體信任結構', url: 'https://reutersinstitute.politics.ox.ac.uk/', cycle: '年度／專題調查' },
   S27: { id: 'S27', org: 'OECD / 聯合國氣候公約 (UNFCCC) / 各地長期發展藍圖', dataset: 'Future of Work、AI 勞動轉型、淨零路線圖及長期規劃文件', scope: '政策願景目標、AI 與自動化職業轉型、能源減碳路徑及人口預測不確定性', url: 'https://www.oecd.org/en/topics/future-of-work.html', cycle: '年度／依長期政策修訂' },
   S28: { id: 'S28', org: 'UN Women / ILO / OECD Time Use', dataset: '無酬照顧時間使用調查及數碼平台勞動規管資料庫', scope: '無酬家務與照顧工時、性別時間落差、非標準合約及數碼平台零工保障條文', url: 'https://ilostat.ilo.org/topics/informality/', cycle: '五年期／依專題調查' },
-  B01: {"id":"B01","org":"印尼 BPIP 憲制文件庫","dataset":"1945 年印尼共和國憲法","scope":"第 1、4、18 條：單一制、總統行政權與地方自治","url":"https://jdih.bpip.go.id/common/dokumen/the1945constitutionoftherepublicofindonesiaofficial.pdf","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B02: {"id":"B02","org":"歐洲中央銀行 ECB","dataset":"Bulgaria joins the euro area","scope":"2026-01-01：保加利亞加入歐元區，歐元區增至 21 國","url":"https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr260101~c830245e42.en.html","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B03: {"id":"B03","org":"歐盟統計局 Eurostat","dataset":"Country codes and protocol order","scope":"EU27_2020 地理代碼及固定成員統計口徑","url":"https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Tutorial%3ACountry_codes_and_protocol_order","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B04: {"id":"B04","org":"香港特別行政區政府","dataset":"《基本法》第五章","scope":"第 116 條：單獨關稅地區","url":"https://www.basiclaw.gov.hk/en/basiclaw/chapter5.html/index.html","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B05: {"id":"B05","org":"香港金融管理局 HKMA","dataset":"How does the LERS work?","scope":"聯繫匯率制度及兌換保證","url":"https://www.hkma.gov.hk/eng/key-functions/money/linked-exchange-rate-system/how-does-the-lers-work","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B06: {"id":"B06","org":"新加坡總檢察署 Singapore Statutes Online","dataset":"Constitution of the Republic of Singapore","scope":"第 3 條共和國身分及行政、國會架構","url":"https://sso.agc.gov.sg/Act/CONS1963?WholeDoc=1","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B07: {"id":"B07","org":"新加坡金融管理局 MAS","dataset":"Singapore's Monetary Policy Framework","scope":"S$NEER 一籃子、區間及斜率架構","url":"https://www.mas.gov.sg/monetary-policy/singapores-monetary-policy-framework","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B08: {"id":"B08","org":"日本參議院","dataset":"The Constitution of Japan","scope":"第 1、65–67 條：天皇象徵地位與議會內閣制","url":"https://www.sangiin.go.jp/eng/law/tcoj/index.htm","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B09: {"id":"B09","org":"美國政府 USA.gov","dataset":"Branches of the U.S. government","scope":"聯邦行政、立法與司法分立","url":"https://www.usa.gov/branches-of-government","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B10: {"id":"B10","org":"美國經濟分析局 BEA","dataset":"Geographic coverage of U.S. economic accounts","scope":"國民收入及產品帳與國際交易帳的地理覆蓋差異","url":"https://www.bea.gov/help/faq/1188","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B11: {"id":"B11","org":"中華人民共和國政府","dataset":"Constitution of the People's Republic of China","scope":"第 1、2、3 條及國家機構章：國家性質與人民代表大會制度","url":"https://english.www.gov.cn/archive/lawsregulations/201911/20/content_WS5ed8856ec6d0b3f0e9499913.html","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B12: {"id":"B12","org":"中國國家統計局 NBS","dataset":"2025 年國民經濟和社會發展統計公報","scope":"2025 年公報的統計涵蓋範圍及註釋","url":"https://www.stats.gov.cn/english/PressRelease/202602/t20260228_1962661.html?mode=light","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B13: {"id":"B13","org":"德國聯邦司法部法例庫","dataset":"Basic Law for the Federal Republic of Germany","scope":"第 20、50、63 條：聯邦制度、聯邦參議院與總理選任","url":"https://www.gesetze-im-internet.de/englisch_gg/englisch_gg.html","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B14: {"id":"B14","org":"印度立法部","dataset":"Constitution of India","scope":"第 1 條、中央及各邦立法與行政架構","url":"https://www.legislative.gov.in/static/uploads/2025/07/359f70a69695affb9d72f8393102bd2e.pdf","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B15: {"id":"B15","org":"巴西總統府法例庫","dataset":"Constituição da República Federativa do Brasil","scope":"第 1、76 條：聯邦共和國與總統行政權","url":"https://www4.planalto.gov.br/legislacao/legis-federal/constituicao","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B16: {"id":"B16","org":"墨西哥眾議院","dataset":"Constitución Política de los Estados Unidos Mexicanos","scope":"第 40、80 條：聯邦共和國及總統行政權","url":"https://www.diputados.gob.mx/sedia/sia/spi/SAPI-ASS-03-25/SAPI-ASS-03.33-25_CPEUM_2024.pdf#page=65","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B17: {"id":"B17","org":"沙特阿拉伯政府","dataset":"Government mechanism / Basic Law of Governance","scope":"《基本法》第 5 條：君主制","url":"https://my.gov.sa/en/content/govmechanism","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B18: {"id":"B18","org":"南非政府","dataset":"Constitution of the Republic of South Africa — Chapter 5","scope":"第 83–86 條：總統身分、行政權及國民議會選出機制","url":"https://www.gov.za/documents/constitution/constitution-republic-south-africa-1996-chapter-5-president-and-national","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B19: {"id":"B19","org":"國際貨幣基金組織 IMF","dataset":"World Economic Outlook, October 2026","scope":"統計附錄表 B／C（經濟體分類）、線上附錄表 F（特別報告期間）","url":"https://www.imf.org/en/Publications/WEO/issues/2026/10/13/world-economic-outlook-october-2026","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B20: {"id":"B20","org":"印度統計及計劃執行部 MoSPI","dataset":"GDP estimates FY 2025–26 (5 June 2026)","scope":"印度官方國民帳財政年度發表口徑","url":"https://www.mospi.gov.in/uploads/latestreleasesfiles/1780656381622-Press%20Note%20on%20GDP%20Estimates%20for%20Q4%202025-26%20and%20PE%20FY%202025-26_F.pdf","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B21: {"id":"B21","org":"EUR-Lex 歐盟法律資料庫","dataset":"Treaty on European Union, Article 5","scope":"歐盟權限授權原則","url":"https://eur-lex.europa.eu/eli/treaty/teu_2016/art_5/oj/eng","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B22: {"id":"B22","org":"歐盟官方網站","dataset":"Facts and figures on the European Union","scope":"27 個成員國及歐盟機構架構","url":"https://european-union.europa.eu/principles-countries-history/facts-and-figures-european-union_en","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"},
-  B23: {"id":"B23","org":"香港特別行政區政府","dataset":"《基本法》第四章","scope":"政治體制：行政長官、行政機關、立法會及司法機關","url":"https://www.basiclaw.gov.hk/en/basiclaw/chapter4.html","cycle":"按法規／制度或資料版本更新；2026-12-17 覆核"}
+  B01: {"id":"B01","org":"印尼 BPIP 憲制文件庫","dataset":"1945 年印尼共和國憲法","scope":"第 1、4、18 條：單一制、總統行政權與地方自治","url":"https://jdih.bpip.go.id/common/dokumen/the1945constitutionoftherepublicofindonesiaofficial.pdf","cycle":BASIC_SOURCE_CYCLE},
+  B02: {"id":"B02","org":"歐洲中央銀行 ECB","dataset":"Bulgaria joins the euro area","scope":"2026-01-01：保加利亞加入歐元區，歐元區增至 21 國","url":"https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr260101~c830245e42.en.html","cycle":BASIC_SOURCE_CYCLE},
+  B03: {"id":"B03","org":"歐盟統計局 Eurostat","dataset":"Country codes and protocol order","scope":"EU27_2020 地理代碼及固定成員統計口徑","url":"https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Tutorial%3ACountry_codes_and_protocol_order","cycle":BASIC_SOURCE_CYCLE},
+  B04: {"id":"B04","org":"香港特別行政區政府","dataset":"《基本法》第五章","scope":"第 116 條：單獨關稅地區","url":"https://www.basiclaw.gov.hk/en/basiclaw/chapter5.html/index.html","cycle":BASIC_SOURCE_CYCLE},
+  B05: {"id":"B05","org":"香港金融管理局 HKMA","dataset":"How does the LERS work?","scope":"聯繫匯率制度及兌換保證","url":"https://www.hkma.gov.hk/eng/key-functions/money/linked-exchange-rate-system/how-does-the-lers-work","cycle":BASIC_SOURCE_CYCLE},
+  B06: {"id":"B06","org":"新加坡總檢察署 Singapore Statutes Online","dataset":"Constitution of the Republic of Singapore","scope":"第 3 條共和國身分及行政、國會架構","url":"https://sso.agc.gov.sg/Act/CONS1963?WholeDoc=1","cycle":BASIC_SOURCE_CYCLE},
+  B07: {"id":"B07","org":"新加坡金融管理局 MAS","dataset":"Singapore's Monetary Policy Framework","scope":"S$NEER 一籃子、區間及斜率架構","url":"https://www.mas.gov.sg/monetary-policy/singapores-monetary-policy-framework","cycle":BASIC_SOURCE_CYCLE},
+  B08: {"id":"B08","org":"日本參議院","dataset":"The Constitution of Japan","scope":"第 1、65–67 條：天皇象徵地位與議會內閣制","url":"https://www.sangiin.go.jp/eng/law/tcoj/index.htm","cycle":BASIC_SOURCE_CYCLE},
+  B09: {"id":"B09","org":"美國政府 USA.gov","dataset":"Branches of the U.S. government","scope":"聯邦行政、立法與司法分立","url":"https://www.usa.gov/branches-of-government","cycle":BASIC_SOURCE_CYCLE},
+  B10: {"id":"B10","org":"美國經濟分析局 BEA","dataset":"Geographic coverage of U.S. economic accounts","scope":"國民收入及產品帳與國際交易帳的地理覆蓋差異","url":"https://www.bea.gov/help/faq/1188","cycle":BASIC_SOURCE_CYCLE},
+  B11: {"id":"B11","org":"中華人民共和國政府","dataset":"Constitution of the People's Republic of China","scope":"第 1、2、3 條及國家機構章：國家性質與人民代表大會制度","url":"https://english.www.gov.cn/archive/lawsregulations/201911/20/content_WS5ed8856ec6d0b3f0e9499913.html","cycle":BASIC_SOURCE_CYCLE},
+  B12: {"id":"B12","org":"中國國家統計局 NBS","dataset":"2025 年國民經濟和社會發展統計公報","scope":"2025 年公報的統計涵蓋範圍及註釋","url":"https://www.stats.gov.cn/english/PressRelease/202602/t20260228_1962661.html?mode=light","cycle":BASIC_SOURCE_CYCLE},
+  B13: {"id":"B13","org":"德國聯邦司法部法例庫","dataset":"Basic Law for the Federal Republic of Germany","scope":"第 20、50、63 條：聯邦制度、聯邦參議院與總理選任","url":"https://www.gesetze-im-internet.de/englisch_gg/englisch_gg.html","cycle":BASIC_SOURCE_CYCLE},
+  B14: {"id":"B14","org":"印度立法部","dataset":"Constitution of India","scope":"第 1 條、中央及各邦立法與行政架構","url":"https://www.legislative.gov.in/static/uploads/2025/07/359f70a69695affb9d72f8393102bd2e.pdf","cycle":BASIC_SOURCE_CYCLE},
+  B15: {"id":"B15","org":"巴西總統府法例庫","dataset":"Constituição da República Federativa do Brasil","scope":"第 1、76 條：聯邦共和國與總統行政權","url":"https://www4.planalto.gov.br/legislacao/legis-federal/constituicao","cycle":BASIC_SOURCE_CYCLE},
+  B16: {"id":"B16","org":"墨西哥眾議院","dataset":"Constitución Política de los Estados Unidos Mexicanos","scope":"第 40、80 條：聯邦共和國及總統行政權","url":"https://www.diputados.gob.mx/sedia/sia/spi/SAPI-ASS-03-25/SAPI-ASS-03.33-25_CPEUM_2024.pdf#page=65","cycle":BASIC_SOURCE_CYCLE},
+  B17: {"id":"B17","org":"沙特阿拉伯政府","dataset":"Government mechanism / Basic Law of Governance","scope":"《基本法》第 5 條：君主制","url":"https://my.gov.sa/en/content/govmechanism","cycle":BASIC_SOURCE_CYCLE},
+  B18: {"id":"B18","org":"南非政府","dataset":"Constitution of the Republic of South Africa — Chapter 5","scope":"第 83–86 條：總統身分、行政權及國民議會選出機制","url":"https://www.gov.za/documents/constitution/constitution-republic-south-africa-1996-chapter-5-president-and-national","cycle":BASIC_SOURCE_CYCLE},
+  B19: {"id":"B19","org":"國際貨幣基金組織 IMF","dataset":"World Economic Outlook, October 2026","scope":"統計附錄表 B／C（經濟體分類）、線上附錄表 F（特別報告期間）","url":"https://www.imf.org/en/Publications/WEO/issues/2026/10/13/world-economic-outlook-october-2026","cycle":BASIC_SOURCE_CYCLE},
+  B20: {"id":"B20","org":"印度統計及計劃執行部 MoSPI","dataset":"GDP estimates FY 2025–26 (5 June 2026)","scope":"印度官方國民帳財政年度發表口徑","url":"https://www.mospi.gov.in/uploads/latestreleasesfiles/1780656381622-Press%20Note%20on%20GDP%20Estimates%20for%20Q4%202025-26%20and%20PE%20FY%202025-26_F.pdf","cycle":BASIC_SOURCE_CYCLE},
+  B21: {"id":"B21","org":"EUR-Lex 歐盟法律資料庫","dataset":"Treaty on European Union, Article 5","scope":"歐盟權限授權原則","url":"https://eur-lex.europa.eu/eli/treaty/teu_2016/art_5/oj/eng","cycle":BASIC_SOURCE_CYCLE},
+  B22: {"id":"B22","org":"歐盟官方網站","dataset":"Facts and figures on the European Union","scope":"27 個成員國及歐盟機構架構","url":"https://european-union.europa.eu/principles-countries-history/facts-and-figures-european-union_en","cycle":BASIC_SOURCE_CYCLE},
+  B23: {"id":"B23","org":"香港特別行政區政府","dataset":"《基本法》第四章","scope":"政治體制：行政長官、行政機關、立法會及司法機關","url":"https://www.basiclaw.gov.hk/en/basiclaw/chapter4.html","cycle":BASIC_SOURCE_CYCLE}
 };
 
 const CONTENT_MODULES = [
@@ -126,6 +127,19 @@ const INDICATORS = {
     "allowNegative": false,
     "decimals": 0,
     "definition": "香港政府統計處按當時市價及人口平均計算的本地生產總值，以每人港元表示。"
+  },
+  "gdp_pc_growth": {
+    "id": "gdp_pc_growth",
+    "name": "人均實質 GDP 按年增長率",
+    "shortName": "人均實質 GDP 增長率",
+    "unit": "%",
+    "priceBasis": "不變價格・按年實質變動",
+    "frequency": "年度",
+    "seriesCode": "310-31001/CONPGDP/YoY_1dp_%_s",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": true,
+    "decimals": 1,
+    "definition": "香港政府統計處公布的人均實質本地生產總值相對上年的百分比變化，已扣除價格變動。負值代表每人平均實質產出下降。"
   },
   "gdp_pc_ppp": {
     "id": "gdp_pc_ppp",
