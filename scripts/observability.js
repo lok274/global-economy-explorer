@@ -49,6 +49,8 @@ async function run({offline=false,onDiagnostic=()=>{}}={}){
  const startedAt=new Date().toISOString(),checks=[];
  const isWorkflow=process.env.GITHUB_ACTIONS==='true';
  if(isWorkflow&&(process.env.GITHUB_REF!=='refs/heads/gh-pages'||process.env.GITHUB_REPOSITORY!==publisher.REPO))throw Error('Only trusted gh-pages monitoring workflow');
+ const delta=require('./runtime-delta');
+ delta.verifyTree(delta.catalog(),true);
  let commit=process.env.GITHUB_SHA||null;
  if(!isWorkflow){try{commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{commit=null}}
  let b=null;

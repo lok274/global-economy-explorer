@@ -81,11 +81,15 @@ function createContentDigest(){
 function sourceInventory(base=root,files=repoFiles({base})){
  const bytes=readSafe(base,REGISTRY,256*1024);need(sha(bytes)===SOURCE_REGISTRY_SHA,'source registry differs from reviewed anchor');
  const registry=readRegistry(bytes),runtime=files.filter(p=>p.startsWith('runtime/')).sort();
- need(runtime.length<=30000,'source runtime file limit');
+ const delta=require('./runtime-delta'),catalog=delta.catalog(base);
+ // Keep the source cap including every new pack. The projected URLs are
+ // independently bounded and matched byte-for-byte to their manifest.
+ need(runtime.filter(p=>!catalog.paths.has(p)).length+catalog.names.length<=30000,'source runtime file limit');
  const digest=createContentDigest();
  const records=runtime.map(p=>{need(validRoot(prefix(p))&&/^runtime\/[a-z0-9-]+\/[A-Za-z0-9_.\/-]+$/.test(p)&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'),'invalid runtime path');const b=readSafe(base,p);return {path:p,bytes:b.length,sha256:digest(b)}});
  need(distinct(runtime).length===runtime.length,'duplicate source runtime path');
  checkProtected(registry,records);
+ delta.verifyInventory(catalog,records);
  const roots=distinct(runtime.map(prefix));need(roots.length<=2000,'source runtime root limit');
  return {registry,registrySha256:sha(bytes),records,roots};
 }
@@ -118,7 +122,8 @@ async function main(){
  need(process.argv.length===3&&process.argv[2]==='--audit','use --audit (read-only)');
  const {PAGES,PAGE_MAIN}=await import('../release/policy.js');
  const active=PAGES.map(p=>{const matches=[...readSafe(root,p).toString('utf8').matchAll(/src="\.\/(runtime\/[a-z0-9-]+\/[A-Za-z0-9_./-]+\.js)"/g)].map(x=>x[1]).filter(x=>x.endsWith('/'+PAGE_MAIN[p]));need(matches.length===1,'ambiguous bootstrap');return prefix(matches[0])});
- console.log(JSON.stringify(summarize(sourceInventory(),active),null,2));
+ const inv=sourceInventory(),storage=require('./runtime-delta').audit(inv);
+ console.log(JSON.stringify({...summarize(inv,active),storage},null,2));
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1});
 module.exports={REGISTRY,rootRecord,runtimeRoot:prefix,indexRoots,readRegistry,createContentDigest,sourceInventory,selection,verifyRetention,summarize};

@@ -26,7 +26,11 @@ function walk(dir='',base=root){
  return files;
 }
 function repoFiles({base=root,preferGit=true}={}){
- if(preferGit&&fs.existsSync(path.join(base,'.git')))return [...new Set(execFileSync('git',['ls-files','-z','--cached','--others','--exclude-standard'],{cwd:base,maxBuffer:16*1024*1024,encoding:'utf8'}).split('\0').filter(Boolean))].sort();
+ if(preferGit&&fs.existsSync(path.join(base,'.git'))){
+  const list=(...args)=>execFileSync('git',['ls-files','-z',...args],{cwd:base,maxBuffer:16*1024*1024,encoding:'utf8'}).split('\0').filter(Boolean);
+  // Include locally materialized immutable URLs even when ignored by Git.
+  return [...new Set([...list('--cached','--others','--exclude-standard'),...list('--others','--','runtime/')])].sort();
+ }
  return walk('',base).sort();
 }
 function safeRead(base,f){
@@ -133,6 +137,7 @@ function checkPages(){
  return findings;
 }
 function isImmutable(p){
+ if(p.startsWith('scripts/runtime-deltas/'))return true;
  return /^(?:runtime\/|schemas\/contracts\/evidence-bundle\/|data\/imports\/|scripts\/publication\/sources\/|data\/governance\/releases\/|data\/lineage\/|review-submissions\/[^/]+\.json$|data\/monitoring\/coverage-anchor\.json$|data\/regression\/baseline-[a-z0-9-]+\.json$|data\/configuration\/releases\/|performance\/baseline(?:-v[0-9]+)?\.js$)/.test(p);
 }
 function immutableChanges(diff){

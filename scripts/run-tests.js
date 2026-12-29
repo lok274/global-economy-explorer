@@ -40,5 +40,9 @@ function runTests({spawn=spawnSync,log=console.log}={}){
  log('\nAll '+commands.length+' checks passed.');
  return 0;
 }
-if(require.main===module)process.exitCode=runTests();
+if(require.main===module){
+ const delta=require('./runtime-delta');
+ delta.verifyTree(delta.catalog(),true);
+ process.exitCode=runTests();
+}
 module.exports={buildCommands,runTests};

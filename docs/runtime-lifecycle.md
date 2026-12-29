@@ -1,5 +1,30 @@
 # Stage 50 — Runtime Lifecycle & Capacity Governance
 
+## Stage 187 — Incremental runtime storage
+
+Stage 186 pins 29,959 existing URLs. Keep these files intact. New URLs are
+reconstructed from append-only SHA-256 named packs in `scripts/runtime-deltas/`.
+Each pack links to the previous pack or the Stage 186 inventory. Records name
+the URL, size, SHA-256 and any immutable base file. Only new content is deflated.
+The generated tail of .gitignore binds the exact projected roots. Never edit
+that tail or force-add generated runtime files.
+
+After checkout or isolated source recovery, run `node scripts/runtime-delta.js --hydrate`
+before serving locally. CI, Pages and npm test hydrate automatically. Existing
+files must match. Run `node scripts/runtime-delta.js --verify` to check without
+writing. The normal maintenance commands below write one pack per changed
+generation. Review the plan before writing. A scope-only change creates no pack.
+The existing 30,000 source file limit includes packs. The audit separately
+tracks expanded URLs, retains the 2,000-root ceiling and checks the frozen base.
+Preview, development, production and Pages budgets apply to expanded files.
+
+To recover all runtime URLs, run `node scripts/runtime-delta.js --restore ../runtime-recovered`
+from trusted source with a new destination outside the checkout. This produces
+the runtime subtree only. Use the matching verified source backup for original
+HTML, configuration and evidence. Never deploy a recovered historical tree
+over current data. The recovery drill independently replays the archive from
+its Git-free snapshot and compares it with the verified live checkout.
+
 Runtime files are immutable source history, not disposable build cache. Stage 50 does not delete, overwrite, republish or move historical source files. The Stage 49 base commit `2579b0e7b90294682154e68279e5996a43b49f8c` anchors 495 runtime roots (9,422 files). The checked-in operational registry specifies each root's exact relative paths, sizes and SHA-256 through a deterministic aggregate digest, plus the distinct Stage 48 and 49 page runtime generations. Source audit checks all 495 roots, not only candidates. Registry bytes are pinned in the source tool; a revised retention policy needs a reviewed change, and should extend the protected archive rather than remove entries. No automatic expiry or time-based deletion.
 
 ## Candidate projection
