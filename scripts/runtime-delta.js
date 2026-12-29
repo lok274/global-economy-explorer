@@ -170,6 +170,7 @@ function encode(c,projected,lookup){
 }
 function append(c,projected){
  if(!projected.size)return;
+ need(29959+c.names.length+1<=30000,'source runtime file limit');
  const dirs=new Set([...projected.keys()].sort().map(p=>prefix(member(p))));
  for(const dir of dirs)need(!c.roots.has(dir)&&!fs.existsSync(path.join(c.base,dir)),'existing runtime cannot be extended');
  const index=baseIndex(c.base),raw=encode(c,projected,index),file=packName(c.names.length+1,raw);
@@ -183,7 +184,8 @@ function append(c,projected){
  }
  const expanded=resolve(proposed);
  for(const [p,b] of projected)need(expanded.get(p).equals(b),'pre-write mismatch');
- need(c.size+[...projected.values()].reduce((n,b)=>n+b.length,0)<=256*MiB,'delta too large');
+ need(spec.entries.length<=4096&&c.paths.size+projected.size<=30000&&
+  c.size+[...projected.values()].reduce((n,b)=>n+b.length,0)<=256*MiB,'delta too large');
  const ignore=path.join(c.base,'.gitignore');
  need(regular(c.base,'.gitignore',MiB).at(-1)===10,'missing ignore newline');
  writeNew(c.base,file,raw);

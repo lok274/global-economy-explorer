@@ -63,7 +63,7 @@ async function smokePages(site,pointer,withPopulation){
 async function assemblePages(commit,cache,out,population){
  need(/^[a-f0-9]{40}$/.test(commit)&&git('rev-parse','HEAD')===commit&&!git('status','--porcelain','--untracked-files=all'),'Require exact clean source checkout');
  const delta=require('../runtime-delta.js');
- const generated=delta.verifyTree(delta.catalog(),true);
+ const archive=delta.catalog(),generated=delta.verifyTree(archive,true);
  const pointer=await verifyCache(cache,{forRelease:true});
  const files=repoFiles({base:root}).filter(file=>file==='.nojekyll'||!file.startsWith('scripts/wpp-snapshots/')&&!file.startsWith(delta.DIR)&&
   !file.split('/').some(segment=>segment.startsWith('.')));
@@ -75,18 +75,21 @@ async function assemblePages(commit,cache,out,population){
  catch(error){if(error.code!=='ENOENT')throw error}
  await mkdir(work);
  try{
+  const runtimeRecords=[];
   let parent,bytes=0;
   for(const file of files){
    if(path.dirname(file)!==parent){parent=path.dirname(file);await mkdir(path.join(work,parent),{recursive:true})}
    const source=path.join(root,file),size=(await lstat(source)).size;
    bytes+=size;
    await copyFile(source,path.join(work,file));
-   if(generated.has(file))need((await readFile(path.join(work,file))).equals(generated.get(file)),'Published runtime differs from delta');
+   if(file.startsWith('runtime/')){
+    const b=await readFile(path.join(work,file));
+    runtimeRecords.push({path:file,bytes:b.length,sha256:delta.sha(b)});
+   }
   }
-  const published=new Set(files);
-  for(const file of generated.keys()){
-   need(published.has(file),'Missing restored Pages URL');
-  }
+  // Re-read the final static copies. A missing legacy URL, unexpected path
+  // or changed byte must stop the build before the Pages artifact is sealed.
+  const runtime=delta.verifyInventory(archive,runtimeRecords,true);
   await cp(cache,path.join(work,'wdi-snapshots'),{recursive:true,errorOnExist:true,force:false});
   const mapBytes=await writeLandArea(cache,pointer,work);
   const populationBytes=population?JSON.parse(execFileSync('python3',[
@@ -102,7 +105,7 @@ async function assemblePages(commit,cache,out,population){
   const smoke=await smokePages(work,pointer,Boolean(population));
   const inventory=await pagesInventory(work);
   await rename(work,out);
-  return {commit,...inventory,smoke,snapshot:pointer.version,sourceFiles:files.length,sourceBytes:bytes,populationBytes,benchmarkBytes,rdObservations:rd.observations??0};
+  return {commit,...inventory,runtime,smoke,snapshot:pointer.version,sourceFiles:files.length,sourceBytes:bytes,populationBytes,benchmarkBytes,rdObservations:rd.observations??0};
  }finally{await rm(work,{recursive:true,force:true})}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
