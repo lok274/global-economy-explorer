@@ -12,9 +12,6 @@ function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.cat
     return `<div class="p-6 text-center text-xs text-[var(--muted-foreground)] border border-dashed border-[var(--border)] rounded-lg">所選組合在此指標沒有可繪製的連續數值（已保留缺失狀態，不繪製空白假線）。</div>`;
   }
 
-  const pad = { top: 24, right: labels ? 36 : 24, bottom: 36, left: allVals.some(v=>Math.abs(v)>=1e6)?90:58 };
-  const plotW = W - pad.left - pad.right;
-  const plotH = H - pad.top - pad.bottom;
   let minV = Math.min(...allVals);
   let maxV = Math.max(...allVals);
   if (!indicator.allowNegative) {
@@ -28,6 +25,9 @@ function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.cat
   maxV = maxV + span * 0.12;
   const totalSpan = (maxV - minV) || 1;
 
+  const pad = { top: 24, right: labels ? 36 : 24, bottom: 36, left: Math.max(Math.abs(minV),Math.abs(maxV))>=1e6?90:58 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
   const firstYear=years[0],lastYear=years.at(-1);
   const xPos = year => pad.left + ((year-firstYear) / Math.max(1,lastYear-firstYear)) * plotW;
   const yPos = val => pad.top + ((maxV - val) / totalSpan) * plotH;

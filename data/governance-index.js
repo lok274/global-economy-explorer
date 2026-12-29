@@ -2,23 +2,23 @@
 const GOVERNANCE_INDEX = {
   "schemaVersion": "1.0.0",
   "policyVersion": "governance-console-1",
-  "ledgerSha256": "1044226d50cce7fe62fe25939faa65337b5d63421b54bf399fd37652071ec239",
-  "activeReleaseId": "release-df81a511f342d977b4091c1a",
-  "snapshotSha256": "c51cc14ca15d9319d0d21bb15ac945a4bcfe14c7de860a6214566bcfeac01ceb",
+  "ledgerSha256": "22537bc9085bde7bab81dbeb38c408363b32153997b9b2352c18200a09b07a65",
+  "activeReleaseId": "release-7cc7a03413c0e6ab11818922",
+  "snapshotSha256": "7deb10c59f4a8221b386584a7a95277e8bf6d9d95a9ae0ef0aab206d8d2e3f54",
   "counts": {
-    "reported": 664,
+    "reported": 879,
     "estimate": 0,
     "forecast": 0
   },
   "formal": {
-    "sources": 9,
-    "citations": 664,
+    "sources": 10,
+    "citations": 879,
     "claims": 0,
-    "mappings": 9,
-    "sourceImports": 664
+    "mappings": 10,
+    "sourceImports": 879
   },
   "localVerification": {
-    "replayedTransactions": 11,
+    "replayedTransactions": 12,
     "validatedBatches": 2,
     "validatedSubmissions": 0,
     "remoteAuthority": "not-checked-by-this-projection"
@@ -563,6 +563,38 @@ const GOVERNANCE_INDEX = {
         "path": "data/governance/releases/release-df81a511f342d977b4091c1a-241ddf4c41c69c37.json",
         "sha256": "241ddf4c41c69c37e9ac540988dbdb858ca091dfd8d727e2bd47f30e2f9b01cb"
       }
+    },
+    {
+      "id": "release-7cc7a03413c0e6ab11818922",
+      "sequence": 12,
+      "kind": "promote",
+      "date": "2026-12-29",
+      "previousReleaseId": "release-df81a511f342d977b4091c1a",
+      "targetReleaseId": null,
+      "reason": "匯入已核驗的來源觀測",
+      "batchId": null,
+      "baseSha": "6130b856aa86546ce7eefd1493b6b0af379f33ef",
+      "planSha256": "c6f9655b0fd4504d69a6d4e02404d482f3e96e8d578545dc3862c2d975cf63e0",
+      "snapshotSha256": "7deb10c59f4a8221b386584a7a95277e8bf6d9d95a9ae0ef0aab206d8d2e3f54",
+      "evidence": {
+        "key": "hk-csd-gdp-quarterly-1973q1-2026q3-2026-11-13",
+        "sha256": "3dd5f165b661ab01ff71b3fc190d717ef86d6b4225331e7abc00ff9cb4741141",
+        "policy": "hk-csd-gdp-1"
+      },
+      "counts": {
+        "reported": 879,
+        "estimate": 0,
+        "forecast": 0
+      },
+      "added": 215,
+      "removed": 0,
+      "revised": 0,
+      "review": null,
+      "authorization": null,
+      "detail": {
+        "path": "data/governance/releases/release-7cc7a03413c0e6ab11818922-b207c79d3fe0b336.json",
+        "sha256": "b207c79d3fe0b3362d047d2dd0bf29e3dd9b8822f32a731f27089cd3fadfec1f"
+      }
     }
   ],
   "submissions": [],
@@ -600,6 +632,15 @@ const GOVERNANCE_INDEX = {
       "date": "2026-12-29",
       "actor": null,
       "reference": "release-450b0aad1b30976891c7bbfd",
+      "detail": "正式晉升交易",
+      "trust": "ledger"
+    },
+    {
+      "id": "release-7cc7a03413c0e6ab11818922:transaction",
+      "type": "promote",
+      "date": "2026-12-29",
+      "actor": null,
+      "reference": "release-7cc7a03413c0e6ab11818922",
       "detail": "正式晉升交易",
       "trust": "ledger"
     },

@@ -14,6 +14,7 @@ const PC_REAL_KEY = 'hk-csd-real-gdp-pc-1961-2025-2026-11-13';
 const DEFLATOR_KEY = 'hk-csd-gdp-deflator-1961-2025-2026-11-13';
 const DEFLATOR_YOY_KEY = 'hk-csd-gdp-deflator-yoy-1962-2025-2026-11-13';
 const QOQ_KEY = 'hk-csd-real-gdp-qoq-1990q1-2026q3-2026-11-13';
+const QUARTERLY_KEY = 'hk-csd-gdp-quarterly-1973q1-2026q3-2026-11-13';
 const POLICY = 'hk-csd-gdp-1';
 const CATALOG_ID = 'HK-CSD-GDP';
 const INDICATOR_ID = 'gdp_nominal_hkd';
@@ -75,7 +76,15 @@ const DEFLATOR_YOY = {
   priceBasis: '本地生產總值內含價格・按年變動', rawLabel: 'Year-on-year % change',
   method: 'hk-csd-gdp-implicit-price-deflator-yoy'
 };
+const QUARTERLY_AMOUNT = {
+  ...AMOUNT, indicatorId: 'gdp_nominal_hkd_q', seriesCode: SERIES_CODE + '/Q',
+  sourceRef: 'src-' + QUARTERLY_KEY, prefix: 'hk-csd-gdp-quarterly-',
+  quarterly: true, seasonalAdjustment: 'unadjusted',
+  name: '按當時市價計算的季度本地生產總值',
+  method: 'hk-csd-gdp-expenditure-current-hkd-quarterly'
+};
 const QOQ = {
+  seasonalAdjustment: 'adjusted',
   indicatorId: 'gdp_sa_qoq', seriesCode: '310-31001/SA1/QoQ_1dp_%_s',
   sourceRef: 'src-' + QOQ_KEY, prefix: 'hk-csd-gdp-sa-qoq-', quarterly: true,
   name: '經季節性調整的實質本地生產總值按季變動率', unit: '%',
@@ -83,6 +92,8 @@ const QOQ = {
   method: 'hk-csd-real-gdp-sa-qoq', rawLabel: 'Quarter-to-quarter % change'
 };
 const EXTRACTS = {
+  [QUARTERLY_KEY]: { file: 'hk-nominal-gdp-1973q1-2026q3.json', series: QUARTERLY_AMOUNT, firstYear: 1973, lastYear: 2026, lastQuarter: 3,
+    sha256: '3dd5f165b661ab01ff71b3fc190d717ef86d6b4225331e7abc00ff9cb4741141' },
   [QOQ_KEY]: { file: 'hk-real-gdp-qoq-1990q1-2026q3.json', series: QOQ, firstYear: 1990, lastYear: 2026, lastQuarter: 3,
     sha256: '450bdc40240950f5ecdeebaf49fe3e2ec2c57daa4c12e383ab9d083cba6ce8cf' },
   [DEFLATOR_YOY_KEY]: { file: 'hk-gdp-deflator-yoy-1962-2025.json', series: DEFLATOR_YOY, firstYear: 1962, lastYear: 2025,
@@ -144,8 +155,9 @@ function buildSource(proof, editorial, series) {
   // Preserve published source versions. A second series from the same
   // measure and retrieval needs its unit to distinguish levels and rates.
   const vintage = proof.tableId + '-' + proof.releaseDate;
-  const [,measure,unit] = series.seriesCode.split('/');
-  const variant = series === PC_REAL || series === DEFLATOR_YOY ? measure + '/' + unit : measure;
+  const [,measure,unit,frequency] = series.seriesCode.split('/');
+  const qualifier = series === PC_REAL || series === DEFLATOR_YOY ? unit : frequency;
+  const variant = qualifier ? measure + '/' + qualifier : measure;
   const version = series === AMOUNT ? vintage : vintage + '/' + variant + '/' + proof.retrievedAt;
   return {
     ...editorial, id: series.sourceRef, catalogId: CATALOG_ID,
@@ -185,7 +197,7 @@ function buildRecords(proof, observationRow, editorial, series) {
     ...editorial, id: observationId, economyId: 'HKG', indicatorId, definitionId: indicatorId,
     status: 'reported', year: Number(year), ...period, periodBasis: 'calendar', periodNote: series.quarterly ? '第 ' + quarter + ' 季' : '1 月至 12 月',
     frequency: series.quarterly ? '季度' : '年度', unit, scale: unit, priceBasis, currency, baseYear,
-    seasonalAdjustment: series.quarterly ? 'adjusted' : 'not_applicable', annualized: series.quarterly ? false : null, scopeKey: 'hkg-domestic-economy',
+    seasonalAdjustment: series.seasonalAdjustment || 'not_applicable', annualized: series.quarterly ? false : null, scopeKey: 'hkg-domestic-economy',
     geographyScope: '香港特別行政區', populationScope: series.perCapita ? '香港人口（按原表人均口徑）' : '全港境內經濟活動', sectorScope: '所有經濟行業',
     methodologyId: series.method, membershipSetId: null,
     rawValue: observationRow.figure, rawUnit: unit, rawScale: unit, value: observationRow.figure,
@@ -207,7 +219,8 @@ function importBatch(key, publicationDate, previous) {
       proof.url === nominal.url, 'Expected the same C&SD response as nominal GDP');
   }
   let evidenceNote = '離線比對來源摘錄雜湊、表號、年度、數列、港元單位及修訂標記。';
-  if (series.quarterly) evidenceNote = '核對原表摘錄雜湊、季度、經季節性調整的實質 GDP 按季變動率及修訂標記。';
+  if (series === QUARTERLY_AMOUNT) evidenceNote = '核對原表摘錄雜湊、季度、當時市價、百萬港元金額及修訂標記。';
+  else if (series === QOQ) evidenceNote = '核對原表摘錄雜湊、季度、經季節性調整的實質 GDP 按季變動率及修訂標記。';
   else if (series === DEFLATOR) evidenceNote = '核對原表摘錄雜湊、年度、GDP 平減指數、基準年及修訂標記。';
   else if (series === DEFLATOR_YOY) evidenceNote = '核對原表摘錄雜湊、年度、GDP 平減指數按年百分比及修訂標記。';
   else if (series.unit === '%') evidenceNote = '核對原表摘錄雜湊、年度、實質按年百分比及修訂標記。';
@@ -250,4 +263,4 @@ function importBatch(key, publicationDate, previous) {
   };
 }
 
-module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, DEFLATOR_KEY, DEFLATOR_YOY_KEY, QOQ_KEY, POLICY, CATALOG_ID, importBatch };
+module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, REAL_KEY, PC_REAL_KEY, DEFLATOR_KEY, DEFLATOR_YOY_KEY, QOQ_KEY, QUARTERLY_KEY, POLICY, CATALOG_ID, importBatch };

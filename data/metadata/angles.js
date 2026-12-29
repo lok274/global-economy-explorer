@@ -86,13 +86,15 @@ export const RECORDS = [
       "全球規模"
     ],
     "indicatorIds": [
-      "gdp_nominal"
+      "gdp_nominal",
+      "gdp_nominal_hkd_q"
     ],
     "partialSourceIds": [
       "B19",
       "B20"
     ],
     "candidateSourceIds": [
+      "HK-CSD-GDP",
       "S1",
       "S10"
     ],
@@ -100,7 +102,7 @@ export const RECORDS = [
       "NY.GDP.MKTP.CD"
     ],
     "registeredVersionCount": 2,
-    "formalObservationCount": 0,
+    "formalObservationCount": 215,
     "counts": {
       "not_started": 0,
       "overview": 0,
@@ -114,7 +116,7 @@ export const RECORDS = [
     },
     "auditSummary": "名義 GDP、人均 PPP 示範趨勢",
     "nextStep": "正式名義 GDP、全球份額、匯率及版本",
-    "status": "staging"
+    "status": "formal-linked"
   },
   {
     "kind": "angle",

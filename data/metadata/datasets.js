@@ -193,20 +193,20 @@ export const RECORDS = [
     "id": "formal-ledger",
     "name": "正式發布資料集",
     "status": "formal",
-    "releaseId": "release-df81a511f342d977b4091c1a",
+    "releaseId": "release-7cc7a03413c0e6ab11818922",
     "ledger": {
       "path": "data/publication-ledger.json",
-      "sha256": "becc96cef131199c06b2caf92c336a45f37a5744f9e7aca9225483d0387f3529",
-      "bytes": 6540
+      "sha256": "b9f1cb6a029ebd94bdc628b6ba38ba48facab9711568b211ed3efd1bf29faae4",
+      "bytes": 7140
     },
     "counts": {
-      "reported": 664,
+      "reported": 879,
       "estimate": 0,
       "forecast": 0
     },
-    "formalCount": 664,
+    "formalCount": 879,
     "claims": 0,
-    "transactions": 11
+    "transactions": 12
   },
   {
     "kind": "dataset",
@@ -584,6 +584,7 @@ export const RECORDS = [
     "registeredBatchIds": [],
     "directoryIndicatorIds": [
       "gdp_nominal_hkd",
+      "gdp_nominal_hkd_q",
       "gdp_real_hkd",
       "gdp_pc_nominal_hkd",
       "gdp_pc_real_hkd",
@@ -595,6 +596,7 @@ export const RECORDS = [
     "actualIndicatorIds": [],
     "partialAngleIds": [],
     "candidateAngleIds": [
+      "A02",
       "A03",
       "D13",
       "D14"
