@@ -1,6 +1,6 @@
 // Optional real Chromium smoke using DevTools Protocol; no npm dependencies or live website access.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn,spawnSync}=require('node:child_process');
-const {verifyPackage}=require('./release-management');
+const {verifyPackage,packageHandler}=require('./release-management');
 const {readPageScope,SCOPE_FILE}=require('./runtime-scope');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),need=(ok,msg)=>{if(!ok)throw Error(msg)};
 const VIEWPORTS=Object.freeze([{id:'desktop',width:1280,height:800},{id:'narrow',width:390,height:844}]);
@@ -69,13 +69,8 @@ function* discoverBrowsers(run=spawnSync){
 }
 function discoverBrowser(run=spawnSync){return discoverBrowsers(run).next().value??null}
 async function serveVerifiedFiles(dir,manifest){
- const sites=path.join(path.resolve(dir),'site'),allowed=new Map(manifest.files.map(f=>[f.path,f])),mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.md':'text/plain; charset=utf-8'};
- const server=http.createServer((req,res)=>{
-  let rel;try{const u=new URL(req.url,'http://127.0.0.1');rel=decodeURIComponent(u.pathname.slice(1))||'index.html';}catch{res.writeHead(400).end();return}
-  if(req.method!=='GET'||!allowed.has(rel)){res.writeHead(404).end();return}
-  res.writeHead(200,{'Content-Type':mime[path.extname(rel)]||'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
-  const stream=fs.createReadStream(path.join(sites,rel));stream.on('error',()=>res.destroy());stream.pipe(res)
- });
+ const handler=await packageHandler(dir,manifest);
+ const server=http.createServer((req,res)=>['GET','HEAD'].includes(req.method)?handler(req,res):res.writeHead(404).end());
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok)});return {origin:'http://127.0.0.1:'+server.address().port,close:()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve)})}
 }
 function connect(wsUrl){

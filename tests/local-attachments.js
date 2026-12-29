@@ -1,0 +1,133 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {createHash,webcrypto}=require('node:crypto'),{deflateRawSync}=require('node:zlib');
+const {pack,open}=require('../scripts/local-attachments');
+const {SECURITY_INTEGRITY}=require('../data/security-integrity.js');
+const {verifyRecord}=require('../security/integrity.js');
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const record=([path,b])=>({path,bytes:b.length,sha256:hash(b)});
+const cmp=(a,b)=>a.path<b.path?-1:a.path>b.path?1:0;
+const wire=x=>Buffer.from(JSON.stringify(x)+'\n');
+async function exercise(){
+ const {PACKS,LOCAL_POLICY,packFor}=await import('../release/manifest.js');
+ const originals=SECURITY_INTEGRITY.records.filter(r=>packFor(r.path));
+ const entry=fs.readFileSync('security.html','utf8').match(/src="\.\/(runtime\/security-[a-f0-9]{24}\/security\/console\.js)"/)[1];
+ const pages=[{page:'security.html',bootstrap:entry}];
+ const source=[...originals.map(r=>r.path),'data/security-integrity.js','data/security-index.js',entry.replace('console.js','integrity-summary.js')];
+ const inputs=()=>new Map(source.map(p=>[p,fs.readFileSync(p)]));
+ const c=inputs(),attachments=await pack(c,pages);
+ const m={environment:'preview',pages,policyVersion:LOCAL_POLICY,attachments,files:[...c].map(record).sort(cmp)};
+ const read=await open(m,p=>c.get(p));
+ for(const r of originals)assert.ok(read(r.path).equals(fs.readFileSync(r.path)));
+ console.log('Replayed all '+attachments.length+' local URLs in '+PACKS.map(p=>c.get(p).length).join(' + ')+' bytes.');
+ for(const p of PACKS)assert.equal(read(p),null);
+ assert.deepEqual([...c].filter(([p])=>PACKS.includes(p)).length,2);
+ assert.equal(attachments.length,originals.length);
+ const second=inputs();
+ assert.deepEqual(await pack(second,pages),attachments);
+ assert.deepEqual(second,c);
+ const first=attachments[0];
+ const changed=inputs();
+ changed.get(first.path)[0]^=1;
+ await assert.rejects(()=>pack(changed,pages),/content changed/);
+ const broken=m=>open(m,p=>c.get(p));
+ await assert.rejects(()=>broken({...m,environment:'production'}),/index mismatch/);
+ await assert.rejects(()=>broken({...m,attachments:attachments.slice(1)}),/index mismatch/);
+ await assert.rejects(()=>broken({...m,attachments:[...attachments].reverse()}),/index mismatch/);
+ await assert.rejects(()=>broken({...m,attachments:[...attachments,{...first,path:'../private.json'}]}),/index mismatch/);
+ // Re-sign the physical bytes as if the attacker also rebuilt the envelope.
+ // Independent URL and security inventory checks must still fail.
+ async function rejectArchive(edit,why){
+  const data=new Map(c),file=PACKS[0],rows=JSON.parse(c.get(file));
+  edit(rows);data.set(file,wire(rows));
+  const candidate={...m,files:[...data].map(record).sort(cmp)};
+  await assert.rejects(()=>open(candidate,p=>data.get(p)),why);
+ }
+ await rejectArchive(rows=>rows.pop(),/incomplete/);
+ await rejectArchive(rows=>rows[0]=rows[1],/shadowed/);
+ await rejectArchive(rows=>rows[0][0]='../private.json',/shadowed/);
+ await rejectArchive(rows=>rows[0][1]='invalid',/encoding/);
+ await rejectArchive(rows=>rows[0][1]=Buffer.concat([Buffer.from(rows[0][1],'base64'),Buffer.from([0])]).toString('base64'),/trailing/);
+ await rejectArchive(rows=>rows[0][1]=deflateRawSync(Buffer.from('[]')).toString('base64'),/content changed/);
+ await rejectArchive(rows=>rows[0][1]=deflateRawSync(Buffer.alloc(600000)).toString('base64'),/larger than|output length|buffer/i);
+ const shadow=new Map(c);
+ shadow.set(first.path,read(first.path));
+ await assert.rejects(()=>broken({...m,files:[...shadow].map(record)}),/shadowed/);
+ const stored=c.get(PACKS[0]);
+ stored[5]^=1;
+ assert.throws(()=>read(originals.find(r=>packFor(r.path)===PACKS[0]).path),/content changed/);
+ stored[5]^=1;
+ // Legacy v8 remains valid with physical originals, never with missing URLs.
+ const staticFiles=inputs();
+ const prior={...m,policyVersion:'release-environment-v8',files:[...staticFiles].map(record)};
+ delete prior.attachments;
+ const legacy=await open(prior,p=>staticFiles.get(p));
+ assert.deepEqual(legacy(first.path),fs.readFileSync(first.path));
+ prior.files=prior.files.filter(r=>r.path!==first.path);
+ await assert.rejects(()=>open(prior,p=>staticFiles.get(p)),/missing original/);
+ return originals;
+}
+async function exercisePackages(dir,[prod,...local]){
+ const originals=await exercise();
+ const {PACKS,packFor,validateManifest}=await import('../release/manifest.js');
+ const {serveVerifiedFiles}=require('../scripts/browser-quality');
+ const {verifyPackage,writePackage}=require('../scripts/release-management');
+ assert.equal(prod.manifest.policyVersion,'release-environment-v8');
+ assert.ok(!prod.manifest.attachments&&PACKS.every(p=>!prod.contents.has(p)));
+ assert.deepEqual(local.map(p=>p.manifest.environment),['preview','development']);
+ for(const r of originals)assert.deepEqual(prod.contents.get(r.path),fs.readFileSync(r.path));
+ for(const plan of local){
+  const m=plan.manifest,base=path.join(dir,m.environment),site=path.join(base,'site');
+  const server=await serveVerifiedFiles(base,m);
+  try{
+   assert.equal(m.attachments.length,originals.length);
+   assert.ok(!m.files.some(r=>packFor(r.path)));
+   assert.ok(PACKS.every(p=>plan.contents.has(p)));
+   for(const r of originals){
+    assert.ok(!fs.existsSync(path.join(site,r.path)));
+    const url=server.origin+'/'+r.path;
+    const res=await fetch(url+'?stage=188');
+    assert.equal(res.status,200);
+    assert.equal(res.headers.get('content-type'),r.path.endsWith('.csv')?'text/csv; charset=utf-8':'application/json; charset=utf-8');
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()),prod.contents.get(r.path));
+    const head=await fetch(url,{method:'HEAD'});
+    assert.equal(head.status,200);assert.equal(Number(head.headers.get('content-length')),r.bytes);
+    assert.equal((await head.arrayBuffer()).byteLength,0);
+    const result=await verifyRecord(r,{base:server.origin+'/',digest:webcrypto.subtle});
+    assert.equal(result.status,'pass');
+   }
+   for(const p of [...PACKS,'unknown.json'])assert.equal((await fetch(server.origin+'/'+p)).status,404);
+   for(const storage of PACKS){
+    const r=originals.find(row=>packFor(row.path)===storage);
+    const p=path.join(site,storage),b=fs.readFileSync(p),changed=Buffer.from(b);
+    changed[8]^=1;
+    try{
+     fs.writeFileSync(p,changed);
+     assert.equal((await fetch(server.origin+'/'+r.path)).status,409);
+     await assert.rejects(()=>verifyPackage(base),/integrity mismatch/);
+     fs.unlinkSync(p);
+     assert.equal((await fetch(server.origin+'/'+r.path)).status,409);
+     const empty=fs.readdirSync(path.dirname(p)).length===0;
+     await assert.rejects(()=>verifyPackage(base),empty?/Unexpected empty directory/:/Payload missing or extra paths/);
+    }finally{fs.writeFileSync(p,b)}
+   }
+   assert.deepEqual(await verifyPackage(base),m);
+  }finally{await server.close()}
+  const altered=structuredClone(m);
+  altered.attachments[0].sha256='0'.repeat(64);
+  const {packageId,...body}=altered;
+  altered.packageId='release-'+hash(JSON.stringify(body));
+  await validateManifest(altered,{digest:webcrypto.subtle});
+  const out=path.join(dir,'bad-attachment-'+m.environment);
+  await assert.rejects(()=>writePackage({manifest:altered,contents:plan.contents},out),/index mismatch/);
+  assert.ok(!fs.existsSync(path.join(out,'READY')));
+  for(const update of [a=>a.attachments.reverse(),a=>a.attachments[0].path='../data/x.json',a=>a.attachments[0].bytes=0,a=>a.environment='production']){
+   const bad=structuredClone(m);update(bad);
+   const {packageId,...rest}=bad;
+   bad.packageId='release-'+hash(JSON.stringify(rest));
+   await assert.rejects(()=>validateManifest(bad,{digest:webcrypto.subtle}));
+  }
+  console.log('Verified '+m.environment+' GET, HEAD, security checks and disk tamper refusal for '+originals.length+' attachment URLs.');
+ }
+}
+module.exports={exercisePackages};
+if(require.main===module)exercise().catch(e=>{console.error(e);process.exitCode=1});
