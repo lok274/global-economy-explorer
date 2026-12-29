@@ -1,0 +1,1194 @@
+{
+  "tableId": "310-31001",
+  "url": "https://www.censtatd.gov.hk/api/get.php?id=310-31001&lang=en&full_series=1",
+  "releaseDate": "2026-11-13",
+  "releaseCalendar": "https://www.censtatd.gov.hk/en/scode250.html",
+  "retrievedAt": "2026-12-28T06:28:39+00:00",
+  "attribution": "Source: Census and Statistics Department website, Hong Kong Special Administrative Region Government. The Government owns the intellectual property rights. 147 quarterly seasonally adjusted real GDP quarter-to-quarter percentage changes and selected metadata extracted from the original response. Figures and markers are unchanged.",
+  "termsUrl": "https://www.censtatd.gov.hk/en/page_31.html",
+  "responseSha256": "dcc570c765cd141404099b18217b7b4700abde9682fd0905b2d75ad1c02013ea",
+  "header": {
+    "title": "Gross Domestic Product (GDP), implicit price deflator of GDP and per capita GDP",
+    "tablenote": [
+      "r Revised figure"
+    ]
+  },
+  "dataSet": [
+    {
+      "freq": "Q",
+      "period": "199003",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199006",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199009",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199012",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199103",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199106",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199109",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199112",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199203",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199206",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199209",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199212",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199303",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199306",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199309",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199312",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199403",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199406",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199409",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199412",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199503",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199506",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199509",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199512",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199603",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199606",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199609",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199612",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199703",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199706",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199709",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199712",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -2.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199803",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -2.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199806",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -1.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199809",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -1.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199812",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199903",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199906",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199909",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199912",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200003",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200006",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200009",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200012",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200103",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200106",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200109",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200112",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200203",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200206",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200209",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200212",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200303",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200306",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -2.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200309",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 6.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200312",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200403",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200406",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200409",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200412",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200503",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200506",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 3.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200509",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200512",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200603",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200606",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200609",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200612",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200703",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200706",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200709",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200712",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200803",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200806",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -1.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200809",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200812",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200903",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -3.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200906",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 3.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200909",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200912",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201003",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201006",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201009",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201012",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201103",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201106",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201109",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201112",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201203",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201206",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201209",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201212",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201303",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201306",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201309",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201312",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201403",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201406",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201409",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201412",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201503",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201506",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201509",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201512",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201603",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201606",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201609",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201612",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201703",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201706",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.9,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201709",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201712",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201803",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201806",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201809",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201812",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201903",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201906",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201909",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -3.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201912",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202003",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -4.8,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202006",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -1.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202009",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202012",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.3,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202103",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 6.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202106",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -2.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202109",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202112",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202203",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -3.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202206",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.4,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202209",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -1.7,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202212",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202303",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.2,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202306",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.5,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202309",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202312",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.6,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202403",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.6,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202406",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.6,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202409",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.4,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202412",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.9,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202503",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202506",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.8,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202509",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 0.9,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202512",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.1,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202603",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 2.9,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202606",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": -0.7,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202609",
+      "sv": "SA1",
+      "svDesc": "Quarter-to-quarter % change",
+      "figure": 1.9,
+      "sd_value": "r"
+    }
+  ]
+}

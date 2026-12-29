@@ -3,15 +3,16 @@ import { escapeHtml, formatMetricValue } from "../core/format.js";
 
 /* Reusable SVG observation charts (null, negative values and status rules unchanged). */
 /* SVG Chart 1: Multi-Year Trend Line Chart (Handles negative values & null gaps honestly) */
-function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.catalog.teachingYears(),markPandemic=true}={}) {
+function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.catalog.teachingYears(),markPandemic=true,labels=null}={}) {
   // seriesList: [{ economy, colorVar, points: [{ year, value }] }]
-  const W = 640, H = 250;
+  const W = labels && years.length > 80 ? 720 : 640, H = 250;
+  const label = slot => labels ? escapeHtml(labels.get(slot)) : String(slot);
   const allVals = seriesList.flatMap(s => s.points.map(p => p.value).filter(Number.isFinite));
   if (allVals.length === 0) {
     return `<div class="p-6 text-center text-xs text-[var(--muted-foreground)] border border-dashed border-[var(--border)] rounded-lg">所選組合在此指標沒有可繪製的連續數值（已保留缺失狀態，不繪製空白假線）。</div>`;
   }
 
-  const pad = { top: 24, right: 24, bottom: 36, left: allVals.some(v=>Math.abs(v)>=1e6)?90:58 };
+  const pad = { top: 24, right: labels ? 36 : 24, bottom: 36, left: allVals.some(v=>Math.abs(v)>=1e6)?90:58 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
   let minV = Math.min(...allVals);
@@ -58,11 +59,14 @@ function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.cat
   `:'';
 
   // Keep every observation. Only thin axis labels when the years would overlap.
-  const labelYears = years.length <= 12 ? years : years.filter(year =>
+  const labelYears = labels ? years.filter(slot =>
+    slot === firstYear || slot === lastYear ||
+    (slot % (years.length > 80 ? 20 : 8) === 0 &&
+      xPos(slot)-pad.left >= 64 && W-pad.right-xPos(slot) >= 64)) : years.length <= 12 ? years : years.filter(year =>
     year === firstYear || year === lastYear ||
     (year % 10 === 0 && xPos(year) - pad.left >= 40 && W - pad.right - xPos(year) >= 40));
   const xLabels = labelYears.map(yr => `
-    <text x="${xPos(yr)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" class="tabular-nums">${yr}</text>
+    <text x="${xPos(yr)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" class="tabular-nums">${label(yr)}</text>
   `).join('');
 
   // Line paths (break path on null so missing years are NEVER bridged dishonestly!)
@@ -75,7 +79,7 @@ function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.cat
       if (!Number.isFinite(p.value)) {
         if (current.length) { segs.push(current); current = []; }
       } else {
-        current.push({ ...p, x: xPos(p.year), y: yPos(p.value) });
+        current.push({ ...p, x: xPos(p.slot ?? p.year), y: yPos(p.value) });
       }
     });
     if (current.length) segs.push(current);
@@ -85,8 +89,8 @@ function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.cat
     ).join(' ');
 
     const dots = segs.flat().map(pt => `
-      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="var(${s.colorVar})" stroke="var(--card)" stroke-width="1.5">
-        <title>${escapeHtml(s.economy.name)} ${pt.year} 年：${formatMetricValue(pt.value, indicator)}${indicator.unit === '%' ? '' : ' (' + escapeHtml(indicator.unit) + ')'}${pt.note?' · '+escapeHtml(pt.note):''}</title>
+      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${labels && years.length>80 ? 2 : 4}" fill="var(${s.colorVar})" stroke="var(--card)" stroke-width="1.5">
+        <title>${escapeHtml(s.economy.name)} ${labels ? label(pt.slot) : pt.year+" 年"}：${formatMetricValue(pt.value, indicator)}${indicator.unit === '%' ? '' : ' (' + escapeHtml(indicator.unit) + ')'}${pt.note?' · '+escapeHtml(pt.note):''}</title>
       </circle>
     `).join('');
 
@@ -98,7 +102,7 @@ function renderTrendLineSvg(seriesList, indicator, {years=researchRepository.cat
 
   return `
     <div class="w-full overflow-x-auto">
-      <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[460px] h-auto" role="img" aria-label="${escapeHtml(indicator.name)} ${firstYear}至${lastYear}年趨勢折線圖">
+      <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[460px] h-auto" role="img" aria-label="${escapeHtml(indicator.name)} ${label(firstYear)}至${label(lastYear)}${labels?"":"年"}趨勢折線圖">
         ${gridHtml}
         ${zeroLineHtml}
         ${eventMarker}

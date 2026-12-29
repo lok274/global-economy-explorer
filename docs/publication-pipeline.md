@@ -40,13 +40,19 @@
 
 沿用同一份 2026 年 12 月 28 日擷取的表 310-31001，選取年度 Y、DEF 及 Year-on-year % change。1961 年原表標為 N.A.，1962–2025 年共 64 筆，只有 2024 和 2025 年標 r。直接照錄政府公布的按年百分比，顯示至一位小數。用已四捨五入的指數反推會有誤差，例如 1962 年原表公布的變動率是 2.0%。來源版本以 YoY_1dp_%_s 區分同日擷取的指數和變動率。圖表預設完整歷史，可切換到 2015–2025 年，逐年表保留全部年份。
 
+## 香港經季節性調整的實質 GDP 按季變動率
+
+沿用統計處表 310-31001 的同一份原始回應，選取 Q、SA1 和 Quarter-to-quarter % change。1973Q1 至 1989Q4 共 68 季標為 N.A.，不補零。1990Q1 至 2026Q3 連續 147 季有公布數值，2024Q1 起的 11 季標 r。直接照錄已作季節性調整的相連季度百分比，未經年率化，環比物量參照年為 2024 年。
+
+原表期間以季末年月表示，例如 202609 對應 2026Q3，觀測及引證均記錄 7 月 1 日至 9 月 30 日。研究頁預設完整歷史，近年由 2015Q1 起，逐季表保留全部資料。查詢可指定「香港 2026Q2 實質 GDP 按季變動率」，只指定年份會列出該年各季。
+
 ## 本機預覽及暫存
 
 以當時可信的 `gh-pages` SHA 作為 `BASE_SHA`，並以實際發布日期替換 `YYYY-MM-DD`。在獨立分支執行。先執行預覽核對來源、數值及正式分區，再執行暫存。程式會以一次 Git 補丁暫存正式分區和交易紀錄，隨即離線重播核對。暫存命令只修改本機分支。
 
 ```text
-node scripts/wdi-publication.js preview-add hk-csd-gdp-deflator-yoy-1962-2025-2026-11-13 BASE_SHA YYYY-MM-DD
-node scripts/wdi-publication.js stage-add hk-csd-gdp-deflator-yoy-1962-2025-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js preview-add hk-csd-real-gdp-qoq-1990q1-2026q3-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js stage-add hk-csd-real-gdp-qoq-1990q1-2026q3-2026-11-13 BASE_SHA YYYY-MM-DD
 node scripts/wdi-publication.js verify-chain BASE_SHA
 npm run maintenance:prepare
 npm run maintenance:apply

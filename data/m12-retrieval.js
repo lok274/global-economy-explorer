@@ -21,6 +21,7 @@ const M12_INDICATOR_ALIASES={
  gdp_pc_real_hkd:['人均實質 GDP','人均實質本地生產總值','人均实际 GDP','real GDP per capita','per capita real GDP'],
  gdp_pc_growth:['per capita real GDP growth','人均實質 GDP 增長','人均实际 GDP 增长率','人均实际 GDP 同比增长率','real GDP per capita growth','real GDP growth per capita'],
  gdp_real_hkd:['實質 GDP','香港實質本地生產總值','環比物量','实际 GDP','real GDP','chained dollar GDP'],
+ gdp_sa_qoq:['經季節性調整嘅實質 GDP 按季變動率','經季節性調整的實質本地生產總值按季變動率','經季節調整的實質 GDP 按季變動率','實質 GDP 按季變動率','實質 GDP 按季增長率','GDP 按季變動率','GDP 按季增長率','實質 GDP 按季','實質 GDP 季增率','seasonally adjusted real GDP QoQ','real GDP QoQ','GDP QoQ'],
  gdp_growth:['實質 GDP 增長','實質 GDP 增長率','實質 GDP 按年增長率','GDP增長率','GDP增长率','GDP增長','GDP增长','經濟增長率','经济增长率','real GDP growth','GDP growth','實質增長率','实际GDP增长率'],
  gdp_pc_ppp:['人均 GDP PPP','PPP人均GDP','人均GDP（購買力平價）','GDP per capita PPP','PPP GDP per capita'],
  gdp_deflator:['本地生產總值的內含平減物價指數','GDP 內含平減物價指數','GDP 平減物價指數','GDP 平减指数','GDP deflator','implicit price deflator of GDP','GDP implicit price deflator'],
@@ -81,7 +82,16 @@ function m12Intent(raw){
  const requestedYears=m12Unique(years).sort((a,b)=>a-b);
  if(requestedYears.length>20)problems.push('一次最多檢索 20 個指定年份。');
  if(/今年|去年|上年|前年|明年|本年|this year|last year|next year/i.test(q))problems.push('請以四位數明確指定年份，避免相對日期歧義。');
- if(/(?:19|20)\d{2}\s*[-/]\s*\d{1,2}(?!\d)|(?:19|20)\d{2}\s*年\s*\d{1,2}\s*月|第[一二三四1234]季|\bq[1-4]\b|quarter|季度|月度/.test(q))problems.push('本助手目前只按年度查詢，不能用年度資料回答月度或季度問題。');
+ const quarterly=indicatorIds.length===1&&indicatorIds[0]==='gdp_sa_qoq';
+ const periods=[...q.matchAll(/(?:(?<![a-z])q\s*|第\s*)([一二三四1-4])(?:\s*季)?(?!\d)/g)];
+ let quarter=null;
+ if(/(?:19|20)\d{2}\s*[-/]\s*\d{1,2}(?!\d)|(?:19|20)\d{2}\s*年\s*\d{1,2}\s*月|月度/.test(q))
+  problems.push('不能用年度或季度資料回答月度問題。');
+ if(/第\s*[一二三四\d]+\s*季|(?<![a-z])q\s*\d|quarter|季度/.test(q)){
+  if(!quarterly)problems.push('請選擇季度指標，例如經季節性調整的實質 GDP 按季變動率。');
+  else if(periods.length!==1||requestedYears.length!==1)problems.push('請指定一個年份和季度，例如 2026Q3。');
+  else quarter=Number(periods[0][1])||'一二三四'.indexOf(periods[0][1])+1;
+ }
  const unboundIndicator=indMatches.slice().sort((a,b)=>b.start-a.start).reduce((r,x)=>r.slice(0,x.start)+' '.repeat(x.end-x.start)+r.slice(x.end),q);
  if(m12Contains(unboundIndicator,['GDP','人均GDP','人均 GDP','cpi','PPP'])&&!/支出法|進口|进口|購買力|购买力|分別|區別|区别|定義|定义|definition|what is/i.test(q))
   problems.push('請指定指標口徑，例如名義 GDP、實質 GDP 增長率、人均 GDP（PPP），或消費物價通脹率／清廉感知指數。');
@@ -101,7 +111,7 @@ function m12Intent(raw){
  if(numeric&&economyIds.length<2&&/比較|比较|\b(?:compare|versus|vs)\b/.test(q)&&indicatorIds.length<2&&requestedYears.length<2)problems.push('比較問題需明確指定至少兩個已識別經濟體、指標或年份；請核對研究對象。');
  if(numeric&&economyIds.length>1&&!requestedYears.length&&!individualLatest)problems.push('跨經濟體數值檢索請指定共同年份，或明寫「各自最新」（不同年份不可直接比較）。');
  if(economyIds.length*indicatorIds.length*Math.max(1,requestedYears.length)>120)problems.push('查詢範圍過大：一次最多 120 個經濟體 × 指標 × 年份組合。');
- return {economyIds,indicatorIds,angleIds,years:requestedYears,localNames,terms,numeric,conceptual,individualLatest,current,problems};
+ return {economyIds,indicatorIds,angleIds,years:requestedYears,quarter,localNames,terms,numeric,conceptual,individualLatest,current,problems};
 }
 function m12Citations(record,kind,p){
  if(!p.valid||!record||record.publicationStatus!=='published'||!Array.isArray(record.citationIds)||!record.citationIds.length)return null;
@@ -134,7 +144,7 @@ function m12ObservationFrame(o,p){
  const ind=researchRepository.catalog.indicatorMap()[o.indicatorId],name=researchRepository.catalog.getEconomy(o.economyId)?.name||o.economyId;
  return {id:o.observationId,kind:'observation',claimType:'documented_fact',economyIds:[o.economyId],scope:o.geographyScope+'；'+o.scopeKey,
   text:name+' · '+ind.name+'：'+(o.value===null?'缺失（null）':String(o.value)+' '+o.unit),
-  period:o.periodStart+' 至 '+o.periodEnd+'（'+o.periodBasis+'）',details:['資料狀態：'+COMPARISON_DATA_MODES[o.status]+'；'+o.seriesCode+'；'+o.methodologyId,'原始值：'+(o.rawValue===null?'null':o.rawValue)+' '+o.rawUnit+'；價格基準：'+o.priceBasis],
+  period:(o.frequency==='季度'?o.year+'Q'+Number(o.periodEnd.slice(5,7))/3+' · ':'')+o.periodStart+' 至 '+o.periodEnd+'（'+o.periodBasis+'）',details:['資料狀態：'+COMPARISON_DATA_MODES[o.status]+'；'+o.seriesCode+'；'+o.methodologyId,'原始值：'+(o.rawValue===null?'null':o.rawValue)+' '+o.rawUnit+'；價格基準：'+o.priceBasis],
   limitations:[...(o.qualityNotes||[]),o.missingReason||'',o.uncertainty?('不確定性：'+JSON.stringify(o.uncertainty)):''].filter(Boolean),citations:refs};
 }
 function m12ClaimScore(c,intent){
@@ -196,11 +206,18 @@ function runM12GroundedRetrieval(rawQuery,mode='reported'){
    let rows=illustrative?comparisonBuildSeries(researchRepository.observations.getEconomy(eid,mode),ind,researchRepository.catalog.teachingYears(),mode,researchRepository.catalog.sourceDirectory(),COMPARISON_MEMBERSHIP_SETS).all:
     (intent.years.length?intent.years.flatMap(year=>researchRepository.evidence.findObservations(mode,eid,iid,year)):researchRepository.evidence.findObservations(mode,eid,iid));
    if(!illustrative)rows=rows.filter(o=>m12Citations(o,'observation',pub));
+   if(ind.frequency==='季度'){
+    if(intent.quarter)rows=rows.filter(o=>Number(o.periodEnd?.slice(5,7))===intent.quarter*3);
+    if(!intent.years.length&&rows.length){
+     const latest=rows.map(o=>o.periodEnd).sort().at(-1);
+     rows=rows.filter(o=>o.periodEnd===latest);
+    }
+   }
    const byYear=new Map();for(const row of rows){if(!byYear.has(row.year))byYear.set(row.year,[]);byYear.get(row.year).push(row);}
    const years=intent.years.length?intent.years:rows.length?[Math.max(...byYear.keys())]:[null];
    for(const year of years){
     const matched=(year===null?[]:byYear.get(year)||[]).slice().sort((a,b)=>String(b.periodEnd).localeCompare(String(a.periodEnd))||String(a.observationId||'').localeCompare(String(b.observationId||'')));
-    if(!matched.length){ret.gaps.push(name+' · '+ind.name+' · '+(year??'未有合資格年份')+'：未有符合範圍的'+(illustrative?'教學紀錄':'已發布觀測')+'，不補值或改用其他年份。');continue;}
+    if(!matched.length){ret.gaps.push(name+' · '+ind.name+' · '+(year??'未有合資格年份')+(intent.quarter?'Q'+intent.quarter:'')+'：未有符合範圍的'+(illustrative?'教學紀錄':'已發布觀測')+'，不補值或改用其他年份。');continue;}
     if(matched.length>1)note(name+' · '+ind.name+' '+year+' 有多筆紀錄；分別列示，不自動挑選版本或合併。');
     for(const o of matched){
      const f=illustrative?{id:'DEMO.'+eid+'.'+iid+'.'+year,kind:'teaching',claimType:'illustrative_case',economyIds:[eid],scope:'教學示範（非正式）',period:String(year),text:name+' · '+ind.name+'：'+(o.value===null?'缺失（null）':o.value+' '+ind.unit),details:[],limitations:['示範數值不具正式引證。',o.reason||''].filter(Boolean),citations:[]}:m12ObservationFrame(o,pub);

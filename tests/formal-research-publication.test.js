@@ -279,6 +279,37 @@ const hk=require('../scripts/publication/hk-csd');
  const restoreYoy=await p.prepareRelease(withYoy,{...yoyIntent,kind:'rollback',target:withDeflator.activeId,baseSha:'c'.repeat(40)});
  assert.deepEqual((await p.replay(restoreYoy.ledger)).bundle,withDeflator.bundle);
 
+ const qoqIntent={...yoyIntent,target:hk.QOQ_KEY,baseSha:'d'.repeat(40)};
+ const withQuarters=await p.prepareRelease(withYoy,qoqIntent);
+ const sa=require('../scripts/publication/sources/hk-real-gdp-qoq-1990q1-2026q3.json');
+ const quarters=p.rows(withQuarters.bundle).filter(o=>o.indicatorId==='gdp_sa_qoq');
+ assert.equal(sa.responseSha256,deflatorSource.responseSha256);
+ assert.equal(sa.retrievedAt,deflatorSource.retrievedAt);
+ assert.equal(quarters.length,147);
+ assert.deepEqual(p.counts(withQuarters.bundle),{reported:664,estimate:0,forecast:0});
+ assert.deepEqual(withQuarters.ledger.transactions.slice(0,-1),withYoy.ledger.transactions);
+ assert.deepEqual(p.rows(withQuarters.bundle).filter(o=>o.indicatorId!=='gdp_sa_qoq'),p.rows(withYoy.bundle));
+ for(const [i,o] of quarters.entries()){
+  const year=1990+Math.floor(i/4),q=i%4,raw=sa.dataSet[i];
+  const start=new Date(Date.UTC(year,q*3,1)).toISOString().slice(0,10);
+  const end=new Date(Date.UTC(year,q*3+3,0)).toISOString().slice(0,10);
+  assert.deepEqual([raw.freq,raw.sv,raw.svDesc,raw.period,raw.sd_value],
+    ['Q','SA1','Quarter-to-quarter % change',end.slice(0,7).replace('-',''),year>=2024?'r':'']);
+  assert.deepEqual([o.year,o.periodStart,o.periodEnd,o.rawValue,o.value,o.unit,o.currency,o.baseYear],
+    [year,start,end,raw.figure,raw.figure,'%',null,2024]);
+  assert.deepEqual([o.frequency,o.seasonalAdjustment,o.annualized],['季度','adjusted',false]);
+  assert.deepEqual(o.qualityNotes,[raw.sd_value==='r'?'修訂數字（原表標記 r）':'原表未加修訂標記']);
+  const cite=withQuarters.bundle.citations.find(c=>c.id===o.primaryCitationId);
+  assert.equal(cite.target.id,o.id);
+  assert.deepEqual([cite.locator.seriesCode,cite.locator.periodStart,cite.locator.periodEnd,cite.sourceRef],
+   ['310-31001/SA1/QoQ_1dp_%_s',start,end,o.sourceRef]);
+ }
+ assert.deepEqual([quarters[0].value,quarters[120].value,...quarters.slice(-3).map(o=>o.value)],[1.2,-4.8,2.9,-0.7,1.9]);
+ assert.deepEqual(p.generated(await p.replay(withQuarters.ledger)),p.generated(withQuarters));
+ await assert.rejects(()=>p.prepareRelease(withQuarters,qoqIntent),/already active/);
+ const restoreQ=await p.prepareRelease(withQuarters,{...qoqIntent,kind:'rollback',target:withYoy.activeId,baseSha:'e'.repeat(40)});
+ assert.deepEqual((await p.replay(restoreQ.ledger)).bundle,withYoy.bundle);
+
  const live=await p.verifyReleaseGate();
  const {PUBLICATION_MAPPINGS}=await import('../data/publication-state.js');
  assert.deepEqual(PUBLICATION_MAPPINGS,p.mappings(live.bundle));
@@ -308,6 +339,27 @@ const hk=require('../scripts/publication/hk-csd');
   const {prepareTeachingGroups}=await import('../data/repositories/teaching.js');
   await prepareTeachingGroups(['profiles','research']);
   const html=renderProfileView();
+  const quarterTrend=html.match(/<section[^>]*id="official-gdp-qoq"[\s\S]*?<\/section>/)?.[0];
+  if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_sa_qoq')){
+   assert.match(quarterTrend,/經季節性調整的實質 GDP 按季變動率 1990Q1至2026Q3趨勢折線圖/);
+   assert.match(quarterTrend,/1990Q1：1\.2%/);
+   assert.match(quarterTrend,/2020Q1：-4\.8%/);
+   assert.match(quarterTrend,/2026Q3：1\.9% · 修訂數字/);
+   assert.match(quarterTrend,/完整歷史（1990Q1–2026Q3）/);
+   assert.match(quarterTrend,/近年（2015Q1–2026Q3）/);
+   assert.equal((quarterTrend.match(/<circle\b/g)||[]).length,147);
+   assert.equal((quarterTrend.match(/data-gdp-quarter=/g)||[]).length,147);
+   assert.doesNotMatch(quarterTrend,/1989Q4|2026Q4/);
+   const latestQuarter=researchRepository.observations.latest('HKG','gdp_sa_qoq','reported');
+   assert.deepEqual([latestQuarter.periodStart,latestQuarter.periodEnd,latestQuarter.value],['2026-07-01','2026-09-30',1.9]);
+   const {runM12GroundedRetrieval:query}=await import('../data/m12-retrieval.js');
+   const facts=q=>query(q,'reported').facts;
+   assert.match(facts('香港實質 GDP 按季變動率')[0].period,/2026Q3/);
+   assert.match(facts('香港 2026Q2 GDP QoQ')[0].text,/-0\.7 %/);
+   assert.equal(facts('香港 GDP QoQ 2025').length,4);
+   assert.equal(facts('香港 2026 年第四季 實質 GDP 按季變動率').length,0);
+   assert.equal(query('香港 2026Q2 GDP growth','reported').status,'clarify');
+  }else assert.equal(quarterTrend,undefined);
   const yoyTrend=html.match(/<section[^>]*id="official-gdp-deflator-yoy"[\s\S]*?<\/section>/)?.[0];
   if(p.rows(live.bundle).some(o=>o.indicatorId==='gdp_deflator_yoy')){
    assert.match(yoyTrend,/GDP 平減指數按年變動率 1962至2025年趨勢折線圖/);
@@ -415,9 +467,9 @@ const hk=require('../scripts/publication/hk-csd');
   assert.match(html,/香港特別行政區政府擁有知識產權/);
   assert.match(html,/censtatd\.gov\.hk/);
   updateState({activeEconomyId:'USA'},'test/formal-series');
-  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|real|growth|per-capita|per-capita-real|per-capita-growth|deflator|deflator-yoy)"/);
+  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|real|growth|per-capita|per-capita-real|per-capita-growth|deflator|deflator-yoy|qoq)"/);
   updateState({activeEconomyId:'HKG',compareDataMode:'estimate'},'test/formal-series');
-  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|real|growth|per-capita|per-capita-real|per-capita-growth|deflator|deflator-yoy)"/);
+  assert.doesNotMatch(renderProfileView(),/id="official-gdp-(trend|real|growth|per-capita|per-capita-real|per-capita-growth|deflator|deflator-yoy|qoq)"/);
  }
  console.log('Formal research: exact C&SD rows and revision markers, deterministic replay, tamper rejection, rollback and profile trend verified.');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -35,15 +35,17 @@ function uniformRows(records){
  const packed=literal(records.map(Object.values))+'.map(row=>({\n'+columns.join(',\n')+'\n}))';
  return Buffer.byteLength(packed)<Buffer.byteLength(plain)?packed:plain;
 }
-// The WDI build already includes the catalog via its optional review tools.
-// Keep the checked-in source and all other page closures byte-for-byte intact.
+// Share the same lossless angle catalogue encoding in every browser copy.
 function compactAngleCatalog(bytes){
  const source=bytes.toString('utf8');
  const match=/^const RESEARCH_ANGLE_CATALOG = (\[[\s\S]*\]);$/m.exec(source);
  need(match&&Buffer.from(source).equals(bytes),'unexpected angle catalog module');
  const records=JSON.parse(match[1]);
- // Reject lossy parsing (e.g. repeated keys) and non-data expressions.
- need(JSON.stringify(records,null,2)===match[1].replace(/\r\n/g,'\n'),'expected canonical angle catalog JSON');
+ // Accept single-line phase lists without relaxing duplicate-key checks.
+ const canonical=JSON.stringify(records,null,2);
+ const inline=canonical.replace(/"phases": \[\n([\d,\s]+)\]/g,(_,items)=>'"phases": ['+items.trim().split(/,\s*/).join(', ')+']');
+ const input=match[1].replace(/\r\n/g,'\n');
+ need(input===canonical||input===inline,'expected canonical angle catalog JSON');
  const compact=uniformRows(records);
  const start=match.index+match[0].indexOf('[');
  return Buffer.from(source.slice(0,start)+compact+source.slice(start+match[1].length));
@@ -96,8 +98,10 @@ function packReleases(releases){
   return JSON.stringify(detail)===JSON.stringify({path,sha256:detail.sha256});
  });
  if(!canonical)return original;
- const rows=releases.map(row=>({...row,detail:row.detail.sha256}));
- const compact=packRecordRuns(rows)+'.map(r=>({...r,detail:{path:'+JSON.stringify(prefix)+'+r.id+"-"+r.detail.slice(0,16)+".json",sha256:r.detail}}))';
+ const linked=releases.every((r,i)=>r.previousReleaseId===(i?releases[i-1].id:null));
+ const rows=releases.map(row=>({...row,previousReleaseId:linked?null:row.previousReleaseId,detail:row.detail.sha256}));
+ const previous=linked?'previousReleaseId:i?a[i-1].id:null,':'';
+ const compact=packRecordRuns(rows)+'.map((r,i,a)=>({...r,'+previous+'detail:{path:'+JSON.stringify(prefix)+'+r.id+"-"+r.detail.slice(0,16)+".json",sha256:r.detail}}))';
  return Buffer.byteLength(compact)<Buffer.byteLength(original)?compact:original;
 }
 // Keep a single literal for shared fields in each run of annual observations
@@ -115,7 +119,10 @@ function packRecordRuns(records){
   // Keep the earlier encoding for smaller, already published snapshots.
   const years=rows.map(row=>String(row.year??row.locator?.periodStart?.slice(0,4)));
   const shareYears=records.length>150&&years.every(year=>/^\d{4}$/.test(year));
-  const values=years.map(year=>shareYears?[year]:[]);
+  // Quarterly identifiers, locators and dates repeat the same four suffixes.
+  // Only share them after checking every value, including the partial last year.
+  const quarterly=shareYears&&new Set(years).size<years.length&&rows.every(row=>row.frequency==='季度'||row.locator?.periodStart);
+  const values=years.map((year,i)=>quarterly?[year,i%4]:shareYears?[year]:[]);
   function field(column){
    const first=column[0],literal=JSON.stringify(first);
    if(column.every(value=>JSON.stringify(value)===literal))return literal;
@@ -125,6 +132,16 @@ function packRecordRuns(records){
      return '['+field(column.map(value=>value[0]))+']';
     }
     if(typeof first==='string'&&first.includes(years[0])){
+     if(quarterly&&rows.length>=8){
+      const patterns=column.slice(0,4).map((text,i)=>typeof text==='string'?text.split(years[i]):[]);
+      if(patterns.every(parts=>parts.length===2)&&column.every((text,i)=>text===patterns[i%4].join(years[i]))){
+       const side=n=>{
+        const parts=patterns.map(parts=>parts[n]);
+        return parts.every(part=>part===parts[0])?JSON.stringify(parts[0]):JSON.stringify(parts)+'[row[1]]';
+       };
+       return side(0)+'+row[0]+'+side(1);
+      }
+     }
      const parts=first.split(years[0]);
      if(column.every((value,i)=>value===parts.join(years[i]))){
       return parts.map(part=>JSON.stringify(part)).join('+row[0]+');
@@ -195,7 +212,7 @@ function projectRuntimeFile(file,bytes,kind){
  if(kind==='security'&&file==='data/security-integrity.js')return compactJsonLiterals(bytes,['SECURITY_INTEGRITY']);
  if(kind==='governance'&&file==='data/governance-index.js')return compactJsonLiterals(bytes,['GOVERNANCE_INDEX']);
  if(file===SCOPE_FILE)return Buffer.from(PAGE_SCOPE_MODULE);
- if(kind==='review'&&file==='data/research-angles.js')return compactAngleCatalog(bytes);
+ if(file==='data/research-angles.js')return compactAngleCatalog(bytes);
  return bytes;
 }
 function verifyScopeBinding(html,sourceScope,runtimeBytes,sourceBytes,{bound,primary=false}){

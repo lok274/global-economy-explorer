@@ -92,7 +92,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
  const compact=projectAngles(angleSource);
  assert.ok(compact.length<angleSource.length);
  assert.deepEqual(projectAngles(angleSource),compact);
- assert.equal(projectRuntimeFile(angleFile,angleSource,'asset'),angleSource);
+ assert.deepEqual(projectRuntimeFile(angleFile,angleSource,'asset'),compact);
  assert.equal(projectRuntimeFile('data/other.js',angleSource,'review'),angleSource);
  const file='data/catalog.js',src=fs.readFileSync(path.join(root,file));
  const packed=projectRuntimeFile(file,src,'review');
@@ -198,8 +198,8 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   }
   if(files.includes(angleFile)){
    const version=fs.readFileSync(path.join(root,prefix,angleFile));
-   assert.deepEqual(version,page==='wdi-review.html'?compact:angleSource);
-   if(page==='wdi-review.html'){
+   assert.deepEqual(version,compact);
+   {
     const {RESEARCH_ANGLE_CATALOG:actual}=await import('../'+prefix+angleFile);
     assert.deepEqual(actual,original,'All 100 angle records must round-trip in order');
     assert.equal(JSON.stringify(actual),JSON.stringify(original),'Preserve field order as well as values');
@@ -210,7 +210,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   verifyScopeBinding(html,scope,files.includes(SCOPE_FILE)?PAGE_SCOPE_MODULE:undefined,fs.readFileSync(path.join(root,SCOPE_FILE)),{bound:true,primary:page==='index.html'});
  }
  assert.equal(checkedCopies,2);
- assert.equal(projectedCatalogs,1);
+ assert.equal(projectedCatalogs,4);
  assert.ok(consumers>0);
  // Stage 84: the consolidated runtime gate must fail closed before reading
  // scope or touching runtime assets, even in explicit generation modes.
