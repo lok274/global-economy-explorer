@@ -21,7 +21,9 @@ const {createHash}=require('node:crypto');
  await reject(()=>s.parseComparisonReceiptBytes(new TextEncoder().encode('\uFEFF'+t)),/JSON|標準格式/);
  await reject(()=>s.parseComparisonReceiptBytes(new Uint8Array([0xff])),/UTF-8/);
  eq(p.descriptor.query,q);eq(p.descriptor.differences,[]);eq(p.body.result.profile,s.RECEIPT_PROFILE);
- eq(p.body.result.rows.map(x=>x.economyId),q.ids);eq(p.body.result.exportKind,'diagnostic');eq(p.body.result.validCount,0);
+ const validCount=q.ids.filter(id=>researchRepository.evidence.findObservations(q.dataMode,id,q.indicator)
+  .some(row=>row.year===q.manualYear&&Number.isFinite(row.value))).length;
+ eq(p.body.result.rows.map(x=>x.economyId),q.ids);eq(p.body.result.exportKind,'diagnostic');eq(p.body.result.validCount,validCount);
  eq(await s.createComparisonReceipt(q,opts),t);
  const later=await s.parseComparisonReceipt(await s.createComparisonReceipt(q,{...opts,createdAt:'2026-12-19T00:00:00.000Z'}));eq(later.body.result,p.body.result);ok(later.body.createdAt!==p.body.createdAt);
  const actual=alignComparisonSeries(q.ids,q.indicator,q.yearMode,q.manualYear,q.dataMode,{cache:false}),publication=researchRepository.evidence.publication(),sources=researchRepository.catalog.sourceDirectory();
@@ -29,7 +31,7 @@ const {createHash}=require('node:crypto');
  eq(digest(mat.table),p.body.result.tableSha256);eq(mat.rows.map(r=>({economyId:r.economyId,sha256:digest(r.table)})),p.body.result.rows);
  ok(!mat.table.includes('"Exported_At_UTC"')&&!mat.table.includes('"App_Release_ID"'));ok(mat.table.includes('"Primary_Citation_ID"')&&mat.table.includes('"Missing_Reason"')&&mat.table.includes('"Value"'));
  const csv=comparisonCsvDocument(actual,sources,{date:new Date(opts.createdAt),publication});ok(csv.csv.includes('"Exported_At_UTC"')&&csv.csv.includes('"App_Release_ID"'));eq(csv.rowCount,2);eq(COMPARISON_CSV_HEADER.length,101);
- const match=await s.verifyComparisonReceipt(t);eq(match.status,'match');eq(match.differingRows,[]);eq(match.tableMatches,true);eq(match.summaryMatches,true);eq(match.currentValidCount,0);
+ const match=await s.verifyComparisonReceipt(t);eq(match.status,'match');eq(match.differingRows,[]);eq(match.tableMatches,true);eq(match.summaryMatches,true);eq(match.currentValidCount,validCount);
  const views=await s.parseComparisonReceipt(await s.createComparisonReceipt({...q,viewMode:'chart'},opts));eq(views.body.result,p.body.result); // table fingerprint, not chart state
  const demoQ={...q,dataMode:'illustrative'},demo=await s.parseComparisonReceipt(await s.createComparisonReceipt(demoQ,opts));eq(demo.body.result.exportKind,'illustrative');ok(demo.body.result.validCount>0);ok(demo.body.result.tableSha256!==p.body.result.tableSha256);eq((await s.verifyComparisonReceipt(await s.createComparisonReceipt(demoQ,opts))).status,'match');
  for(const dataMode of ['estimate','forecast']){
@@ -67,7 +69,7 @@ const {createHash}=require('node:crypto');
  const forged=signed(b=>{b.result.rows[0].sha256='0'.repeat(64)});
  eq((await s.parseComparisonReceipt(forged)).body.result.rows[0].sha256,'0'.repeat(64));
  const f=await s.verifyComparisonReceipt(forged);eq(f.status,'different');eq(f.differingRows,['HKG']);eq(f.tableMatches,true);
- const different=await s.verifyComparisonReceipt(signed(b=>{b.result.tableSha256='0'.repeat(64);b.result.validCount=1}));eq(different.status,'different');eq(different.tableMatches,false);eq(different.summaryMatches,false);
+ const different=await s.verifyComparisonReceipt(signed(b=>{b.result.tableSha256='0'.repeat(64);b.result.validCount=validCount===0?1:0}));eq(different.status,'different');eq(different.tableMatches,false);eq(different.summaryMatches,false);
  // A different applied query cannot use old fingerprints even with a recomputed envelope.
  const shifted=await s.verifyComparisonReceipt(signed(b=>{b.researchLink=createResearchFragment({...q,manualYear:2022})}));eq(shifted.status,'different');
  ok(updateState({studyNotes:'private-notes-fixture',quizAnswers:{secretQ:1}}));

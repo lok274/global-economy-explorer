@@ -9,7 +9,8 @@ const assert=require('node:assert/strict'),{createHash}=require('node:crypto');
  const {moduleGraph,reachableModuleGraph}=require('../scripts/site-manifest');
  const digest=x=>createHash('sha256').update(x).digest('hex'),bytes=s=>new TextEncoder().encode(s);
  let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=x=>{assert.ok(x);n++},reject=async(f,r)=>{await assert.rejects(f,r);n++},throws=(f,r)=>{assert.throws(f,r);n++};
- const q={ids:['HKG','SGP'],indicator:'gdp_growth',dataMode:'reported',yearMode:'manual',manualYear:2023,viewMode:'table'};
+ // Exercise an empty formal pair independently of the published HK growth series.
+ const q={ids:['HKG','SGP'],indicator:'gdp_nominal',dataMode:'reported',yearMode:'manual',manualYear:2023,viewMode:'table'};
  const opt={createdAt:'2026-12-18T00:00:00.000Z'},same=await createComparisonReceipt(q,opt),old=await createComparisonReceipt(q,{...opt,reference:{...currentResearchReference(),scope:'scope-0000000000000000'}});
  const demo=await createComparisonReceipt({...q,dataMode:'illustrative'},opt),foreign=await createComparisonReceipt(q,{...opt,environment:appEnvironment==='production'?'preview':'production'});
  const {sha256,...body}=JSON.parse(same);body.result.rows[0].sha256='0'.repeat(64);const forged=JSON.stringify({...body,sha256:digest(JSON.stringify(body))},null,2)+'\n';
