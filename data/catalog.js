@@ -117,6 +117,19 @@ const INDICATORS = {
     "decimals": 0,
     "definition": "香港境內在曆年內生產的最終貨物與服務總值，以當年的市價及港元表示。"
   },
+  "gdp_nominal_hkd_q": {
+    "id": "gdp_nominal_hkd_q",
+    "name": "季度名義 GDP（港元）",
+    "shortName": "季度名義 GDP",
+    "unit": "百萬港元",
+    "priceBasis": "當時市價",
+    "frequency": "季度",
+    "seriesCode": "310-31001/CUR/Raw_M_hkd_d/Q",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": false,
+    "decimals": 0,
+    "definition": "香港按當時市價計算的單季本地生產總值，未經季節性調整或年率化。"
+  },
   "gdp_real_hkd": {
     "id": "gdp_real_hkd",
     "name": "實質 GDP（以環比物量計算）",

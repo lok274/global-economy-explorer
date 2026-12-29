@@ -55,16 +55,21 @@ function compactJsonLiterals(bytes,names){
  const source=bytes.toString('utf8');
  need(Buffer.from(source).equals(bytes),'invalid UTF-8 data module');
  const seen=new Set();
- const declaration=new RegExp('^const ('+names.join('|')+') = ([\\s\\S]*?);$','gm');
- const output=source.replace(declaration,(_,name,json)=>{
+ const declaration=new RegExp('^(export )?const ('+names.join('|')+') = ([\\s\\S]*?);$','gm');
+ const output=source.replace(declaration,(_,prefix='',name,json)=>{
   const records=JSON.parse(json);
   need(!seen.has(name)&&JSON.stringify(records,null,2)===json,'expected canonical '+name);
   seen.add(name);
+  if(name==='RECORDS'){
+   need(prefix&&Array.isArray(records)&&!json.includes('"__proto__":'),'invalid metadata records');
+   return 'export const RECORDS = '+uniformRows(records)+';';
+  }
+  need(!prefix,'unexpected exported declaration');
   if(name==='GOVERNANCE_INDEX'){
    const fields=Object.entries(records).map(([key,value])=>{
     let encoded=JSON.stringify(value);
     if(key==='releases')encoded=packReleases(value);
-    if(key==='events')encoded=packRecordRuns(value);
+    if(key==='events')encoded=packEvents(value);
     if(key==='batches')encoded=packBatches(value);
     return JSON.stringify(key)+':'+encoded;
    });
@@ -75,6 +80,14 @@ function compactJsonLiterals(bytes,names){
  });
  need(seen.size===names.length,'incomplete data module');
  return Buffer.from(output);
+}
+// Events repeat their reference as an ID prefix. Keep all other IDs intact.
+function packEvents(events){
+ const original=packRecordRuns(events);
+ if(!events.every(e=>typeof e.reference==='string'&&e.id.startsWith(e.reference+':')))return original;
+ const suffixes=events.map(e=>({...e,id:e.id.slice(e.reference.length)}));
+ const compact=packRecordRuns(suffixes)+'.map(e=>({...e,id:e.reference+e.id}))';
+ return Buffer.byteLength(compact)<Buffer.byteLength(original)?compact:original;
 }
 // Equal-width batches can share the column definitions of their series.
 function packBatches(batches){
@@ -208,6 +221,7 @@ function projectRuntimeFile(file,bytes,kind){
  if(kind==='asset'&&file==='data/partitions/published/reported.js')return compactPublication(bytes,'REPORTED_OBSERVATIONS');
  if(kind==='asset'&&file==='data/evidence-registry.js')return compactPublication(bytes,'EVIDENCE_REGISTRY');
  if((kind==='review'||kind==='asset')&&file==='data/catalog.js')return compactJsonLiterals(bytes,['INDICATORS','ECONOMY_IDENTITIES']);
+ if(kind==='metadata'&&file.startsWith('data/metadata/'))return compactJsonLiterals(bytes,['RECORDS']);
  if(kind==='lineage'&&file==='data/lineage-index.js')return compactJsonLiterals(bytes,['LINEAGE_INDEX']);
  if(kind==='security'&&file==='data/security-integrity.js')return compactJsonLiterals(bytes,['SECURITY_INTEGRITY']);
  if(kind==='governance'&&file==='data/governance-index.js')return compactJsonLiterals(bytes,['GOVERNANCE_INDEX']);

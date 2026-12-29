@@ -46,13 +46,19 @@
 
 原表期間以季末年月表示，例如 202609 對應 2026Q3，觀測及引證均記錄 7 月 1 日至 9 月 30 日。研究頁預設完整歷史，近年由 2015Q1 起，逐季表保留全部資料。查詢可指定「香港 2026Q2 實質 GDP 按季變動率」，只指定年份會列出該年各季。
 
+## 香港季度名義 GDP（港元）
+
+沿用同一份政府統計處表 310-31001，選取 Q、CUR 及 HK$ million。1973Q1 至 2026Q3 共 215 季，2024Q1 起 11 季標 r。直接照錄按當時市價計算的單季金額，單位為百萬港元，未經季節性調整或年率化。系列代碼末段的 Q 用來區分相同欄位的年度觀測。
+
+1973 至 2025 年共 53 個完整年份，當中 20 年的四季合計與年度原值相差 1 至 2 百萬港元，符合以百萬港元列示時的四捨五入幅度。保留政府公布的季度與年度原值。圖表預設完整歷史，近年由 2015Q1 開始。可查詢「香港 2026Q3 名義 GDP（港元）」或「香港 2025 季度名義 GDP」。
+
 ## 本機預覽及暫存
 
 以當時可信的 `gh-pages` SHA 作為 `BASE_SHA`，並以實際發布日期替換 `YYYY-MM-DD`。在獨立分支執行。先執行預覽核對來源、數值及正式分區，再執行暫存。程式會以一次 Git 補丁暫存正式分區和交易紀錄，隨即離線重播核對。暫存命令只修改本機分支。
 
 ```text
-node scripts/wdi-publication.js preview-add hk-csd-real-gdp-qoq-1990q1-2026q3-2026-11-13 BASE_SHA YYYY-MM-DD
-node scripts/wdi-publication.js stage-add hk-csd-real-gdp-qoq-1990q1-2026q3-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js preview-add hk-csd-gdp-quarterly-1973q1-2026q3-2026-11-13 BASE_SHA YYYY-MM-DD
+node scripts/wdi-publication.js stage-add hk-csd-gdp-quarterly-1973q1-2026q3-2026-11-13 BASE_SHA YYYY-MM-DD
 node scripts/wdi-publication.js verify-chain BASE_SHA
 npm run maintenance:prepare
 npm run maintenance:apply

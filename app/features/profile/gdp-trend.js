@@ -3,7 +3,13 @@ import { renderTrendLineSvg } from "../../components/charts.js";
 import { escapeHtml, formatMetricValue } from "../../core/format.js";
 
 const trends = {
+  gdp_nominal_hkd_q: {
+    id: 'official-gdp-nominal-quarterly', rangeId: 'gdp-nominal-quarterly-range',
+    title: '香港按當時市價計算的季度名義 GDP（港元）', column: 'GDP（百萬港元）',
+    adjustment: 'unadjusted', basis: '單季金額，未經季節性調整或年率化'
+  },
   gdp_sa_qoq: {
+    adjustment: 'adjusted', basis: '與上一季比較，未經年率化',
     id: 'official-gdp-qoq', rangeId: 'gdp-qoq-range',
     title: '香港經季節性調整的實質 GDP 按季變動率', column: '按季變動率'
   },
@@ -54,7 +60,7 @@ function trendPoints(economy, indicator, latest) {
       const q = ['-01-01','-04-01','-07-01','-10-01'].indexOf(row.periodStart.slice(4));
       if (q < 0 || row.periodStart.slice(0,4) !== String(row.year) ||
           row.periodEnd !== row.year + ['-03-31','-06-30','-09-30','-12-31'][q] ||
-          row.seasonalAdjustment !== 'adjusted' || row.annualized !== false) continue;
+          row.seasonalAdjustment !== trends[indicator.id].adjustment || row.annualized !== false) continue;
       slot = row.year * 4 + q;
     } else if (row.periodStart !== row.year + '-01-01' || row.periodEnd !== row.year + '-12-31') continue;
     if (slots.has(slot)) return [];
@@ -84,7 +90,7 @@ function renderOfficialGDPTrend(economy, latest, mode, indicatorId) {
   const quarterly = indicator.frequency === '季度';
   const start = points[0].label, end = points.at(-1).label;
   const recent = quarterly ? '2015Q1' : '2015';
-  const {id, rangeId, title, column} = trends[indicatorId];
+  const {id, rangeId, title, column, basis} = trends[indicatorId];
   const range = points[0].year < 2015 && points.at(-1).year >= 2015 ? `
     <label class="flex flex-wrap items-center gap-2 text-sm">${quarterly?"圖表季度":"圖表年份"}
       <select id="${rangeId}" aria-label="${title}圖表期間" class="rounded border border-[var(--border)] bg-[var(--card)] p-2" aria-controls="${id}-chart">
@@ -95,7 +101,7 @@ function renderOfficialGDPTrend(economy, latest, mode, indicatorId) {
 
   return `<section class="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3" id="${id}" aria-labelledby="${id}-title">
     <h2 class="font-editorial text-lg font-bold" id="${id}-title">${title}</h2>
-    <p class="text-xs text-[var(--muted-foreground)]">${start}–${end}${quarterly?" · 與上一季比較，未經年率化":" 年"} · ${escapeHtml(indicator.unit)} · <a class="text-[var(--link)]" href="${escapeHtml(latest.sourceLandingUrl||latest.sourceUrl)}" target="_blank" rel="noopener noreferrer">政府統計處表 310-31001</a> · ${escapeHtml(latest.releaseDate)} 版</p>
+    <p class="text-xs text-[var(--muted-foreground)]">${start}–${end}${quarterly?' · '+escapeHtml(basis):' 年'} · ${escapeHtml(indicator.unit)} · <a class="text-[var(--link)]" href="${escapeHtml(latest.sourceLandingUrl||latest.sourceUrl)}" target="_blank" rel="noopener noreferrer">政府統計處表 310-31001</a> · ${escapeHtml(latest.releaseDate)} 版</p>
     ${range}
     <div id="${id}-chart" aria-live="polite">${trendChart(economy, indicator, points)}</div>
     <details>

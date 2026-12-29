@@ -124,6 +124,14 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   const restored=await import('data:text/javascript;base64,'+output.toString('base64'));
   assert.deepEqual(restored.GOVERNANCE_INDEX,unequal);
  }
+ const customEvents=structuredClone(originalGovernance.GOVERNANCE_INDEX);
+ if(customEvents.events.length){
+  customEvents.events[0].id='custom-event-id';
+  const input=Buffer.from('const GOVERNANCE_INDEX = '+JSON.stringify(customEvents,null,2)+';\nexport { GOVERNANCE_INDEX };\n');
+  const output=projectRuntimeFile(govFile,input,'governance');
+  const restored=await import('data:text/javascript;base64,'+output.toString('base64'));
+  assert.deepEqual(restored.GOVERNANCE_INDEX,customEvents);
+ }
  const catalog=await import('../data/catalog.js');let checkedCopies=0;
  const fixture=rows=>Buffer.from('const RESEARCH_ANGLE_CATALOG = '+rows+';\n');
  assert.throws(()=>projectAngles(fixture('[{"x":1,"x":2}]')),/canonical/);
@@ -167,6 +175,18 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
    assert.deepEqual(fs.readFileSync(path.join(root,prefix,file)),packed);
    const copy=await import('../'+prefix+file);
    assert.deepEqual({...copy},{...catalog});checkedCopies++;
+  }
+  if(page==='metadata.html'){
+   const modules=files.filter(name=>name.startsWith('data/metadata/'));
+   assert.ok(modules.length>0);
+   for(const name of modules){
+    const source=fs.readFileSync(path.join(root,name));
+    const projected=projectRuntimeFile(name,source,'metadata');
+    assert.ok(projected.length<source.length);
+    assert.deepEqual(fs.readFileSync(path.join(root,prefix,name)),projected);
+    assert.equal(JSON.stringify(await import('../'+prefix+name)),JSON.stringify(await import('../'+name)));
+    assert.throws(()=>projectRuntimeFile(name,Buffer.from('export const RECORDS = [{"a":1,"a":2}];\n'),'metadata'),/canonical/);
+   }
   }
   if(page==='lineage.html'){
    const index='data/lineage-index.js';

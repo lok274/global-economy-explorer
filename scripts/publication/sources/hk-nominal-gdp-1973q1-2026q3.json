@@ -1,0 +1,1738 @@
+{
+  "tableId": "310-31001",
+  "url": "https://www.censtatd.gov.hk/api/get.php?id=310-31001&lang=en&full_series=1",
+  "releaseDate": "2026-11-13",
+  "releaseCalendar": "https://www.censtatd.gov.hk/en/scode250.html",
+  "retrievedAt": "2026-12-28T06:28:39+00:00",
+  "attribution": "Source: Census and Statistics Department website, Hong Kong Special Administrative Region Government. The Government owns the intellectual property rights. 215 quarterly GDP at current prices rows and selected metadata extracted from the original response. Figures and markers are unchanged.",
+  "termsUrl": "https://www.censtatd.gov.hk/en/page_31.html",
+  "responseSha256": "dcc570c765cd141404099b18217b7b4700abde9682fd0905b2d75ad1c02013ea",
+  "header": {
+    "title": "Gross Domestic Product (GDP), implicit price deflator of GDP and per capita GDP",
+    "tablenote": [
+      "r Revised figure"
+    ]
+  },
+  "dataSet": [
+    {
+      "freq": "Q",
+      "period": "197303",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 9697,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197306",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 9586,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197309",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 10979,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197312",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 11064,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197403",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 11664,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197406",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 11371,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197409",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 12412,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197412",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 11794,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197503",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 11914,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197506",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 11831,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197509",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 13010,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197512",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 12833,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197603",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 14890,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197606",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 14721,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197609",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 16650,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197612",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 16896,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197703",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 17492,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197706",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 17111,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197709",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 19151,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197712",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 19529,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197803",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 20310,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197806",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 20643,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197809",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 21683,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197812",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 23146,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197903",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 24852,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197906",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 26794,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197909",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 29375,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "197912",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 31669,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198003",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 31753,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198006",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 34829,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198009",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 38021,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198012",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 39017,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198103",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 39376,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198106",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 41166,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198109",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 44885,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198112",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 48150,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198203",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 45698,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198206",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 46641,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198209",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 51474,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198212",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 52192,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198303",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 48061,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198306",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 51113,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198309",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 56989,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198312",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 61119,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198403",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 58936,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198406",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 63922,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198409",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 69741,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198412",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 69393,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198503",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 67354,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198506",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 67087,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198509",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 71300,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198512",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 72386,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198603",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 70571,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198606",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 74616,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198609",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 85058,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198612",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 90281,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198703",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 86263,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198706",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 91874,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198709",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 107442,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198712",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 109192,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198803",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 102429,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198806",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 109030,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198809",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 124467,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198812",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 130151,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198903",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 120455,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198906",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 128238,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198909",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 141935,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "198912",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 145931,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199003",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 133562,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199006",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 143368,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199009",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 159114,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199012",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 163214,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199103",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 152222,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199106",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 164347,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199109",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 184188,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199112",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 190566,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199203",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 180376,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199206",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 193045,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199209",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 214123,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199212",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 219585,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199303",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 209714,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199306",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 223021,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199309",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 246164,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199312",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 252109,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199403",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 241043,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199406",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 254157,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199409",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 273827,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199412",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 280583,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199503",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 258819,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199506",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 271769,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199509",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 289442,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199512",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 298976,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199603",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 279132,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199606",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 298035,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199609",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 319919,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199612",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 338215,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199703",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 314111,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199706",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 340130,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199709",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 359487,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199712",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 359355,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199803",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 316887,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199806",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 326177,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199809",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 333161,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199812",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 331849,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199903",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 300174,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199906",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 315431,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199909",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 329289,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "199912",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 341052,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200003",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 321039,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200006",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 325717,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200009",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 342978,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200012",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 347767,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200103",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 318843,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200106",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 322470,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200109",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 336906,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200112",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 342923,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200203",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 308313,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200206",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 315423,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200209",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 333309,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200212",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 340295,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200303",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 304457,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200306",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 293356,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200309",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 323046,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200312",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 335810,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200403",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 313811,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200406",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 317077,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200409",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 333880,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200412",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 352181,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200503",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 327783,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200506",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 338730,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200509",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 363813,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200512",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 381799,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200603",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 355347,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200606",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 357109,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200609",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 382405,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200612",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 408491,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200703",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 381839,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200706",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 386249,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200709",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 423798,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200712",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 458870,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200803",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 418762,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200806",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 409388,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200809",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 436152,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200812",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 443186,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200903",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 389033,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200906",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 396706,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200909",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 421283,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "200912",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 452223,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201003",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 422783,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201006",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 412768,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201009",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 456830,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201012",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 483951,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201103",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 463467,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201106",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 456607,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201109",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 495500,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201112",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 518856,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201203",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 483654,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201206",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 473958,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201209",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 523740,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201212",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 555707,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201303",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 509631,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201306",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 492375,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201309",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 551059,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201312",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 585240,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201403",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 535907,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201406",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 526194,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201409",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 580793,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201412",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 617111,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201503",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 572160,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201506",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 565750,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201509",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 614251,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201512",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 646119,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201603",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 590572,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201606",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 585155,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201609",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 636400,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201612",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 678471,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201703",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 631450,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201706",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 628300,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201709",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 679453,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201712",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 720408,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201803",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 684576,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201806",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 673782,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201809",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 723381,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201812",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 753690,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201903",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 702601,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201906",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 688922,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201909",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 714029,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "201912",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 739470,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202003",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 654083,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202006",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 627597,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202009",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 687240,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202012",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 706873,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202103",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 705090,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202106",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 678833,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202109",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 730502,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202112",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 753548,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202203",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 684815,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202206",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 674632,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202209",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 717518,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202212",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 731957,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202303",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 718402,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202306",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 703609,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202309",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 765769,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202312",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 793430,
+      "sd_value": ""
+    },
+    {
+      "freq": "Q",
+      "period": "202403",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 768374,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202406",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 759226,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202409",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 819959,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202412",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 838967,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202503",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 801353,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202506",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 788340,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202509",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 855625,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202512",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 884525,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202603",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 846523,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202606",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 842505,
+      "sd_value": "r"
+    },
+    {
+      "freq": "Q",
+      "period": "202609",
+      "sv": "CUR",
+      "svDesc": "HK$ million",
+      "figure": 934335,
+      "sd_value": "r"
+    }
+  ]
+}

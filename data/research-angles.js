@@ -36,7 +36,8 @@ const RESEARCH_ANGLE_CATALOG = [
     "phases": [1],
     "phaseLabel": "Phase 1",
     "indicatorIds": [
-      "gdp_nominal"
+      "gdp_nominal",
+      "gdp_nominal_hkd_q"
     ],
     "keywords": [
       "經濟總量",
