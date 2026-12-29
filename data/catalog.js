@@ -127,6 +127,19 @@ const INDICATORS = {
     "decimals": 0,
     "definition": "香港政府統計處按當時市價及人口平均計算的本地生產總值，以每人港元表示。"
   },
+  "gdp_pc_growth": {
+    "id": "gdp_pc_growth",
+    "name": "人均實質 GDP 按年增長率",
+    "shortName": "人均實質 GDP 增長率",
+    "unit": "%",
+    "priceBasis": "不變價格・按年實質變動",
+    "frequency": "年度",
+    "seriesCode": "310-31001/CONPGDP/YoY_1dp_%_s",
+    "sourceId": "HK-CSD-GDP",
+    "allowNegative": true,
+    "decimals": 1,
+    "definition": "香港政府統計處公布的人均實質本地生產總值相對上年的百分比變化，已扣除價格變動。負值代表每人平均實質產出下降。"
+  },
   "gdp_pc_ppp": {
     "id": "gdp_pc_ppp",
     "name": "人均 GDP（購買力平價 PPP）",

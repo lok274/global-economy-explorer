@@ -154,6 +154,12 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   if(page==='governance.html'){
    assert.deepEqual(fs.readFileSync(path.join(root,prefix,govFile)),govPacked);
    assert.equal(JSON.stringify(await import('../'+prefix+govFile)),JSON.stringify(originalGovernance));
+   const stateFile='data/publication-state.js';
+   const {PUBLICATION_STATE}=await import('../'+stateFile);
+   const summary=await import('../'+prefix+stateFile);
+   assert.deepEqual({...summary},{PUBLICATION_STATE});
+   assert.ok(Object.isFrozen(summary.PUBLICATION_STATE));
+   assert.throws(()=>projectRuntimeFile(stateFile,Buffer.from('invalid'),'governance'),/publication state/);
   }
   if(files.includes(angleFile)){
    const version=fs.readFileSync(path.join(root,prefix,angleFile));

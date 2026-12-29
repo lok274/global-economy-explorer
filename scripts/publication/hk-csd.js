@@ -8,6 +8,7 @@ const SERIES_KEY = 'hk-csd-gdp-2015-2025-2026-11-13';
 const HISTORY_KEY = 'hk-csd-gdp-1961-2025-2026-11-13';
 const GROWTH_KEY = 'hk-csd-real-growth-1962-2025-2026-11-13';
 const PER_CAPITA_KEY = 'hk-csd-gdp-pc-1961-2025-2026-11-13';
+const PC_GROWTH_KEY = 'hk-csd-gdp-pc-real-growth-1962-2025-2026-11-13';
 const POLICY = 'hk-csd-gdp-1';
 const CATALOG_ID = 'HK-CSD-GDP';
 const INDICATOR_ID = 'gdp_nominal_hkd';
@@ -28,13 +29,22 @@ const GROWTH = {
   method: 'hk-csd-gdp-chain-volume-yoy', rawLabel: 'Year-on-year % change'
 };
 const PER_CAPITA = {
+  perCapita: true,
   indicatorId: 'gdp_pc_nominal_hkd', seriesCode: '310-31001/CURPGDP/Raw_hkd_d',
   sourceRef: 'src-' + PER_CAPITA_KEY, prefix: 'hk-csd-gdp-pc-',
   name: '按當時市價及人口平均計算的本地生產總值', unit: '港元',
   priceBasis: '當時市價', currency: 'HKD', baseYear: null,
   method: 'hk-csd-gdp-per-capita-current-hkd', rawLabel: 'HK$'
 };
+const PC_GROWTH = {
+  ...GROWTH, perCapita: true, indicatorId: 'gdp_pc_growth',
+  seriesCode: '310-31001/CONPGDP/YoY_1dp_%_s', sourceRef: 'src-' + PC_GROWTH_KEY,
+  prefix: 'hk-csd-gdp-pc-real-growth-', name: '人均實質本地生產總值按年變動率',
+  method: 'hk-csd-gdp-per-capita-chain-volume-yoy'
+};
 const EXTRACTS = {
+  [PC_GROWTH_KEY]: { file: 'hk-gdp-pc-real-growth-1962-2025.json', series: PC_GROWTH, firstYear: 1962, lastYear: 2025,
+    sha256: 'd6d10f9351b7da72c1ca78368565fca400343696367acbf7765ca6125c5d68fd' },
   [PER_CAPITA_KEY]: { file: 'hk-gdp-per-capita-1961-2025.json', series: PER_CAPITA, firstYear: 1961, lastYear: 2025,
     sha256: '7da49ce6782a6d3d1ffc3e6e2416314a7d602fdbe381b504b66f83f25c4f998e' },
   [GROWTH_KEY]: { file: 'hk-real-growth-1962-2025.json', series: GROWTH, firstYear: 1962, lastYear: 2025,
@@ -63,7 +73,7 @@ function readEvidence(key) {
     ok(row.freq === 'Y' && row.period === String(year), 'Missing or duplicate C&SD year ' + year);
     ok(row.sv === series.seriesCode.split('/')[1] && row.svDesc === series.rawLabel,
       'Unexpected GDP measure or unit in ' + year);
-    if (series === GROWTH) {
+    if (series.unit === '%') {
       ok(Number.isFinite(row.figure) && Number.isSafeInteger(row.figure * 10), 'Expected annual real GDP growth in percent');
     } else ok(Number.isSafeInteger(row.figure) && row.figure > 0, 'Expected a positive nominal GDP amount');
     // This vintage marks only 2024 and 2025 with r within the selected historical series.
@@ -111,7 +121,7 @@ function buildAnnualRecords(proof, observationRow, editorial, series) {
     status: 'reported', year: Number(year), ...period, periodBasis: 'calendar', periodNote: '1 月至 12 月',
     frequency: '年度', unit, scale: unit, priceBasis, currency, baseYear,
     seasonalAdjustment: 'not_applicable', annualized: null, scopeKey: 'hkg-domestic-economy',
-    geographyScope: '香港特別行政區', populationScope: series === PER_CAPITA ? '香港人口（按原表人均口徑）' : '全港境內經濟活動', sectorScope: '所有經濟行業',
+    geographyScope: '香港特別行政區', populationScope: series.perCapita ? '香港人口（按原表人均口徑）' : '全港境內經濟活動', sectorScope: '所有經濟行業',
     methodologyId: series.method, membershipSetId: null,
     rawValue: observationRow.figure, rawUnit: unit, rawScale: unit, value: observationRow.figure,
     transformation: { kind: 'identity', factor: 1, note: '照錄 ' + series.rawLabel + ' 原值。' },
@@ -126,7 +136,7 @@ function importBatch(key, publicationDate, previous) {
   const { proof, series, evidenceSha256 } = readEvidence(key);
   const retrievedAt = proof.retrievedAt.slice(0, 10);
   ok(publicationDate >= retrievedAt, 'Publication date precedes source retrieval');
-  if (series === PER_CAPITA) {
+  if (series.perCapita) {
     const { proof: nominal } = readEvidence(HISTORY_KEY);
     ok(proof.responseSha256 === nominal.responseSha256 && proof.retrievedAt === nominal.retrievedAt &&
       proof.url === nominal.url, 'Per capita and aggregate GDP must use the same original response');
@@ -136,7 +146,7 @@ function importBatch(key, publicationDate, previous) {
     editor: '香港政府統計處資料匯入程序', editedAt: retrievedAt,
     review: {
       reviewer: '機器核驗規則 ' + POLICY, reviewedAt: publicationDate,
-      evidenceNote: series === GROWTH
+      evidenceNote: series.unit === '%'
         ? '核對原表摘錄雜湊、年度、實質按年百分比及修訂標記。'
         : '離線比對來源摘錄雜湊、表號、年度、數列、港元單位及修訂標記。'
     },
@@ -172,4 +182,4 @@ function importBatch(key, publicationDate, previous) {
   };
 }
 
-module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, POLICY, CATALOG_ID, importBatch };
+module.exports = { KEY, SERIES_KEY, HISTORY_KEY, GROWTH_KEY, PER_CAPITA_KEY, PC_GROWTH_KEY, POLICY, CATALOG_ID, importBatch };

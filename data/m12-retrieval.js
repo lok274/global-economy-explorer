@@ -18,6 +18,7 @@ const M12_LOCAL_NAMES={USA:['紐約','纽约','加州','加利福尼亞','Califo
 const M12_INDICATOR_ALIASES={
  gdp_nominal:['名義GDP','名义GDP','GDP總量','GDP总量','nominal GDP','GDP (current US$)'],
  gdp_pc_nominal_hkd:['人均名義 GDP','人均名义 GDP','人均 GDP（港元）','nominal GDP per capita (HKD)'],
+ gdp_pc_growth:['人均實質 GDP 增長','人均实际 GDP 增长率','人均实际 GDP 同比增长率','real GDP per capita growth','real GDP growth per capita'],
  gdp_growth:['GDP增長率','GDP增长率','GDP增長','GDP增长','經濟增長率','经济增长率','real GDP growth','GDP growth','實質增長率','实际GDP增长率'],
  gdp_pc_ppp:['人均 GDP PPP','PPP人均GDP','人均GDP（購買力平價）','GDP per capita PPP','PPP GDP per capita'],
  cpi_inflation:['通脹率','通膨率','通胀率','通脹','通膨','通胀','inflation rate','CPI inflation','inflation','消費物價通脹'],
