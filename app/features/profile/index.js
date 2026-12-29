@@ -1,5 +1,6 @@
 import { isIllustrativeWorkspace, workspaceTeaching } from "../../services/data-access.js";
 import { researchRepository } from "../../../data/repository.js";
+import { hkSeries } from "../../../data/repositories/hk-series.js";
 import { renderClaimBadge, showToast } from "../../components/common.js";
 import { actionAttr } from "../../core/action-markup.js";
 import { escapeHtml, formatMetricValue } from "../../core/format.js";
@@ -32,8 +33,8 @@ function renderOfficialProfileView(){
   const ec=researchRepository.catalog.getEconomy(state.activeEconomyId)||researchRepository.catalog.listEconomies()[0];
   const ind=researchRepository.catalog.indicatorMap()[state.profileTrendIndicator]||researchRepository.catalog.indicatorMap().gdp_growth;
   const latest=id=>researchRepository.observations.latest(ec.id,id,state.compareDataMode);
-  const localIds=['gdp_nominal_hkd','gdp_nominal_hkd_q','gdp_real_hkd','gdp_real_hkd_q','gdp_growth_q','gdp_pc_nominal_hkd','gdp_pc_real_hkd','gdp_pc_growth','gdp_deflator','gdp_deflator_yoy','gdp_sa_qoq'];
   const commonIds=['gdp_nominal','gdp_pc_ppp','gdp_growth','unemployment'];
+  const localIds=hkSeries.ids.filter(id=>!commonIds.includes(id));
   const latestById=new Map([...localIds,...commonIds].map(id=>[id,latest(id)]));
   const r=latestById.get(ind.id)??latest(ind.id);
   const indicatorIds=localIds.filter(id=>Number.isFinite(latestById.get(id).value)).concat(commonIds);
@@ -52,7 +53,7 @@ function renderOfficialProfileView(){
       ${renderComparisonResultTable({rows:[r]},ind)}
       <p class="text-xs text-[var(--muted-foreground)]">缺少正式觀測時，表格會顯示缺失原因。</p>
     </section>
-    ${['gdp_growth',...localIds].map(id=>renderOfficialGDPTrend(ec,latestById.get(id),state.compareDataMode,id)).join('')}
+    ${hkSeries.ids.map(id=>renderOfficialGDPTrend(ec,latestById.get(id),state.compareDataMode,id)).join('')}
     ${renderPublishedClaims(ec.id,state.compareDataMode)}
     <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"><h2 class="text-lg font-bold">模組原型入口及正式研究覆核</h2><p class="text-xs text-[var(--muted-foreground)]">候選內容覆蓋與正式研究覆核分開；未覆核的內容僅在教學工作區閱讀。</p><button type="button" ${actionAttr(["openEconomyCoverage",ec.id])} class="text-[var(--link)] text-sm">查看 100 個角度獨立覆蓋 →</button><div class="grid grid-cols-2 md:grid-cols-4 gap-2">${researchRepository.catalog.listModules().map(m=>`<button type="button" class="rounded border border-[var(--border)] p-2 text-left text-xs" ${actionAttr(["setView",'profile',{activeModuleId:m.id,compareDataMode:'illustrative'}])}>${escapeHtml(m.id+' '+m.name)}<span class="block text-[var(--warning)]">教學工作區 →</span></button>`).join('')}</div></section>
   </div>`;

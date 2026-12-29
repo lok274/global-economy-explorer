@@ -1,4 +1,5 @@
 import { researchRepository } from "./repository.js";
+import { hkSeries } from "./repositories/hk-series.js";
 import { COMPARISON_DATA_MODES, COMPARISON_MEMBERSHIP_SETS, comparisonBuildSeries } from "./comparison-engine.js";
 import { evidenceClaimDetails, evidenceHttps } from "./evidence-contracts.js";
 import { publicationIndex } from "./repositories/publication-index.js";
@@ -16,19 +17,8 @@ const M12_ECONOMY_ALIASES={
 };
 const M12_LOCAL_NAMES={USA:['紐約','纽约','加州','加利福尼亞','California','New York','Texas','德州','華盛頓州','Washington state'],CHN:['北京','上海','深圳','廣東','广东','Beijing','Shanghai','Shenzhen','Guangdong'],JPN:['東京','东京','大阪','Tokyo','Osaka'],IND:['孟買','孟买','德里','Mumbai','Delhi'],BRA:['聖保羅','圣保罗','São Paulo','Sao Paulo'],MEX:['墨西哥城','Mexico City'],DEU:['柏林','巴伐利亞','巴伐利亚','柏林州','Berlin','Bavaria'],IDN:['雅加達','雅加达','Jakarta'],SAU:['利雅得','Riyadh'],ZAF:['約翰內斯堡','约翰内斯堡','開普敦','开普敦','Johannesburg','Cape Town']};
 const M12_INDICATOR_ALIASES={
- gdp_nominal_hkd_q:['按當時市價計算的季度名義 GDP','季度本地生產總值（按當時市價計算）','季度名义 GDP','quarterly nominal GDP','quarterly GDP at current prices'],
  gdp_nominal:['名義GDP','名义GDP','GDP總量','GDP总量','nominal GDP','GDP (current US$)'],
- gdp_pc_nominal_hkd:['人均名義 GDP','人均名义 GDP','人均 GDP（港元）','nominal GDP per capita (HKD)'],
- gdp_pc_real_hkd:['人均實質 GDP','人均實質本地生產總值','人均实际 GDP','real GDP per capita','per capita real GDP'],
- gdp_pc_growth:['per capita real GDP growth','人均實質 GDP 增長','人均实际 GDP 增长率','人均实际 GDP 同比增长率','real GDP per capita growth','real GDP growth per capita'],
- gdp_growth_q:['季度實質 GDP 按年變動率','季度實質 GDP 增長率','季度实际 GDP 同比增长率','quarterly real GDP growth','quarterly real GDP YoY'],
- gdp_real_hkd_q:['季度實質 GDP（港元）','季度實質 GDP（以 2024 年環比物量計算）','季度实际 GDP','quarterly real GDP','quarterly chained dollar GDP'],
- gdp_real_hkd:['實質 GDP','香港實質本地生產總值','環比物量','实际 GDP','real GDP','chained dollar GDP'],
- gdp_sa_qoq:['經季節性調整嘅實質 GDP 按季變動率','經季節性調整的實質本地生產總值按季變動率','經季節調整的實質 GDP 按季變動率','實質 GDP 按季變動率','實質 GDP 按季增長率','GDP 按季變動率','GDP 按季增長率','實質 GDP 按季','實質 GDP 季增率','seasonally adjusted real GDP QoQ','real GDP QoQ','GDP QoQ'],
- gdp_growth:['實質 GDP 按年變動率','real GDP YoY','real GDP year-on-year growth','實質 GDP 增長','實質 GDP 增長率','實質 GDP 按年增長率','GDP增長率','GDP增长率','GDP增長','GDP增长','經濟增長率','经济增长率','real GDP growth','GDP growth','實質增長率','实际GDP增长率'],
  gdp_pc_ppp:['人均 GDP PPP','PPP人均GDP','人均GDP（購買力平價）','GDP per capita PPP','PPP GDP per capita'],
- gdp_deflator:['本地生產總值的內含平減物價指數','GDP 內含平減物價指數','GDP 平減物價指數','GDP 平减指数','GDP deflator','implicit price deflator of GDP','GDP implicit price deflator'],
- gdp_deflator_yoy:['本地生產總值內含平減物價指數按年變動率','本地生產總值的內含平減物價指數按年變動率','GDP 平減指數按年變化率','GDP 平減指數增長率','GDP 平减指数同比增长率','GDP deflator growth','GDP deflator inflation','GDP deflator YoY','GDP deflator year-on-year change'],
  cpi_inflation:['通脹率','通膨率','通胀率','通脹','通膨','通胀','inflation rate','CPI inflation','inflation','消費物價通脹'],
  unemployment:['失業率','失业率','unemployment rate','unemployment'],
  services_share:['服務業佔GDP比重','服务业占GDP比重','服務業比重','服务业比重','services share','services value added','services % of GDP'],
@@ -65,6 +55,20 @@ function m12Resolve(raw,groups,shortCode=false){
 }
 const m12Unique=xs=>[...new Set(xs)];
 const m12Contains=(text,aliases)=>aliases.some(x=>m12Spans(text,x).length);
+function hkQuarterIndicator(hit,indicators){
+ const name=m12Norm(hit.alias).replaceAll(' ','');
+ for(const id of hkSeries.ids){
+  for(const rule of hkSeries.get(id).quarterFor||[]){
+   if(rule.id!==hit.id)continue;
+   const indicator=indicators[hit.id];
+   if(rule.match==='shortName'&&hit.alias===indicator.shortName)return id;
+   if(rule.match==='name'&&hit.alias!==hit.id&&hit.alias!==indicator.seriesCode)return id;
+   if(rule.match==='yearOnYear'&&/按年|同比|year.on.year|yoy/i.test(hit.alias))return id;
+   if(rule.aliases?.some(a=>m12Norm(a).replaceAll(' ','')===name))return id;
+  }
+ }
+ return hit.id;
+}
 function m12Intent(raw){
  const q=m12Norm(raw),problems=[];
  const econMatches=m12Resolve(raw,researchRepository.catalog.listEconomies().flatMap(e=>[
@@ -74,14 +78,12 @@ function m12Intent(raw){
  const economyIds=m12Unique(econMatches.map(x=>x.id));
  const localNames=m12Unique(econMatches.filter(x=>x.local).map(x=>x.alias));
  const indicators=researchRepository.catalog.indicatorMap();
- const indMatches=m12Resolve(raw,Object.values(indicators).map(i=>({id:i.id,aliases:[i.id,i.name,i.shortName,i.seriesCode,...(M12_INDICATOR_ALIASES[i.id]||[])]})));
+ const indMatches=m12Resolve(raw,Object.values(indicators).map(i=>({id:i.id,aliases:[i.id,i.name,i.shortName,i.seriesCode,...(M12_INDICATOR_ALIASES[i.id]||[]),...(hkSeries.get(i.id)?.aliases||[])]})));
  const quarterTokens=[...q.matchAll(/(?<![a-z])q\s*([1-4])(?!\d)|第\s*([一二三四1-4])\s*季/g)];
  // An explicit Hong Kong quarter disambiguates GDP amounts and real growth.
  if(quarterTokens.length&&economyIds.length===1&&economyIds[0]==='HKG'&&!/年度|annual|美元|usd/.test(q)){
   for(const hit of indMatches){
-   if(hit.id==='gdp_growth'&&/按年|同比|year.on.year|yoy/i.test(hit.alias))hit.id='gdp_growth_q';
-   if(hit.id==='gdp_real_hkd'&&!['gdp_real_hkd',indicators.gdp_real_hkd.seriesCode].includes(hit.alias))hit.id='gdp_real_hkd_q';
-   if((hit.id==='gdp_nominal_hkd'&&hit.alias===indicators.gdp_nominal_hkd.shortName)||(hit.id==='gdp_nominal'&&/^(名義\s*GDP|名义\s*GDP|nominal GDP)$/i.test(hit.alias)))hit.id='gdp_nominal_hkd_q';
+   hit.id=hkQuarterIndicator(hit,indicators);
   }
  }
  const indicatorIds=m12Unique(indMatches.map(x=>x.id));
@@ -121,7 +123,7 @@ function m12Intent(raw){
  for(const r of removed)residue=residue.slice(0,r.start)+' '.repeat(r.end-r.start)+residue.slice(r.end);
  residue=residue.replace(/(?:18|19|20|21)\d{2}\s*年?/g,' ').replace(/比較|比较|請問|请问|請|请|為何|为何|如何|怎樣|怎样|何謂|何谓|多少|資料|数据|數據|研究|最新|各自|現時|目前|什麼|什么|的|與|和|及|是|\b(?:compare|what|why|how|is|the|of|in|and|latest|data|for|please)\b/gi,' ');
  const terms=m12Unique(residue.split(/[\s\p{P}\p{S}]+/u).filter(x=>x.length>=2&&!/^(null|missing|估計|估计|預測|预测|正式|reported|forecast|estimate|illustrative|示範|示范|教學)$/.test(x)));
- if(indicatorIds.some(id=>['gdp_nominal_hkd_q','gdp_real_hkd_q','gdp_growth_q'].includes(id))&&/經季節性調整|经季节性调整|季調|季调/i.test(q.replace(/未經季節性調整|未經季調/g,'')))problems.push('此季度 GDP 指標只有未經季節性調整的數據。');
+ if(indicatorIds.some(id=>hkSeries.get(id)?.adjustment==='unadjusted')&&/經季節性調整|经季节性调整|季調|季调/i.test(q.replace(/未經季節性調整|未經季調/g,'')))problems.push('此季度 GDP 指標只有未經季節性調整的數據。');
  if(numeric&&/青年|青少年|女性|男性|女工|男工|農村|农村|都市|城市|核心\s*cpi|核心通脹|核心通胀|經季節調整|季節調整|季节调整|\b(?:youth|female|male|rural|urban|core inflation|seasonally adjusted)\b/.test(unboundIndicator))problems.push('問題指定了額外人群、地區或調整口徑；目前命中的總體指標不足以回答，請選擇完整指標名稱／系列代碼。');
  if(numeric&&!economyIds.length)problems.push('請明確指定經濟體；不會以預設比較組合替代。');
  if(numeric&&/省份|州份|聯邦州|联邦州|行政區|行政区|地區級|地区级|\b(?:province|state-level|city-level|subnational)\b/.test(residue)&&!localNames.length)problems.push('問題涉及地方統計範圍，請指定管轄區；不可代入全國數據。');

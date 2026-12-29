@@ -1,5 +1,30 @@
 # Stage 50 — Runtime Lifecycle & Capacity Governance
 
+## Stage 189 — Independent economic data
+
+Keep authoritative series, evidence and sources unchanged. For Hong Kong
+display labels, aliases and quarterly interpretation, edit data/hk-series.js.
+Do not edit the generated resources, URL attributes or history packs.
+Run the existing maintenance preparation and apply commands below.
+
+Each active page pins its own immutable data URLs in data-series. Identical
+datasets share one resource across pages. The verified JSON envelope contains
+a slot name and a gzip-compressed JSON payload. Code is never evaluated from
+the data. A data-only edit keeps the adapter and page program identical. When
+the schema changes, version the adapter and keep older formats readable.
+An older cached page continues to request its own content-addressed URLs.
+
+Current candidate packages select the bound resources. Keep all prior
+series files in Git, source backups and the Pages output. A runtime-only
+restore still needs the matching source snapshot for HTML and series.
+Page budgets include the encoded data at the point the corresponding
+module is first loaded. Use HTTPS or loopback HTTP with Web Crypto and
+DecompressionStream. Missing or altered assets must fail closed.
+
+For safety, verification checks the decompressed JSON, exact export fields,
+hashes, allowed pages, closure identity and data size. The existing release,
+startup, history and hosting limits remain in effect.
+
 ## Stage 187 — Incremental runtime storage
 
 Stage 186 pins 29,959 existing URLs. Keep these files intact. New URLs are

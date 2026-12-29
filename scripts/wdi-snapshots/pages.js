@@ -64,6 +64,8 @@ async function assemblePages(commit,cache,out,population){
  need(/^[a-f0-9]{40}$/.test(commit)&&git('rev-parse','HEAD')===commit&&!git('status','--porcelain','--untracked-files=all'),'Require exact clean source checkout');
  const delta=require('../runtime-delta.js');
  const archive=delta.catalog(),generated=delta.verifyTree(archive,true);
+ const series=require('../series-runtime.js');
+ series.generation();
  const pointer=await verifyCache(cache,{forRelease:true});
  const files=repoFiles({base:root}).filter(file=>file==='.nojekyll'||!file.startsWith('scripts/wpp-snapshots/')&&!file.startsWith(delta.DIR)&&
   !file.split('/').some(segment=>segment.startsWith('.')));
@@ -82,6 +84,7 @@ async function assemblePages(commit,cache,out,population){
    const source=path.join(root,file),size=(await lstat(source)).size;
    bytes+=size;
    await copyFile(source,path.join(work,file));
+   if(file.startsWith('series/'))series.decode(file,await readFile(path.join(work,file)));
    if(file.startsWith('runtime/')){
     const b=await readFile(path.join(work,file));
     runtimeRecords.push({path:file,bytes:b.length,sha256:delta.sha(b)});

@@ -137,6 +137,7 @@ function checkPages(){
  return findings;
 }
 function isImmutable(p){
+ if(p.startsWith('series/'))return true;
  if(p.startsWith('scripts/runtime-deltas/'))return true;
  return /^(?:runtime\/|schemas\/contracts\/evidence-bundle\/|data\/imports\/|scripts\/publication\/sources\/|data\/governance\/releases\/|data\/lineage\/|review-submissions\/[^/]+\.json$|data\/monitoring\/coverage-anchor\.json$|data\/regression\/baseline-[a-z0-9-]+\.json$|data\/configuration\/releases\/|performance\/baseline(?:-v[0-9]+)?\.js$)/.test(p);
 }

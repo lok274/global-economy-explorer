@@ -15,6 +15,26 @@ try{release=require('../scripts/release-management')}finally{crypto.createHash=c
 const {sourceCommit,createPlan,writePackage,verifyPackage,packageAll,rollbackPlan,servePackage,probeProduction}=release;
 const {classify}=require('../scripts/security/classification');
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringify(x,null,2)+'\n',digest=webcrypto.subtle;
+// Exercise the packaged modules in Node with their own page bindings and
+// real on-disk bytes. Do not use the checkout or permit an external request.
+async function importPackaged(site,page,file){
+ const {binding,kindFor}=require('../scripts/series-runtime');
+ const html=fs.readFileSync(path.join(site,page),'utf8');
+ const allowed=new Set(binding(html,kindFor(page)).values());
+ const dataset={series:html.match(/ data-series="([^"]+)"/)[1],releaseScope:html.match(/ data-release-scope="([^"]+)"/)[1]};
+ const originalFetch=globalThis.fetch,originalDocument=globalThis.document;
+ globalThis.document={documentElement:{dataset}};
+ globalThis.fetch=async url=>{
+  assert.ok(url.startsWith('./')&&allowed.has(url.slice(2)));
+  return new Response(fs.readFileSync(path.join(site,url.slice(2))));
+ };
+ try{return await import(pathToFileURL(path.join(site,file)).href)}
+ finally{
+  globalThis.fetch=originalFetch;
+  if(originalDocument===undefined)delete globalThis.document;
+  else globalThis.document=originalDocument;
+ }
+}
 (async()=>{
  let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=x=>{assert.ok(x);n++},reject=async(f,re)=>{await assert.rejects(f,re);n++};
  const {TARGETS,PRODUCTION_URL,PAGES,payloadPath}=await import('../release/policy.js');
@@ -152,7 +172,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
    const site=path.join(dst,'site'),main=m.pages.find(p=>p.page==='index.html').bootstrap,prefix=main.slice(0,-'app/core/bootstrap.js'.length);
    const scoped=await import(pathToFileURL(path.join(site,prefix,'app/core/configuration.js')).href);
    const env=await import(pathToFileURL(path.join(site,prefix,'config/environment.js')).href);
-   const state=await import(pathToFileURL(path.join(site,prefix,'app/core/state.js')).href);
+   const state=await importPackaged(site,'index.html',prefix+'app/core/state.js');
    eq(scoped.appConfiguration.status,'valid');eq(scoped.appConfiguration.environment,m.environment);eq(scoped.appConfiguration.flags,profiles[m.environment].flags);eq(scoped.appConfiguration.settings,profiles[m.environment].settings);
    eq(state.getState().compareDataMode,'reported');eq(state.getState().compareViewMode,profiles[m.environment].settings.comparisonView);eq(state.getState().coveragePageSize,profiles[m.environment].settings.coveragePageSize);
    eq(env.environmentStorageKey('gese_phase4_workspace_v1'),'gese_phase4_workspace_v1'+(m.environment==='production'?'':'::'+m.environment));
@@ -160,7 +180,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
    ok(fs.readFileSync(path.join(site,'wdi-review.html'),'utf8').includes('href="./'+rv+'wdi-review.css"'));
    eq(fs.readFileSync(path.join(site,rv,'wdi-review.css')),fs.readFileSync(path.join(site,'wdi-review.css')));
    const reviewEnv=await import(pathToFileURL(path.join(site,rv,'config/environment.js')).href);eq(reviewEnv.environmentStorageKey('gese.review.fixture'),'gese.review.fixture'+(m.environment==='production'?'':'::'+m.environment));
-   const review=await import(pathToFileURL(path.join(site,rv,'review/workspace.js')).href);eq(review.reviewArtifactsAllowed,m.environment==='production');
+   const review=await importPackaged(site,'wdi-review.html',rv+'review/workspace.js');eq(review.reviewArtifactsAllowed,m.environment==='production');
    if(m.environment!=='production'){
     ok(m.pages.every(p=>fs.readFileSync(path.join(site,p.page),'utf8').includes('data-release-environment="'+m.environment+'"')));
     ok(!m.files.some(f=>f.path.startsWith(prod.manifest.pages[0].bootstrap.slice(0,-'app/core/bootstrap.js'.length))));

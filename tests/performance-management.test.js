@@ -83,7 +83,40 @@ const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{cla
   await reject(()=>measureAll(tmp),/fixture independent verifier failed/);eq(verifyReads,dirs);
  }finally{verifyFixture=null;fs.rmSync(tmp,{recursive:true,force:true})}
  const packages=[];let parsedModules=0;
- for(const env of ENVIRONMENTS){const p=await createPlan(env,{commit:null}),o=observeMeasurement(p.manifest,x=>p.contents.get(x));ok([...o.parses.values()].every(n=>n===1));ok([...o.reads.values()].every(n=>n===1));parsedModules+=o.parses.size;packages.push(o.result)}
+ for(const env of ENVIRONMENTS){
+  const p=await createPlan(env,{commit:null}),o=observeMeasurement(p.manifest,x=>p.contents.get(x));
+  ok([...o.parses.values()].every(n=>n===1));ok([...o.reads.values()].every(n=>n===1));parsedModules+=o.parses.size;packages.push(o.result);
+  if(env==='production')checkSeries(p,o.result);
+ }
+ // Independently walk the deployed ESM graph, including lazy boundaries.
+ // Data is counted once per page, without becoming a JavaScript module.
+ function checkSeries({manifest,contents},measured){
+  const {binding}=require('../scripts/series-runtime'),{RUNTIME_PAGES,moduleGraph}=require('../scripts/site-manifest');
+  const all=new Set(),sum=(paths,size)=>[...paths].reduce((n,p)=>n+size(contents.get(p)),0);
+  for(const {page,bootstrap} of manifest.pages){
+   const html=contents.get(page).toString(),{kind}=RUNTIME_PAGES.find(p=>p.html===page),resources=binding(html,kind);
+   if(!resources.size)continue;
+   const prefix=bootstrap.split('/').slice(0,2).join('/')+'/',row=measured.pages.find(p=>p.page===page);
+   const classic=htmlEntries(html).filter(e=>e.type==='classic').map(e=>e.file);
+   const initial=new Set([...classic,...moduleGraph(bootstrap)]),reachable=new Set([...classic,...reachableModuleGraph(bootstrap)]);
+   if(kind==='asset')for(const p of moduleGraph(prefix+'app/features/explore.js'))initial.add(p);
+   eq(row.initialJsFiles,initial.size);eq(row.reachableJsFiles,reachable.size);
+   for(const [leaf,file] of resources){
+    ok(reachable.has(prefix+leaf));all.add(file);reachable.add(file);
+    if(initial.has(prefix+leaf))initial.add(file);
+   }
+   eq(row.initialJsBytes,sum(initial,b=>b.length));eq(row.reachableJsBytes,sum(reachable,b=>b.length));
+   eq(row.initialJsGzipEstimate,sum(initial,b=>realGzip(b,{level:6}).length));
+   eq(row.largestResources.map(r=>r.bytes),[...reachable].map(p=>contents.get(p).length).sort((a,b)=>b-a).slice(0,3));
+  }
+  ok(all.size>0);
+  const data=manifest.files.filter(r=>r.path.startsWith('data/')||r.path.startsWith('series/'));
+  eq(measured.capacity.dataFiles,data.length);eq(measured.capacity.dataBytes,data.reduce((n,r)=>n+r.bytes,0));
+  const target=[...all][0],bad=structuredClone(manifest);
+  bad.files.find(r=>r.path===target).sha256='0'.repeat(64);
+  assert.throws(()=>measureManifest(bad,p=>contents.get(p)),/series resource/);
+  assert.throws(()=>measureManifest(manifest,p=>p===target?Buffer.from('bad'):contents.get(p)),/Resource changed/);
+ }
  console.log('Stage 99: '+parsedModules+' exact module-path parses across three independent real package plans; no duplicate parsing or measured file reads within a plan.');
  const w=await workloads(),report=await createReport(packages,w);eq(report.budgetStatus,'pass');ok(report.packages.every(p=>p.pages.find(x=>x.page==='wdi-review.html').initialJsBytes<=24000));ok(report.checks.length>180);eq(report.packages[0].pages.length,PAGES.length);ok(report.packages[0].pages[0].initialJsBytes<=LIMITS.mainInitialJsBytes);eq(w.map(x=>x.verifiedOperations),[200,20]);eq(percentile([7,1,2,3],.95),7);eq(percentile([7,1,2,3],.5),2);
  eq(report.policyVersion,'performance-capacity-v42');

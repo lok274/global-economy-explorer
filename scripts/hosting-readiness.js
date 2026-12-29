@@ -1,6 +1,7 @@
 // Hosting portability: a deterministic candidate and offline HTTP policy rehearsal, never deployment.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{createHash}=require('node:crypto');
 const {root}=require('./site-manifest'),{verifyPackage}=require('./release-management'),{parseShell}=require('./accessibility-audit');
+const {binding,kindFor,isResource}=require('./series-runtime');
 const POLICY='hosting-portability-v1',MOUNTS=['/','/global-economy-explorer/'];
 const json=x=>JSON.stringify(x,null,2)+'\n',sha=x=>createHash('sha256').update(x).digest('hex'),need=(ok,msg)=>{if(!ok)throw Error(msg)};
 const MUTABLE='no-cache',IMMUTABLE='public, max-age=31536000, immutable';
@@ -8,8 +9,11 @@ const SECURITY={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Ref
 const MUTABLE_PATTERNS=['/','*.html','*.css','*.json','*.md','app/**','data/**','schemas/**','docs/**','examples/**','review-submissions/**'];
 const headers=o=>Object.entries(o).map(([key,value])=>({key,value}));
 const cache=(source,value)=>({source,headers:headers({'Cache-Control':value})});
-function firebaseConfig(){
- return {hosting:{public:'release/site',ignore:['firebase.json','**/.*','**/node_modules/**'],cleanUrls:false,headers:[{source:'**',headers:headers(SECURITY)},...MUTABLE_PATTERNS.map(s=>cache(s,MUTABLE)),cache('runtime/**',IMMUTABLE)]}};
+function firebaseConfig(withSeries=true){
+ // Older sealed hosting candidates bind the exact pre-series policy bytes.
+ const rules=[{source:'**',headers:headers(SECURITY)},...MUTABLE_PATTERNS.map(s=>cache(s,MUTABLE)),cache('runtime/**',IMMUTABLE)];
+ if(withSeries)rules.push(cache('series/**',IMMUTABLE));
+ return {hosting:{public:'release/site',ignore:['firebase.json','**/.*','**/node_modules/**'],cleanUrls:false,headers:rules}};
 }
 // Exact supported subset of the generated globs, not a Firebase emulator or general glob parser.
 function matches(pattern,p){if(pattern==='**')return true;if(pattern==='/')return p==='';if(pattern.endsWith('/**'))return p.startsWith(pattern.slice(0,-2));if(pattern.startsWith('*.'))return !p.includes('/')&&p.endsWith(pattern.slice(1));throw Error('Unsupported hosting pattern')}
@@ -18,8 +22,8 @@ function responseHeaders(p,config=firebaseConfig()){
  return result;
 }
 function verifyPolicy(manifest){
- const config=firebaseConfig();need(!Object.hasOwn(config.hosting,'rewrites')&&!Object.hasOwn(config.hosting,'redirects')&&config.hosting.cleanUrls===false,'Hosting URL policy changed');
- for(const p of ['',...manifest.files.map(x=>x.path)]){const h=responseHeaders(p,config);need(h['Cache-Control']===(p.startsWith('runtime/')?IMMUTABLE:MUTABLE),'Cache policy missing or inconsistent: '+p);need(Object.entries(SECURITY).every(([k,v])=>h[k]===v),'Missing security header')}
+ const config=firebaseConfig(manifest.files.some(f=>f.path.startsWith('series/')));need(!Object.hasOwn(config.hosting,'rewrites')&&!Object.hasOwn(config.hosting,'redirects')&&config.hosting.cleanUrls===false,'Hosting URL policy changed');
+ for(const p of ['',...manifest.files.map(x=>x.path)]){const h=responseHeaders(p,config);need(h['Cache-Control']===(p.startsWith('runtime/')||isResource(p)?IMMUTABLE:MUTABLE),'Cache policy missing or inconsistent: '+p);need(Object.entries(SECURITY).every(([k,v])=>h[k]===v),'Missing security header')}
  return config;
 }
 function member(base,rel,max=32*1024*1024){
@@ -54,9 +58,17 @@ async function verifyCandidate(dir){
  need(member(base,'hosting-manifest.json',256*1024).toString()===json(body)&&member(base,'READY',128).toString()===sha(json(body))+'\n','Hosting manifest/READY mismatch');return {base,manifest:m,config,body};
 }
 function shellTargets(manifest,read,mount){
- const known=new Set(manifest.files.map(f=>f.path)),targets=new Set(['',...manifest.pages.map(p=>p.page)]);let references=0,externalAnchors=0;
+ const known=new Map(manifest.files.map(f=>[f.path,f])),targets=new Set(['',...manifest.pages.map(p=>p.page)]);let references=0,externalAnchors=0;
  for(const {page} of manifest.pages){
-  for(const n of parseShell(read(page))){
+  const html=read(page);
+  for(const resource of binding(html,kindFor(page)).values()){
+   const record=known.get(resource);
+   need(record&&isResource(resource)&&resource==='series/'+record.sha256+'.json','Missing or invalid series resource');
+   const u=new URL(resource,'http://127.0.0.1'+mount+page);
+   need(u.pathname===mount+resource,'Series URL escaped deployment mount');
+   targets.add(resource);references++;
+  }
+  for(const n of parseShell(html)){
    need(n.name!=='base'&&!Object.hasOwn(n.attr,'srcset'),'Unsupported shell URL behavior');
    for(const k of ['href','src',...(n.name==='script'&&n.attr.type==='application/x-gese-archive'?['data-src']:[])]){
     if(!Object.hasOwn(n.attr,k))continue;const s=n.attr[k];references++;

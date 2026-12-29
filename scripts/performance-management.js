@@ -1,6 +1,7 @@
 // Offline package measurement from actual verified bytes and bounded synthetic workloads.
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),{gzipSync}=require('node:zlib'),{performance}=require('node:perf_hooks');
 const {verifyPackage}=require('./release-management'),{root}=require('./site-manifest');
+const {binding,kindFor,isResource}=require('./series-runtime');
 const digest=s=>createHash('sha256').update(s).digest('hex'),need=(o,m)=>{if(!o)throw Error(m)};
 function measureVerifiedManifest(m,read,gzipSizes){
  const inventory=new Map(m.files.map(r=>[r.path,r])),roots=m.pages.map(p=>p.bootstrap.split('/').slice(0,2).join('/')+'/'),cache=new Map(),dependencies=new Map();
@@ -37,11 +38,24 @@ function measureVerifiedManifest(m,read,gzipSizes){
    const p=local(page,attrs.match(/\bhref="([^"]+)"/)?.[1],'.css');need(!/@import\b/i.test(file(p).toString('utf8')),'Nested CSS @import requires updated measurement policy');css.add(p)
   }
   const start=[...mods];if(page==='index.html'){const explore=bootstrap.slice(0,-'app/core/bootstrap.js'.length)+'app/features/explore.js';need(inventory.has(explore),'Missing default Explore route');start.push(explore)}
-  const initial=new Set([...classic,...walk(start,false)]),reachable=new Set([...classic,...walk(start,true)]),largestResources=[...reachable].map(p=>({path:p.startsWith('runtime/')?p.split('/').slice(2).join('/'):p,bytes:file(p).length})).sort((a,b)=>b.bytes-a.bytes||a.path.localeCompare(b.path)).slice(0,3);
-  return {page,htmlBytes:file(page).length,cssBytes:bytes(css),initialJsBytes:bytes(initial),reachableJsBytes:bytes(reachable),initialJsGzipEstimate:[...initial].reduce((n,p)=>n+gzipBytes(p),0),initialJsFiles:initial.size,reachableJsFiles:reachable.size,largestResources};
+  const initial=new Set([...classic,...walk(start,false)]),reachable=new Set([...classic,...walk(start,true)]);
+  // Preserve module counts (including the WDI two-module gate). Charge data
+  // to the same byte budgets as its adapter, once per URL per page and walk.
+  const initialJsFiles=initial.size,reachableJsFiles=reachable.size;
+  const prefix=bootstrap.split('/').slice(0,2).join('/')+'/';
+  for(const [modulePath,resource] of binding(html,kindFor(page))){
+   const adapter=prefix+modulePath;
+   need(reachable.has(adapter),'Unreachable series adapter: '+modulePath);
+   const record=inventory.get(resource);
+   need(record&&isResource(resource)&&resource==='series/'+record.sha256+'.json','Missing or invalid series resource');
+   reachable.add(resource);
+   if(initial.has(adapter))initial.add(resource);
+  }
+  const largestResources=[...reachable].map(p=>({path:p.startsWith('runtime/')?p.split('/').slice(2).join('/'):p,bytes:file(p).length})).sort((a,b)=>b.bytes-a.bytes||a.path.localeCompare(b.path)).slice(0,3);
+  return {page,htmlBytes:file(page).length,cssBytes:bytes(css),initialJsBytes:bytes(initial),reachableJsBytes:bytes(reachable),initialJsGzipEstimate:[...initial].reduce((n,p)=>n+gzipBytes(p),0),initialJsFiles,reachableJsFiles,largestResources};
  });
  const capacity={packageBytes:m.totalBytes,packageFiles:m.files.length,activeRuntimeBytes:0,activeRuntimeFiles:0,historicalRuntimeBytes:0,historicalRuntimeFiles:0,dataBytes:0,dataFiles:0,otherBytes:0,otherFiles:0,uniqueContentBytes:0},seen=new Set();
- for(const r of m.files){const g=r.path.startsWith('runtime/')?(roots.some(p=>r.path.startsWith(p))?'activeRuntime':'historicalRuntime'):r.path.startsWith('data/')?'data':'other';capacity[g+'Bytes']+=r.bytes;capacity[g+'Files']++;if(!seen.has(r.sha256)){seen.add(r.sha256);capacity.uniqueContentBytes+=r.bytes}}
+ for(const r of m.files){const g=r.path.startsWith('runtime/')?(roots.some(p=>r.path.startsWith(p))?'activeRuntime':'historicalRuntime'):/^(data|series)\//.test(r.path)?'data':'other';capacity[g+'Bytes']+=r.bytes;capacity[g+'Files']++;if(!seen.has(r.sha256)){seen.add(r.sha256);capacity.uniqueContentBytes+=r.bytes}}
  return {environment:m.environment,packageId:m.packageId,sourceScope:m.sourceScope,sourceCommit:m.sourceCommit,capacity,pages};
 }
 function measureManifest(m,read){return measureVerifiedManifest(m,read,new Map())}
@@ -83,7 +97,7 @@ function capacitySummary({packages,checks}){
    initialJsFiles+' / '+initialJsBytes,quick?'符合':'不符合'];
   lines.push('| '+cells.join(' | ')+' |');
  }
- lines.push('','餘量為上限減用量，負數表示超額。快速載入條件為 2 檔合計 ≤ 24,000 B，原始碼測試要求 < 24,000 B。','');
+ lines.push('','餘量為上限減用量，負數表示超額。JS 容量包括相應的獨立數據，JS 檔數只計程式檔。快速載入條件為 2 檔合計 ≤ 24,000 B，原始碼測試要求 < 24,000 B。','');
  return {markdown:lines.join('\n'),warnings};
 }
 function publishCapacity(report){

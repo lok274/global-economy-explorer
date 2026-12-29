@@ -142,7 +142,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
   server=await serveVerifiedFiles(dir,manifest);
   c.on('Runtime.exceptionThrown',()=>exceptions++);
   c.on('Network.requestWillBeSent',ev=>{if(retiredBootstrap&&ev.request.url===retiredBootstrap)retiredRequests++});
-  c.on('Network.responseReceived',ev=>{if(ev.response.url.startsWith(server.origin+'/')&&ev.response.status>=400&&['Document','Script','Stylesheet'].includes(ev.type))failedResources++});
+  c.on('Network.responseReceived',ev=>{if(ev.response.url.startsWith(server.origin+'/')&&ev.response.status>=400&&(['Document','Script','Stylesheet'].includes(ev.type)||ev.response.url.startsWith(server.origin+'/series/')))failedResources++});
   // Block every external request. All tested pages and modules are the verified package.
   c.on('Fetch.requestPaused',ev=>{
    if(snapshotTesting&&ev.request.method==='GET'&&ev.request.url.startsWith(server.origin+'/')){
@@ -177,6 +177,7 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
       await c.send('Page.navigate',{url:server.origin+'/'+(page==='index.html'?'':page)});
       add('personal-default-explorer',await wait("location.href==="+JSON.stringify(server.origin+'/wdi-review.html')+"&&document.readyState==='complete'&&document.getElementById('legacy-review')?.hidden&&document.querySelectorAll('#explorer-map [data-map-cluster]').length>0&&document.getElementById('map-economy').options.length===171"));
       add('retired-module-not-requested',retiredRequests===0&&blocked===0&&expectedBlocked===0);
+      add('quick-route-no-research-data',await evalJS("performance.getEntriesByType('resource').every(r=>!new URL(r.name).pathname.startsWith('/series/'))"));
       retiredBootstrap=null;
      }
      const nav=await c.send('Page.navigate',{url});need(!nav.errorText,'Browser navigation failed');
@@ -735,6 +736,23 @@ async function browserSmoke(dir,manifest,{browser:preferred,launchBrowser=launch
        }
        await evalJS("(()=>{const select=document.getElementById('profile-economy-switch');select.value='HKG';select.dispatchEvent(new Event('change'))})()");
        add('research-profile-switch',await wait("document.getElementById('profile-economy-switch')?.value==='HKG'&&document.getElementById('brand-home-btn').getAttribute('href')==='./wdi-review.html?economy=HKG'"));
+       if(manifest.files.some(r=>r.path.startsWith('series/'))){
+        const ids=Object.values((await import('../data/hk-series.js')).HK_SERIES).map(x=>x.rangeId);
+        const ready=await wait(JSON.stringify(ids)+".every(id=>document.getElementById(id)?.options.length===2)");
+        add('hk-series-ranges',ready);
+        if(ready)add('hk-series-reuse',await evalJS(`(()=>{
+         const reads=()=>performance.getEntriesByType('resource').filter(r=>new URL(r.name).pathname.startsWith('/series/')).length;
+         const before=reads();
+         return before>0&&${JSON.stringify(ids)}.every(id=>{
+          const range=document.getElementById(id),chart=document.getElementById(range.getAttribute('aria-controls'));
+          const initial=chart.innerHTML;
+          range.selectedIndex=1;range.dispatchEvent(new Event('change'));
+          const recent=chart.innerHTML;
+          range.selectedIndex=0;range.dispatchEvent(new Event('change'));
+          return initial!==recent&&chart.innerHTML===initial&&reads()===before;
+         });
+        })()`));
+       }
        await evalJS("(()=>{const select=document.getElementById('workspace-mode');select.value='illustrative';select.dispatchEvent(new Event('change'))})()");
        add('research-profile-teaching-modules',await wait("document.getElementById('workspace-mode').value==='illustrative'&&document.querySelector('button[data-action*=selectProfileModule]')&&!!document.getElementById('profile-coverage')"));
       }

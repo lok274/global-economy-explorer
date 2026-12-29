@@ -11,15 +11,18 @@ const scope=read('data/acceptance-release.js').match(/"(?<scope>scope-[0-9a-f]{1
 if(!scope)throw Error('Invalid release scope.');
 const delta=require('./runtime-delta'),archive=delta.catalog(),pending=new Map(),pages=new Map();
 delta.verifyTree(archive,writing);
+const series=require('./series-runtime'),generation=series.generation({writing,planning});
 function verifyRuntime(page){
  const {main,html,kind,stylesheet}=page,pattern=entryPattern(page);
  const modules=reachableModuleGraph(main),files=stylesheet?[...modules,stylesheet]:modules,projected=new Map(files.map(file=>[file,projectRuntimeFile(file,fs.readFileSync(path.join(root,file)),kind)])),hash=require('node:crypto').createHash('sha256');
+ const bindings=series.project(kind,projected,generation.selected);
  // Independent content ID includes acceptance-reviews.js without forcing a new review scope.
  for(const file of [...files].sort()){const bytes=projected.get(file);hash.update(file+'\0'+bytes.length+'\0');hash.update(bytes);}
  const assetId=kind+'-'+hash.digest('hex').slice(0,24),prefix='runtime/'+assetId+'/',entry=prefix+main,expected=new Set(files.map(f=>prefix+f));
  const oldHtml=read(html),matches=oldHtml.match(pattern);
  if(matches?.length!==1)throw Error('Expected exactly one bootstrap for '+html);
  let newHtml=bindPageScope(oldHtml.replace(pattern,'src="./'+entry+'"'),scope);
+ newHtml=series.bind(newHtml,kind,bindings);
  const exists=fs.existsSync(path.join(root,prefix));if(exists)growth.reusedRoots++;else growth.newRoots++;let missing=0;
  if(stylesheet){
   const stylePattern=stylesheetPattern(page);
@@ -66,9 +69,16 @@ function verifyRuntime(page){
 }
 for(const page of RUNTIME_PAGES)verifyRuntime(page);
 if(writing){
+ generation.write();
  delta.append(archive,pending);
  for(const [html,body] of pages)fs.writeFileSync(path.join(root,html),body);
- if(pending.size)execFileSync(process.execPath,[__filename],{cwd:root,stdio:'inherit'});
+ if(pending.size||generation.fresh.size)execFileSync(process.execPath,[__filename],{cwd:root,stdio:'inherit'});
 }
 
-if(planning||writing)console.log(JSON.stringify(growth));
+if(planning||writing){
+ if(generation.fresh.size){
+  growth.newDataFiles=generation.fresh.size;
+  growth.newDataBytes=[...generation.fresh.values()].reduce((n,b)=>n+b.length,0);
+ }
+ console.log(JSON.stringify(growth));
+}

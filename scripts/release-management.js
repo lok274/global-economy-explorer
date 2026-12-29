@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const {root,read}=require('./site-manifest'),{repoFiles,scanPublicTree}=require('./security-framework'),{mayPublish}=require('./security/classification');
 const config=require('./configuration-management'),lifecycle=require('./runtime-lifecycle');
 const attachments=require('./local-attachments');
+const series=require('./series-runtime');
 const {SCOPE_FILE,readPageScope,verifyScopeBinding}=require('./runtime-scope');
 const json=x=>JSON.stringify(x,null,2)+'\n',canonical=JSON.stringify,hash=b=>createHash('sha256').update(b).digest('hex');
 const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -100,7 +101,9 @@ async function planRelease(environment,{commit=sourceCommit(),base=root,files=nu
  // Every source runtime path and selected root was validated by the history
  // inventory. Use exact root membership rather than scanning the root array.
  const selectedRoots=new Set(selected),contents=new Map(),verifiedRuntimeDigests=new WeakMap();
+ const resources=series.collect(pageInfo);
  for(const p of inventory){
+  if(p.startsWith('series/')&&!resources.has(p))continue;
   if(!payloadPath(p))continue;
   if(!mayPublish(p))throw Error('Unclassified release path: '+p);
   if(environment!=='production'&&LOCAL_DOC_OMISSIONS.has(p))continue;
@@ -119,6 +122,7 @@ async function planRelease(environment,{commit=sourceCommit(),base=root,files=nu
   contents.set(p,bytes);
  }
  for(const p of ROOT_FILES)ensure(contents.has(p),'Missing release root file: '+p);
+ for(const p of resources)ensure(contents.has(p),'Missing pinned data: '+p);
  const wdi=pageInfo.find(p=>p.page==='wdi-review.html');
  verifyWdiStylesheet(wdi.html,wdi.prefix,new Map([['wdi-review.css',contents.get(wdi.prefix+'wdi-review.css')]]),contents.get('wdi-review.css'),{requireScoped:true});
  // Build alternate content-scoped main + review closures without touching source or historical runtime.
@@ -210,12 +214,13 @@ async function verifyPayload(dir,m){
   ensure(payloadPath(r.path)&&mayPublish(r.path),'Blocked payload path');
   const bytes=safeRead(site,r.path);ensure(bytes.length===r.bytes&&(r.path.startsWith('runtime/')?runtimeDigest(bytes):hash(bytes))===r.sha256,'Payload integrity mismatch: '+r.path);
  }
- const {LOCAL_POLICY}=await import('../release/manifest.js');
- if(m.policyVersion===RELEASE_POLICY||m.policyVersion===LOCAL_POLICY)lifecycle.verifyRetention(m,safeRead(site,lifecycle.REGISTRY,256*1024));
+ const {LOCAL_POLICY,PREVIOUS_LOCAL_POLICY}=await import('../release/manifest.js');
+ if([RELEASE_POLICY,LOCAL_POLICY,PREVIOUS_LOCAL_POLICY].includes(m.policyVersion))lifecycle.verifyRetention(m,safeRead(site,lifecycle.REGISTRY,256*1024));
  await attachments.open(m,p=>safeRead(site,p));
  // Build root membership once per disk verification; do not reuse the
  // payload digest memo for closure checks. Re-read every active closure.
  const runtimeGroups=lifecycle.indexRoots(m.files);
+ const resources=new Set();
  const sourceScopeBytes=safeRead(site,SCOPE_FILE),bound=readPageScope(safeRead(site,'index.html').toString('utf8'))!==null;
  for(const p of m.pages){
   const html=safeRead(site,p.page).toString('utf8');ensure(currentBootstrap(html,PAGE_MAIN[p.page])===p.bootstrap,'Page points to different runtime');
@@ -223,10 +228,13 @@ async function verifyPayload(dir,m){
   ensure(members?.length,'Missing active runtime group: '+p.page);
   const owned=new Map(members.map(r=>[r.path.slice(prefix.length),safeRead(site,r.path)]));
   ensure(prefix.endsWith('-'+runtimeId(owned)+'/'),'Runtime content ID mismatch: '+p.page);
+  const links=series.checkPage(html,series.kindFor(p.page),owned,f=>safeRead(site,f));
+  for(const f of links.values())resources.add(f);
   verifyScopeBinding(html,m.sourceScope,owned.get(SCOPE_FILE),sourceScopeBytes,{bound,primary:p.page==='index.html'});
   if(p.page==='wdi-review.html')verifyWdiStylesheet(html,prefix,owned,safeRead(site,'wdi-review.css'));
   ensure(m.environment==='production'?!/data-release-environment="(?:preview|development)"/.test(html):html.includes('data-release-environment="'+m.environment+'"'),'Page environment marker mismatch');
  }
+ ensure(json([...resources].sort())===json(expected.filter(p=>p.startsWith('series/'))),'Unexpected or missing series resource');
  for(const page of ['index.html','wdi-review.html']){
   const p=m.pages.find(p=>p.page===page),prefix=p.bootstrap.slice(0,-PAGE_MAIN[page].length),identity=safeRead(site,prefix+'data/build-environment.js').toString('utf8');
   ensure(identity.includes('const BUILD_ENVIRONMENT = '+JSON.stringify(m.environment)+';'),'Runtime environment mismatch');

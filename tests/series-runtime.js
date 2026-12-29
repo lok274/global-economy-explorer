@@ -1,0 +1,85 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const series=require('../scripts/series-runtime');
+const {root,read,RUNTIME_PAGES,reachableModuleGraph}=require('../scripts/site-manifest');
+const {runtimeId}=require('../scripts/release-management');
+const {isImmutable}=require('../scripts/security-framework');
+const {classify}=require('../scripts/security/classification');
+const {projectRuntimeFile}=require('../scripts/runtime-scope');
+const {join}=require('node:path');
+const bytes=p=>fs.readFileSync(join(root,p));
+async function load(spec,html,fetch){
+ const context=vm.createContext({document:{documentElement:{dataset:{series:html.match(/ data-series="([^"]*)"/)?.[1]}}},
+  fetch,crypto:require('node:crypto').webcrypto,AbortSignal,Response,TransformStream,TextDecoder,DecompressionStream,atob});
+ const mod=new vm.SourceTextModule(series.adapter(spec).toString(),{context});
+ await mod.link(()=>{throw Error('Unexpected adapter import')});
+ await mod.evaluate();
+ return JSON.stringify(mod.namespace);
+}
+module.exports=async function checkSeries(){
+ const prepared=series.generation(),seen=new Set();
+ assert.equal(prepared.fresh.size,0);
+ for(const page of RUNTIME_PAGES){
+  const html=read(page.html),links=series.binding(html,page.kind);
+  const files=reachableModuleGraph(page.main);
+  if(page.stylesheet)files.push(page.stylesheet);
+  const original=new Map(files.map(p=>[p,projectRuntimeFile(p,bytes(p),page.kind)]));
+  const projected=new Map(original);
+  assert.deepEqual(series.project(page.kind,projected,prepared.selected),links);
+  const id=runtimeId(projected);
+  assert.ok(html.includes('runtime/'+page.kind+'-'+id+'/'));
+  const verify=(body,readFile=bytes)=>series.checkPage(body,page.kind,projected,readFile);
+  assert.deepEqual(verify(html),links);
+  if(!links.size)continue;
+  const attr=html.match(/ data-series="[^"]+"/)[0];
+  assert.equal(series.normalize(html).includes(' data-series='),false);
+  assert.throws(()=>verify(series.normalize(html)),/adapter/);
+  assert.throws(()=>verify(html.replace(attr,attr+attr)),/binding/);
+  assert.throws(()=>verify(html.replace(attr,attr.replace(/[0-9a-f]{64}/,'../private'))),/digest/);
+  assert.throws(()=>verify(html,()=>Buffer.from('bad')),/digest/);
+  for(const s of series.forKind(page.kind)){
+   const url=links.get(s.file);seen.add(url);
+   assert.ok(isImmutable(url)&&classify(url)==='public-contract');
+   assert.equal(series.resource(series.sha(bytes(url))),url);
+   assert.deepEqual(series.decode(url,bytes(url),s.key),series.values(s));
+   // A data-only replacement, even when the old leaf was in the eager
+   // closure, changes the exact data binding and never changes the JS root.
+   const changed=new Map(original);
+   changed.set(s.file,Buffer.from('changed data fixture'));
+   const next=new Map(prepared.selected);
+   next.set(s.key,series.resource('1'.repeat(64)));
+   const nextLinks=series.project(page.kind,changed,next);
+   assert.equal(runtimeId(changed),id);
+   assert.equal([...nextLinks].filter(([f,p])=>links.get(f)!==p).length,1);
+   const nextHtml=series.bind(html,page.kind,nextLinks);
+   assert.notEqual(nextHtml,html);
+   assert.equal(series.normalize(nextHtml),series.normalize(html));
+   assert.deepEqual(series.binding(nextHtml,page.kind),nextLinks);
+  }
+ }
+ assert.equal(seen.size,series.specs.length);
+ assert.equal(classify('series/latest.json'),'unclassified');
+ assert.ok(!series.forKind('review').some(s=>['evidence','reported','hk'].includes(s.key)));
+ assert.deepEqual(series.forKind('governance').find(s=>s.key==='summary').fields,['PUBLICATION_STATE']);
+ // Read real records through the exact generated browser adapter. An older
+ // HTML version must remain self-contained even after a subsequent release.
+ const spec=series.specs.find(s=>s.key==='reported'),html=read('index.html');
+ const links=series.binding(html,'asset'),url=links.get(spec.file),old=series.values(spec);
+ const next=structuredClone(old);next.REPORTED_OBSERVATIONS.at(-1).value+=1;
+ const payload=series.encode(spec,next),nextUrl=series.resource(series.sha(payload));
+ assert.notEqual(url,nextUrl);
+ const changed=series.bind(html,'asset',new Map(links).set(spec.file,nextUrl));
+ const responses=new Map([[url,bytes(url)],[nextUrl,payload]]);
+ const reader=async u=>new Response(responses.get(u.slice(2)));
+ assert.equal(await load(spec,changed,reader),JSON.stringify(next));
+ assert.equal(await load(spec,html,reader),JSON.stringify(old));
+ await assert.rejects(()=>load(spec,html,async()=>new Response(payload)),/Digest/);
+ await assert.rejects(()=>load(spec,html,async()=>new Response(null,{status:404})),/unavailable/);
+ await assert.rejects(()=>load(spec,html,async()=>new Response(Buffer.alloc(4*1024*1024+1))),/Size/);
+ const wrong=series.bind(html,'asset',new Map(links).set(spec.file,links.get('data/catalog.js')));
+ await assert.rejects(()=>load(spec,wrong,async u=>new Response(bytes(u.slice(2)))),/Slot/);
+ assert.throws(()=>series.decode(url,bytes(url),'catalog'),/slot/);
+ const secret=series.encode(spec,{REPORTED_OBSERVATIONS:['gh'+'p_'+'a'.repeat(38)]});
+ assert.throws(()=>series.decode(series.resource(series.sha(secret)),secret,spec.key),/unsafe/);
+ console.log('Stage 189: '+seen.size+' independent data resources; stable JS roots, exact old/new browser replay, digest, bounds, separation, decoded scans and rejection paths verified.');
+};
+if(require.main===module)module.exports().catch(e=>{console.error(e);process.exitCode=1});
