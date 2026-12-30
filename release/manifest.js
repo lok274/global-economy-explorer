@@ -1,10 +1,20 @@
 import { RELEASE_POLICY, FULL_HISTORY_RELEASE_POLICY, LEGACY_RELEASE_POLICY, PRIOR_RELEASE_POLICY, INCIDENT_RELEASE_POLICY, CHANGE_RELEASE_POLICY, SERVICE_RELEASE_POLICY, PERFORMANCE_RELEASE_POLICY, TARGETS, PAGES, PAGE_MAIN, ROOT_FILES, payloadPath } from "./policy.js";
 const MAX_MANIFEST_BYTES=4*1024*1024;
-export const LOCAL_POLICY='release-environment-v10',PREVIOUS_LOCAL_POLICY='release-environment-v9',PACKS=['data/imports/local-drafts-v1.json','data/governance/local-releases-v1.json'];
+const RELEASES=[LEGACY_RELEASE_POLICY,PRIOR_RELEASE_POLICY,INCIDENT_RELEASE_POLICY,CHANGE_RELEASE_POLICY,SERVICE_RELEASE_POLICY,PERFORMANCE_RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY,RELEASE_POLICY];
+export const LOCAL_POLICY='release-environment-v11',PREVIOUS_LOCAL_POLICY='release-environment-v10',FIRST_LOCAL_POLICY='release-environment-v9';
+export const PACKS=['data/imports/local-drafts-v1.json','data/governance/local-releases-v1.json'];
+export const isLocalPolicy=v=>[FIRST_LOCAL_POLICY,PREVIOUS_LOCAL_POLICY,LOCAL_POLICY].includes(v);
 export function packFor(p,v=LOCAL_POLICY){
- if(v===LOCAL_POLICY&&/^data\/(?:catalog|research-angles|hk-series|publication-state|evidence-registry|partitions\/published\/reported|(?:governance|lineage|metadata)-index|metadata\/(?:datasets|dictionary|angles)|monitoring-baseline)\.js$/.test(p))return PACKS[1];
- if(/^data\/imports\/wdi-core-(?:001|[a-f0-9]{24})\/(?:drafts\/[A-Z0-9]+(?:\.[A-Z0-9]+)*\.json|draft-review\.csv)$/.test(p))return PACKS[0];
+ if(!isLocalPolicy(v)||typeof p!=='string')return;
+ const name=/^data\/imports\/wdi-core-(?:001|[a-f0-9]{24})\/(.+)$/.exec(p)?.[1];
+ if(name&&/^(?:drafts\/[A-Z0-9]+(?:\.[A-Z0-9]+)*\.json|draft-review\.csv)$/.test(name))return PACKS[0];
  if(/^data\/governance\/releases\/release-[a-f0-9]{24}-[a-f0-9]{16}\.json$/.test(p))return PACKS[1];
+ if(v===FIRST_LOCAL_POLICY)return;
+ if(/^data\/(?:catalog|research-angles|hk-series|publication-state|evidence-registry|partitions\/published\/reported|(?:governance|lineage|metadata)-index|metadata\/(?:datasets|dictionary|angles)|monitoring-baseline)\.js$/.test(p))return PACKS[1];
+ if(v===PREVIOUS_LOCAL_POLICY)return;
+ if(name&&/^(?:(?:(?:crosscheck|metadata)\/)?[A-Z0-9]+(?:\.[A-Z0-9]+)*|metadata\/source(?:-after)?|manifest|summary|changes|quality)\.json$/.test(name))return PACKS[0];
+ if(/^data\/lineage\/wdi-core-(?:001|[a-f0-9]{24})-[A-Z0-9]+(?:\.[A-Z0-9]+)*-[a-f0-9]{16}\.json$/.test(p))return PACKS[0];
+ if(/^data\/partitions\/teaching\/[a-z][a-z0-9-]*\.js$/.test(p))return PACKS[1];
 }
 // Full-history compatibility is an explicit local export, not the default production package.
 const MAX_FILES=12000,MAX_FULL_COMPATIBILITY_FILES=19800,MAX_TOTAL=256*1024*1024;
@@ -18,12 +28,14 @@ async function digestText(text,digest=globalThis.crypto?.subtle){
  return Array.from(new Uint8Array(await digest.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
 }
 async function validateManifest(m,{digest}={}){
- const v=m?.policyVersion,packed=v===LOCAL_POLICY||v===PREVIOUS_LOCAL_POLICY,policy=packed?RELEASE_POLICY:v,current=policy===RELEASE_POLICY;
+ const v=m?.policyVersion,packed=isLocalPolicy(v),policy=packed?RELEASE_POLICY:v,current=policy===RELEASE_POLICY,version=RELEASES.indexOf(policy);
  need(exact(m,['schemaVersion','policyVersion','environment','sourceCommit','sourceScope','configurationRevision','configurationSha256','pages','files','totalBytes','payloadSha256','packageId',...(current?['runtimeRetention']:[]),...(packed?['attachments']:[])]),'發布 manifest 欄位不合格');
- need(m.schemaVersion==='1.0.0'&&[RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY,PERFORMANCE_RELEASE_POLICY,SERVICE_RELEASE_POLICY,CHANGE_RELEASE_POLICY,INCIDENT_RELEASE_POLICY,PRIOR_RELEASE_POLICY,LEGACY_RELEASE_POLICY].includes(policy)&&TARGETS.some(t=>t.id===m.environment),'不支援的發布政策／環境');
+ need(m.schemaVersion==='1.0.0'&&version>=0&&TARGETS.some(t=>t.id===m.environment),'不支援的發布政策／環境');
  need((m.sourceCommit===null||typeof m.sourceCommit==='string'&&/^[a-f0-9]{40}$/.test(m.sourceCommit))&&typeof m.sourceScope==='string'&&/^scope-[a-f0-9]{16}$/.test(m.sourceScope),'來源識別無效');
  need(int(m.configurationRevision,1,1000)&&sha(m.configurationSha256),'設定修訂無效');
- const legacyOmitted=m.policyVersion===LEGACY_RELEASE_POLICY?['recovery.html','recovery.css','incidents.html','incidents.css','changes.html','changes.css','services.html','services.css']:m.policyVersion===PRIOR_RELEASE_POLICY?['incidents.html','incidents.css','changes.html','changes.css','services.html','services.css']:m.policyVersion===INCIDENT_RELEASE_POLICY?['changes.html','changes.css','services.html','services.css']:m.policyVersion===CHANGE_RELEASE_POLICY?['services.html','services.css']:[],omitted=[...legacyOmitted,...([RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY,PERFORMANCE_RELEASE_POLICY].includes(policy)?[]:['performance.html','performance.css']),...([RELEASE_POLICY,FULL_HISTORY_RELEASE_POLICY].includes(policy)?[]:['finops.html','finops.css'])],pages=PAGES.filter(p=>!omitted.includes(p)),roots=ROOT_FILES.filter(p=>!omitted.includes(p));
+ // Each release from v2 to v7 added one page and its stylesheet.
+ const omitted=['recovery','incidents','changes','services','performance','finops'].slice(version).flatMap(p=>[p+'.html',p+'.css']);
+ const pages=PAGES.filter(p=>!omitted.includes(p)),roots=ROOT_FILES.filter(p=>!omitted.includes(p));
  const fullHistory=m.environment==='production'&&(m.policyVersion===FULL_HISTORY_RELEASE_POLICY||(current&&m.runtimeRetention?.mode==='full-compatibility'));
  need(Array.isArray(m.files)&&m.files.length>=roots.length&&m.files.length<=(fullHistory?MAX_FULL_COMPATIBILITY_FILES:MAX_FILES),'發布檔案數超限');
  let previous='',total=0;

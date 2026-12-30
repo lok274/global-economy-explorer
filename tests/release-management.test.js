@@ -159,9 +159,26 @@ async function importPackaged(site,page,file){
    ok(intercepted);eq(audits,2);eq(fs.readdirSync(changedRoot),[]);
   }finally{fs.readFileSync=readFile;lifecycle.sourceInventory=audit;fs.rmSync(changedRoot,{recursive:true,force:true})}
   eq(TARGETS.map(t=>t.port),[8122,8120,8121]);eq(prod.manifest.pages.length,PAGES.length);
-  const legacy=structuredClone(prod.manifest),recoveryPage=legacy.pages.find(p=>p.page==='recovery.html'),recoveryPrefix=recoveryPage.bootstrap.split('/').slice(0,2).join('/')+'/',incidentPrefix=legacy.pages.find(p=>p.page==='incidents.html').bootstrap.split('/').slice(0,2).join('/')+'/',changePrefix=legacy.pages.find(p=>p.page==='changes.html').bootstrap.split('/').slice(0,2).join('/')+'/',servicePrefix=legacy.pages.find(p=>p.page==='services.html').bootstrap.split('/').slice(0,2).join('/')+'/',performancePrefix=legacy.pages.find(p=>p.page==='performance.html').bootstrap.split('/').slice(0,2).join('/')+'/',finopsPrefix=legacy.pages.find(p=>p.page==='finops.html').bootstrap.split('/').slice(0,2).join('/')+'/';
-  delete legacy.runtimeRetention;legacy.policyVersion='release-environment-v1';legacy.pages=legacy.pages.filter(p=>!['recovery.html','incidents.html','changes.html','services.html','performance.html','finops.html'].includes(p.page));legacy.files=legacy.files.filter(r=>!['recovery.html','recovery.css','incidents.html','incidents.css','changes.html','changes.css','services.html','services.css','performance.html','performance.css','finops.html','finops.css'].includes(r.path)&&!r.path.startsWith(recoveryPrefix)&&!r.path.startsWith(incidentPrefix)&&!r.path.startsWith(changePrefix)&&!r.path.startsWith(servicePrefix)&&!r.path.startsWith(performancePrefix)&&!r.path.startsWith(finopsPrefix));
-  legacy.totalBytes=legacy.files.reduce((n,r)=>n+r.bytes,0);legacy.payloadSha256=hash(JSON.stringify(legacy.files));const {packageId:oldId,...oldBody}=legacy;legacy.packageId='release-'+hash(JSON.stringify(oldBody));eq(await validateManifest(legacy,{digest}),legacy);
+  // Reconstruct historical production layouts from their actual page counts.
+  for(const [i,count] of [12,13,14,15,16,17,18].entries()){
+   const legacy=structuredClone(prod.manifest);
+   delete legacy.runtimeRetention;
+   legacy.policyVersion='release-environment-v'+(i+1);
+   for(const {page,bootstrap} of legacy.pages.splice(count)){
+    const prefix=bootstrap.split('/').slice(0,2).join('/')+'/';
+    legacy.files=legacy.files.filter(r=>r.path!==page&&r.path!==page.replace('.html','.css')&&!r.path.startsWith(prefix));
+   }
+   const seal=()=>{
+    legacy.totalBytes=legacy.files.reduce((n,r)=>n+r.bytes,0);
+    legacy.payloadSha256=hash(JSON.stringify(legacy.files));
+    const {packageId,...body}=legacy;
+    legacy.packageId='release-'+hash(JSON.stringify(body));
+   };
+   seal();eq(await validateManifest(legacy,{digest}),legacy);
+   const lastStyle=legacy.pages.at(-1).page.replace('.html','.css');
+   legacy.files=legacy.files.filter(r=>r.path!==lastStyle);
+   seal();await reject(()=>validateManifest(legacy,{digest}),/發布檔案清單/);
+  }
 
   eq(prod.manifest, (await createPlan('production',{commit})).manifest);
   for(const plan of plans){

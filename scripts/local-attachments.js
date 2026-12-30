@@ -32,9 +32,10 @@ async function inventory(read,pages){
   projection(read(entry.replace(/console\.js$/,'integrity-summary.js')),'INTEGRITY_SUMMARY');
  const data=projection(read('data/security-integrity.js'),'SECURITY_INTEGRITY');
  const records=await verifyInventory(data,index,{digest:webcrypto.subtle});
- const selected=records.filter(r=>packFor(r.path)).map(({path,bytes,sha256})=>({path,bytes,sha256}));
- need(selected.reduce((n,r)=>n+r.bytes,0)<=MAX_EXPANDED,'expanded budget');
- return selected;
+ return records.filter(r=>packFor(r.path)).map(({path,bytes,sha256})=>({path,bytes,sha256}));
+}
+function checkExpandedSize(records){
+ need(records.reduce((n,r)=>n+r.bytes,0)<=MAX_EXPANDED,'expanded budget');
 }
 function inflate(row,encoded){
  need(typeof encoded==='string','invalid stream');
@@ -47,6 +48,7 @@ function inflate(row,encoded){
 async function pack(contents,pages){
  const {PACKS,packFor}=await import('../release/manifest.js');
  const records=await inventory(p=>contents.get(p),pages);
+ checkExpandedSize(records);
  const packs=new Map();
  for(const file of PACKS){
   need(!contents.has(file),'reserved storage path');
@@ -65,10 +67,10 @@ async function pack(contents,pages){
 // The manifest binds both physical files and logical records. Recheck against
 // the original security index even if the package has been re-sealed.
 async function open(m,read){
- const {LOCAL_POLICY,PREVIOUS_LOCAL_POLICY,PACKS,packFor}=await import('../release/manifest.js');
+ const {isLocalPolicy,PACKS,packFor}=await import('../release/manifest.js');
  const {RELEASE_POLICY}=await import('../release/policy.js');
  const files=new Map(m.files.map(r=>[r.path,r])),routes=new Map();
- const policy=m.policyVersion,packed=policy===LOCAL_POLICY||policy===PREVIOUS_LOCAL_POLICY;
+ const policy=m.policyVersion,packed=isLocalPolicy(policy);
  const bytes=p=>{need(files.has(p),'missing '+p);return checked(files.get(p),read(p))};
  need(PACKS.every(p=>files.has(p)===packed),'reserved pack paths');
  if(!packed&&m.policyVersion===RELEASE_POLICY&&m.environment!=='production'&&files.has('data/security-integrity.js')){
@@ -81,9 +83,10 @@ async function open(m,read){
  }
  if(packed){
   const indexed=await inventory(bytes,m.pages);
-  // v9 stored the canonical JS leaves as plain files. Do not let a
-  // re-sealed older envelope silently discard them or pack extra URLs.
+  // Count only members stored by this version. Older packages must still
+  // supply every other indexed original directly and with the same digest.
   const expected=indexed.filter(r=>packFor(r.path,policy));
+  checkExpandedSize(expected);
   for(const r of indexed)if(!packFor(r.path,policy))checked(r,bytes(r.path));
   need(m.environment!=='production'&&JSON.stringify(expected)===JSON.stringify(m.attachments),'index mismatch');
   const decoded=new Map();
