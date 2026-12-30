@@ -192,7 +192,7 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
   const prefix=entry.slice(0,-PAGE_MAIN[page].length),files=reachableModuleGraph(PAGE_MAIN[page]);
   const kind=series.kindFor(page),mapping=series.binding(html,kind);
   allowed.clear();fetched.clear();
-  for(const p of mapping.values())allowed.add(p);
+  for(const [,p] of series.resources(mapping))allowed.add(p);
   globalThis.document={documentElement:{dataset:{series:html.match(/ data-series="([^"]+)"/)?.[1]}}};
   const expected=(name,legacy)=>{
    const spec=series.forKind(kind).find(s=>s.file===name);

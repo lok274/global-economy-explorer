@@ -624,8 +624,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/observation-repository.js",
       "group": "public-contract",
-      "sha256": "1ea164b06a2faae40222411a42a675e790764d758223c66c4be2f8905ba105cb",
-      "bytes": 5690
+      "sha256": "e07c9cccf931f3de3a8e12936f3d98499f12fa35b374f3ca427c54b55617ae9d",
+      "bytes": 5905
     },
     {
       "path": "data/official-observations.js",
@@ -924,8 +924,8 @@ const SECURITY_INTEGRITY = {
     {
       "path": "data/research-progress.js",
       "group": "public-contract",
-      "sha256": "6b05b60f2f6b9438d073a37b6380074f5c8e16d1f956f3d90ee9461955ac0d67",
-      "bytes": 28258
+      "sha256": "a7438948f947bf1b40d220fbba66ddadd70b70b6212bdbc9af3bf1bdf7dbfca5",
+      "bytes": 26876
     },
     {
       "path": "data/ui-presets.js",

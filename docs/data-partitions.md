@@ -21,7 +21,11 @@
 
 舊 illustrative 原始檔及 static-teaching-profiles/research providers 僅供離線相容聚合；主站不能重新導入。16 個分區鍵固定，路由透過 prepareTeachingGroups 載入並共享 in-flight promise；正式查詢先判斷 mode，不下載示範集合。Coverage 只需 7 個分區，來源與階段驗收 audit 需全部。跨頁 action 也須先宣告依賴，再確認導覽 requestId。
 
-`data/partitions/published/` 的 reported / estimate / forecast 分別只收對應狀態的正式 Observation；透過 official-observations.js、evidence registry 及 compiler 整體驗證以保留跨檔引證完整性，三者仍同屬初始正式閉包。WDI staging (715 筆、712 有值、3 缺失) 不在主站圖中；三個發布檔目前仍為空。分檔不代表發佈，不是存取權限。
+`data/partitions/published/` 的 reported / estimate / forecast 分別只收對應狀態的正式觀測。三者仍經 official-observations.js、引證登記冊和編譯器整體驗證，保留跨檔引證。WDI 暫存資料不在研究頁的依賴範圍內。實體分檔不授予發布或存取權限。
+
+自 Stage 192 起，實績與引證分別按原有次序分段儲存。讀取時先逐段驗證，再核對整份資料的指紋，任何一段失敗均停止。詳見 [分段格式及容量限制](runtime-lifecycle.md#stage-192--research-profile-and-bounded-data-blocks)。
+
+研究頁的實績、估算和預測模式直接使用 `app/features/profile/summary.js` 的角度狀態和進度。執行 `node scripts/acceptance-release.js --write` 時，會根據完整候選資料重新計算摘要。核對版本時若摘要過期，建置會停止。只有進入教學模式才載入示範內容。最新觀測共用同一模式已凍結的經濟體副本，避免每個指標都複製整段歷史。
 
 ## 查詢索引
 - publication-index：私有 Map，mode → economyId → indicatorId → year；另有 mode / observationId、Source / Citation / Claim ID、Claim 涵蓋對象及 mode。以已驗證不可變 publication 物件為 key 快取，無效投影封鎖；可變輸入重建。年份桶不補值、合格引證和多對象 scope 規則不變。

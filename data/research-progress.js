@@ -1,3 +1,4 @@
+import { progressPercent, progressFormat, renderProgressBar, renderProfileProgress } from "../app/components/profile-progress.js";
 import { candidateInventory } from "./repositories/teaching.js";
 import { researchRepository } from "./repository.js";
 import { actionAttr } from "../app/core/action-markup.js";
@@ -22,8 +23,6 @@ const ACCEPTANCE_STATES = Object.freeze({
   fail:{label:'未達標',color:'var(--error)'},
   na:{label:'不適用',color:'var(--muted-foreground)'}
 });
-function progressPercent(n,d) { return d>0 ? 100*n/d : null; }
-function progressFormat(p) { return p===null?'—':p.toFixed(1)+'%'; }
 function angleProgress(cells) {
   const c=coverageCounts(cells);
   const withContent=c.overview+c.prototype+c.evidence_pending+c.reviewed;
@@ -225,14 +224,8 @@ function getPhaseAcceptance() {
     return {...p,rows,...summary,criteriaComplete:summary.complete,complete,dependenciesMet,research:phaseResearchProgress(p.phase)};
   });
 }
-function renderProgressBar(n,d,label,color='var(--primary)') {
-  const rate=progressPercent(n,d);
-  return '<div class="space-y-1"><div class="flex justify-between gap-2 text-xs"><span class="text-[var(--muted-foreground)]">'+escapeHtml(label)+'</span><span class="font-semibold tabular-nums">'+n+' / '+d+' · '+progressFormat(rate)+'</span></div><div role="progressbar" aria-label="'+escapeHtml(label)+'" aria-valuemin="0" aria-valuemax="100" '+(rate===null?'aria-valuetext="不適用"':'aria-valuenow="'+rate.toFixed(1)+'"')+' class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full" style="width:'+(rate??0)+'%;background:'+color+'"></div></div></div>';
-}
 function renderProfileResearchProgress(economyId) {
-  const p=profileResearchProgress(economyId);
-  return '<div class="space-y-2">'+renderProgressBar(p.moduleEntries,p.moduleTotal,'模組原型入口')+renderProgressBar(p.withContent,p.applicable,'候選內容覆蓋')+renderProgressBar(p.reviewed,p.applicable,'正式研究覆核','var(--success)')+
-    '<div class="text-[var(--muted-foreground)]">有入口／示範或部分證據不等於完整覆核；不適用 '+p.not_applicable+' 筆不計入研究分母。</div><button type="button" '+actionAttr(['openEconomyCoverage',economyId])+' class="w-full rounded border border-[var(--border)] bg-[var(--card)] p-2 text-left hover:border-[var(--primary)] cursor-pointer"><span class="font-semibold text-[var(--link)]">研究角度覆蓋 →</span></button></div>';
+  return renderProfileProgress(economyId,profileResearchProgress(economyId));
 }
 function profileModuleLabel(p) {
   if(p.applicable===0&&p.total>0)return '不適用';

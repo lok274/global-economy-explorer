@@ -18,9 +18,9 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringif
 // Exercise the packaged modules in Node with their own page bindings and
 // real on-disk bytes. Do not use the checkout or permit an external request.
 async function importPackaged(site,page,file){
- const {binding,kindFor}=require('../scripts/series-runtime');
+ const {binding,kindFor,resources}=require('../scripts/series-runtime');
  const html=fs.readFileSync(path.join(site,page),'utf8');
- const allowed=new Set(binding(html,kindFor(page)).values());
+ const allowed=new Set(resources(binding(html,kindFor(page))).map(([,p])=>p));
  const dataset={series:html.match(/ data-series="([^"]+)"/)[1],releaseScope:html.match(/ data-release-scope="([^"]+)"/)[1]};
  const originalFetch=globalThis.fetch,originalDocument=globalThis.document;
  globalThis.document={documentElement:{dataset}};

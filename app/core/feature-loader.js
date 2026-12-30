@@ -6,6 +6,7 @@ const featureStore=createCacheStore({capacity:16});
 const modules=Object.freeze({
   explore:createLazyResource(()=>import("../features/explore.js"),{store:featureStore,key:'explore'}),
   profile:createLazyResource(()=>import("../features/profile/index.js"),{store:featureStore,key:'profile'}),
+  officialProfile:createLazyResource(()=>import("../features/profile/official.js"),{store:featureStore,key:'officialProfile'}),
   compare:createLazyResource(()=>import("../features/compare/index.js"),{store:featureStore,key:'compare'}),
   compareData:createLazyResource(()=>import("../features/compare/data.js"),{store:featureStore,key:'compareData'}),
   compareHistory:createLazyResource(()=>import("../features/compare/history.js"),{store:featureStore,key:'compareHistory'}),

@@ -13,9 +13,10 @@ function routePlan(s){
     page('explore','renderExploreView','bindExploreEvents');
     if(demo)data.push('overview');
   }else if(s.view==='profile'){
-    page('profile','renderProfileView','bindProfileEvents');
-    data.push('coverage'); // candidate coverage audit, not formal evidence
-    if(demo)data.push('profile-economic','profile-living','profile-resilience','profile-future');
+    if(demo){
+      page('profile','renderProfileView','bindProfileEvents');
+      data.push('coverage','profile-economic','profile-living','profile-resilience','profile-future');
+    }else page('officialProfile','renderOfficialProfileView','bindProfileEvents');
   }else if(s.view==='compare'){
     page('compare','renderCompareView');
     if(s.compareSubTab==='data'){sub('compareData','bindCompareEvents');sub('compareWorkspace');if(demo)data.push('overview');}

@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
 const {gzipSync,gunzipSync}=require('node:zlib');
 const {root,RUNTIME_PAGES}=require('./site-manifest');
+const blocks=require('./series-blocks');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const need=(ok,reason)=>{if(!ok)throw Error('Series: '+reason)};
 const MiB=1024*1024,encodedLimit=4*MiB,decodedLimit=8*MiB;
@@ -28,6 +29,7 @@ const specs=[
 ].map(([key,kinds,file,names,frozen=false])=>({key,kinds,file,fields:names.split(' '),frozen}));
 const forKind=kind=>specs.filter(s=>s.kinds.includes(kind));
 const byKey=new Map(specs.map(s=>[s.key,s]));
+for(const s of specs.filter(s=>blocks.supported(s.key)))byKey.set(s.key+'-v2',{...s,key:s.key+'-v2',table:s.key});
 // Stage 189 pages had a single publication-state adapter without mappings.
 // Decode and verify their original four-slot layout without generating it.
 const legacySummary={key:'summary',file:'data/publication-state.js',fields:['PUBLICATION_STATE'],frozen:true};
@@ -43,11 +45,21 @@ function binding(html,kind){
  need(roots.length===1&&matches.length===1&&html.match(/\bdata-series\b/gi).length===1&&roots[0].includes(matches[0][0]),'invalid page binding');
  const parts=matches[0][1].split(' '),list=kind==='governance'&&parts.length===legacyGovernance.length?legacyGovernance:forKind(kind);
  need(parts.length===list.length,'incomplete page binding');
- return new Map(list.map(({key,file},i)=>{
+ const bindings=new Map(list.map(({key,file},i)=>{
   const item=parts[i];
-  need(item.startsWith(key+'-')&&/^[a-f0-9]{64}$/.test(item.slice(key.length+1)),'wrong slot or digest '+key);
-  return [file,resource(item.slice(key.length+1))];
+  const ids=item.slice(key.length+1).split('.');
+  need(item.startsWith(key+'-')&&ids.every(id=>/^[a-f0-9]{64}$/.test(id)),'wrong slot or digest '+key);
+  if(ids.length===1)return [file,resource(ids[0])];
+  const digest=ids.shift();
+  need(blocks.supported(key)&&ids.length<=16&&new Set(ids).size===ids.length,'invalid block list '+key);
+  return [file,{digest,urls:ids.map(resource)}];
  }));
+ if(kind==='asset')need(typeof bindings.get('data/evidence-registry.js')===typeof bindings.get('data/partitions/published/reported.js'),'mixed block layout');
+ return bindings;
+}
+// The HTML is the immutable directory. No mutable lookup or extra round trip.
+function resources(mapping){
+ return [...mapping].flatMap(([file,link])=>(typeof link==='string'?[link]:link.urls).map(p=>[file,p]));
 }
 function normalize(html){return html.replace(attr,'')}
 function bind(html,kind,assets){
@@ -55,6 +67,10 @@ function bind(html,kind,assets){
  if(!list.length)return html;
  const ids=list.map(({key,file})=>{
   const p=assets.get(file);
+  if(p?.urls){
+   need(p.urls.length&&p.urls.every(isResource),'unknown blocks '+file);
+   return key+'-'+[p.digest,...p.urls.map(url=>url.slice(7,-5))].join('.');
+  }
   need(isResource(p),'unknown slot '+file);
   return key+'-'+p.slice(7,-5);
  });
@@ -64,7 +80,8 @@ function bind(html,kind,assets){
 }
 // Fixed, generated leaf adapters. No eval, computed imports or mutable
 // fallback. A stale HTML document keeps its own pinned URL even on lazy load.
-function adapter({key,fields,frozen}){
+function adapter(s){return blocks.supported(s.key)?blocks.adapter(s):legacyAdapter(s)}
+function legacyAdapter({key,fields,frozen}){
  const names=fields.join(',');
  return Buffer.from([
   'const slot="@KEY-",v=document.documentElement.dataset.series.split(" ").filter(s=>s.startsWith(slot)),id=v[0]?.slice(slot.length);',
@@ -96,7 +113,7 @@ function values(s){
  return data;
 }
 function encode(s,data){
- const plain=Buffer.from(JSON.stringify(data));
+ const plain=Buffer.from(JSON.stringify(s.table?blocks.pack(s.table,data):data));
  need(plain.length<=decodedLimit,'oversized data '+s.key);
  const zip=gzipSync(plain,{level:9});
  zip[9]=255;
@@ -110,10 +127,41 @@ function decode(p,bytes,slot){
  need(s&&(!slot||s.key===slot)&&typeof text==='string'&&Buffer.from(JSON.stringify([key,text])+'\n').equals(bytes),'invalid envelope or slot');
  const raw=Buffer.from(text,'base64');
  need(raw.toString('base64')===text,'invalid encoding');
- const plain=gunzipSync(raw,{maxOutputLength:decodedLimit}),data=JSON.parse(plain.toString('utf8'));
- need(data&&JSON.stringify(Object.keys(data))===JSON.stringify(s.fields)&&Buffer.from(JSON.stringify(data)).equals(plain),'noncanonical fields');
- const scan=require('./security-framework').scanPublicTree({files:[p],contents:new Map([[p,plain]])});
- need(!scan.findings.length,'unsafe decoded data');
+ const plain=gunzipSync(raw,{maxOutputLength:decodedLimit}),encoded=JSON.parse(plain.toString('utf8'));
+ need(encoded&&Buffer.from(JSON.stringify(encoded)).equals(plain),'noncanonical fields');
+ const scan=b=>{
+  need(b.length<=decodedLimit,'oversized decoded block');
+  const result=require('./security-framework').scanPublicTree({files:[p],contents:new Map([[p,b]])});
+  need(!result.findings.length,'unsafe decoded data');
+ };
+ scan(plain);
+ const data=s.table?blocks.unpack(s.table,encoded):encoded;
+ need(JSON.stringify(Object.keys(data))===JSON.stringify(s.fields),'noncanonical fields');
+ if(s.table){
+  scan(Buffer.from(JSON.stringify(data)));
+  need(Buffer.from(JSON.stringify(blocks.pack(s.table,data))).equals(plain),'noncanonical block');
+ }
+ return data;
+}
+function projectData(s,value,select){
+ if(!blocks.supported(s.key))return select(s,value);
+ const partSpec=byKey.get(s.key+'-v2');
+ const urls=blocks.split(s.key,value).map(part=>select(partSpec,part));
+ need(new Set(urls).size===urls.length,'duplicate data blocks');
+ return {digest:blocks.digest(value),urls};
+}
+function readData(s,link,read){
+ if(typeof link==='string')return decode(link,read(link),s.key);
+ need(blocks.supported(s.key)&&Array.isArray(link?.urls)&&link.urls.length&&link.urls.length<=16&&new Set(link.urls).size===link.urls.length,'invalid block list');
+ let remaining=32*MiB;
+ const parts=link.urls.map(p=>{
+  const part=decode(p,read(p),s.key+'-v2');
+  remaining-=Buffer.byteLength(JSON.stringify(part));
+  need(remaining>=0,'oversized series');
+  return part;
+ });
+ const data=blocks.combine(s.key,parts);
+ need(blocks.digest(data)===link.digest,'series content mismatch');
  return data;
 }
 function checkedFile(p){
@@ -137,17 +185,25 @@ function generation({writing=false,planning=false}={}){
    need(!old.has(key),'duplicate immutable projection');old.set(key,p);
   }
  }
- for(const s of specs){
-  const value=values(s),id=s.key+'-'+sha(JSON.stringify(value));
+ function select(s,value){
+  const id=s.key+'-'+sha(JSON.stringify(value));
   let p=old.get(id);
   if(!p){
    need(writing||planning,'missing current data '+s.key);
    const b=encode(s,value);
    p=resource(sha(b));
    require('node:assert/strict').deepEqual(decode(p,b,s.key),value);
-   fresh.set(p,b);
+   fresh.set(p,b);old.set(id,p);
   }
-  selected.set(s.key,p);
+  return p;
+ }
+ for(const s of specs){
+  const value=values(s),link=projectData(s,value,select);
+  if(link.urls){
+   const rebuilt=readData(s,link,p=>fresh.get(p)??checkedFile(p));
+   require('node:assert/strict').deepEqual(rebuilt,value);
+  }
+  selected.set(s.key,link);
  }
  return {fresh,selected,write(){
   if(!fresh.size)return;
@@ -168,7 +224,7 @@ function project(kind,files,selected){
 }
 function collect(pages){
  const result=new Set();
- for(const {html,page} of pages)for(const p of binding(html,kindFor(page)).values())result.add(p);
+ for(const {html,page} of pages)for(const [,p] of resources(binding(html,kindFor(page))))result.add(p);
  return result;
 }
 function checkPage(html,kind,owned,read){
@@ -177,10 +233,10 @@ function checkPage(html,kind,owned,read){
  let summary,history,state;
  for(const s of legacy?legacyGovernance:forKind(kind)){
   const p=mapping.get(s.file),module=owned.get(s.file);
-  const modern=module?.equals(adapter(s))??false;
-  need(modern===Boolean(p),'missing or invalid adapter '+s.file);
+  if(p)need(module?.equals(p.urls?adapter(s):legacyAdapter(s)),'missing or invalid adapter '+s.file);
+  else need(!module?.equals(legacyAdapter(s))&&!(blocks.supported(s.key)&&module?.equals(adapter(s))),'missing binding for adapter '+s.file);
   if(p){
-   const data=decode(p,read(p),s.key);
+   const data=readData(s,p,read);
    if(s.key==='overview')summary=data.GOVERNANCE_SUMMARY;
    if(s.key==='state')state=data.PUBLICATION_STATE;
    if(s.key==='governance')history=data.GOVERNANCE_INDEX;
@@ -192,4 +248,4 @@ function checkPage(html,kind,owned,read){
  }
  return mapping;
 }
-module.exports={adapter,values,governanceSummary,encode,decode,forKind,kindFor,sha,resource,isResource,binding,normalize,bind,specs,generation,project,collect,checkPage};
+module.exports={adapter,values,governanceSummary,encode,decode,projectData,readData,resources,forKind,kindFor,sha,resource,isResource,binding,normalize,bind,specs,generation,project,collect,checkPage};

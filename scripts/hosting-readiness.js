@@ -1,7 +1,7 @@
 // Hosting portability: a deterministic candidate and offline HTTP policy rehearsal, never deployment.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{createHash}=require('node:crypto');
 const {root}=require('./site-manifest'),{verifyPackage}=require('./release-management'),{parseShell}=require('./accessibility-audit');
-const {binding,kindFor,isResource}=require('./series-runtime');
+const {binding,kindFor,isResource,resources}=require('./series-runtime');
 const POLICY='hosting-portability-v1',MOUNTS=['/','/global-economy-explorer/'];
 const json=x=>JSON.stringify(x,null,2)+'\n',sha=x=>createHash('sha256').update(x).digest('hex'),need=(ok,msg)=>{if(!ok)throw Error(msg)};
 const MUTABLE='no-cache',IMMUTABLE='public, max-age=31536000, immutable';
@@ -61,7 +61,7 @@ function shellTargets(manifest,read,mount){
  const known=new Map(manifest.files.map(f=>[f.path,f])),targets=new Set(['',...manifest.pages.map(p=>p.page)]);let references=0,externalAnchors=0;
  for(const {page} of manifest.pages){
   const html=read(page);
-  for(const resource of binding(html,kindFor(page)).values()){
+  for(const [,resource] of resources(binding(html,kindFor(page)))){
    const record=known.get(resource);
    need(record&&isResource(resource)&&resource==='series/'+record.sha256+'.json','Missing or invalid series resource');
    const u=new URL(resource,'http://127.0.0.1'+mount+page);
