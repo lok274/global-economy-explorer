@@ -67,7 +67,7 @@ async function assemblePages(commit,cache,out,population){
  const series=require('../series-runtime.js');
  series.generation();
  const pointer=await verifyCache(cache,{forRelease:true});
- const files=repoFiles({base:root}).filter(file=>file==='.nojekyll'||!file.startsWith('scripts/wpp-snapshots/')&&!file.startsWith(delta.DIR)&&
+ const files=repoFiles({base:root}).filter(file=>file==='.nojekyll'||!file.startsWith('scripts/wpp-snapshots/')&&!delta.isArchive(file)&&
   !file.split('/').some(segment=>segment.startsWith('.')));
  const scan=scanPublicTree({base:root,files});
  need(!scan.findings.length,'Pages source failed the public security scan');
