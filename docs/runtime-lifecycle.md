@@ -1,5 +1,52 @@
 # Stage 50 — Runtime Lifecycle & Capacity Governance
 
+## Stage 195 — Append-only runtime volumes
+
+Run the usual preparation, plan and write commands. Continue to hydrate a clean checkout
+with `node scripts/runtime-delta.js --hydrate` before serving it. The public paths and
+expanded bytes do not change with this storage revision.
+
+When new program files are needed, both `--plan` and `--write` report
+`runtimeArchive`. Check `newSourceFiles`, `sourceHeadroom` and `remainingRoots`.
+The separate `newFiles` field counts expanded browser paths.
+
+The 29,959 Stage 186 source files and seven standalone delta packs through Stage 194
+are sealed. A new runtime generation appends a canonical JSON record followed by one
+LF to `scripts/runtime-volumes/000001.txt`. Each record retains the sequence, parent
+digest, content references, object hashes and per-generation limits of the previous
+format. The generated .gitignore tail binds each record digest to its exact roots.
+Only new objects are compressed. An unchanged program writes no record.
+
+Every physical volume except the last is exactly 16 MiB. The writer fills the last
+volume before starting another, even if the boundary falls inside a record. Treat
+these files as one ordered byte stream. Never edit, split or normalize them by hand.
+Commit all changed volume files, the generated .gitignore and the corresponding
+release outputs together. A stale writer, a gap, a truncated record or changed
+bytes must fail verification. Git history checks independently compare committed
+prefixes, including the previous tail. Existing standalone packs cannot be replaced.
+The deployment pipeline reconstructs and scans every URL. Only the expanded assets
+go into Pages. Source snapshots include the volumes for offline reconstruction.
+
+Run `node scripts/runtime-lifecycle.js --audit` to check the independent ceilings.
+The source count charges each original file, each standalone pack and each volume
+once. At the transition it is 29,966 of 30,000. The first new generation opens a
+volume. Subsequent generations use its remaining bytes. Logical source backup
+capacity is 640 MiB before deduplication. The fixed 360,278,601 bytes alone leave
+room for at most 19 volumes, even ignoring all other files. At least 15 source
+file slots therefore remain while the other limits and storage format hold.
+The snapshot bound is a conservative ceiling, not a release forecast.
+
+The independent ceilings of 2,000 runtime roots, 30,000 generated URLs and
+256 MiB of expanded delta content still apply. A single revision can add multiple
+roots. Check these counts as well as the recovery and package budgets.
+Use `node tests/runtime-volumes.js` to exercise boundary and history checks.
+
+If a write is interrupted, stop other writers and keep the existing source and
+uncommitted edits. Inspect `.runtime-append.lock` and the working diff. Use a separate
+clean checkout of the last verified commit to regenerate pending changes. A
+partially written suffix cannot be used for recovery. Validate with the commands
+below before publishing. Never reset the branch or remove an earlier record.
+
 ## Stage 192 — Research profile and bounded data blocks
 
 Use the standard acceptance and runtime generation commands. Acceptance
@@ -69,7 +116,8 @@ before serving locally. CI, Pages and npm test hydrate automatically. Existing
 files must match. Run `node scripts/runtime-delta.js --verify` to check without
 writing. The normal maintenance commands below write one pack per changed
 generation. Review the plan before writing. A scope-only change creates no pack.
-The existing 30,000 source file limit includes packs. The audit separately
+Stage 195 supersedes the one-file-per-generation writer. The existing 30,000
+source file limit includes packs and volumes. The audit separately
 tracks expanded URLs, retains the 2,000-root ceiling and checks the frozen base.
 Preview, development, production and Pages budgets apply to expanded files.
 

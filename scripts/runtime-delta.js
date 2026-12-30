@@ -3,10 +3,19 @@
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
 const {createHash}=require('node:crypto'),{execFileSync}=require('node:child_process');
 const {root,RUNTIME_PAGES}=require('./site-manifest');
+const volumes=require('./runtime-volumes');
 const DIR='scripts/runtime-deltas/';
+const isArchive=p=>p.startsWith(DIR)||p.startsWith(volumes.DIR);
+const BASE_FILES=29959,BASE_ROOTS=1334,MAX_SOURCE_FILES=30000,MAX_ROOTS=2000;
 const BASE='caecfc044a96b9843c1b83954e8a0f67f7d16acfef03eb4772f5b6ec080d9783';
-const MiB=1024*1024, MAX_ROOT=32*MiB, MAX_PACK=16*MiB;
+// The final standalone pack commits to all seven originals through its parent chain.
+const SEALED_COUNT=7,SEALED_TIP='11834483dd28cd9aa4e238e8e01c88b556476017a4f5dbdf6863365e1f88e298';
+const MiB=1024*1024, MAX_ROOT=32*MiB, MAX_PACK=volumes.BYTES;
 const need=(ok,message)=>{if(!ok)throw Error('Runtime delta: '+message)};
+function checkSourceCount(n){
+ need(Number.isSafeInteger(n)&&n>=0&&n<=MAX_SOURCE_FILES,'source runtime file limit');
+ return MAX_SOURCE_FILES-n;
+}
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const wire=obj=>Buffer.from(JSON.stringify(obj)+'\n');
 const validHash=h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h);
@@ -38,24 +47,30 @@ function writeNew(base,p,b){
 function packName(sequence,b){
  return DIR+String(sequence).padStart(6,'0')+'-'+sha(b)+'.json';
 }
+function recordName(sequence,b){
+ return 'record '+String(sequence).padStart(6,'0')+'-'+sha(b);
+}
 function rules(name,roots){
  return '# Runtime delta '+name+'\n'+[...roots].map(p=>'/'+p+'\n').join('');
 }
-function packFiles(base){
- const dir=path.join(base,DIR);
+function archiveFiles(base,snapshot,folder){
+ if(snapshot)return [...snapshot.keys()].filter(p=>p.startsWith(folder)).sort();
+ const dir=path.join(base,folder);
  if(!fs.existsSync(dir))return [];
  safeDirectory(dir);
- const names=fs.readdirSync(dir).sort();
- need(names.length<=2000&&names.every(n=>/^\d{6}-[a-f0-9]{64}\.json$/.test(n)),'unexpected archive entry');
- return names.map(n=>DIR+n);
+ return fs.readdirSync(dir).sort().map(n=>folder+n);
 }
 function rootId(files){
  const h=createHash('sha256');
  for(const [name,b] of files){h.update(name+'\0'+b.length+'\0');h.update(b)}
  return h.digest('hex').slice(0,24);
 }
-function catalog(base=root,snapshot=null){
- const names=snapshot?[...snapshot.keys()].filter(p=>p.startsWith(DIR)).sort():packFiles(base);
+function catalog(base=root,snapshot=null,pending=null){
+ const standalone=archiveFiles(base,snapshot,DIR),parts=archiveFiles(base,snapshot,volumes.DIR);
+ const names=standalone.concat(parts);
+ need(standalone.length<=SEALED_COUNT,'standalone packs sealed');
+ checkSourceCount(BASE_FILES+names.length);
+ need(standalone.every(p=>/^\d{6}-[a-f0-9]{64}\.json$/.test(p.slice(DIR.length))),'unexpected archive entry');
  const roots=new Set(),paths=new Map(),objects=new Map(),external=new Map();
  const read=(p,max=MAX_ROOT)=>{
   if(!snapshot)return regular(base,p,max);
@@ -63,11 +78,11 @@ function catalog(base=root,snapshot=null){
   need(Buffer.isBuffer(b)&&b.length<=max,'missing or oversized snapshot member '+p);
   return b;
  };
- need(names.length<=2000,'archive count');
- let prior=BASE,size=0,uniqueBytes=0,expectedRules='';
- for(const [index,name] of names.entries()){
-  const bytes=read(name,MAX_PACK);
-  need(name===packName(index+1,bytes),'pack digest or sequence mismatch');
+ let prior=BASE,size=0,uniqueBytes=0,expectedRules='',generations=0;
+ function consume(bytes,name){
+  need(++generations<=2000,'archive count');
+  if(name)need(name===packName(generations,bytes),'pack digest or sequence mismatch');
+  else name=recordName(generations,bytes);
   const {parent,entries,added}=JSON.parse(bytes);
   need(parent===prior&&Array.isArray(entries)&&entries.length>0&&entries.length<=4096&&
    Array.isArray(added)&&added.length<=entries.length&&wire({parent,entries,added}).equals(bytes),'noncanonical or unlinked pack');
@@ -102,12 +117,23 @@ function catalog(base=root,snapshot=null){
   }
   need(added.every(([id])=>used.has(id)),'unreferenced content');
   for(const dir of newRoots)roots.add(dir);
+  need(BASE_ROOTS+roots.size<=MAX_ROOTS,'runtime root limit');
   expectedRules+=rules(name,newRoots);
  }
+ let standaloneBytes=0;
+ for(const file of standalone){
+  const bytes=read(file,MAX_PACK);
+  consume(bytes,file);standaloneBytes+=bytes.length;
+ }
+ if(standalone.length===SEALED_COUNT)need(prior===SEALED_TIP,'standalone history changed');
+ const volumeBytes=volumes.readRecords(parts,read,consume);
  const ignore=read('.gitignore',MiB).toString('utf8').replace(/\r\n/g,'\n');
  need(ignore.slice(ignore.indexOf('# Runtime delta ')<0?ignore.length:ignore.indexOf('# Runtime delta '))===expectedRules,'archive and generated URL list differ');
+ const start=expectedRules.length;
+ if(pending)consume(pending);
  for(const file of external.values())need(!roots.has(prefix(file)),'base reference to generated path');
- return {base,names,roots,paths,objects,external,prior,size,read};
+ return {base,names,roots,paths,objects,external,prior,size,read,generations,volumeBytes,
+  volumeFiles:parts.length,standaloneFiles:standalone.length,standaloneBytes,newRules:expectedRules.slice(start)};
 }
 function resolve(c){
  const files=new Map(),groups=new Map();
@@ -176,33 +202,46 @@ function encode(c,projected,lookup){
  }
  return wire({parent:c.prior,entries,added:[...added.keys()].sort().map(id=>added.get(id))});
 }
-function append(c,projected){
- if(!projected.size)return;
- need(29959+c.names.length+1<=30000,'source runtime file limit');
- const dirs=new Set([...projected.keys()].sort().map(p=>prefix(member(p))));
- for(const dir of dirs)need(!c.roots.has(dir)&&!fs.existsSync(path.join(c.base,dir)),'existing runtime cannot be extended');
- const index=baseIndex(c.base),raw=encode(c,projected,index),file=packName(c.names.length+1,raw);
+// Reuse the reader's validation before touching either the stream or URL list.
+// The next record may fill the existing tail and continue in one new file.
+function prepare(c,projected){
+ const base=c.base;
+ const dirs=new Set([...projected.keys()].map(p=>prefix(member(p))));
+ for(const dir of dirs)need(!c.roots.has(dir)&&!fs.existsSync(path.join(base,dir)),'existing runtime cannot be extended');
+ const raw=encode(c,projected,baseIndex(base));
  need(raw.length<=MAX_PACK,'oversized pack');
- const spec=JSON.parse(raw);
- const proposed={...c,objects:new Map(c.objects),external:new Map(c.external),paths:new Map(c.paths)};
- for(const [id,,data] of spec.added)proposed.objects.set(id,zlib.inflateRawSync(Buffer.from(data,'base64'),{maxOutputLength:MAX_ROOT}));
- for(const [p,n,id,source] of spec.entries){
-  if(source)proposed.external.set(id,source);
-  proposed.paths.set(p,{id,n,source});
- }
+ const proposed=catalog(base,null,raw);
+ need(proposed.generations===c.generations+1&&proposed.volumeBytes===c.volumeBytes,'stale catalog');
+ const parts=volumes.plan(c.volumeBytes,raw);
+ const files=parts.filter(r=>!r.offset).length;
+ const sourceFiles=BASE_FILES+proposed.names.length+files,sourceHeadroom=checkSourceCount(sourceFiles);
  const expanded=resolve(proposed);
  for(const [p,b] of projected)need(expanded.get(p).equals(b),'pre-write mismatch');
- need(spec.entries.length<=4096&&c.paths.size+projected.size<=30000&&
-  c.size+[...projected.values()].reduce((n,b)=>n+b.length,0)<=256*MiB,'delta too large');
- const ignore=path.join(c.base,'.gitignore');
- need(regular(c.base,'.gitignore',MiB).at(-1)===10,'missing ignore newline');
- writeNew(c.base,file,raw);
- fs.appendFileSync(ignore,rules(file,dirs));
- verifyTree(catalog(c.base),true);
- console.log('Stored '+projected.size+' immutable URLs in '+file+' with '+spec.added.length+' new objects ('+raw.length+' bytes).');
+ const ignore=regular(base,'.gitignore',MiB),extra=Buffer.from(proposed.newRules);
+ need(ignore.at(-1)===10&&ignore.length+extra.length<=MiB&&fs.lstatSync(path.join(base,'.gitignore')).nlink===1,'unsafe ignore file, size or newline');
+ const summary={generation:proposed.generations,appendBytes:raw.length,newSourceFiles:files,sourceFiles,sourceHeadroom,
+  remainingRoots:MAX_ROOTS-BASE_ROOTS-proposed.roots.size};
+ return {parts,ignore,extra,summary};
+}
+function planAppend(c,projected){
+ if(projected.size)return prepare(c,projected).summary;
+}
+function append(c,projected){
+ if(!projected.size)return;
+ const base=c.base,lock=path.join(base,'.runtime-append.lock');
+ const fd=fs.openSync(lock,'wx');
+ try{
+  const {parts,ignore,extra,summary}=prepare(c,projected);
+  safeDirectory(path.join(base,'scripts'),true);
+  safeDirectory(path.join(base,volumes.DIR),true);
+  for(const p of parts)volumes.extend(base,p.file,p.offset,p.bytes);
+  volumes.extend(base,'.gitignore',ignore.length,extra);
+  verifyTree(catalog(base),true);
+  return summary;
+ }finally{fs.closeSync(fd);fs.unlinkSync(lock)}
 }
 // All ordinary files are still counted. Only byte-verified output from a
-// registered pack is derived. Count each Git pack against the same file cap.
+// registered archive is derived. Count standalone packs and physical volumes.
 function verifyInventory(c,records,complete=false){
  const legacy=[],visible=new Map();
  for(const r of records){
@@ -215,20 +254,38 @@ function verifyInventory(c,records,complete=false){
    legacy.push(r);
   }
  }
- need(legacy.length+c.names.length<=30000,'source runtime file limit');
+ const sourceFiles=legacy.length+c.names.length,sourceHeadroom=checkSourceCount(sourceFiles);
  if(complete){
-  need(sha(JSON.stringify(legacy))===BASE,'Stage 186 base inventory differs');
+  need(legacy.length===BASE_FILES&&new Set(legacy.map(r=>prefix(r.path))).size===BASE_ROOTS&&
+   sha(JSON.stringify(legacy))===BASE,'Stage 186 base inventory differs');
   need(visible.size===c.paths.size,'incomplete generated inventory');
  }
- return {sourceFiles:legacy.length+c.names.length,legacyFiles:legacy.length,deltaFiles:c.names.length,generatedFiles:visible.size,generatedBytes:c.size};
+ return {sourceFiles,sourceHeadroom,legacyFiles:legacy.length,deltaFiles:c.names.length,standaloneFiles:c.standaloneFiles,
+  generations:c.generations,volumeFiles:c.volumeFiles,volumeBytes:c.volumeBytes,generatedFiles:visible.size,generatedBytes:c.size,
+  remainingRoots:MAX_ROOTS-BASE_ROOTS-c.roots.size,remainingGeneratedFiles:30000-c.paths.size,remainingGeneratedBytes:256*MiB-c.size};
+}
+// The snapshot charges each logical file, even when its payload is deduplicated.
+// Give the stream every byte left after the fixed sources. Ignoring other code
+// and data here is deliberately conservative. All but its last volume are full.
+function snapshotBound(storage,fixedBytes,snapshotLimit){
+ need(Number.isSafeInteger(fixedBytes)&&fixedBytes>0&&Number.isSafeInteger(snapshotLimit)&&snapshotLimit>=fixedBytes,'invalid snapshot capacity');
+ const maxVolumeFiles=Math.ceil((snapshotLimit-fixedBytes)/volumes.BYTES);
+ const minFreeFiles=MAX_SOURCE_FILES-storage.legacyFiles-storage.standaloneFiles-maxVolumeFiles;
+ return {fixedBytes,snapshotLimit,volumeLimit:volumes.BYTES,maxVolumeFiles,minFreeFiles};
 }
 function audit(inv,base=root){
  const c=catalog(base);
+ need(c.standaloneFiles===SEALED_COUNT,'incomplete standalone history');
  if(fs.existsSync(path.join(base,'.git'))){
   const tracked=execFileSync('git',['ls-files','-z','--','runtime/'],{cwd:base,encoding:'utf8',maxBuffer:16*MiB}).split('\0').filter(Boolean);
-  need(tracked.length===29959&&tracked.every(p=>!c.paths.has(p)),'unexpected tracked runtime files');
+  need(tracked.length===BASE_FILES&&tracked.every(p=>!c.paths.has(p)),'unexpected tracked runtime files');
+  const archives=execFileSync('git',['ls-files','-z','--',DIR,volumes.DIR],{cwd:base,encoding:'utf8'}).split('\0').filter(Boolean);
+  need(JSON.stringify(archives)===JSON.stringify(c.names),'untracked or missing runtime archives');
  }
- return verifyInventory(c,inv.records,true);
+ const storage=verifyInventory(c,inv.records,true);
+ const fixedBytes=inv.records.reduce((n,r)=>n+(c.paths.has(r.path)?0:r.bytes),c.standaloneBytes);
+ const {MAX_TOTAL}=require('../recovery/policy.js');
+ return {...storage,snapshotBound:snapshotBound(storage,fixedBytes,MAX_TOTAL)};
 }
 // The drill reopens a verified, Git-free snapshot. Never write derived files
 // into its exact source inventory or execute code from the restored tree.
@@ -253,7 +310,7 @@ function restore(dest){
  const inv=sourceInventory(root,files);
  const records=inv.records.concat([...c.paths].map(([p,r])=>({path:p,sha256:r.id,bytes:r.n})));
  const result=verifyInventory(c,records,true);
- need(new Set(records.map(r=>prefix(r.path))).size<=2000,'runtime root limit');
+ need(new Set(records.map(r=>prefix(r.path))).size<=MAX_ROOTS,'runtime root limit');
  fs.mkdirSync(target);
  for(const r of records){
   const b=expanded.get(r.path)??regular(root,r.path);
@@ -262,7 +319,7 @@ function restore(dest){
  }
  return {...result,restored:records.length};
 }
-module.exports={DIR,BASE,sha,packName,rules,catalog,encode,resolve,verifyTree,append,verifyInventory,audit,restore};
+module.exports={DIR,BASE,sha,packName,recordName,rules,isArchive,checkSourceCount,snapshotBound,catalog,encode,resolve,verifyTree,planAppend,append,verifyInventory,audit,restore};
 if(require.main===module){
  const [mode,dest,...extra]=process.argv.slice(2);
  if(mode==='--restore'&&dest&&!extra.length)console.log(JSON.stringify(restore(dest)));
@@ -270,6 +327,6 @@ if(require.main===module){
  else if((mode==='--hydrate'||mode==='--verify')&&!dest){
   const c=catalog();
   const files=verifyTree(c,mode==='--hydrate');
-  console.log(JSON.stringify({packs:c.names.length,urls:files.size,bytes:c.size,objects:c.objects.size}));
+  console.log(JSON.stringify({packs:c.generations,archiveFiles:c.names.length,volumes:c.volumeFiles,urls:files.size,bytes:c.size,objects:c.objects.size}));
  }else throw Error('Use --hydrate | --verify | --restore NEW_DIRECTORY | --check-restored SOURCE');
 }

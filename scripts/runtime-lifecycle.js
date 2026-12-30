@@ -82,9 +82,8 @@ function sourceInventory(base=root,files=repoFiles({base})){
  const bytes=readSafe(base,REGISTRY,256*1024);need(sha(bytes)===SOURCE_REGISTRY_SHA,'source registry differs from reviewed anchor');
  const registry=readRegistry(bytes),runtime=files.filter(p=>p.startsWith('runtime/')).sort();
  const delta=require('./runtime-delta'),catalog=delta.catalog(base);
- // Keep the source cap including every new pack. The projected URLs are
- // independently bounded and matched byte-for-byte to their manifest.
- need(runtime.filter(p=>!catalog.paths.has(p)).length+catalog.names.length<=30000,'source runtime file limit');
+ // Charge each stored file once. Validate the expanded URLs independently.
+ delta.checkSourceCount(runtime.filter(p=>!catalog.paths.has(p)).length+catalog.names.length);
  const digest=createContentDigest();
  const records=runtime.map(p=>{need(validRoot(prefix(p))&&/^runtime\/[a-z0-9-]+\/[A-Za-z0-9_.\/-]+$/.test(p)&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'),'invalid runtime path');const b=readSafe(base,p);return {path:p,bytes:b.length,sha256:digest(b)}});
  need(distinct(runtime).length===runtime.length,'duplicate source runtime path');

@@ -5,3 +5,5 @@
 /data/partitions/published/*.js text eol=lf
 /scripts/publication/sources/*.json text eol=lf
 /scripts/runtime-deltas/*.json text eol=lf
+# Volume boundaries may fall inside one ASCII record. Preserve the exact bytes.
+/scripts/runtime-volumes/*.txt -text

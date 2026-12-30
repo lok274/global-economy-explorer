@@ -148,6 +148,9 @@ function verifyHistory(prior,{base=root}={}){
  if(!/^[a-f0-9]{40}$/.test(prior||''))throw Error('Verified prior commit SHA required');
  const diff=execFileSync('git',['diff','--name-status','--no-renames',prior,'HEAD'],{cwd:base,encoding:'utf8',maxBuffer:16*1024*1024});
  const changes=immutableChanges(diff);
+ // Existing runtime URLs and standalone delta packs remain immutable.
+ // A volume can grow only by preserving its entire previous byte prefix.
+ require('./runtime-volumes').verifyHistory(prior,base);
  if(changes.length)throw Error('Immutable history violation: '+changes.map(x=>x.status+' '+x.paths.map(p=>credentialSignals(p).length?'(redacted path)':p).join(', ')).join('; '));
  return true;
 }

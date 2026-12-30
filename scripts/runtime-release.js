@@ -47,8 +47,7 @@ function verifyRuntime(page){
   const source=projected.get(file),dest=path.join(root,prefix,file);
   if(!fs.existsSync(dest)){
     missing++;growth.newFiles++;growth.newBytes+=source.length;
-    if(planning)continue;
-    if(!writing)throw Error('Missing versioned asset '+prefix+file);
+    if(!planning&&!writing)throw Error('Missing versioned asset '+prefix+file);
     if(exists)throw Error('Incomplete existing root '+prefix);
     pending.set(prefix+file,source);
     continue;
@@ -68,9 +67,10 @@ function verifyRuntime(page){
  if(!planning&&!missing)console.log('Immutable '+kind+' runtime release verified: '+assetId+' (acceptance '+scope+'); '+modules.length+' versioned ESM files'+(stylesheet?' and a stylesheet.':'.'));
 }
 for(const page of RUNTIME_PAGES)verifyRuntime(page);
+if(planning&&pending.size)growth.runtimeArchive=delta.planAppend(archive,pending);
 if(writing){
  generation.write();
- delta.append(archive,pending);
+ if(pending.size)growth.runtimeArchive=delta.append(archive,pending);
  for(const [html,body] of pages)fs.writeFileSync(path.join(root,html),body);
  if(pending.size||generation.fresh.size)execFileSync(process.execPath,[__filename],{cwd:root,stdio:'inherit'});
 }

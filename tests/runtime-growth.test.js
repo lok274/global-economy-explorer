@@ -6,6 +6,7 @@ const a='scope-0123456789abcdef',b='scope-fedcba9876543210',base='<html lang="zh
 const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { ACCEPTANCE_RELEASE_ID };\n');
 (async()=>{
  require('./runtime-delta')();
+ require('./runtime-volumes')();
  const {PAGES,PAGE_MAIN}=await import('../release/policy.js');
 
  // Stage 75: the single build registry must not silently narrow independent

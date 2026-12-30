@@ -157,7 +157,7 @@ async function verifyProduction(commit,releaseRoot,frontend,performance,hosting,
  // The Git snapshot stores delta packs. Reconstruct only from independently
  // verified backup bytes, never trust a URL merely because the site serves it.
  const delta=require('./runtime-delta');
- if(snapshot.files.some(f=>f.path.startsWith(delta.DIR))){
+ if(snapshot.files.some(f=>delta.isArchive(f.path))){
   const restored=delta.resolve(delta.catalog(undefined,contents));
   for(const [p,b] of restored){
    need(!source.has(p),'Generated URL shadows source');

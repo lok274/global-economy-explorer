@@ -8,6 +8,7 @@ const fixedFiles=['README.md','docs/simple-wdi-query.md','tests/simple-query.tes
 // Keep the immutable measurement sources in scope even when the browser
 // loads only the compact, independently verified performance tables.
 fixedFiles.push('scripts/performance-baselines.js','tests/performance-baselines.js',...require('./performance-baselines').sources);
+fixedFiles.push('scripts/runtime-volumes.js','tests/runtime-volumes.js');
 // Acceptance must include every loaded component, not only the old HTML shell.
 // Exclude generated release token and review decisions (which refer to the release).
 const excluded=new Set(['data/acceptance-release.js','data/acceptance-reviews.js']);

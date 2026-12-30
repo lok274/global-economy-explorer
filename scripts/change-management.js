@@ -68,6 +68,8 @@ function gitRecords(base,head,{cwd=root}={}){
   if(status!=='D'){const stat=fs.lstatSync(path.join(cwd,p));if(!stat.isFile()||stat.isSymbolicLink()||fs.realpathSync(path.join(cwd,p))!==path.join(cwd,p))throw Error('Non-regular candidate file')}
   records.push({path:p,status});
  }
+ const volumes=require('./runtime-volumes');
+ if(records.some(r=>r.path.startsWith(volumes.DIR)))volumes.verifyHistory(base,cwd);
  return records;
 }
 async function main(){
