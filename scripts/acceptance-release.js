@@ -5,6 +5,9 @@ const root=path.join(__dirname,'..');
 const {siteScripts,reachableModuleGraph,normalizeRuntimeSource}=require('./site-manifest');
 const {normalizePageScope}=require('./runtime-scope');
 const fixedFiles=['README.md','docs/simple-wdi-query.md','tests/simple-query.test.js','agent.md','index.html','styles.css','data/csv-export.js','data/research-angles.js','data/research-coverage.js','coverage-matrix.js','data/research-progress.js','data/comparison-engine.js','data/catalog.js','data/illustrative-profiles.js','data/illustrative-research.js','data/official-observations.js','data/evidence-registry.js','data/evidence-contracts.js','data/evidence-ui.js','schemas/evidence-bundle.schema.json','scripts/export-evidence-schema.js','tests/evidence-contracts.test.js','data/observation-repository.js','tests/data-isolation.test.js','tests/research-coverage.test.js','tests/research-progress.test.js','tests/comparison-engine.test.js','tests/comparison-workspace.test.js','tests/csv-export.test.js','scripts/acceptance-release.js','data/wdi-core-staging.js','wdi-review.html','wdi-review.css','wdi-review.js','data/imports/wdi-core-001/manifest.json','data/imports/wdi-core-001/summary.json','scripts/validate-wdi-core.js','docs/wdi-core-import.md','data/m12-retrieval.js','tests/m12-retrieval.test.js','docs/m12-retrieval.md','docs/module-architecture.md','scripts/site-manifest.js','tests/module-boundaries.test.js','app/styles/theme.css'];
+// Keep the immutable measurement sources in scope even when the browser
+// loads only the compact, independently verified performance tables.
+fixedFiles.push('scripts/performance-baselines.js','tests/performance-baselines.js',...require('./performance-baselines').sources);
 // Acceptance must include every loaded component, not only the old HTML shell.
 // Exclude generated release token and review decisions (which refer to the release).
 const excluded=new Set(['data/acceptance-release.js','data/acceptance-reviews.js']);
@@ -37,6 +40,7 @@ function main(){
   // Preserve the existing deterministic regeneration order before reading scope inputs.
   const {execFileSync}=require('node:child_process');
   for(const [script,flag] of [
+   ['scripts/performance-baselines.js','--verify'],
    ['scripts/partition-inventory.js','--write'],
    ['scripts/governance-index.js','--write'],
    ['scripts/observability.js','--write-baseline'],

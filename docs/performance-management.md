@@ -1,5 +1,22 @@
 # Stage 25 — Performance & Capacity Management
 
+## Stage 194　效能頁首次載入
+
+從 `performance.html?archive=1` 開啟效能頁。初次顯示、切換環境及匯入 v20 至 v42 報告都只需要現行量度表。首次匯入 v1 至 v19 報告時，才會讀取歷史量度表。效能頁繼續把兩份表都計入完整程式量，兩項上限各為 115,604 bytes。報告只在瀏覽器內處理。
+
+現行 v42 政策顯示 Stage 46（v21）的基線，正式套件容量亦沿用該基線。頁面預算與預覽、開發套件容量由 Stage 43（v20）量度值配合原有政策計算。現行報告驗證會核對兩份基線。舊報告按原來的政策及基線重新計算。
+
+21 份 `performance/baseline*.js` 原檔繼續封存。產生量度表時，同一份表內重複的資源及量度值只儲存一次。驗證時還原完整記錄，核對欄位次序、來源提交、驗收版本及獨立保存的 SHA-256。驗收仍包括全部原檔。
+
+若歷史量度表未能載入，舊報告不會取代畫面上的有效報告。現行報告仍可使用。檢查連線及重新整理頁面後，可再次選擇舊報告。
+
+```sh
+node scripts/performance-baselines.js --verify
+node tests/performance-baselines.js
+```
+
+如需從原檔重建兩份衍生量度表，使用 `node scripts/performance-baselines.js --write`。此命令只寫入 `performance/current-measurements.js` 及 `performance/historical-measurements.js`。遇到不符時，先查核原檔、表格生成及讀取邏輯，保留封存內容及原有門檻。
+
 ## Stage 192 研究頁首次載入
 
 使用分段數據的 `index.html` 會分別計算原有探索入口，以及直接開啟經濟體檔案時的啟動程式、研究頁入口和正式檔案畫面。每條路徑都計入實際依賴的全部數據分段，同一網址只計一次。容量檢查採用兩者之中較大的數值。完整資源檢查仍涵蓋按需載入的教學內容。舊版單檔套件保留原來算法，方便重現歷史報告。此項以網絡解壓後的程式與數據檔案大小計算，HTML 和 CSS 另計。單份數據在瀏覽器內解壓及還原的限制另行核對。

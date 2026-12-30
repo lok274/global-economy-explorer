@@ -25,6 +25,13 @@ async function generateIndex(){
    }
   }
  }
+ // These are build inputs to the performance tables, no longer browser imports.
+ for(const {file,inputs} of require('./performance-baselines').groups){
+  for(const source of inputs){
+   link(source,'performance.html');edge(file,source);
+   for(const dep of moduleImports(source))edge(source,dep);
+  }
+ }
  // Recognize exact, already-declared acceptance maintenance paths, not directory-wide rules.
  // This reuses the release scope as the source of truth; unrelated files cannot widen it.
  const maintenance=scopeFiles().filter(f=>/^(?:docs|scripts|tests)\//.test(f)||/^\.github\/workflows\/[a-z0-9-]+\.yml$/.test(f));

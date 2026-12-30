@@ -9,6 +9,7 @@ let perf;
 try{perf=require('../scripts/performance-management')}finally{zlib.gzipSync=realGzip;release.verifyPackage=verifyPackage}
 const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{classify}=require('../scripts/security/classification'),{isImmutable}=require('../scripts/security-framework'),{htmlEntries,read,reachableModuleGraph}=require('../scripts/site-manifest');
 (async()=>{
+ await require('./performance-baselines').exercise();
  let n=0;const ok=x=>{assert.ok(x);n++},eq=(a,b)=>{assert.deepEqual(a,b);n++},reject=async(f,r)=>{await assert.rejects(f,r);n++};
  const {validateBaseline,createReport,validateReport,readReport,comparePackages,capacityForecast}=await import('../performance/engine.js'),{LIMITS,MAX_REPORT_BYTES,ENVIRONMENTS}=await import('../performance/policy.js'),{PAGES}=await import('../release/policy.js'),{immutable}=await import('../changes/impact.js'),{mountPerformanceConsole}=await import('../performance/console.js');
  const baseline=await validateBaseline();eq(baseline.packages.length,3);const prior=await validateBaseline({version:'performance-capacity-v2'});eq(prior.packages[0].pages.length,17);eq(prior.packages[0].capacity.packageFiles,3694);eq(baseline.packages[0].pages.length,16);eq(baseline.packages[0].capacity.historicalRuntimeBytes>0,true);ok(baseline.packages.slice(1).every(p=>p.capacity.historicalRuntimeBytes===0));
