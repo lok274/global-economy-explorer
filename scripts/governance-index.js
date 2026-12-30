@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {root,sha256,readModel,requireOk:ok,validateSubmissions}=require('./review/packet');
 const p=require('./publication/pipeline'),etl=require('./etl/wdi');
-const target='data/governance-index.js',json=p.json;
+const target='data/governance-index.js',overviewTarget='data/governance/overview.js',json=p.json;
 const full=rel=>path.join(root,rel),read=rel=>fs.readFileSync(full(rel));
 const sorted=arr=>arr.slice().sort();
 function projection(state,batchInputs,submissions){
@@ -80,13 +80,17 @@ async function build(){
  }
  await validateSubmissions();
  const submissions=[];
- return projection(state,batchInputs,submissions);
+ const result=projection(state,batchInputs,submissions);
+ const {PUBLICATION_STATE}=require('../data/publication-state.js');
+ const summary=require('./series-runtime').governanceSummary(PUBLICATION_STATE,result.snapshot);
+ result.files[overviewTarget]='// Generated from the verified publication state and governance history.\nconst GOVERNANCE_SUMMARY = Object.freeze('+json(summary).trimEnd()+');\nexport { GOVERNANCE_SUMMARY };\n';
+ return result;
 }
 async function main(){
  const writing=process.argv.includes('--write');
  const {snapshot,files}=await build();
  for(const [rel,body] of Object.entries(files)){
-  if(writing){fs.mkdirSync(path.dirname(full(rel)),{recursive:true});if(rel!==target&&fs.existsSync(full(rel)))ok(read(rel).toString('utf8')===body,'Immutable release projection differs '+rel);else fs.writeFileSync(full(rel),body)}
+  if(writing){fs.mkdirSync(path.dirname(full(rel)),{recursive:true});if(rel!==target&&rel!==overviewTarget&&fs.existsSync(full(rel)))ok(read(rel).toString('utf8')===body,'Immutable release projection differs '+rel);else fs.writeFileSync(full(rel),body)}
   else ok(fs.existsSync(full(rel))&&read(rel).toString('utf8')===body,'Stale governance projection '+rel+'; regenerate with node scripts/governance-index.js --write');
  }
  console.log('Governance projection verified: '+snapshot.batches.length+' immutable batches, '+snapshot.submissions.length+' unverified submitted packets, '+snapshot.releases.length+' replayed releases. Remote authority is NOT verified by this projection.');

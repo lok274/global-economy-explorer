@@ -1,10 +1,16 @@
-import { GOVERNANCE_INDEX } from "../data/governance-index.js";
-import { PUBLICATION_STATE } from "../data/publication-state.js";
+import { GOVERNANCE_SUMMARY } from "../data/governance/overview.js";
 import { ACCEPTANCE_RELEASE_ID } from "../data/acceptance-release.js";
 import { readonlySnapshot } from "../data/repositories/readonly.js";
-import { REVIEW_RECHECK_DAYS,labels,freshness,filterQueue,pageRows,filterEvents,readPinnedJson } from "./model.js";
+import { REVIEW_RECHECK_DAYS,labels,freshness,filterQueue,pageRows,filterEvents,readPinnedJson,matchesPublication,verifyHistory } from "./model.js";
 
-const index=readonlySnapshot(GOVERNANCE_INDEX),latest=index.batches.at(-1),repo='https://github.com/lok274/global-economy-explorer';
+const index=readonlySnapshot(GOVERNANCE_SUMMARY.overview),repo='https://github.com/lok274/global-economy-explorer';
+let latest,historyIndex,historyRequest,viewToken=0;
+async function loadHistory(){
+ const {GOVERNANCE_INDEX}=await import('../data/governance-index.js');
+ const full=readonlySnapshot(GOVERNANCE_INDEX);
+ await verifyHistory(full,GOVERNANCE_SUMMARY);
+ return full;
+}
 const $=id=>document.getElementById(id),num=n=>Number(n).toLocaleString('en-US'),val=v=>v===null?'null':v===undefined?'—':String(v);
 const modes={reported:'已公布實績',estimate:'機構估計',forecast:'預測'},grades={A:'有值 · 同源複查通過',B:'有值 · 待同源複查',C:'來源明示缺失'};
 const eventTypes={retrieval:'快照擷取',submission:'封包記錄',review:'獨立覆核',authorization:'發布授權',promote:'正式晉升',rollback:'正式回滾'};
@@ -31,7 +37,6 @@ function table(headers,records,emptyText='沒有符合條件的記錄'){
 }
 function options(id,pairs,selected=''){const s=$(id);s.replaceChildren(...pairs.map(([v,t])=>{const o=el('option',t);o.value=v;return o}));if(pairs.some(([v])=>v===selected))s.value=selected}
 function batchOf(id){return index.batches.find(b=>b.id===id)||latest}
-const batchOptions=index.batches.slice().reverse().map(b=>[b.id,b.id+(b===latest?' · 最新':'')]);
 function reviewUrl(batch,obs=''){return './wdi-review.html?review=1&batch='+encodeURIComponent(batch)+(obs?'&observation='+encodeURIComponent(obs):'')}
 function status(id,text,error=false){const n=$(id);n.textContent=text;n.classList.toggle('error',error)}
 function dateOnly(v){return v?.slice(0,10)||'—'}
@@ -76,10 +81,10 @@ function renderOverview(){
  $('metrics').replaceChildren(metric('目前正式 Observation',activeTotal,index.activeReleaseId?'版本 '+index.activeReleaseId:'尚無正式發布版本','green'),metric('最新批次記錄',latest.quality.total,latest.economies+' 個研究對象 · '+latest.series.length+' 指標'),metric('機器 A 級候選資料',latest.quality.A,'有值且複查通過；非人工核准','green'),metric('最新批次未核准映射',latest.quality.mappingMissing,'正式比較口徑尚須另行授權','amber'));
  $('quality-subtitle').textContent=latest.firstYear+'–'+latest.lastYear+' · WDI 更新 '+latest.sourceLastUpdated;
  $('quality-overview').replaceChildren(el('strong',num(latest.quality.crosschecked)+' / '+num(latest.quality.total)+' 筆同源複查'),qualityBars(latest),small('資料來源缺失保留 null；A 級亦不等於真實批准。'));
- $('gate-overview').replaceChildren(kv('登記批次',chip(index.batches.length+' 個已驗證','green')),kv('歷史封包',index.submissions.length+' · 未核驗身分'),kv('正式交易',index.releases.length+' 筆'),kv('獨立覆核入口',chip('已退役','amber')),kv('現行正式版本',index.activeReleaseId?code(index.activeReleaseId):chip('待獨立覆核與授權','amber')));
+ $('gate-overview').replaceChildren(kv('登記批次',chip(index.batches.length+' 個已驗證','green')),kv('歷史封包',index.submissions.length+' · 未核驗身分'),kv('正式交易',index.localVerification.replayedTransactions+' 筆'),kv('獨立覆核入口',chip('已退役','amber')),kv('現行正式版本',index.activeReleaseId?code(index.activeReleaseId):chip('待獨立覆核與授權','amber')));
  $('overview-batches').replaceChildren(batchTable(true));
  $('source-batches').replaceChildren(batchTable(),el('p','操作政策：最新擷取超過 '+REVIEW_RECHECK_DAYS+' 日提示重新擷取；不自動將資料標為不可信。世界銀行資料庫更新日期不是每筆統計的原始發布日期。'));
- $('recent-events').replaceChildren(...index.events.slice(0,6).map(e=>elGroup('event',el('time',dateOnly(e.date)),box(el('strong',eventTypes[e.type]||e.type),el('p',e.reference+' · '+e.detail)),chip(trusts[e.trust]||e.trust,e.trust==='unattested'?'amber':'neutral'))));
+ $('recent-events').replaceChildren(...index.recentEvents.map(e=>elGroup('event',el('time',dateOnly(e.date)),box(el('strong',eventTypes[e.type]||e.type),el('p',e.reference+' · '+e.detail)),chip(trusts[e.trust]||e.trust,e.trust==='unattested'?'amber':'neutral'))));
 }
 function renderPackets(batch){
  const a=index.submissions.filter(p=>p.batchId===batch.id);
@@ -147,8 +152,8 @@ function loadReferencePanel(){
  return referencePending;
 }
 function renderPublication(){
- $('publication-state').replaceChildren(kv('目前版本',index.activeReleaseId?code(index.activeReleaseId):chip('尚無正式發布版本','amber')),kv('快照 SHA-256',code(index.snapshotSha256)),...Object.entries(index.counts).map(([k,n])=>kv(modes[k],num(n)+' 筆')),kv('正式 Source / Citation / Claim',Object.values({s:index.formal.sources,c:index.formal.citations,k:index.formal.claims}).join(' / ')),kv('比較映射',index.formal.mappings+' 組'),kv('GitHub 當前授權',chip('本頁未即時核驗','amber')),el('p','瀏覽器不保存 token 或執行發布。此處顯示已登記的正式交易及驗證證據。WDI 資料發布仍然暫停。'));
- $('release-list').replaceChildren(table(['版本／類型','日期','正式分區','差異','證明'],index.releases.slice().reverse().map(r=>[box(code(r.id),chip(r.id===index.activeReleaseId?'現行版本':r.kind==='rollback'?'回滾交易':'歷史版本',r.id===index.activeReleaseId?'green':'neutral')),r.date,Object.entries(r.counts).map(([k,n])=>modes[k]+' '+n).join(' / '),'+'+r.added+' / −'+r.removed+' · 修訂 '+r.revised,button('查閱版本',()=>loadRelease(r))]),'目前交易鏈沒有正式發布／回滾紀錄；尚未部署的候選不在此列表。'));
+ $('publication-state').replaceChildren(kv('目前版本',index.activeReleaseId?code(index.activeReleaseId):chip('尚無正式發布版本','amber')),kv('快照 SHA-256',code(index.snapshotSha256)),...Object.entries(index.counts).map(([k,n])=>kv(modes[k],num(n)+' 筆')),kv('正式 Source / Citation / Claim',Object.values({s:historyIndex.formal.sources,c:historyIndex.formal.citations,k:historyIndex.formal.claims}).join(' / ')),kv('比較映射',historyIndex.formal.mappings+' 組'),kv('GitHub 當前授權',chip('本頁未即時核驗','amber')),el('p','瀏覽器不保存 token 或執行發布。此處顯示已登記的正式交易及驗證證據。WDI 資料發布仍然暫停。'));
+ $('release-list').replaceChildren(table(['版本／類型','日期','正式分區','差異','證明'],historyIndex.releases.slice().reverse().map(r=>[box(code(r.id),chip(r.id===index.activeReleaseId?'現行版本':r.kind==='rollback'?'回滾交易':'歷史版本',r.id===index.activeReleaseId?'green':'neutral')),r.date,Object.entries(r.counts).map(([k,n])=>modes[k]+' '+n).join(' / '),'+'+r.added+' / −'+r.removed+' · 修訂 '+r.revised,button('查閱版本',()=>loadRelease(r))]),'目前交易鏈沒有正式發布／回滾紀錄；尚未部署的候選不在此列表。'));
 }
 async function loadRelease(r){
  const token=++releaseToken;const target=$('release-detail');target.replaceChildren(empty('正在驗證版本明細 SHA-256…'));
@@ -176,14 +181,16 @@ function renderRevision(){
  $('revision-table').replaceChildren(table(['系列','經濟體','年份','修訂種類','原始前值','原始後值','狀態／附註'],pg.rows.map(r=>[r.series,r.economy,r.year,revisionTypes[r.kind]||r.kind,r.previous?val(r.previous.value):'無記錄',r.next?val(r.next.value):'無記錄',box(small('前：'+(r.previous?.status||'—')+' '+(r.previous?.footnote||'')),small('後：'+(r.next?.status||'—')+' '+(r.next?.footnote||'')))]),'本篩選沒有修訂記錄；「不變」數量見上方。'));
  $('revision-page').textContent='第 '+pg.page+' / '+pg.pages+' 頁 · '+pg.total+' 筆變更';$('revision-prev').disabled=pg.page===1;$('revision-next').disabled=pg.page===pg.pages;
 }
-function auditFilter(){return filterEvents(index.events,{type:$('audit-type').value,trust:$('audit-trust').value,search:$('audit-search').value})}
+function auditFilter(){return filterEvents(historyIndex.events,{type:$('audit-type').value,trust:$('audit-trust').value,search:$('audit-search').value})}
 function renderAudit(){
+ if(!historyIndex)return;
  const all=auditFilter(),pg=pageRows(all,auditPage);auditPage=pg.page;
  $('audit-table').replaceChildren(table(['事件時間／日期','種類','參考編號','帳戶／機構','證據','事件說明'],pg.rows.map(e=>[e.date,eventTypes[e.type]||e.type,code(e.reference),e.actor||'—',chip(trusts[e.trust]||e.trust,e.trust==='unattested'?'amber':'neutral'),e.detail])));
  $('audit-page').textContent='第 '+pg.page+' / '+pg.pages+' 頁 · '+pg.total+' 筆';$('audit-prev').disabled=pg.page===1;$('audit-next').disabled=pg.page===pg.pages;$('audit-export').disabled=!pg.total;
- status('audit-status','顯示 '+pg.total+' / '+index.events.length+' 筆存證事件。');
+ status('audit-status','顯示 '+pg.total+' / '+historyIndex.events.length+' 筆存證事件。');
 }
 function exportAudit(){
+ if(!historyIndex)return;
  const events=auditFilter();if(!events.length)return;
  const data={schemaVersion:index.schemaVersion,exportKind:'governance-audit-not-formal-statistics',ledgerSha256:index.ledgerSha256,activeReleaseId:index.activeReleaseId,exportedAtUtc:new Date().toISOString(),filters:{type:$('audit-type').value,trust:$('audit-trust').value,search:$('audit-search').value},events};
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'})),a=el('a');a.href=url;a.download='gese_governance_audit_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);status('audit-status','已觸發 '+events.length+' 筆審計事件 JSON 下載（非正式統計匯出）。');
@@ -195,7 +202,7 @@ function renderExceptions(){
  const items=[['missing',b.quality.missing,'來源明示 null；不允許以數值發布。只可確認來源缺失。'],['crosscheck',b.quality.total-b.quality.crosschecked,'需要重新擷取或完成同來源複查；未確認資料不能發布。'],['mapping',b.quality.mappingMissing,'比較映射由精確發布授權生成，不能自行修改。'],['conflict',conflicts,'不同已提交封包的決定不一致；需獨立人工釐清，未含其他裝置或未合併 PR。'],['decision',decisions,'已提交封包內的待修正、拒絕或過時決定，未核驗身分。']];
  $('exception-list').replaceChildren(...items.map(([k,n,desc])=>elGroup('alert-row',box(el('strong',exceptionTypes[k]+' · '+num(n)+' 筆'),el('p',desc)),button('查看佇列 →',()=>openQueue(b.id,k)))),elGroup('alert-row',box(el('strong','擷取檢查 · '+f.label),el('p','自擷取起 '+(f.age===null?'未能計算':f.age+' 日')+'；營運檢查門檻 '+REVIEW_RECHECK_DAYS+' 日。')),link('ETL 工作流 ↗',repo+'/actions/workflows/wdi-etl.yml',true)));
  $('policy-list').replaceChildren(...[
- ['本地結構完整性','已驗證','重播 '+index.releases.length+' 筆正式交易、驗證 '+index.batches.length+' 個已登記快照及 '+index.submissions.length+' 個已提交封包。'],
+ ['本地結構完整性','已驗證','重播 '+index.localVerification.replayedTransactions+' 筆正式交易、驗證 '+index.batches.length+' 個已登記快照及 '+index.submissions.length+' 個已提交封包。'],
  ['GitHub 真實身分／目前權限','不在本頁驗證','正式發布引擎及 CI 另行使用 GitHub API 核查；遠端批准、未合併 PR、撤銷及授權權限須在 GitHub 查閱。'],
  ['正式／草稿隔離','唯讀','本頁只提供管理視圖；正式統計仍只來自正式資料分區。'],
  ['資料更新','手動控制','超過檢查門檻僅提示擷取。網站沒有自動排程、寫入／刪除或自動發布。'],
@@ -203,24 +210,54 @@ function renderExceptions(){
  ['歷史完整性','版本化','CI 重播交易鏈及比對前綴；仍須 repo 管理者設置分支保護，直接寫入權不受本控制台約束。']
  ].map(([heading,tag,desc])=>elGroup('alert-row',box(el('strong',heading),el('p',desc)),chip(tag,tag==='已驗證'?'green':'neutral'))),link('治理控制台操作指南 ↗',repo+'/blob/gh-pages/docs/governance-console.md',true));
 }
-function openView(v){
+async function openView(v){
+ const turn=++viewToken,notice=$('history-status');
  current=Object.hasOwn(views,v)?v:'overview';
- for(const [key,text] of Object.entries(views)){$(key).hidden=key!==current}
+ const waiting=(current==='publication'||current==='audit')&&!historyIndex;
+ if(current!=='publication')requestedRelease=null;
+ for(const key of Object.keys(views))$(key).hidden=waiting||key!==current;
+ notice.hidden=!waiting;
  for(const a of document.querySelectorAll('[data-view]')){if(a.dataset.view===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  $('page-title').textContent=views[current][0];$('page-description').textContent=views[current][1];
+ if(waiting){
+  status('history-status','正在讀取及核對完整治理紀錄…');
+  try{
+   // Share one pinned request. Only the latest navigation may reveal a view.
+   historyRequest??=loadHistory();
+   const data=await historyRequest;
+   if(turn!==viewToken)return;
+   historyIndex=data;
+   notice.hidden=true;
+   $(current).hidden=false;
+  }catch{
+   if(turn!==viewToken)return;
+   status('history-status','未能讀取或核對完整治理紀錄，已停止顯示。 ',true);
+   notice.append(button('重新載入此頁',()=>location.reload()));
+   return;
+  }
+ }
  if(current==='queue'){
   if(requestedQueue){$('queue-batch').value=requestedQueue.batch;$('queue-exception').value=requestedQueue.exception;$('queue-search').value=requestedQueue.search;for(const k of ['economy','series','year','grade','state'])$('queue-'+k).value='';requestedQueue=null;loadQueue()}
   else if(!queueData)loadQueue();
  }
  if(current==='lineage'){if(requestedLineage)$('lineage-batch').value=requestedLineage.batch;loadLineage()}
  if(current==='revisions'&&!revisionData)loadRevision();
- if(current==='publication')loadReferencePanel();
- if(current==='publication'&&requestedRelease){const r=index.releases.find(v=>v.id===requestedRelease);requestedRelease=null;if(r)loadRelease(r)}
+ if(current==='publication'){
+  if(!$('release-list').hasChildNodes())renderPublication();
+  loadReferencePanel();
+  if(requestedRelease){
+   const release=historyIndex.releases.find(r=>r.id===requestedRelease);
+   requestedRelease=null;
+   if(release)loadRelease(release);
+  }
+ }
  if(current==='audit')renderAudit();
  if(current==='exceptions')renderExceptions();
 }
 function init(){
- if(index.activeReleaseId!==PUBLICATION_STATE.activeReleaseId||index.snapshotSha256!==PUBLICATION_STATE.snapshotSha256||Object.keys(index.counts).some(k=>index.counts[k]!==PUBLICATION_STATE.counts[k])||!latest)throw Error('控制台索引與目前正式版本不符；停止顯示');
+ latest=index?.batches.at(-1);
+ if(!latest||!matchesPublication(index,GOVERNANCE_SUMMARY.publication))throw Error('控制台索引與目前正式版本不符；停止顯示');
+ const batchOptions=index.batches.slice().reverse().map(b=>[b.id,b.id+(b===latest?' · 最新':'')]);
  $('console-version').textContent='唯讀 · '+ACCEPTANCE_RELEASE_ID;
  $('global-notice').textContent='索引由已驗證原始批次與正式交易鏈重播生成。'+(index.activeReleaseId?'現行版本 '+index.activeReleaseId:'目前尚無正式發布版本。')+' 機器品質、未驗證封包與真正發布分開顯示；本頁不即時核實 GitHub 帳戶權限。';
  for(const id of ['queue-batch','lineage-batch','revision-batch','exception-batch'])options(id,batchOptions,latest.id);
@@ -228,7 +265,7 @@ function init(){
  options('queue-exception',[['','全部'],...Object.entries(exceptionTypes)]);
  options('revision-kind',[['','全部修訂'],...Object.entries(revisionTypes).filter(([k])=>k!=='unchanged')]);
  options('audit-type',[['','全部'],...Object.entries(eventTypes)]);options('audit-trust',[['','全部'],...Object.entries(trusts)]);
- renderOverview();renderPublication();renderExceptions();
+ renderOverview();renderExceptions();
  $('queue-batch').addEventListener('change',()=>{for(const k of ['economy','series','year'])$('queue-'+k).value='';loadQueue()});$('queue-reload').addEventListener('click',()=>loadQueue(true));
  for(const k of ['search','economy','series','year','grade','state','exception'])$('queue-'+k).addEventListener(k==='search'?'input':'change',()=>{queuePage=1;renderQueue()});
  $('queue-clear').addEventListener('click',()=>{for(const k of ['search','economy','series','year','grade','state','exception'])$('queue-'+k).value='';queuePage=1;renderQueue()});

@@ -2,7 +2,17 @@
 
 # Data Governance & Audit Console（資料治理及審計管理控制台）
 
-版本政策 `governance-console-1`；入口 [governance.html](https://lok274.github.io/global-economy-explorer/governance.html)。主站資料模式列、Learn／來源與資料狀態、WDI 待覆核工作台均有入口。此公開靜態網頁**唯讀**，不新增登入、角色管理、寫入或發布權限。不在瀏覽器讀取 GitHub token 或以本機狀態冒充批准。
+版本政策 `governance-console-1`。[治理總覽](https://lok274.github.io/global-economy-explorer/governance.html?archive=1) 是唯讀封存入口，須保留 `?archive=1`。網頁不讀取 GitHub token，亦不提供寫入或發布權限。
+
+## Stage 191 讀取方式
+
+總覽只載入治理摘要，顯示批次資料、重播核對過的交易總數及最近六件事件。交易總數與事件數不同，一筆交易可有多個事件。摘要只用於治理頁，其他頁面的正式發布資料維持原狀。
+
+開啟「正式發布與回滾」或「審計紀錄」才讀取完整歷史。同一頁內兩者共用一次讀取，直接開啟 `governance.html?archive=1#publication` 或 `governance.html?archive=1#audit` 亦適用。系統先核對網頁指定的檔案 SHA-256，再比對摘要記錄的完整內容指紋及總覽欄位。未通過時不顯示或匯出歷史，可重新載入頁面，亦可返回總覽。選取個別版本時再核對其明細。
+
+佇列和血緣頁需要指標對照，開啟時才載入與研究頁共用的完整發布狀態及對照資料，再核對版本及批次。舊版四項資料連結繼續沿用原來的讀取方式。
+
+效能檢查仍將完整歷史及指標對照計入可達資源，原有容量上限不變。首次載入量仍會受批次、封包及近期事件內容影響。
 
 ## 八個功能頁面
 

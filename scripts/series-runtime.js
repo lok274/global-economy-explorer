@@ -12,8 +12,8 @@ const all=['asset','review','migration','governance'];
 const specs=[
  ['catalog',all,'data/catalog.js','BASIC_INFO_REVIEW_DATE CLAIM_TYPES CONTENT_MODULES ECONOMY_IDENTITIES INDICATORS PERSPECTIVES SOURCES YEARS'],
  ['angles',all,'data/research-angles.js','RESEARCH_ANGLE_CATALOG'],
- ['state',['asset','review','migration'],'data/publication-state.js','PUBLICATION_MAPPINGS PUBLICATION_STATE',true],
- ['summary',['governance'],'data/publication-state.js','PUBLICATION_STATE',true],
+ ['state',all,'data/publication-state.js','PUBLICATION_MAPPINGS PUBLICATION_STATE',true],
+ ['overview',['governance'],'data/governance/overview.js','GOVERNANCE_SUMMARY',true],
  ['reported',['asset'],'data/partitions/published/reported.js','REPORTED_OBSERVATIONS',true],
  ['evidence',['asset'],'data/evidence-registry.js','EVIDENCE_REGISTRY',true],
  ['hk',['asset'],'data/hk-series.js','HK_SERIES'],
@@ -28,6 +28,11 @@ const specs=[
 ].map(([key,kinds,file,names,frozen=false])=>({key,kinds,file,fields:names.split(' '),frozen}));
 const forKind=kind=>specs.filter(s=>s.kinds.includes(kind));
 const byKey=new Map(specs.map(s=>[s.key,s]));
+// Stage 189 pages had a single publication-state adapter without mappings.
+// Decode and verify their original four-slot layout without generating it.
+const legacySummary={key:'summary',file:'data/publication-state.js',fields:['PUBLICATION_STATE'],frozen:true};
+byKey.set('summary',legacySummary);
+const legacyGovernance=[byKey.get('catalog'),byKey.get('angles'),legacySummary,byKey.get('governance')];
 const kindFor=html=>RUNTIME_PAGES.find(p=>p.html===html)?.kind;
 const resource=id=>'series/'+id+'.json';
 const isResource=p=>/^series\/[a-f0-9]{64}\.json$/.test(p);
@@ -36,7 +41,7 @@ function binding(html,kind){
  if(!/\bdata-series\b/i.test(html))return new Map();
  const roots=html.match(/<html\b[^>]*>/gi)||[],matches=[...html.matchAll(attr)];
  need(roots.length===1&&matches.length===1&&html.match(/\bdata-series\b/gi).length===1&&roots[0].includes(matches[0][0]),'invalid page binding');
- const parts=matches[0][1].split(' '),list=forKind(kind);
+ const parts=matches[0][1].split(' '),list=kind==='governance'&&parts.length===legacyGovernance.length?legacyGovernance:forKind(kind);
  need(parts.length===list.length,'incomplete page binding');
  return new Map(list.map(({key,file},i)=>{
   const item=parts[i];
@@ -77,10 +82,17 @@ function adapter({key,fields,frozen}){
   'const {'+names+'}=data;export {'+names+'};',''
  ].join('\n').replaceAll('@KEY',key));
 }
+// Only the governance summary carries this bounded event preview. Keep the
+// formal source, the other pages' state and the full history slot unchanged.
+function governanceSummary(state,index){
+ const {governanceOverview,matchesPublication}=require('../governance/model.js');
+ need(matchesPublication(index,state),'governance publication mismatch');
+ return Object.freeze({publication:state,overview:governanceOverview(index),historySha256:sha(JSON.stringify(index))});
+}
 function values(s){
  const mod=require(path.join(root,s.file));
  const data=Object.fromEntries(s.fields.map(f=>[f,mod[f]]));
- need(s.fields.every(f=>Object.hasOwn(mod,f))&&(s.key==='summary'||Object.keys(mod).length===s.fields.length),'unexpected exports '+s.file);
+ need(s.fields.every(f=>Object.hasOwn(mod,f))&&Object.keys(mod).length===s.fields.length,'unexpected exports '+s.file);
  return data;
 }
 function encode(s,data){
@@ -161,12 +173,23 @@ function collect(pages){
 }
 function checkPage(html,kind,owned,read){
  const mapping=binding(html,kind);
- for(const s of forKind(kind)){
+ const legacy=kind==='governance'&&mapping.size===legacyGovernance.length;
+ let summary,history,state;
+ for(const s of legacy?legacyGovernance:forKind(kind)){
   const p=mapping.get(s.file),module=owned.get(s.file);
   const modern=module?.equals(adapter(s))??false;
   need(modern===Boolean(p),'missing or invalid adapter '+s.file);
-  if(p)decode(p,read(p),s.key);
+  if(p){
+   const data=decode(p,read(p),s.key);
+   if(s.key==='overview')summary=data.GOVERNANCE_SUMMARY;
+   if(s.key==='state')state=data.PUBLICATION_STATE;
+   if(s.key==='governance')history=data.GOVERNANCE_INDEX;
+  }
+ }
+ if(kind==='governance'&&mapping.size){
+  need(owned.has('data/governance/overview.js')===!legacy,'governance layout mismatch');
+  if(!legacy)need(JSON.stringify(summary)===JSON.stringify(governanceSummary(state,history)),'governance history mismatch');
  }
  return mapping;
 }
-module.exports={adapter,values,encode,decode,forKind,kindFor,sha,resource,isResource,binding,normalize,bind,specs,generation,project,collect,checkPage};
+module.exports={adapter,values,governanceSummary,encode,decode,forKind,kindFor,sha,resource,isResource,binding,normalize,bind,specs,generation,project,collect,checkPage};

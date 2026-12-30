@@ -1,8 +1,11 @@
 // Deliberately lazy. Uses the existing staging repository and canonical quality model.
 import { createStagingRepositoryForBatch,listWdiBatches } from "../data/repositories/staging.js";
 import { createQualityReviewModel,inspectReviewPacket,QUALITY_POLICY_VERSION,MAX_PACKET_BYTES } from "../data/quality-review.js";
-import { queueEntry } from "./model.js";
+import { queueEntry,matchesPublication } from "./model.js";
+import { PUBLICATION_STATE } from "../data/publication-state.js";
+import { GOVERNANCE_SUMMARY } from "../data/governance/overview.js";
 async function loadBatch(batch,{storage}={}){
+ if(!matchesPublication(GOVERNANCE_SUMMARY.overview,PUBLICATION_STATE))throw Error('批次對照資料與治理總覽版本不符');
  const entry=listWdiBatches().find(e=>e.id===batch.id&&e.manifestSha256===batch.manifestSha256);
  if(!entry)throw Error('控制台與登記批次版本不符');
  const {manifest,stage,context}=await createStagingRepositoryForBatch(batch.id).readWdiBatch();

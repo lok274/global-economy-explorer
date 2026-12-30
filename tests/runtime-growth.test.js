@@ -264,11 +264,25 @@ const literal=s=>Buffer.from('const ACCEPTANCE_RELEASE_ID = "'+s+'";\nexport { A
    assert.deepEqual(fs.readFileSync(path.join(root,prefix,govFile)),expected(govFile,govPacked));
    assert.equal(JSON.stringify(await import('../'+prefix+govFile)),JSON.stringify(originalGovernance));
    const stateFile='data/publication-state.js';
-   const {PUBLICATION_STATE}=await import('../'+stateFile);
-   const summary=await import('../'+prefix+stateFile);
-   assert.deepEqual({...summary},{PUBLICATION_STATE});
-   assert.ok(Object.isFrozen(summary.PUBLICATION_STATE));
+   const {PUBLICATION_STATE,PUBLICATION_MAPPINGS}=await import('../'+stateFile);
+   const batchState=await import('../'+prefix+stateFile);
    assert.throws(()=>projectRuntimeFile(stateFile,Buffer.from('invalid'),'governance'),/publication state/);
+   assert.deepEqual({...batchState},{PUBLICATION_STATE,PUBLICATION_MAPPINGS});
+   assert.ok(Object.isFrozen(batchState.PUBLICATION_STATE)&&Object.isFrozen(batchState.PUBLICATION_MAPPINGS));
+   // Link the real consumer too. Importing leaves alone misses an absent
+   // named export in the lazy queue and lineage dependency graph.
+   const {readStaticCatalog}=await import('../'+prefix+'data/providers/static-catalog.js');
+   assert.deepEqual(readStaticCatalog(),(await import('../data/providers/static-catalog.js')).readStaticCatalog());
+   const {GOVERNANCE_SUMMARY:summary}=await import('../'+prefix+'data/governance/overview.js');
+   const {overview,historySha256,publication:state}=summary;
+   assert.deepEqual(state,PUBLICATION_STATE);
+   const {GOVERNANCE_INDEX:index}=originalGovernance;
+   assert.equal(historySha256,series.sha(JSON.stringify(index)));
+   assert.deepEqual(overview.recentEvents,index.events.slice(0,6));
+   assert.ok(!('releases' in overview)&&!('events' in overview));
+   assert.equal(overview.localVerification.replayedTransactions,index.releases.length);
+   for(const key of ['batches','submissions','counts','ledgerSha256','snapshotSha256','activeReleaseId'])assert.deepEqual(overview[key],index[key]);
+   assert.ok(Object.isFrozen(summary));
   }
   if(files.includes(angleFile)){
    const version=fs.readFileSync(path.join(root,prefix,angleFile));
