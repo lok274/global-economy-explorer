@@ -1,15 +1,26 @@
 # Stage 20 — Release & Environment Management
 
-## Stage 188 — Local historical attachments
+## Stage 193 — Preview and development packages
 
-Preview and development use release-environment-v9. The two local JSON
-containers hold individually compressed WDI review drafts and governance
-release details. The manifest binds each original URL, byte count and SHA-256
-as well as both physical containers. Verification compares every decoded
-member with the scoped security inventory and scans the original bytes.
-The existing file and byte ceilings apply to physical payloads. The expanded
-URLs also count toward manifest safety bounds and have a separate 32 MiB
-aggregate limit. The original content remains available at the same URL.
+Both local profiles use release-environment-v11. The 600-file limit counts
+physical files under `site/`, including the two local containers. The manifest
+lists each original URL separately with its byte count and SHA-256. This keeps
+all original URLs available while saving 64 files per package on the Stage 192
+dataset. The number saved depends on the source inventory.
+
+| First local format | Originals stored in the two containers |
+| --- | --- |
+| v9 | WDI review drafts and governance release details |
+| v10 | Also 13 canonical JavaScript data files |
+| v11 | Also registered WDI source files, cross-checks, metadata, batch reports, WDI lineage records and teaching partitions |
+
+The verifier checks the exact layout for each version. Older formats must
+still supply the other originals as files. Each container is limited to 8 MiB.
+Together their decoded members are limited to 32 MiB and also count toward
+the manifest limits. Verification checks the decoded bytes against the scoped
+security inventory and runs the public data scan. Runtime modules, series
+blocks and environment settings stay separate. Each request rechecks the
+container and decodes only the requested original. Container URLs return 404.
 
 Serve these packages through `node scripts/release-management.js --serve DIR`
 on loopback. A plain static file server cannot resolve the packed URLs.

@@ -214,8 +214,8 @@ async function verifyPayload(dir,m){
   ensure(payloadPath(r.path)&&mayPublish(r.path),'Blocked payload path');
   const bytes=safeRead(site,r.path);ensure(bytes.length===r.bytes&&(r.path.startsWith('runtime/')?runtimeDigest(bytes):hash(bytes))===r.sha256,'Payload integrity mismatch: '+r.path);
  }
- const {LOCAL_POLICY,PREVIOUS_LOCAL_POLICY}=await import('../release/manifest.js');
- if([RELEASE_POLICY,LOCAL_POLICY,PREVIOUS_LOCAL_POLICY].includes(m.policyVersion))lifecycle.verifyRetention(m,safeRead(site,lifecycle.REGISTRY,256*1024));
+ const {isLocalPolicy}=await import('../release/manifest.js');
+ if(m.policyVersion===RELEASE_POLICY||isLocalPolicy(m.policyVersion))lifecycle.verifyRetention(m,safeRead(site,lifecycle.REGISTRY,256*1024));
  await attachments.open(m,p=>safeRead(site,p));
  // Build root membership once per disk verification; do not reuse the
  // payload digest memo for closure checks. Re-read every active closure.
