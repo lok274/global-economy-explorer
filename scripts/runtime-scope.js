@@ -231,16 +231,6 @@ function compactPublication(bytes,name){
   '{"sources":'+JSON.stringify(data.sources)+',"citations":'+packRecordRuns(data.citations)+',"claims":'+JSON.stringify(data.claims)+'}';
  return Buffer.from(source.slice(0,start+prefix.length)+packed+source.slice(end));
 }
-// Only the governance console reads the release summary without the series
-// mappings. Keep that copy independent of the growing indicator catalogue.
-function governanceState(bytes){
- const source=bytes.toString('utf8');
- const match=/^const PUBLICATION_STATE = Object\.freeze\((\{[\s\S]*?\})\);$/m.exec(source);
- need(match&&Buffer.from(source).equals(bytes),'unexpected publication state');
- const state=JSON.parse(match[1]);
- need(JSON.stringify(state,null,2)===match[1],'expected canonical publication state');
- return Buffer.from('const PUBLICATION_STATE = Object.freeze('+JSON.stringify(state)+');\nexport { PUBLICATION_STATE };\n');
-}
 function projectRuntimeFile(file,bytes,kind){
  // Remove indentation in browser copies of teaching partitions only. Leave
  // template literals and continued strings intact by skipping the whole file.
@@ -249,7 +239,15 @@ function projectRuntimeFile(file,bytes,kind){
   if(!Buffer.from(source).equals(bytes)||source.includes('`')||/\\[\r\n]/.test(source))return bytes;
   return Buffer.from(source.replace(/^ +/gm,''));
  }
- if(kind==='governance'&&file==='data/publication-state.js')return governanceState(bytes);
+ if(kind==='governance'&&file==='data/publication-state.js'){
+  // Keep the canonical state check, but the lazy batch reader also needs
+  // PUBLICATION_MAPPINGS. Do not drop that export from this dependency.
+  const source=bytes.toString('utf8');
+  const match=/^const PUBLICATION_STATE = Object\.freeze\((\{[\s\S]*?\})\);$/m.exec(source);
+  need(match&&Buffer.from(source).equals(bytes),'unexpected publication state');
+  need(JSON.stringify(JSON.parse(match[1]),null,2)===match[1],'expected canonical publication state');
+  return bytes;
+ }
  if(kind==='asset'&&file==='data/partitions/published/reported.js')return compactPublication(bytes,'REPORTED_OBSERVATIONS');
  if(kind==='asset'&&file==='data/evidence-registry.js')return compactPublication(bytes,'EVIDENCE_REGISTRY');
  if(['asset','review','governance','migration'].includes(kind)&&file==='data/catalog.js')return compactJsonLiterals(bytes,['INDICATORS','ECONOMY_IDENTITIES']);

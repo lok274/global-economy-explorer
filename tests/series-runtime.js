@@ -29,6 +29,18 @@ module.exports=async function checkSeries(){
   assert.ok(html.includes('runtime/'+page.kind+'-'+id+'/'));
   const verify=(body,readFile=bytes)=>series.checkPage(body,page.kind,projected,readFile);
   assert.deepEqual(verify(html),links);
+  if(page.kind==='governance'){
+   // Keep the pinned summary and complete history paired even when the
+   // replacement is itself a valid, correctly addressed archive.
+   const spec=series.specs.find(s=>s.key==='governance');
+   const swapped=structuredClone(series.values(spec));
+   swapped.GOVERNANCE_INDEX.events.at(-1).detail+='!';
+   const body=series.encode(spec,swapped),url=series.resource(series.sha(body));
+   const mixed=series.bind(html,page.kind,new Map(links).set(spec.file,url));
+   assert.throws(()=>verify(mixed,p=>p===url?body:bytes(p)),/governance history mismatch/);
+   const oldFormat=html.replace(/state-[a-f0-9]{64} overview-/,'summary-');
+   assert.throws(()=>verify(oldFormat),/adapter/);
+  }
   if(!links.size)continue;
   const attr=html.match(/ data-series="[^"]+"/)[0];
   assert.equal(series.normalize(html).includes(' data-series='),false);
@@ -59,7 +71,8 @@ module.exports=async function checkSeries(){
  assert.equal(seen.size,series.specs.length);
  assert.equal(classify('series/latest.json'),'unclassified');
  assert.ok(!series.forKind('review').some(s=>['evidence','reported','hk'].includes(s.key)));
- assert.deepEqual(series.forKind('governance').find(s=>s.key==='summary').fields,['PUBLICATION_STATE']);
+ assert.deepEqual(series.forKind('governance').find(s=>s.key==='overview').fields,['GOVERNANCE_SUMMARY']);
+ assert.deepEqual(series.forKind('governance').find(s=>s.key==='state').fields,['PUBLICATION_MAPPINGS','PUBLICATION_STATE']);
  // Read real records through the exact generated browser adapter. An older
  // HTML version must remain self-contained even after a subsequent release.
  const spec=series.specs.find(s=>s.key==='reported'),html=read('index.html');

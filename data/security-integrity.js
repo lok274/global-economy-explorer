@@ -106,6 +106,12 @@ const SECURITY_INTEGRITY = {
       "bytes": 26528
     },
     {
+      "path": "data/governance/overview.js",
+      "group": "public-operations",
+      "sha256": "82775b36725e509493fb822ef7afc7e878179cba7bb432fae3377413f684b56a",
+      "bytes": 8321
+    },
+    {
       "path": "data/governance/releases/release-1423e7b9fb72b810554f2b3d-53483ca2c6819e35.json",
       "group": "public-operations",
       "sha256": "53483ca2c6819e35df95a3d5a5dde9c9fa2a8a826e8d6896527b64b8e60dbaa2",

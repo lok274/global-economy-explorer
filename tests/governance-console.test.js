@@ -52,6 +52,28 @@ let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},ok=(a)=>{assert.ok(a);n++},r
  const rolled=projection(await p.replay({schemaVersion:'1.0.0',transactions:[tx,rtx]},NOW),input,submissions);
  eq(rolled.snapshot.batches[0].activeIds,[]);eq(rolled.snapshot.batches[0].historicalIds,[o.id]);eq(rolled.snapshot.batches[0].releaseTrail[o.id].map(t=>t.action),['added','removed']);eq(rolled.snapshot.releases.length,2);
  const graph=reachableModuleGraph('governance/console.js'),cold=moduleGraph('governance/console.js'),main=reachableModuleGraph('app/core/bootstrap.js');
+ ok(cold.includes('data/governance/overview.js'));
+ for(const file of ['data/publication-state.js','data/governance-index.js'])ok(!cold.includes(file)&&graph.includes(file));
+ const {governanceSummary}=require('../scripts/series-runtime');
+ const {verifyHistory}=await import('../governance/model.js');
+ const {PUBLICATION_STATE}=await import('../data/publication-state.js');
+ const summary=governanceSummary(PUBLICATION_STATE,snapshot);
+ eq(summary.overview.recentEvents,snapshot.events.slice(0,6));
+ ok(!('events' in summary.overview)&&!('releases' in summary.overview)&&!('overview' in PUBLICATION_STATE));
+ await verifyHistory(snapshot,summary);
+ for(const index of [projected.snapshot,rolled.snapshot]){
+  const {activeReleaseId,snapshotSha256,counts}=index;
+  const item=governanceSummary({activeReleaseId,snapshotSha256,counts},index);
+  eq(item.overview.recentEvents,index.events.slice(0,6));
+  eq(item.overview.localVerification.replayedTransactions,index.releases.length);
+  await verifyHistory(index,item);
+ }
+ assert.throws(()=>governanceSummary({...PUBLICATION_STATE,snapshotSha256:'x'},snapshot),/publication mismatch/);
+ assert.throws(()=>governanceSummary(PUBLICATION_STATE,{...snapshot,releases:[]}),/不完整/);
+ const altered=structuredClone(snapshot);
+ altered.events.at(-1).detail+='!';
+ await reject(()=>verifyHistory(altered,summary),/不符/);
+ await reject(()=>verifyHistory(snapshot,{...summary,overview:{...summary.overview,recentEvents:[]}}),/不符/);
  ok(!cold.includes('governance/batch-data.js')&&graph.includes('governance/batch-data.js'));
  ok(!cold.includes('data/repositories/staging.js')&&graph.includes('data/repositories/staging.js'));
  ok(!main.some(f=>f.includes('governance/')||f.includes('governance-index')));

@@ -1,4 +1,21 @@
 // Read-only view rules. Quality != review != release. No write capability.
+// Used by the package builder and the history reader. A preview is never
+// interchangeable with the complete, exportable audit log.
+export function governanceOverview(index){
+ const {schemaVersion,policyVersion,ledgerSha256,activeReleaseId,snapshotSha256,counts,localVerification,batches,submissions,releases,events}=index;
+ if(!Array.isArray(releases)||releases.length!==localVerification.replayedTransactions||!Array.isArray(events))throw Error('治理歷史記錄不完整');
+ return {schemaVersion,policyVersion,ledgerSha256,activeReleaseId,snapshotSha256,counts,localVerification,batches,submissions,recentEvents:events.slice(0,6)};
+}
+export function matchesPublication(index,state){
+ return index.activeReleaseId===state.activeReleaseId&&index.snapshotSha256===state.snapshotSha256&&
+  Object.keys(index.counts).length===Object.keys(state.counts).length&&
+  Object.keys(index.counts).every(k=>index.counts[k]===state.counts[k]);
+}
+export async function verifyHistory(index,summary){
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(index)));
+ const hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+ if(hex!==summary.historySha256||JSON.stringify(governanceOverview(index))!==JSON.stringify(summary.overview))throw Error('治理歷史與總覽不符');
+}
 const REVIEW_RECHECK_DAYS=90;
 const labels={pending:'無覆核證明',candidate:'擬核准（未驗證）',confirmedMissing:'確認缺失（未驗證）',needsCorrection:'待修正（未驗證）',rejected:'不建議發布（未驗證）',stale:'須重新覆核（未驗證）',active:'目前正式發布',historical:'曾發布／已不在目前版本',conflict:'封包決定不一致'};
 function freshness(stamp,now=new Date(),days=REVIEW_RECHECK_DAYS){
