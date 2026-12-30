@@ -229,7 +229,7 @@ async function verifyPayload(dir,m){
   const owned=new Map(members.map(r=>[r.path.slice(prefix.length),safeRead(site,r.path)]));
   ensure(prefix.endsWith('-'+runtimeId(owned)+'/'),'Runtime content ID mismatch: '+p.page);
   const links=series.checkPage(html,series.kindFor(p.page),owned,f=>safeRead(site,f));
-  for(const f of links.values())resources.add(f);
+  for(const [,f] of series.resources(links))resources.add(f);
   verifyScopeBinding(html,m.sourceScope,owned.get(SCOPE_FILE),sourceScopeBytes,{bound,primary:p.page==='index.html'});
   if(p.page==='wdi-review.html')verifyWdiStylesheet(html,prefix,owned,safeRead(site,'wdi-review.css'));
   ensure(m.environment==='production'?!/data-release-environment="(?:preview|development)"/.test(html):html.includes('data-release-environment="'+m.environment+'"'),'Page environment marker mismatch');

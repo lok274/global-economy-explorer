@@ -1,5 +1,35 @@
 # Stage 50 — Runtime Lifecycle & Capacity Governance
 
+## Stage 192 — Research profile and bounded data blocks
+
+Use the standard acceptance and runtime generation commands. Acceptance
+regenerates and checks the public coverage labels and progress totals from
+the full teaching inventory. The formal profile needs only that summary.
+Opening the teaching workspace still loads its panels and source partitions.
+Latest observations reuse the deeply frozen economy for their own mode.
+
+For reported observations and the evidence registry, each page pins the
+SHA-256 of the complete JSON followed by the ordered file hashes. Each
+reader verifies up to two downloads at a time. A missing block, wrong slot,
+changed order or incorrect complete digest prevents the export. Previous
+single-file pages retain their own readers and are still verifiable.
+
+The writer groups adjacent records from one source, aiming for 2 MiB of
+original JSON per block. Large runs split between records. Each table keeps
+its own row order, field names and JSON literals. A column can store one
+constant, a dictionary with indexes, or a list of values. The year marker
+is a raw control character that cannot occur in a JSON literal. Citation
+links remain explicit, including when their order or count differs from
+the observations. The build compares both reconstructed exports against
+the source and scans both compact and restored data.
+
+Each envelope remains limited to 4 MiB. Both the inflated payload and the
+restored JSON are separately limited to 8 MiB per block. Each of these two
+datasets is also limited to 16 blocks and 32 MiB of restored blocks in
+total. These are byte limits, not a browser memory estimate. A single
+oversized record cannot be split. Keep the existing package file counts,
+history limits and page budgets when adding a source.
+
 ## Stage 189 — Independent economic data
 
 Keep authoritative series, evidence and sources unchanged. For Hong Kong

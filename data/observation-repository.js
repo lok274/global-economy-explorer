@@ -57,7 +57,10 @@ function createObservationRepository({catalog,teaching,evidence},{observations=c
     const build=()=>{
       const series=comparisonBuildSeries(ec,ind,years,mode,sources,COMPARISON_MEMBERSHIP_SETS);
       const observation=series.records.slice().sort(comparisonLatestOrder)[0]||null;
-      return readonlySnapshot(comparisonRow(ec,observation,observation?null:comparisonMissingReason(series,mode),null,null,ind,mode));
+      // ec is already a detached, deeply frozen snapshot of this mode.
+      // Reusing it avoids copying the entire history for every indicator.
+      const {economy,...fields}=comparisonRow(ec,observation,observation?null:comparisonMissingReason(series,mode),null,null,ind,mode);
+      return Object.freeze({economy,...readonlySnapshot(fields)});
     };
     if(![ind,years,sources].every(isReadonlyData))return build();
     return latestStore.read(key,[hit,ind,years,sources],build,cacheModeTags(mode));

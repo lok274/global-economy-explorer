@@ -115,3 +115,5 @@ gese-comparison-batch-audit*.json
 /runtime/security-c8a10b99e3e9064ce48ee20f/
 # Runtime delta scripts/runtime-deltas/000004-3f7d0cd09d69a07368fa361ce73f5bfaa31adeb072546bea996ceace5e70c31c.json
 /runtime/governance-344e2fbcb07bbc47cf10fc88/
+# Runtime delta scripts/runtime-deltas/000005-b12fc1bb852b69a8d3b34d3fe26fc09fd54b84eac183af4aa77179de0af64ce6.json
+/runtime/asset-44bf0d0ff08aafa0daab018d/

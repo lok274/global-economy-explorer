@@ -8,6 +8,11 @@ const {root,moduleGraph,reachableModuleGraph}=require('../scripts/site-manifest'
  const {publicationIndex}=await import('../data/repositories/publication-index.js');
  const {isolateObservationEconomies,createObservationRepository}=await import('../data/observation-repository.js');
  const {researchRepository}=await import('../data/repository.js');
+ const {formatMetricValue}=await import('../app/core/format.js');
+ for(const decimals of [1,1,0,2,3,undefined,1])for(const value of [0,-0,-0.01,45232.455,null,NaN]){
+  const expected=Number.isFinite(value)?value.toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+'%':'缺失 (null)';
+  eq(formatMetricValue(value,{decimals,unit:'%'}),expected,'unchanged table formatting');
+ }
  // Each case is a fresh runtime. Render the actual requested page before
  // any unrelated teaching imports, and assert exact loaded file set.
  const cases=[
@@ -15,7 +20,9 @@ const {root,moduleGraph,reachableModuleGraph}=require('../scripts/site-manifest'
   ['formal compare',{view:'compare'},[]],
   ['formal M12',{view:'research',labSubTab:'assistant'},[]],
   ['formal gated graph',{view:'research',labSubTab:'graph'},[]],
-  ['formal profile',{view:'profile'},['coverage']],
+  ['formal profile',{view:'profile'},[]],
+  ['estimate profile',{view:'profile'},[],'estimate'],
+  ['forecast profile',{view:'profile'},[],'forecast'],
   ['formal coverage',{view:'learn',learnSubTab:'coverage'},['coverage']],
   ['formal sources',{view:'learn',learnSubTab:'sources'},['audit']],
   ['demo explore',{view:'explore'},['overview'],'illustrative'],
@@ -48,6 +55,10 @@ const {root,moduleGraph,reachableModuleGraph}=require('../scripts/site-manifest'
    const expected=[...new Set(wanted.flatMap(k=>TEACHING_GROUP_ALIASES[k]||[k]))].sort();
    const actual=[...h.cache.keys()].filter(f=>f.startsWith('data/partitions/teaching/')).map(f=>path.basename(f,'.js')).sort();
    eq(actual,expected,'physical partition load '+label);
+   if(patch.view==='profile'&&mode!=='illustrative'){
+    ok(h.cache.has('app/features/profile/official.js'),'official entry '+mode);
+    ok(![...h.cache.keys()].some(f=>/^app\/features\/profile\/(index|panels-)|^data\/research-(coverage|progress)\.js/.test(f)),'no teaching renderer or inventory scan '+mode);
+   }
    loads.push({label,partitions:actual.length,bytes:actual.reduce((n,g)=>n+fs.statSync(path.join(root,'data/partitions/teaching',g+'.js')).size,0)});
  }
  // Cold glossary -> concept inspector must load the story collection even if
@@ -70,9 +81,20 @@ const {root,moduleGraph,reachableModuleGraph}=require('../scripts/site-manifest'
  for(const mode of ['reported','estimate','forecast','unknown'])eq(researchRepository.teaching.getById('ECONOMY_OVERVIEWS','HKG',mode),undefined,'mode gate '+mode);
  await assert.rejects(async()=>prepareTeachingGroups(['../private']),/未知/);checks++;
  await prepareTeachingGroups(['coverage']);
- const {getResearchCoverage,filterResearchCoverage}=await import('../data/research-coverage.js');
+ const {getResearchCoverage,filterResearchCoverage,COVERAGE_STATUS}=await import('../data/research-coverage.js');
+ const {PROFILE_SUMMARY:summary}=await import('../app/features/profile/summary.js');
+ const {renderProfileResearchProgress,profileResearchProgress}=await import('../data/research-progress.js');
+ const {renderProfileProgress}=await import('../app/components/profile-progress.js');
+ const {isReadonlyData}=await import('../data/repositories/readonly.js');
  const model=getResearchCoverage();eq(model.cells.length,1300,'independent cells');
+ ok(isReadonlyData(summary),'generated display data is deeply immutable');
+ eq(summary.angles,model.catalog.map(a=>a.id),'ordered coverage columns');
+ eq(Object.keys(summary.economies),researchRepository.catalog.listEconomies().map(e=>e.id),'all economy summaries');
  for(const e of researchRepository.catalog.listEconomies()){
+  const {codes,...counts}=summary.economies[e.id],progress=profileResearchProgress(e.id);
+  eq(codes.map((code,i)=>[summary.angles[i],summary.labels[code]]),model.forEconomy(e.id).map(c=>[c.angleId,COVERAGE_STATUS[c.status].label]),'every public coverage label '+e.id);
+  eq(counts,Object.fromEntries(Object.keys(counts).map(k=>[k,progress[k]])),'progress totals '+e.id);
+  eq(renderProfileProgress(e.id,counts),renderProfileResearchProgress(e.id),'exact progress markup '+e.id);
   eq(model.forEconomy(e.id),model.cells.filter(c=>c.economyId===e.id),'economy index '+e.id);
   for(const m of researchRepository.catalog.listModules()){
    const ids=new Set(model.catalog.filter(a=>a.moduleId===m.id).map(a=>a.id));
@@ -109,6 +131,24 @@ const {root,moduleGraph,reachableModuleGraph}=require('../scripts/site-manifest'
  const mutable=structuredClone(fake);const before=publicationIndex(mutable);mutable.observations.reported=[];ok(before.observations('reported','HKG','a').length>0&&!publicationIndex(mutable).observations('reported','HKG','a').length,'mutating fixture does not reuse stale index');
  const rows=researchRepository.observations.listEconomies('reported'),row=researchRepository.observations.latest('HKG','gdp_growth','reported');
  ok(researchRepository.observations.getEconomy('HKG','reported')===rows[0]&&researchRepository.observations.latest('HKG','gdp_growth','reported')===row,'observation and latest cached by partition snapshot');
+ for(const mode of [...modes,'illustrative']){
+  const ec=researchRepository.observations.getEconomy('HKG',mode);
+  for(const indicator of ['gdp_growth','gdp_nominal']){
+   const latest=researchRepository.observations.latest('HKG',indicator,mode);
+   ok(latest.economy===ec&&isReadonlyData(latest),'latest shares only the protected mode snapshot '+mode+' '+indicator);
+   eq(Reflect.set(latest.economy,'id','invalid'),false,'cannot overwrite shared identity');
+  }
+ }
+ const provider=structuredClone(fake),scoped=createObservationRepository({
+  catalog:researchRepository.catalog,teaching:researchRepository.teaching,evidence:{listObservations:()=>provider.observations.reported}
+ });
+ const input=provider.observations.reported[0];
+ input.indicatorId='gdp_growth';input.nested={note:'before'};
+ const prior=scoped.latest('HKG','gdp_growth');
+ input.nested.note='after';
+ eq(prior.economy.comparisonObservations.gdp_growth[0].nested.note,'before','mutable provider cannot change existing rows');
+ eq(scoped.latest('HKG','gdp_growth').economy.comparisonObservations.gdp_growth[0].nested.note,'after','mutable provider invalidates latest');
+ ok(isReadonlyData(prior),'custom provider is detached and frozen');
  const isolated=isolateObservationEconomies({mode:'reported',identities:[{id:'HKG'}],illustrativeEconomies:[],officialObservations:{reported:fake.observations.reported},indicators:{a:{},b:{}}});
  eq(isolated[0].comparisonObservations.a,fake.observations.reported.filter(x=>x.status==='reported'&&x.economyId==='HKG'&&x.indicatorId==='a'),'one-pass isolation equals reference');
  console.log('Data partitions and indexes verified. '+JSON.stringify({checks,partitions:Object.keys(TEACHING_PARTITIONS).length,coldRoutes:loads},null,2));

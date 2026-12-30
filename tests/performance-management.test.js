@@ -91,20 +91,27 @@ const {measureManifest,measurePackage,measureAll,workloads,percentile}=perf,{cla
  // Independently walk the deployed ESM graph, including lazy boundaries.
  // Data is counted once per page, without becoming a JavaScript module.
  function checkSeries({manifest,contents},measured){
-  const {binding}=require('../scripts/series-runtime'),{RUNTIME_PAGES,moduleGraph}=require('../scripts/site-manifest');
+  const {binding,resources}=require('../scripts/series-runtime'),{RUNTIME_PAGES,moduleGraph}=require('../scripts/site-manifest');
   const all=new Set(),sum=(paths,size)=>[...paths].reduce((n,p)=>n+size(contents.get(p)),0);
   for(const {page,bootstrap} of manifest.pages){
-   const html=contents.get(page).toString(),{kind}=RUNTIME_PAGES.find(p=>p.html===page),resources=binding(html,kind);
-   if(!resources.size)continue;
+   const html=contents.get(page).toString(),{kind}=RUNTIME_PAGES.find(p=>p.html===page),links=binding(html,kind);
+   if(!links.size)continue;
    const prefix=bootstrap.split('/').slice(0,2).join('/')+'/',row=measured.pages.find(p=>p.page===page);
    const classic=htmlEntries(html).filter(e=>e.type==='classic').map(e=>e.file);
    const initial=new Set([...classic,...moduleGraph(bootstrap)]),reachable=new Set([...classic,...reachableModuleGraph(bootstrap)]);
-   if(kind==='asset')for(const p of moduleGraph(prefix+'app/features/explore.js'))initial.add(p);
+   const explore=new Set(initial);
+   if(kind==='asset'){
+    for(const p of moduleGraph(prefix+'app/features/explore.js'))explore.add(p);
+    for(const route of ['app/core/research-profile.js','app/features/profile/official.js'])for(const p of moduleGraph(prefix+route))initial.add(p);
+    ok(![...initial].some(p=>p.includes('/partitions/teaching/')||p.includes('/profile/panels-')));
+   }
    eq(row.initialJsFiles,initial.size);eq(row.reachableJsFiles,reachable.size);
-   for(const [leaf,file] of resources){
+   for(const [leaf,file] of resources(links)){
     ok(reachable.has(prefix+leaf));all.add(file);reachable.add(file);
     if(initial.has(prefix+leaf))initial.add(file);
+    if(explore.has(prefix+leaf))explore.add(file);
    }
+   if(kind==='asset')ok(row.initialJsBytes>=sum(explore,b=>b.length));
    eq(row.initialJsBytes,sum(initial,b=>b.length));eq(row.reachableJsBytes,sum(reachable,b=>b.length));
    eq(row.initialJsGzipEstimate,sum(initial,b=>realGzip(b,{level:6}).length));
    eq(row.largestResources.map(r=>r.bytes),[...reachable].map(p=>contents.get(p).length).sort((a,b)=>b-a).slice(0,3));

@@ -1,7 +1,7 @@
 // Offline package measurement from actual verified bytes and bounded synthetic workloads.
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),{gzipSync}=require('node:zlib'),{performance}=require('node:perf_hooks');
 const {verifyPackage}=require('./release-management'),{root}=require('./site-manifest');
-const {binding,kindFor,isResource}=require('./series-runtime');
+const {binding,kindFor,isResource,resources}=require('./series-runtime');
 const digest=s=>createHash('sha256').update(s).digest('hex'),need=(o,m)=>{if(!o)throw Error(m)};
 function measureVerifiedManifest(m,read,gzipSizes){
  const inventory=new Map(m.files.map(r=>[r.path,r])),roots=m.pages.map(p=>p.bootstrap.split('/').slice(0,2).join('/')+'/'),cache=new Map(),dependencies=new Map();
@@ -38,19 +38,33 @@ function measureVerifiedManifest(m,read,gzipSizes){
    const p=local(page,attrs.match(/\bhref="([^"]+)"/)?.[1],'.css');need(!/@import\b/i.test(file(p).toString('utf8')),'Nested CSS @import requires updated measurement policy');css.add(p)
   }
   const start=[...mods];if(page==='index.html'){const explore=bootstrap.slice(0,-'app/core/bootstrap.js'.length)+'app/features/explore.js';need(inventory.has(explore),'Missing default Explore route');start.push(explore)}
-  const initial=new Set([...classic,...walk(start,false)]),reachable=new Set([...classic,...walk(start,true)]);
+  let initial=new Set([...classic,...walk(start,false)]);
+  const reachable=new Set([...classic,...walk(start,true)]);
   // Preserve module counts (including the WDI two-module gate). Charge data
   // to the same byte budgets as its adapter, once per URL per page and walk.
-  const initialJsFiles=initial.size,reachableJsFiles=reachable.size;
+  const reachableJsFiles=reachable.size;
   const prefix=bootstrap.split('/').slice(0,2).join('/')+'/';
-  for(const [modulePath,resource] of binding(html,kindFor(page))){
+  const links=binding(html,kindFor(page));
+  // Older packages retain their historical Explore measurement. For a
+  // block-based profile, charge the larger of that route and the actual
+  // initial profile graph. Neither budget can be bypassed by a lazy edge.
+  let profile;
+  if(page==='index.html'&&links.get('data/partitions/published/reported.js')?.urls){
+   const entries=[prefix+'app/core/research-profile.js',prefix+'app/features/profile/official.js'];
+   need(entries.every(f=>reachable.has(f)),'Missing research profile entry');
+   profile=new Set([...classic,...walk([...mods,...entries],false)]);
+  }
+  for(const [modulePath,resource] of resources(links)){
    const adapter=prefix+modulePath;
    need(reachable.has(adapter),'Unreachable series adapter: '+modulePath);
    const record=inventory.get(resource);
    need(record&&isResource(resource)&&resource==='series/'+record.sha256+'.json','Missing or invalid series resource');
    reachable.add(resource);
    if(initial.has(adapter))initial.add(resource);
+   if(profile?.has(adapter))profile.add(resource);
   }
+  if(profile&&bytes(profile)>bytes(initial))initial=profile;
+  const initialJsFiles=[...initial].filter(p=>!isResource(p)).length;
   const largestResources=[...reachable].map(p=>({path:p.startsWith('runtime/')?p.split('/').slice(2).join('/'):p,bytes:file(p).length})).sort((a,b)=>b.bytes-a.bytes||a.path.localeCompare(b.path)).slice(0,3);
   return {page,htmlBytes:file(page).length,cssBytes:bytes(css),initialJsBytes:bytes(initial),reachableJsBytes:bytes(reachable),initialJsGzipEstimate:[...initial].reduce((n,p)=>n+gzipBytes(p),0),initialJsFiles,reachableJsFiles,largestResources};
  });
